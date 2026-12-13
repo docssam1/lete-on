@@ -262,7 +262,7 @@
           example: Object.freeze({ prompt: "(x + 3)(x + 2)를 전개하세요.", solution: "x(x + 2) + 3(x + 2) = x² + 2x + 3x + 6 = x² + 5x + 6이에요." }),
           practice: Object.freeze([
             Object.freeze({ prompt: "4x(2x − 3)을 전개하세요.", answer: "8x² − 12x", feedback: "4x를 괄호 안의 두 항에 각각 곱해요." }),
-            Object.freeze({ prompt: "(x + 5)(x − 2)를 전개하세요.", answer: "x² + 3x − 10", feedback: "각 항의 곱을 모두 쓴 뒤 5x와 −2x를 결합해요." })
+            Object.freeze({ prompt: "(x + 4)(x − 7)를 전개하세요.", answer: "x² − 3x − 28", feedback: "분배법칙으로 x² − 7x + 4x − 28을 얻어요. 동류항 −7x와 4x를 정리해요." })
           ])
         }),
         Object.freeze({

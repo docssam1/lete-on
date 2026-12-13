@@ -28,6 +28,7 @@ test('the US curriculum preserves the selected language in the workbook and the 
 test('all course check questions point to a lesson in their own published workbook unit', () => {
  const banks = require('../assessment/us-course-check-items.js');
  let count = 0;
+ let practiceCount = 0;
  for (const [id, units] of Object.entries(banks)) {
   const fileId = id === 'pre-algebra' ? 'prealgebra' : id;
   const course = require('../curriculum/' + fileId + '-course.js');
@@ -35,13 +36,22 @@ test('all course check questions point to a lesson in their own published workbo
   for (const [unitId, questions] of Object.entries(units)) {
    const unit = course.units.find(entry => entry.id === unitId);
    assert.ok(unit, id + ' ' + unitId);
+   practiceCount += unit.lessons.reduce((sum, lesson) => sum + lesson.practice.length, 0);
    for (const question of questions) {
-    assert.ok(Number.isInteger(question.lesson) && unit.lessons[question.lesson - 1], id + ' ' + question.prompt[1]);
-    count++;
+     assert.ok(Number.isInteger(question.lesson) && unit.lessons[question.lesson - 1], id + ' ' + question.prompt[1]);
+     const lesson = unit.lessons[question.lesson - 1];
+     const normalize = value => value.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '');
+     for (const assessedPrompt of question.prompt) {
+       for (const exercise of lesson.practice) {
+         assert.notEqual(normalize(exercise.prompt), normalize(assessedPrompt), id + ' ' + unitId + ' linked practice duplicates assessed prompt');
+       }
+     }
+     count++;
    }
   }
  }
  assert.equal(count, 101);
+ assert.equal(practiceCount, 218);
 });
 
 test('all five courses diagnose every workbook unit and link review to the same lesson and language', async () => {
@@ -125,5 +135,64 @@ test('all five courses diagnose every workbook unit and link review to the same 
   }
  }
  assert.deepEqual(errors, []);
+ await page.close();
+});
+
+test('student workbook practice reveals translated worked solutions and keeps the diagnostic return on both pages', async () => {
+ const courses = [
+  ['prealgebra-workbook.html', 'pre-algebra'], ['algebra1-workbook.html', 'algebra-1'],
+  ['algebra2-workbook.html', 'algebra-2'], ['geometry-workbook.html', 'geometry'],
+  ['precalculus-workbook.html', 'precalculus']
+ ];
+ const attempt = '123e4567-e89b-12d3-a456-426614174000';
+ const page = await browser.newPage({ viewport: { width: 320, height: 780 } });
+ for (const [file, course] of courses) {
+  const url = new URL(file, base + '/');
+  url.search = new URLSearchParams({ edition: 'student', course, checkAttempt: attempt, checkQuestion: '2', locale: 'ko' });
+  const courseFile = course === 'pre-algebra' ? 'prealgebra' : course;
+  const firstUnit = require('../curriculum/' + courseFile + '-course.js').units[0];
+  url.hash = 'lesson-' + firstUnit.id + '-1';
+  await page.goto(url.href, { waitUntil: 'networkidle' });
+  const concept = page.locator('.lesson-page').first();
+  const practiceLink = concept.locator('.workbook-practice-link');
+  assert.equal(await practiceLink.innerText(), '연습문제 풀기');
+  const originalHash = new URL(page.url()).hash;
+  await practiceLink.click();
+  const practice = concept.locator('xpath=following-sibling::article[contains(@class,"practice-page")][1]');
+  await page.waitForFunction(() => document.activeElement.matches('.practice-page'));
+  assert.equal(new URL(page.url()).hash, originalHash);
+  assert.equal(await practice.locator('.exercise').count(), 2);
+  const solution = practice.locator('.exercise-solution').first();
+  assert.equal(await solution.locator('summary').innerText(), '답과 풀이');
+  assert.equal(await solution.locator('.teacher-answer').count(), 1);
+  assert.equal(await solution.locator('.teacher-feedback').count(), 1);
+  assert.equal(await solution.evaluate(e => e.open), false);
+  assert.equal(await page.locator('.practice-page .workbook-check-return').count(), 1);
+  const initialReturn = new URL(await practice.locator('.workbook-check-return').getAttribute('href'));
+  assert.equal(initialReturn.searchParams.get('attempt'), attempt);
+  assert.equal(initialReturn.searchParams.get('question'), '2');
+  assert.equal(initialReturn.searchParams.get('locale'), 'ko');
+  assert.equal(await practice.locator('.workbook-check-return').innerText(), '← 진단 결과로 돌아가기');
+  await solution.locator('summary').click();
+  await page.locator('[data-locale="en"]').click();
+  assert.equal(await solution.evaluate(e => e.open), true);
+  assert.equal(await solution.locator('summary').innerText(), 'Answer and solution');
+  assert.equal(await practice.locator('.workbook-check-return').count(), 1);
+  assert.equal(await page.locator('.practice-page .workbook-check-return').count(), 1);
+  const returnUrl = new URL(await practice.locator('.workbook-check-return').getAttribute('href'));
+  assert.equal(returnUrl.searchParams.get('attempt'), attempt);
+  assert.equal(returnUrl.searchParams.get('question'), '2');
+  assert.equal(returnUrl.searchParams.get('locale'), 'en');
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await practiceLink.isVisible(), false);
+  assert.equal(await solution.isVisible(), false);
+  assert.equal(await practice.locator('.work-lines').count(), 2);
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('[data-locale="zh-Hans"]').click();
+  assert.equal(await solution.evaluate(e => e.open), true);
+  assert.equal(await solution.locator('summary').innerText(), '答案与解题过程');
+  assert.equal(await practiceLink.evaluate(e => e.getBoundingClientRect().height >= 44), true);
+ }
+ assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
  await page.close();
 });
