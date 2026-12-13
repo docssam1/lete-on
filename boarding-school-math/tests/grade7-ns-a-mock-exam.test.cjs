@@ -91,8 +91,11 @@ test("every Grade 7 mock item has different practice within the corresponding st
       if (!course.extras[id]) continue;
       for (const locale of ["ko", "en", "zh-Hans"]) {
         assert.ok(practice.prompt[locale] && practice.hint[locale], id);
+        assert.ok(practice.solution[locale].length >= 20, id);
         assert.equal(new Set(practice.choices.map(choice => choice.label[locale])).size, 4, id);
       }
+      assert.doesNotMatch(practice.solution.ko, /[\u3400-\u9fff]/u);
+      assert.doesNotMatch(practice.solution.en, /[\u3400-\u9fff가-힣]/u);
       assert.equal(practice.choices.find(choice => choice.id === practice.correct).label.en.replace(/^−(?=\d)/, "-"),
         String(expectedExtras[id]), id);
     }
@@ -117,6 +120,7 @@ test("the two public unit mocks link missed items to practice and restore the sa
       await page.locator("#mock-submit").click();
       assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
       assert.equal(await page.locator(".mock-practice-link").count(), 13);
+      assert.match(await page.locator(".mock-review-practice-status").textContent(), /0.*13/);
       assert.equal(await page.locator(".mock-review [data-correct=true] a").count(), 0);
       for (const question of mock.items.slice(1)) {
         const destination = new URL(await page.locator("#mock-result-" + question.id + " a").getAttribute("href"));
@@ -133,6 +137,9 @@ test("the two public unit mocks link missed items to practice and restore the sa
       assert.equal(await exercise.getAttribute("data-item-id"), target);
       assert.equal(await exercise.locator(".choice-button").count(), 4);
       const extra = plan.extras[target];
+      const explanation = exercise.locator("details.student-worked-solution");
+      await explanation.locator("summary").click();
+      assert.ok((await explanation.locator("p").innerText()).length >= 20);
       if (extra) {
         const progress = await page.locator("#progress-chip").textContent();
         await exercise.locator(".choice-button:not([data-answer-id=" + extra.correct + "])").first().click();
@@ -140,6 +147,10 @@ test("the two public unit mocks link missed items to practice and restore the sa
         await exercise.locator("[data-answer-id=" + extra.correct + "]").click();
         assert.equal(await exercise.locator(".choice-feedback.correct").count(), 1);
         assert.equal(await page.locator("#progress-chip").textContent(), progress);
+      } else {
+        const workbook = mock === exam ? require("../learning/grade7-ns-a-unit-workbook.js") : require("../learning/grade7-rp-a-unit-workbook.js");
+        const practiceItem = workbook.pack.workbookItems.find(candidate => candidate.id === target);
+        await exercise.locator('[data-answer-id="' + workbook.solveItem(practiceItem) + '"]').click();
       }
       const back = exercise.locator(".unit-mock-return");
       await page.emulateMedia({ media: "print" });
@@ -152,9 +163,14 @@ test("the two public unit mocks link missed items to practice and restore the sa
       await page.waitForFunction(id => document.activeElement.id === "mock-result-" + id, item.id);
       assert.equal(await page.locator("html").getAttribute("lang"), returnLocale);
       assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
+      assert.match(await page.locator(".mock-review-practice-status").textContent(), /1.*13/);
+      assert.equal(await page.locator("#mock-result-" + item.id + " .mock-practice-complete").isVisible(), true);
+      const next = mock.items.slice(1).find(candidate => candidate !== item);
+      assert.equal(new URL(await page.locator(".mock-next-related-practice").getAttribute("href")).searchParams.get("mockQuestion"), next.id);
       assert.deepEqual(await page.evaluate(examId => GFIELDLocalLearningRecord.storage.loadGfieldMockResultHistory(examId), mock.id), oldSummary);
       await page.reload();
       assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
+      assert.equal(await page.locator("#mock-result-" + item.id + " .mock-practice-complete").isVisible(), true);
       await page.locator("#mock-results button.primary-action").click();
       await page.locator("#mock-start").waitFor();
       assert.equal(new URL(page.url()).searchParams.has("mockAttempt"), false);
@@ -173,6 +189,7 @@ test("the practice can open without session storage and leaves the mock result o
     await page.locator("#mock-start").click();
     await page.locator("#mock-submit").click();
     const link = page.locator("#mock-result-ns-a-m03 a");
+    assert.equal(await page.locator(".mock-next-related-practice").count(), 0);
     assert.equal(await link.getAttribute("target"), "_blank");
     const [workbook] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
     await workbook.locator("#practice-g7nsa-pr03").waitFor();
@@ -306,7 +323,7 @@ test("the Grade 7 proportional mock shows stacked fractions, stores its aggregat
   await page.getByRole("button", { name: "답안 제출" }).click();
   assert.match(await page.locator(".mock-score").innerText(), /14 \/ 14/);
   assert.deepEqual(await page.locator(".mock-standard-results article").allInnerTexts(), ["7.RP.A.1\n4 / 4 정답", "7.RP.A.2\n5 / 5 정답", "7.RP.A.3\n5 / 5 정답"]);
-  assert.equal(await page.locator(".mock-next-study a[href*='unit-workbook']").getAttribute("href"), "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4");
+  assert.equal(await page.locator(".mock-workbook-link").getAttribute("href"), "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4");
   const history = await page.evaluate(function () { return JSON.parse(localStorage.getItem("gmap-local-learning-record-v1:gfield-mock-result-history-v1")); });
   assert.equal(history.records[0].examTitle, "7.RP.A 비와 비례 관계");
   assert.equal(history.records[0].score.correct, 14);
@@ -344,7 +361,7 @@ test("the mock hides answers until submission and returns only this attempt's it
     "7.NS.A.1\n5 / 5 정답", "7.NS.A.2\n5 / 5 정답", "7.NS.A.3\n4 / 4 정답"
   ]);
   assert.match(await page.locator(".mock-next-study").innerText(), /모든 문항을 맞혔어요.*전체 영역의 숙달을 판단하지 않고/);
-  assert.equal(await page.locator(".mock-next-study a[href*='unit-workbook']").getAttribute("href"), "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=student&locale=ko&paper=A4");
+  assert.equal(await page.locator(".mock-workbook-link").getAttribute("href"), "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=student&locale=ko&paper=A4");
   assert.equal(await page.locator(".mock-review article[data-correct='true']").count(), 14);
   assert.ok(await page.locator('.mock-review .math-fraction[aria-label="12분의 1"]').count() > 0);
   assert.match(await page.locator(".mock-result-boundary").innerText(), /이 회차의 정답 수.*문항별 답은 현재 탭에 저장/);
@@ -384,7 +401,9 @@ test("mobile mock answers can be corrected before submitting an incomplete respo
   assert.equal(await firstQuestion.locator('.mock-choice[aria-pressed="true"]').count(), 1);
   await page.getByRole("button", { name: "답안 제출" }).click();
   assert.match(await page.locator(".mock-score").innerText(), /1 \/ 14[\s\S]*1문항 응답/);
-  assert.match(await page.locator(".mock-next-study").innerText(), /오답·미응답 문항 아래에서 관련 연습/);
+  assert.equal(await page.locator(".mock-review-practice-status").innerText(), "관련 연습 0 / 13문항 완료");
+  const nextPractice = page.getByRole("link", { name: "다음 관련 연습", exact: true });
+  assert.equal(new URL(await nextPractice.getAttribute("href")).searchParams.get("mockQuestion"), exam.items[1].id);
   assert.match(await page.locator(".mock-review article").first().innerText(), new RegExp(`정답 ${"ABCD"[exam.items[0].answer]}`));
   assert.match(await page.locator(".mock-review article").nth(1).innerText(), /미응답/);
   assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth === document.documentElement.clientWidth; }), true);
@@ -419,7 +438,9 @@ test("7.NS.A and 7.RP.A keep answers when switching languages from test to revie
         .map(node => node.textContent.trim()).filter(Boolean));
       assert.deepEqual([...new Set(korean)], [], file + " results " + locale);
     }
-    await page.locator(".mock-next-study a[href*='unit-workbook']").click();
+    const workbook = page.locator(".mock-workbook-link");
+    assert.equal(new URL(await workbook.getAttribute("href"), page.url()).searchParams.get("locale"), "en");
+    await workbook.click();
     assert.equal(new URL(page.url()).searchParams.get("locale"), "en");
     await page.close();
   }

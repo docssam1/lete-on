@@ -1,8 +1,9 @@
 (function (root) {
   "use strict";
 
+  const language = values => Object.freeze({ ko: values[0], en: values[1], "zh-Hans": values[2] });
+
   function item(id, standard, prompt, choices, answer, hint) {
-    const language = values => Object.freeze({ ko: values[0], en: values[1], "zh-Hans": values[2] });
     return Object.freeze({
       id,
       standardIds: Object.freeze([standard]),
@@ -11,9 +12,26 @@
         id: "ABCD"[index], label: typeof value === "string" ? language([value, value, value]) : language(value)
       }))),
       correct: "ABCD"[answer],
-      hint: language(hint)
+      hint: language(hint),
+      solution: solutions[id]
     });
   }
+
+  const solutions = Object.freeze({
+    "g7nsa-pr03": language(["부호가 다른 수를 더하므로 절댓값을 빼고, 절댓값이 큰 양수의 부호를 씁니다. 3.85 − 2.60 = 1.25입니다.", "The numbers have opposite signs, so subtract their absolute values and keep the sign of the larger absolute value: 3.85 − 2.60 = 1.25.", "两个数异号相加，先用较大的绝对值减较小的绝对值，并取较大绝对值对应的正号：3.85 − 2.60 = 1.25。"]),
+    "g7nsa-pr04": language(["기온이 4.8°C 오르면 −7.25에 4.8을 더합니다. −7.25 + 4.80 = −2.45°C입니다.", "A rise means add 4.8 to the starting temperature: −7.25 + 4.80 = −2.45°C.", "气温升高表示加上 4.8：−7.25 + 4.80 = −2.45°C。"]),
+    "g7nsa-pr09": language(["나누어지는 수와 나누는 수에 모두 10을 곱하면 몫은 그대로입니다. −5.6 ÷ 0.8 = −56 ÷ 8 = −7입니다.", "Multiply both numbers by 10 to make the divisor a whole number. The quotient stays the same: −5.6 ÷ 0.8 = −56 ÷ 8 = −7.", "被除数和除数同时乘以 10，商不变：−5.6 ÷ 0.8 = −56 ÷ 8 = −7。"]),
+    "g7nsa-pr11": language(["곱셈을 먼저 하면 2/3 × (−3/4) = −1/2입니다. 음수를 빼는 것은 그 반대수를 더하는 것과 같으므로 −1/6 + 1/2 = 1/3입니다.", "Multiply first: 2/3 × (−3/4) = −1/2. Subtracting this negative gives −1/6 + 1/2 = 1/3.", "先算乘法：2/3 × (−3/4) = −1/2。减去负数等于加上它的相反数：−1/6 + 1/2 = 1/3。"]),
+    "g7nsa-pr14": language(["3주 동안 입금한 금액은 6.50 × 3 = $19.50입니다. 처음 잔액에 더하면 −$26.75 + $19.50 = −$7.25입니다.", "The total deposit is $6.50 × 3 = $19.50. Add it to the starting balance: −$26.75 + $19.50 = −$7.25.", "3 周共存入 $6.50 × 3 = $19.50。加上原来的余额：−$26.75 + $19.50 = −$7.25。"]),
+    "g7rpa-pr02": language(["단위 가격은 전체 가격을 8로 나눈 값입니다. $14.40 ÷ 8 = $1.80입니다.", "Find the unit price by dividing the total cost by 8: $14.40 ÷ 8 = $1.80.", "用总价除以 8，求每支笔的单价：$14.40 ÷ 8 = $1.80。"]),
+    "g7rpa-pr04": language(["3/4 L를 5등분하므로 3/4 × 1/5 = 3/20 L입니다. 나누어 담을 때는 양에 1/5을 곱합니다.", "Sharing equally among 5 bottles means multiply by 1/5: 3/4 × 1/5 = 3/20 L per bottle.", "平均分给 5 个瓶子，就是乘以 1/5：3/4 × 1/5 = 3/20 升。"]),
+    "g7rpa-pr08": language(["정비례 관계의 식은 y = kx이므로 x = 0이면 y = 0입니다. 따라서 그래프는 원점 (0, 0)을 지납니다.", "For a proportional relationship, y = kx. When x = 0, y = 0, so the graph passes through (0, 0).", "正比例关系满足 y = kx。x = 0 时 y = 0，所以图像经过原点 (0, 0)。"]),
+    "g7rpa-pr09": language(["점 (1, 12)에서 첫째 좌표는 1시간, 둘째 좌표는 12 km를 뜻합니다. 따라서 1시간에 12 km를 이동합니다.", "In (1, 12), the first coordinate gives 1 hour and the second gives 12 km. So the distance travelled in 1 hour is 12 km.", "点 (1, 12) 的第一个坐标表示 1 小时，第二个坐标表示 12 千米。因此 1 小时行进 12 千米。"]),
+    "g7rpa-pr10": language(["할인 후에는 원래 가격의 100% − 30% = 70%를 냅니다. $90 × 0.70 = $63입니다.", "After a 30% discount, 70% of the original price remains: $90 × 0.70 = $63.", "减价 30% 后，付原价的 100% − 30% = 70%：$90 × 0.70 = $63。"]),
+    "g7rpa-pr12": language(["7.5 cm는 2.5 cm의 3배이므로 실제 거리도 6 km의 3배입니다. 6 × 3 = 18 km입니다.", "The map distance 7.5 cm is 3 times 2.5 cm, so the actual distance is also 3 times as much: 6 × 3 = 18 km.", "地图上的 7.5 厘米是 2.5 厘米的 3 倍，实际距离也乘以 3：6 × 3 = 18 千米。"]),
+    "g7rpa-pr13": language(["팁은 $80 × 0.125 = $10입니다. 총액은 식사비와 팁의 합 $80 + $10 = $90입니다.", "The tip is $80 × 0.125 = $10. Add it to the bill: $80 + $10 = $90.", "小费是 $80 × 0.125 = $10。总额为餐费加小费：$80 + $10 = $90。"]),
+    "g7rpa-pr14": language(["92 − 80 = 12명 늘었습니다. 늘어난 수를 처음 인원수로 나누면 12 ÷ 80 = 0.15이므로 증가율은 15%입니다.", "There are 92 − 80 = 12 more members. Divide by the original number: 12 ÷ 80 = 0.15, so the increase is 15%.", "增加了 92 − 80 = 12 人。用增加的人数除以原来人数：12 ÷ 80 = 0.15，所以增长率为 15%。"])
+  });
 
   const rationalExtras = [
     item("g7nsa-pr03", "7.NS.A.1d",

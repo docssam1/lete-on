@@ -4,6 +4,15 @@
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
+  const reviewSession = window.GFIELDGrade7MockReviewSession;
+  const localeCopy = {
+    ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
+      next: "다음 관련 연습", done: "연습 완료", score: (n, total) => `${n} / ${total} 정답`, workbook: "단원 워크북 열기" },
+    en: { title: "Review questions", practice: "Open related practice", count: (n, total) => `${n} of ${total} related exercises complete`,
+      next: "Next related practice", done: "Practice complete", score: (n, total) => `${n} of ${total} correct`, workbook: "Open the unit workbook" },
+    "zh-Hans": { title: "复习试题", practice: "打开相关练习", count: (n, total) => `已完成 ${n} / ${total} 道相关练习`,
+      next: "下一道相关练习", done: "已完成练习", score: (n, total) => `答对 ${n} / ${total} 题`, workbook: "打开单元练习册" }
+  };
   const attemptKey = practicePlan && `gfield:unit-mock:v1:${exam.id}`;
   const answers = new Map();
   const startPanel = document.getElementById("mock-start-panel");
@@ -66,7 +75,7 @@
     url.hash = `practice-${practiceId}`;
     link.href = url.href;
     link.className = "mock-practice-link";
-    link.textContent = "관련 연습 풀기";
+    link.dataset.contentOriginal = "";
     return link;
   }
 
@@ -217,14 +226,16 @@
       : "이번 지필드 모의고사 문항에 대한 정답 수입니다. 저장 기능을 사용할 수 없어 새로고침하면 사라질 수 있어요. 다른 회차·학년과 같은 기준으로 비교한 점수나 학년 등급은 아닙니다.";
     const standards = document.createElement("div");
     standards.className = "mock-standard-results";
-    standardResults.forEach(function (standard) {
+    const standardScores = standardResults.map(function (standard) {
       const article = document.createElement("article");
       const label = document.createElement("strong");
       label.textContent = standard.id;
       const count = document.createElement("span");
       count.textContent = `${standard.correct} / ${standard.total} 정답`;
+      if (practicePlan) count.dataset.contentOriginal = "";
       article.append(label, count);
       standards.append(article);
+      return count;
     });
     const needsReview = exam.items.some(function (item) { return answers.get(item.id) !== item.answer; });
     const nextStudy = document.createElement("section");
@@ -248,6 +259,7 @@
       resultContent.push(focusList);
     }
     const nextStudyLink = document.createElement("a");
+    if (practicePlan) nextStudyLink.className = "mock-workbook-link";
     nextStudyLink.href = exam.nextStudyHref || `./unit-workbook.html?cluster=${encodeURIComponent(exam.clusterId)}&mode=workbook&audience=student&locale=ko&paper=A4`;
     if (["gfield-amc12-concept-mock-v1", "gfield-amc10-concept-mock-v1", "gfield-grade7-amc8-style-mock-v2"].includes(exam.id)) {
       const nextStudyUrl = new URL(nextStudyLink.href, window.location.href);
@@ -287,6 +299,7 @@
     nextStudy.append(...resultContent);
     const review = document.createElement("div");
     review.className = "mock-review";
+    const reviewLinks = [];
     exam.items.forEach(function (item, index) {
       const response = answers.get(item.id);
       const correct = response === item.answer;
@@ -310,7 +323,13 @@
       if (dataTable) article.append(dataTable);
       article.append(chosen, explanation);
       const targetedPractice = !correct && practiceLink(item, attemptId);
-      if (targetedPractice) article.append(targetedPractice);
+      if (targetedPractice) {
+        const badge = document.createElement("span");
+        badge.className = "mock-practice-complete";
+        badge.dataset.contentOriginal = "";
+        reviewLinks.push({ id: practicePlan.targetIds[item.id], link: targetedPractice, badge });
+        article.append(targetedPractice, badge);
+      }
       review.append(article);
     });
     const retry = document.createElement("button");
@@ -325,6 +344,64 @@
       window.location.reload();
     });
     resultPanel.replaceChildren(heading, title, score, boundary, standards, nextStudy, review, retry);
+    if (practicePlan) {
+      const progressStatus = document.createElement("p");
+      progressStatus.className = "mock-review-practice-status";
+      progressStatus.dataset.contentOriginal = "";
+      progressStatus.setAttribute("role", "status");
+      const nextRelatedLink = document.createElement("a");
+      nextRelatedLink.className = "mock-next-related-practice";
+      nextRelatedLink.dataset.contentOriginal = "";
+      const tracking = Boolean(attemptId && reviewSession && reviewLinks.length);
+      if (tracking) {
+        nextStudyCopy.hidden = true;
+        nextStudyCopy.after(progressStatus, nextRelatedLink);
+      }
+      nextStudyLink.dataset.contentOriginal = "";
+      if (reviewLinks.length) nextStudyHeading.dataset.contentOriginal = "";
+
+      let renderedLocale;
+      function activeLocale() {
+        const lang = document.documentElement.lang;
+        return lang === "en-SG" ? "en" : Object.hasOwn(localeCopy, lang) ? lang : "ko";
+      }
+      function syncReviewPractice() {
+        const locale = activeLocale();
+        renderedLocale = locale;
+        const copy = localeCopy[locale];
+        if (reviewLinks.length) nextStudyHeading.textContent = copy.title;
+        nextStudyLink.textContent = copy.workbook;
+        standardScores.forEach(function (element, index) {
+          const { correct, total } = standardResults[index];
+          element.textContent = copy.score(correct, total);
+        });
+        const workbookUrl = new URL(nextStudyLink.href);
+        if (workbookUrl.pathname.endsWith("/unit-workbook.html") && workbookUrl.searchParams.get("locale") !== locale) {
+          workbookUrl.searchParams.set("locale", locale);
+          nextStudyLink.href = "./unit-workbook.html" + workbookUrl.search + workbookUrl.hash;
+        }
+        const reviewed = new Set(tracking ? reviewSession.readReviewed(sessionStorage, exam.clusterId, attemptId, practicePlan.targetIds) : []);
+        reviewLinks.forEach(function ({ id, link, badge }) {
+          const url = new URL(link.href);
+          url.searchParams.set("locale", locale);
+          link.href = url.href;
+          link.textContent = copy.practice;
+          badge.hidden = !reviewed.has(id);
+          badge.textContent = copy.done;
+        });
+        if (!tracking) return;
+        const unfinished = reviewLinks.filter(entry => !reviewed.has(entry.id));
+        progressStatus.textContent = copy.count(reviewLinks.length - unfinished.length, reviewLinks.length);
+        nextRelatedLink.hidden = !unfinished.length;
+        nextRelatedLink.textContent = copy.next;
+        if (unfinished.length) nextRelatedLink.href = unfinished[0].link.href;
+      }
+      syncReviewPractice();
+      new MutationObserver(function () {
+        if (activeLocale() !== renderedLocale) syncReviewPractice();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+      window.addEventListener("pageshow", syncReviewPractice);
+    }
     const target = focusItem && document.getElementById(`mock-result-${focusItem}`);
     if (target) {
       window.GFIELDContentI18n?.refresh();

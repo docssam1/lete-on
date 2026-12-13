@@ -56,7 +56,7 @@
     ])
   });
   const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-25", global: "GFIELDContestFoundationsWorkbooks" });
-  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261211-1", global: "GFIELDGrade7MockReviewPractice" });
+  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-30", global: "GFIELDGrade7MockReviewPractice" });
   const FAILURE_COPY = {
     ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },
     en: { load: "The workbook could not be loaded. Please try again.", retry: "Retry", missing: "This workbook could not be found.", study: "Back to my study" },
@@ -199,6 +199,9 @@
   const requestedAudience = ["student","teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
   const requestedMode = ["workbook","recheck"].includes(query.get("mode")) ? query.get("mode") : "workbook";
   const mockReview = requestedAudience === "student" && window.GFIELDGrade7MockReviewPractice?.[requestedCluster];
+  const mockReviewSession = window.GFIELDGrade7MockReviewSession;
+  let mockStorage;
+  try { mockStorage = window.sessionStorage; } catch (_error) {}
   const mockQuestion = query.get("mockQuestion");
   const mockPracticeId = mockReview && Object.hasOwn(mockReview.targetIds, mockQuestion)
     ? mockReview.targetIds[mockQuestion] : null;
@@ -224,9 +227,9 @@
   };
   function c() { return COPY[state.locale]; }
   const mockLabels = {
-    ko: { practice: "관련 연습", back: "← 모의고사 결과로 돌아가기" },
-    en: { practice: "Related practice", back: "← Back to mock test results" },
-    "zh-Hans": { practice: "相关练习", back: "← 返回模拟测试结果" }
+    ko: { practice: "관련 연습", back: "← 모의고사 결과로 돌아가기", solved: "이번 복습에서 맞힌 문제예요." },
+    en: { practice: "Related practice", back: "← Back to mock test results", solved: "You answered this correctly in this review." },
+    "zh-Hans": { practice: "相关练习", back: "← 返回模拟测试结果", solved: "你在本次复习中答对了这道题。" }
   };
   function mockReturnLink() {
     const url = new URL("./" + mockReview.mockPage, location.href);
@@ -409,7 +412,9 @@
     const isExtra = problem === mockExtra;
     const isCorrect = response => isExtra ? response === problem.correct : source.evaluateResponse(problem, response);
     const hint = () => isExtra ? text(problem.hint) : source.hintFor(problem, state.locale);
-    if (problem.id === mockPracticeId) {
+    const targeted = problem.id === mockPracticeId;
+    const trackReview = targeted && mockAttempt && mockStorage && mockReviewSession && state.audience === "student" && state.mode === "workbook";
+    if (targeted) {
       card.id = "practice-" + problem.id;
       card.tabIndex = -1;
     }
@@ -425,15 +430,18 @@
     function recordResult(response,control){
       state.selected.set(problem.id,response);
       const feedback=card.querySelector(".choice-feedback");
+      const correct = isCorrect(response);
+      if (correct && trackReview) {
+        mockReviewSession.markReviewed(mockStorage, state.cluster, mockAttempt, mockReview.targetIds, mockQuestion);
+      }
       if (isExtra) {
-        const correct = isCorrect(response);
         control?.classList.toggle("is-correct", correct);
         feedback.className = "choice-feedback " + (correct ? "correct" : "wrong");
         feedback.replaceChildren();
         appendMathText(feedback, correct ? c().correct : c().wrong + " " + hint());
         return;
       }
-      if(isCorrect(response)){
+      if(correct){
         state.correct.add(problem.id); savePracticeProgress(); if(control) control.classList.add("is-correct"); feedback.className="choice-feedback correct"; feedback.textContent=c().correct;
         if(state.mode==="workbook"&&source.pack.workbookItems.every(function (item) { return state.correct.has(item.id); })){try{localStorage.setItem(completionKey,"complete-v1");}catch(_error){/* session progress remains visible */}syncModeControls();}
       }else{state.correct.delete(problem.id);savePracticeProgress();if(control)control.classList.remove("is-correct");feedback.className="choice-feedback wrong";feedback.replaceChildren();appendMathText(feedback,c().wrong+" "+source.hintFor(problem,state.locale));}
@@ -448,10 +456,17 @@
     }
     if(state.audience==="student"){
       const feedback=el("p","choice-feedback","");if(restored&&isCorrect(restored)){feedback.className="choice-feedback correct";feedback.textContent=c().correct;}else if(restored){feedback.className="choice-feedback wrong";appendMathText(feedback,c().wrong+" "+hint());}else if(state.correct.has(problem.id)){feedback.className="choice-feedback correct";feedback.textContent=c().correctSaved;}card.append(feedback);
-      if (state.mode === "workbook" && source.pack.studentSolutions) {
-        const explanation = el("details", "student-worked-solution screen-only");
-        explanation.append(el("summary", "", c().answer), mathEl("p", "", source.solutionFor(problem, state.locale)));
-        card.append(explanation);
+      if (!restored && trackReview && mockReviewSession.readReviewed(mockStorage, state.cluster, mockAttempt, mockReview.targetIds).includes(problem.id)) {
+        feedback.className = "choice-feedback correct";
+        feedback.textContent = mockLabels[state.locale].solved;
+      }
+      if (state.mode === "workbook" && (targeted || source.pack.studentSolutions)) {
+        const solution = isExtra ? text(problem.solution) : source.solutionFor(problem, state.locale);
+        if (solution) {
+          const explanation = el("details", "student-worked-solution screen-only");
+          explanation.append(el("summary", "", c().answer), mathEl("p", "", solution));
+          card.append(explanation);
+        }
       }
     }else{
       const answerValue=Array.isArray(problem.choices)&&typeof source.choiceLabel==="function"?source.choiceLabel(problem,source.solveItem(problem),state.locale):source.formatResult(problem)+(text(problem.unit)?" "+text(problem.unit):"");

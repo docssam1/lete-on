@@ -1,0 +1,46 @@
+(function (root) {
+  "use strict";
+  const forms = {
+    "7.NS.A": { examId: "gfield-grade7-ns-a-mock-v1", version: "2026-11-03-v1" },
+    "7.RP.A": { examId: "gfield-grade7-rp-a-mock-v1", version: "2026-11-04-v1" }
+  };
+  function scope(cluster, attemptId) {
+    if (!Object.hasOwn(forms, cluster) || !/^[a-f\d-]{8,40}$/.test(attemptId || "")) return null;
+    const form = forms[cluster];
+    return { key: `gfield:unit-mock:v1:${form.examId}`, version: form.version };
+  }
+  function read(storage, target, attemptId) {
+    const stored = JSON.parse(storage.getItem(target.key) || "null");
+    return stored?.id === attemptId && stored.formVersion === target.version && Array.isArray(stored.answers) &&
+      typeof stored.timeExpired === "boolean" && typeof stored.savedSummary === "boolean" ? stored : null;
+  }
+  function reviewed(stored, targetIds) {
+    const allowed = new Set(Object.values(targetIds));
+    const ids = Array.isArray(stored?.reviewedPracticeIds) ? stored.reviewedPracticeIds : [];
+    return [...new Set(ids.filter(id => allowed.has(id)))];
+  }
+  function readReviewed(storage, cluster, attemptId, targetIds) {
+    const target = scope(cluster, attemptId);
+    if (!target || !targetIds) return [];
+    try { return reviewed(read(storage, target, attemptId), targetIds); }
+    catch (_error) { return []; }
+  }
+  function markReviewed(storage, cluster, attemptId, targetIds, questionId) {
+    const target = scope(cluster, attemptId);
+    if (!target || !targetIds || !Object.hasOwn(targetIds, questionId)) return false;
+    try {
+      const stored = read(storage, target, attemptId);
+      if (!stored) return false;
+      const completed = reviewed(stored, targetIds);
+      const practiceId = targetIds[questionId];
+      if (!completed.includes(practiceId)) {
+        stored.reviewedPracticeIds = [...completed, practiceId];
+        storage.setItem(target.key, JSON.stringify(stored));
+      }
+      return true;
+    } catch (_error) { return false; }
+  }
+  const api = Object.freeze({ readReviewed, markReviewed });
+  if (root) root.GFIELDGrade7MockReviewSession = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof window === "undefined" ? globalThis : window);
