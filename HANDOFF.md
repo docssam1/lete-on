@@ -1,3 +1,9 @@
+### 2026-12-13 · 7학년 복습 기준별 재확인
+
+- 단원 모의고사 10종의 복습 계획에서 28개 주제의 ‘마무리 확인’을 연결했다. 선택한 학습 기준의 연습을 모두 맞히면 같은 기준의 새 문항이 열린다. 열리기 전에는 해당 연습과 남은 조건을 보여 준다. 단원 전체 완료와 전체 재확인은 전체 연습을 기준으로 한다. [부등식과 수직선 복습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-eeb&topic=inequalities-on-number-lines&locale=ko)
+- ‘내 공부’에서 들어오면 직접 정한 교과·경시 순서로 돌아갈 수 있고, 복습 계획에서는 같은 모의고사 결과가 열린다. 연습 기록은 기존 완료 표시와 기준별 집계 형식을 유지한다. 여러 탭 사이에 연습 문항 기록을 합치며, 재확인 답안은 탭을 다시 열 때 초기화된다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 28개 주제와 워크북의 실제 문항 대응, 두 탭 기록 합치기, 학생용 재확인에서 단원 전체로 바꿀 때의 이동, ‘내 공부’ 순서와 같은 응시 결과 복귀를 검수했다. 메인 `5c64ead3c`의 공개 파일 4개를 SHA-256으로 대조했다. 로컬 회귀 126건, 운영 13건을 통과했다. 운영 검사에서는 워크북 문항이 그려진 뒤 잠금 상태를 읽도록 대기 시점을 수정했다. 390px 모바일과 부등식 재확인의 한국어·영어·싱가포르 중국어 A4 각 2쪽을 확인했고, 로컬과 같은 화면 캡처 1개를 정리했다. 외장 `.scratch/boarding-grade7-standard-recheck-20261213`에 대조표와 검수 기록이 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49116715090)
+
 ### 2026-12-13 · 7학년 단원 모의고사 10종에서 복습 계획 열기
 
 - 기존 유리수·비례 관계·확률과 결과의 목록에 더해 식과 상황 표현, 방정식과 부등식, 축척 도면과 기하, 원·각·넓이·부피, 표본과 모집단, 두 집단의 분포 비교, 확률 모델과 모의실험까지 복습 계획을 연결했다. 추가한 7종의 56문항을 19개 주제로 대조했다. 채점 결과에서 오답·미응답에 해당하는 주제를 한 번씩 보여 주고, 선택한 워크북 개념과 같은 학습 기준의 연습·재확인 자료를 연다. 전부 맞힌 경우에는 해당 단원의 일반 계획을 연다. [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko) · [확률 모델과 모의실험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-models-mock-exam.html?locale=ko) · [7학년 학습 기준](https://www.thecorestandards.org/Math/Content/7/)

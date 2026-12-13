@@ -571,7 +571,7 @@ test("a Grade 7 review plan links its student recheck and keeps the My Study seq
     await recheck.click();
     const book = recheckBooks["7.SP.C.models"];
     const mode = page.locator('[data-mode="recheck"]');
-    await mode.waitFor();
+    await page.locator(".book-problem").first().waitFor();
     assert.equal(await mode.isDisabled(), true);
     for (const item of book.pack.workbookItems.filter(item => item.standardIds.includes(standard))) {
       await grade7Answer(page, item, book.solveItem(item));
