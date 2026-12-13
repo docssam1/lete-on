@@ -5430,6 +5430,62 @@ window.GFIELDContentTranslations = {
     "Enter your answer and check it against the public answer table.",
     "输入您的答案并根据公共答案表进行检查。"
   ],
+  "답을 입력하고 결과를 확인해요": [
+    "Enter your answers, then view your results.",
+    "输入答案后查看结果。"
+  ],
+  "A–E에서 고른 답이나 AIME 정수 답을 입력하고 ‘결과 보기’를 누르세요. 공개 정답표가 있는 회차는 자동으로 채점합니다. 정답표가 없는 회차는 문항별 정답 확인을 직접 표시해 주세요.": [
+    "Enter your A–E choices or AIME integer answers, then select ‘View results’. Papers with a public answer key are scored automatically. Otherwise, mark each question as correct, incorrect or unanswered.",
+    "输入 A–E 选项或 AIME 整数答案，然后点击“查看结果”。有公开答案表的试卷会自动评分；没有答案表时，请逐题标记答对、答错或未作答。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항.": [
+    "__GFIELD_0__ · __GFIELD_1__ questions.",
+    "__GFIELD_0__ · __GFIELD_1__ 题。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항 · __GFIELD_2__분.": [
+    "__GFIELD_0__ · __GFIELD_1__ questions · __GFIELD_2__ min.",
+    "__GFIELD_0__ · __GFIELD_1__ 题 · __GFIELD_2__ 分钟。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항 · 정수 답(0–999)": [
+    "__GFIELD_0__ · __GFIELD_1__ questions · Integer answers (0–999)",
+    "__GFIELD_0__ · __GFIELD_1__ 题 · 整数答案（0–999）"
+  ],
+  "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요.": [
+    "Enter the integer you wrote for each question (0–999), then select ‘View results’ to score your answers against the public key. Blank fields count as unanswered. You can adjust the topic and reasons for incorrect answers in the results.",
+    "输入每题写下的整数答案（0–999），然后点击“查看结果”，系统会根据公开答案表自动评分。空白项按未作答处理。你可以在结果页调整知识领域和错因。"
+  ],
+  "각 문항에 내가 쓴 정수 답(0–999)을 입력한 뒤 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 직접 표시해 주세요.": [
+    "Enter the integer you wrote for each question (0–999), then select ‘View results’. If no public answer key is available, mark each question as correct, incorrect or unanswered.",
+    "输入每题写下的整数答案（0–999），然后点击“查看结果”。如果该场没有公开答案表，请在每题的“答案判定”中手动标记答对、答错或未作答。"
+  ],
+  "A–E에서 고른 답을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요.": [
+    "Enter your A–E choices, then select ‘View results’ to score them against the public answer key. Blank fields count as unanswered. You can adjust the topic and reasons for incorrect answers in the results.",
+    "输入 A–E 选项后点击“查看结果”，系统会根据公开答案表自动评分。空白项按未作答处理。你可以在结果页调整知识领域和错因。"
+  ],
+  "A–E에서 고른 답을 입력한 뒤 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시하고 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 직접 표시해야 해요.": [
+    "Enter your A–E choices, mark each question as correct, incorrect or unanswered, then select ‘View results’. You’ll need to mark the answers yourself if no public key is available.",
+    "输入 A–E 选项后，在每题的“答案判定”中标记答对、答错或未作答，再点击“查看结果”。如果该场没有公开答案表，请自行判定答案。"
+  ],
+  "답이 바뀌었어요. ‘결과 보기’를 눌러 다시 확인해요.": [
+    "Your answer changed. Select ‘View results’ to check it again.",
+    "答案已更改。点击“查看结果”重新确认。"
+  ],
+  "이 탭에 임시 저장한 답안을 불러왔어요. 답안을 확인한 뒤 ‘결과 보기’를 누르세요.": [
+    "Your answers were restored from this tab’s temporary draft. Check them, then select ‘View results’.",
+    "已从此标签页的临时草稿中恢复答案。请核对后点击“查看结果”。"
+  ],
+  "이 회차는 공개 정답표가 없어요. 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시한 뒤 결과 보기를 누르세요.": [
+    "There is no public answer key for this paper. Mark each question as correct, incorrect or unanswered, then select ‘View results’.",
+    "该场没有公开答案表。请在每题的“答案判定”中标记答对、答错或未作答，再点击“查看结果”。"
+  ],
+  "먼저 답을 하나 이상 입력해 주세요. 빈칸은 자동으로 미응답 처리됩니다.": [
+    "Enter at least one answer first. Blank fields will count as unanswered.",
+    "请先输入至少一个答案。空白项会自动按未作答处理。"
+  ],
+  "선택한 회차의 공개 정답표로 채점하지 못했어요. 문항별 정답 확인을 직접 표시해 주세요.": [
+    "The public answer key could not score this paper. Mark each question yourself instead.",
+    "无法使用该场的公开答案表评分。请改为逐题手动判定。"
+  ],
   "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘정답표 대조’를 누르면 해당 회차의 공개 답안 키로 자동 채점합니다. 빈칸은 미응답으로 처리하며, 답과 진단은 이 화면에서만 사용합니다.": [
     "Enter the integer answer (0–999) you wrote for each question and click ‘Check Answer Table’ to automatically score using the public answer key for that round. Blank fields are treated as non-answers, and answers and diagnoses are used only on this screen.",
     "输入您为每个问题编写的整数答案 (0–999)，然后单击“检查答案表”以使用该轮的公共答案码自动评分。空白字段被视为非答案，答案和诊断仅在此屏幕上使用。"

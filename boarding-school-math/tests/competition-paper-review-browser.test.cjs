@@ -1267,8 +1267,8 @@ test("direct entry waits for a contest and keeps empty results out of view", asy
   assert.equal(await page.locator(".review-related").isVisible(), true);
   assert.equal(await page.locator(".review-report").isHidden(), true);
   await page.getByRole("button", { name: "결과 보기" }).click();
-  await page.waitForFunction(() => document.querySelector("#paper-error").textContent.includes("표시한 문제가 없습니다"));
-  assert.match(await page.locator("#paper-error").innerText(), /표시한 문제가 없습니다/);
+  await page.waitForFunction(() => document.querySelector("#paper-error").textContent.includes("먼저 답을 하나 이상 입력해 주세요"));
+  assert.match(await page.locator("#paper-error").innerText(), /먼저 답을 하나 이상 입력해 주세요/);
   assert.equal(await page.locator(".review-report").isHidden(), true);
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
   await page.close();
@@ -2110,5 +2110,87 @@ test("Math Kangaroo keeps answers in the tab for the exact student grade and pri
     assert.equal(await question(1).inputValue(), "B");
   } finally {
     await context.close();
+  }
+});
+
+test("untimed results score typed answers in AMC 8, AMC 10, AMC 12, and AIME without a separate key preview", async function () {
+  const cases = [
+    { program: "amc8", year: 2023, form: "", first: "D", second: "A", count: 25, graded: 25, locale: "ko" },
+    { program: "amc10", year: 2021, form: "C", first: "C", second: "A", count: 25, graded: 25, locale: "en" },
+    { program: "amc12", year: 2025, form: "A", first: "E", second: "A", count: 25, graded: 24, locale: "zh-Hans" },
+    { program: "aime", year: 2023, form: "II", first: "220", second: "000", count: 15, graded: 15, locale: "zh-Hans" }
+  ];
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    for (const row of cases) {
+      const { program, year, form, first, second, count, graded, locale } = row;
+      await page.goto(`${url}?${new URLSearchParams({ grade: "8", program, year, form, locale })}`);
+      const answers = page.locator(".paper-mark-row [data-field=answer]");
+      await answers.first().waitFor({ state: "attached" });
+      assert.equal(await answers.count(), count);
+      const gradeAction = { ko: "결과 보기", en: "View results", "zh-Hans": "查看结果" }[locale];
+      await page.waitForFunction(label => document.querySelector("#answer-entry-guide p").textContent.includes(label), gradeAction);
+      const firstInput = page.locator('[data-question="1"][data-field="answer"]');
+      const secondInput = page.locator('[data-question="2"][data-field="answer"]');
+      if (program === "aime") {
+        await firstInput.fill(first);
+        await secondInput.fill(second);
+      } else {
+        await page.locator(`.paper-mark-row:nth-child(1) [data-omr-choice="${first}"]`).click();
+        await page.locator(`.paper-mark-row:nth-child(2) [data-omr-choice="${second}"]`).click();
+      }
+      assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), false);
+      await page.locator('.review-form-actions button[type="submit"]').click();
+      await page.locator(".review-report").waitFor();
+      const counts = await page.locator(".paper-mark-row [data-field=status]").evaluateAll(nodes => {
+        const values = nodes.map(node => node.value);
+        return ["correct", "wrong", "blank", "unmarked"].map(status => values.filter(value => value === status).length);
+      });
+      assert.deepEqual(counts, [1, 1, graded - 2, count - graded], program);
+      assert.equal(await page.locator("#answer-key-result-note").isVisible(), true);
+      assert.match(await page.locator("#answer-key-result-note a").getAttribute("href"), new RegExp(`/${program}/${year}${form}/answers$`));
+      if (program === "aime") {
+        const wrongRow = page.locator('#report-review-items-list [data-review-question="2"]');
+        assert.equal(await wrongRow.getAttribute("data-review-answer"), "000");
+      }
+      if (program === "amc12") assert.equal(await answers.last().isDisabled(), true);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("answer-only submissions regrade edits and clear stale results when the last answer is removed", async function () {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${url}?grade=7&program=amc8&year=2023`);
+    const row = page.locator(".paper-mark-row").first();
+    const results = page.locator('.review-form-actions button[type="submit"]');
+    const report = page.locator(".review-report");
+    await row.locator('[data-omr-choice="A"]').click();
+    await results.click();
+    await report.waitFor();
+    assert.equal(await row.locator("[data-field=status]").inputValue(), "wrong");
+    await row.locator('[data-omr-choice="D"]').click();
+    await results.click();
+    await report.waitFor();
+    assert.equal(await row.locator("[data-field=status]").inputValue(), "correct");
+    await row.locator('[data-omr-choice="D"]').click();
+    await results.click();
+    assert.equal(await report.isVisible(), false);
+    await page.locator("#paper-error").waitFor();
+    assert.equal(await row.locator('[data-omr-choice="A"]').evaluate(button => button === document.activeElement), true);
+    await row.locator('[data-omr-choice="A"]').click();
+    await results.click();
+    await report.waitFor();
+    await row.locator("[data-field=status]").selectOption("unmarked");
+    await results.click();
+    await report.waitFor();
+    assert.equal(await row.locator("[data-field=status]").inputValue(), "unmarked");
+  } finally {
+    await page.close();
   }
 });

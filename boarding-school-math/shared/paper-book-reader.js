@@ -42,7 +42,7 @@
       if (valid && !input.value) { input.value = value; count += 1; }
     });
     if (count) {
-      say("book-draft-status", "이 탭에 임시 저장한 답안을 불러왔어요. 채점하려면 정답표를 대조해 주세요.");
+      say("book-draft-status", "이 탭에 임시 저장한 답안을 불러왔어요. 답안을 확인한 뒤 ‘결과 보기’를 누르세요.");
       document.dispatchEvent(new Event("gfield:paper-answers-restored"));
     }
   }

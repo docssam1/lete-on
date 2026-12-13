@@ -47,7 +47,7 @@
     for (let index = 0; index < entries.length; index += 1) {
       if (Object.hasOwn(voidedPoints, index + 1)) continue;
       const entry = entries[index];
-      const validAnswer = entry && (entry.answer == null || answerChoiceIds.includes(entry.answer) || (program === "aime" && /^(?:[0-9]|[1-9][0-9]{1,2})$/.test(entry.answer)));
+      const validAnswer = entry && (entry.answer == null || answerChoiceIds.includes(entry.answer) || (program === "aime" && /^[0-9]{1,3}$/.test(entry.answer)));
       if (!entry || !statusIds.includes(entry.status) || !validAnswer || !(entry.domain === "unclassified" || Object.prototype.hasOwnProperty.call(selectedDomainNames, entry.domain)) || !reasonIds.includes(entry.reason)
         || (entry.status === "wrong" && !wrongReasonIds.includes(entry.reason))
         || (entry.status === "blank" && !blankReasonIds.includes(entry.reason))
