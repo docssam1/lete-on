@@ -1,3 +1,12 @@
+### 2026-12-13 · Grade 7 표본과 두 집단의 분포
+
+- 7학년 로드맵에 ‘자료·통계·확률’ 지점을 추가했다. 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 기존 7.SP.C 확률 교재와 모의고사를 함께 연다. 새 교재는 각각 개념 세 차시, 연습 8문항, 재확인 4문항이다. 학년 비교·월별 계획·개념 지도에서도 열 수 있다. [보딩 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 7.SP.A는 표본을 뽑는 방법과 표본마다 달라지는 추정값을 비교한다. 7.SP.B는 두 점그래프의 눈금을 맞추고 중심·산포·겹침을 비교한다. 평균절대편차와 사분위범위를 실제 자료에 적용한다. ‘내 공부’에서 교과와 경시를 함께 담아 순서를 바꿀 수 있고, 다시 열면 같은 기기의 정답 기록과 재확인 진행이 이어진다. [표본과 모집단](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.A&locale=ko) · [두 집단의 분포 비교](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.B&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 교재와 진입점을 만들었다. Codex가 24문항의 답, 기준 태그, 겹치는 점과 중복값의 높이, 세 언어를 확인했다. 예제의 혼입 언어와 표의 설문 표시를 걷어 내고, 통계 기준에 맞춰 문항을 재분류했다. 기존 기하 교재의 로더 주소와 진행 키는 그대로 두었다. 학생용·교사용 A4에는 표와 점그래프가 나온다.
+- 2020 AMC 12 A 22번은 Areteem의 복습 자료 39쪽에서 본문 수식과 보기 배열을 Apple Vision과 직접 열람으로 확인했다. 수학 및 보기 순서는 기존 검수와 일치한다. 시행 책자 4회차 11문항의 표지·본문 대조, 점수별 인원표 9회차와 번역본 승인, 매쓰 캥거루 2019년의 공식 해설 7문항은 계속 남아 있다. [Areteem 자료 39쪽](https://areteem.org/blog/wp-content/uploads/2020/01/2020_AMC10A_12A.pdf#page=39)
+- 확률 교재에서 추가로 다룰 7.SP.C.5·6·7b·8c를 외장 `.scratch/boarding-grade7-statistics-20261213/next-grade7-probability.md`에 정리했다. 현재 7.SP.C에서 배울 수 있는 범위는 .7a와 .8a–b다. 검수 기록은 같은 외장 폴더에 있다.
+- 회귀 검사 221건이 통과했다. 메인 `ab189f901`의 공개 파일 15개 SHA-256이 운영과 일치했다. 한국어·영어·싱가포르 중국어로 단계 이동, 교과와 경시 순서 변경, 풀이를 이어서 하기와 재확인, 학생용·교사용 A4 교재 및 재확인지 24종 126쪽을 운영에서 다시 확인했다. 검수용 초기 A4 24개를 정리하고 최종 출력물을 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49099586349)
+
 ### 2026-12-13 · Grade 7 기하 워크북과 매쓰 캥거루 2019 해설
 
 - Grade 7 로드맵 ‘기하·혼합 문제’에 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피를 추가했다. 두 교재에서 각각 개념 세 차시, 연습 9문항, 재확인 3문항을 연다. 월별 계획·학년 비교·개념 지도에서도 열 수 있다. ‘내 공부’에서 2023 AMC 8과 함께 담아 순서를 바꾸고, 연습을 끝내면 완료와 재확인이 켜진다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 기하 기준](https://www.thecorestandards.org/Math/Content/7/G/)
