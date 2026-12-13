@@ -1,3 +1,10 @@
+### 2026-12-13 · AMC·AIME 채점 결과의 점수별 응시 인원
+
+- AMC 8·10·12와 AIME의 회차별 채점 결과에서 점수별 인원과 내 점수 위치를 보여 준다. 원자료가 인원 범위만 뒷받침할 때는 색 막대와 사선으로 하한과 상한을 표시한다. 자료에 없는 점수는 비워 두고 점수별 인원표에서 표본 범위와 출처를 확인할 수 있다. [2019 AMC 8 채점 결과](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2019&locale=ko)
+- 최근 60회차 중 51회차의 전체 또는 일부 인원 자료를 연결했다. 2019 AMC 10 A, 2026 AMC 10·12 A/B, 2019 AIME II, 2020 AOIME, 2022 AIME I/II의 인원 자료는 미확보다. 인원이 없는 회차는 공개 자료로 확인할 수 있는 기준점·평균·중앙값을 표시한다. MAA 공개 포털과 보존본 재확인 기록은 외장 `.scratch/boarding-score-histogram-20261213/source-check.md`에 있다. [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 UX Writing과 지필드 웹 UI 라이브러리 선택 스킬을 참고해 한국어, 영어, 싱가포르 중국어의 320px 세로·740px 가로·데스크톱에서 원자료와 막대·인원표·내 점수 위치를 확인했다. 회차·언어를 바꿔도 자료가 맞고 키보드로 표를 열 수 있다. 실행 기록과 캡처는 같은 외장 폴더에 있다.
+- 메인 `b97751ba4`를 배포했다. 운영 파일 5개의 SHA-256이 일치하고 운영에서 13회차를 세 언어로 확인했다. 회귀 58건은 전체 재실행에서 통과했다. 첫 동시 실행에서 날짜 입력 한 건에 시간 초과가 있었으며 해당 검사는 기존 운영판, 변경판 단독 실행, 전체 재실행에서 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49071570319)
+
 ### 2026-12-13 · 매쓰 캥거루 2019 기출 14문항의 개념 교재 연결
 
 - 2019년 키프로스 시행지 다섯 학년군의 14문항에서 판서와 채점 결과를 지필드 교재로 연결했다. 자릿값별 숫자 출현 횟수, 겉으로 드러난 면, 방정식, 포함배제, 참·거짓 경우, 최댓값·최솟값, 비와 단위율, 일차함수 차시를 연다. 2019–2026년 기출에서 교재로 바로 갈 수 있는 문항은 361개다. [9–10학년 18번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&grade=10&number=18&locale=ko)
