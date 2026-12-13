@@ -55,7 +55,7 @@
       Object.freeze({ src: "./learning/grade7-sp-c-unit-workbook.js?v=20261212-2", global: "GFIELDGrade7SPCUnitWorkbook" })
     ])
   });
-  const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-28", global: "GFIELDContestFoundationsWorkbooks" });
+  const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });
   const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-31", global: "GFIELDGrade7MockReviewPractice" });
   const FAILURE_COPY = {
     ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },

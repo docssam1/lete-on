@@ -940,3 +940,45 @@ test("Kangaroo casework review distinguishes the US and Cyprus papers and grade 
     assert.equal(tags.tagFor(year, form, "another-edition", question, item.sourceConcepts), null);
   }
 });
+
+test("Grade 3–4 part–whole review opens the exact lesson for each original edition", () => {
+  const board = require("../competition/kangaroo-paper-practice.js");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  const graph = require("../learning/boarding-concept-paths.js");
+  const workbook = workbooks["contest-primary-part-whole"];
+  assert.equal(workbook.validatePack(), true);
+  const items = [...workbook.pack.workbookItems, ...workbook.pack.recheckItems];
+  assert.deepEqual(items.map(workbook.formatResult), [19, 23, 50, 440, 21, 39].map(String));
+  const scripts = { ko: /\p{Script=Hangul}/u, en: /[a-z]/i, "zh-Hans": /\p{Script=Han}/u };
+  for (const [locale, script] of Object.entries(scripts)) {
+    for (const concept of workbook.pack.conceptPages) assert.match(concept.example[locale], script, concept.id);
+    for (const item of items) {
+      assert.match(workbook.hintFor(item, locale), script, `${item.id} ${locale} teacher hint`);
+      assert.match(workbook.solutionFor(item, locale), script, `${item.id} ${locale} solution`);
+    }
+    for (const index of [0, 2, 3]) {
+      const item = workbook.pack.workbookItems[index];
+      assert.match(workbook.renderVisual(item, locale), /<table\b/, `${item.id} ${locale} exercise table`);
+    }
+  }
+  const remaining = ["primary-subtract-known-parts", "#unit-concept-1"];
+  const overlap = ["primary-compare-overlapping-totals", "#unit-concept-2"];
+  const rows = [
+    [2019, 15, remaining], [2019, 17, overlap], [2019, 21, remaining], [2020, 20, remaining],
+    [2021, 8, overlap], [2021, 13, overlap], [2021, 19, remaining], [2022, 10, remaining],
+    [2022, 24, overlap], [2023, 12, remaining], [2024, 18, overlap]
+  ];
+  for (const [year, question, [tag, hash]] of rows) {
+    const form = "3-4";
+    const edition = board.editionFor(year, form).publisher;
+    const reference = board.referenceFor(year, form, question);
+    assert.equal(tags.tagFor(year, form, edition, question, reference.sourceConcepts), tag);
+    assert.equal(tags.tagFor(year, form, "us", question, reference.sourceConcepts), null);
+    assert.equal(tags.tagFor(year, form, edition, question, []), null);
+    const { node, path } = graph.studyForTags([tag]);
+    assert.deepEqual(node.grades, [3, 4]);
+    assert.equal(path.id, "number");
+    assert.equal(node.cluster, "contest-primary-part-whole");
+    assert.ok(node.href.endsWith(hash));
+  }
+});

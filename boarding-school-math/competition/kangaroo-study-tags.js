@@ -405,6 +405,9 @@
     },
     // Cyprus paper editions
     "2019:3-4:cyprus": {
+      15: ["separate-container-weight-from-water-weight", "primary-subtract-known-parts"],
+      17: ["subtract-shape-sums-to-find-the-star", "primary-compare-overlapping-totals"],
+      21: ["subtract-complements-to-count-an-animal-group", "primary-subtract-known-parts"],
       11: ["fill-the-complement-of-a-block-stack", "primary-count-cube-layers"],
       13: ["group-marble-trades-in-whole-batches", "primary-use-equal-groups"],
       16: ["subtract-the-cubes-already-in-a-three-by-three-stack", "primary-count-cube-layers"],
@@ -418,6 +421,7 @@
     },
     "2023:3-4:cyprus": {
       2: ["split-a-remaining-total-between-two-equal-coins", "primary-use-equal-groups"],
+      12: ["partition-a-map-total-in-two-directions", "primary-subtract-known-parts"],
       21: ["split-a-total-into-one-part-and-two-parts", "primary-use-equal-groups"],
       4: ["fill-the-square-by-matching-a-polyomino-complement", "primary-count-unit-squares"],
       6: ["reflect-and-combine-strokes-across-a-fold", "primary-turns-and-reflections"],
@@ -428,6 +432,7 @@
       7: ["restore-one-cube-to-a-stack", "primary-count-cube-layers"],
       3: ["count-unpainted-cells-by-row-and-column", "primary-count-unit-squares"],
       8: ["count-checkerboard-tiles-behind-a-poster", "primary-count-unit-squares"],
+      18: ["recover-a-total-from-three-pair-weights", "primary-compare-overlapping-totals"],
       15: ["match-opposite-sides-of-flipped-cards", "primary-turns-and-reflections"],
       17: ["use-column-addition-to-find-missing-digits", "primary-place-value-carry"],
     },
@@ -442,19 +447,25 @@
     "2020:3-4:mawhiba": {
       4: ["compare-unshaded-parts-in-equal-grids", "primary-count-unit-squares"],
       16: ["test-square-sticks-by-the-total-length", "primary-count-perimeter-length"],
+      20: ["subtract-two-covered-groups-from-the-total", "primary-subtract-known-parts"],
       23: ["split-a-key-into-connected-groups-of-five", "primary-turns-and-reflections"],
       24: ["assign-digits-by-place-value-and-repeated-letters", "primary-place-value-carry"],
     },
     "2021:3-4:mawhiba": {
+      8: ["compare-scales-to-isolate-one-ball", "primary-compare-overlapping-totals"],
+      13: ["use-a-change-in-total-to-find-the-unit-price", "primary-compare-overlapping-totals"],
       11: ["subtract-known-cube-colours-from-the-whole", "primary-count-cube-layers"],
       22: ["split-a-total-into-one-part-and-three-parts", "primary-use-equal-groups"],
+      19: ["subtract-disjoint-pair-sums-from-the-total", "primary-subtract-known-parts"],
       4: ["match-the-order-length-and-shading-of-sun-rays", "primary-turns-and-reflections"],
       7: ["remove-the-extra-amount-and-share-equally", "primary-sum-difference-bars"],
       18: ["balance-two-sums-by-turning-one-card", "primary-turns-and-reflections"],
     },
     "2022:3-4:mawhiba": {
       16: ["subtract-coloured-block-volumes-from-a-cube", "primary-count-cube-layers"],
+      10: ["find-a-missing-pair-from-a-total", "primary-subtract-known-parts"],
       1: ["trace-a-grid-route-with-six-moves", "primary-trace-grid-paths"],
+      24: ["combine-row-sums-to-find-a-missing-value", "primary-compare-overlapping-totals"],
       14: ["undo-folds-by-mirroring-the-punched-cell", "primary-turns-and-reflections"],
       19: ["add-horizontal-and-vertical-path-lengths", "primary-trace-grid-paths"],
       20: ["rotate-a-road-tile-to-match-the-exits", "primary-turns-and-reflections"],

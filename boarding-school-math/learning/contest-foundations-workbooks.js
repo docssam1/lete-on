@@ -102,7 +102,9 @@
     primaryGridPaths: tr("시작 칸과 바라보는 방향을 먼저 표시하세요. 한 칸 이동할 때마다 화살표 하나를 세고, 왼쪽·오른쪽 회전은 현재 진행 방향을 기준으로 해석하세요.", "Mark the starting cell and heading. Count one arrow for each square moved; left and right turns are relative to the direction you are facing.", "先标出起始格和朝向。每移动一格计一支箭头；左转和右转都以当前前进方向为准。"),
     primaryTurnReflect: tr("행과 열을 1부터 세고 회전 방향이나 대칭축을 표시하세요. 회전 뒤에도 점 이름과 순서를 유지하고, 세로축에 반사하면 같은 행의 반대편 열을 찾으세요.", "Number rows from the top and columns from the left, starting at 1. Keep each point's name and order after a turn; reflection over a vertical line keeps the row and swaps the matching columns.", "行号从上到下、列号从左到右，均从1开始。旋转后保留点的名称和顺序；关于竖直轴反射时，行号不变，列号换到另一侧对应的位置。"),
     primaryPlaceValue: tr("천·백·십·일의 자릿값을 구분하세요. 같은 자리의 10개를 다음 자리의 1개로 바꿔 올립니다. 가장 큰 수를 만들 때는 0이 아닌 가장 큰 숫자를 첫 자리에 두세요.", "Distinguish the thousands, hundreds, tens and ones places. Regroup 10 units of one place as 1 unit in the next place. To make the greatest number, put the greatest nonzero digit first.", "区分千位、百位、十位和个位。某一位满10个单位时，换成高一位的1个单位。组成最大数时，把最大的非零数字放在首位。"),
-    primaryPerimeter: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 칸 도형은 칸마다 네 변을 더한 뒤, 안쪽 공용 변 하나마다 2를 빼세요. 또는 바깥에 드러난 변만 세어도 됩니다. 길이가 n칸인 열린 직선에는 양 끝을 포함해 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. For a shape made of cells, count four sides per cell, then subtract 2 for each shared inside side. Or count only the exposed outside sides. An open straight run of n unit lengths needs n+1 posts, including both ends.", "周长是沿图形外侧走一圈的长度。格子图形先按每格四条边计数，再对每条内部共用边减去2；也可以只数外露边。长度为n个单位的开放直线段，连同两端需要n+1根柱子。")
+    primaryPerimeter: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 칸 도형은 칸마다 네 변을 더한 뒤, 안쪽 공용 변 하나마다 2를 빼세요. 또는 바깥에 드러난 변만 세어도 됩니다. 길이가 n칸인 열린 직선에는 양 끝을 포함해 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. For a shape made of cells, count four sides per cell, then subtract 2 for each shared inside side. Or count only the exposed outside sides. An open straight run of n unit lengths needs n+1 posts, including both ends.", "周长是沿图形外侧走一圈的长度。格子图形先按每格四条边计数，再对每条内部共用边减去2；也可以只数外露边。长度为n个单位的开放直线段，连同两端需要n+1根柱子。"),
+    primaryRemainingPart: tr("전체를 서로 겹치지 않는 부분으로 나누고, 알려진 부분을 먼저 더한 뒤 전체에서 빼세요. 전체를 다른 분류로 알면 그 분류의 부분을 먼저 더하세요.", "Split the whole into non-overlapping parts. Add the known parts, then subtract their sum from the whole. If another partition gives the whole, add that partition first.", "把整体分成互不重叠的部分。先加已知部分，再从整体中减去它们的和。如果要从另一种分类得到整体，就先把那种分类中的部分相加。"),
+    primaryOverlapTotals: tr("두 번 잰 값에서 변하지 않은 부분을 표시한 뒤 빼세요. 세 쌍의 합을 더할 때는 각 물건이 몇 번 들어가는지 세어 보세요. 각 물건이 두 번씩 들어갔다면 합계를 2로 나눠요.", "Mark the part that stays the same in both readings, then subtract. When adding the three pair totals, note how often each object appears; if each appears twice, divide by 2.", "先标出两次记录中相同且不变的部分，再相减。相加三个两两合计时，数一数每个物体出现几次；若每个都出现两次，就把总和除以2。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
@@ -2260,6 +2262,25 @@
   }
 
   function renderPrimaryVisual(item, locale) {
+    const partWholeVisuals = {
+      "fnd-primary-part-whole-01": {
+        caption: tr("세 묶음에 나뉜 스티커", "Stickers split into three groups", "分成三组的贴纸"),
+        headings: [tr("묶음", "Group", "组别"), tr("스티커 수", "Stickers", "贴纸数")],
+        rows: [["A", "16"], ["B", "13"], ["C", "?"], [tr("전체", "Total", "总数"), "48"]]
+      },
+      "fnd-primary-part-whole-03": {
+        caption: tr("같은 가방과 책을 넣어 잰 무게", "Mass readings for the same bag with books", "同一个袋子装入书本后的称重记录"),
+        headings: [tr("넣은 책", "Books in bag", "袋中书本"), tr("무게", "Mass", "质量")],
+        rows: [[tr("책 1권", "1 book", "1本书"), tr("230g", "230 g", "230克")], [tr("책 4권", "4 books", "4本书"), tr("380g", "380 g", "380克")]]
+      },
+      "fnd-primary-part-whole-04": {
+        caption: tr("두 물건씩 함께 잰 무게", "Masses of pairs of objects", "两件物品一起称得的质量"),
+        headings: [tr("함께 잰 물건", "Pair", "称重组合"), tr("무게", "Mass", "质量")],
+        rows: [["A+B", tr("220g", "220 g", "220克")], ["B+C", tr("300g", "300 g", "300克")], ["A+C", tr("360g", "360 g", "360克")]]
+      }
+    };
+    const partWholeVisual = partWholeVisuals[item.id];
+    if (partWholeVisual) return renderMiniWorkbookTable(partWholeVisual.caption, partWholeVisual.headings, partWholeVisual.rows, locale);
     const model = primaryGridVisuals[item.id];
     if (model?.kind === "sum-bars") return primarySumBarsSvg(model, locale);
     if (model?.kind === "area-compare") {
@@ -2305,6 +2326,51 @@
     foundation("primary-sum-difference-r01", "primarySumDifference", 28,
       tr("두 수의 합은 91이고 큰 수와 작은 수의 차는 35입니다. 작은 수는 얼마인가요?", "Two numbers have a sum of 91 and a difference of 35. What is the smaller number?", "两个数的和是91，较大数与较小数相差35。较小数是多少？"),
       tr("91−35=56은 같은 부분 두 개의 합입니다. 56÷2=28이므로 작은 수는 28입니다. 큰 수는 28+35=63입니다. 확인하면 28+63=91, 63−28=35입니다.", "91−35=56 is the total of the equal parts. Since 56÷2=28, the smaller number is 28. The greater number is 28+35=63; 28+63=91 and 63−28=35.", "91−35=56是两个相等部分的总和。56÷2=28，所以较小数是28。较大数为28+35=63；28+63=91，63−28=35。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryPartWholeWorkbook = foundationWorkbook("contest-primary-part-whole", {
+    title: tr("전체와 부분의 합", "Whole and part totals", "总量与部分的和"),
+    subtitle: tr("겹치지 않는 부분을 나누고, 같은 부분은 두 번 세지 않아요.", "Separate disjoint parts and avoid counting a shared part twice.", "分清互不重叠的部分，不要把共同部分重复计算。"),
+    scopeNotice: tr("한 가지 기준으로 나눈 부분은 서로 겹치지 않으며 같은 단위를 씁니다. 색깔과 모양처럼 다른 기준으로 나눈 경우는 구별해요.", "Parts in one partition are disjoint and use the same unit. Keep separate classifications, such as colour and shape, distinct.", "同一种分类中的部分互不重叠，且使用相同单位。要区分颜色、形状等不同分类。"),
+    conceptPages: [
+      {
+        id: "primary-remaining-part",
+        title: tr("알려진 부분을 빼어 남은 양 구하기", "Find the remaining part", "求剩余部分"),
+        body: tr("전체는 서로 겹치지 않는 부분을 모두 합친 양이에요. 그중 한 부분이 비어 있으면, 알고 있는 부분을 더해서 전체에서 빼요. 예를 들어 전체가 37이고 두 부분이 12와 9라면, 나머지는 37−(12+9)=16이에요. 전체가 바로 주어지지 않으면 다른 기준으로 나눈 부분을 더해 먼저 전체를 구해요.", "The whole is the sum of all its parts when they do not overlap. To find one missing part, add the known parts and subtract their sum from the whole. If the whole is 37 and two parts are 12 and 9, the remaining part is 37−(12+9)=16. If the whole is not given directly, first add the parts from another grouping.", "各部分互不重叠时，整体等于各部分的和。要求缺少的一个部分，就先把已知部分相加，再用整体减去这个和。若整体是37，两个部分是12和9，则剩余部分是37−(12+9)=16。若没有直接给出整体，先把另一种分法中的各部分相加求出整体。"),
+        example: tr("봉투 두 개에 카드가 25장과 19장 들어 있어 모두 44장이에요. 파랑 14장과 초록 11장을 빼면 빨강은 44−25=19장이에요. 세 색을 더하면 44장이 되는지 확인해요.", "Two envelopes contain 25 and 19 cards, for 44 cards altogether. The blue and green cards total 14+11=25, so the red cards are 44−25=19. Check that the three colours add to 44 cards.", "两个信封里分别有25张和19张卡片，共44张。蓝色14张、绿色11张，合计25张，所以红色有44−25=19张。检查三种颜色的卡片总数是否为44张。")
+      },
+      {
+        id: "primary-overlap-totals",
+        title: tr("공통 부분과 두 번 센 부분", "Shared parts and double counting", "共同部分与重复计数"),
+        body: tr("두 기록에 그대로 들어 있는 공통 부분은 빼면 없어져요. 그래서 두 기록을 빼면 바뀐 부분끼리의 차만 남습니다. 물건 A, B, C를 두 개씩 재면 합은 A+B, A+C, B+C 세 가지예요. 이 세 합을 더하면 A, B, C가 각각 두 번씩 들어갑니다. 각 물건을 한 번씩 적어 보며 확인하고, 세 합의 합을 2로 나누면 세 물건의 전체 무게를 얻어요.", "A shared part that stays unchanged cancels when two readings are subtracted, leaving only the difference between the changed parts. For three objects A, B and C, the pair readings are A+B, A+C and B+C. Adding them counts A, B and C twice each. Write each object once below the pair list to check the repeats; divide the sum of the three readings by 2 to find the total.", "两次记录中保持不变的共同部分相减后会抵消，只留下变化部分之间的差。三个物体A、B、C两两称重，会得到A+B、A+C、B+C。把这三个合计相加时，A、B、C各出现两次。把每个物体在配对表下各写一次，检查重复次数；再把三个合计的总和除以2，就得到三个物体的总质量。"),
+        example: tr("같은 상자에 물건을 담아 두 번 재었더니 27g과 32g이었어요. 상자의 무게는 같으므로 물건의 무게 차는 32−27=5g이에요. 세 물건을 두 개씩 재어 11g, 14g, 17g을 얻었다면 합은 42g이에요. 세 물건을 각각 두 번씩 쟀으니 실제 합은 42÷2=21g이에요.", "Two readings with objects in the same box were 27 g and 32 g. The box has the same mass both times, so the difference in the objects' masses is 32−27=5 g. Pair readings for three objects are 11 g, 14 g and 17 g, totalling 42 g. Each object was weighed twice, so their actual total mass is 42÷2=21 g.", "同一个箱子装入物品后称了两次，读数分别为27克和32克。箱子的质量不变，所以物品的质量差是32−27=5克。三个物体两两称重得到11克、14克和17克，合计42克。每个物体各称了两次，所以实际总质量是42÷2=21克。")
+      }
+    ],
+    teacherObservation: tr("첫 개념에서는 부분들이 겹치지 않는지 표시하고, 다른 분류로 전체를 구해야 할 때 먼저 더하게 하세요. 두 번째 개념에서는 두 기록의 공통 부분이 같은지 확인한 뒤 빼게 하세요. 세 쌍의 합에서는 각 물건을 한 번씩 적어 두 번 세었는지 확인하게 하세요.", "For the first concept, check that parts are disjoint and have learners find the whole first when it comes from another partition. For the second, confirm the shared part is unchanged before subtracting. For pair readings, list each object once and verify it was counted twice.", "第一个概念要检查各部分是否互不重叠；若整体来自另一种分类，先求整体。第二个概念要先确认共同部分没有变化再相减。两两称重时，把每个物体各写一次，检查它是否被计了两次。"),
+    reflection: tr("더하거나 빼기 전에 확인해요", "Check the parts first", "先检查各部分"),
+    reflectionPrompt: tr("겹치지 않는 세 부분으로 전체를 나눈 예를 만들고, 한 부분을 찾는 식을 쓰세요. 이어서 세 물건의 두 개씩 잰 합을 적고, 각 물건이 몇 번 들어가는지 설명하세요.", "Make an example of a whole split into three disjoint parts and write how to find one part. Then list the three pair readings of three objects and explain how often each object appears.", "自编一个把整体分成三个互不重叠部分的例子，并写出求其中一部分的方法。再列出三个物体两两合计的三条记录，说明每个物体出现几次。")
+  }, {
+    primaryRemainingPart: tr("남은 부분", "Remaining part", "剩余部分"),
+    primaryOverlapTotals: tr("공통 부분과 겹치는 합", "Shared parts and overlapping totals", "共同部分与重叠总量")
+  }, [
+    foundation("primary-part-whole-01", "primaryRemainingPart", 19,
+      tr("전체 48개의 스티커를 서로 겹치지 않는 A, B, C 세 묶음으로 나눴어요. A는 16개, B는 13개입니다. C에는 몇 개가 있나요?", "48 stickers are split into three disjoint groups A, B and C. A has 16 and B has 13. How many are in C?", "48张贴纸分成互不重叠的A、B、C三组。A组有16张，B组有13张。C组有多少张？"),
+      tr("A와 B를 먼저 더해요: 16+13=29개입니다. 전체에서 빼면 C=48−29=19개예요. 확인: 16+13+19=48개입니다.", "Add the known disjoint parts: 16+13=29. Then C=48−29=19. Check: 16+13+19=48.", "先加已知且互不重叠的部分：16+13=29。再求C=48−29=19。验算：16+13+19=48。")),
+    foundation("primary-part-whole-02", "primaryRemainingPart", 23,
+      tr("학급 표지는 파랑 32장, 노랑 18장이에요. 표지 하나는 색이 한 가지이고 모양도 한 가지예요. 별 모양 표지가 27장이고, 별이 아닌 표지는 모두 원 모양입니다. 원 모양 표지는 몇 장인가요?", "A class has 32 blue labels and 18 yellow labels. Each label has exactly one colour and one shape. 27 labels are star-shaped, and every non-star label is a circle. How many labels are circles?", "班级标签有32张蓝色、18张黄色。每张标签只有一种颜色和一种形状。星形标签有27张，其余标签都是圆形。圆形标签有多少张？"),
+      tr("색깔로 먼저 전체를 구해요: 32+18=50장입니다. 모양으로 나누면 별 27장과 원이 전체 50장을 이뤄요. 따라서 원은 50−27=23장입니다. 확인: 27+23=50장이고, 색깔 합도 32+18=50장입니다.", "Find the whole from the colour groups: 32+18=50 labels. The shape groups are stars and circles, so circles=50−27=23. Check: 27+23=50, and the colour total is also 32+18=50.", "先按颜色求整体：32+18=50张。按形状分类，星形和圆形合起来是50张，所以圆形有50−27=23张。验算：27+23=50，颜色总数也是32+18=50。")),
+    foundation("primary-part-whole-03", "primaryOverlapTotals", 50,
+      tr("같은 가방에 책 한 권을 넣어 재니 230g이었어요. 같은 가방에 똑같은 책 네 권을 넣어 재니 380g이었습니다. 책 한 권의 무게는 몇 g인가요?", "The same bag with one book weighs 230 g. The same bag with four identical books weighs 380 g. How much does one book weigh?", "同一个袋子装1本书时重230克，装4本相同的书时重380克。每本书重多少克？"),
+      tr("두 기록에서 변하지 않는 가방 무게를 빼면 책 세 권의 무게가 남아요. 380−230=150g이고, 책 한 권은 150÷3=50g입니다. 가방은 230−50=180g이에요. 확인: 180+50=230, 180+4×50=380입니다.", "Subtract the unchanged bag from the two readings: the difference is the mass of three extra books. 380−230=150 g, so one book weighs 150÷3=50 g. The bag weighs 230−50=180 g. Check: 180+50=230 and 180+4×50=380.", "两次记录中袋子的质量不变，相减后剩下3本书的质量差：380−230=150克。每本书重150÷3=50克。袋子重230−50=180克。验算：180+50=230，180+4×50=380。")),
+    foundation("primary-part-whole-04", "primaryOverlapTotals", 440,
+      tr("서로 다른 구슬이 든 세 상자 A, B, C를 두 상자씩 저울에 올렸어요. A와 B는 220g, B와 C는 300g, A와 C는 360g입니다. 세 상자 속 구슬의 무게는 모두 몇 g인가요?", "Three boxes A, B and C contain different beads. Weighing two boxes at a time gives 220 g for A and B, 300 g for B and C, and 360 g for A and C. What is the total mass of the beads in the three boxes?", "A、B、C三个盒子里装着不同的珠子。每次把两个盒子放上秤：A和B重220克，B和C重300克，A和C重360克。三个盒子里的珠子共重多少克？"),
+      tr("세 쌍의 무게를 더하면 220g+300g+360g=880g입니다. 각 상자의 구슬이 두 번씩 들어갔으므로 실제 전체 무게는 880g÷2=440g입니다. 확인: 440g×2=880g입니다.", "Add the three pair readings: 220 g+300 g+360 g=880 g. Each box's beads were counted twice, so the actual total mass is 880 g÷2=440 g. Check: 440 g×2=880 g.", "三组称重记录相加：220克+300克+360克=880克。每个盒子里的珠子都被计了两次，所以实际总质量为880克÷2=440克。验算：440克×2=880克。")),
+    foundation("primary-part-whole-r01", "primaryRemainingPart", 21,
+      tr("구슬 63개를 세 상자에 나눠 담았어요. 첫째 상자에는 18개, 둘째 상자에는 24개가 있어요. 셋째 상자에는 몇 개가 있나요?", "63 marbles are divided among three boxes. The first has 18 and the second has 24. How many are in the third?", "63颗弹珠分装在三个盒子里。第一个盒子有18颗，第二个有24颗。第三个盒子有多少颗？"),
+      tr("알려진 두 상자에는 18+24=42개가 있어요. 남은 수는 63−42=21개입니다. 확인: 18+24+21=63개입니다.", "The two known boxes contain 18+24=42 marbles. The remainder is 63−42=21. Check: 18+24+21=63.", "两个已知盒子共有18+24=42颗。剩下63−42=21颗。验算：18+24+21=63。"), true),
+    foundation("primary-part-whole-r02", "primaryOverlapTotals", 39,
+      tr("세 상자에 담긴 구슬을 두 상자씩 재니 22g, 26g, 30g이었어요. 세 상자 속 구슬은 모두 몇 g인가요?", "Weighing the beads in the three boxes two at a time gives 22 g, 26 g and 30 g. What is the total mass of the beads?", "三个盒子里的珠子每次取两盒称重，读数分别为22克、26克和30克。珠子总质量是多少？"),
+      tr("세 쌍의 무게를 더하면 22g+26g+30g=78g입니다. 각 상자 속 구슬이 두 번씩 들어가므로 실제 무게는 78g÷2=39g입니다. 확인: 39g×2=78g입니다.", "The three pair readings add to 22 g+26 g+30 g=78 g. Each box's beads are counted twice, so the actual mass is 78 g÷2=39 g. Check: 39 g×2=78 g.", "三组称重记录相加：22克+26克+30克=78克。每个盒子里的珠子都被计了两次，所以实际质量为78克÷2=39克。验算：39克×2=78克。"), true)
   ], renderPrimaryVisual);
 
   const primaryUnitSquaresWorkbook = foundationWorkbook("contest-primary-unit-squares", {
@@ -2458,6 +2524,7 @@
     "contest-primary-perimeter": primaryPerimeterWorkbook,
     "contest-primary-cube-layers": cubeLayersWorkbook,
     "contest-primary-equal-groups": equalGroupsWorkbook,
+    "contest-primary-part-whole": primaryPartWholeWorkbook,
     "contest-alternating-row-numbering": alternatingRowsWorkbook,
     "contest-decimal-rounding-boundaries": decimalBoundariesWorkbook,
     "contest-exposed-cube-faces": exposedCubeFacesWorkbook,
