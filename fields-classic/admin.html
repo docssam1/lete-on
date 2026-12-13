@@ -21,7 +21,7 @@ h1{font-size:18px;color:#16417C;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th{background:rgba(22,65,124,.06);color:#16417C;padding:8px 6px;text-align:center;border:1px solid #e8edf5;font-weight:800;white-space:nowrap}
 td{padding:6px;text-align:center;border:1px solid #e8edf5}
-td.name{text-align:left;font-weight:700;padding-left:10px}
+td.name{text-align:left;font-weight:700;padding-left:10px;white-space:nowrap}
 .cell{width:32px;height:28px;border-radius:6px;cursor:pointer;transition:.15s;display:inline-block;margin:0 auto}
 .cell.off{background:#f1f5f9;border:1.5px solid #e2e8f0}
 .cell.on{background:#16417C;border:1.5px solid #16417C}
@@ -90,6 +90,21 @@ td.name{text-align:left;font-weight:700;padding-left:10px}
 .adm-frame{width:100%;height:calc(100vh - 190px);min-height:520px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff}
 #adminApp [hidden]{display:none!important}
 .adm-note{font-size:11.5px;color:#64748b;margin:0 0 10px}
+.gm-pick{min-width:64px;height:30px;padding:0 10px;border-radius:8px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gm-pick.on{background:#e8eefa;border-color:#16417C;color:#16417C}
+.gm-pick:disabled{opacity:.45;cursor:default}
+.gm-wait{color:#94a3b8}
+#gmDlg{margin:auto;border:none;border-radius:14px;padding:20px;width:min(560px,92vw);box-shadow:0 20px 60px rgba(15,23,42,.3)}
+#gmDlg::backdrop{background:rgba(15,23,42,.4)}
+#gmDlg h3{margin:0 0 6px;font-size:16px}
+#gmDlgNote{margin:0 0 12px;font-size:12.5px;color:#64748b;line-height:1.5}
+.gm-group{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.gm-group>b{flex:none;width:46px;font-size:12px;color:#334155;padding-top:7px}
+.gm-group>div{display:flex;flex-wrap:wrap;gap:6px}
+.gm-book{min-width:46px;height:32px;padding:0 10px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer}
+.gm-book[aria-pressed=true]{background:#16417C;border-color:#16417C;color:#fff}
+#gmDlgMsg{margin:10px 0 0;font-size:12.5px;color:#16417C;min-height:18px}
+.gm-dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -272,7 +287,7 @@ function ensureStudent(name){
 }
 
 function renderMatrix(){
-  let html = '<thead><tr><th>승인번호</th><th>학생</th><th>구분</th><th>상태</th>';
+  let html = '<thead><tr><th>승인번호</th><th>학생</th><th>구분</th><th>상태</th><th>GM 권</th>';
   PRODUCTS.forEach(p => html += `<th>${p.name}</th>`);
   html += '<th></th></tr></thead><tbody>';
   S.students.forEach(name => {
@@ -284,6 +299,7 @@ function renderMatrix(){
     html += `<td class="name">${name}</td>`;
     html += `<td><span class="tag ${type}">${type==='internal'?'재원':'온라인'}</span></td>`;
     html += `<td><button class="btn ${active?'secondary':''} small" onclick="setStudentActive(decodeURIComponent('${encoded}'),${!active})">${active?'사용 중지':'다시 사용'}</button></td>`;
+    html += `<td>${gmCell(name,active)}</td>`;
     PRODUCTS.forEach(p => {
       const on = S.attendance[name].includes(p.id);
       html += `<td><button class="cell ${on?'on':'off'}" ${active?'':'disabled'} onclick="toggleCell(decodeURIComponent('${encoded}'),'${p.id}',this)" aria-label="${p.name} ${on?'열림':'닫힘'}"></button></td>`;
@@ -801,12 +817,68 @@ async function openGmSession(name,code){
   try{const m=await import('./question-bank/study-progress.js?v=20261117a');await m.login(code,name)}catch(e){}
 }
 
+// ===== GM 권 열기(원장 2026-12-13 「어드민 gm 권도 지정하여 열어줘」) =====
+// 회원 표에서 바로 권별로 연다. 저장은 GM 회원 탭과 같은 서버 함수(fields-members admin-gm, fields-auth 관리자 세션).
+// 기간 방식·시작 진도 같은 자세한 설정은 「GM 회원」 탭에서.
+const GM={state:{},err:'',books:[],picking:null};
+const gmBookName=id=>{const m=/^course-0([234])-([ag]\d)$/.exec(String(id||''));return m?`${m[1]}과정 ${m[2].toUpperCase()}`:`${Number(String(id).slice(5))}권`};
+async function gmApi(body){const m=await import('./question-bank/study-progress.js?v=20261117a');return m.memberCall(body)}
+async function loadGm(){
+  try{
+    if(!GM.books.length){const g=await import('./question-bank/gm-plan.js?v=20261129r');GM.books=g.FIELDS_BOOKS.slice()}
+    const d=await gmApi({action:'admin-access'});
+    GM.state={};(d.accounts||[]).forEach(a=>{GM.state[a.name]=a.gm||null});GM.err='';
+  }catch(e){GM.err=e.status===401||e.status===403?'login':'fail'}
+  renderMatrix();
+}
+function gmText(g){
+  if(!g)return '닫힘';
+  if(g.plan&&g.plan.mode==='book')return (g.books&&g.books.length)?g.books.map(gmBookName).join('·'):'고른 권 없음';
+  if(g.plan&&g.plan.mode==='period')return g.open?`기간 · ~${gmBookName((g.books||[]).at(-1))}`:'기간 · 닫힘';
+  return g.open?`정규 · ~${gmBookName((g.books||[]).at(-1))}`:'닫힘';
+}
+function gmCell(name,active){
+  if(GM.err==='login')return `<button class="btn secondary small" onclick="showAdmTab('gm')">GM 로그인</button>`;
+  if(GM.err)return `<button class="btn secondary small" onclick="loadGm()">다시 불러오기</button>`;
+  if(!GM.books.length)return '<span class="gm-wait">…</span>';
+  const g=GM.state[name],on=g&&g.open;
+  return `<button class="gm-pick ${on?'on':''}" ${active?'':'disabled'} onclick="openGmPicker(decodeURIComponent('${encodeURIComponent(name)}'))">${gmText(g)}</button>`;
+}
+function openGmPicker(name){
+  const g=GM.state[name];
+  GM.picking={name,books:new Set(g&&g.plan&&g.plan.mode==='book'?g.plan.books||[]:[]),period:!!(g&&g.plan&&g.plan.mode==='period')};
+  drawGmPicker();document.getElementById('gmDlg').showModal();
+}
+function drawGmPicker(){
+  const p=GM.picking;if(!p)return;
+  const groups=[['1과정',id=>id.startsWith('book-')],['2과정',id=>id.startsWith('course-02-')],['3과정',id=>id.startsWith('course-03-')],['4과정',id=>id.startsWith('course-04-')]];
+  document.getElementById('gmDlgTitle').textContent=`${p.name} · GM 권 열기`;
+  document.getElementById('gmDlgNote').textContent=p.period?'지금은 「기간」 방식이에요. 여기서 저장하면 고른 권만 여는 「권별」로 바뀌어요.':'고른 권만 열려요. 기한은 없어요. 아무 권도 고르지 않고 저장하면 닫혀요(1권 1단원 둘러보기만).';
+  document.getElementById('gmDlgBooks').innerHTML=groups.map(([label,test])=>{const ids=GM.books.filter(test);return ids.length?`<div class="gm-group"><b>${label}</b><div>${ids.map(id=>`<button type="button" class="gm-book" aria-pressed="${p.books.has(id)}" onclick="toggleGmBook('${id}')">${gmBookName(id).replace(/^\d과정 /,'')}</button>`).join('')}</div></div>`:''}).join('');
+  document.getElementById('gmDlgMsg').textContent=p.books.size?`열 권: ${[...p.books].sort((a,b)=>GM.books.indexOf(a)-GM.books.indexOf(b)).map(gmBookName).join(', ')}`:'고른 권 없음 — 저장하면 닫혀요';
+}
+function toggleGmBook(id){const b=GM.picking.books;b.has(id)?b.delete(id):b.add(id);drawGmPicker()}
+async function saveGmPicker(){
+  const p=GM.picking;if(!p)return;
+  const books=[...p.books].sort((a,b)=>GM.books.indexOf(a)-GM.books.indexOf(b));
+  const btn=document.getElementById('gmDlgSave'),msg=document.getElementById('gmDlgMsg');
+  btn.disabled=true;msg.textContent='저장하고 있어요…';
+  try{
+    const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    const d=await gmApi({action:'admin-gm',child:p.name,mode:books.length?'book':'none',books,startBook:books[0]||'book-01',startsOn:today,endsOn:null,extraBooks:0});
+    GM.state[p.name]=d.gm||null;GM.picking=null;document.getElementById('gmDlg').close();renderMatrix();
+    setApprovalStatus(`${p.name} — GM ${gmText(GM.state[p.name])} 열기로 저장했어요.`,"ok");
+  }catch(e){msg.textContent=`저장하지 못했어요: ${e.status===401||e.status===403?'GM 탭에서 관리자로 다시 로그인해 주세요':e.message}`}
+  finally{btn.disabled=false}
+}
+
 async function openAdmin(){
   document.getElementById('loginCard').hidden=true;
   document.getElementById('adminApp').hidden=false;
   try{
     await loadApprovalAccounts();
     showAdmTab(new URLSearchParams(location.search).get('tab')||'members');
+    loadGm();
   }catch(error){
     document.getElementById('adminApp').hidden=true;
     document.getElementById('loginCard').hidden=false;
@@ -850,5 +922,7 @@ if(savedToken) document.getElementById('ghKey').value = savedToken;
   try{if(await GFIELD_FIELDS_ADMIN_AUTH.getSession())await openAdmin()}catch(error){}
 })();
 </script>
+<dialog id="gmDlg"><h3 id="gmDlgTitle">GM 권 열기</h3><p id="gmDlgNote"></p><div id="gmDlgBooks"></div><p id="gmDlgMsg"></p>
+<div class="gm-dlg-foot"><button class="btn secondary small" type="button" onclick="GM.picking=null;document.getElementById('gmDlg').close()">취소</button><button class="btn small" id="gmDlgSave" type="button" onclick="saveGmPicker()">저장</button></div></dialog>
 </body>
 </html>
