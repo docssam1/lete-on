@@ -21,40 +21,68 @@
   const questionList = document.getElementById("mock-question-list");
   const progress = document.getElementById("mock-progress");
   const timer = document.getElementById("mock-timer");
+  const timerOption = document.getElementById("mock-use-timer");
+  const draftStatus = document.getElementById("mock-draft-status");
   const labels = "ABCDE";
   let secondsLeft = exam.durationMinutes * 60;
   let timerId = null;
   let submitted = false;
+  let currentAttemptId = null;
+  let deadline = null;
+  const isUnitMock = Boolean(attemptKey);
+  const timeBasedId = () => `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
+  const validAttemptId = value => typeof value === "string" && /^[a-f\d-]{8,40}$/.test(value);
 
   function setAttemptUrl(id) {
     const url = new URL(location.href);
     if (id) url.searchParams.set("mockAttempt", id);
     else url.searchParams.delete("mockAttempt");
     url.searchParams.delete("mockQuestion");
-    history.replaceState(history.state, "", url);
+    try { history.replaceState(history.state, "", url); } catch (_error) { /* The page can run without URL history. */ }
   }
-  function saveAttempt(timeExpired, savedSummary) {
-    if (!attemptKey) return null;
-    const id = crypto.randomUUID?.() || String(Date.now());
+  function writeAttempt(state) {
     try {
       sessionStorage.setItem(attemptKey, JSON.stringify({
-        id, formVersion: exam.formVersion, answers: [...answers], timeExpired, savedSummary
+        id: currentAttemptId, formVersion: exam.formVersion, answers: [...answers], ...state
       }));
-    } catch (_error) { return null; }
-    setAttemptUrl(id);
-    return id;
+      return true;
+    } catch (_error) { return false; }
   }
   function readAttempt(id) {
-    if (!attemptKey || !/^[a-f\d-]{8,40}$/.test(id || "")) return null;
+    if (id !== null && !validAttemptId(id)) return null;
     try {
       const stored = JSON.parse(sessionStorage.getItem(attemptKey));
-      if (stored?.id === id && stored.formVersion === exam.formVersion && Array.isArray(stored.answers) &&
-        stored.answers.length <= exam.items.length && stored.answers.every(pair => {
-          const item = Array.isArray(pair) && exam.items.find(candidate => candidate.id === pair[0]);
-          return item && Number.isInteger(pair[1]) && pair[1] >= 0 && pair[1] < item.choices.length;
-        }) && new Set(stored.answers.map(pair => pair[0])).size === stored.answers.length) return stored;
+      if (!validAttemptId(stored?.id) || (id !== null && stored.id !== id) || stored.formVersion !== exam.formVersion) return null;
+      const validAnswers = Array.isArray(stored.answers) && stored.answers.length <= exam.items.length && stored.answers.every(pair => {
+        const item = Array.isArray(pair) && pair.length === 2 && exam.items.find(candidate => candidate.id === pair[0]);
+        return item && Number.isInteger(pair[1]) && pair[1] >= 0 && pair[1] < item.choices.length;
+      }) && new Set(stored.answers.map(pair => pair[0])).size === stored.answers.length;
+      if (!validAnswers) return null;
+      if (stored.stage === "active") return stored.deadline === null ||
+        (Number.isSafeInteger(stored.deadline) && stored.deadline > 0) ? stored : null;
+      if (id !== null && (stored.stage === "submitted" || stored.stage === undefined) &&
+        typeof stored.timeExpired === "boolean" && typeof stored.savedSummary === "boolean") return stored;
     } catch (_error) { /* The mock remains available in a new session. */ }
     return null;
+  }
+  function saveDraft() {
+    const saved = writeAttempt({ stage: "active", deadline });
+    if (draftStatus) draftStatus.hidden = saved;
+    if (saved && new URLSearchParams(location.search).get("mockAttempt") !== currentAttemptId) setAttemptUrl(currentAttemptId);
+  }
+  function saveAttempt(timeExpired, savedSummary) {
+    if (!isUnitMock) return null;
+    const saved = writeAttempt({ stage: "submitted", timeExpired, savedSummary });
+    if (!saved) {
+      try { sessionStorage.removeItem(attemptKey); } catch (_error) { /* The tab may deny storage. */ }
+    }
+    setAttemptUrl(saved ? currentAttemptId : null);
+    return saved ? currentAttemptId : null;
+  }
+  function updateClock() {
+    secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    showTime();
+    if (!secondsLeft) renderResults(true);
   }
   function practiceLink(item, attemptId) {
     const practiceId = practicePlan?.targetIds[item.id];
@@ -98,7 +126,6 @@
     const prompt = document.createElement("h2");
     prompt.id = `mock-prompt-${item.id}`;
     prompt.setAttribute("aria-describedby", number.id);
-    if (index === 0) prompt.tabIndex = -1;
     addMath(prompt, item.prompt);
     const dataTable = createDataTable(item.dataTable);
     const choices = document.createElement("div");
@@ -110,7 +137,7 @@
       button.type = "button";
       button.className = "mock-choice";
       button.dataset.choiceIndex = String(choiceIndex);
-      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-pressed", String(answers.get(item.id) === choiceIndex));
       const mark = document.createElement("span");
       mark.className = "mock-choice-mark";
       mark.textContent = labels[choiceIndex];
@@ -119,12 +146,14 @@
       button.append(mark, value);
       button.addEventListener("click", function () {
         if (submitted) return;
+        if (deadline !== null && deadline <= Date.now()) { renderResults(true); return; }
         answers.set(item.id, choiceIndex);
         choices.querySelectorAll("button").forEach(function (option) {
           const selected = option === button;
           option.setAttribute("aria-pressed", String(selected));
         });
         updateProgress();
+        if (isUnitMock) saveDraft();
       });
       choices.append(button);
     });
@@ -192,7 +221,7 @@
     });
     const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus }; });
     const savedResult = restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
-      schemaVersion: "gfield-mock-result-v1", id: `mock-${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`,
+      schemaVersion: "gfield-mock-result-v1", id: `mock-${currentAttemptId || timeBasedId()}`,
       examId: exam.id, formVersion: exam.formVersion, grade: exam.grade,
       score: { correct: correctCount, answered: answers.size }, standards: standardResults, reviewFocuses: reviewFocuses,
       completedAt: new Date().toISOString()
@@ -415,29 +444,60 @@
       }
     }
   }
-  document.getElementById("mock-start").addEventListener("click", function () {
+  function showQuestions() {
     startPanel.hidden = true;
     examPanel.hidden = false;
     exam.items.forEach(function (item, index) { questionList.append(createQuestion(item, index)); });
-    showTime();
-    timerId = window.setInterval(function () {
-      secondsLeft -= 1;
+    timer.parentElement.hidden = isUnitMock && deadline === null;
+    updateProgress();
+    if (isUnitMock && deadline !== null) {
+      updateClock();
+      if (!submitted) timerId = window.setInterval(updateClock, 1000);
+    } else if (!isUnitMock) {
       showTime();
-      if (secondsLeft <= 0) renderResults(true);
-    }, 1000);
-    const firstPrompt = document.getElementById(`mock-prompt-${exam.items[0].id}`);
+      timerId = window.setInterval(function () {
+        secondsLeft -= 1;
+        showTime();
+        if (secondsLeft <= 0) renderResults(true);
+      }, 1000);
+    }
+    if (submitted) return;
+    const firstUnanswered = exam.items.find(item => !answers.has(item.id));
+    const target = firstUnanswered
+      ? document.getElementById(`mock-prompt-${firstUnanswered.id}`) : document.getElementById("mock-submit");
+    if (firstUnanswered) target.tabIndex = -1;
     window.GFIELDContentI18n?.refresh();
-    firstPrompt.focus({ preventScroll: true });
-    firstPrompt.closest(".mock-question").scrollIntoView({ behavior: "instant", block: "start" });
+    target.focus({ preventScroll: true });
+    (target.closest(".mock-question") || target).scrollIntoView({ behavior: "instant", block: "start" });
+  }
+  document.getElementById("mock-start").addEventListener("click", function () {
+    if (isUnitMock) {
+      currentAttemptId = window.crypto?.randomUUID?.() || timeBasedId();
+      deadline = timerOption?.checked === false ? null : Date.now() + secondsLeft * 1000;
+      saveDraft();
+    }
+    showQuestions();
   });
-  document.getElementById("mock-submit").addEventListener("click", function () { renderResults(false); });
+  document.getElementById("mock-submit").addEventListener("click", function () {
+    if (deadline !== null && deadline <= Date.now()) renderResults(true);
+    else renderResults(false);
+  });
   updateProgress();
   const params = new URLSearchParams(location.search);
-  if (attemptKey && params.has("mockAttempt")) {
+  if (isUnitMock) {
+    const hasAttemptId = params.has("mockAttempt");
     const restored = readAttempt(params.get("mockAttempt"));
     if (restored) {
+      currentAttemptId = restored.id;
       restored.answers.forEach(([item, choice]) => answers.set(item, choice));
-      renderResults(restored.timeExpired === true, restored, params.get("mockQuestion"));
-    } else setAttemptUrl(null);
+      if (restored.stage === "active") {
+        deadline = restored.deadline;
+        if (!hasAttemptId) setAttemptUrl(currentAttemptId);
+        showQuestions();
+      } else renderResults(restored.timeExpired === true, restored, params.get("mockQuestion"));
+    } else if (hasAttemptId) setAttemptUrl(null);
   }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && deadline !== null && !submitted) updateClock();
+  });
 })();

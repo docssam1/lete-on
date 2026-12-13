@@ -102,6 +102,53 @@ test("every Grade 7 mock item has different practice within the corresponding st
   }
 });
 
+test("Grade 7 unit mocks restore answers and honour the chosen time limit", async function () {
+  for (const [slug, timed, locale, toggle] of [
+    ["grade7-ns-a", true, "en", "Use the time limit"], ["grade7-rp-a", false, "zh-Hans", "启用答题时限"]
+  ]) {
+    const lesson = slug === "grade7-ns-a" ? exam : rpExam;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const clock = new Date("2026-12-13T04:00:00Z");
+      await page.clock.install({ time: clock });
+      const plain = new URL(`${slug}-mock-exam.html?locale=${locale}`, url);
+      await page.goto(plain.href);
+      const limit = page.getByRole("checkbox", { name: toggle });
+      assert.equal(await limit.isChecked(), true);
+      if (!timed) await limit.uncheck();
+      await page.locator("#mock-start").click();
+      const choice = page.locator(".mock-question").first().locator(".mock-choice").nth(lesson.items[0].answer);
+      await choice.click();
+      const attempt = new URL(page.url()).searchParams.get("mockAttempt");
+      assert.ok(attempt);
+      const timer = page.locator("#mock-timer");
+      assert.equal(await timer.isVisible(), timed);
+      await page.clock.setSystemTime(clock.getTime() + (timed ? 601000 : 3600000));
+      await page.reload();
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#mock-results").isVisible(), false);
+      assert.equal(await page.evaluate(() => document.activeElement.id), `mock-prompt-${lesson.items[1].id}`);
+      if (timed) assert.match(await timer.innerText(), /^(?:29:5[6-9]|30:0[0-2])$/u);
+      else assert.equal(await timer.isVisible(), false);
+      await page.goto(plain.href);
+      assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attempt);
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+
+      if (timed) {
+        await page.clock.setSystemTime(clock.getTime() + 2401000);
+        await page.reload();
+      } else await page.locator("#mock-submit").click();
+      assert.equal(await page.locator("#mock-results-score strong").textContent(), "1 / 14");
+      assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attempt);
+      await page.reload();
+      assert.equal(await page.locator("#mock-results-score strong").textContent(), "1 / 14");
+      const summaries = await page.evaluate(id => GFIELDLocalLearningRecord.storage.loadGfieldMockResultHistory(id), lesson.id);
+      assert.equal(summaries.length, 1);
+      assert.equal(summaries[0].score.answered, 1);
+    } finally { await page.close(); }
+  }
+});
+
 test("the two public unit mocks link missed items to practice and restore the same result", async function () {
   for (const [mock, itemNumber, entryLocale, returnLocale, width] of [
     [exam, 3, "ko", "en", 390], [exam, 5, "en", "zh-Hans", 1440],
@@ -187,6 +234,7 @@ test("the practice can open without session storage and leaves the mock result o
     }));
     await page.goto(url + "?locale=ko");
     await page.locator("#mock-start").click();
+    assert.equal(await page.locator("#mock-draft-status").isVisible(), true);
     await page.locator("#mock-submit").click();
     const link = page.locator("#mock-result-ns-a-m03 a");
     assert.equal(await page.locator(".mock-next-related-practice").count(), 0);
@@ -315,7 +363,7 @@ test("the Grade 7 proportional mock shows stacked fractions, stores its aggregat
   const rpUrl = new URL("grade7-rp-a-mock-exam.html", url).href;
   await page.goto(rpUrl, { waitUntil: "networkidle" });
   assert.match(await page.locator("h1").innerText(), /비와 비례 관계[\s\S]*단원 모의고사/);
-  assert.equal(await page.locator("input").count(), 0);
+  assert.equal(await page.locator("input:not(#mock-use-timer)").count(), 0);
   await page.getByRole("button", { name: "모의고사 시작" }).click();
   assert.equal(await page.locator(".mock-question").count(), 14);
   assert.ok(await page.locator('.mock-question .math-fraction[aria-label="3분의 2"]').count() > 0, "fractions stay typeset as stacked math");
@@ -343,7 +391,7 @@ test("the mock hides answers until submission and returns only this attempt's it
   await page.goto(url, { waitUntil: "networkidle" });
   assert.match(await page.locator("h1").innerText(), /유리수 연산[\s\S]*단원 모의고사/);
   assert.match(await page.locator("#mock-start-panel").innerText(), /이름이나 외부 성적을 입력하지 않아요/);
-  assert.equal(await page.locator("input").count(), 0, "the mock must not request school scores or personal identifiers");
+  assert.equal(await page.locator("input:not(#mock-use-timer)").count(), 0, "the mock must not request school scores or personal identifiers");
   await page.getByRole("button", { name: "모의고사 시작" }).click();
   assert.equal(await page.locator(".mock-question").count(), 14);
   assert.equal(await page.locator("#mock-timer").innerText(), "40:00");

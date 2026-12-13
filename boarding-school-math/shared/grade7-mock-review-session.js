@@ -12,6 +12,7 @@
   function read(storage, target, attemptId) {
     const stored = JSON.parse(storage.getItem(target.key) || "null");
     return stored?.id === attemptId && stored.formVersion === target.version && Array.isArray(stored.answers) &&
+      (stored.stage === "submitted" || stored.stage === undefined) &&
       typeof stored.timeExpired === "boolean" && typeof stored.savedSummary === "boolean" ? stored : null;
   }
   function reviewed(stored, targetIds) {

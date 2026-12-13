@@ -14747,7 +14747,7 @@ window.GFIELDContentTranslations = {
   ],
   "이번 회차 정답 · __GFIELD_0__문항 응답": [
     "correct · __GFIELD_0__ answered",
-    "题答对 · 已作答 __GFIELD_0__ 题"
+    "答对题数 · 已作答 __GFIELD_0__ 题"
   ],
   "이번 지필드 모의고사의 결과 요약을 이 기기에 저장했어요. 이름·학교 성적·문항별 답은 저장하지 않습니다. 이 점수는 다른 회차·학년과 같은 기준으로 비교한 값이 아니며, 학년 등급을 판정하지 않아요.": [
     "I saved a summary of the results of this GFIELD mock test on this device. Names, school grades, and answers to each question are not saved. This score is not compared to other rounds and grades, and does not determine grade level.",
@@ -18604,6 +18604,18 @@ window.GFIELDContentTranslations = {
   "공식 학습 범위 보기 ↗": [
     "View official study scope ↗",
     "查看官方研究范围↗"
+  ],
+  "제한 시간 사용": [
+    "Use the time limit",
+    "启用答题时限"
+  ],
+  "문항별 답은 이 탭에서 이어 풀 수 있어요. 제출한 결과 요약은 이 기기에 저장돼요. 이름이나 외부 성적을 입력하지 않아요.": [
+    "You can resume with your answers in this tab. After you submit, the result summary stays on this device. You do not need to enter your name or school grades.",
+    "你可以在此标签页继续答题。提交后的成绩摘要保存在此设备上。无需填写姓名或学校成绩。"
+  ],
+  "답안을 저장할 수 없어요. 제출할 때까지 이 화면을 열어 두세요.": [
+    "Your answers couldn’t be saved here. Keep this page open until you submit.",
+    "此标签页无法保存答案。请保持页面打开，直到提交。"
   ],
   "14문항을 40분 동안 풀어요. 답을 고친 뒤 제출할 수 있고, 제출 전에는 정답과 풀이가 보이지 않습니다. 이름이나 외부 성적을 입력하지 않아요. 결과 요약은 이 기기에만 저장됩니다.": [
     "Solve 14 questions in 40 minutes. You can edit your answer and then submit it, but the correct answer and solution will not be visible until you submit it. I do not enter my name or external grades. Results summaries are stored only on this device.",
