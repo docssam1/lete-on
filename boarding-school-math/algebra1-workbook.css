@@ -23,6 +23,10 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .controls-row button:focus-visible,.controls-row select:focus-visible,.workbook-header a:focus-visible { outline:3px solid #a789d1; outline-offset:3px; }
 .controls-row button:disabled { opacity:.6; cursor:wait; }
 #workbook-status { margin:12px 0 0; color:var(--book-muted); font-size:13px; }
+.course-progress-summary,.course-progress-status { margin:6px 0 0; color:var(--book-muted); font-size:13px; }
+.course-lesson-complete { display:flex; align-items:center; gap:10px; min-height:44px; margin-top:5mm; color:var(--book-violet-dark); font-size:11pt; font-weight:750; cursor:pointer; }
+.course-lesson-complete input { width:20px; height:20px; margin:0; accent-color:var(--book-violet); }
+.course-lesson-complete:focus-within { outline:3px solid #a789d1; outline-offset:3px; }
 .workbook-pages { width:min(210mm,calc(100% - 32px)); margin:24px auto 56px; outline:none; }
 .print-page { position:relative; width:100%; min-height:297mm; margin:0 auto 20px; padding:17mm 17mm 16mm; overflow:hidden; border:1px solid var(--book-rule); background:var(--book-paper); box-shadow:0 8px 28px rgba(38,28,55,.08); break-after:page; page-break-after:always; }
 .print-page:last-child { break-after:auto; page-break-after:auto; }

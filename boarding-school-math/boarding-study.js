@@ -59,7 +59,9 @@
     });
   });
   [["prealgebra", "Pre-Algebra"], ["algebra1", "Algebra 1"], ["algebra2", "Algebra 2"], ["geometry", "Geometry"], ["precalculus", "Precalculus"]].forEach(function (course) {
-    register({ id: course[0], kind: "curriculum", grade: "course", title: course[1], label: "교과 · 과정별", description: "지필드 개념 수업과 단원 연습", href: "./" + course[0] + "-workbook.html?edition=student" });
+    const id = model.canonicalCourseId(course[0]);
+    const courseSource = window.GFIELDUSStudyCatalog?.find(entry => entry.id === id);
+    register({ id: course[0], kind: "curriculum", grade: "course", title: course[1], course: courseSource, label: "교과 · 과정별", description: "지필드 개념 수업과 단원 연습", href: "./" + course[0] + "-workbook.html?edition=student" });
   });
   Object.keys(practiceGrades).forEach(function (program) {
     const archive = library.archiveFor(program);
@@ -237,15 +239,24 @@
       if (!state.items.includes(id)) state.items.push(id);
     }, message, "study-add-" + id);
   }
-  function openLink(item, text, primary) {
-    const node = link(text, item.href + "&study=1&studyGrade=" + roadmapGrade, primary);
+  function courseProgress(item) {
+    if (!item.course) return null;
+    try { return model.readCourseProgress(localStorage, item.course.id, item.course.units); }
+    catch (_error) { return null; }
+  }
+  function openLink(item, text, primary, progress = courseProgress(item)) {
+    let href = item.href + "&study=1&studyGrade=" + roadmapGrade;
+    if (progress?.completedCount && progress.firstUnfinished) href += "#" + progress.firstUnfinished;
+    const node = link(text, href, primary);
     node.addEventListener("click", function () {
       // Opening a resource records a visit, never a completion or a diagnostic result.
       save(function (state) { state.opened[item.id] = Date.now(); }, "");
     });
     return node;
   }
-  function studyState(item) {
+  function studyState(item, progress) {
+    if (progress?.complete) return "complete";
+    if (progress?.completedCount) return "started";
     if (item.kind === "notebook-question") return plan.opened[item.id] ? "started" : "new";
     if ((item.kind === "curriculum" && Number.isInteger(item.grade)) || item.workbook) {
       try {
@@ -265,9 +276,17 @@
     }
     return plan.opened[item.id] ? "started" : "new";
   }
-  function decorateStudy(container, item, label, status = studyState(item)) {
+  function decorateStudy(container, item, label, status, progress) {
     container.dataset.studyState = status;
     if (status === "new") return;
+    if (progress?.completedCount && !progress.complete) {
+      const locale = language.current();
+      const count = locale === "en" ? progress.completedCount + " of " + progress.total + " lessons complete"
+        : locale === "zh-Hans" ? "已完成" + progress.completedCount + "课，共" + progress.total + "课"
+          : progress.completedCount + "/" + progress.total + "차시 완료";
+      label.after(element("span", count, "study-progress-badge"));
+      return;
+    }
     const badge = element("span", status === "started" ? "열어 봄" : item.year ? "시험 완료" : "워크북 완료", "study-progress-badge");
     label.after(badge);
   }
@@ -281,12 +300,13 @@
     if (!item) return;
     const scene = element("article", "", "study-scene");
     const label = element("span", item.label, "study-item-kind");
-    const status = studyState(item);
+    const progress = courseProgress(item);
+    const status = studyState(item, progress);
     const prompt = status === "complete" ? "다시 공부하기" : status === "started" ? "이어서 공부하기" : "공부 시작하기";
     scene.append(label, element("h2", studyTitle(item)));
     if (item.description) scene.append(element("p", item.description));
-    scene.append(openLink(item, prompt, true));
-    decorateStudy(scene, item, label, status);
+    scene.append(openLink(item, prompt, true, progress));
+    decorateStudy(scene, item, label, status, progress);
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
       const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
       const actions = element("div", "", "study-actions");
@@ -314,7 +334,8 @@
       const row = element("li");
       const label = element("span", item.label, "study-item-kind");
       row.append(label);
-      decorateStudy(row, item, label);
+      const progress = courseProgress(item);
+      decorateStudy(row, item, label, studyState(item, progress), progress);
       const title = studyTitle(item);
       const choose = button(title, function () { save(function (state) { state.active = id; }, title + "을 골랐어요.", choose.id); }, "study-item-title");
       choose.id = "study-item-" + id;
@@ -592,7 +613,7 @@
       refreshNotebookCatalog();
       return;
     }
-    if (event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey || event.key === competitionSeriesStorageKey ||
+    if (event.key?.startsWith("gfield-us-course-progress:") || event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey || event.key === competitionSeriesStorageKey ||
         event.key?.startsWith("gfield-unit-workbook:") || event.key?.startsWith("gfield-clinic-workbook:")) {
       render();
       return;

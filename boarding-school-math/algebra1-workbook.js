@@ -10,6 +10,57 @@
   const heading = document.getElementById("workbook-title");
   const workbookTitle = window.GFIELDContentI18n?.sourceText(heading) || heading?.textContent || course.title;
   const query = new URLSearchParams(location.search);
+  const progressModel = window.GFIELDStudyPlan;
+  const progressCourseId = progressModel?.canonicalCourseId(course.id);
+  let courseProgress = { total: 0, completedCount: 0, completed: [], firstUnfinished: "", complete: false };
+  let progressError = "";
+  const progressSummary = document.createElement("p");
+  progressSummary.id = "course-progress-summary";
+  progressSummary.className = "screen-only course-progress-summary";
+  progressSummary.setAttribute("aria-live", "polite");
+  progressSummary.dataset.contentOriginal = "";
+  const progressStatus = document.createElement("p");
+  progressStatus.id = "lesson-progress-status";
+  progressStatus.className = "screen-only course-progress-status";
+  progressStatus.setAttribute("role", "status");
+  progressStatus.dataset.contentOriginal = "";
+
+  function progressLocale() {
+    const locale = window.GFIELDContentI18n?.current() || document.documentElement.lang;
+    return locale === "en-SG" ? "en" : ["ko", "en", "zh-Hans"].includes(locale) ? locale : "ko";
+  }
+
+  function progressCopy(locale) {
+    return {
+      ko: { label: "이 차시 공부 완료", summary: count => "전체 과정 · " + count + "/" + courseProgress.total + "차시 완료", failed: "저장할 수 없어 완료 표시를 되돌렸어요. 브라우저 저장 설정을 확인해 주세요.", readFailed: "진도를 읽지 못했어요. 브라우저 저장 설정을 확인해 주세요." },
+      en: { label: "Mark this lesson complete", summary: count => "Whole course · " + count + " of " + courseProgress.total + " lessons complete", failed: "Could not save. The checkbox was restored to the saved state. Check browser storage settings.", readFailed: "Could not read progress. Check browser storage settings." },
+      "zh-Hans": { label: "标记本课已完成", summary: count => "全课程 · 已完成" + count + "课，共" + courseProgress.total + "课", failed: "无法保存，已恢复为实际保存状态。请检查浏览器存储设置。", readFailed: "无法读取学习进度。请检查浏览器存储设置。" }
+    }[locale];
+  }
+
+  function renderCourseProgress() {
+    const copy = progressCopy(progressLocale());
+    const visible = progressCourseId && editionSelect.value === "student";
+    progressSummary.hidden = !visible || !courseProgress.total;
+    progressStatus.hidden = !visible || !progressError;
+    progressSummary.textContent = copy.summary(courseProgress.completedCount);
+    progressStatus.textContent = copy[progressError] || "";
+    host.querySelectorAll("[data-course-lesson-complete]").forEach(function (input) {
+      input.checked = courseProgress.completed.includes(input.dataset.lessonId);
+      input.nextElementSibling.textContent = copy.label;
+    });
+  }
+
+  function refreshCourseProgress() {
+    if (!progressCourseId || editionSelect.value !== "student") return renderCourseProgress();
+    try {
+      courseProgress = progressModel.readCourseProgress(localStorage, progressCourseId, course.units);
+      progressError = "";
+    } catch (_error) {
+      progressError = "readFailed";
+    }
+    renderCourseProgress();
+  }
 
   const checkAttempt = query.get("checkAttempt");
   const checkCourse = course.id === "gfield-algebra-1-v1" ? "algebra-1" : course.id;
@@ -113,10 +164,10 @@
     sheet.append(example);
     labelPage(sheet);
     host.append(sheet);
-    if (edition === "student") addPracticePage(unitIndex, lesson, lessonIndex);
+    if (edition === "student") addPracticePage(unit, unitIndex, lesson, lessonIndex);
     else addTeacherKeyPage(unitIndex, lesson, lessonIndex);
   }
-  function addPracticePage(unitIndex, lesson, lessonIndex) {
+  function addPracticePage(unit, unitIndex, lesson, lessonIndex) {
     const sheet = page("practice-page");
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0") + " 연습"));
     sheet.append(node("h2", "practice-title", lesson.title));
@@ -129,6 +180,16 @@
       item.append(node("div", "work-lines", "풀이"));
       practice.append(item);
     });
+    if (progressCourseId) {
+      const label = node("label", "course-lesson-complete screen-only");
+      const input = node("input");
+      input.type = "checkbox";
+      input.dataset.courseLessonComplete = "";
+      input.dataset.lessonId = "lesson-" + unit.id + "-" + (lessonIndex + 1);
+      label.dataset.contentOriginal = "";
+      label.append(input, node("span", "", progressCopy(progressLocale()).label));
+      practice.append(label);
+    }
     sheet.append(practice);
     labelPage(sheet);
     host.append(sheet);
@@ -174,6 +235,7 @@
     printButton.textContent = edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
     printButton.disabled = false;
     if (checkReturn) (linkedLesson() || document.querySelector(".workbook-controls")).prepend(checkReturn);
+    refreshCourseProgress();
   }
   course.units.forEach(function (unit, index) {
     const option = node("option", "", String(index + 1).padStart(2, "0") + " · " + unit.title);
@@ -184,6 +246,24 @@
   unitSelect.addEventListener("change", render);
   editionSelect.addEventListener("change", render);
   printButton.addEventListener("click", function () { window.print(); });
+  host.addEventListener("change", function (event) {
+    const input = event.target.closest("[data-course-lesson-complete]");
+    if (!input || !progressCourseId) return;
+    try {
+      courseProgress = progressModel.setCourseLessonCompleted(localStorage, progressCourseId, course.units, input.dataset.lessonId, input.checked);
+      progressError = "";
+    } catch (_error) {
+      refreshCourseProgress();
+      progressError = "failed";
+    }
+    renderCourseProgress();
+  });
+  document.querySelector("[data-boarding-language-buttons]")?.addEventListener("click", renderCourseProgress);
+  window.addEventListener("pageshow", refreshCourseProgress);
+  window.addEventListener("storage", function (event) {
+    if (progressCourseId && (event.key === progressModel.courseProgressKey(progressCourseId) || event.key === null)) refreshCourseProgress();
+  });
+  if (status) status.after(progressSummary, progressStatus);
   render();
   const startLesson = linkedLesson();
   if (startLesson) {

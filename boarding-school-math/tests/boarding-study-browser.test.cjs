@@ -214,6 +214,42 @@ test("the mixed list reads completion from the exact paper and workbook", async 
   }
 });
 
+test("a US course records completed lessons and resumes without marking a visit as completion", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(base + "/boarding-roadmap.html?grade=9#my-study");
+    await page.locator("#study-filter-kind-curriculum").check();
+    await page.locator("#study-filter-grade-course").check();
+    await page.locator("#study-add-algebra1").click();
+    const badge = page.locator("#study-queue .study-progress-badge");
+    const open = page.locator("#study-current a").first();
+    assert.equal(await badge.count(), 0);
+    await open.click();
+    await page.locator("#study-return-link").click();
+    assert.equal(await badge.innerText(), "열어 봄");
+    await open.click();
+
+    const lesson = page.getByRole("checkbox", { name: "이 차시 공부 완료" }).first();
+    await lesson.check();
+    await page.getByRole("button", { name: "English", exact: true }).click();
+    const first = page.getByRole("checkbox", { name: "Mark this lesson complete" }).first();
+    assert.equal(await first.isChecked(), true);
+    assert.match(await page.locator("#course-progress-summary").innerText(), /1 of 32/);
+    await page.locator("#study-return-link").click();
+    assert.equal(await badge.innerText(), "1 of 32 lessons complete");
+    assert.match(await open.getAttribute("href"), /#lesson-expressions-equations-2$/);
+    await open.click();
+    await page.waitForFunction(() => document.activeElement.id === "lesson-expressions-equations-2");
+    assert.equal(await first.isChecked(), true);
+    await page.locator("#edition-select").selectOption("teacher");
+    assert.equal(await first.count(), 0);
+    assert.equal(await page.locator("#course-progress-summary").isVisible(), false);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Kangaroo and SASMO original papers share the ordered study list with school units", async function () {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {

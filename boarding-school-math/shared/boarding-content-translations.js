@@ -13022,32 +13022,32 @@ window.GFIELDContentTranslations = {
     "6x + 4；如果 x = 3，则 22 袋"
   ],
   "상자 안 연필은 6x자루이고, 여분 4자루를 더해요.": [
-    "There are 6x pencils in the box, plus 4 extra pencils.",
-    "盒子里有 6 支铅笔，外加 4 支额外的铅笔。"
+    "The x boxes contain 6x pencils altogether. Add the 4 spare pencils.",
+    "x 个盒子一共有 6x 支铅笔，再加 4 支备用铅笔。"
   ],
   "식의 항·계수·인수 읽기": [
-    "Reading terms, coefficients, and arguments of expressions",
-    "读取表达式的项、系数和参数"
+    "Reading terms, coefficients, and factors in expressions",
+    "辨认代数式中的项、系数和因式"
   ],
   "식에서 항, 계수, 상수, 인수를 구별하고 각 부분이 계산에서 맡는 역할을 말한다.": [
-    "Distinguish between terms, coefficients, constants, and arguments in an equation and tell the role each part plays in the calculation.",
-    "区分方程中的项、系数、常数和参数，并说明每个部分在计算中所扮演的角色。"
+    "Distinguish between terms, coefficients, constants, and factors in an expression, and explain the role each part plays.",
+    "区分代数式中的项、系数、常数和因式，并说明每个部分的作用。"
   ],
   "더하기와 빼기로 나뉘는 덩어리는 항이에요. 곱해지는 수와 문자는 인수이고, 문자 앞 수는 계수예요.": [
-    "The chunk that is divided into addition and subtraction is a term. The number and letter being multiplied are the factors, and the number before the letter is the coefficient.",
-    "分为加法和减法的块是一个术语。数字和字母相乘就是因数，字母前面的数字就是系数。"
+    "An expression is a sum of its terms, including their signs. A factor is multiplied by another factor, and a coefficient is the number multiplying the variable in a term.",
+    "代数式是各项（包括它们的符号）相加的和。因式与另一个因式相乘，系数是项中乘以字母的数。"
   ],
   "식 4x + 7에서 항, 계수, 상수를 찾아보세요.": [
-    "Find the terms, coefficients, and constants in the equation 4x + 7.",
-    "求方程 4x + 7 中的项、系数和常数。"
+    "For the expression 4x + 7, identify its terms, the coefficient of x, and the constant term.",
+    "对于代数式 4x + 7，请指出各项、x 的系数和常数项。"
   ],
   "항은 4x와 7이에요. 4x의 계수는 4, 상수항은 7이에요. x는 값이 달라질 수 있는 변수예요.": [
-    "The terms are 4x and 7. The coefficient of 4x is 4 and the constant term is 7. x is a variable whose value can vary.",
-    "项为 4x 和 7。4x 的系数为 4，常数项为 7。x 是一个变量，其值可以变化。"
+    "The terms are 4x and 7. The coefficient of x in 4x is 4 and the constant term is 7. x is a variable whose value can vary.",
+    "项为 4x 和 7。4x 中 x 的系数为 4，常数项为 7。x 是一个变量，其值可以变化。"
   ],
   "−3a + 8에서 항과 a의 계수를 말해 보세요.": [
-    "Name the terms and coefficients of a in −3a + 8.",
-    "说出 −3a + 8 中 a 的项和系数。"
+    "In −3a + 8, name all the terms and the coefficient of a.",
+    "说出 −3a + 8 中的所有项，以及 a 的系数。"
   ],
   "항은 −3a와 8, a의 계수는 −3": [
     "The terms are −3a and 8, the coefficient of a is −3",
@@ -13058,12 +13058,12 @@ window.GFIELDContentTranslations = {
     "该系数还包括一个符号。在-3a中，乘以a的数是-3。"
   ],
   "2(b + 5)에서 곱해지는 인수를 찾고, 괄호 안의 항을 말해 보세요.": [
-    "Find the factor by which 2(b + 5) is multiplied and state the terms in parentheses.",
-    "找出与 2(b + 5) 相乘的因子并在括号中说明各项。"
+    "For 2(b + 5), name both factors and the terms inside the parentheses.",
+    "对于 2(b + 5)，说出两个因式以及括号内的各项。"
   ],
   "인수는 2와 (b + 5), 괄호 안의 항은 b와 5": [
-    "The arguments are 2 and (b + 5), and the terms in parentheses are b and 5.",
-    "参数为 2 和 (b + 5)，括号中的项为 b 和 5。"
+    "The factors are 2 and (b + 5), and the terms inside the parentheses are b and 5.",
+    "因式为 2 和 (b + 5)，括号内的项为 b 和 5。"
   ],
   "괄호 바깥의 2가 괄호 전체에 곱해져요.": [
     "The 2 outside the parentheses is multiplied by the entire parentheses.",
@@ -13074,20 +13074,20 @@ window.GFIELDContentTranslations = {
     "将言语关系写成变量表达式"
   ],
   "말로 주어진 연산의 순서와 수량 관계를 식으로 나타내고 괄호의 필요성을 설명한다.": [
-    "Express the order of operations and quantity relationships given in words as equations and explain the need for parentheses.",
-    "将用文字给出的运算顺序和数量关系表达为方程，并解释括号的必要性。"
+    "Express the order of operations and quantity relationships given in words as algebraic expressions, and explain the need for parentheses.",
+    "将文字描述的运算顺序和数量关系表示为代数式，并解释括号的必要性。"
   ],
-  "‘어떤 수보다 몇 큰 수’와 ‘어떤 수에 몇을 더한 값’은 덧셈 순서가 달라요. ‘뺀 값의 두 배’처럼 먼저 할 계산은 괄호로 나타내요.": [
-    "The order of addition is different for ‘a number larger than a certain number’ and ‘a number added to a certain number.’ The calculation to be done first, such as ‘double the subtracted value’, is indicated in parentheses.",
-    "“比某个数大的数”和“某个数相加”的加法顺序不同。首先进行的计算，例如“减去的值的两倍”，在括号中表示。"
+  "n − 3은 n에서 3을 뺀 식이고, 3 − n은 3에서 n을 뺀 식이에요. 빼는 순서가 달라지면 식의 뜻도 달라져요. 먼저 할 계산은 괄호로 나타내요.": [
+    "The expressions n − 3 (subtract 3 from n) and 3 − n (subtract n from 3) have different meanings because the subtraction order is reversed. Parentheses show which calculation comes first.",
+    "代数式 n − 3（从 n 中减去 3）和 3 − n（从 3 中减去 n）的含义不同，因为减法顺序相反。括号表示先进行的计算。"
   ],
   "수 n에서 3을 뺀 값의 두 배를 식으로 나타내세요.": [
-    "Write an expression for twice the number n minus 3.",
-    "写一个数字 n 减 3 的两倍的表达式。"
+    "Subtract 3 from n, then double the result. Write an expression.",
+    "先从 n 中减去 3，再将结果加倍。写出代数式。"
   ],
   "먼저 n에서 3을 빼고 그 결과를 두 배로 하므로 2(n − 3)이에요. 2n − 3은 3을 뺀 뒤 두 배를 한 식이 아니에요.": [
-    "First, we subtract 3 from n and double the result, so we get 2 (n − 3 ). 2 n − 3 is not subtracted from 3 and then doubled.",
-    "首先，我们从 n 中减去 3 并将结果加倍，得到 2 (n − 3 )。 2 n - 3 不从 3 中减去，然后加倍。"
+    "Subtract 3 from n and double the result to get 2(n − 3). The expression 2n − 3 doubles n before subtracting 3.",
+    "先从 n 中减去 3，再将结果加倍，得到 2(n − 3)。2n − 3 则是先将 n 加倍，再减去 3。"
   ],
   "한 수 t의 5배보다 4 큰 수를 나타내세요.": [
     "Express the number 4 greater than 5 times the number t.",

@@ -10,8 +10,8 @@ const names={
 const definitions=[['pre-algebra','Pre-Algebra','prealgebra','prealgebra-workbook'],['algebra-1','Algebra 1','algebra-1','algebra1-workbook'],['geometry','Geometry','geometry','geometry-workbook'],['algebra-2','Algebra 2','algebra-2','algebra2-workbook'],['precalculus','Precalculus','precalculus','precalculus-workbook']];
 const diagnostics = {
   "pre-algebra": [
-    { href: "./grade7-ns-a-mock-exam.html", title: { ko: "유리수 연산 진단", en: "Rational number operations check", "zh-Hans": "有理数运算诊断" } },
-    { href: "./grade7-rp-a-mock-exam.html", title: { ko: "비례 관계 진단", en: "Proportional relationships check", "zh-Hans": "正比例关系诊断" } }
+    { href: "./grade7-ns-a-mock-exam.html", title: { ko: "유리수 연산 모의고사", en: "Rational number operations mock", "zh-Hans": "有理数运算模拟测验" } },
+    { href: "./grade7-rp-a-mock-exam.html", title: { ko: "비례 관계 모의고사", en: "Proportional relationships mock", "zh-Hans": "正比例关系模拟测验" } }
   ]
 };
 const checks = require("../assessment/us-course-check-items.js");
@@ -19,7 +19,7 @@ for (const id of Object.keys(checks)) {
   diagnostics[id] = [{
     href: "./us-math-check.html?course=" + id,
     title: { ko: "과정 진단", en: "Course check", "zh-Hans": "课程诊断" }
-  }];
+  }, ...(diagnostics[id] || [])];
 }
 const courses=definitions.map(([id,title,file,workbook])=>{const source=require('../curriculum/'+file+'-course.js');if(source.units.length!==names[id].length)throw Error('Unit label count changed '+id);return {id,title,diagnostics:diagnostics[id]||[],units:source.units.map((u,i)=>({id:u.id,title:{ko:u.title,en:names[id][i][0],'zh-Hans':names[id][i][1]},lessons:u.lessons.length,questions:u.lessons.reduce((n,l)=>n+l.practice.length,0),href:'./'+workbook+'.html?unit='+encodeURIComponent(u.id)+'&edition=student'}))};});
 const content='(function(root){"use strict";root.GFIELDUSStudyCatalog=Object.freeze('+JSON.stringify(courses)+'.map(function(c){return Object.freeze(Object.assign({},c,{units:Object.freeze(c.units.map(Object.freeze))}));}));})(typeof window!=="undefined"?window:globalThis);\n';
