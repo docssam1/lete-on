@@ -1,3 +1,10 @@
+### 2026-12-13 · AMC·AIME 저장 결과에서 다시 볼 문항 열기
+
+- 최근 8개년 AMC 8·10·12 및 AIME 60회차의 공개 정답표로 자동 채점한 결과를 저장하면, 오답·미응답 문항 번호를 기기에 함께 저장한다. 저장한 회차의 ‘다시 볼 문항’에서 정확한 연도·시험형의 지필드 판서를 열고 유사문제를 이어 푼다. 한국어·영어·싱가포르 중국어로 전환해도 펼쳐 둔 목록과 회차가 유지된다. [경시 기출·누적 진단](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 여러 회차의 복습 개념에서는 최근에 그 개념을 틀리거나 비워 둔 문항의 풀이를 연다. 검수된 문항 태그가 있으면 그 태그를 우선 적용한다. 2020 AMC 8 22번과 2022 AMC 8 11번을 오답 처리해 ‘조건에 맞게 거꾸로 계산하기’에서 2022년 11번으로 이어지는지 확인했다. 예전 요약, 수동·일부 채점, 답이 바뀐 기록에는 문항 번호를 새로 추정하지 않는다. 문항별 답안 값은 복습 기록에 추가하지 않았다.
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 60회차의 정상 300개 저장·복원, 잘못된 문항 목록 782개, 기존 Kangaroo·SASMO 기록, 0.5점 단위 점수와 2025 AMC 12 A 25번의 무효 처리, 세 언어와 320·740·1280px 화면을 검수했다. 회귀 검사 137건이 통과했다.
+- 메인 `90fbbe107`을 배포했다. 운영 파일 5개의 SHA-256을 대조하고, AMC 8 두 회차, AMC 10 가을 회차, AMC 12 무효 문항 회차, AIME II에서 채점·저장·새로고침·판서·유사문제 채점까지 다시 확인했다. 외장 `.scratch/boarding-amc-saved-question-review-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49083455792)
+
 ### 2026-12-13 · 미국 수학 진단에서 차시 연습과 풀이 확인
 
 - Pre-Algebra·Algebra 1·Geometry·Algebra 2·Precalculus의 학생용 교재 109차시에 연습으로 이동하는 버튼을 연결했다. 연습 218문항은 먼저 푼 뒤 각 문제의 답과 풀이를 한국어·영어·싱가포르 중국어로 펼쳐 확인할 수 있다. 진단에서 들어온 차시의 연습 화면은 같은 응시 결과와 문항으로 돌아간다. 교재에서 언어를 바꿔도 펼친 풀이와 돌아갈 문항을 유지한다. [미국 수학 과정](https://lete-on.gfieldacademy.net/boarding-school-math/us-math.html?course=algebra-1&locale=ko)

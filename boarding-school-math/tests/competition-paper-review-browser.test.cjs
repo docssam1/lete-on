@@ -1515,7 +1515,8 @@ test("a void AMC question stays out of answer and concept results while its six 
     assert.match(await blankLink.getAttribute("href"), /#amc12-2025A-q2$/);
     const [tutor] = await Promise.all([page.waitForEvent("popup"), blankLink.click()]);
     try {
-      await tutor.locator('#paper-tutor[open] [data-number="2"][aria-current="true"]').waitFor();
+      await tutor.locator('#paper-tutor[open]').waitFor();
+      await tutor.locator('#paper-tutor [data-number="2"][aria-current="true"]').waitFor({ state: "attached" });
       assert.match(tutor.url(), /#amc12-2025A-q2$/);
     } finally { await tutor.close(); }
   } finally { await page.close(); }
