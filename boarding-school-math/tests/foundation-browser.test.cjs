@@ -261,8 +261,11 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
   await page.locator('#archive-year-list[data-ready="true"]').waitFor();
   assert.equal(await page.locator("#archive-grade-filter").inputValue(), "6");
   assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 13);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 17);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 25);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 18);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 26);
+  const englishPaper = page.locator('[data-archive-record="sasmo-ica-2025-g6"] .archive-file-print-paper');
+  assert.equal(await englishPaper.getAttribute("aria-label"), "2025 Grade 6 영어 시험지 열기, 20쪽, A4 인쇄");
+  assert.match(await englishPaper.getAttribute("href"), /^https:\/\/www\.ica\.net\.pk\/.+\.pdf$/);
   const gradeSixProblem = page.locator('a[href="https://files.k12mathcontests.com/sasmo_2024_primary6.pdf"]');
   assert.equal(await gradeSixProblem.count(), 1);
   assert.equal(await gradeSixProblem.textContent(), "문제");
@@ -331,21 +334,25 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
     assert.equal(await page.locator(`a[href="https://drive.google.com/file/d/${paper.id}/view"]`).count(), 0);
   }
   assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 4);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 6);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 7);
-  assert.equal(await page.locator("#archive-summary").textContent(), "Grade 1 · 4개 연도·학년 묶음 · 연결 자료 7개");
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 7);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 8);
+  assert.equal(await page.locator("#archive-summary").textContent(), "Grade 1 · 4개 연도·학년 묶음 · 연결 자료 8개");
   await page.locator("#archive-grade-filter").selectOption("11");
   assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 3);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 3);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 4);
   assert.equal(await page.locator("#archive-year-list .archive-file-official-lms").count(), 3);
   assert.equal(await page.locator('a[href="https://sasmo.simcc.org/courses/sasmo-2025-grade-11/"]').count(), 1);
+  const sharedPaper = page.locator('[data-archive-record^="sasmo-ica-2025-"] .archive-file-print-paper');
+  const jointUrl = await sharedPaper.getAttribute("href");
   await page.locator("#archive-grade-filter").selectOption("12");
-  assert.equal(await page.locator("#archive-year-list .archive-unavailable").count(), 1);
-  assert.match(await page.locator("#archive-status").textContent(), /Grade 12.*현재 자료실에 없습니다/);
+  assert.equal(await sharedPaper.getAttribute("href"), jointUrl);
+  assert.equal(await page.locator("#archive-summary").textContent(), "Grade 12 · 1개 연도·학년 묶음 · 연결 자료 1개");
+  assert.match(await sharedPaper.getAttribute("aria-label"), /Grades 11–12/);
   await page.locator("#archive-grade-filter").selectOption("all");
   assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 13);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 124);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 180);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 135);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 191);
+  assert.equal(await page.locator('[data-archive-year="2025"] header span').textContent(), "12개 학년");
   const duplicateIds = await page.locator("[id]").evaluateAll(function (elements) {
     const counts = elements.reduce(function (result, element) {
       result[element.id] = (result[element.id] || 0) + 1;

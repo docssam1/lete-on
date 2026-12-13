@@ -348,13 +348,14 @@
       }
     });
     const partnerPaperRecordsAreValid = data.partnerPaperRecords.every(function (record) {
-      return Boolean(record)
-        && Number.isInteger(record.year)
-        && record.grade === 6
-        && Number.isInteger(record.pages)
-        && record.pages > 0
-        && typeof record.url === "string"
-        && /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(record.url);
+      if (!record || !Number.isInteger(record.year) || !Number.isInteger(record.grade) || !Number.isInteger(record.pages) || record.pages <= 0 || typeof record.url !== "string") return false;
+      if (record.partner === "ica") {
+        const validGrade = record.grade >= 1 && record.grade <= 10 ? record.grades === undefined
+          : record.grade === 11 && Array.isArray(record.grades) && record.grades.length === 2 && record.grades[0] === 11 && record.grades[1] === 12;
+        return record.year === 2025 && validGrade
+          && /^https:\/\/www\.ica\.net\.pk\/new\/admin_dashboard\/uploads\/contests\/documents\/7\/doc_[a-f0-9]{14}\.[0-9]{8}\.pdf$/.test(record.url);
+      }
+      return record.partner === undefined && record.grade === 6 && /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(record.url);
     });
     const officialLmsRecordsAreValid = data.officialLmsRecords.every(function (record) {
       try {
@@ -404,8 +405,15 @@
     anchor.textContent = archiveAssetLabels[asset.type];
     const pageLabel = Number.isInteger(asset.pages) ? `, ${asset.pages}쪽` : "";
     const accessLabel = asset.access ? `, ${asset.access}` : "";
-    anchor.setAttribute("aria-label", `${record.year} Grade ${record.grade} ${archiveAssetLabels[asset.type]}${pageLabel}${accessLabel}`);
+    const gradeText = Array.isArray(record.grades) && record.grades.length > 1 ? `Grades ${record.grades.join("–")}` : `Grade ${record.grade}`;
+    const languageLabel = asset.language ? ` ${asset.language}` : "";
+    anchor.setAttribute("aria-label", `${record.year} ${gradeText}${languageLabel} ${anchor.textContent}${pageLabel}${accessLabel}`);
     return anchor;
+  }
+
+  function matchingArchiveGrades(record) {
+    const grades = record.grades || [record.grade];
+    return state.archiveGrade === "all" ? grades : grades.filter(grade => String(grade) === state.archiveGrade);
   }
 
   function visibleArchiveRecords() {
@@ -414,15 +422,17 @@
       return { ...record, sourceKind: "source-hosted-pdf", sourceLabel: "자료 페이지 ↗" };
     });
     const partnerPapers = publicArchive.partnerPaperRecords.map(function (record) {
+      const ica = record.partner === "ica";
       return {
         id: record.id,
         year: record.year,
         grade: record.grade,
-        division: "브라질판 · 영어·포르투갈어",
-        sourcePageUrl: "https://olimpiadasinternacionais.org/sasmo/",
+        grades: record.grades,
+        division: ica ? "영어" : "브라질판 · 영어·포르투갈어",
+        sourcePageUrl: ica ? "https://www.ica.net.pk/new/contest_detail.php?id=7" : "https://olimpiadasinternacionais.org/sasmo/",
         sourceKind: "partner-paper",
-        sourceLabel: "Mathletes ↗",
-        assets: [{ type: "print-paper", url: record.url, pages: record.pages, access: "A4 인쇄" }]
+        sourceLabel: ica ? "ICA ↗" : "Mathletes ↗",
+        assets: [{ type: "print-paper", url: record.url, pages: record.pages, access: "A4 인쇄", language: ica ? "영어" : undefined }]
       };
     });
     const officialLms = publicArchive.officialLmsRecords.map(function (record) {
@@ -437,9 +447,7 @@
         assets: [{ type: "official-lms", url: record.url, access: record.access }]
       };
     });
-    return partnerPapers.concat(sourceHosted, officialLms).filter(function (record) {
-      return state.archiveGrade === "all" || String(record.grade) === state.archiveGrade;
-    });
+    return partnerPapers.concat(sourceHosted, officialLms).filter(record => matchingArchiveGrades(record).length > 0);
   }
 
   function renderPublicArchive() {
@@ -456,7 +464,8 @@
     }, {});
     const assetCount = records.reduce(function (total, record) { return total + record.assets.length; }, 0);
     const gradeLabel = state.archiveGrade === "all" ? "전체 학년" : state.archiveGrade === "K2" ? "K2" : `Grade ${state.archiveGrade}`;
-    const yearGradeCount = new Set(records.map(record => `${record.year}:${record.grade}`)).size;
+    const coveredPairs = records.flatMap(record => matchingArchiveGrades(record).map(grade => `${record.year}:${grade}`));
+    const yearGradeCount = new Set(coveredPairs).size;
     summary.textContent = `${gradeLabel} · ${yearGradeCount}개 연도·학년 묶음 · 연결 자료 ${assetCount}개`;
     status.textContent = records.length ? "아래에서 연도와 자료 종류를 고르세요." : `${gradeLabel}의 확인된 과거 원문 링크는 현재 자료실에 없습니다. 공식 SASMO 안내에서 제공 여부를 확인해 주세요.`;
     list.replaceChildren();
@@ -483,7 +492,7 @@
       const title = document.createElement("h3");
       const count = document.createElement("span");
       title.textContent = year;
-      count.textContent = `${new Set(yearGroups[year].map(record => record.grade)).size}개 학년`;
+      count.textContent = `${new Set(yearGroups[year].flatMap(matchingArchiveGrades)).size}개 학년`;
       header.append(title, count);
       const rows = document.createElement("div");
       rows.className = "archive-records";
@@ -495,7 +504,7 @@
         label.className = "archive-record-label";
         const grade = document.createElement("strong");
         const division = document.createElement("small");
-        grade.textContent = `Grade ${record.grade}`;
+        grade.textContent = Array.isArray(record.grades) && record.grades.length > 1 ? `Grade ${record.grades[0]}–${record.grades[record.grades.length - 1]}` : `Grade ${record.grade}`;
         division.textContent = record.sourceKind === "official-lms"
           ? "로그인 또는 과정 등록"
           : record.sourceKind === "partner-paper" ? record.division
