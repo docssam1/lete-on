@@ -1,3 +1,10 @@
+### 2026-12-13 · 매쓰 캥거루 2019 평균·나이 합·최단 경로 판서
+
+- 9–10학년 17번은 수직선의 같은 두 거리로 평균을 설명한 뒤 답을 넣고 평균을 검산한다. 18번은 네 사람의 나이 합을 한 해씩 표시한다. 11–12학년 15번은 원래 지그재그를 따라가고, 세 대칭축을 따라 펼친 뒤 피타고라스 정리로 최단 길이를 구한다. 각 단계의 원본 표시, 판서 그림, 수식, 한·영·중 설명이 함께 바뀐다. [9–10학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=17&locale=ko) · [9–10학년 18번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=18&locale=ko) · [11–12학년 15번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=11-12&number=15&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 실제 키프로스 시행지 4·5쪽과 정답표를 대조했다. 평균의 중점 설명과 답 공개 시점, 원본에 표시하는 위치, 가족 관계의 번역, 펼친 정사각형 네 개의 비율과 경계 교점을 고쳤다. 세 화면 크기에서 일곱 단계, 세 언어의 전환, 관련 연습 채점과 같은 단계 복귀를 검수했다. 경시 회귀 66건도 통과했다. 외장 `.scratch/kangaroo-2019-remaining-20261213`에 PDF 대조와 브라우저 검수 근거가 있다. [9–10학년 시행지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-9-10.pdf#page=4) · [11–12학년 시행지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-11-12.pdf#page=5)
+- 에스토니아, 포르투갈, 독일의 2019년 시험 아카이브를 추가 확인했다. 주최 측 상세 해설을 연결한 항목은 1,143문항이며, 키프로스판 8문항의 대응 상세 해설은 미확보다. [에스토니아 자료실](https://teaduskool.ut.ee/et/ainevoistlused/kanguru-voistluse-arhiiv) · [포르투갈 자료실](https://www.mat.uc.pt/canguru/arquivo.html) · [독일 자료실](https://www.mathe-kaenguru.de/chronik/aufgaben/index.html)
+- 메인 `e3d787fb7`을 배포했다. 공개 파일 4개의 SHA-256이 일치했고, 운영 주소에서 실제 시행 PDF를 열어 일곱 단계의 원본 표시와 판서, 세 언어, 연습 후 판서 복귀를 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49062654290)
+
 ### 2026-12-13 · Grade 7 공개 단원 모의고사 복습과 완료 표시
 
 - 7.NS.A 유리수 연산, 7.RP.A 비례 관계의 공개 모의고사에서 오답·미응답에 연결된 28문항의 관련 연습을 푼다. 맞힌 연습은 현재 탭의 같은 응시에 완료로 남고, 복습 결과의 ‘다음 관련 연습’이 첫 미완료 문항을 연다. 같은 결과 문항으로 돌아올 때 언어, 초점, 응시 점수와 문항 응답이 유지된다. 새 응시는 그 회차의 연습 완료를 새로 센다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
