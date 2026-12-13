@@ -16,16 +16,40 @@
   const vertex=(p,name,dx,dy,color=C.ink)=>dot(...p,3,{fill:color})+label(p[0]+dx,p[1]+dy,name,color,16);
   const polar=([x,y],r,deg)=>[x+r*Math.cos(deg*Math.PI/180),y-r*Math.sin(deg*Math.PI/180)];
   const arc=(o,r,a,b,color)=>path(Array.from({length:33},(_,i)=>polar(o,r,mix(a,b,i/32))),color,2.4);
-  function continuedFraction(step,t,locale){
-    const stack=(x,y,n,d,col=C.blue)=>frac(x,y,n,d,{color:col,size:22});
-    let art=mark('continued-fraction-first-inversion',note(251,79,locale,'바깥 연산부터 되돌려요','Undo the outer operations first','先从外向内撤销运算')+
-      stack(62,133,'144','53')+label(126,138,'− 2 =',C.muted,21)+stack(191,133,'38','53',C.teal)+
-      label(241,138,'→',C.muted,24)+stack(295,133,'53','38')+label(353,138,'− 1 =',C.muted,21)+stack(422,133,'15','38',C.teal));
-    if(step>=2)art+=mark('continued-fraction-second-inversion',stack(78,198,'38','15')+label(140,203,'− 2 =',C.muted,21)+stack(206,198,'8','15',C.teal)+
-      label(255,203,'=',C.muted,24)+stack(332,198,'2','3 + x',C.blue));
-    if(step===3)art+=mark('continued-fraction-root',label(215,260,'x =',C.gold,25)+stack(274,255,'3','4',C.gold));
-    return art;
+  function continuedFraction(step,t){
+    const original=mark('original-expression',
+      label(84,61,'2 +',C.ink,18)+
+      segment([107,55],[345,55],C.ink,2)+label(226,46,'1',C.ink,18)+
+      label(127,91,'1 +',C.ink,18)+
+      segment([151,85],[332,85],C.ink,2)+label(242,77,'1',C.ink,18)+
+      label(174,121,'2 +',C.ink,18)+
+      segment([198,115],[316,115],C.ink,2)+label(257,107,'2',C.ink,18)+
+      label(257,138,'3 + x',C.ink,18)+
+      label(368,61,'=',C.ink,20)+
+      frac(417,55,'144','53',{color:C.ink,size:18}));
+    if(step===0)return original;
+    const highlight=(layer,a,b)=>mark('highlighted-layer-'+layer,
+      draw(a,b,part(t,0,.72),'#f8d995',8));
+    const active=step===1
+      ? highlight('outer',[107,55],[345,55])+highlight('middle',[151,85],[332,85])
+      : step===2?highlight('middle',[151,85],[332,85]):highlight('inner',[198,115],[316,115]);
+    const calculations=[
+      mark('active-calculation',frac(204,182,'144','53',{color:C.blue,size:18})+
+        label(260,187,'− 2 =',C.ink,18)+frac(337,182,'38','53',{color:C.teal,size:18})+
+        frac(204,239,'53','38',{color:C.blue,size:18})+label(260,244,'− 1 =',C.ink,18)+
+        frac(337,239,'15','38',{color:C.teal,size:18})),
+      mark('active-calculation',frac(204,182,'38','15',{color:C.blue,size:18})+
+        label(260,187,'− 2 =',C.ink,18)+frac(337,182,'8','15',{color:C.teal,size:18})+
+        frac(204,239,'2','3 + x',{color:C.blue,size:18})+label(260,244,'=',C.ink,18)+
+        frac(337,239,'8','15',{color:C.teal,size:18})),
+      mark('active-calculation',label(204,187,'3 + x =',C.ink,18)+
+        frac(337,182,'15','4',{color:C.blue,size:18})+
+        label(204,244,'x =',C.ink,18)+frac(337,239,'3','4',{color:C.gold,size:18})+
+        '<path d="M 326 269 Q 337 275 348 269" fill="none" stroke="'+C.gold+'" stroke-width="2.5" stroke-linecap="round"/>')
+    ];
+    return active+original+calculations[step-1];
   }
+  continuedFraction.base=()=>continuedFraction(0,1);
   continuedFraction.prompt=['큰 분수의 바깥부터 빼기와 역수를 번갈아 적용하자.',
     'Starting at the outside, alternate subtracting and taking reciprocals.',
     '从最外层开始，交替执行减法与取倒数。'];
