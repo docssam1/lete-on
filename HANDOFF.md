@@ -1,3 +1,9 @@
+### 2026-12-13 · 매쓰 캥거루 7–8학년 기출에서 개념 교재 열기
+
+- 2020–2026년 일곱 회차의 아홉 문항에서 그림판서 마지막 단계와 채점 결과에 지필드 교재를 연결했다. 2022년 9번은 곱의 법칙, 2023년 20번은 일정한 간격으로 놓인 수를 양 끝에서 짝지어 가운데 수를 찾는 방법, 2026년 19번은 전개도를 접었을 때 만나는 면과 모서리로 이어진다. 교재에서 내 공부를 거쳐 같은 판본·문항으로 돌아간다. 전 학년군의 기존 395개를 보존해 교재 연결은 404개다. 2019년은 기존 연결을 유지했다. [2023년 20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=7-8&grade=7&number=20&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 교수설계 스킬과 지필드 수학 스킬지도로 풀이 행동을 교재와 대조하고 잘못 들어간 학년군 키를 수정했다. 무효 문항, 다른 판본과 다른 원문 태그에는 연결이 생기지 않는 것을 확인했다. 회귀 검사 70건이 통과했다.
+- 메인 `e33fac082`를 배포했다. 운영 파일 4개 SHA-256이 일치했다. 운영에서 실제 시험지 아홉 문항의 그림판서·교재 왕복을 한국어·영어·싱가포르 중국어로 확인하고 일곱 회차의 공식 정답표로 채점 결과도 확인했다. 로그는 외장 `.scratch/kangaroo-grade78-study-links-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49107370088)
+
 ### 2026-12-13 · Grade 7 통계·확률 단원 모의고사
 
 - 7학년 로드맵의 ‘자료·통계·확률’에 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 7.SP.C 확률 모형과 모의실험의 모의고사를 추가했다. 각 8문항이고 20분 타이머를 선택할 수 있다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에서도 같은 시험을 연다. 기존 7.SP.C 확률과 결과의 목록은 별도 응시로 저장된다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계·확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
