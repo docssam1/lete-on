@@ -1,3 +1,11 @@
+### 2026-12-13 · AMC 여러 회차 예상점수의 풀이 날짜와 무효 문항 처리
+
+- 예상 범위는 선택한 풀이 날짜까지의 성적을 사용한다. 미래 날짜를 입력해도 서울 기준 오늘 뒤의 기록은 계산에서 제외된다. 로컬 가상 응시에서 12월 2일은 비교 가능한 2회만 있고, 12월 5일에는 72–120점이 표시됐다. 12월 7일의 성적은 12월 5일 결과에 섞이지 않았다. 저장 후 카드와 누적 기록, 새로고침에서도 같은 기준을 사용한다.
+- 2025 AMC 12 A는 전원 6점으로 처리된 무효 문항이 있어 일반 배점 회차의 예상 범위에서 제외한다. 같은 회차의 공식 점수, 공개 분포 기준 구간, 회차별 진단·누적 개념 집계는 그대로 제공한다. 기존 기록도 회차의 실제 배점으로 판별한다. [AMC 12 성적표](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=10&program=amc12&year=2025&form=A&locale=ko) · [무효 문항 공개 설명](https://live.poshenloh.com/past-contests/amc12/2025A/problem/25)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 날짜 기준과 저장 전후 자료 범위, 무효 문항 배점의 유지, 캐시 갱신, 한국어·영어·싱가포르 중국어를 검수했다. 검수 자료는 외장 `.scratch/boarding-forecast-integrity-20261213`에 있다.
+- 최근 60회차 중 점수별·구간별 인원 자료가 있는 회차는 51개다. MAA 공개 포털의 최신 학년도는 2025/2026이다. 미확보는 2019 AMC 10 A, 2026 AMC 10·12 A/B 4회차, 2019 AIME II, 2020 AOIME, 2022 AIME I·II다. [MAA 점수 분포 포털](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 메인 `3e0dcd023`을 배포했다. 회귀 검사 126건과 2019 매쓰 캥거루 공식 PDF 채점 검사가 통과했다. 운영 파일 5개 해시가 일치했다. 운영 주소에서 과거·미래 날짜 범위, 2025 AMC 12 A 공식 점수와 비교, 저장·누적 성적·새로고침, 세 언어에서의 동일 결과를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49063572337)
+
 ### 2026-12-13 · 매쓰 캥거루 2019 평균·나이 합·최단 경로 판서
 
 - 9–10학년 17번은 수직선의 같은 두 거리로 평균을 설명한 뒤 답을 넣고 평균을 검산한다. 18번은 네 사람의 나이 합을 한 해씩 표시한다. 11–12학년 15번은 원래 지그재그를 따라가고, 세 대칭축을 따라 펼친 뒤 피타고라스 정리로 최단 길이를 구한다. 각 단계의 원본 표시, 판서 그림, 수식, 한·영·중 설명이 함께 바뀐다. [9–10학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=17&locale=ko) · [9–10학년 18번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=18&locale=ko) · [11–12학년 15번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=11-12&number=15&locale=ko)
