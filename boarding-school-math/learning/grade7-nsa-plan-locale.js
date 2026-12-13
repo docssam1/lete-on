@@ -285,7 +285,7 @@
   };
   let getGoal = function () { return "school-g7-nsa"; };
   let getCluster = function () { return "7.NS.A"; };
-
+  let validatedStudyGrade = "";
   let wasGrade7 = false;
   const $ = function (selector) {
     return document.querySelector(selector);
@@ -308,6 +308,10 @@
     }).forEach(function (entry) {
       url.searchParams.set(entry[0], entry[1]);
     });
+    if (audience === "student" && validatedStudyGrade) {
+      url.searchParams.set("study", "1");
+      url.searchParams.set("studyGrade", validatedStudyGrade);
+    }
     if (hash) url.hash = hash;
     return url.href;
   }
@@ -494,6 +498,7 @@
     } catch (_error) { /* The plan works when this tab cannot store a result. */ }
     const studyGrade = params.get("studyGrade");
     const fromStudy = submittedAttempt && params.get("study") === "1" && /^(?:[3-9]|1[0-2])$/.test(studyGrade || "");
+    validatedStudyGrade = fromStudy ? studyGrade : "";
     if (rpa) {
       c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
       c.summary = c.plan;
@@ -964,7 +969,7 @@
         if (id === "concept")
           title.href = href(topic, "student", "workbook", anchor);
         else if (["guided", "independent", "check"].includes(id))
-          title.href = href(topic, "student", "workbook", "unit-practice");
+          title.href = href(topic, "student", id === "check" ? "recheck" : "workbook", "unit-practice");
         if (original) {
           const n = original.minutes;
           item.querySelector("b").textContent =

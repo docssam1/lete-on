@@ -195,34 +195,75 @@
     });
   }
   const completionKey = source.pack.completionKey || (["6.RP.A","6.NS.A","6.NS.B","6.NS.C","6.EE.A","6.EE.B","6.EE.C","6.G.A"].includes(source.pack.clusterId)?"gfield-unit-workbook:":"gfield-clinic-workbook:")+source.pack.clusterId+":v1";
-  const progressKey = ["7.NS.A", "7.SP.A", "7.SP.B", "7.SP.C.models"].includes(source.pack.clusterId)
+  const grade7WorkbookClusters = ["7.NS.A", "7.RP.A", "7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C", "7.SP.C.models"];
+  const progressKey = grade7WorkbookClusters.includes(source.pack.clusterId)
     ? "gfield-unit-workbook-progress:" + source.pack.clusterId + ":v1" : null;
   const workbookItemIds = new Set(source.pack.workbookItems.map(function (item) { return item.id; }));
-  function savedCorrectIds() {
+  const localChanges = new Map();
+  function readStoredCorrectIds() {
     if (!progressKey) return [];
+    let raw;
+    try { raw = localStorage.getItem(progressKey); }
+    catch (_error) { return null; }
     try {
-      const saved = JSON.parse(localStorage.getItem(progressKey) || "null");
+      const saved = JSON.parse(raw || "null");
       if (!saved || saved.schemaVersion !== 1 || saved.packId !== source.pack.id || !Array.isArray(saved.correctItemIds)) return [];
-      return Array.from(new Set(saved.correctItemIds.filter(function (id) { return typeof id === "string" && workbookItemIds.has(id); })));
+      return Array.from(new Set(saved.correctItemIds.filter(id => workbookItemIds.has(id))));
     } catch (_error) { return []; }
   }
-  function savePracticeProgress() {
-    if (!progressKey || state.audience !== "student") return;
-    const correctItemIds = source.pack.workbookItems.filter(function (item) { return state.correct.has(item.id); }).map(function (item) { return item.id; });
-    try {
-      if (!correctItemIds.length) { localStorage.removeItem(progressKey); return; }
+  function withProgressLock(change) {
+    if (!navigator.locks) return change();
+    try { return navigator.locks.request(progressKey, change).catch(change); }
+    catch (_error) { return change(); }
+  }
+  function applyStoredProgress() {
+    const stored = readStoredCorrectIds();
+    if (stored === null) return false;
+    const latest = new Set(stored);
+    localChanges.forEach(function (correct, id) { if (correct) latest.add(id); else latest.delete(id); });
+    if (latest.size === state.correct.size && [...latest].every(id => state.correct.has(id))) return false;
+    state.correct.forEach(function (id) { if (!latest.has(id)) state.selected.delete(id); });
+    state.correct = latest;
+    return true;
+  }
+  function announceRecheckReady() {
+    lockedRecheckEntry = false;
+    document.getElementById("workbook-status").textContent = {
+      ko: "이 기준의 재확인 문제를 풀 수 있어요.",
+      en: "You can now try the recheck for this standard.",
+      "zh-Hans": "可以开始做本学习目标的复习题。"
+    }[state.locale];
+  }
+  function savePracticeProgress(id, correct) {
+    if (!progressKey || !workbookItemIds.has(id)) return;
+    localChanges.set(id, correct);
+    withProgressLock(function () {
+      if (!localChanges.size || readStoredCorrectIds() === null) return;
+      const wasReady = canUseRecheck(state.standard);
+      applyStoredProgress();
+      const correctItemIds = [...workbookItemIds].filter(itemId => state.correct.has(itemId));
       const correctByStandard = {}, totalByStandard = {};
-      standardOptions.forEach(function (standard) {
-        const standardItems = source.pack.workbookItems.filter(function (item) { return matchesStandard(item, standard); });
-        correctByStandard[standard] = standardItems.filter(function (item) { return state.correct.has(item.id); }).length;
-        totalByStandard[standard] = standardItems.length;
-      });
-      localStorage.setItem(progressKey, JSON.stringify({ schemaVersion: 1, packId: source.pack.id, correctItemIds: correctItemIds, correctByStandard: correctByStandard, totalByStandard: totalByStandard }));
-    } catch (_error) { /* The current page still shows session progress. */ }
+      for (const standard of standardOptions) {
+        const items = standardItems(standard, source.pack.workbookItems);
+        correctByStandard[standard] = items.filter(item => state.correct.has(item.id)).length;
+        totalByStandard[standard] = items.length;
+      }
+      try {
+        if (correctItemIds.length) {
+          localStorage.setItem(progressKey, JSON.stringify({ schemaVersion: 1, packId: source.pack.id, correctItemIds, correctByStandard, totalByStandard }));
+        } else localStorage.removeItem(progressKey);
+        if (correctItemIds.length === workbookItemIds.size) localStorage.setItem(completionKey, "complete-v1");
+        localChanges.clear();
+      } catch (_error) { /* Keep pending practice in this tab while storage is unavailable. */ }
+      if (!wasReady && state.standard && canUseRecheck(state.standard)) announceRecheckReady();
+      updateProgress();
+      syncModeControls();
+    });
   }
   function workbookCompleted() {
-    try { return localStorage.getItem(completionKey) === "complete-v1" || (progressKey && savedCorrectIds().length === source.pack.workbookItems.length); }
-    catch (_error) { return false; }
+    try { if (localStorage.getItem(completionKey) === "complete-v1") return true; }
+    catch (_error) { /* This tab can still complete its own practice. */ }
+    return workbookItemIds.size > 0 && [...workbookItemIds].every(id => state.correct.has(id));
   }
   const requestedAudience = ["student","teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
   const requestedMode = ["workbook","recheck"].includes(query.get("mode")) ? query.get("mode") : "workbook";
@@ -239,13 +280,27 @@
   const state = {
     cluster: requestedCluster,
     audience: requestedAudience,
-    mode: requestedAudience === "student" && requestedMode === "recheck" && !workbookCompleted() ? "workbook" : requestedMode,
+    mode: requestedMode,
     locale: query.get("locale") === "en-SG" ? "en" : ["ko","en","zh-Hans"].includes(query.get("locale")) ? query.get("locale") : "ko",
     paper: ["A4","Letter"].includes(query.get("paper")) ? query.get("paper") : "A4",
     standard: requestedStandard,
     selected: new Map(),
-    correct: new Set(requestedAudience === "student" ? savedCorrectIds() : [])
+    correct: new Set(requestedAudience === "student" ? readStoredCorrectIds() || [] : []),
+    recheckCorrect: new Set()
   };
+  function standardItems(standard, items) { return items.filter(function (item) { return matchesStandard(item, standard); }); }
+  function standardRecheckAvailable(standard) {
+    return Boolean(standard) && standardItems(standard, source.pack.workbookItems).length > 0 && standardItems(standard, source.pack.recheckItems).length > 0;
+  }
+  function standardPracticeComplete(standard) {
+    const items = standardItems(standard, source.pack.workbookItems);
+    return items.length > 0 && items.every(function (item) { return state.correct.has(item.id); });
+  }
+  function canUseRecheck(standard) {
+    return workbookCompleted() || Boolean(progressKey && standardRecheckAvailable(standard) && standardPracticeComplete(standard));
+  }
+  let lockedRecheckEntry = requestedAudience === "student" && requestedMode === "recheck" && !canUseRecheck(state.standard);
+  if (lockedRecheckEntry) state.mode = "workbook";
   const simulation = { trials: 0, successes: 0, lastBatch: [] };
   if (state.cluster !== source.pack.clusterId) throw new Error("UNIT_WORKBOOK_CLUSTER_UNSUPPORTED");
 
@@ -281,6 +336,10 @@
     return (state.mode === "recheck" ? c().filteredRecheckNote : c().filteredUnitNote) + " · " + state.standard;
   }
   function recheckLockedMessage() {
+    if (progressKey && standardRecheckAvailable(state.standard)) {
+      const total = standardItems(state.standard, source.pack.workbookItems).length;
+      return state.locale === "en" ? "Answer all " + total + " practice items for " + state.standard + " correctly to unlock its recheck." : state.locale === "zh-Hans" ? "答对" + state.standard + "的全部" + total + "道练习题后即可解锁复测。" : state.standard + " 연습 " + total + "문항을 모두 맞히면 재확인이 열려요.";
+    }
     if(state.locale==="en") return "Recheck opens after all "+source.pack.workbookItems.length+" unit items are correct.";
     if(state.locale==="zh-Hans") return "完成单元"+source.pack.workbookItems.length+"题并全部答对后，才能开始复测。";
     return "재확인은 단원 "+source.pack.workbookItems.length+"문항을 모두 맞힌 뒤 열립니다.";
@@ -361,7 +420,7 @@
         if(query.has(key)) url.searchParams.set(key,query.get(key));
       }
     }
-    Object.entries(state).forEach(function(entry){ if(["selected","correct","cluster","standard"].includes(entry[0])) return; url.searchParams.set(entry[0],entry[1]); });
+    for (const key of ["audience", "mode", "locale", "paper"]) url.searchParams.set(key, state[key]);
     url.searchParams.set("cluster",state.cluster);
     if (mockPracticeId) url.searchParams.set("mockQuestion", mockQuestion);
     if (mockAttempt) url.searchParams.set("mockAttempt", mockAttempt);
@@ -370,7 +429,7 @@
   }
   function page(number, className) { const node=el("section","book-page "+(className||"")); node.dataset.pageNumber=String(number); return node; }
   function syncModeControls() {
-    const locked = state.audience === "student" && !workbookCompleted();
+    const locked = state.audience === "student" && !canUseRecheck(state.standard);
     const workbookCount = source.pack.workbookItems.filter(function (item) { return matchesStandard(item, state.standard); }).length;
     const recheckCount = source.pack.recheckItems.filter(function (item) { return matchesStandard(item, state.standard); }).length;
     document.querySelectorAll("[data-mode]").forEach(function(button){
@@ -390,14 +449,16 @@
     document.getElementById("standard-filter-label").textContent = c().standard;
     select.replaceChildren();
     const all = document.createElement("option"); all.value = ""; all.textContent = c().allStandards; select.append(all);
-    standardOptions.forEach(function (standard) { const option = document.createElement("option"); option.value = standard; option.textContent = standard; select.append(option); });
+    standardOptions.forEach(function (standard) { const option = document.createElement("option"); option.value = standard; option.textContent = standard; option.disabled = state.audience === "student" && state.mode === "recheck" && !workbookCompleted() && !standardRecheckAvailable(standard); select.append(option); });
+    all.disabled = state.audience === "student" && state.mode === "recheck" && !workbookCompleted();
     select.value = state.standard;
   }
   function updateProgress() {
     const active=activeItems();
     const progress=document.getElementById("progress-chip");
     progress.hidden=active.length===0;
-    progress.textContent=active.filter(function (item) { return state.correct.has(item.id); }).length+" / "+active.length;
+    const activeCorrect = state.mode === "recheck" ? state.recheckCorrect : state.correct;
+    progress.textContent=active.filter(function (item) { return activeCorrect.has(item.id); }).length+" / "+active.length;
     progress.setAttribute("aria-label",c().progress+" "+progress.textContent);
   }
   function scopeLabel() {
@@ -601,6 +662,7 @@
     const hint = () => isExtra ? text(problem.hint) : source.hintFor(problem, state.locale);
     const targeted = problem.id === mockPracticeId;
     const trackReview = targeted && mockAttempt && mockStorage && mockReviewSession && state.audience === "student" && state.mode === "workbook";
+    const trackWorkbookProgress = !isExtra && workbookItemIds.has(problem.id) && state.audience === "student" && state.mode === "workbook";
     if (targeted) {
       card.id = "practice-" + problem.id;
       card.tabIndex = -1;
@@ -628,11 +690,31 @@
         appendMathText(feedback, correct ? c().correct : c().wrong + " " + hint());
         return;
       }
-      if(correct){
-        state.correct.add(problem.id); savePracticeProgress(); if(control) control.classList.add("is-correct"); feedback.className="choice-feedback correct"; feedback.textContent=c().correct;
-        if(state.mode==="workbook"&&source.pack.workbookItems.every(function (item) { return state.correct.has(item.id); })){try{localStorage.setItem(completionKey,"complete-v1");}catch(_error){/* session progress remains visible */}syncModeControls();}
-      }else{state.correct.delete(problem.id);savePracticeProgress();if(control)control.classList.remove("is-correct");feedback.className="choice-feedback wrong";feedback.replaceChildren();appendMathText(feedback,c().wrong+" "+source.hintFor(problem,state.locale));}
-      updateProgress();
+      if (state.mode === "recheck") {
+        if (correct) { state.recheckCorrect.add(problem.id); if (control) control.classList.add("is-correct"); feedback.className = "choice-feedback correct"; feedback.textContent = c().correct; }
+        else { state.recheckCorrect.delete(problem.id); if (control) control.classList.remove("is-correct"); feedback.className = "choice-feedback wrong"; feedback.replaceChildren(); appendMathText(feedback, c().wrong + " " + source.hintFor(problem, state.locale)); }
+        updateProgress();
+        return;
+      }
+      const wasReady = canUseRecheck(state.standard);
+      if (correct) {
+        state.correct.add(problem.id);
+        control?.classList.add("is-correct");
+        feedback.className = "choice-feedback correct";
+        feedback.textContent = c().correct;
+        if (!progressKey && workbookCompleted()) {
+          try { localStorage.setItem(completionKey, "complete-v1"); } catch (_error) {}
+        }
+      } else {
+        state.correct.delete(problem.id);
+        control?.classList.remove("is-correct");
+        feedback.className = "choice-feedback wrong";
+        feedback.replaceChildren();
+        appendMathText(feedback, c().wrong + " " + hint());
+      }
+      if (!wasReady && state.standard && progressKey && canUseRecheck(state.standard)) announceRecheckReady();
+      if (trackWorkbookProgress) savePracticeProgress(problem.id, correct);
+      updateProgress(); syncModeControls();
     }
     if(state.audience==="student"&&Array.isArray(problem.choices)){
       const choices=el("div","choice-list");
@@ -704,6 +786,9 @@
     document.getElementById("locale-select").value=state.locale; document.getElementById("paper-select").value=state.paper; updateProgress();
     const host=document.getElementById("book-content"); host.replaceChildren(); const items=activeItems();
     const emptyStatus=document.getElementById("workbook-status");if(items.length&&emptyStatus.textContent)emptyStatus.textContent="";printButton.removeAttribute("aria-describedby");
+    if (lockedRecheckEntry && progressKey && !canUseRecheck(state.standard)) {
+      emptyStatus.textContent = recheckLockedMessage();
+    }
     if (mockExtra && state.mode === "workbook" && matchesStandard(mockExtra, state.standard)) host.append(renderProblem(mockExtra, 0));
     if(!items.length){if(mockAttempt)host.append(mockReturnLink());printButton.dataset.empty="true";const empty=el("p","standard-empty",c().recheckEmpty);empty.id="recheck-empty-message";if(emptyStatus.textContent!==c().recheckEmpty)emptyStatus.textContent=c().recheckEmpty;printButton.setAttribute("aria-describedby",empty.id);host.append(empty);return;}
     let number=1; host.append(renderCover(number++));
@@ -722,14 +807,57 @@
     }
     void host.offsetHeight;const printHeading=host.querySelector(".book-page h2"),printFont=printHeading?getComputedStyle(printHeading).font:"",fontLoad=document.fonts&&document.fonts.load?document.fonts.load(printFont):Promise.resolve();Promise.resolve(fontLoad).then(function(){return document.fonts&&document.fonts.ready?document.fonts.ready:undefined;}).then(function(){if(currentRender!==renderRevision||printButton.dataset.empty==="true")return;printButton.dataset.readyPaper=state.paper;printButton.disabled=false;printButton.dataset.ready="true";});
   }
-  function update(key,value){if(key==="mode"){state.selected.clear();if(!progressKey||state.audience!=="student")state.correct.clear();}state[key]=value; render(); if(document.getElementById("print-book").dataset.empty!=="true")document.getElementById("book-content").focus({preventScroll:true});}
+  function update(key, value) {
+    if (key === "mode" && value === "recheck" && state.audience === "student" && !canUseRecheck(state.standard)) return;
+    if (key === "mode") {
+      state.selected.clear();
+      state.recheckCorrect.clear();
+      if (!progressKey || state.audience !== "student") state.correct.clear();
+    }
+    state[key] = value;
+    if (state.audience === "student" && state.mode === "recheck" && !canUseRecheck(state.standard)) {
+      state.mode = "workbook";
+      lockedRecheckEntry = true;
+    }
+    render();
+    if (document.getElementById("print-book").dataset.empty !== "true") document.getElementById("book-content").focus({ preventScroll: true });
+  }
   document.querySelectorAll("[data-mode]").forEach(function(button){button.addEventListener("click",function(){update("mode",button.dataset.mode);});});
   document.getElementById("locale-select").addEventListener("change",function(event){update("locale",event.target.value);});
   document.getElementById("paper-select").addEventListener("change",function(event){update("paper",event.target.value);});
   document.getElementById("standard-filter").addEventListener("change",function(event){update("standard",event.target.value);});
-  document.getElementById("clear-local-progress").addEventListener("click",function(){if(!progressKey||!window.confirm(c().clearProgressConfirm))return;state.correct.clear();state.selected.clear();try{localStorage.removeItem(progressKey);localStorage.removeItem(completionKey);}catch(_error){}if(state.mode==="recheck")state.mode="workbook";render();document.getElementById("workbook-status").textContent=c().progressCleared;});
+  if (progressKey && state.audience === "student") {
+    function refreshDeviceProgress() {
+      const wasReady = canUseRecheck(state.standard);
+      const changed = applyStoredProgress();
+      const isReady = canUseRecheck(state.standard);
+      if (!isReady && state.mode === "recheck") { state.mode = "workbook"; lockedRecheckEntry = true; render(); }
+      else if (changed) render();
+      else syncModeControls();
+      if (!wasReady && isReady && state.standard) announceRecheckReady();
+    }
+    window.addEventListener("storage", function (event) {
+      if (event.key === progressKey || event.key === completionKey || event.key === null) refreshDeviceProgress();
+    });
+    window.addEventListener("pageshow", refreshDeviceProgress);
+  }
+  document.getElementById("clear-local-progress").addEventListener("click", function () {
+    if (!progressKey || !window.confirm(c().clearProgressConfirm)) return;
+    state.correct.clear();
+    state.recheckCorrect.clear();
+    localChanges.clear();
+    state.selected.clear();
+    withProgressLock(function () {
+      try { localStorage.removeItem(progressKey); localStorage.removeItem(completionKey); } catch (_error) {}
+      if (state.mode === "recheck") state.mode = "workbook";
+      lockedRecheckEntry = false;
+      render();
+      document.getElementById("workbook-status").textContent = c().progressCleared;
+    });
+  });
   document.getElementById("print-book").addEventListener("click",function(){window.print();});
   render();
+
   const conceptAnchor = /^#unit-concept-([1-9]\d*)$/.exec(location.hash);
   const isRenderedConceptAnchor = source.pack.conceptDelivery === "embedded" && state.mode === "workbook" &&
     (location.hash === "#unit-concepts" || Boolean(conceptAnchor && Number(conceptAnchor[1]) <= source.pack.conceptPages.length));

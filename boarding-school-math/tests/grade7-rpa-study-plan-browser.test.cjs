@@ -444,3 +444,160 @@ test("a full-credit probability-model result opens its own general plan without 
     assert.equal(await page.locator(".mock-score strong").innerText(), "8 / 8");
   } finally { await context.close(); }
 });
+
+const recheckCases = {
+  "7.NS.A": "7.NS.A.2d", "7.RP.A": "7.RP.A.1", "7.SP.C": "7.SP.C.7a",
+  "7.EE.A": "7.EE.A.2", "7.EE.B": "7.EE.B.4b", "7.G.A": "7.G.A.1", "7.G.B": "7.G.B.5",
+  "7.SP.A": "7.SP.A.2", "7.SP.B": "7.SP.B.4", "7.SP.C.models": "7.SP.C.8c"
+};
+const recheckBooks = {
+  ...additionalBooks,
+  "7.NS.A": require("../learning/grade7-ns-a-unit-workbook.js"),
+  "7.RP.A": require("../learning/grade7-rp-a-unit-workbook.js"),
+  "7.SP.C": require("../learning/grade7-sp-c-unit-workbook.js")
+};
+function workbookRoute(cluster, standard, mode, locale = "en") {
+  const query = new URLSearchParams({ cluster, standard, mode, locale, audience: "student", paper: "A4" });
+  return base + "unit-workbook.html?" + query;
+}
+async function grade7Answer(page, item, answer) {
+  const card = page.locator('[data-item-id="' + item.id + '"]');
+  if (item.choices) await card.locator('[data-answer-id="' + answer + '"]').click();
+  else {
+    await card.locator(".answer-input").fill(Array.isArray(answer) ? answer.join("/") : String(answer));
+    await card.locator(".check-button").click();
+  }
+}
+
+for (const [cluster, standard] of Object.entries(recheckCases)) {
+  test(cluster + " unlocks only its selected student recheck after matching practice", async function () {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    try {
+      const book = recheckBooks[cluster];
+      const matching = book.pack.workbookItems.filter(item => item.standardIds.includes(standard));
+      const newItems = book.pack.recheckItems.filter(item => item.standardIds.includes(standard));
+      const mode = page.locator('[data-mode="recheck"]');
+      const filter = page.locator("#standard-filter");
+      const key = "gfield-unit-workbook-progress:" + cluster + ":v1";
+      await page.goto(workbookRoute(cluster, standard, "recheck"));
+      await page.locator(".book-problem").first().waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("mode"), "workbook");
+      assert.equal(await mode.isDisabled(), true);
+      assert.ok((await page.locator("#workbook-status").textContent()).trim());
+      assert.ok(matching.length > 0 && newItems.length > 0);
+      assert.equal(await page.locator(".book-problem").count(), matching.length);
+      for (const item of matching) await grade7Answer(page, item, book.solveItem(item));
+      assert.equal(await mode.isEnabled(), true);
+      assert.equal(await page.evaluate(k => localStorage.getItem(k), book.pack.completionKey), null);
+      await page.waitForFunction(([storageKey, count]) => JSON.parse(localStorage.getItem(storageKey))?.correctItemIds.length === count, [key, matching.length]);
+      const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+      assert.deepEqual(stored.correctItemIds, matching.map(item => item.id));
+      assert.deepEqual(Object.keys(stored).sort(), ["correctByStandard", "correctItemIds", "packId", "schemaVersion", "totalByStandard"]);
+      await mode.click();
+      assert.equal(new URL(page.url()).searchParams.get("mode"), "recheck");
+      assert.deepEqual([...new URL(page.url()).searchParams.keys()].sort(), ["audience", "cluster", "locale", "mode", "paper", "standard"]);
+      assert.deepEqual(await page.locator(".book-problem").evaluateAll(nodes => nodes.map(node => node.dataset.itemId)), newItems.map(item => item.id));
+      assert.equal(await page.locator(".teacher-key,.teacher-move").count(), 0);
+      await grade7Answer(page, newItems[0], book.solveItem(newItems[0]));
+      assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), stored);
+      await page.reload();
+      await filter.waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("mode"), "recheck");
+      assert.equal(await filter.inputValue(), standard);
+      await filter.selectOption("");
+      assert.equal(new URL(page.url()).searchParams.get("mode"), "workbook");
+      assert.equal(await mode.isDisabled(), true);
+      assert.equal(await page.locator(".book-problem").count(), book.pack.workbookItems.length);
+    } finally { await context.close(); }
+  });
+}
+
+test("Grade 7 filtered practice in two tabs keeps both sets of item IDs and scopes corrections", async function () {
+  const context = await browser.newContext();
+  try {
+    const cluster = "7.EE.B";
+    const book = recheckBooks[cluster];
+    const first = book.pack.workbookItems.find(item => item.standardIds.includes("7.EE.B.3"));
+    const second = book.pack.workbookItems.find(item => item.standardIds.includes("7.EE.B.4a"));
+    const pageA = await context.newPage();
+    const pageB = await context.newPage();
+    await pageA.goto(workbookRoute(cluster, "7.EE.B.3", "workbook"));
+    await pageB.goto(workbookRoute(cluster, "7.EE.B.4a", "workbook"));
+    await Promise.all([pageA.locator(".book-problem").first().waitFor(), pageB.locator(".book-problem").first().waitFor()]);
+    await Promise.all([grade7Answer(pageA, first, book.solveItem(first)), grade7Answer(pageB, second, book.solveItem(second))]);
+    const key = "gfield-unit-workbook-progress:7.EE.B:v1";
+    const ids = () => pageA.evaluate(storageKey => JSON.parse(localStorage.getItem(storageKey))?.correctItemIds, key);
+    await pageA.waitForFunction(storageKey => JSON.parse(localStorage.getItem(storageKey))?.correctItemIds.length === 2, key);
+    assert.deepEqual(await ids(), [first.id, second.id]);
+    await grade7Answer(pageA, first, first.choices.find(choice => choice.id !== book.solveItem(first)).id);
+    await pageA.waitForFunction(storageKey => JSON.parse(localStorage.getItem(storageKey))?.correctItemIds.length === 1, key);
+    assert.deepEqual(await ids(), [second.id]);
+    await pageA.reload();
+    await pageA.locator(".book-problem").first().waitFor();
+    assert.equal(await pageA.locator("#progress-chip").textContent(), "0 / 3");
+  } finally { await context.close(); }
+});
+
+test("a Grade 7 review plan links its student recheck and keeps the My Study sequence", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  try {
+    await context.addInitScript(() => {
+      const key = "gfield-boarding-study-plan:v1";
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        version: 1, items: ["7.SP.C.models", "amc8-2023"], active: "7.SP.C.models", opened: {}
+      }));
+    });
+    await page.goto(base + "boarding-roadmap.html?grade=7&locale=zh-Hans#my-study");
+    await page.locator('#study-current a[href*="grade7-sp-c-models-mock-exam.html"]').click();
+    await page.locator("#mock-use-timer").uncheck();
+    await page.locator("#mock-start").click();
+    await page.locator("#mock-submit").click();
+    const examAttempt = new URL(page.url()).searchParams.get("mockAttempt");
+    assert.ok(examAttempt);
+    await page.locator('.mock-study-plan a[data-topic="compound-event-simulation"]').click();
+    const standard = "7.SP.C.8c";
+    const recheck = page.locator('#today-blocks a[href*="mode=recheck"]');
+    const route = new URL(await recheck.getAttribute("href"));
+    assert.equal(route.searchParams.get("standard"), standard);
+    assert.equal(route.searchParams.get("audience"), "student");
+    assert.equal(route.searchParams.get("studyGrade"), "7");
+    assert.equal(route.searchParams.has("mockAttempt"), false);
+    await recheck.click();
+    const book = recheckBooks["7.SP.C.models"];
+    const mode = page.locator('[data-mode="recheck"]');
+    await mode.waitFor();
+    assert.equal(await mode.isDisabled(), true);
+    for (const item of book.pack.workbookItems.filter(item => item.standardIds.includes(standard))) {
+      await grade7Answer(page, item, book.solveItem(item));
+    }
+    await mode.click();
+    assert.equal(await page.locator(".book-problem").count(), 1);
+    await page.locator("#study-return-link").click();
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("gfield-boarding-study-plan:v1")));
+    assert.deepEqual(stored.items, ["7.SP.C.models", "amc8-2023"]);
+    assert.equal(stored.active, "7.SP.C.models");
+    assert.notEqual(await page.locator("#study-current .study-scene").getAttribute("data-study-state"), "complete");
+    const mockResult = page.locator('#study-current a[href*="grade7-sp-c-models-mock-exam.html"]');
+    assert.equal(new URL(await mockResult.getAttribute("href")).searchParams.get("mockAttempt"), examAttempt);
+    await mockResult.click();
+    assert.equal(await page.locator(".mock-score strong").innerText(), "0 / 8");
+  } finally { await context.close(); }
+});
+
+test("all Grade 7 review-plan topics have their own new recheck items", function () {
+  let checked = 0;
+  for (const [cluster, course] of Object.entries(allGrade7Topics.courses)) {
+    const { workbookItems, recheckItems } = recheckBooks[cluster].pack;
+    const workbookIds = new Set(workbookItems.map(item => item.id));
+    for (const standard of Object.values(course.standards)) {
+      const matches = item => item.standardIds.some(id => id === standard || (id.startsWith(standard) && /^[a-z]$/.test(id.slice(standard.length))));
+      assert.ok(workbookItems.some(matches), standard);
+      const nextItems = recheckItems.filter(matches);
+      assert.ok(nextItems.length > 0 && nextItems.every(item => !workbookIds.has(item.id)), standard);
+      checked++;
+    }
+  }
+  assert.equal(checked, 28);
+});
