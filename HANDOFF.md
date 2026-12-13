@@ -1,3 +1,9 @@
+### 2026-12-13 · 내 공부의 오답노트 완료 표시와 다음 공부
+
+- AMC 8·10·12와 AIME 오답노트 문항의 해당 유사문제를 맞히면 ‘내 공부’의 현재 항목, 순서 목록과 오답노트 목록에 완료가 표시된다. 다른 탭에서 정답을 제출해도 선택과 초점을 유지하며 반영한다. ‘다음 공부’의 제목을 눌러 항목을 고른다. 완료한 오답 다음에 남은 항목이 있으면 그 항목을 표시하며, 직접 정한 교과·경시 순서는 유지한다. [7학년 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7&locale=ko#my-study)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬과 기존 진행 상태를 적용하고, 새 항목을 선택했을 때 제목으로 키보드 초점이 이동하도록 검수했다. 1,340개 유사문제의 판본 값이 원래 연습 데이터와 일치한다. 2022 AIME II 15번의 이전 연습 기록은 현재 완료로 표시하지 않았다. 회귀 검사 85건을 통과했다.
+- 메인 `bccff6dcc`를 배포했다. 공개 파일 5개의 SHA-256을 대조했고, 운영 검사 2건에서 실제 판서 열기·유사문제 채점·다른 탭 반영·교과 선택·새로고침을 확인했다. 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 화면에서 확인했다. 외장 `.scratch/boarding-my-study-review-20261213`에 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49111417851)
+
 ### 2026-12-13 · AMC·AIME 채점 결과에 유사문제 완료 표시
 
 - AMC 8·10·12와 AIME의 문항별 그림판서에서 유사문제를 맞히면 채점 결과의 해당 문항에 ‘유사문제 완료’가 표시된다. 저장한 회차의 ‘다시 볼 문항’에는 같은 번호에 체크가 붙는다. 판서가 새 탭에서 열린 경우에도 반영되며, 정답·오답·미응답과 기출 원점수는 그대로 보존된다. [2023 AMC 8 채점 화면](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
