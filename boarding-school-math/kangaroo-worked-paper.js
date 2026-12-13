@@ -414,10 +414,11 @@ async function getBoard() {
     const eligible2019Cyprus = year === 2019 && exam.printPublisher === "cyprus";
     const eligible2022Cyprus = year === 2022 && ["7-8", "11-12"].includes(form) && exam.printPublisher === "cyprus";
     const eligible2024Cyprus = year === 2024 && exam.printPublisher === "cyprus";
+    const eligible2026Cyprus = year === 2026 && exam.printPublisher === "cyprus";
     let supplementalSolutionQuestions = null;
-    if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2024Cyprus) {
+    if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2024Cyprus || eligible2026Cyprus) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=3");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=4");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {

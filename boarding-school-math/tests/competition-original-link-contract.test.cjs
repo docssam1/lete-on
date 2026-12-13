@@ -175,4 +175,21 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       assert.ok(Number.isInteger(item.page) && item.page > 0, form);
     }
   }
+
+  const exclusions2026 = { "3-4": [16], "5-6": [], "7-8": [], "9-10": [3, 4, 7, 30], "11-12": [6] };
+  const reordered2026 = { "3-4": [19], "5-6": [12], "7-8": [7], "9-10": [26, 27] };
+  for (const [form, exclusions] of Object.entries(exclusions2026)) {
+    const book = solutionBook(2026, form);
+    assert.equal(book.examSha256, practice.editionFor(2026, form).hash, form);
+    assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
+    assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
+    assert.deepEqual(book.questions.flatMap((item, index) => item?.choicesReordered ? [index + 1] : []), reordered2026[form] ?? [], form);
+    for (const item of book.questions.filter(Boolean)) {
+      const url = new URL(item.url);
+      assert.equal(url.protocol, "https:", form);
+      assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, form);
+      assert.match(item.language, /^(?:de|en|hr|nl|no)$/u, form);
+      assert.ok(Number.isInteger(item.page) && item.page > 0, form);
+    }
+  }
 });

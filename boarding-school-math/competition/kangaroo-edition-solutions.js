@@ -152,6 +152,70 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf",
     "language": "ru"
   },
+  "croatia-E-2026-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-E-2026-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-B-2026-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-B-2026-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-C-2026-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-C-2026-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-J-2026-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-J-2026-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-S-2026-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-S-2026-rjesenja.pdf",
+    "language": "hr"
+  },
+  "austria-ecolier-2026-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/L%C3%B6sungen_Ecolier_2026.pdf",
+    "language": "de"
+  },
+  "austria-benjamin-2026-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/L%C3%B6sungen_Benjamin_2026.pdf",
+    "language": "de"
+  },
+  "austria-kadett-2026-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/L%C3%B6sungen_Kadett_2026.pdf",
+    "language": "de"
+  },
+  "austria-junior-2026-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/L%C3%B6sungen_Junior_2026.pdf",
+    "language": "de"
+  },
+  "austria-student-2026-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/L%C3%B6sungen_Student_2026.pdf",
+    "language": "de"
+  },
+  "norway-benjamin-2026-solutions.pdf": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Kenguru2026/Benjamin%202026%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "norway-cadet-2026-solutions.pdf": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Kenguru2026/Cadet%202026%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "dutch-wizbrain-2026-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/7417/7675/5769/Uitwerkingen_wizBRAIN_2026.pdf",
+    "language": "nl"
+  },
+  "dutch-wizprof-2026-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/7717/7675/5770/Uitwerkingen_wizPROF_2026.pdf",
+    "language": "nl"
+  },
+  "dutch-wizexpert-2026-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/2317/7675/5769/Uitwerkingen_wizEXPERT_2026.pdf",
+    "language": "nl"
+  },
+  "ukmt-primary-2026-solutions.pdf": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2026/04/Primary_Kangaroo_Solutions_2026.pdf",
+    "language": "en"
+  },
   "us-g56-q29": {
     "url": "https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/",
     "language": "en"
@@ -1598,6 +1662,177 @@ const EDITION_BOOKS = Object.freeze({
           "source": "russia-2025-solutions.pdf",
           "page": 30
         }
+      ]
+    }
+  },
+  "2026": {
+    "3-4": {
+      "examSha256": "55d2c4b3b535f6987a553c18a8a9a286354980db873486204e4e8dec5dedbde6",
+      "questions": [
+        { "source": "austria-ecolier-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 1 },
+        { "source": "ukmt-primary-2026-solutions.pdf", "page": 6 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 2 },
+        { "source": "austria-ecolier-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 5 },
+        null,
+        { "source": "croatia-E-2026-solutions.pdf", "page": 6 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 7 },
+        { "source": "ukmt-primary-2026-solutions.pdf", "page": 15, "choicesReordered": true },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 8 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 8 },
+        { "source": "croatia-E-2026-solutions.pdf", "page": 9 }
+      ]
+    },
+    "5-6": {
+      "examSha256": "965296e94c358a0ab0791cb5b3f6bba3635a8604edfe825b64946b498443db30",
+      "questions": [
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 1 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 4, "choicesReordered": true },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 6 },
+        { "source": "austria-benjamin-2026-solutions.pdf", "page": 7 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 9 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-B-2026-solutions.pdf", "page": 10 },
+        { "source": "norway-benjamin-2026-solutions.pdf", "page": 7 }
+      ]
+    },
+    "7-8": {
+      "examSha256": "6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51",
+      "questions": [
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 2 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 3 },
+        { "source": "austria-kadett-2026-solutions.pdf", "page": 2, "choicesReordered": true },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 3 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 4 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-C-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-C-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 6 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 7 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 7 },
+        { "source": "dutch-wizbrain-2026-solutions.pdf", "page": 5 },
+        { "source": "norway-cadet-2026-solutions.pdf", "page": 7 },
+        { "source": "austria-kadett-2026-solutions.pdf", "page": 8 },
+        { "source": "croatia-C-2026-solutions.pdf", "page": 11 }
+      ]
+    },
+    "9-10": {
+      "examSha256": "cda14ce2ab0a0c135c99fab43cb0bf399e46a567503a2865edd93ea655594c19",
+      "questions": [
+        { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
+        { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
+        null,
+        null,
+        { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 1 },
+        null,
+        { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 3 },
+        { "source": "austria-junior-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 3 },
+        { "source": "austria-junior-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 6 },
+        { "source": "austria-junior-2026-solutions.pdf", "page": 9 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 6 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 6, "choicesReordered": true },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 7, "choicesReordered": true },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 6 },
+        null
+      ]
+    },
+    "11-12": {
+      "examSha256": "9ed57c4e0540124ba5c93adbb2ac06ff47c8f994ca55846166cfea0b7cc52ad3",
+      "questions": [
+        { "source": "croatia-S-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 1 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 1 },
+        { "source": "austria-student-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
+        null,
+        { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 3 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 4 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 3 },
+        { "source": "austria-student-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 3 },
+        { "source": "austria-student-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 5 },
+        { "source": "austria-student-2026-solutions.pdf", "page": 8 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 6 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 6 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 5 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 7 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 8 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 6 },
+        { "source": "austria-student-2026-solutions.pdf", "page": 9 },
+        { "source": "croatia-S-2026-solutions.pdf", "page": 7 },
+        { "source": "dutch-wizexpert-2026-solutions.pdf", "page": 5 }
       ]
     }
   }
