@@ -538,7 +538,8 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -564,7 +565,7 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   await page.locator("#grade-practice-more summary").click();
   const additionalLinks = page.locator("#grade-practice-more-links a");
   assert.deepEqual(await additionalLinks.evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get("cluster"))),
-    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B"]);
+    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C.models"]);
   const additionalLabels = await additionalLinks.allInnerTexts();
   assert.deepEqual(additionalLabels.slice(0, 2), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
   assert.match(additionalLabels[2], /축척.*삼각형.*단면.*9문항/);

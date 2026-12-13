@@ -316,6 +316,37 @@ button, select { font:inherit; }
 .reflection-box p { color:var(--muted); font-size:9pt; line-height:1.5; }
 .reflection-lines { height:23mm; margin-top:3mm; background:repeating-linear-gradient(to bottom,transparent 0,transparent 7mm,#bbb 7.2mm,#bbb 7.4mm); }
 .paper-letter .book-page { min-height:267mm; }
+.unit-related-links { margin-top:6mm; display:flex; flex-wrap:wrap; gap:2mm; }
+.unit-related-links a { min-height:44px; padding:2mm 3mm; display:inline-flex; align-items:center; border:1px solid var(--line); color:var(--primary); background:#fff; font-size:8.5pt; font-weight:800; text-underline-offset:3px; overflow-wrap:anywhere; }
+.unit-related-links a:hover { background:var(--primary-soft); }
+.probability-simulation { margin-top:6mm; padding:4mm; border:1px solid var(--line); background:#fbfcfe; font-family:var(--workbook-sans); }
+.probability-simulation h4 { margin:0; color:var(--ink); font-size:10pt; }
+.simulation-intro { margin:2mm 0 3mm; color:var(--muted); font-size:8.5pt; line-height:1.45; }
+.simulation-controls { display:flex; flex-wrap:wrap; gap:2mm; }
+.simulation-controls button { min-height:44px; padding:2mm 3mm; border:1px solid var(--primary); border-radius:var(--gf-control-radius); color:#fff; background:var(--primary); font:800 8.5pt/1.2 var(--workbook-sans); cursor:pointer; }
+.simulation-controls .simulation-reset { color:var(--ink); border-color:var(--control); background:#fff; }
+.simulation-summary { margin:3mm 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2mm; }
+.simulation-stat { min-width:0; padding:2mm; border:1px solid var(--line); background:#fff; }
+.simulation-stat dt { color:var(--muted); font-size:7pt; font-weight:800; }
+.simulation-stat dd { min-height:8mm; margin:1mm 0 0; display:flex; align-items:center; font:800 11pt/1.1 var(--workbook-math); }
+.simulation-fraction { display:inline-grid; min-width:10mm; justify-items:center; line-height:1.05; }
+.simulation-fraction-numerator { min-width:100%; padding:0 .2em .08em; border-bottom:1px solid currentColor; text-align:center; }
+.simulation-fraction-denominator { padding-top:.08em; }
+.simulation-status { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.simulation-batch-label { margin:3mm 0 1.5mm; color:var(--ink); font-size:7.4pt; font-weight:850; }
+.simulation-pairs { margin:0; padding:0; display:flex; flex-wrap:wrap; gap:1mm; list-style:none; }
+.simulation-pairs li { flex:1 1 24mm; min-width:0; padding:1.3mm 1.8mm; border:1px solid var(--line); background:#fff; color:var(--ink); font:700 7.3pt/1.25 var(--workbook-sans); overflow-wrap:anywhere; }
+.simulation-pairs li.is-success { border-left:3px solid var(--success); }
+.simulation-pairs li.is-failure { border-left:3px solid var(--muted); }
+.probability-recording.print-only { display:none; }
+.probability-recording h4 { margin:0 0 1.5mm; color:var(--ink); font-size:8pt; }
+.probability-recording-table { width:100%; border-collapse:collapse; table-layout:fixed; color:var(--ink); background:#fff; font:7pt/1.15 var(--workbook-sans); text-align:center; }
+.probability-recording-table th,.probability-recording-table td { height:7mm; padding:.7mm 1mm; border:1px solid #8090a4; }
+.probability-recording-table thead th { height:auto; color:var(--primary); background:var(--primary-soft); font-size:6.5pt; }
+.probability-recording-mark::after { content:"□"; font:10pt/1 var(--workbook-sans); }
+.probability-recording-frequency { margin:1.5mm 0 .5mm; color:var(--ink); font:700 7pt/1.2 var(--workbook-sans); }
+.probability-recording-fraction { width:16mm; height:12mm; display:grid; grid-template-rows:1fr 1fr; justify-items:stretch; margin:0 auto; font:8pt/1 var(--workbook-math); }
+.probability-recording-fraction span:first-child { border-bottom:1px solid var(--ink); }
 @media (max-width:800px) {
   .page-unit-workbook .site-header nav { display:none; }
   .page-unit-workbook .site-header { padding-inline:12px; gap:10px; }
@@ -355,6 +386,8 @@ button, select { font:inherit; }
   .progress-chip { min-height:44px; display:grid; place-items:center; border:1px solid var(--line); background:#fff; }
   .local-progress-note, .local-progress-clear { grid-column:1 / -1; max-width:none; }
   .book-page h1 { font-size:24pt; }
+  .simulation-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .simulation-stat:last-child { grid-column:1 / -1; }
 }
 @page { size:A4; margin:0; }
 @media print {
@@ -422,4 +455,6 @@ button, select { font:inherit; }
   [data-audience="student"] .screen-answer { display:none; }
   [data-audience="student"] .print-answer-line { display:block; }
   [data-audience="teacher"] .book-problem { min-height:113mm; }
+  .probability-recording.print-only { display:block !important; margin-top:2.5mm; }
+  .concept-card:has(.probability-recording) { min-height:104mm; }
 }

@@ -54,12 +54,16 @@
     "7.SP.C": Object.freeze([
       Object.freeze({ src: "./learning/grade7-sp-c-unit-workbook.js?v=20261212-2", global: "GFIELDGrade7SPCUnitWorkbook" })
     ]),
+    "7.SP.C.models": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7ChoiceWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-sp-c-models-unit-workbook.js?v=20261217-1", global: "GFIELDGrade7SPCModelsUnitWorkbook" })
+    ]),
     "7.SP.A": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261216-1", global: "GFIELDGrade7ChoiceWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7ChoiceWorkbookCore" }),
       Object.freeze({ src: "./learning/grade7-sp-a-unit-workbook.js?v=20261216-1", global: "GFIELDGrade7SPAUnitWorkbook" })
     ]),
     "7.SP.B": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261216-1", global: "GFIELDGrade7ChoiceWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7ChoiceWorkbookCore" }),
       Object.freeze({ src: "./learning/grade7-sp-b-unit-workbook.js?v=20261216-1", global: "GFIELDGrade7SPBUnitWorkbook" })
     ]),
     "7.EE.A": Object.freeze([
@@ -69,11 +73,11 @@
       Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEBUnitWorkbook" })
     ]),
     "7.G.A": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
       Object.freeze({ src: "./learning/grade7-g-a-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GAUnitWorkbook" })
     ]),
     "7.G.B": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
       Object.freeze({ src: "../hselementary/question-bank/figure-kit.js?v=20261207-1", global: "HSE_FIGURE_KIT" }),
       Object.freeze({ src: "./learning/grade7-g-b-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GBUnitWorkbook" })
     ])
@@ -191,7 +195,7 @@
     });
   }
   const completionKey = source.pack.completionKey || (["6.RP.A","6.NS.A","6.NS.B","6.NS.C","6.EE.A","6.EE.B","6.EE.C","6.G.A"].includes(source.pack.clusterId)?"gfield-unit-workbook:":"gfield-clinic-workbook:")+source.pack.clusterId+":v1";
-  const progressKey = ["7.NS.A", "7.SP.A", "7.SP.B"].includes(source.pack.clusterId)
+  const progressKey = ["7.NS.A", "7.SP.A", "7.SP.B", "7.SP.C.models"].includes(source.pack.clusterId)
     ? "gfield-unit-workbook-progress:" + source.pack.clusterId + ":v1" : null;
   const workbookItemIds = new Set(source.pack.workbookItems.map(function (item) { return item.id; }));
   function savedCorrectIds() {
@@ -242,6 +246,7 @@
     selected: new Map(),
     correct: new Set(requestedAudience === "student" ? savedCorrectIds() : [])
   };
+  const simulation = { trials: 0, successes: 0, lastBatch: [] };
   if (state.cluster !== source.pack.clusterId) throw new Error("UNIT_WORKBOOK_CLUSTER_UNSUPPORTED");
 
   const COPY = {
@@ -395,7 +400,43 @@
     progress.textContent=active.filter(function (item) { return state.correct.has(item.id); }).length+" / "+active.length;
     progress.setAttribute("aria-label",c().progress+" "+progress.textContent);
   }
-  function scopeLabel() { return source.pack.trackLabel ? text(source.pack.trackLabel) : source.pack.clusterId; }
+  function scopeLabel() {
+    if (source.pack.trackLabel) return text(source.pack.trackLabel);
+    return source.pack.clusterId === "7.SP.C.models" ? source.pack.standardRange : source.pack.clusterId;
+  }
+  const RELATED_WORKBOOKS = Object.freeze({
+    "7.SP.C": Object.freeze({
+      cluster: "7.SP.C.models",
+      label: { ko: "확률 모델과 모의실험", en: "Probability models and simulation", "zh-Hans": "概率模型与模拟试验" },
+      nav: { ko: "관련 확률 워크북", en: "Related probability workbook", "zh-Hans": "相关概率练习册" }
+    }),
+    "7.SP.C.models": Object.freeze({
+      cluster: "7.SP.C",
+      label: { ko: "확률과 결과의 목록", en: "Probability and possible outcomes", "zh-Hans": "概率与可能结果" },
+      nav: { ko: "관련 확률 워크북", en: "Related probability workbook", "zh-Hans": "相关概率练习册" }
+    })
+  });
+  function relatedWorkbookLink() {
+    const related = RELATED_WORKBOOKS[state.cluster];
+    if (!related) return null;
+    const url = new URL("./unit-workbook.html", location.href);
+    url.searchParams.set("cluster", related.cluster);
+    url.searchParams.set("mode", "workbook");
+    url.searchParams.set("audience", state.audience);
+    url.searchParams.set("locale", state.locale);
+    url.searchParams.set("paper", state.paper);
+    if (query.get("study") === "1") {
+      url.searchParams.set("study", "1");
+      const studyGrade = query.get("studyGrade") || query.get("grade") || "7";
+      if (/^(?:[3-9]|1[0-2])$/.test(studyGrade)) url.searchParams.set("studyGrade", studyGrade);
+    }
+    const nav = el("nav", "unit-related-links screen-only");
+    nav.setAttribute("aria-label", related.nav[state.locale]);
+    const link = el("a", "", related.label[state.locale]);
+    link.href = url.href;
+    nav.append(link);
+    return nav;
+  }
   function renderCover(pageNumber) {
     const node=page(pageNumber,"book-cover");
     const gradeMatch=/^(\d+)\./.exec(String(source.pack.clusterId||source.pack.standardRange||""));
@@ -405,7 +446,125 @@
     const grid=el("div","cover-grid");
     [[c().name,""],[c().class,""],[c().date,""]].forEach(function(entry){ const box=el("div"); box.append(el("span","",entry[0]),el("strong","","")); grid.append(box); });
     node.append(grid);
+    const related = relatedWorkbookLink();
+    if (related) node.append(related);
     const notice=mathEl("p","scope-notice",text(source.pack.scopeNotice)); node.append(notice); return node;
+  }
+  function renderProbabilitySimulation() {
+    const copy = {
+      ko: { title: "20번 모의실험", intro: "숫자 0–9를 두 번 독립적으로 뽑아요. 0–3은 성공이고, 한 쌍에서 한 번 이상 성공하면 그 시행을 성공으로 셉니다.", run: "20번 시행", reset: "다시 시작", trials: "누적 시행", successes: "성공", frequency: "상대도수", noTrials: "아직 시행 전", status: (trials, successes) => "누적 " + trials + "번 시행, 성공 " + successes + "번입니다.", lastBatch: "이번 묶음의 결과 · 20쌍", noBatch: "아직 모의실험을 하지 않았어요.", pair: (index, first, second, result) => "" + index + "번: (" + first + ", " + second + ") · " + result, success: "성공", failure: "실패" },
+      en: { title: "20-trial simulation", intro: "Draw two independent digits from 0–9. Digits 0–3 are successes; a pair succeeds if at least one digit is a success.", run: "Run 20 trials", reset: "Start over", trials: "Total trials", successes: "Successes", frequency: "Relative frequency", noTrials: "No trials yet", status: (trials, successes) => trials + " trials total; " + successes + " successes.", lastBatch: "Latest batch · 20 pairs", noBatch: "No simulation run yet.", pair: (index, first, second, result) => "Trial " + index + ": (" + first + ", " + second + ") · " + result, success: "success", failure: "not a success" },
+      "zh-Hans": { title: "20次模拟试验", intro: "从0到9中独立抽取两个数字。0–3表示成功；一对中至少有一个成功数字，这次试验就算成功。", run: "进行20次试验", reset: "重新开始", trials: "累计试验", successes: "成功次数", frequency: "相对频率", noTrials: "尚未开始试验", status: (trials, successes) => "累计试验" + trials + "次，成功" + successes + "次。", lastBatch: "最近一组结果 · 20对", noBatch: "尚未进行模拟试验。", pair: (index, first, second, result) => "第" + index + "次：（" + first + "，" + second + "）· " + result, success: "成功", failure: "未成功" }
+    }[state.locale];
+    const section = el("section", "probability-simulation screen-only");
+    section.setAttribute("aria-labelledby", "probability-simulation-title");
+    const heading = el("h4", "", copy.title);
+    heading.id = "probability-simulation-title";
+    const intro = el("p", "simulation-intro", copy.intro);
+    const controls = el("div", "simulation-controls");
+    const run = el("button", "simulation-run", copy.run);
+    run.type = "button";
+    const reset = el("button", "simulation-reset", copy.reset);
+    reset.type = "button";
+    controls.append(run, reset);
+    const summary = el("dl", "simulation-summary");
+    const trialValue = el("strong", "", "0");
+    const successValue = el("strong", "", "0");
+    const frequencyValue = el("span", "simulation-fraction", copy.noTrials);
+    frequencyValue.setAttribute("role", "img");
+    frequencyValue.setAttribute("aria-label", copy.noTrials);
+    [[copy.trials, trialValue], [copy.successes, successValue], [copy.frequency, frequencyValue]].forEach(function (entry) {
+      const cell = el("div", "simulation-stat");
+      cell.append(el("dt", "", entry[0]), el("dd", "", null));
+      cell.lastElementChild.append(entry[1]);
+      summary.append(cell);
+    });
+    const status = el("p", "simulation-status", "");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
+    const batchLabel = el("p", "simulation-batch-label", copy.noBatch);
+    const batch = el("ol", "simulation-pairs");
+    batch.setAttribute("aria-label", copy.lastBatch);
+    section.append(heading, intro, controls, summary, status, batchLabel, batch);
+    function sync() {
+      trialValue.textContent = String(simulation.trials);
+      successValue.textContent = String(simulation.successes);
+      if (simulation.trials) {
+        const numerator = el("span", "simulation-fraction-numerator", String(simulation.successes));
+        const denominator = el("span", "simulation-fraction-denominator", String(simulation.trials));
+        frequencyValue.replaceChildren(numerator, denominator);
+        frequencyValue.setAttribute("aria-label", simulation.successes + " over " + simulation.trials);
+      } else {
+        frequencyValue.textContent = copy.noTrials;
+        frequencyValue.setAttribute("aria-label", copy.noTrials);
+      }
+      status.textContent = copy.status(simulation.trials, simulation.successes);
+      batchLabel.textContent = simulation.lastBatch.length ? copy.lastBatch : copy.noBatch;
+      batch.replaceChildren();
+      simulation.lastBatch.forEach(function (trial, index) {
+        const result = trial.success ? copy.success : copy.failure;
+        batch.append(el("li", trial.success ? "is-success" : "is-failure", copy.pair(index + 1, trial.first, trial.second, result)));
+      });
+    }
+    run.addEventListener("click", function () {
+      const latest = [];
+      for (let index = 0; index < 20; index += 1) {
+        const first = Math.floor(Math.random() * 10);
+        const second = Math.floor(Math.random() * 10);
+        const success = first <= 3 || second <= 3;
+        latest.push({ first, second, success });
+        simulation.trials += 1;
+        if (success) simulation.successes += 1;
+      }
+      simulation.lastBatch = latest;
+      sync();
+    });
+    reset.addEventListener("click", function () {
+      simulation.trials = 0;
+      simulation.successes = 0;
+      simulation.lastBatch = [];
+      sync();
+    });
+    sync();
+    return section;
+  }
+  function renderProbabilityRecordingTable() {
+    const copy = {
+      ko: { title: "모의실험 기록", trial: "시행", first: "첫째 숫자", second: "둘째 숫자", success: "한 번 이상 성공", frequency: "성공의 상대도수", numerator: "성공 횟수", denominator: "전체 시행 횟수" },
+      en: { title: "Simulation record", trial: "Trial", first: "First digit", second: "Second digit", success: "At least one success", frequency: "Relative frequency of success", numerator: "Number of successes", denominator: "Total trials" },
+      "zh-Hans": { title: "模拟试验记录", trial: "试验", first: "第一个数字", second: "第二个数字", success: "至少成功一次", frequency: "成功的相对频率", numerator: "成功次数", denominator: "试验总次数" }
+    }[state.locale];
+    const section = el("section", "probability-recording print-only");
+    const heading = el("h4", "", copy.title);
+    const table = el("table", "probability-recording-table");
+    table.setAttribute("aria-label", copy.title);
+    const head = el("thead");
+    const headerRow = el("tr");
+    [copy.trial, copy.first, copy.second, copy.success].forEach(function (label) {
+      const cell = el("th", "", label);
+      cell.scope = "col";
+      headerRow.append(cell);
+    });
+    head.append(headerRow);
+    const body = el("tbody");
+    for (let index = 1; index <= 4; index += 1) {
+      const row = el("tr");
+      const trial = el("th", "", String(index));
+      trial.scope = "row";
+      row.append(trial, el("td", ""), el("td", ""), el("td", "probability-recording-mark"));
+      body.append(row);
+    }
+    table.append(head, body);
+    const frequencyHeading = el("p", "probability-recording-frequency", copy.frequency);
+    const fraction = el("div", "probability-recording-fraction");
+    const numerator = el("span", "");
+    numerator.setAttribute("aria-label", copy.numerator);
+    const denominator = el("span", "");
+    denominator.setAttribute("aria-label", copy.denominator);
+    fraction.append(numerator, denominator);
+    section.append(heading, table, frequencyHeading, fraction);
+    return section;
   }
   function renderConceptPages(startPage) {
     const concepts = source.pack.conceptPages;
@@ -421,6 +580,10 @@
         card.id = "unit-concept-" + (offset + index + 1);
         card.append(el("span", "concept-number", String(offset + index + 1)), mathEl("h3", "", text(concept.title)),
           mathEl("p", "", text(concept.body)), mathEl("p", "concept-example", text(concept.example)));
+        if (state.cluster === "7.SP.C.models" && offset + index === 3) {
+          if (state.audience === "student") card.append(renderProbabilitySimulation());
+          card.append(renderProbabilityRecordingTable());
+        }
         grid.append(card);
       });
       node.append(grid);

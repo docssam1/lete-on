@@ -109,7 +109,7 @@ test("Grade 7 route names checkpoints and identifies its public workbooks", func
   assert.ok(roadmap.grade7Stops.every(function (stop) { return Boolean(stop.check || (stop.checks && stop.checks.length)); }));
   assert.equal(roadmap.grade7Stops[0].checks.length, 4);
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return !stop.clusterId; }));
-  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [3, 3, 3]);
+  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [3, 3, 4]);
   assert.deepEqual(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources.map(function (resource) { return resource.url; }); }), [
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
@@ -119,7 +119,8 @@ test("Grade 7 route names checkpoints and identifies its public workbooks", func
     "./geometry-workbook.html",
     "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources; }).every(function (resource) { return /지필드|7\.SP\.[ABC]/.test(resource.title.ko || resource.title); }));
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return Object.isFrozen(stop.resources) && stop.resources.every(Object.isFrozen); }));
@@ -141,7 +142,7 @@ test("upper-grade course references cover high-school stages and keep Grade 9 in
   assert.deepEqual(roadmap.annualPlanResourceLinks[6][3].map(function (resource) { return resource.url; }), ["./concept-learning.html", "./competition-practice.html?program=amc8"]);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][0], roadmap.grade7Stops[2].resources);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][1].map(function (resource) { return resource.url; }), ["./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4", "./geometry-workbook.html", "./amc10-practice.html?grade=7", "https://maa.org/student-programs/amc/"]);
-  assert.deepEqual(roadmap.annualPlanResourceLinks[7][2].map(function (resource) { return resource.url; }), ["./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4", "./sat-foundation-practice.html?grade=7", "https://www.khanacademy.org/digital-sat", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
+  assert.deepEqual(roadmap.annualPlanResourceLinks[7][2].map(function (resource) { return resource.url; }), ["./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4", "./sat-foundation-practice.html?grade=7", "https://www.khanacademy.org/digital-sat", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
   assert.equal(roadmap.courseStageResources[8][0][0].url, "./geometry-workbook.html");
   assert.equal(roadmap.annualPlanResourceLinks[8][0][0].url, "./algebra2-workbook.html");
   assert.match(roadmap.annualPlanResourceLinks[8][0][0].title, /지필드 Algebra 2 원본/);

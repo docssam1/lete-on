@@ -13,7 +13,8 @@
     "7.G.A": Object.freeze({ suffix: "g-a", range: "7.G.A.1–3", standardsPath: "G", practice: 9, recheck: 3 }),
     "7.G.B": Object.freeze({ suffix: "g-b", range: "7.G.B.4–6", standardsPath: "G", practice: 9, recheck: 3 }),
     "7.SP.A": Object.freeze({ suffix: "sp-a", range: "7.SP.A.1–2", standardsPath: "SP", practice: 8, recheck: 4 }),
-    "7.SP.B": Object.freeze({ suffix: "sp-b", range: "7.SP.B.3–4", standardsPath: "SP", practice: 8, recheck: 4 })
+    "7.SP.B": Object.freeze({ suffix: "sp-b", range: "7.SP.B.3–4", standardsPath: "SP", practice: 8, recheck: 4 }),
+    "7.SP.C.models": Object.freeze({ suffix: "sp-c-models", range: "7.SP.C.5–6 · 7b · 8c", standardsPath: "SP", practice: 8, recheck: 4 })
   });
   const STATISTICS_SCOPE_NOTICE = Object.freeze([
     "표본 자료를 표와 식으로 정리하고 풀이를 종이에 적어 보세요. 표본에서 모집단에 대해 추정할 때는 자료가 뒷받침하는 범위와 한계를 설명하세요.",

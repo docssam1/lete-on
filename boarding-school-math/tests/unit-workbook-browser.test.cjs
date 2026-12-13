@@ -761,3 +761,40 @@ test("Grade 7 statistics preserves matched plot scales and answer-free printed t
     await page.close();
   }
 });
+
+test("Grade 7 probability simulation and pair questions count each pair as one trial", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    const errors = errorsFor(page);
+    await page.goto(baseUrl + "?cluster=7.SP.C.models&locale=en&standard=7.SP.C.8c");
+    const simulation = page.locator(".probability-simulation");
+    await simulation.waitFor();
+    const key = "gfield-unit-workbook-progress:7.SP.C.models:v1";
+    await page.evaluate(() => {
+      const digits = [0.02, 0.92, 0.52, 0.72];
+      let index = 0;
+      Math.random = () => digits[index++ % digits.length];
+    });
+    await simulation.getByRole("button", { name: "Run 20 trials" }).click();
+    assert.deepEqual(await simulation.locator(".simulation-summary strong").allTextContents(), ["20", "10"]);
+    assert.equal(await simulation.locator(".simulation-pairs .is-success").count(), 10);
+    assert.equal(await simulation.locator(".simulation-pairs .is-failure").count(), 10);
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
+    await page.locator("#locale-select").selectOption("zh-Hans");
+    assert.deepEqual(await simulation.locator(".simulation-summary strong").allTextContents(), ["20", "10"]);
+    await simulation.getByRole("button", { name: "重新开始" }).click();
+    assert.equal(await simulation.locator(".simulation-pairs li").count(), 0);
+    assert.equal(await page.locator(".book-problem").count(), 2);
+    const question = page.locator('[data-item-id="g7spcm-08"]');
+    await question.locator('[data-answer-id="D"]').click();
+    assert.equal(await question.locator(".choice-feedback.wrong").count(), 1);
+    await question.locator('[data-answer-id="B"]').click();
+    assert.equal(await question.locator(".choice-feedback.correct").count(), 1);
+    assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).correctByStandard["7.SP.C.8c"], key), 1);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await simulation.isVisible(), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

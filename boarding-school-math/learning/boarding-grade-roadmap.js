@@ -50,6 +50,13 @@
       practiceTitle: { ko: "확률과 결과의 목록", en: "Probability and possible outcomes", "zh-Hans": "概率与可能结果" },
       practiceQuestions: 8,
       url: "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4"
+    }),
+    Object.freeze({
+      clusterId: "7.SP.C.models",
+      title: { ko: "7.SP.C 확률 모델과 모의실험 · 8문항 워크북", en: "7.SP.C Probability models and simulation · 8 questions · Workbook", "zh-Hans": "7.SP.C 概率模型与模拟试验 · 8题练习册" },
+      practiceTitle: { ko: "확률 모델과 모의실험", en: "Probability models and simulation", "zh-Hans": "概率模型与模拟试验" },
+      practiceQuestions: 8,
+      url: "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
     })
   ]);
   const grade7StatisticsMockResources = Object.freeze([
@@ -69,7 +76,12 @@
       ...grade7GeometryResources,
       Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" })
     ]) }),
-    Object.freeze({ id: "statistics", title: "자료·통계·확률", description: "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.", check: "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?", resources: grade7StatisticsResources, mockLinks: grade7StatisticsMockResources })
+    Object.freeze({ id: "statistics", title: "자료·통계·확률", description: "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.", check: "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?", checks: Object.freeze([
+      Object.freeze({ standard: "7.SP.C.5", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "확률 0, 1/2, 1이 각각 어떤 가능성을 나타내는지 설명할 수 있나요?", en: "Can you explain what probabilities of 0, 1/2 and 1 tell you about how likely an event is?", "zh-Hans": "你能说明概率0、1/2和1分别表示事件有多大可能发生吗？" }) }),
+      Object.freeze({ standard: "7.SP.C.6", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "반복 시행의 상대도수로 확률을 추정하고, 다음 시행의 결과가 달라질 수 있는 이유를 설명할 수 있나요?", en: "Can you estimate a probability from the relative frequency and explain why future results may vary?", "zh-Hans": "你能用重复试验的相对频率估计概率，并解释为什么后续结果可能不同吗？" }) }),
+      Object.freeze({ standard: "7.SP.C.7b", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "관찰 자료로 확률 모델을 만들고, 모든 결과의 확률을 더하면 얼마인지 확인할 수 있나요?", en: "Can you build a probability model from observations and check the sum of the outcome probabilities?", "zh-Hans": "你能根据观察数据建立概率模型，并核对所有结果的概率之和吗？" }) }),
+      Object.freeze({ standard: "7.SP.C.8c", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "모의실험에서 두 숫자를 독립적으로 뽑고, 관찰한 상대도수를 이론적 확률과 비교할 수 있나요?", en: "Can you draw two independent digits per simulated trial and compare the observed relative frequency with the theoretical probability?", "zh-Hans": "你能在每次模拟试验中独立抽取两个数字，并把观察到的相对频率与理论概率比较吗？" }) })
+    ]), resources: grade7StatisticsResources, mockLinks: grade7StatisticsMockResources })
   ]);
 
   const algebra2Reference = Object.freeze({ title: "지필드 Algebra 2 원본 수업·A4 교재", url: "./algebra2-workbook.html" });
