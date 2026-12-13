@@ -1,4 +1,11 @@
 
+### 2026-12-13 · 삼각형의 세 변과 둘레 교재
+
+- 삼각형이 성립하는 변의 범위, 둘레가 정해진 이등변삼각형의 정수 변, 정삼각형을 포함하는 조건을 지필드 차시로 연결했다. 개념과 예제, 창작 연습 두 문항, 새 문제로 다시 확인하기 한 문항을 한국어·영어·싱가포르 중국어로 제공한다. Grade 7–12 ‘내 공부’에 담을 수 있다. [삼각형의 세 변과 둘레](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-triangle-inequality&mode=workbook&audience=student&locale=ko&paper=A4)
+- 매쓰 캥거루 2019년 7–8학년 4번, 2020년 9–10학년 14번, 2023년 11–12학년 11번, 2026년 11–12학년 1번과 AMC 10 2025 A 3번에 교재를 연결했다. 판서와 채점 결과에서 교재를 열고 같은 회차의 문항으로 돌아간다. 판본과 문항이 맞는 지필드 교재 연결은 매쓰 캥거루 전체 377문항에 있다. 2019년 키프로스의 공개 자료실에는 시험지와 정답표가 있으며 남은 8문항의 대응 공식 상세 해설은 미확보다. [키프로스 공식 자료실](https://thalescyprus.com/past-competitions/)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 시행 PDF 네 개의 해시와 해당 문항을 대조했다. 2020년 시험지는 Apple Vision으로 읽고 분수를 그림과 다시 맞췄다. 학생용 A4 4쪽, 교사용 A4 3쪽을 세 언어로 확인했다. 회귀 검사 102건을 통과했다.
+- 메인 `5238f4d46`을 배포했다. 공개 파일 9개의 SHA-256을 대조하고 운영에서 실제 PDF 네 개의 세 언어 판서에서 교재로 이동, 두 채점 화면, 학년별 ‘내 공부’, 교재 복귀와 세 언어 A4 출력을 검수했다. 근거는 외장 `.scratch/boarding-triangle-inequality-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49079803815)
+
 ### 2026-12-13 · AMC·AIME 성적표의 표본 내 점수 위치
 
 - AMC 8·10·12와 AIME 채점 결과, 저장한 회차 성적표와 누적 회차 목록에 같은 점수표의 위치를 표시한다. 내 점수보다 낮은 응시자 비율에서 내 점수 이하의 비율까지 보여 주고 집계 인원을 함께 적는다. 인원 범위가 주어진 그래프는 보수적으로 계산했다. 점수가 없는 막대나 일부 점수만 남은 표에서는 기존 인원 수치만 표시한다. [2019 AMC 8 채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2019&locale=ko)
