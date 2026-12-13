@@ -844,6 +844,8 @@
     $("boarding-learning-plan-link").textContent = grade === 7 ? "7학년 학습 계획" : "학습 계획";
     $("boarding-learning-plan-link-bottom").href = planHref;
     $("boarding-learning-plan-link-bottom").textContent = grade === 7 ? "7학년 학습 계획 보기 →" : "학습 계획 보기 →";
+    const footerPlanLink = $("boarding-learning-plan-link-footer");
+    if (footerPlanLink) footerPlanLink.href = planHref;
     setText("grade-map-title", `${grade}학년 수학 한눈에`);
     setText("grade-label", `${grade}학년`);
     setText("grade-title", entry.title);

@@ -36,6 +36,7 @@
   const roadmapRetention = document.getElementById("roadmap-retention");
   const paperMarks = new Map();
   let currentPlan = null;
+  let appliedGrade7Topic = "rational-add";
 
   function isoDate(offsetDays) {
     const date = new Date();
@@ -284,7 +285,9 @@
   }
   function renderToday(plan) {
     text("today-minutes", `${plan.today.totalMinutes}분`);
-    text("today-problems", `${plan.today.totalProblemCount}문항 내외`);
+    const problemSummary = document.getElementById("today-problems");
+    problemSummary.hidden = isGrade7Goal();
+    problemSummary.textContent = `${plan.today.totalProblemCount}문항 내외`;
     text("today-plan-note", isGrade7Goal() ? "개념을 설명하고 적용하는 데 필요한 시간을 먼저 확보해요. 문항 수는 학습 시간에 맞춘 참고량이에요." : "문항 수를 고정하지 않습니다. 개념 결손이면 설명 시간을 늘리고, 계산 실수면 짧은 연습을 늘립니다.");
     const competition = linkedCompetitionEvidence();
     const assessmentEvidence = linkedAssessmentEvidence();
@@ -306,7 +309,7 @@
       detail.textContent = block.detail;
       copy.append(title, detail);
       const time = document.createElement("b");
-      time.textContent = `${block.minutes}분${block.problemCount ? ` · ${block.problemCount}문항` : ""}`;
+      time.textContent = `${block.minutes}분${!isGrade7Goal() && block.problemCount ? ` · ${block.problemCount}문항` : ""}`;
       item.append(marker, copy, time);
       host.append(item);
     });
@@ -399,6 +402,7 @@
   }
   function render(plan) {
     const grade7Goal = isGrade7Goal();
+    if (grade7Goal) appliedGrade7Topic = selectedPriorityKey();
     const competitionEvidence = linkedCompetitionEvidence();
     const competitionSeries = linkedCompetitionSeries();
     const trend = competitionPrediction(competitionSeries);
@@ -450,6 +454,7 @@
     renderTeacherPack(plan);
     renderStudyLoop();
     renderRoadmap(plan);
+    if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.refresh();
   }
   function applyAudienceMode() {
     const query = new URLSearchParams(window.location.search);
@@ -514,7 +519,8 @@
     localRecord.storage.savePlanSettings({ goalId: plan.goal.id, targetDate: targetDate.value, studyDays: Number(studyDays.value), minutesPerDay: Number(minutesPerDay.value), priority: selectedPriorityKey() });
     render(plan);
   });
-  goalId.addEventListener("change", syncPriorityFields);
+  goalId.addEventListener("change", function () { syncPriorityFields(); if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.refresh(); });
+
   roadmapLocale.addEventListener("change", function () {
     renderRoadmap(currentPlan);
     renderCompetitionReviewQueue(linkedCompetitionEvidence());
@@ -534,4 +540,9 @@
   applyAssessmentSchedule();
   syncPriorityFields();
   render(createPlan());
+  if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.init({
+    getPlan: function () { return currentPlan; },
+    isGrade7: isGrade7Goal,
+    getTopic: function () { return appliedGrade7Topic; }
+  });
 })();

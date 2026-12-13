@@ -262,6 +262,58 @@ test("Grade 7 teacher plan opens the teacher workbook and identifies the unrelea
   await page.close();
 });
 
+test("Grade 7 language buttons preserve form state and route the selected topic to the filtered workbook", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true });
+  const errors = errorsFor(page);
+  await page.goto(`${baseUrl}?goal=school-g7-nsa&locale=ko#main`, { waitUntil: "networkidle" });
+  await page.locator('input[name="priority-g7"][value="rational-decimal"]').check();
+  await page.locator("#study-days").selectOption("5");
+  await page.locator("#minutes-per-day").selectOption("60");
+  await page.getByRole("button", { name: "English" }).click();
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  assert.equal(await page.locator('input[name="priority-g7"]:checked').inputValue(), "rational-decimal");
+  assert.equal(await page.locator("#study-days").inputValue(), "5");
+  assert.equal(await page.locator("#minutes-per-day").inputValue(), "60");
+  assert.equal(new URL(page.url()).searchParams.get("locale"), "en");
+  assert.equal(new URL(page.url()).hash, "#main");
+  assert.equal(await page.getByRole("button", { name: "English" }).getAttribute("aria-pressed"), "true");
+  assert.match(await page.locator("#grade7-plan-notice").innerText(), /private diagnostic and result-based level comparison are under review/i);
+  assert.equal(await page.locator("#diagnostic-action").isVisible(), true);
+  assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /standard=7\.NS\.A\.1.*locale=en.*paper=A4/);
+  await page.locator("#plan-form").evaluate(function (form) { form.requestSubmit(); });
+  assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /standard=7\.NS\.A\.2d.*locale=en.*paper=A4/);
+  await page.locator('input[name="priority-g7"][value="rational-context"]').check();
+  await page.getByRole("button", { name: "中文（新加坡）" }).click();
+  assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /standard=7\.NS\.A\.2d.*locale=zh-Hans.*paper=A4/);
+  assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+  assert.equal(await page.evaluate(function () { return getComputedStyle(document.body).wordBreak; }), "normal");
+  assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [320, 320]);
+  assert.equal(await page.locator(".plan-locale-switch button").first().evaluate(function (node) { return node.getBoundingClientRect().height; }) >= 44, true);
+  assert.equal(await page.locator(".site-footer > span:last-child").evaluate(function (node) { return getComputedStyle(node).display; }), "none");
+  await page.locator("#plan-form").evaluate(function (form) { form.requestSubmit(); });
+  await page.locator("#teacher-workspace-link").click();
+  assert.equal(await page.locator("#teacher-pack").isVisible(), true);
+  assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [320, 320]);
+  await page.emulateMedia({ media: "print" });
+  assert.notEqual(await page.locator("#grade7-plan-notice").evaluate(function (node) { return getComputedStyle(node).display; }), "none");
+  assert.equal(await page.locator(".roadmap-section").evaluate(function (node) { return getComputedStyle(node).breakBefore; }), "auto");
+  assert.equal(await page.locator(".today-section").evaluate(function (node) { return getComputedStyle(node).breakBefore; }), "auto");
+  await page.emulateMedia({ media: "screen" });
+  await page.locator('input[name="priority-g7"][value="rational-decimal"]').check();
+  await page.getByRole("button", { name: "English" }).click();
+  const todayLinks = await page.locator("#today-blocks a").evaluateAll(function (nodes) { return nodes.map(function (node) { return node.href; }); });
+  assert.equal(new URL(todayLinks[0]).searchParams.get("standard"), "7.NS.A.3", JSON.stringify(todayLinks));
+  assert.equal(new URL(todayLinks[0]).hash, "#unit-practice");
+  assert.ok(todayLinks.slice(1).every(function (href) { return new URL(href).searchParams.get("standard") === "7.NS.A.3"; }));
+  assert.ok(todayLinks.slice(1).every(function (href) { return new URL(href).hash === "#unit-practice"; }));
+  assert.ok(todayLinks.every(function (href) { const url = new URL(href); return url.searchParams.get("locale") === "en" && url.searchParams.get("paper") === "A4" && url.searchParams.get("audience") === "student"; }));
+  assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [320, 320]);
+  const visibleCopy = await page.locator("body").innerText();
+  assert.doesNotMatch(visibleCopy.replace("한국어", ""), /[가-힣]/u);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("saved synthetic SASMO type evidence is ignored by the source-first plan", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.addInitScript(function () {

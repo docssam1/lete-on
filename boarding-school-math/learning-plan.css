@@ -1,4 +1,11 @@
 :root { color-scheme: light; }
+.plan-locale-switch { margin-left: 4px; display: flex; flex-wrap: wrap; gap: 3px; }
+.plan-locale-switch[hidden] { display: none; }
+.plan-locale-switch button { min-height: 36px; padding: 7px 9px; border: 1px solid #d8dee8; color: #566274; background: #fff; font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
+.plan-locale-switch button[aria-pressed="true"] { border-color: #2456c4; color: #fff; background: #2456c4; }
+.plan-locale-switch button:focus-visible { outline: 3px solid rgba(36,86,196,.35); outline-offset: 2px; }
+.g7-locale-active .plan-intro h1 .headline-line { white-space: normal; }
+#grade7-mock-link { margin-top: 12px; display: inline-flex; min-height: 42px; align-items: center; color: #2456c4; font-size: .76rem; font-weight: 800; text-underline-offset: 3px; }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--academy-ink); background: #f5f6f8; word-break: keep-all; overflow-wrap: break-word; }
 body.academy-page.page-learning-plan { color: #182230; background: #f5f6f8; background-image: none; font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
@@ -90,4 +97,72 @@ body.academy-page.page-learning-plan { color: #182230; background: #f5f6f8; back
 .teacher-context { margin-top: 22px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid #d8dee8; border-left: 4px solid #2456c4; background: #f8fafc; }.teacher-context span,.teacher-context strong,.teacher-context small { display: block; }.teacher-context span { color: #2456c4; font-size: .64rem; font-weight: 900; letter-spacing: .08em; }.teacher-context strong { margin-top: 5px; color: #182230; font-size: .86rem; }.teacher-context small { margin-top: 4px; color: #566274; font-size: .7rem; line-height: 1.45; }.teacher-context a { min-width: 158px; min-height: 44px; padding: 10px 12px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #2456c4; color: #2456c4; background: #fff; font-size: .72rem; font-weight: 850; text-align: center; text-decoration: none; }
 @media (max-width: 800px) { .plan-shell { width: min(100% - 32px, 1120px); }.page-learning-plan .site-header { padding-inline: 16px; }.plan-header > nav:not(.audience-switch) { display: none; }.audience-switch { margin-left: auto; }.plan-workspace { grid-template-columns: 1fr; }.plan-form { border-right: 0; border-bottom: 1px solid #d8dee8; }.roadmap-heading,.roadmap-layout { grid-template-columns: 1fr; }.roadmap-heading { align-items: start; gap: 10px; }.roadmap-analysis { border-left: 0; border-top: 1px solid #d8dee8; }.roadmap-canvas-wrap,#roadmap-canvas { min-height: 380px; height: 380px; }.paper-ox-grid { grid-template-columns: repeat(7,minmax(38px,1fr)); }.today-layout { grid-template-columns: 1fr; }.today-total { padding: 25px; }.today-total p { margin-top: 17px; }.learning-loop ol { grid-template-columns: 1fr; border-bottom: 1px solid rgba(255,255,255,.18); }.learning-loop li, .learning-loop li:first-child { min-height: 0; padding: 15px 0; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.18); }.learning-loop li:last-child { border-bottom: 0; }.teacher-context { align-items: stretch; flex-direction: column; }.teacher-context a { width: 100%; }.teacher-grid { grid-template-columns: repeat(2, 1fr); }.teacher-grid article { min-height: 164px; } }
 @media (max-width: 480px) { .plan-intro h1 { font-size: 2rem; }.form-row, .plan-numbers, .teacher-grid, .review-queue ol,.roadmap-controls,.roadmap-metrics { grid-template-columns: 1fr; }.roadmap-controls > label { border-right: 0; border-bottom: 1px solid #d8dee8; }.roadmap-controls > label:last-child { border-bottom: 0; }.roadmap-metrics div { border-right: 0; border-bottom: 1px solid #d8dee8; }.roadmap-metrics div:last-child { border-bottom: 0; }.roadmap-stage > header { align-items: flex-start; }.roadmap-canvas-wrap,#roadmap-canvas { min-height: 330px; height: 330px; }.paper-ox-notice { grid-template-columns: 1fr; }.paper-ox-grid { grid-template-columns: repeat(5,minmax(38px,1fr)); }.plan-numbers div { border-right: 0; border-bottom: 1px solid #d8dee8; }.plan-numbers div:last-child { border-bottom: 0; }.today-blocks li { grid-template-columns: 26px minmax(0, 1fr); }.today-blocks b { grid-column: 2; }.audience-switch a { min-height: 42px; padding: 9px 10px; font-size: .68rem; }.plan-form, .plan-summary { padding: 24px 20px; } }
+@media (max-width: 740px) {
+  .g7-locale-active.page-learning-plan .site-header { flex-wrap: wrap; gap: 8px 12px; }
+  .g7-locale-active .plan-locale-switch { order: 3; width: 100%; margin: 0; }
+  .g7-locale-active .plan-locale-switch button { flex: 1 1 auto; }
+  .g7-locale-active .plan-intro h1 { font-size: clamp(1.65rem, 8vw, 2.25rem); }
+  .g7-locale-active .today-blocks li { min-width: 0; }
+  .g7-locale-active .today-blocks b { white-space: normal; text-align: right; }
+  .g7-locale-active .plan-header { gap: 5px 8px; padding-inline: 10px; }
+  .g7-locale-active .plan-header .brand { gap: 5px; font-size: .82rem; }
+  .g7-locale-active .audience-switch { margin-left: auto; }
+  .g7-locale-active .audience-switch a { min-height: 34px; padding: 6px 7px; font-size: .62rem; }
+  .g7-locale-active .plan-locale-switch { order: 3; width: auto; margin-left: auto; }
+  .g7-locale-active .plan-locale-switch button { min-height: 30px; padding: 4px 7px; flex: 0 0 auto; }
+}
+html[lang="zh-Hans"] body.g7-locale-active { word-break: normal; }
+@media (max-width: 740px) {
+  .g7-locale-active .plan-workspace,
+  .g7-locale-active .plan-form,
+  .g7-locale-active .plan-summary,
+  .g7-locale-active .form-row,
+  .g7-locale-active .plan-form label,
+  .g7-locale-active .plan-form select,
+  .g7-locale-active .plan-form input,
+  .g7-locale-active .today-layout,
+  .g7-locale-active .today-blocks li,
+  .g7-locale-active .teacher-grid,
+  .g7-locale-active .teacher-grid article { min-width: 0; max-width: 100%; }
+  .g7-locale-active .form-row,
+  .g7-locale-active .plan-numbers,
+  .g7-locale-active .teacher-grid,
+  .g7-locale-active .today-layout { grid-template-columns: minmax(0, 1fr); }
+  .g7-locale-active .plan-form,
+  .g7-locale-active .plan-summary { padding-inline: 16px; }
+  .g7-locale-active .plan-numbers div { min-width: 0; }
+  .g7-locale-active .today-blocks li { grid-template-columns: 28px minmax(0, 1fr); }
+  .g7-locale-active .today-blocks b { grid-column: 2; text-align: left; }
+  .g7-locale-active .teacher-grid article { overflow-wrap: anywhere; }
+}
+@media (max-width: 740px) {
+  html[lang="zh-Hans"] body.g7-locale-active .plan-locale-switch button { min-height: 44px; }
+}
+html body.g7-locale-active .site-footer > span:last-child { display: none; }
 @media print { @page { size: A4; margin: 12mm; }.skip-link, .plan-header, .plan-form, .diagnostic-action, .audience-switch { display: none !important; }.plan-shell { width: 100%; }.plan-intro { padding: 18px 0 22px; background: #fff; color: #182230; }.plan-intro h1, .plan-intro h1 span { color: #182230; }.plan-intro h1 { font-size: 33pt; }.plan-intro p:last-child { color: #566274; }.plan-workspace { display: block; margin-top: 0; box-shadow: none; }.plan-summary { padding: 18px 0 0; background: #fff; }.plan-numbers { margin-top: 15px; }.review-queue { break-inside: avoid; }.review-queue ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }.roadmap-section { padding: 10mm 0 0; break-before: page; }.roadmap-heading { display: block; }.roadmap-heading > p { margin-top: 3mm; }.roadmap-controls,.roadmap-stage,.paper-ox-panel { display: none !important; }.roadmap-layout { display: block; margin-top: 5mm; border-top: 1px solid #d8dee8; break-inside: avoid; }.roadmap-analysis { padding: 6mm; border: 0; }.roadmap-branches { grid-template-columns: repeat(2,minmax(0,1fr)); }.today-section { padding: 22px 0; break-before: page; }.teacher-section { padding: 22px 0; }.today-layout { grid-template-columns: 190px minmax(0, 1fr); break-inside: avoid; }.today-total { padding: 20px; }.today-total strong { font-size: 34pt; }.today-total p { margin-top: 15px; }.today-blocks a { display: inline; min-height: 0; }.today-blocks a:focus-visible { outline: none; }.today-blocks li { min-height: 54px; padding: 9px 12px; grid-template-columns: 26px minmax(0,1fr) auto; }.learning-loop { padding: 22px 0; break-inside: avoid; }.learning-loop .plan-shell { padding-inline: 6mm; }.learning-loop ol { margin-top: 16px; grid-template-columns: repeat(5, 1fr); border-bottom: 0; }.learning-loop li, .learning-loop li:first-child { min-height: 86px; padding: 12px; border-right: 1px solid rgba(255,255,255,.18); border-bottom: 0; }.learning-loop li:first-child { padding-left: 0; }.learning-loop li:last-child { border-right: 0; }.teacher-section { break-inside: avoid; }.teacher-grid { grid-template-columns: repeat(4, 1fr); }.teacher-grid article { min-height: 135px; padding: 14px; }.teacher-grid h3 { margin-top: 11px; }.teacher-grid a { padding-top: 12px; }.site-footer { display: none; } }
+@media print {
+  .g7-locale-active .roadmap-section { padding: 0; break-before: auto; }
+  .g7-locale-active .roadmap-section > #roadmap-import,
+  .g7-locale-active .roadmap-section > .roadmap-heading,
+  .g7-locale-active .roadmap-section > .roadmap-controls,
+  .g7-locale-active .roadmap-section > .roadmap-layout,
+  .g7-locale-active .roadmap-section > .paper-ox-panel { display: none !important; }
+  .g7-locale-active .today-section { padding-block: 8mm 4mm; break-before: auto; background: #fff; }
+  .g7-locale-active .today-section .section-heading h2 { font-size: 18pt; }
+  .g7-locale-active .today-section .section-heading p { margin-top: 2mm; }
+  .g7-locale-active .today-layout { margin-top: 4mm; grid-template-columns: 42mm minmax(0, 1fr); background: #fff; }
+  .g7-locale-active .today-total { padding: 5mm; color: #182230; background: #fff; border-right: 1px solid #d8dee8; }
+  .g7-locale-active .today-total strong { font-size: 24pt; }
+  .g7-locale-active .today-total > span,
+  .g7-locale-active .today-total small,
+  .g7-locale-active .today-total p { color: #182230; }
+  .g7-locale-active .today-total p { margin-top: 4mm; }
+  .g7-locale-active .today-blocks li { min-height: 0; padding: 3mm 4mm; grid-template-columns: 8mm minmax(0, 1fr) auto; }
+  .g7-locale-active .learning-loop { padding-block: 8mm; background: #fff; color: #182230; }
+  .g7-locale-active .learning-loop .eyebrow,
+  .g7-locale-active .learning-loop b,
+  .g7-locale-active .learning-loop span { color: #182230; }
+  .g7-locale-active .learning-loop .section-heading h2 { font-size: 18pt; }
+  .g7-locale-active .teacher-section { padding-block: 8mm; }
+  .g7-locale-active .teacher-section .section-heading h2 { font-size: 18pt; }
+}

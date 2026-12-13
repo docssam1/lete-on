@@ -479,6 +479,7 @@
     let perPage=state.audience==="teacher"?2:source.pack.printPlan.itemsPerPracticePage;if(state.paper==="Letter"&&state.mode==="recheck"&&state.cluster==="7.NS.A")perPage=2; const pages=[];
     for(let offset=0;offset<items.length;offset+=perPage){
       const slice=items.slice(offset,offset+perPage); const node=page(startPage+pages.length,"practice-page"); const section=slice[0].section;
+      if (offset === 0) node.id = "unit-practice";
       const head=el("header","practice-heading"); head.append(el("div","",null),el("span","",(offset+1)+"-"+(offset+slice.length)+" / "+items.length+" "+c().items));
       const heading=el("h2","",text(source.pack.ui.sectionLabels[section]));if(state.mode==="recheck"&&state.standard)heading.append(document.createTextNode(" "+c().partialHeadingSuffix));
       head.firstChild.append(el("p","page-kicker",c().practice+" · "+scopeLabel()),heading); node.append(head);
@@ -502,7 +503,15 @@
     clearProgressButton.hidden=!tracksLocalProgress; clearProgressButton.textContent=tracksLocalProgress?c().clearProgress:"";
     let pageStyle=document.getElementById("dynamic-page-size"); if(!pageStyle){pageStyle=document.createElement("style"); pageStyle.id="dynamic-page-size"; document.head.append(pageStyle);} pageStyle.textContent="@page { size: "+state.paper+"; margin: 0; }";
     const printButton=document.getElementById("print-book"); printButton.disabled=true; printButton.dataset.ready="false"; printButton.dataset.readyPaper=""; printButton.dataset.empty="false";
-    document.title=text(source.pack.title)+" · GFIELD Math"; const conceptLink=document.getElementById("concept-link");conceptLink.href=source.pack.conceptDelivery==="embedded"?(state.mode==="workbook"?"#unit-concepts":"./unit-workbook.html?audience="+encodeURIComponent(state.audience)+"&mode=workbook&locale="+encodeURIComponent(state.locale)+"&paper="+encodeURIComponent(state.paper)+"&cluster="+encodeURIComponent(state.cluster)+(state.standard?"&standard="+encodeURIComponent(state.standard):"")+"#unit-concepts"):"./concept-learning.html?cluster="+encodeURIComponent(state.cluster)+"&from=diagnostic"; document.getElementById("role-chip").textContent=state.audience==="teacher"?c().teacher:c().student; document.getElementById("edition-label").textContent=state.audience==="teacher"?c().teacherEdition:c().studentEdition; printButton.textContent=c().print;
+    document.title=text(source.pack.title)+" · GFIELD Math";
+    if (state.cluster === "7.NS.A") {
+      document.querySelector(".skip-link").textContent = state.locale === "en" ? "Skip to workbook" : state.locale === "zh-Hans" ? "跳至练习册" : "본문으로 바로가기";
+      document.querySelector(".site-header nav").setAttribute("aria-label", state.locale === "en" ? "Workbook navigation" : state.locale === "zh-Hans" ? "练习册导航" : "워크북 탐색");
+      document.querySelector(".site-header nav a:first-child").textContent = state.locale === "en" ? "Diagnostic · analysis" : state.locale === "zh-Hans" ? "诊断与分析" : "진단·분석·처방";
+      document.querySelector(".site-header nav a:last-child").textContent = state.locale === "en" ? "Concept learning" : state.locale === "zh-Hans" ? "概念学习" : "개념 학습";
+      document.querySelector(".site-header .brand").setAttribute("aria-label", state.locale === "en" ? "GFIELD Math home" : state.locale === "zh-Hans" ? "GFIELD 数学主页" : "GFIELD Math 홈");
+    }
+    const conceptLink=document.getElementById("concept-link");conceptLink.href=source.pack.conceptDelivery==="embedded"?(state.mode==="workbook"?"#unit-concepts":"./unit-workbook.html?audience="+encodeURIComponent(state.audience)+"&mode=workbook&locale="+encodeURIComponent(state.locale)+"&paper="+encodeURIComponent(state.paper)+"&cluster="+encodeURIComponent(state.cluster)+(state.standard?"&standard="+encodeURIComponent(state.standard):"")+"#unit-concepts"):"./concept-learning.html?cluster="+encodeURIComponent(state.cluster)+"&from=diagnostic"; document.getElementById("role-chip").textContent=state.audience==="teacher"?c().teacher:c().student; document.getElementById("edition-label").textContent=state.audience==="teacher"?c().teacherEdition:c().studentEdition; printButton.textContent=c().print;
     syncModeControls(); syncStandardFilter();
     document.getElementById("locale-label").textContent=c().language; document.getElementById("paper-label").textContent=c().paper;
     document.getElementById("locale-select").value=state.locale; document.getElementById("paper-select").value=state.paper; updateProgress();
@@ -534,6 +543,13 @@
   document.getElementById("clear-local-progress").addEventListener("click",function(){if(!progressKey||!window.confirm(c().clearProgressConfirm))return;state.correct.clear();state.selected.clear();try{localStorage.removeItem(progressKey);localStorage.removeItem(completionKey);}catch(_error){}if(state.mode==="recheck")state.mode="workbook";render();document.getElementById("workbook-status").textContent=c().progressCleared;});
   document.getElementById("print-book").addEventListener("click",function(){window.print();});
   render();
+  if (["#unit-concepts", "#unit-concept-2", "#unit-practice"].includes(location.hash)) {
+    const anchorId = location.hash.slice(1);
+    requestAnimationFrame(function () {
+      const target = document.getElementById(anchorId);
+      if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   if (mockPracticeId && location.hash === "#practice-" + mockPracticeId) {
     const target = document.getElementById("practice-" + mockPracticeId);
     if (target) requestAnimationFrame(function () {
