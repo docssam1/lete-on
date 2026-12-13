@@ -1,5 +1,77 @@
 // Supplemental public worked-solution references. Pages are physical PDF pages.
 const SOURCE_DOCS = Object.freeze({
+  "austria-junior-2019-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2019_Junior_Loesungen.pdf",
+    "language": "de"
+  },
+  "austria-student-2019-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2019_Student_Loesungen.pdf",
+    "language": "de"
+  },
+  "croatia-B-2019-solutions.pdf": {
+    "url": "https://old.matematika.hr/files/3115/5600/1023/LEKT_-_MATEMATICKI_KLOKAN_B_2019_rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-C-2019-solutions.pdf": {
+    "url": "https://old.matematika.hr/files/8315/5600/1068/LEKT_-_MATEMATICKI_KLOKAN_C_2019_rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-E-2019-solutions.pdf": {
+    "url": "https://old.matematika.hr/files/1915/5600/0974/LEKT_-_MATEMATICKI_KLOKAN_E_RJESENJA_2019.pdf",
+    "language": "hr"
+  },
+  "croatia-J-2019-solutions.pdf": {
+    "url": "https://old.matematika.hr/files/6615/5600/1126/LEKT_-_MATEMATICKI_KLOKAN_J_2019_rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-S-2019-solutions.pdf": {
+    "url": "https://old.matematika.hr/files/8215/5600/1181/LEKT_-_MATEMATICKI_KLOKAN_S_2019_rjesenja.pdf",
+    "language": "hr"
+  },
+  "finland-benjamin-2019-solutions.pdf": {
+    "url": "https://www.mayk.fi/wp-content/uploads/2019/04/Benjamin-2019-ratkaisut-valmis.pdf",
+    "language": "fi"
+  },
+  "finland-student-2019-solutions.pdf": {
+    "url": "https://www.mayk.fi/wp-content/uploads/2019/04/Student-2019-ratkaisut.pdf",
+    "language": "fi"
+  },
+  "france-b4-2019-solutions.pdf": {
+    "url": "https://www.mathkang.org/pdf/kangourou2019b4corr.pdf",
+    "language": "fr"
+  },
+  "france-c4-2019-solutions.pdf": {
+    "url": "https://www.mathkang.org/pdf/kangourou2019c4corr.pdf",
+    "language": "fr"
+  },
+  "france-e4-2019-solutions.pdf": {
+    "url": "https://www.mathkang.org/pdf/kangourou2019e4corr.pdf",
+    "language": "fr"
+  },
+  "france-j5-2019-solutions.pdf": {
+    "url": "https://www.mathkang.org/pdf/kangourou2019j5corr.pdf",
+    "language": "fr"
+  },
+  "norway-benjamin-2019-solutions.pdf": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Benjamin%202019%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "norway-cadet-2019-solutions.pdf": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Cadet%202019%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "norway-ecolier-2019-solutions.pdf": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Ecolier%202019%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "ukmt-grey-2019-solutions.pdf": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2023/08/grey-2019-s.pdf",
+    "language": "en"
+  },
+  "ukmt-pink-2019-solutions.pdf": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2023/08/pink-2019-s.pdf",
+    "language": "en"
+  },
   "austria-benjamin-2025-solutions.pdf": {
     "url": "https://www.kaenguru.at/files/problems/2025_Benjamin_Loesungen.pdf",
     "language": "de"
@@ -87,6 +159,570 @@ const SOURCE_DOCS = Object.freeze({
 });
 
 const EDITION_BOOKS = Object.freeze({
+  "2019": {
+    "3-4": {
+      "examSha256": "79d85171c1c0ebf6fd50a933c9df734090f9aa28cb423887a236657af3452696",
+      "questions": [
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 1,
+          "choicesReordered": true
+        },
+        null,
+        {
+          "source": "norway-ecolier-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "france-e4-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 2,
+          "choicesReordered": true
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 3
+        },
+        null,
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 6
+        },
+        null,
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-E-2019-solutions.pdf",
+          "page": 7
+        }
+      ]
+    },
+    "5-6": {
+      "examSha256": "6912a2eb3b1439b80c75e115724fbd37123c5eb909e042a4a43a91b1ddd03972",
+      "questions": [
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "france-b4-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 5,
+          "choicesReordered": true
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "france-b4-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "france-b4-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "norway-benjamin-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "finland-benjamin-2019-solutions.pdf",
+          "page": 14
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 9
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 9
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 10
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 10
+        },
+        {
+          "source": "croatia-B-2019-solutions.pdf",
+          "page": 11
+        }
+      ]
+    },
+    "7-8": {
+      "examSha256": "8a2fb69fa5c4ba6cc8ad2331578cf351e1aeab9de90df71f5f4ed95244928e7a",
+      "questions": [
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "france-c4-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 1
+        },
+        null,
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 1
+        },
+        null,
+        {
+          "source": "norway-cadet-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "norway-cadet-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 4
+        },
+        null,
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "ukmt-grey-2019-solutions.pdf",
+          "page": 2
+        },
+        null,
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "norway-cadet-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "ukmt-grey-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-C-2019-solutions.pdf",
+          "page": 8
+        }
+      ]
+    },
+    "9-10": {
+      "examSha256": "05b1c423ce18476f17ba9a17cc35f8d8c0c674d28daf456cb0699cb146014576",
+      "questions": [
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "ukmt-pink-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-junior-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "ukmt-pink-2019-solutions.pdf",
+          "page": 2
+        },
+        null,
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 3
+        },
+        null,
+        null,
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 5
+        },
+        null,
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "france-j5-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "finland-student-2019-solutions.pdf",
+          "page": 21
+        },
+        {
+          "source": "croatia-J-2019-solutions.pdf",
+          "page": 7
+        }
+      ]
+    },
+    "11-12": {
+      "examSha256": "5c73178e4405b7f94f11c86fcbbc2d2647800ee804b24f69a52886b7616a2589",
+      "questions": [
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        null,
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 2
+        },
+        null,
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "austria-student-2019-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 6
+        },
+        null,
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-S-2019-solutions.pdf",
+          "page": 7
+        }
+      ]
+    }
+  },
   "2022": {
     "11-12": {
       "examSha256": "a50ca2b1945f9bd246f96efa907c9cb6408bc1b49ca8b68e2e86913610007179",

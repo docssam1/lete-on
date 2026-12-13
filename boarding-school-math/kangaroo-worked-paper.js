@@ -125,6 +125,9 @@ const KANGAROO_SOLUTION_SOURCE_LANGUAGES = {
   hr: { ko: "크로아티아어", en: "Croatian", "zh-Hans": "克罗地亚语" },
   ru: { ko: "러시아어", en: "Russian", "zh-Hans": "俄语" },
   de: { ko: "독일어", en: "German", "zh-Hans": "德语" },
+  fr: { ko: "프랑스어", en: "French", "zh-Hans": "法语" },
+  no: { ko: "노르웨이어", en: "Norwegian", "zh-Hans": "挪威语" },
+  fi: { ko: "핀란드어", en: "Finnish", "zh-Hans": "芬兰语" },
   nl: { ko: "네덜란드어", en: "Dutch", "zh-Hans": "荷兰语" },
   en: { ko: "영어", en: "English", "zh-Hans": "英语" },
   ar: { ko: "아랍어", en: "Arabic", "zh-Hans": "阿拉伯语" }
@@ -408,12 +411,13 @@ async function getBoard() {
   if (boardPromise) return boardPromise;
   boardPromise = (async () => {
     const eligible2025 = year === 2025;
+    const eligible2019Cyprus = year === 2019 && exam.printPublisher === "cyprus";
     const eligible2022Cyprus = year === 2022 && ["7-8", "11-12"].includes(form) && exam.printPublisher === "cyprus";
     const eligible2024Cyprus = year === 2024 && exam.printPublisher === "cyprus";
     let supplementalSolutionQuestions = null;
-    if (eligible2025 || eligible2022Cyprus || eligible2024Cyprus) {
+    if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2024Cyprus) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=2");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=3");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {
