@@ -1,3 +1,9 @@
+### 2026-12-13 · 미국 수학 진단에서 차시 연습과 풀이 확인
+
+- Pre-Algebra·Algebra 1·Geometry·Algebra 2·Precalculus의 학생용 교재 109차시에 연습으로 이동하는 버튼을 연결했다. 연습 218문항은 먼저 푼 뒤 각 문제의 답과 풀이를 한국어·영어·싱가포르 중국어로 펼쳐 확인할 수 있다. 진단에서 들어온 차시의 연습 화면은 같은 응시 결과와 문항으로 돌아간다. 교재에서 언어를 바꿔도 펼친 풀이와 돌아갈 문항을 유지한다. [미국 수학 과정](https://lete-on.gfieldacademy.net/boarding-school-math/us-math.html?course=algebra-1&locale=ko)
+- 101개 진단 문항과 연결 차시를 대조했다. Algebra 1 다항식 곱셈에서 진단에 나왔던 식을 반복한 연습 한 문항을 새 식으로 바꿨다. 분배법칙과 동류항 정리를 독립 검산했으며 진단 문제·채점 키를 유지했다. [Algebra 1 다항식 차시](https://lete-on.gfieldacademy.net/boarding-school-math/algebra1-workbook.html?unit=exponents-polynomials&edition=student&locale=ko#lesson-exponents-polynomials-3)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 회귀 검사 40건, 교사용과 학생용 화면의 풀이 218문항 × 3언어, 진단과 교재 왕복 15개 조합, 키보드 초점과 320·740·1280px 화면을 검수했다. 학생용·교사용 A4 PDF 30쌍의 1,482쪽 중 1,476쪽이 텍스트와 그림에서 일치했고, 새 다항식 연습이 들어간 6쪽만 바뀌었다. 펼쳐 둔 답과 풀이가 학생용 인쇄에 나오지 않는 것도 확인했다.
+- 메인 `1019913ed`을 배포했다. 운영 파일 9개의 SHA-256, 세 언어와 다섯 과정의 풀이, 다항식 연습과 진단 복귀를 운영에서 대조했다. 검수 기록은 외장 `.scratch/boarding-us-practice-feedback-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49082201628)
 
 ### 2026-12-13 · SASMO 6학년 8개년 인쇄용 답안지
 
