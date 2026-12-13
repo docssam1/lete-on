@@ -193,7 +193,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     }
   }
 
-  const exclusions2026 = { "3-4": [16], "5-6": [], "7-8": [], "9-10": [3, 4, 7, 30], "11-12": [6] };
+  const exclusions2026 = { "3-4": [16], "5-6": [], "7-8": [], "9-10": [3, 4], "11-12": [6] };
   const reordered2026 = { "3-4": [19], "5-6": [12], "7-8": [7], "9-10": [26, 27] };
   for (const [form, exclusions] of Object.entries(exclusions2026)) {
     const book = solutionBook(2026, form);
@@ -208,6 +208,12 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       assert.match(item.language, /^(?:de|en|hr|nl|no)$/u, form);
       assert.ok(Number.isInteger(item.page) && item.page > 0, form);
     }
+  }
+
+  const pink2026 = solutionBook(2026, "9-10").questions;
+  const pink2026Url = "https://ukmt.org.uk/wp-content/uploads/2026/04/Pink_Kangaroo_Solutions_2026-1-1.pdf";
+  for (const [question, page] of [[7, 3], [30, 14]]) {
+    assert.deepEqual(pink2026[question - 1], { url: pink2026Url, language: "en", page, choicesReordered: false });
   }
 
   const alternate2023 = {

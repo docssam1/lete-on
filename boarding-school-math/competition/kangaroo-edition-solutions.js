@@ -256,6 +256,10 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://ukmt.org.uk/wp-content/uploads/2026/04/Primary_Kangaroo_Solutions_2026.pdf",
     "language": "en"
   },
+  "ukmt-pink-2026-solutions.pdf": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2026/04/Pink_Kangaroo_Solutions_2026-1-1.pdf",
+    "language": "en"
+  },
   "us-g56-q29": {
     "url": "https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/",
     "language": "en"
@@ -1950,7 +1954,7 @@ const EDITION_BOOKS = Object.freeze({
         null,
         { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 1 },
-        null,
+        { "source": "ukmt-pink-2026-solutions.pdf", "page": 3 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 2 },
@@ -1973,7 +1977,7 @@ const EDITION_BOOKS = Object.freeze({
         { "source": "croatia-J-2026-solutions.pdf", "page": 7, "choicesReordered": true },
         { "source": "croatia-J-2026-solutions.pdf", "page": 7 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 6 },
-        null
+        { "source": "ukmt-pink-2026-solutions.pdf", "page": 14 }
       ]
     },
     "11-12": {
