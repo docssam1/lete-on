@@ -6178,8 +6178,8 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__百分位界限"
   ],
   "__GFIELD_0__점": [
-    "__GFIELD_0__points",
-    "__GFIELD_0__ 点"
+    "__GFIELD_0__ points",
+    "__GFIELD_0__ 分"
   ],
   "내 점수는 __GFIELD_0__백분위 경계인 __GFIELD_1__점과 같아요.": [
     "Your score matches the __GFIELD_0__th percentile cutoff of __GFIELD_1__ points.",

@@ -221,7 +221,7 @@
     const maximum = complete ? result.scoreEstimate.max : null;
     const position = complete ? positionFor(score, maximum, context.reference, context.bands || []) : null;
     const ranges = window.GFIELDPaperScoreRange;
-    const interval = complete && ranges ? ranges.intervalFor(score, maximum, context.reference, context.bands || []) : null;
+    const interval = complete && ranges ? ranges.intervalFor(score, maximum, context.reference, context.bands || [], context.scoringFormat) : null;
 
     function sourceText(item) {
       return window.GFIELDContentI18n && window.GFIELDContentI18n.sourceText
@@ -367,7 +367,7 @@
         ["비교 기준", "하한 · 포함", "상한"].forEach(function (label) { const cell = node("th", label); cell.scope = "col"; headRow.append(cell); });
         head.append(headRow);
         const body = node("tbody");
-        ranges.intervalsFor(maximum, context.reference, context.bands || []).forEach(function (range) {
+        ranges.intervalsFor(maximum, context.reference, context.bands || [], context.scoringFormat).forEach(function (range) {
           const row = node("tr");
           row.dataset.range = range.id;
           if (range.id === interval.id) row.className = "is-current";

@@ -80,7 +80,7 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
       assert.equal(await card.locator('a[href*="competition-paper-review.html?"]').count(), 1);
       if (year === 2021) assert.match(await card.textContent(), /0점 인원은 확인되지 않아요/);
       if (program === "aime" && year === 2020 && form === "II") assert.match(await card.locator("h3").textContent(), /2020 AOIME/);
-      if (program === "amc10") assert.match(await card.locator(".paper-profile-score-interval").textContent(), /점 이상.*점 미만/);
+      if (program === "amc10") assert.match(await card.locator(".paper-profile-score-interval").textContent(), /점 이상.*점 이하/);
       if (program === "aime" && year === 2020) {
         const original = page.locator("#book-official");
         assert.equal(await original.isVisible(), form === "I");
@@ -393,15 +393,23 @@ test("all score intervals expose exact lower/upper boundaries including ties and
   const page = await browser.newPage();
   await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A");
   await mark(page,20,25);
-  assert.equal(await page.locator("#paper-score-bounds").textContent(),"112.5점 이상 · 124.5점 미만");
+  assert.equal(await page.locator("#paper-score-bounds").textContent(),"112.5점 이상 · 123점 이하");
   await page.locator(".paper-score-intervals summary").click();
   assert.equal(await page.locator(".paper-score-intervals tbody tr").count(),8);
-  assert.deepEqual(await page.locator('.paper-score-intervals tr.is-current td').allTextContents(),["112.5점","124.5점 미만"]);
+  assert.deepEqual(await page.locator('.paper-score-intervals tr.is-current td').allTextContents(),["112.5점","123점 이하"]);
   await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2025&form=II");
   await mark(page,12,15);
   await page.locator(".paper-score-intervals summary").click();
-  assert.equal(await page.locator("#paper-score-bounds").textContent(),"12점 이상 · 13점 미만");
+  assert.equal(await page.locator("#paper-score-bounds").textContent(),"12점");
   assert.equal(await page.locator('.paper-score-intervals tr[data-range="top5"]').count(),0,"equal-score cutoffs share one nonempty interval");
+  await page.locator("#save-diagnostic").click();
+  assert.equal(await page.locator(".saved-diagnostic-entry .paper-profile-score-interval span").first().textContent(), "12점");
+  await page.locator("[data-boarding-content-locale]").selectOption("en");
+  assert.equal(await page.locator("#paper-score-bounds").textContent(), "12 points");
+  assert.equal(await page.locator(".saved-diagnostic-entry .paper-profile-score-interval span").first().textContent(), "12 points");
+  await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
+  assert.equal(await page.locator("#paper-score-bounds").textContent(), "12 分");
+  assert.equal(await page.locator(".saved-diagnostic-entry .paper-profile-score-interval span").first().textContent(), "12 分");
   await page.close();
 });
 
@@ -505,10 +513,10 @@ test("AMC forecast uses the sitting date and skips the awarded-point paper while
 
 test("recovered fall reports show score intervals and retain their source notes in all languages", async function () {
   const page=await browser.newPage();
-  for(const [program,form,grade,lower,upper] of [["amc10","C",9,75,100.5],["amc12","D",10,69,103.5]]){
+  for(const [program,form,grade,lower,upper] of [["amc10","C",9,75,99],["amc12","D",10,69,102]]){
     await page.goto(base+`/competition-paper-review.html?grade=${grade}&program=${program}&year=2021&form=${form}&locale=ko`);
     await mark(page,15,25);
-    assert.equal(await page.locator("#paper-score-bounds").textContent(),`${lower}점 이상 · ${upper}점 미만`);
+    assert.equal(await page.locator("#paper-score-bounds").textContent(),`${lower}점 이상 · ${upper}점 이하`);
     assert.match(await page.locator("#amc-cohort-stats").textContent(),/표준편차/);
     for(const locale of ["en","zh-Hans"]){
       await page.locator("[data-boarding-content-locale]").selectOption(locale);

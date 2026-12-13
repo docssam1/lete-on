@@ -7,7 +7,7 @@
   "use strict";
 
   // Cutoff intervals are score intervals, never an interpolated personal percentile.
-  function intervalsFor(maximum, reference, bands) {
+  function intervalsFor(maximum, reference, bands, scoringFormat) {
     if (!Number.isFinite(maximum) || maximum <= 0 || !reference || !Array.isArray(bands)) return [];
     const available = bands.filter(function (band) {
       return Number.isFinite(reference[band.id]) && reference[band.id] >= 0 && reference[band.id] <= maximum;
@@ -27,35 +27,50 @@
     });
     const lowest = groups[groups.length - 1];
     if (lowest.lower > 0) result.push(Object.freeze({ id: "below", labels: Object.freeze([]), lower: 0, upper: lowest.lower, upperInclusive: false }));
-    return Object.freeze(result);
+    if (!scoringFormat) return Object.freeze(result);
+    const scores = attainableScores(scoringFormat);
+    if (!scores || scoringFormat.scoring.max !== maximum) return Object.freeze(result);
+    const attainable = result.map(function (range) {
+      const included = scores.filter(function (score) {
+        return score >= range.lower && (range.upperInclusive ? score <= range.upper : score < range.upper);
+      });
+      if (!included.length) return null;
+      return Object.freeze({ id: range.id, labels: range.labels, lower: included[0], upper: included[included.length - 1], upperInclusive: true });
+    }).filter(Boolean);
+    return Object.freeze(attainable);
   }
-  function intervalFor(score, maximum, reference, bands) {
+  function intervalFor(score, maximum, reference, bands, scoringFormat) {
     if (!Number.isFinite(score) || score < 0 || score > maximum) return null;
-    return intervalsFor(maximum, reference, bands).find(function (range) {
+    return intervalsFor(maximum, reference, bands, scoringFormat).find(function (range) {
       return score >= range.lower && (range.upperInclusive ? score <= range.upper : score < range.upper);
     }) || null;
   }
-  function attainableCutoffBands(format, cutoff) {
+  function attainableScores(format) {
     const scoring = format?.scoring;
     if (!scoring || !Number.isInteger(format.itemCount) || format.itemCount < 1 ||
-      ![scoring.correct, scoring.blank, scoring.wrong ?? 0, scoring.base ?? 0, scoring.max, cutoff].every(Number.isFinite) ||
-      cutoff < 0 || cutoff > scoring.max) return null;
+      ![scoring.correct, scoring.blank, scoring.wrong ?? 0, scoring.base ?? 0, scoring.max].every(Number.isFinite) ||
+      scoring.max < 0) return null;
 
     const fixedPoints = Object.values(format.scoreAdjustment?.pointsByQuestion || {});
     const count = format.itemCount - fixedPoints.length;
     if (count < 0 || !fixedPoints.every(Number.isFinite)) return null;
     const base = (scoring.base || 0) + fixedPoints.reduce((sum, value) => sum + value, 0);
-    const below = [];
-    const reached = [];
+    const scores = new Set();
     for (let correct = 0; correct <= count; correct++) {
       for (let blank = 0; blank <= count - correct; blank++) {
         const wrong = count - correct - blank;
         const score = base + correct * scoring.correct + blank * scoring.blank + wrong * (scoring.wrong || 0);
-        if (score >= 0 && score <= scoring.max) (score < cutoff ? below : reached).push(score);
+        if (score >= 0 && score <= scoring.max) scores.add(score);
       }
     }
-    const endpoints = values => values.length ? { lower: Math.min(...values), upper: Math.max(...values) } : null;
-    return { below: endpoints(below), reached: endpoints(reached) };
+    return Array.from(scores).sort(function (a, b) { return a - b; });
+  }
+  function attainableCutoffBands(format, cutoff) {
+    const scores = attainableScores(format);
+    if (!scores || !Number.isFinite(cutoff) || cutoff < 0 || cutoff > format.scoring.max) return null;
+    function endpoints(values) { return values.length ? { lower: values[0], upper: values[values.length - 1] } : null; }
+    return { below: endpoints(scores.filter(function (score) { return score < cutoff; })),
+      reached: endpoints(scores.filter(function (score) { return score >= cutoff; })) };
   }
   function validDate(value) {
     return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;

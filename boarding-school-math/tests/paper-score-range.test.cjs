@@ -36,6 +36,17 @@ test("gapped MAA charts allow identified bars only when both cumulative boundari
   const complete={minimum:0,participants:10,countRanges:[[2,3],[2,3]],plottedScores:[0,1]};
   assert.equal(reference.chartCoverageForPosition(complete,0),true);
 });
+test("published bands use actual scoring endpoints including holes and fixed item awards", function () {
+  const library = require("../competition/amc-original-paper-library.js");
+  const modern = library.formatFor("amc10", 2025, "A");
+  assert.deepEqual(engine.intervalsFor(150, { top1: 147, top5: 112.5 }, bands, modern)
+    .map(({lower,upper,upperInclusive}) => [lower,upper,upperInclusive]), [[150,150,true],[112.5,145.5,true],[0,111,true]]);
+  const adjusted = library.formatFor("amc12", 2025, "A");
+  assert.deepEqual(engine.intervalsFor(150, { top1: 123 }, bands, adjusted)
+    .map(({lower,upper}) => [lower,upper]), [[123,150],[6,121.5]]);
+  assert.equal(engine.intervalsFor(149, { top1: 123 }, bands, adjusted).at(-1).upperInclusive, false);
+  assert.deepEqual(engine.intervalsFor(150, null, bands, modern), []);
+});
 test("ties, sparse cutoffs and a cutoff at the maximum never create empty intervals",()=>{
   assert.deepEqual(engine.intervalsFor(15,{top1:15,top5:15,top25:8},bands).map(x=>[x.id,x.lower,x.upper,x.upperInclusive]),[["top1",15,15,true],["top25",8,15,false],["below",0,8,false]]);
   assert.deepEqual(engine.intervalsFor(15,{top5:0},bands).map(x=>[x.lower,x.upper]),[[0,15]]);

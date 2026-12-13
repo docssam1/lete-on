@@ -2567,7 +2567,7 @@
     const forecast = range.forecast(attempts, { programId: context.programId, grade: grade, max: current?.max || format?.scoring?.max,
       scoringKey, adjusted, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
-    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank,
+    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { scoringFormat: format, forecast, adjustedScore: adjusted, examDate, kangarooRank,
       frequency: context.programId === "aime" ? aimeFrequency : amcFrequency, locale: window.GFIELDContentI18n?.current() || "ko" }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
       edition: edition || undefined }, domains: context.result.domains,

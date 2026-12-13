@@ -347,11 +347,13 @@
     const isAime = programId === "aime";
     const data = isAime ? window.GFIELDAimeScoreDistributionReference : window.GFIELDAMCScoreDistributionReference;
     const reference = isAime ? data.referenceFor(year, form) : data.referenceFor(programId, year, form);
-    const interval = range.intervalFor(points, max, reference, data.bands);
+    const scoringFormat = library?.formatFor(programId, year, form);
+    const interval = range.intervalFor(points, max, reference, data.bands, scoringFormat);
     const evidence = countEvidence(attempt, reference);
     const summary = isAime && data.archivedSummaryFor(year, form);
     if (interval) {
-      const bounds = interval.lower + "점 이상 · " + interval.upper + (interval.upperInclusive ? "점 이하" : "점 미만");
+      const bounds = interval.lower === interval.upper && interval.upperInclusive ? interval.lower + "점"
+        : interval.lower + "점 이상 · " + interval.upper + (interval.upperInclusive ? "점 이하" : "점 미만");
       const row = node("p", "", "paper-profile-score-interval");
       row.append(node("strong", "공개 기준 구간"), " · ", node("span", bounds));
       if (reference.sourceUrl !== evidence?.source) appendSource(row, reference.sourceUrl, "기준점 출처");
