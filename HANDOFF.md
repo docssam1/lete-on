@@ -1,3 +1,10 @@
+### 2026-12-13 · SASMO 2025 영어 원본 시험지 자료실
+
+- 2025년 영어 원본 시험지 11개를 Grade 1–12 필터에서 연다. Grade 11·12는 공통 PDF 한 개를 사용한다. Grade 6은 ICA의 영어판 20쪽과 Mathletes의 영어·포르투갈어판 17쪽을 고를 수 있다. 11개 PDF는 A4다. [6학년 SASMO 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [ICA 2025 원본 목록](https://www.ica.net.pk/new/contest_detail.php?id=7) · [SIMCC 국가별 운영처](https://simcc.org/country-partners/)
+- PDF 스킬로 6학년 원본의 문항 25개, 객관식 보기 순서와 그림을 브라질판과 대조했다. ICA 파일에서는 20·21번의 제목과 본문이 쪽을 나누어 이어진다. 판서 좌표는 판본별로 확인해야 한다. 2024–2026년 Grade 6 채점 연결은 같은 판본의 공식 답안표 대조가 남아 있다. [6학년 영어 원본](https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fb65ff462.97410969.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 자료실 연결을 작성했다. Codex가 출처, 파일과 표지, 학년별 집계, 모바일 화면, 기존 2024–2026 브라질판과 33개 공식 과정 연결을 검수했다. 외장 `.scratch/boarding-sasmo-source-20261213`에 근거를 보관한다. 회귀 검사 35건이 통과했다.
+- 메인 `a2d480e69`을 배포했다. 운영 파일 3개 해시가 일치했다. 운영 320px 화면에서 Grade 6 진단의 자료실 링크, 영어 원본 PDF 새 탭 열기, 12개 학년 필터, 공통 Grade 11–12 파일, Grade 6 브라질판과 공식 과정 링크를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49065390776)
+
 ### 2026-12-13 · Grade 7 공개 모의고사 이어 풀기와 시간 제한 선택
 
 - 7.NS.A 유리수 연산과 7.RP.A 비와 비례 관계의 모의고사는 현재 탭에서 답안을 이어서 푼다. 같은 탭에서 새로고침하거나 로드맵에서 다시 열면 답과 남은 시간이 돌아오고, 첫 미응답 문항으로 초점이 이동한다. 새 응시에는 기존 40분 제한이 기본으로 선택되며, 시작 전에 시간 제한을 끌 수 있다. 제한 시간 만료 시 기존 답안으로 한 번 제출한다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
