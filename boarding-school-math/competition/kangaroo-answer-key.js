@@ -14,6 +14,17 @@
   function sourceFor(year) {
     return Object.hasOwn(sources, year) ? `https://mathkangaroo.org/mks/wp-content/uploads/2026/04/${year}.pdf` : null;
   }
+  const us2025Papers = Object.freeze([
+    Object.freeze({ band: 3, form: "3-4", paperUrl: "https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades34printCorr012725.pdf", answers: Object.freeze(Array.from("AEEEABAEECBBBDCEDBDDBCAC")) }),
+    Object.freeze({ band: 5, form: "5-6", paperUrl: "https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades56corrected031725-1.pdf", answers: Object.freeze(Array.from("BBEBBCABCBBDADDCCEBAEBEDCACDDD")) }),
+    Object.freeze({ band: 7, form: "7-8", paperUrl: "https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades78print.pdf", answers: Object.freeze(Array.from("CEEBAECBBACADBDCBDABADECCDAACD")) }),
+    Object.freeze({ band: 9, form: "9-10", paperUrl: "https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades910printCorr012725.pdf", answers: Object.freeze(Array.from("DBEBDCBDABCECCDBADEDCEDBCDDCBE")) }),
+    Object.freeze({ band: 11, form: "11-12", paperUrl: "https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades1112printCorr012725.pdf", answers: Object.freeze(Array.from("BADDCABCDEBECAEBACDEDDBCDBCBDA")) })
+  ]);
+  function answersForPaper(paper, band) {
+    if (!paper || paper.year !== 2025) return null;
+    return us2025Papers.find(entry => entry.band === band && entry.form === paper.form && entry.paperUrl === paper.paperUrl)?.answers ?? null;
+  }
   function decode(items, year) {
     const lines = [];
     for (const item of items.filter(entry => entry.str?.trim()).sort((left, right) => right.transform[5] - left.transform[5])) {
@@ -74,5 +85,5 @@
       await doc.destroy();
     }
   }
-  window.GFIELDKangarooAnswerKey = Object.freeze({ read, sourceFor });
+  window.GFIELDKangarooAnswerKey = Object.freeze({ read, sourceFor, answersForPaper });
 })();

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-10">
+  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-11">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261212-1">
@@ -22,7 +22,7 @@
   <a class="skip-link" href="#main">본문으로 바로가기</a>
   <header class="site-header review-header"><a class="entry-brand" href="./index.html" aria-label="G·MAP 홈"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a><nav aria-label="주요 탐색"><a id="review-grade-map-link" href="./boarding-roadmap.html?grade=7#grade-map">학년 지도</a><a href="./competition-paper-review.html" aria-current="page">경시 문제 복습</a></nav></header>
   <main id="main" tabindex="-1" class="gfield-ui">
-    <section class="review-intro"><div class="review-shell"><h1 id="review-program-heading" data-content-original>AMC · AIME 기출</h1><p id="review-program-instructions" data-content-original>대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.</p></div></section>
+    <section class="review-intro"><div class="review-shell"><h1 id="review-program-heading" data-content-original>AMC · AIME 기출</h1><p id="review-program-instructions" data-content-original>시험지를 풀고 답을 입력한 뒤 채점하세요.</p></div></section>
     <div class="review-shell review-layout">
       <section class="review-workspace" aria-labelledby="setup-title">
         <form id="paper-review-form" novalidate><div class="paper-library"><div class="paper-library-filters"><div class="review-heading"><h2 id="setup-title">시험지 선택</h2></div><div class="review-settings"><div class="review-program-picker"><span id="review-program-title" class="visually-hidden">대회</span><div id="review-program-buttons" tabindex="-1" class="review-program-buttons" role="group" aria-labelledby="review-program-title"></div><select id="review-program" hidden aria-hidden="true" tabindex="-1"></select></div></div></div>
@@ -37,15 +37,18 @@
     <a id="kangaroo-worked-paper" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog" hidden></a>
   </nav>
   <p id="kangaroo-print-edition-note" class="report-evidence-note" hidden><span></span> <a target="_blank" rel="noopener noreferrer"></a></p>
-  <div id="kangaroo-grading" data-content-original>
-    <p id="kangaroo-key-state" role="status" aria-live="polite"></p>
-    <div class="kangaroo-key-actions">
-      <a id="kangaroo-key-source" target="_blank" rel="noopener noreferrer"></a>
-      <button id="kangaroo-key-open" class="review-clear" type="button"></button>
-      <input id="kangaroo-key-file" type="file" accept="application/pdf,.pdf" hidden>
+  <details id="kangaroo-grading-options" class="kangaroo-grading-options" data-content-original>
+    <summary id="kangaroo-grading-summary">채점 옵션</summary>
+    <div id="kangaroo-grading">
+      <p id="kangaroo-key-state" role="status" aria-live="polite"></p>
+      <div class="kangaroo-key-actions">
+        <a id="kangaroo-key-source" target="_blank" rel="noopener noreferrer"></a>
+        <button id="kangaroo-key-open" class="review-clear" type="button"></button>
+        <input id="kangaroo-key-file" type="file" accept="application/pdf,.pdf" hidden>
+      </div>
+      <button id="kangaroo-mode" type="button"></button>
     </div>
-    <button id="kangaroo-mode" type="button"></button>
-  </div>
+  </details>
 </section>
 <details id="review-extra-options" class="review-extra-options"><summary>학년별 비교·풀이 기록 설정</summary><div class="review-settings"><label id="review-grade-label" for="review-grade">학년별 비교<select id="review-grade"></select></label><label for="review-paper-label" id="review-paper-label-field" hidden>메모<input id="review-paper-label" type="text" maxlength="80" placeholder="예: 2025 AMC 8 연습 A"></label><label for="review-exam-date" id="review-exam-date-field" hidden>풀이 날짜<input id="review-exam-date" type="date"></label></div></details><div id="paper-reading-workspace" class="paper-reading-workspace" data-mobile-pane="paper">
 
@@ -178,7 +181,7 @@
   <script src="./competition/aime-chinese-solutions.js?v=20261212-2"></script>
   <script src="./competition/kangaroo-paper-library.js?v=20261213-9"></script>
   <script src="./competition/kangaroo-rank-reference.js?v=20261213-32"></script>
-  <script src="./competition/kangaroo-answer-key.js?v=20261212-2"></script>
+  <script src="./competition/kangaroo-answer-key.js?v=20261213-1"></script>
   <script src="./competition/kangaroo-2024-g78-board.js?v=1"></script>
   <script src="./competition/kangaroo-cyprus-board-data.js?v=4"></script>
   <script src="./competition/kangaroo-2022-g78-board.js?v=1"></script>
@@ -217,7 +220,7 @@
   <script src="./competition/kangaroo-2026-g910-board.js?v=3"></script>
   <script src="./competition/kangaroo-paper-practice.js?v=20261213-5"></script>
   <script src="./competition/kangaroo-study-tags.js?v=20261213-6"></script>
-  <script src="./competition-paper-review.js?v=20261213-36"></script>
+  <script src="./competition-paper-review.js?v=20261213-37"></script>
   <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
   <script src="./shared/paper-choice-buttons.js?v=20261211-2"></script>
   <script src="./shared/math-inline.js?v=20261204-20"></script>

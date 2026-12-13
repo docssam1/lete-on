@@ -451,10 +451,12 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
 }
 
 #kangaroo-grading { display: grid; gap: 8px; padding: 12px; border: 1px solid #e0d8eb; border-radius: 6px; }
+#kangaroo-grading-options { min-width: 0; }
+#kangaroo-grading-options > summary { box-sizing: border-box; min-height: 44px; padding: 12px 2px; color: var(--review-accent-strong); font-size: .84rem; font-weight: 750; cursor: pointer; }
 #kangaroo-key-state { margin: 0; font-size: .83rem; }
 .kangaroo-key-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 7px; }
 .kangaroo-key-actions > a, .kangaroo-key-actions > button, #kangaroo-mode { min-height: 44px; }
-.kangaroo-key-actions > a { display: inline-flex; align-items: center; padding: 6px 8px; color: var(--review-accent-strong); }
+.kangaroo-key-actions > a { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; padding: 6px 8px; color: var(--review-accent-strong); overflow-wrap: anywhere; }
 #kangaroo-mode { justify-self: start; padding: 0; border: 0; color: var(--review-accent-strong); background: none; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
 
 .is-kangaroo-auto .paper-mark-row[data-state="unmarked"] :is(.mark-status, .mark-domain, .mark-reason) { display: none; }

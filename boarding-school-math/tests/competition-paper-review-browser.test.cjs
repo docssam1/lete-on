@@ -1550,6 +1550,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
   const practiceBank = require("../competition/kangaroo-paper-practice.js");
   try {
     await page.goto(`${url}?grade=7&program=kangaroo&year=2024&locale=ko`);
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
@@ -1747,6 +1748,63 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
   }
 });
 
+test("Math Kangaroo scores the exact verified 2025 US and registered Cyprus keys without loading a PDF", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  const pdfRequests = [];
+  page.on("request", request => { if (/^https:\/\/mathkangaroo\.org\/.+\.pdf(?:$|[?#])/iu.test(request.url())) pdfRequests.push(request.url()); });
+  try {
+    const library = require("../competition/kangaroo-paper-library.js");
+    await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`);
+    assert.equal(await page.locator("#kangaroo-paper").getAttribute("href"), library.paperFor(7, 2025).paperUrl);
+    assert.equal(await page.locator("#kangaroo-grading-options").getAttribute("open"), null);
+    assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
+    for (const [locale, summary, instructions] of [["en", "Scoring options", "Complete the paper, enter your answers, then score them."], ["zh-Hans", "评分选项", "完成试卷后，输入答案并评分。"], ["ko", "채점 옵션", "시험지를 풀고 답을 입력한 뒤 채점하세요."]]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      assert.equal(await page.locator("#kangaroo-grading-summary").innerText(), summary);
+      assert.equal(await page.locator("#review-program-instructions").innerText(), instructions);
+      assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
+    }
+    await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="C"]').click();
+    await page.locator('.paper-mark-row:has([data-question="30"]) [data-omr-choice="A"]').click();
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
+    const mode = page.locator("#kangaroo-mode");
+    await mode.click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "kangaroo-mode");
+    await mode.click();
+    assert.equal(await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="C"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator('.paper-mark-row:has([data-question="30"]) [data-omr-choice="A"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await page.evaluate(() => ["kangaroo-grading-summary", "kangaroo-key-source", "kangaroo-key-open", "kangaroo-mode"]
+      .every(id => document.getElementById(id).getBoundingClientRect().height >= 44)), true);
+    await page.getByRole("button", { name: "채점하기", exact: true }).click();
+    assert.match(await page.locator("#score-estimate-value").innerText(), /3 \/ 120/);
+    assert.equal(await page.locator("#answer-key-result-note a").getAttribute("href"), "https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf");
+
+    await page.locator("#review-grade").selectOption("3");
+    assert.equal(await page.locator(".review-report").isVisible(), false);
+    assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
+    await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="A"]').click();
+    await page.getByRole("button", { name: "채점하기", exact: true }).click();
+    assert.match(await page.locator("#score-estimate-value").innerText(), /3 \/ 96/);
+
+    await page.locator("#review-grade").selectOption("7");
+    await page.locator('[data-kangaroo-year="2019"]').click();
+    assert.equal(await page.locator("#kangaroo-key-source").getAttribute("href"), library.paperFor(7, 2019).officialKey.url);
+    assert.equal(await page.locator("#kangaroo-grading-options").getAttribute("open"), "");
+    assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
+    await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="E"]').click();
+    await page.getByRole("button", { name: "채점하기", exact: true }).click();
+    assert.match(await page.locator("#score-estimate-value").innerText(), /3 \/ 117/);
+    await mode.click();
+    await page.locator("#clear-marks").click();
+    await mode.click();
+    assert.equal(await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="E"]').getAttribute("aria-pressed"), "false");
+    assert.deepEqual(pdfRequests, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("Kangaroo PDF grading saves the weighted result and keeps an entered review reason", async function () {
   const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
   try {
@@ -1758,6 +1816,7 @@ test("Kangaroo PDF grading saves the weighted result and keeps an entered review
       };`
     }));
     await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`);
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     const upload = page.locator("#kangaroo-key-file");
     await upload.setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF fixture") });
     await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
@@ -1796,6 +1855,7 @@ test("Kangaroo concept review keeps the authored title and the matching board ac
       body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 7: Array(30).fill("A") }) };'
     }));
     await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`, { waitUntil: "networkidle" });
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
     await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
     await page.locator('.paper-mark-row:has([data-question="17"]) [data-omr-choice="B"]').click();
@@ -1837,6 +1897,7 @@ test("Kangaroo opens the requested worked problem in the review page and reuses 
       body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 7: Array(30).fill("A") }) };'
     }));
     await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`);
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
     await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
     await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="A"]').click();
@@ -1877,6 +1938,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
       body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 3: Array(24).fill("A"), 5: Array(30).fill("A"), 7: Array(30).fill("A"), 9: Array(30).fill("A"), 11: Array(30).fill("A") }) };'
     }));
     await page.goto(`${url}?program=kangaroo&grade=6&year=2025&locale=ko`);
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades56corrected031725-1\.pdf$/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
@@ -1947,6 +2009,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     await page.locator('[data-kangaroo-year="2024"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=11-12&year=2024$/);
+    await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
     await page.locator("#kangaroo-key-state").filter({ hasText: "2024" }).waitFor();
     await page.locator(".review-form-actions button[type=submit]").click();

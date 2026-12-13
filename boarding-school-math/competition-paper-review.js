@@ -20,6 +20,7 @@
   let kangarooYear = kangarooLibrary?.years.includes(Number(params.get("year"))) ? Number(params.get("year")) : kangarooLibrary?.years[0];
   let kangarooManual = false;
   const kangarooKeys = new Map();
+  let kangarooDraftAnswers = null;
   let keyReadVersion = 0;
   let keyState = null;
   const reviewGradeLabel = $("review-grade-label");
@@ -100,7 +101,7 @@
     memo.dataset.archiveDefault = title;
   }
   const kangarooCopy = {
-    ko: { instructions: "연도와 학년을 고르고 시험지를 열어요.", grade: "응시 학년", date: "풀이 날짜",
+    ko: { instructions: "시험지를 풀고 답을 입력한 뒤 채점하세요.", grade: "응시 학년", date: "풀이 날짜", options: "채점 옵션",
       paper: "시험지 열기 ↗", printEdition: "키프로스판 PDF 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", adjustedScore: "지필드 진단 점수", voided: "무효 문항", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
@@ -114,7 +115,7 @@
       autoScore: "공식 정답표와 대조한 뒤 문항별 3·4·5점 배점을 적용했어요.",
       answers: items => `${items}문항 · A–E에서 답을 고르세요. 빈칸은 미응답으로 채점해요.`,
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
-    en: { instructions: "Choose a year and grade, then open the paper.", grade: "Student grade", date: "Practice date",
+    en: { instructions: "Complete the paper, enter your answers, then score them.", grade: "Student grade", date: "Practice date", options: "Scoring options",
       paper: "Open paper ↗", printEdition: "Print Cyprus edition ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", adjustedScore: "GFIELD review score", voided: "Voided question", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
@@ -128,7 +129,7 @@
       autoScore: "The official key was used to score each question at 3, 4 or 5 points.",
       answers: items => `${items} questions · Choose A–E. Blank responses receive no points.`,
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
-    "zh-Hans": { instructions: "选择年份和年级，再打开试卷。", grade: "学生年级", date: "练习日期",
+    "zh-Hans": { instructions: "完成试卷后，输入答案并评分。", grade: "学生年级", date: "练习日期", options: "评分选项",
       paper: "打开试卷 ↗", printEdition: "打印塞浦路斯版 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", adjustedScore: "GFIELD诊断分数", voided: "不计分题目", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
@@ -172,7 +173,11 @@
   }
   function selectedKangarooAnswers() {
     const paper = selectedKangarooPaper();
-    return kangarooKeys.get(kangarooKeyScope(paper))?.[kangarooLibrary.bandFor(grade)];
+    const band = kangarooLibrary.bandFor(grade);
+    const uploaded = paper && kangarooKeys.get(kangarooKeyScope(paper))?.[band];
+    if (uploaded) return uploaded;
+    if (paper?.officialKey?.band === band && Array.isArray(paper.officialKey.answers)) return paper.officialKey.answers;
+    return kangarooAnswerKey?.answersForPaper?.(paper, band) || null;
   }
   function kangarooPaperTitle(paper) {
     return paper.officialKey ? `${paper.title} · ${kangarooLabels()[paper.printPublisher].name}` : paper.title;
@@ -182,17 +187,22 @@
     const paper = selectedKangarooPaper();
     const source = kangarooKeySource(paper);
     const edition = paper.officialKey && labels[paper.printPublisher];
+    const scope = kangarooKeyScope(paper);
+    const hasAnswers = Boolean(selectedKangarooAnswers());
+    const hasCurrentStatus = keyState?.scope === scope;
+    $("kangaroo-grading-summary").textContent = labels.options;
     $("kangaroo-key-source").href = source || "#";
     setText("kangaroo-key-source", edition?.key ?? labels.key);
     setText("kangaroo-key-open", labels.load);
     setText("kangaroo-mode", kangarooManual ? labels.auto : labels.manual);
     document.querySelector(".kangaroo-key-actions").hidden = !source;
     $("kangaroo-key-open").hidden = kangarooManual;
-    const keyMessage = keyState?.scope === kangarooKeyScope(paper)
-      ? edition?.[keyState.message] ?? labels[keyState.message]
-      : selectedKangarooAnswers() ? labels.ready(kangarooYear) : labels.waiting;
-    setText("kangaroo-key-state", kangarooManual ? "" : keyMessage);
-    $("kangaroo-key-state").hidden = kangarooManual;
+    const keyMessage = hasCurrentStatus
+      ? keyState.message === "loaded" ? labels.ready(kangarooYear) : edition?.[keyState.message] ?? labels[keyState.message]
+      : labels.waiting;
+    setText("kangaroo-key-state", keyMessage);
+    $("kangaroo-key-state").hidden = !hasCurrentStatus && (hasAnswers || kangarooManual);
+    if (!hasAnswers && !kangarooManual) $("kangaroo-grading-options").open = true;
     const submit = document.querySelector(".review-form-actions button[type=submit]");
     submit.dataset.contentOriginal = "";
     submit.textContent = kangarooManual ? labels.results : labels.gradeAction;
@@ -762,6 +772,7 @@
     renderSavedDiagnosticHistory();
   }
   function renderMarks() {
+    kangarooDraftAnswers = null;
     lastAutoGradeSummary = null;
     $("answer-key-action-status").textContent = "";
     const list = $("paper-mark-list");
@@ -2430,12 +2441,13 @@
     const version = ++keyReadVersion;
     kangarooKeys.delete(scope);
     keyState = { scope, message: "reading" };
+    $("kangaroo-grading-options").open = true;
     renderKangarooKeyControls();
     try {
       const key = await kangarooAnswerKey.read(file, paper.year, paper.officialKey);
       if (version !== keyReadVersion) return;
       kangarooKeys.set(scope, key);
-      keyState = null;
+      keyState = { scope, message: "loaded" };
       clearAlert("paper-error");
     } catch (error) {
       if (version !== keyReadVersion) return;
@@ -2445,9 +2457,21 @@
     if (selectedFormat()?.id === "kangaroo") renderKangarooKeyControls();
   });
   $("kangaroo-mode").addEventListener("click", function () {
+    const answers = kangarooManual ? kangarooDraftAnswers : readMarks().map(mark => mark.answer);
     kangarooManual = !kangarooManual;
     renderKangarooKeyControls();
     renderMarks();
+    if (kangarooManual) {
+      kangarooDraftAnswers = answers;
+    } else if (answers) {
+      Array.from($("paper-mark-list").children).forEach((row, index) => {
+        const input = row.querySelector('[data-field="answer"]');
+        if (input) input.value = answers[index] || "";
+      });
+      syncChoiceButtons();
+      updateProgress();
+    }
+    $("kangaroo-mode").focus({ preventScroll: true });
   });
   $("kangaroo-years").addEventListener("click", function (event) {
     const button = event.target.closest("[data-kangaroo-year]");
@@ -2468,7 +2492,9 @@
       const graded = applyPublicAnswerKey(format, { allowBlank: true });
       if (!graded) {
         showAlert("paper-error", kangarooLabels().waiting);
-        $("kangaroo-key-open").focus();
+        $("kangaroo-grading-options").open = true;
+        if (!$("kangaroo-key-open").hidden) $("kangaroo-key-open").focus();
+        else $("kangaroo-grading-summary").focus();
         return;
       }
       lastAutoGradeSummary = graded;
