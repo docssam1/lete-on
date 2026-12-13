@@ -130,10 +130,15 @@ const KANGAROO_SOLUTION_SOURCE_LANGUAGES = {
   fi: { ko: "핀란드어", en: "Finnish", "zh-Hans": "芬兰语" },
   nl: { ko: "네덜란드어", en: "Dutch", "zh-Hans": "荷兰语" },
   en: { ko: "영어", en: "English", "zh-Hans": "英语" },
-  ar: { ko: "아랍어", en: "Arabic", "zh-Hans": "阿拉伯语" }
+  ar: { ko: "아랍어", en: "Arabic", "zh-Hans": "阿拉伯语" },
+  sv: { ko: "스웨덴어", en: "Swedish", "zh-Hans": "瑞典语" },
+  cnr: { ko: "몬테네그로어", en: "Montenegrin", "zh-Hans": "黑山语" }
 };
 const KANGAROO_SOLUTION_REORDERED_NOTE = {
   ko: " · 선택지 순서가 다름", en: " · choice order differs", "zh-Hans": " · 选项顺序不同"
+};
+const KANGAROO_SOLUTION_CHOICE_LABELS_DIFFER_NOTE = {
+  ko: " · 선택지 기호가 다름", en: " · choice labels differ", "zh-Hans": " · 选项标记不同"
 };
 const OFFICIAL_SOLUTION_NEW_TAB = { ko: "새 탭에서 열기", en: "opens in a new tab", "zh-Hans": "在新标签页打开" };
 function solutionLocale(value) {
@@ -422,7 +427,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=6");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=7");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {
@@ -492,7 +497,9 @@ async function getBoard() {
             const language = sourceReference.language;
             const label = language === "ar" ? MAWHIBA_SOLUTION_LABELS[displayLocale].text
               : `${KANGAROO_SOLUTION_PREFIX[displayLocale]} (${KANGAROO_SOLUTION_SOURCE_LANGUAGES[language][displayLocale]})`;
-            const text = label + (sourceReference.choicesReordered ? KANGAROO_SOLUTION_REORDERED_NOTE[displayLocale] : "");
+            const text = label
+              + (sourceReference.choicesReordered ? KANGAROO_SOLUTION_REORDERED_NOTE[displayLocale] : "")
+              + (sourceReference.choiceLabelsDiffer ? KANGAROO_SOLUTION_CHOICE_LABELS_DIFFER_NOTE[displayLocale] : "");
             const destination = new URL(sourceReference.url);
             if (Number.isInteger(sourceReference.page)) destination.hash = `page=${sourceReference.page}`;
             else destination.hash = "";

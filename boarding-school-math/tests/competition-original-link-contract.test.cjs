@@ -143,15 +143,23 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
   }
   assert.equal(solutionBook(2022, "9-10"), null);
 
-  const exclusions2024 = { "3-4": [], "5-6": [29], "7-8": [30], "9-10": [], "11-12": [26] };
+  const exclusions2024 = { "3-4": [], "5-6": [], "7-8": [30], "9-10": [], "11-12": [26] };
   for (const [form, exclusions] of Object.entries(exclusions2024)) {
     const book = solutionBook(2024, form);
     assert.equal(book.examSha256, practice.editionFor(2024, form).hash, form);
     assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
     assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
-    for (const item of book.questions.filter(Boolean)) {
+    for (const [index, item] of book.questions.entries()) {
+      if (!item) continue;
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
+      if (form === "5-6" && index === 28) {
+        assert.equal(url.hostname, "ncm.gu.se", form);
+        assert.equal(item.language, "sv", form);
+        assert.equal(item.page, 4, form);
+        assert.equal(item.choicesReordered, true, form);
+        continue;
+      }
       assert.match(url.hostname, /^(?:www\.)?kangarooksa\.org$/u, form);
       assert.ok(decodeURIComponent(url.pathname).endsWith(`-${form}-2024.pdf`), form);
       assert.equal(item.language, "ar", form);
@@ -159,7 +167,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     }
   }
 
-  const exclusions2019 = { "3-4": [4, 11, 22], "5-6": [], "7-8": [4, 6, 16, 20], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
+  const exclusions2019 = { "3-4": [4, 11, 22], "5-6": [], "7-8": [4, 6, 16], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
   const reordered2019 = { "3-4": [3, 7], "5-6": [13] };
   for (const [form, exclusions] of Object.entries(exclusions2019)) {
     const book = solutionBook(2019, form);
@@ -167,10 +175,19 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
     assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
     assert.deepEqual(book.questions.flatMap((item, index) => item?.choicesReordered ? [index + 1] : []), reordered2019[form] ?? [], form);
-    for (const item of book.questions.filter(Boolean)) {
+    for (const [index, item] of book.questions.entries()) {
+      if (!item) continue;
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
       assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, form);
+      if (form === "7-8" && index === 19) {
+        assert.equal(url.hostname, "img1.wsimg.com", form);
+        assert.equal(url.searchParams.get("ver"), "1684226827843", form);
+        assert.equal(item.language, "cnr", form);
+        assert.equal(item.page, 72, form);
+        assert.equal(item.choiceLabelsDiffer, true, form);
+        continue;
+      }
       assert.match(item.language, /^(?:de|en|fi|fr|hr|no)$/u, form);
       assert.ok(Number.isInteger(item.page) && item.page > 0, form);
     }

@@ -259,6 +259,14 @@ const SOURCE_DOCS = Object.freeze({
   "us-g56-q29": {
     "url": "https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/",
     "language": "en"
+  },
+  "montenegro-junior-2019-worked": {
+    "url": "https://img1.wsimg.com/blobby/go/2569f01c-cd14-4ae3-9297-418400b5364c/downloads/KENGUR%20zbirka%20zadataka%20JUNIOR_2017_2019_online.pdf?ver=1684226827843",
+    "language": "cnr"
+  },
+  "sweden-benjamin-2024-worked": {
+    "url": "https://ncm.gu.se/media/namnaren/kanguru/2024/problem_facit/K2024_benjamin_facit.pdf",
+    "language": "sv"
   }
 });
 
@@ -554,7 +562,11 @@ const EDITION_BOOKS = Object.freeze({
           "source": "ukmt-grey-2019-solutions.pdf",
           "page": 2
         },
-        null,
+        {
+          "source": "montenegro-junior-2019-worked",
+          "page": 72,
+          "choiceLabelsDiffer": true
+        },
         {
           "source": "croatia-C-2019-solutions.pdf",
           "page": 6
@@ -1206,7 +1218,7 @@ const EDITION_BOOKS = Object.freeze({
     "5-6": {
       "examSha256": "b9cfb1dfaaeb8db70fcc8310bf9907897f4e2bbf42ce1869b302d65b052dab7f",
       "source": "cyprus-2024-5-6",
-      "pages": [2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 14, 15, 17, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 35, 36, null, 38]
+      "pages": [2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 14, 15, 17, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 35, 36, { "source": "sweden-benjamin-2024-worked", "page": 4, "choicesReordered": true }, 38]
     },
     "7-8": {
       "examSha256": "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
@@ -2006,7 +2018,7 @@ export function solutionBook(year, form) {
   const entry = EDITION_BOOKS[String(year)]?.[form];
   if (!entry) return null;
   const questions = entry.pages
-    ? entry.pages.map(page => page === null ? null : ({ source: entry.source, page }))
+    ? entry.pages.map(page => page === null ? null : (typeof page === "object" ? page : ({ source: entry.source, page })))
     : entry.questions;
   return {
     examSha256: entry.examSha256,
@@ -2018,7 +2030,8 @@ export function solutionBook(year, form) {
         url: source.url,
         language: source.language,
         page: reference.page,
-        choicesReordered: Boolean(reference.choicesReordered)
+        choicesReordered: Boolean(reference.choicesReordered),
+        ...(reference.choiceLabelsDiffer === true ? { choiceLabelsDiffer: true } : {})
       };
     })
   };
