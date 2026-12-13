@@ -9,31 +9,41 @@
   }
 
   const P = body => `<p>${body}</p>`;
-  const cube = (x, y, size) => {
-    const half = size / 2;
-    const depth = size / 4;
-    return `<g stroke="#111" stroke-width="1.2" stroke-linejoin="round">
-      <polygon points="${x},${y} ${x + half},${y - depth} ${x + size},${y} ${x + half},${y + depth}" fill="#fff"/>
-      <polygon points="${x},${y} ${x + half},${y + depth} ${x + half},${y + depth + size} ${x},${y + size}" fill="#ddd"/>
-      <polygon points="${x + half},${y + depth} ${x + size},${y} ${x + size},${y + size} ${x + half},${y + depth + size}" fill="#f4f4f4"/>
+  const cube = (i, j, k, originX, originY, size, stage, column, level) => {
+    const h = Math.sqrt(3) * size / 2;
+    const d = size / 2;
+    const vertex = (x, y, z) => `${originX + (x + y) * h},${originY + (x - y) * d - z * size}`;
+    const face = points => points.map(([x, y, z]) => vertex(x, y, z)).join(" ");
+    const top = face([[i, j, k + 1], [i + 1, j, k + 1], [i + 1, j + 1, k + 1], [i, j + 1, k + 1]]);
+    const left = face([[i, j, k], [i + 1, j, k], [i + 1, j, k + 1], [i, j, k + 1]]);
+    const right = face([[i + 1, j, k], [i + 1, j + 1, k], [i + 1, j + 1, k + 1], [i + 1, j, k + 1]]);
+    return `<g data-stack-step="${stage}" data-cube-column="${column}" data-cube-level="${level}" data-cube="true" stroke="#111" stroke-width="1.2" stroke-linejoin="round">
+      <polygon points="${top}" fill="#fff" fill-opacity="1"/>
+      <polygon points="${left}" fill="#ddd" fill-opacity="1"/>
+      <polygon points="${right}" fill="#f4f4f4" fill-opacity="1"/>
     </g>`;
   };
   function stack(index, startX) {
-    const size = 22;
-    let markup = "";
-    for (let column = 0; column < index; column += 1) {
-      const height = index - column;
-      for (let level = 0; level < height; level += 1) {
-        const x = startX + column * 28;
-        const y = 145 - column * 11 - level * 27;
-        markup += cube(x, y, size);
+    const size = 18;
+    const depth = size / 2;
+    const originY = index <= 3 ? 146 : 146 - (index - 1) * depth;
+    const cubes = [];
+    if (index <= 3) {
+      for (let j = 0; j < index; j += 1) {
+        for (let k = 0; k <= j; k += 1) cubes.push({ i: 0, j, k, column: j, level: k, stage: index });
+      }
+    } else {
+      for (let i = 0; i < index; i += 1) {
+        for (let k = 0; k < index - i; k += 1) cubes.push({ i, j: 0, k, column: i, level: k, stage: index });
       }
     }
-    return markup;
+    cubes.sort((a, b) => b.j - a.j || a.i - b.i || a.k - b.k);
+    return cubes.map(({ i, j, k, stage, column, level }) => cube(i, j, k, startX, originY, size, stage, column, level)).join("");
   }
   const names = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
-  const steps = `<svg viewBox="0 0 820 190" role="img" aria-label="첫째부터 다섯째까지 쌓기나무 모양" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:820px;height:auto;display:block;margin:10px auto">
-    ${names.map((name, index) => `<g transform="translate(${index * 162},0)">${stack(index + 1, 18)}<text x="68" y="174" text-anchor="middle" fill="#111" font-family="inherit" font-size="14">${name}</text></g>`).join("")}
+  const steps = `<svg viewBox="0 0 820 220" role="img" aria-label="첫째부터 다섯째까지 쌓기나무 모양" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:820px;height:auto;display:block;margin:10px auto">
+    ${names.map((name, index) => `<g transform="translate(${index * 156},0)">${stack(index + 1, 18)}<text x="${(18 + Math.sqrt(3) * 18 / 2 + index * Math.sqrt(3) * 18 / 4).toFixed(3)}" y="202" transform="translate(${(index * Math.sqrt(3) * 18 / 8).toFixed(3)},0)" text-anchor="middle" fill="#111" font-family="inherit" font-size="14">${name}</text></g>`).join("")}
+    <text x="788" y="150" text-anchor="middle" fill="#111" font-family="inherit" font-size="18">…</text>
   </svg>`;
   const sourceItemId = review.sourceItemId;
   root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
