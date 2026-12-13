@@ -21,7 +21,6 @@
     complete: ["단원 연습 완료", "Unit practice complete", "单元练习已完成"],
     check: ["다시 확인하기", "Recheck", "再次检测"],
     note: ["연결은 학습 안내예요. 지점을 누르거나 자료를 열어도 완료로 표시하지 않아요.", "These are study connections. Selecting a point or opening material does not mark it complete.", "连线用于学习指导。选择学习点或打开资料不会被标记为完成。"],
-    source: ["기출 복습에서 연결", "Linked from paper review", "来自真题复习"],
     standard: ["교재의 관련 기준", "Related material standards", "教材相关标准"],
     pending: ["학습 자료 준비 중", "Study materials in preparation", "学习资料准备中"]
   };
@@ -108,14 +107,14 @@
     if (new Set(numbers).size !== numbers.length || numbers.some(number => number > format.itemCount
         || Object.hasOwn(format.scoreAdjustment?.pointsByQuestion || {}, number))) return null;
     const paper = window.GFIELDAMCStudyPapers?.paperFor(program, year, form);
-    return { program, year, form, grade, numbers, recent: paper?.available === true };
+    return { program, year, form, grade, numbers, opensBoard: paper?.available === true && numbers.length === 1 };
   }
   function amcSourceLink(source, path, node) {
-    const { program, year, form, grade, numbers, recent } = source;
+    const { program, year, form, grade, numbers, opensBoard } = source;
     const locale = language.current();
     const url = new URL("./competition-paper-review.html", location.href);
     url.search = new URLSearchParams({ grade, program, year, form, locale });
-    if (recent && numbers.length === 1) {
+    if (opensBoard) {
       const [number] = numbers;
       url.hash = program + "-" + year + form + "-q" + number;
       const label = pick([number + "번 그림판서", "Question " + number + " worked solution", "第" + number + "题板书讲解"]);
@@ -178,9 +177,9 @@
     });
     section.append(routes);
     if (amcSource) {
-      const { program, year, form, numbers } = amcSource;
-      const label = window.GFIELDAMCOriginalPaperLibrary.paperTitle(program, year, form, language.current());
-      const source = el("p", text("source") + " · " + label + " · " + numbers.join(", "), "concept-path-source");
+      const { program, year, form, numbers, opensBoard } = amcSource;
+      const title = window.GFIELDAMCOriginalPaperLibrary.paperTitle(program, year, form, language.current());
+      const source = el("p", opensBoard ? title : title + " · " + numbers.join(", "), "concept-path-source");
       source.append(amcSourceLink(amcSource, path, node));
       section.append(source);
     }
