@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 114);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 115);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -38,6 +38,32 @@ test("seven paths reference unique public nodes and original trilingual explanat
     }
     if (node.animation) assert.ok(animation.lessons.some(l => l.id === node.animation));
   }
+});
+
+test("integer triangle inequality workbook and exact paper routes are registered", () => {
+  const pack = contestWorkbooks["contest-triangle-inequality"];
+  assert.equal(pack.pack.clusterId, "contest-triangle-inequality");
+  assert.deepEqual(pack.pack.workbookItems.map(item => item.answer), [11, 9]);
+  assert.deepEqual(pack.pack.recheckItems.map(item => item.answer), [10]);
+  const node = graph.nodes.find(item => item.id === "triangle-inequality-perimeter");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  assert.deepEqual(node.grades, [7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(node.tags, ["triangle-inequality-perimeter"]);
+  assert.equal(graph.studyForTags([tags.tagFor(2019, "7-8", "cyprus", 4, ["isosceles-triangles"])]).node.id, node.id);
+  for (const unrelated of ["triangle-inequality-with-integer-sides", "check-both-isosceles-side-cases-against-the-triangle-inequality", "intersect-triangle-inequality-bounds-for-edges", "isosceles-triangles"]) {
+    assert.equal(graph.studyForTags([unrelated]), null, unrelated);
+  }
+  assert.equal(new URL(node.href, "https://local.test/").searchParams.get("cluster"), "contest-triangle-inequality");
+  for (const [year, form, edition, question, sourceTag] of [
+    [2019, "7-8", "cyprus", 4, "isosceles-triangles"],
+    [2020, "9-10", "mawhiba", 14, "check-both-isosceles-side-cases-against-the-triangle-inequality"],
+    [2023, "11-12", "cyprus", 11, "intersect-triangle-inequality-bounds-for-edges"],
+    [2026, "11-12", "cyprus", 1, "triangle-inequality-with-integer-sides"]
+  ]) assert.equal(tags.tagFor(year, form, edition, question, [sourceTag]), "triangle-inequality-perimeter");
+  const reference = require("../competition/amc-original-item-concept-reference.js").referenceFor("amc10", 2025, "A", 3);
+  assert.ok(graph.reviewTags(reference).includes("triangle-inequality-perimeter"));
+  const studySource = fs.readFileSync(path.join(root, "boarding-study.js"), "utf8");
+  assert.ok(studySource.includes('["contest-triangle-inequality", "삼각형의 세 변과 둘레", "kangaroo", null, [7, 8, 9, 10, 11, 12]]'));
 });
 
 test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {

@@ -21,6 +21,7 @@
       30: ["count-exchanges-by-differences-in-token-totals", "linear-equation"],
     },
     "2019:7-8:cyprus": {
+      4: ["isosceles-triangles", "triangle-inequality-perimeter"],
       1: ["parity", "parity"],
       3: ["cube-tunnels", "inclusion-exclusion-and-double-counting"],
       8: ["digit-frequency-in-page-number-ranges", "digit-occurrence-by-place"],
@@ -106,6 +107,7 @@
       29: ["recover-a-race-length-from-a-fixed-speed-ratio", "distance-rate-and-time"],
     },
     "2020:9-10:mawhiba": {
+      14: ["check-both-isosceles-side-cases-against-the-triangle-inequality", "triangle-inequality-perimeter"],
       6: ["subtract-unit-offsets-from-four-consecutive-integers", "linear-equation"],
       10: ["compare-grid-triangle-areas-by-their-bases-and-heights", "triangle-area"],
       12: ["rewrite-a-product-as-twice-a-perfect-square", "verified-perfect-powers"],
@@ -240,6 +242,7 @@
       30: ["count-permutations-by-repeating-residue-classes", "modular-arithmetic"],
     },
     "2023:11-12:cyprus": {
+      11: ["intersect-triangle-inequality-bounds-for-edges", "triangle-inequality-perimeter"],
       2: ["bound-six-count-using-the-smallest-other-rolls", "bounding-to-limit-cases"],
       4: ["multiply-colour-choices-by-adjacency", "multiplication-principle"],
       14: ["solve-a-sum-that-appears-in-each-term", "linear-equation"],
@@ -375,6 +378,7 @@
       30: ["cyclic-three-digit-sum-and-divisors", "factor-counting"],
     },
     "2026:11-12:cyprus": {
+      1: ["triangle-inequality-with-integer-sides", "triangle-inequality-perimeter"],
       2: ["compare-graph-rates-of-change", "slope"],
       4: ["count-paths-through-a-grid", "sequence-and-path-recurrence"],
       5: ["compare-exponential-expressions", "optimization"],
