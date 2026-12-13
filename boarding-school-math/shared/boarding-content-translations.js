@@ -4834,6 +4834,13 @@ window.GFIELDContentTranslations = {
     "比较 __GFIELD_0__ 和 __GFIELD_1__ 年级之间的学习主题和概念联系。"
   ],
   "지필드 7.SP.C 확률과 결과의 목록 단원 워크북": ["GFIELD 7.SP.C Probability and possible outcomes workbook", "GFIELD 7.SP.C 概率与可能结果练习册"],
+  "확률과 결과의 목록": ["Probability and Sample Spaces", "概率与样本空间"],
+  "확률과 결과의 목록 모의고사": ["Probability and Sample Spaces Mock Exam", "概率与样本空间模拟测验"],
+  "7.SP.C 확률과 결과의 목록": ["7.SP.C Probability and Sample Spaces", "7.SP.C 概率与样本空间"],
+  "7.SP.C 확률과 결과의 목록 모의고사": ["7.SP.C Probability and Sample Spaces Mock Exam", "7.SP.C 概率与样本空间模拟测验"],
+  "확률과 결과의 목록 · 7.SP.C": ["Probability and Sample Spaces · 7.SP.C", "概率与样本空间 · 7.SP.C"],
+  "확률 모의고사 풀기 →": ["Take the probability mock exam →", "参加概率模拟测验 →"],
+
   "확률과 결과의 목록 · 8문항 →": ["Probability and possible outcomes · 8 questions →", "概率与可能结果 · 8题 →"],
   "단원 워크북": [
     "unit workbook",
@@ -14734,10 +14741,7 @@ window.GFIELDContentTranslations = {
     "7.NS.A Rational Number Operations · Mock Test 1",
     "7.NS.A 有理数运算模拟测验（第1份）"
   ],
-  "문항 __GFIELD_0__": [
-    "Question __GFIELD_0__",
-    "问题 __GFIELD_0__"
-  ],
+
   "__GFIELD_0__ / __GFIELD_1__ 응답": [
     "__GFIELD_0__ / __GFIELD_1__ response",
     "__GFIELD_0__ / __GFIELD_1__ 响应"
@@ -19470,5 +19474,23 @@ window.GFIELDContentTranslations = {
   "동류항의 정리": [
   "Collecting like terms",
   "合并同类项"
-]
+],
+  "표의 행으로 순서쌍 나타내기": ["Representing ordered pairs with a table row", "用表格行表示有序数对"],
+  "7.SP.C.8a 확률과 결과의 목록": ["7.SP.C.8a Probability and Sample Spaces", "7.SP.C.8a 概率与样本空间"],
+  "7.SP.C.8b 확률과 결과의 목록": ["7.SP.C.8b Probability and Sample Spaces", "7.SP.C.8b 概率与样本空间"],
+  "지필드 자체 단원 모의고사": ["GFIELD unit mock exam", "GFIELD 单元模拟测验"],
+  "8문항 · 20분. 확률과 순서쌍으로 가능한 결과를 나타내요.": ["8 questions · 20 minutes. Represent possible outcomes with probability and ordered pairs.", "8题 · 20分钟。用概率和有序数对表示可能结果。"],
+  "이 점수는 이 8문항의 응답을 보여 줍니다. 7.SP.C 전체 숙달을 판정하지 않습니다.": ["This score describes responses to these 8 items; it does not establish mastery of all 7.SP.C.", "此分数仅反映这8道题的作答情况，不代表已掌握全部7.SP.C内容。"],
+  "문항 복습": ["Review questions", "复习试题"],
+  "관련 연습 풀기": ["Open related practice", "打开相关练习"],
+  "확률과 결과의 목록 모의고사 · 1회": ["7.SP.C Probability and Sample Spaces Mock Exam · 1", "7.SP.C 概率与样本空间模拟测验 · 第1次"],
+  "모의고사 시작": ["Start mock exam", "开始模拟测验"],
+  "답안 제출": ["Submit answers", "提交答案"],
+  "언어": ["Study language", "学习语言"],
+  "같은 가능성의 결과 세기": ["Counting equally likely outcomes", "数等可能的结果"],
+  "각 색상의 개수로 확률 구하기": ["Using counts of each colour", "按颜色数量求概率"],
+  "불가능한 결과의 확률": ["Probability of an impossible outcome", "不可能结果的概率"],
+  "여사건을 이용한 확률": ["Using the complement", "利用对立事件求概率"],
+  "두 주사위 합의 순서쌍": ["Ordered pairs for a dice sum", "用有序数对求骰子点数和"],
+  "여사건으로 ‘한 번 이상’ 세기": ["A complement for ‘at least once’", "用对立事件计算“至少一次”"]
 };

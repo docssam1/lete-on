@@ -229,6 +229,59 @@ test("the two public unit mocks link missed items to practice and restore the sa
   }
 });
 
+test("the probability mock saves interleaved standards and restores targeted workbook review", async function () {
+  const page = await browser.newPage({ viewport: { width: 740, height: 360 } });
+  const examId = "gfield-grade7-sp-c-mock-v1";
+  try {
+    await page.goto(new URL("grade7-sp-c-mock-exam.html?locale=en", url).href);
+    await page.locator("#mock-use-timer").uncheck();
+    await page.locator("#mock-start").click();
+    const question = page.locator("#mock-question-sp-c-m01");
+    await question.getByRole("button").nth(0).click();
+    await page.locator("#mock-question-sp-c-m02").getByRole("button").nth(1).click();
+    await page.locator('.mock-languages button[data-locale="zh-Hans"]').click();
+    assert.equal(await page.locator('#mock-question-sp-c-m02 button[aria-pressed="true"]').count(), 1);
+    assert.match(await page.locator("#mock-progress").innerText(), /2/);
+    await page.locator("#mock-submit").click();
+    assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 8");
+    const read = () => page.evaluate(id => GFIELDLocalLearningRecord.storage.loadGfieldMockResultHistory(id), examId);
+    const history = await read();
+    assert.equal(history.length, 1);
+    assert.deepEqual(history[0].standards, [
+      { id: "7.SP.C.7a", correct: 1, total: 4 },
+      { id: "7.SP.C.8a", correct: 0, total: 2 },
+      { id: "7.SP.C.8b", correct: 0, total: 2 }
+    ]);
+    assert.deepEqual(history[0].reviewFocuses.map(focus => focus.standard),
+      ["7.SP.C.7a", "7.SP.C.7a", "7.SP.C.7a", "7.SP.C.8a", "7.SP.C.8b", "7.SP.C.8b", "7.SP.C.8a"]);
+    assert.deepEqual(history[0].reviewFocuses.map(focus => focus.itemId),
+      ["sp-c-m01", "sp-c-m03", "sp-c-m04", "sp-c-m05", "sp-c-m06", "sp-c-m07", "sp-c-m08"]);
+    assert.match(await page.locator("#mock-results-title").innerText(), /概率|样本空间/);
+    assert.match(await page.locator("#mock-result-sp-c-m06").innerText(), /表格|有序数对/);
+    assert.match(await page.locator(".mock-result-boundary").innerText(), /8.*7\.SP\.C/u);
+    await page.locator('.mock-languages button[data-locale="en"]').click();
+    assert.match(await page.locator("#mock-result-sp-c-m06").innerText(), /table row|ordered pairs/i);
+    const reviewUrls = await page.locator(".mock-practice-link").evaluateAll(links => links.map(link => link.href));
+    assert.deepEqual(reviewUrls.map(value => new URL(value).hash),
+      ["#practice-g7spc-01", "#practice-g7spc-03", "#practice-g7spc-04", "#practice-g7spc-05", "#practice-g7spc-06", "#practice-g7spc-07", "#practice-g7spc-08"]);
+    const lastItem = page.locator("#mock-result-sp-c-m08");
+    await lastItem.locator(".mock-practice-link").click();
+    const target = page.locator("#practice-g7spc-08");
+    const expected = await page.evaluate(() => {
+      const workbook = GFIELDGrade7SPCUnitWorkbook;
+      return workbook.formatResult(workbook.pack.workbookItems.find(item => item.id === "g7spc-08"));
+    });
+    await target.locator(".answer-input").fill(expected);
+    await target.locator(".check-button").click();
+    await page.locator("#locale-select").selectOption("zh-Hans");
+    await target.locator(".unit-mock-return").click();
+    await page.waitForFunction(() => document.activeElement.id === "mock-result-sp-c-m08");
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+    assert.equal(await lastItem.locator(".mock-practice-complete").isVisible(), true);
+    assert.deepEqual(await read(), history);
+  } finally { await page.close(); }
+});
+
 test("the practice can open without session storage and leaves the mock result open", async function () {
   const page = await browser.newPage();
   try {

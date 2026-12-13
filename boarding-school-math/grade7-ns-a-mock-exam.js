@@ -27,6 +27,9 @@
   const timerOption = document.getElementById("mock-use-timer");
   const draftStatus = document.getElementById("mock-draft-status");
   const labels = "ABCDE";
+  function localized(value) {
+    return typeof value === "object" && value ? value.ko : value;
+  }
   let secondsLeft = exam.durationMinutes * 60;
   let timerId = null;
   let submitted = false;
@@ -124,12 +127,12 @@
     number.id = `mock-question-number-${item.id}`;
     number.textContent = `문항 ${index + 1}`;
     const scope = document.createElement("span");
-    scope.textContent = `${item.standard} · ${item.focus}`;
+    scope.textContent = `${item.standard} · ${localized(item.focus)}`;
     header.append(number, scope);
     const prompt = document.createElement("h2");
     prompt.id = `mock-prompt-${item.id}`;
     prompt.setAttribute("aria-describedby", number.id);
-    addMath(prompt, item.prompt);
+    addMath(prompt, localized(item.prompt));
     const dataTable = createDataTable(item.dataTable);
     const choices = document.createElement("div");
     choices.className = "mock-choices";
@@ -145,7 +148,7 @@
       mark.className = "mock-choice-mark";
       mark.textContent = labels[choiceIndex];
       const value = document.createElement("span");
-      addMath(value, choice);
+      addMath(value, localized(choice));
       button.append(mark, value);
       button.addEventListener("click", function () {
         if (submitted) return;
@@ -277,7 +280,7 @@
       const scoped = exam.items.filter(function (item) { return item.standard === standard; });
       return { id: standard, correct: scoped.filter(function (item) { return answers.get(item.id) === item.answer; }).length, total: scoped.length };
     });
-    const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus }; });
+    const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus.ko || item.focus }; });
     const savedResult = restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
       schemaVersion: "gfield-mock-result-v1", id: `mock-${currentAttemptId || timeBasedId()}`,
       examId: exam.id, formVersion: exam.formVersion, grade: exam.grade,
@@ -293,7 +296,7 @@
     title.id = "mock-results-title";
     title.tabIndex = -1;
     title.setAttribute("aria-describedby", "mock-results-kicker mock-results-score");
-    title.textContent = exam.title;
+    title.textContent = localized(exam.title);
     const score = document.createElement("div");
     score.id = "mock-results-score";
     score.className = "mock-score";
@@ -304,7 +307,7 @@
     score.append(scoreNumber, scoreCaption);
     const boundary = document.createElement("p");
     boundary.className = "mock-result-boundary";
-    boundary.textContent = attemptId
+    boundary.textContent = exam.rangeNote ? localized(exam.rangeNote) : attemptId
       ? savedResult
         ? "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다."
         : "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요."
@@ -340,7 +343,7 @@
       focusList.className = "mock-review-focus-list";
       reviewFocuses.forEach(function (focus) {
         const entry = document.createElement("li");
-        entry.textContent = `${focus.standard} · ${focus.label}`;
+        entry.textContent = `${focus.standard} · ${localized(focus.label)}`;
         focusList.append(entry);
       });
       resultContent.push(focusList);
@@ -398,17 +401,17 @@
       article.id = `mock-result-${item.id}`;
       article.tabIndex = -1;
       const itemTitle = document.createElement("h3");
-      itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${item.focus}`;
+      itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${localized(item.focus)}`;
       const dataTable = createDataTable(item.dataTable);
       const chosen = document.createElement("p");
       chosen.className = "mock-review-answer";
       const responseLabel = response === undefined ? "미응답" : `내 답 ${labels[response]}`;
       chosen.append(document.createTextNode(`${responseLabel} · 정답 ${labels[item.answer]} `));
       const answerValue = document.createElement("span");
-      addMath(answerValue, item.choices[item.answer]);
+      addMath(answerValue, localized(item.choices[item.answer]));
       chosen.append(answerValue);
       const explanation = document.createElement("p");
-      addMath(explanation, item.solution);
+      addMath(explanation, localized(item.solution));
       article.append(itemTitle);
       if (dataTable) article.append(dataTable);
       article.append(chosen, explanation);

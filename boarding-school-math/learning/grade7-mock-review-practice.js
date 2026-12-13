@@ -112,7 +112,10 @@
     "7.RP.A": course("grade7-rp-a-mock-exam.html", "rp-a-m", [
       "g7rpa-w01", "g7rpa-pr02", "g7rpa-w06", "g7rpa-pr04", "g7rpa-w15", "g7rpa-w10", "g7rpa-w22",
       "g7rpa-pr08", "g7rpa-pr09", "g7rpa-pr10", "g7rpa-w29", "g7rpa-pr12", "g7rpa-pr13", "g7rpa-pr14"
-    ], ratioExtras)
+    ], ratioExtras),
+    "7.SP.C": course("grade7-sp-c-mock-exam.html", "sp-c-m", [
+      "g7spc-01", "g7spc-02", "g7spc-03", "g7spc-04", "g7spc-05", "g7spc-06", "g7spc-07", "g7spc-08"
+    ], [])
   });
 
   if (typeof module === "object" && module.exports) module.exports = practice;

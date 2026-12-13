@@ -346,11 +346,16 @@
       if (resource && resource.url.startsWith("./") && resource.title.startsWith("지필드")) resources.push(resource);
     });
     const seen = new Set();
-    return resources.filter(function (resource) {
+    const baseResources = resources.filter(function (resource) {
       if (seen.has(resource.url)) return false;
       seen.add(resource.url);
       return true;
     }).slice(0, 6);
+    if (selectedGrade === 7) baseResources.push(
+      { title: "지필드 7.SP.C 확률과 결과의 목록 모의고사 · 1회", url: "./grade7-sp-c-mock-exam.html" },
+      { title: "지필드 7.SP.C 확률과 결과의 목록 단원 워크북", url: "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4" }
+    );
+    return baseResources;
   }
   function renderOwnPracticeEntry() {
     const resources = ownPracticeResources(grade);
