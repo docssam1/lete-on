@@ -63,10 +63,13 @@
   function markPractice(p,n,correct){if(typeof correct!=='boolean')return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].practice=correct;return true;});}
   const practiceKey = (n, version) => version ? n + ':' + version : String(n);
   const progressKey = id => 'gfield-reviewed-practice-v1:' + id.key.slice(prefix.length);
+  const practiceEvent = 'gfield:reviewed-practice-change';
   function isPracticeChange(p,event) {
     const id=identity(p);
-    if(!id || !event || event.type!=='storage' || event.storageArea!==root.localStorage)return false;
-    return event.key===null || event.key===id.key || event.key===progressKey(id);
+    if(!id || !event)return false;
+    if(event.type===practiceEvent)return event.detail?.key===progressKey(id);
+    return event.type==='storage' && event.storageArea===root.localStorage
+      && (event.key===null || event.key===id.key || event.key===progressKey(id));
   }
   function isNotebookChange(event) {
     if(!event || event.type!=='storage' || event.storageArea!==root.localStorage)return false;
@@ -94,8 +97,11 @@
       const records=practiceResults(p);
       records[practiceKey(n,version)]=true;
       root.localStorage.setItem(progressKey(id),JSON.stringify(records));
-      return true;
     }catch{return false;}
+    if(typeof root.CustomEvent==='function' && typeof root.dispatchEvent==='function'){
+      root.dispatchEvent(new root.CustomEvent(practiceEvent,{detail:{key:progressKey(id)}}));
+    }
+    return true;
   }
   function practiced(p,n,version){return practiceResults(p)[practiceKey(n,version)]===true;}
   root.GFIELDStudyNotebook=Object.freeze({entries,get,savedQuestions,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced,isPracticeChange,isNotebookChange});

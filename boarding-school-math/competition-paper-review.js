@@ -1268,6 +1268,7 @@
       card.append(heading, meta, window.GFIELDPaperLearningProfileUI.card(record, history), domainHost, reasonSummary, remove); host.append(card);
     });
     window.GFIELDPaperLearningProfileUI.accumulated(history, { grade: grade, programId: programId, asOf: localToday() });
+    window.GFIELDPaperLearningProfileUI.refreshAuthoredCompletion();
   }
   function clearHistoryMessages() { historySuccessVersion += 1; clearAlert("score-history-error"); $("score-history-status").textContent = ""; }
   function historyError(message) { $("score-history-status").textContent = ""; showAlert("score-history-error", message); }

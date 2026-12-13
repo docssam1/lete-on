@@ -1522,6 +1522,61 @@ test("a void AMC question stays out of answer and concept results while its six 
   } finally { await page.close(); }
 });
 
+test("versioned AIME practice completion reaches live results and saved review links in both tabs", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const paper = { program: "aime", year: 2022, form: "II" };
+  async function solvePractice(view, number) {
+    const tutor = view.locator("#paper-tutor[open]");
+    await tutor.locator(`.tutor-numbers [data-number="${number}"][aria-current="true"]`).waitFor({ state: "attached" });
+    await tutor.locator('.tutor-practice-entry[data-action="practice"]').click();
+    const answer = await view.evaluate(({ paper, number }) =>
+      window.GFIELDAMCItemPractice.forPaper(paper.program, paper.year, paper.form)[number].answer, { paper, number });
+    const input = tutor.locator('input[name="answer"]');
+    await input.fill("999999999");
+    await tutor.locator('[data-action="grade"]').click();
+    assert.equal(await input.isEnabled(), true);
+    await input.fill(answer);
+    await tutor.locator('[data-action="grade"]').click();
+    assert.equal(await input.isDisabled(), true);
+  }
+  try {
+    await page.goto(`${url}?grade=9&program=aime&year=2022&form=II&locale=ko`);
+    await page.evaluate(paper => window.GFIELDStudyNotebook.recordPractice(paper, 15), paper);
+    await page.locator('[data-question="1"][data-field="answer"]').fill("001", { force: true });
+    await page.locator("#apply-answer-key").click();
+    await page.locator(".review-form-actions button[type=submit]").click();
+    await page.locator("#save-diagnostic").click();
+    const score = await page.locator("#score-estimate-value").textContent();
+    const review = page.locator("#saved-diagnostic-list [data-authored-question-review]");
+    await review.locator("summary").click();
+    const saved = number => review.locator(`[data-authored-question-number="${number}"]`);
+    const row = number => page.locator(`#report-review-items-list [data-review-question="${number}"]`);
+    assert.notEqual(await saved(15).getAttribute("data-practice-complete"), "true");
+    await row(2).locator('[data-open-tutor="2"]').click();
+    await solvePractice(page, 2);
+    await page.locator("#tutor-close").click();
+    await row(2).getByText("유사문제 완료", { exact: true }).waitFor();
+    assert.equal(await saved(2).getAttribute("data-practice-complete"), "true");
+    const [popup] = await Promise.all([page.waitForEvent("popup"), saved(15).click()]);
+    try { await solvePractice(popup, 15); }
+    finally { await popup.close(); }
+    await row(15).getByText("유사문제 완료", { exact: true }).waitFor();
+    assert.match(await saved(15).getAttribute("aria-label"), /유사문제 완료/);
+    assert.notEqual(await saved(14).getAttribute("data-practice-complete"), "true");
+    assert.equal(await page.locator("#score-estimate-value").textContent(), score);
+    for (const [locale, label] of [["en", "Practice complete"], ["zh-Hans", "相似题已完成"]]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await row(15).getByText(label, { exact: true }).waitFor();
+      assert.ok((await saved(15).getAttribute("aria-label")).includes(label));
+      assert.equal(await review.evaluate(element => element.open), true);
+    }
+    await page.goto(`${url}?grade=9&program=aime&year=2023&form=I&locale=ko`);
+    await review.locator("summary").click();
+    await review.locator('[data-authored-question-number="15"][data-practice-complete="true"]').waitFor();
+    assert.match(await saved(15).getAttribute("href"), /#aime-2022II-q15$/);
+  } finally { await page.close(); }
+});
+
 test("Math Kangaroo retries a selected board without loading another paper", async function () {
   const page = await browser.newPage({ viewport: { width: 740, height: 360 } });
   try {

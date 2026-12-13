@@ -135,6 +135,7 @@
   function savePractice(){
     records[practiceToken(n)]=true;
     practiceProgress.recordPractice(pack.paper,n,bank[n].practiceVersion);
+    syncReportCompletion();
     updateProgress();
   }
   // A direct pair must come from the current paper and item.
@@ -542,7 +543,7 @@
     const reportButton=$('tutor-report-open');
     reportButton.hidden=!pack||locked()||!evidence().size;
     reportButton.textContent=uiLang.startsWith('en')?'Review incorrect and unanswered questions':uiLang.startsWith('zh')?'复习错题与未答题':'오답·미응답 다시 풀기';
-    updateProgress();
+    updateProgress();syncReportCompletion();
     if (dlg.open && changed) render();
     if (!targetConsumed && initialTarget && pack && paper.program === initialTarget[1] &&
         paper.year === Number(initialTarget[2]) && paper.form === (initialTarget[3] || '') && !locked()) {
@@ -555,6 +556,24 @@
     if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}else delete b.dataset.status;
     if(isPracticed(no)){b.dataset.done='true';marks.push(t('done'));}else delete b.dataset.done;
     b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');
+  }
+  function syncReportCompletion(){
+    const language=document.documentElement.lang;
+    const label=language.startsWith('en')?'Practice complete':language.startsWith('zh')?'相似题已完成':'유사문제 완료';
+    const persisted=pack&&!locked()?restore(pack.paper):null;
+    for(const row of $('report-review-items-list').children){
+      const number=Number(row.dataset.reviewQuestion);
+      let badge=row.querySelector('[data-similar-complete]');
+      const complete=persisted&&isDirect(number)&&persisted[practiceToken(number)]===true;
+      if(!complete){badge?.remove();continue;}
+      if(!badge){
+        badge=el('span','paper-similar-complete');
+        badge.dataset.similarComplete='';
+        badge.dataset.contentOriginal='';
+        row.append(badge);
+      }
+      if(badge.textContent!==label)badge.textContent=label;
+    }
   }
   function syncPracticeCompletion(){
     if(tab!=='practice')return;
@@ -916,7 +935,7 @@
   });
   window.addEventListener('storage',event=>{
     if(locked()||!pack?.paper||!practiceProgress.isPracticeChange(pack.paper,event))return;
-    records=restore(pack.paper);updateProgress();
+    records=restore(pack.paper);updateProgress();syncReportCompletion();
     const rows=evidence();
     for(const b of nav.querySelectorAll('.tutor-numbers button[data-number]'))updateQuestionButton(b,Number(b.dataset.number),rows);
     if(dlg.open)syncPracticeCompletion();

@@ -70,9 +70,9 @@
   }
   function authoredQuestionCopy() {
     const copy = {
-      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", chip: n => `${n}번`, concept: "문항 풀이", aria: (state, n) => `${state === "wrong" ? "오답" : "미응답"} ${n}번 문항 풀이` },
-      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", chip: n => `Q${n}`, concept: "Worked solution", aria: (state, n) => `Worked solution for ${state === "wrong" ? "incorrect" : "unanswered"} question ${n}` },
-      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", chip: n => `第${n}题`, concept: "查看解法", aria: (state, n) => `查看${state === "wrong" ? "答错" : "未作答"}的第${n}题解法` }
+      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", chip: n => `${n}번`, concept: "문항 풀이", complete: "유사문제 완료", aria: (state, n) => `${state === "wrong" ? "오답" : "미응답"} ${n}번 문항 풀이` },
+      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", chip: n => `Q${n}`, concept: "Worked solution", complete: "Practice complete", aria: (state, n) => `Worked solution for ${state === "wrong" ? "incorrect" : "unanswered"} question ${n}` },
+      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", chip: n => `第${n}题`, concept: "查看解法", complete: "相似题已完成", aria: (state, n) => `查看${state === "wrong" ? "答错" : "未作答"}的第${n}题解法` }
     };
     return copy[profileLocale()] || copy.ko;
   }
@@ -102,6 +102,7 @@
     link.dataset.authoredQuestionProgram = record.programId;
     link.dataset.authoredQuestionYear = String(identity.year);
     link.dataset.authoredQuestionForm = identity.form || "";
+    link.dataset.practiceComplete = "false";
     link.dataset.contentOriginal = "";
     link.setAttribute("aria-label", copy.aria(state, number));
     return link;
@@ -208,10 +209,9 @@
       const heading = review.querySelector("[data-authored-review-heading]"); if (heading) { heading.textContent = copy.heading; heading.dataset.contentOriginal = ""; }
     });
     document.querySelectorAll("a[data-authored-question-number]").forEach(function (link) {
-      const number = Number(link.dataset.authoredQuestionNumber), state = link.dataset.authoredQuestionState;
+      const number = Number(link.dataset.authoredQuestionNumber);
       link.textContent = link.dataset.authoredQuestionConceptLink !== undefined ? copy.concept : copy.chip(number);
       link.dataset.contentOriginal = "";
-      link.setAttribute("aria-label", copy.aria(state, number));
       const identity = { year: Number(link.dataset.authoredQuestionYear), form: link.dataset.authoredQuestionForm };
       const record = { grade: link.dataset.authoredQuestionGrade, programId: link.dataset.authoredQuestionProgram };
       link.href = authoredQuestionHref(record, identity, number);
@@ -219,6 +219,7 @@
     document.querySelectorAll(".paper-profile-question-status[data-authored-question-state]").forEach(function (label) {
       label.textContent = copy[label.dataset.authoredQuestionState]; label.dataset.contentOriginal = "";
     });
+    refreshAuthoredCompletion();
   }
   function authoredConceptLinks(record, conceptId) {
     const context = authoredQuestionContext(record);
@@ -260,6 +261,46 @@
     });
     syncAuthoredLocale();
   }
+  function refreshAuthoredCompletion(event) {
+    const notebook = window.GFIELDStudyNotebook;
+    if (!notebook) return;
+    const groups = new Map();
+    for (const link of document.querySelectorAll("a[data-authored-question-number]")) {
+      const data = link.dataset;
+      const paper = { program: data.authoredQuestionProgram, year: Number(data.authoredQuestionYear), form: data.authoredQuestionForm };
+      const key = [paper.program, paper.year, paper.form].join(":");
+      if (!groups.has(key)) groups.set(key, { paper, links: [] });
+      groups.get(key).links.push(link);
+    }
+    for (const { paper, links } of groups.values()) {
+      if (event && !notebook.isPracticeChange(paper, event)) continue;
+      const progress = notebook.practiceResults(paper);
+      const loader = window.GFIELDContestPracticeLoader;
+      const completedNumbers = new Set(Object.keys(progress).map(key => Number(key.split(":")[0])));
+      function paint() {
+        const copy = authoredQuestionCopy();
+        const records = notebook.practiceResults(paper);
+        const source = paper.program === "amc8" ? window.GFIELDAMC8ReviewPractice : window.GFIELDAMCItemPractice;
+        const bank = source?.forPaper(paper.program, paper.year, paper.form);
+        for (const link of links) {
+          if (!link.isConnected) continue;
+          const number = Number(link.dataset.authoredQuestionNumber);
+          const pair = bank?.[number];
+          const complete = Boolean(pair && records[notebook.practiceKey(number, pair.practiceVersion)]);
+          link.dataset.practiceComplete = String(complete);
+          const label = copy.aria(link.dataset.authoredQuestionState, number);
+          link.setAttribute("aria-label", complete ? label + " · " + copy.complete : label);
+        }
+      }
+      paint();
+      if (loader && !loader.ready(paper) && links.some(link => completedNumbers.has(Number(link.dataset.authoredQuestionNumber)))) {
+        loader.ensure(paper).then(paint);
+      }
+    }
+  }
+  window.addEventListener("storage", refreshAuthoredCompletion);
+  window.addEventListener("gfield:reviewed-practice-change", refreshAuthoredCompletion);
+  document.addEventListener("DOMContentLoaded", () => refreshAuthoredCompletion(), { once: true });
   if (practiceCompletion) practiceCompletion.subscribe(function () {
     const copy = kangarooQuestionCopy();
     document.querySelectorAll("a[data-kangaroo-review-number]").forEach(function (link) {
@@ -612,5 +653,5 @@
       section.append(timeline); host.append(section);
     });
   }
-  window.GFIELDPaperLearningProfileUI = Object.freeze({ card: card, current: current, accumulated: accumulated, identityLabel: identityLabel, syncKangarooLocale: syncKangarooLocale });
+  window.GFIELDPaperLearningProfileUI = Object.freeze({ card: card, current: current, accumulated: accumulated, identityLabel: identityLabel, syncKangarooLocale: syncKangarooLocale, refreshAuthoredCompletion: refreshAuthoredCompletion });
 })();
