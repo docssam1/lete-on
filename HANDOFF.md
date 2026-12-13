@@ -1,3 +1,9 @@
+### 2026-12-13 · AMC·AIME 채점 결과에 유사문제 완료 표시
+
+- AMC 8·10·12와 AIME의 문항별 그림판서에서 유사문제를 맞히면 채점 결과의 해당 문항에 ‘유사문제 완료’가 표시된다. 저장한 회차의 ‘다시 볼 문항’에는 같은 번호에 체크가 붙는다. 판서가 새 탭에서 열린 경우에도 반영되며, 정답·오답·미응답과 기출 원점수는 그대로 보존된다. [2023 AMC 8 채점 화면](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`로 구현을 시작했다. Codex가 UX Writing 스킬을 적용하고 저장 회차의 지연 로딩과 완료 기록 대조를 보완했다. 현재 문항의 연습판과 일치하는 완료 기록을 사용한다. 2022 AIME II 15번은 이전 연습판 기록에 완료를 표시하지 않는다. 2025 AMC 12 A의 무효 25번도 제외한다. 회귀 검사 143건을 통과했다.
+- 메인 `f95b3e7e0`을 배포했다. 공개 파일 6개의 SHA-256을 대조했다. 운영에서 2023 AMC 8 7번, 2026 AMC 10 A 10번, 2025 AMC 12 A 24번, 2022 AIME II 15번의 채점·유사문제 풀이·다른 탭 반영·새로고침을 확인했다. 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 화면으로 검수했다. 외장 `.scratch/boarding-amc-review-progress-20261213`에 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49110568814)
+
 ### 2026-12-13 · AMC·AIME 채점 결과의 실제 점수 구간
 
 - 회차별 정답·오답·미응답 배점과 무효 문항의 고정 점수를 계산해 공개 기준 구간의 실제 최저·최고점을 채점 결과, 구간 표, 저장 기록에 표시한다. 2025 AMC 10 A의 120점은 112.5–123점 구간에 속하고, 2025 AIME II에서 12점만 가능한 구간은 ‘12점’으로 표시한다. [2025 AMC 10 A 채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A&locale=ko)
