@@ -1,5 +1,9 @@
 // Supplemental public worked-solution references. Pages are physical PDF pages.
 const SOURCE_DOCS = Object.freeze({
+  "france-midi-2019-worked": {
+    "url": "https://www.mathkang.org/concours/midi2019s.html",
+    "language": "fr"
+  },
   "mawhiba-2021-g78-worked": {
     "url": "https://www.kangarooksa.org/media/taxdwoks/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2021.pdf",
     "language": "ar"
@@ -371,7 +375,7 @@ const EDITION_BOOKS = Object.freeze({
           "source": "croatia-E-2019-solutions.pdf",
           "page": 6
         },
-        null,
+        { "source": "france-midi-2019-worked", "page": null },
         {
           "source": "croatia-E-2019-solutions.pdf",
           "page": 6

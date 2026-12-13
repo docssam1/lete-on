@@ -440,7 +440,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=12");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=13");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {

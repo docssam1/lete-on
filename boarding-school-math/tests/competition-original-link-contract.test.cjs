@@ -177,7 +177,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       { url, language, page, choicesReordered: false, choicesDiffer: true });
   }
 
-  const exclusions2019 = { "3-4": [4, 11, 22], "5-6": [], "7-8": [4, 6, 16], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
+  const exclusions2019 = { "3-4": [4, 11], "5-6": [], "7-8": [4, 6, 16], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
   const reordered2019 = { "3-4": [3, 7], "5-6": [13] };
   for (const [form, exclusions] of Object.entries(exclusions2019)) {
     const book = solutionBook(2019, form);
@@ -187,6 +187,13 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     assert.deepEqual(book.questions.flatMap((item, index) => item?.choicesReordered ? [index + 1] : []), reordered2019[form] ?? [], form);
     for (const [index, item] of book.questions.entries()) {
       if (!item || item.editionNote) continue;
+      if (form === "3-4" && index === 21) {
+        assert.deepEqual(item, {
+          url: "https://www.mathkang.org/concours/midi2019s.html",
+          language: "fr", page: null, choicesReordered: false
+        });
+        continue;
+      }
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
       assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, form);
