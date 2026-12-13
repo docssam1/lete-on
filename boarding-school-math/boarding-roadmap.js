@@ -24,7 +24,7 @@
       ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.EE.B", "방정식·부등식"],
       ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]
     ],
-    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8], ["7.EE.A", "식과 상황 표현", 8], ["7.EE.B", "방정식과 부등식", 8], ["7.G.A"], ["7.G.B"]]
+    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8], ["7.EE.A", "식과 상황 표현", 8], ["7.EE.B", "방정식과 부등식", 8], ["7.G.A"], ["7.G.B"], ["7.SP.A", "표본과 모집단", 8], ["7.SP.B", "두 집단의 분포 비교", 8]]
   };
 
   function setText(id, value) {
@@ -217,11 +217,15 @@
       selectionDisclosure.dataset.selectionKey = renderedSelection;
     }
     list.classList.toggle("grade7-path", grade7);
+    list.classList.toggle("has-five-stages", grade7 && entry.steps.length === 5);
     list.setAttribute("aria-label", grade7 ? "7학년 개념 연결 예시. 선택은 현재 위치나 학습 완료를 뜻하지 않습니다." : "선택한 학년의 학습 단계");
     list.replaceChildren();
     markerHost.replaceChildren();
+    markerHost.classList.toggle("has-five-stages", grade7 && entry.steps.length === 5);
     markerHost.dataset.selectedIndex = stage === null ? "none" : String(stage);
-    const markerPositions = [[12, 67], [37, 55], [63, 70], [88, 57]];
+    const markerPositions = grade7 && entry.steps.length === 5
+      ? [[9, 69], [29, 57], [50, 68], [71, 56], [91, 64]]
+      : [[12, 67], [37, 55], [63, 70], [88, 57]];
     entry.steps.forEach(function (step, index) {
       const li = document.createElement("li");
       const button = document.createElement("button");
@@ -293,7 +297,7 @@
     externalDisclosure.hidden = externalResources.length === 0;
     if (grade7 && externalDisclosure.dataset.stop !== stop.id) {
       externalDisclosure.dataset.stop = stop.id;
-      externalDisclosure.open = stop.id === "ee" || stop.id === "geometry";
+      externalDisclosure.open = ["ee", "geometry", "statistics"].includes(stop.id);
     }
     const resourceNote = gradeResources && ((gradeResources.stageNotes && gradeResources.stageNotes[stage]) || gradeResources.note);
     if (resourceNote) {
@@ -358,7 +362,7 @@
     const stageLinks = data.annualPlanResourceLinks && data.annualPlanResourceLinks[selectedGrade];
     Object.values(stageLinks || {}).flat().forEach(function (resource) {
       if (selectedGrade === 7 && /^\.\/unit-workbook\.html\?cluster=7\.EE\.[AB]/.test(resource && resource.url || "")) return;
-      if (selectedGrade === 7 && /^\.\/unit-workbook\.html\?cluster=7\.G\.[AB]/.test(resource && resource.url || "")) return;
+      if (selectedGrade === 7 && /^\.\/unit-workbook\.html\?cluster=7\.(?:G\.[AB]|SP\.[ABC])/.test(resource && resource.url || "")) return;
       if (resource && resource.url.startsWith("./") && (typeof resource.title === "string" ? resource.title.startsWith("지필드") : true)) resources.push(localizedResource(resource));
     });
     const seen = new Set();
@@ -368,14 +372,15 @@
       return true;
     }).slice(0, 6);
     if (selectedGrade === 7) baseResources.push(
-      { title: "지필드 7.SP.C 확률과 결과의 목록 모의고사 · 1회", url: "./grade7-sp-c-mock-exam.html" },
-      { title: "지필드 7.SP.C 확률과 결과의 목록 단원 워크북", url: "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4" }
+      ...((data.grade7StatisticsMockResources || []).map(localizedResource)),
+      ...((data.grade7StatisticsResources || []).filter(function (resource) { return resource.clusterId === "7.SP.C"; }).map(localizedResource))
     );
     if (selectedGrade === 7) {
       const eeStop = data.grade7Stops.find(function (stop) { return stop.id === "ee"; });
       baseResources.push(...(eeStop && eeStop.resources || []).filter(function (resource) { return typeof resource.title !== "string"; }).map(localizedResource));
       baseResources.push(...(eeStop && eeStop.mockLinks || []).map(localizedResource));
       baseResources.push(...(data.grade7GeometryResources || []).map(localizedResource));
+      baseResources.push(...(data.grade7StatisticsResources || []).filter(function (resource) { return resource.clusterId === "7.SP.A" || resource.clusterId === "7.SP.B"; }).map(localizedResource));
     }
     return baseResources;
   }
@@ -787,12 +792,14 @@
     more.open = false;
     items.forEach(function (item, index) {
       const link = document.createElement("a");
-      const geometryResource = /^7\.G\.[AB]$/.test(item[0]) && (data.grade7GeometryResources || []).find(function (resource) { return resource.url.includes("cluster=" + item[0] + "&"); });
-      if (geometryResource) {
+      const grade7Resource = grade === 7 && (data.grade7GeometryResources || []).concat(data.grade7StatisticsResources || []).find(function (resource) {
+        return resource.clusterId === item[0] || resource.url.includes("cluster=" + item[0] + "&");
+      });
+      if (grade7Resource) {
         const locale = currentCompetitionLocale();
-        const resource = localizedResource(geometryResource);
+        const resource = localizedResource(grade7Resource);
         link.href = resource.url;
-        link.textContent = `${geometryResource.practiceTitle[locale] || geometryResource.practiceTitle.ko} · ${practiceQuestionLabel(geometryResource.practiceQuestions)} →`;
+        link.textContent = `${grade7Resource.practiceTitle[locale] || grade7Resource.practiceTitle.ko} · ${practiceQuestionLabel(grade7Resource.practiceQuestions)} →`;
       } else {
         const locale = /^7\.EE\./.test(item[0]) ? currentCompetitionLocale() : "ko";
         link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=${encodeURIComponent(locale)}`;
@@ -989,7 +996,7 @@
     if (grade !== 7) return;
     renderAnnualPlan();
     renderPracticeLinks();
-    if (["ee", "geometry"].includes(data.grade7Stops[stage]?.id)) renderStages(data.getGrade(grade));
+    if (["ee", "geometry", "statistics"].includes(data.grade7Stops[stage]?.id)) renderStages(data.getGrade(grade));
     if (comparisonGrade !== null) renderComparison();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

@@ -15102,6 +15102,46 @@ window.GFIELDContentTranslations = {
     "Gfield Algebra 1 original lesson·A4 textbook",
     "Gfield代数1原课·A4教材"
   ],
+  "자료·통계·확률": [
+    "Data, statistics and probability",
+    "数据、统计与概率"
+  ],
+  "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.": [
+    "Distinguish a sample from a population, compare distributions and list possible outcomes to study probability.",
+    "区分样本与总体，比较数据的分布，并列举可能结果来学习概率。"
+  ],
+  "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?": [
+    "Can you use a sample to estimate a population total and compare the centres, spread and overlap of two distributions?",
+    "你能用样本估计总体总数，并比较两个分布的中心、离散程度与重叠吗？"
+  ],
+  "표본으로 모집단을 추정하고 두 집단의 분포를 비교해요.": [
+    "Use a sample to estimate a population total and compare the distributions of two groups.",
+    "用样本估计总体总数，并比较两组数据的分布。"
+  ],
+  "7.SP.A–C 자료·통계·확률 워크북": [
+    "7.SP.A–C statistics and probability workbooks",
+    "7.SP.A–C 统计与概率练习册"
+  ],
+  "Digital SAT Math 영역별 연습": [
+    "Practice by Digital SAT Math domain",
+    "数字SAT数学分领域练习"
+  ],
+  "유리수 연산 → 비례 관계 → 식·방정식 → 기하·혼합 문제 → 자료·통계·확률": [
+    "Rational numbers → proportional relationships → expressions and equations → geometry → statistics and probability",
+    "有理数运算 → 正比例关系 → 代数式与方程 → 几何 → 统计与概率"
+  ],
+  "유리수, 비례, 식과 방정식, 기하와 자료·확률을 연결해 보세요. 학교 과목 순서는 실제 수업에 맞춰 확인해요.": [
+    "Connect rational numbers, proportions, expressions and equations, geometry, statistics and probability. Follow your school's course sequence.",
+    "联系有理数、比例、代数式与方程、几何、统计与概率。课程顺序以学校安排为准。"
+  ],
+  "축척·삼각형·단면과 원·각·넓이·부피를 그림과 식으로 연결해요.": [
+    "Use diagrams and equations to study scale, triangles, cross sections, circles, angles, area and volume.",
+    "用图和算式联系比例、三角形、截面、圆、角、面积与体积。"
+  ],
+  "축척과 삼각형 조건, 원·각·넓이·부피의 관계를 그림과 식으로 설명할 수 있나요?": [
+    "Can you explain scale, triangle conditions, circles, angles, area and volume using diagrams and equations?",
+    "你能用图和算式解释比例、三角形的条件、圆、角、面积和体积吗？"
+  ],
   "기하·혼합 문제": [
     "Geometry/Mixture Problems",
     "几何/混合问题"

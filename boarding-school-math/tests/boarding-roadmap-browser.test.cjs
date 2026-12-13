@@ -422,7 +422,7 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.deepEqual(footerLinkStyle, { color: "rgb(86, 98, 116)", textDecoration: "none" });
   assert.match(await page.locator("#grade-title").innerText(), /유리수/);
   assert.equal(await page.locator(".grade-button").count(), 10);
-  assert.equal(await page.locator(".stage-button").count(), 4);
+  assert.equal(await page.locator(".stage-button").count(), 5);
   assert.match(await page.locator(".journey-position-card").innerText(), /지필드 7\.NS\.A 유리수 연산 단원 모의고사/);
   assert.match(await page.locator("#journey-next-preview").innerText(), /경로 지점을 눌러/);
   assert.equal(await page.locator("#journey-next-stop").isHidden(), true);
@@ -529,14 +529,16 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./algebra1-workbook.html",
     "./geometry-workbook.html",
-    "./grade7-sp-c-mock-exam.html",
+    "./grade7-sp-c-mock-exam.html?locale=ko",
     "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
     "./grade7-ee-a-mock-exam.html?locale=ko",
     "./grade7-ee-b-mock-exam.html?locale=ko",
     "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -562,7 +564,7 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   await page.locator("#grade-practice-more summary").click();
   const additionalLinks = page.locator("#grade-practice-more-links a");
   assert.deepEqual(await additionalLinks.evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get("cluster"))),
-    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B"]);
+    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B"]);
   const additionalLabels = await additionalLinks.allInnerTexts();
   assert.deepEqual(additionalLabels.slice(0, 2), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
   assert.match(additionalLabels[2], /축척.*삼각형.*단면.*9문항/);
@@ -759,7 +761,7 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /현재 위치 미확인/);
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /진단 후/);
   assert.equal(await page.locator(".stage-detail").isHidden(), true);
-  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제"]);
+  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제", "자료·통계·확률"]);
   assert.deepEqual(await page.locator(".grade7-path .stage-button[aria-pressed='true']").allInnerTexts(), []);
   await page.getByRole("button", { name: /살펴볼 지점 2, 비례 관계/ }).click();
   assert.equal(await page.getByText("살펴보는 중", { exact: true }).count(), 1, "the selected-state label is real DOM text");
@@ -1101,10 +1103,11 @@ test("the branded learning-world map frames every grade and phones keep the vert
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const grade of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     await desktop.goto(`${url}?grade=${grade}#grade-map`, { waitUntil: "networkidle" });
-    assert.equal(await desktop.locator("#stage-list button").count(), 4, `Grade ${grade} has four named route stops`);
+    const stopCount = grade === 7 ? 5 : 4;
+    assert.equal(await desktop.locator("#stage-list button").count(), stopCount, `Grade ${grade} route stops`);
     assert.ok(await desktop.locator("#stage-list button strong").allTextContents().then((labels) => labels.every((label) => label.trim())), `Grade ${grade} route labels are HTML text`);
     assert.match(await desktop.locator(".stage-map-scene").evaluate((node) => getComputedStyle(node).backgroundImage), /mathematics-learning-world-gmap-v2\.webp/, `Grade ${grade} uses the shared branded map scene`);
-    assert.equal(await desktop.locator("#stage-map-markers button").count(), 4, `Grade ${grade} exposes four matching map markers`);
+    assert.equal(await desktop.locator("#stage-map-markers button").count(), stopCount, `Grade ${grade} map markers match its route`);
     const sceneBottom = await desktop.locator(".stage-map-scene").evaluate((node) => node.getBoundingClientRect().bottom);
     const cardsTop = await desktop.locator("#stage-list").evaluate((node) => node.getBoundingClientRect().top);
     assert.ok(cardsTop >= sceneBottom, `Grade ${grade} route cards sit below the artwork`);

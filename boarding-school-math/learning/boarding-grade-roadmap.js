@@ -29,6 +29,32 @@
       url: "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
     })
   ]);
+  const grade7StatisticsResources = Object.freeze([
+    Object.freeze({
+      clusterId: "7.SP.A",
+      title: { ko: "7.SP.A 표본과 모집단 · 8문항 워크북", en: "7.SP.A Samples and populations · 8 questions · Workbook", "zh-Hans": "7.SP.A 样本与总体 · 8题练习册" },
+      practiceTitle: { ko: "표본과 모집단", en: "Samples and populations", "zh-Hans": "样本与总体" },
+      practiceQuestions: 8,
+      url: "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4"
+    }),
+    Object.freeze({
+      clusterId: "7.SP.B",
+      title: { ko: "7.SP.B 두 집단의 분포 비교 · 8문항 워크북", en: "7.SP.B Comparing two distributions · 8 questions · Workbook", "zh-Hans": "7.SP.B 比较两组数据的分布 · 8题练习册" },
+      practiceTitle: { ko: "두 집단의 분포 비교", en: "Comparing two distributions", "zh-Hans": "比较两组数据的分布" },
+      practiceQuestions: 8,
+      url: "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    }),
+    Object.freeze({
+      clusterId: "7.SP.C",
+      title: { ko: "7.SP.C 확률과 결과의 목록 · 8문항 워크북", en: "7.SP.C Probability and possible outcomes · 8 questions · Workbook", "zh-Hans": "7.SP.C 概率与可能结果 · 8题练习册" },
+      practiceTitle: { ko: "확률과 결과의 목록", en: "Probability and possible outcomes", "zh-Hans": "概率与可能结果" },
+      practiceQuestions: 8,
+      url: "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4"
+    })
+  ]);
+  const grade7StatisticsMockResources = Object.freeze([
+    Object.freeze({ title: { ko: "7.SP.C 확률과 결과의 목록 모의고사 · 1회", en: "7.SP.C Probability and possible outcomes · Mock exam 1", "zh-Hans": "7.SP.C 概率与可能结果 · 模拟测验第1套" }, url: "./grade7-sp-c-mock-exam.html?locale=ko" })
+  ]);
 
   const grade7Stops = Object.freeze([
     Object.freeze({ id: "nsa", title: "유리수", description: "유리수의 덧셈·뺄셈에서 곱셈·나눗셈으로 확장하고, 소수 표현과 문장제까지 연결해요.", checks: Object.freeze([
@@ -42,7 +68,8 @@
     Object.freeze({ id: "geometry", title: "기하·혼합 문제", description: "축척·삼각형·단면과 원·각·넓이·부피를 그림과 식으로 연결해요.", check: "축척과 삼각형 조건, 원·각·넓이·부피의 관계를 그림과 식으로 설명할 수 있나요?", resources: Object.freeze([
       ...grade7GeometryResources,
       Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" })
-    ]) })
+    ]) }),
+    Object.freeze({ id: "statistics", title: "자료·통계·확률", description: "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.", check: "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?", resources: grade7StatisticsResources, mockLinks: grade7StatisticsMockResources })
   ]);
 
   const algebra2Reference = Object.freeze({ title: "지필드 Algebra 2 원본 수업·A4 교재", url: "./algebra2-workbook.html" });
@@ -63,7 +90,7 @@
     7: Object.freeze({
       0: grade7ExpressionResources,
       1: Object.freeze([...grade7GeometryResources, Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" }), Object.freeze({ title: "지필드 AMC 10 개념 연결 연습", url: "./amc10-practice.html?grade=7" }), Object.freeze({ title: "MAA AMC 공식 범위·형식", url: "https://maa.org/student-programs/amc/" })]),
-      2: Object.freeze([Object.freeze({ title: "지필드 SAT Math 기초 연결 연습 · 자체 20문항", url: "./sat-foundation-practice.html?grade=7" }), Object.freeze({ title: "Khan Academy Digital SAT", url: "https://www.khanacademy.org/digital-sat" }), Object.freeze({ title: "College Board 수학 문제은행", url: "https://satsuite.collegeboard.org/practice/student-question-bank/math" })]),
+      2: Object.freeze([...grade7StatisticsResources, Object.freeze({ title: "지필드 SAT Math 기초 연결 연습 · 자체 20문항", url: "./sat-foundation-practice.html?grade=7" }), Object.freeze({ title: "Khan Academy Digital SAT", url: "https://www.khanacademy.org/digital-sat" }), Object.freeze({ title: "College Board 수학 문제은행", url: "https://satsuite.collegeboard.org/practice/student-question-bank/math" })]),
       3: Object.freeze([Object.freeze({ title: "MAA AMC 안내", url: "https://maa.org/student-programs/amc/" }), Object.freeze({ title: "College Board SAT 연습", url: "https://satsuite.collegeboard.org/practice/practice-tests/bluebook" })])
     }),
     8: Object.freeze({
@@ -146,7 +173,7 @@
       ["계산 확인", "분수·소수의 답을 어림하거나 거꾸로 계산해 확인해요."], ["비율 읽기", "한 단위당 양과 백분율이 상황에서 무엇인지 말해요."], ["문장제 나타내기", "조건을 수직선·표·식으로 바꿔 보아요."], ["막힌 곳 다시 보기", "설명하기 어려운 개념부터 다시 풀어요."] ] },
     { grade: 6, title: "비율·정수·식 연결하기", source: "provided", core: "Pre-Algebra에 필요한 비율, 정수, 식, 기하, 데이터를 차근차근 익혀요.", bridge: "비와 비율 → 단위율 → 비례식 → 일차 관계", steps: [
       ["뜻부터 확인", "분수·정수·백분율과 식이 무엇을 뜻하는지 설명해요."], ["새 문제에 써 보기", "배운 개념을 처음 보는 문장제에 적용해요."], ["원할 때 도전", "준비가 되면 AMC 8 문제나 SAT형 문장제를 접해요."], ["틀린 이유 찾기", "계산, 개념, 문제 읽기 중 어디서 막혔는지 살펴봐요."] ] },
-    { grade: 7, title: "유리수에서 Algebra 1로", source: "provided", pathNote: "가속 학습 예시 · 학교 학년 기준 아님", core: "유리수, 비례, 식과 방정식, 기하를 연결해 보세요. 학교 과목 순서는 실제 수업에 맞춰 확인해요.", bridge: "유리수 연산 → 비례 관계 → 식·방정식 → 기하·혼합 문제", steps: grade7Stops.map(function (stop) { return [stop.title, stop.description]; }) },
+    { grade: 7, title: "유리수에서 Algebra 1로", source: "provided", pathNote: "가속 학습 예시 · 학교 학년 기준 아님", core: "유리수, 비례, 식과 방정식, 기하와 자료·확률을 연결해 보세요. 학교 과목 순서는 실제 수업에 맞춰 확인해요.", bridge: "유리수 연산 → 비례 관계 → 식·방정식 → 기하·혼합 문제 → 자료·통계·확률", steps: grade7Stops.map(function (stop) { return [stop.title, stop.description]; }) },
     { grade: 8, title: "대수와 기하를 함께", source: "provided", pathNote: "가속 학습 예시 · 학교 학년 기준 아님", core: "함수와 기하를 함께 공부해요. 같은 관계를 그래프·식·그림으로 설명해 봐요.", bridge: "일차 관계 → 함수로 나타내기 → 이차 관계·기하", steps: [
       ["일차식·기하 점검", "일차 관계와 도형의 기본 성질을 설명할 수 있는지 확인해요."], ["그래프·식 연결", "같은 관계를 그래프·방정식·도형으로 옮기고 무엇이 같은지 말해요."], ["준비되면 심화", "앞 개념이 익숙하고 원한다면 이차식이나 AMC 10/12 문제에 도전해요."], ["풀이 비교", "맞힌 문제도 다른 풀이와 비교하고, 틀린 문제는 막힌 지점을 적어요."] ] },
     { grade: 9, title: "함수와 기하 증명 확인", source: "inferred", core: "대수·기하·함수의 연결을 살펴보는 학습 예시예요. 실제 과목 순서는 학교 수업을 먼저 확인해요.", bridge: "좌표기하·닮음 → 삼각비 → 함수 → Pre-Calculus 준비", steps: [
@@ -187,7 +214,7 @@
     7: Object.freeze({ source: "provided", title: "Algebra 1에서 경시·SAT 기초로", note: "Algebra 1은 가속 학습 예시예요. 학교 Geometry는 정규 진도에서 이어가고 AMC 10·SAT은 학교 수학과 분리한 선택 경로로 살펴봐요. 학생의 현재 수준이나 배정 과목을 판정하지 않아요.", periods: Object.freeze([
       ["1–3개월", "Algebra 1 개념과 풀이", "문자를 사용한 식·일차방정식·부등식을 익히고 풀이에서 등식의 성질을 쓴 이유를 설명해요.", "지필드 Algebra 1 과정 지도 · 첫 수업"],
       ["4–6개월", "기하 기초와 AMC 입문", "학교 Geometry에서 각·삼각형·닮음·넓이와 부피를 익혀요. 준비되면 AMC 10 문제를 선택해 접근해요.", "중학교 기하 · AMC 10 유형 문제"],
-      ["7–9개월", "대수 강화와 SAT 유형", "배운 대수·기하를 심화 문장제와 자료 해석에 연결하고, Digital SAT Math 영역을 살펴봐요.", "Digital SAT Math 영역별 연습 · Khan Academy"],
+      ["7–9개월", "대수 강화와 SAT 유형", "배운 대수·기하를 심화 문장제와 자료 해석에 연결하고, Digital SAT Math 영역을 살펴봐요. 표본으로 모집단을 추정하고 두 집단의 분포를 비교해요.", "7.SP.A–C 자료·통계·확률 워크북 · Digital SAT Math 영역별 연습"],
       ["10–12개월", "누적 복습과 모의 연습", "준비한 범위에서 AMC·SAT형 문제를 골라 시간 연습하고 개념·아이디어·계산 중 막힌 이유를 기록해요.", "개념 혼합 문제 · 준비도에 맞춘 모의 문제"]
     ]) }),
     8: Object.freeze({ source: "provided", title: "대수·기하에서 AIME·SAT 선택까지", note: "가속 학습 예시예요. 학교 Geometry는 정규 진도에서 이어가고, 고급 대수 주제는 선수 개념과 준비도에 맞춰 선택 심화해요. 과목 선행이나 AIME 진출을 보장하지 않아요.", periods: Object.freeze([
@@ -318,5 +345,5 @@
     if (tracks.some(function (track) { return /경시/.test(track[0]); })) return tracks;
     return tracks.concat([Object.freeze(["경시 · 선택", "이 학년 계획 자료에는 별도 경시 과정이 제시되지 않았어요."])]);
   }
-  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, grade7GeometryResources: grade7GeometryResources, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
+  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, grade7GeometryResources: grade7GeometryResources, grade7StatisticsResources: grade7StatisticsResources, grade7StatisticsMockResources: grade7StatisticsMockResources, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
 });

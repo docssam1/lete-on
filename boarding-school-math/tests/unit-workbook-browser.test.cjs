@@ -729,3 +729,35 @@ test("Grade 7 geometry prints complete cross-sections, angle diagrams and inline
     await page.close();
   }
 });
+
+test("Grade 7 statistics preserves matched plot scales and answer-free printed tables", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    await page.goto(`${baseUrl}?cluster=7.SP.B&locale=en&audience=student&paper=A4`);
+    const paired = page.locator('[data-item-id="g7spb-03"] .problem-visual svg');
+    await paired.waitFor();
+    const steps = await paired.locator("circle").evaluateAll(nodes =>
+      nodes.map(node => ({ x: node.cx.baseVal.value, y: node.cy.baseVal.value }))
+    );
+    assert.equal(steps.length, 8);
+    assert.equal(steps[3].x, steps[4].x, "value 5 lines up across the two plots");
+    assert.equal(steps[1].x, steps[2].x, "repeated value 3 retains its position");
+    assert.notEqual(steps[1].y, steps[2].y, "repeated value 3 stacks above its first dot");
+    assert.equal(await paired.locator("desc").textContent(), "Group A: 1, 3, 3, 5. Group B: 5, 7, 7, 9.");
+
+    await page.goto(`${baseUrl}?cluster=7.SP.A&locale=en&audience=student&paper=A4`);
+    const sample = page.locator('[data-item-id="g7spa-07"] .problem-visual table');
+    await sample.waitFor();
+    assert.deepEqual(await sample.locator("tbody td").allTextContents(), ["11", "13", "15"]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.setViewportSize({ width: 794, height: 1123 });
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const clipped = await page.locator(".book-page").evaluateAll(sheets => sheets.filter(sheet =>
+      sheet.scrollHeight > sheet.clientHeight + 2 || sheet.scrollWidth > sheet.clientWidth + 2
+    ).map(sheet => sheet.dataset.pageNumber));
+    assert.deepEqual(clipped, []);
+  } finally {
+    await page.close();
+  }
+});
