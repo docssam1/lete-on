@@ -1,3 +1,10 @@
+### 2026-12-13 · 7학년 확률 모의고사에서 주제별 복습 계획 열기
+
+- 7.SP.C 모의고사의 오답·미응답을 ‘가능성이 같은 결과’와 ‘두 시행의 결과와 확률’에 연결했다. 관련 주제는 각각 한 번만 표시한다. 모두 맞으면 주제를 직접 고르는 확률 계획을 연다. [확률 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [확률 학습계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-spc&locale=ko)
+- 주제·목표일·주당 학습일·하루 공부 시간을 정하고 해당 개념 설명, 학생용 워크북, 교사용 풀이와 재확인 자료를 연다. 두 주제 모두 연습 4문항과 재확인 2문항이다. 같은 탭의 기존 응시로 돌아갈 수 있다. 계획에 저장하는 내용은 선택한 주제와 일정이다. 단원 전체 평가와 정식 개인 진단은 기존 인수인계 항목을 따른다.
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 전체 8문항의 주제 연결과 개념 쪽, 320px 세로·740px 가로·1280px 화면, 한·영·싱가포르 중국어, 일정 복원, 학생·교사용 전환과 같은 응시 복귀를 검수했다. 유리수·비례 관계·Grade 6과 함께 회귀 109건을 통과했다.
+- 메인 b18b12da8로 배포했다. 공개 주소에서 파일 해시와 세 언어의 학습 흐름을 대조했다. 검수 자료는 외장 .scratch/boarding-grade7-probability-plan-20261213에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49089363322)
+
 ### 2026-12-13 · 7학년 확률·결과의 목록 모의고사와 오답 복습
 
 - 같은 가능성의 결과, 두 시행의 결과와 순서쌍을 확인하는 자체 8문항을 연다. 적용 기준은 7.SP.C.7a와 7.SP.C.8a–b다. 제한 시간은 켜면 20분이다. 한국어·영어·싱가포르 중국어를 풀이 중이나 제출 후에 바꿀 수 있다. [확률과 결과의 목록 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [7학년 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
