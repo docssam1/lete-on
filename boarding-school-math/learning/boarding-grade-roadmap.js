@@ -29,6 +29,10 @@
       url: "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
     })
   ]);
+  const grade7GeometryMockResources = Object.freeze([
+    Object.freeze({ title: { ko: "7.G.A 축척·삼각형·단면 모의고사", en: "7.G.A Scale, Triangles and Cross Sections Mock Exam", "zh-Hans": "7.G.A 比例图、三角形与截面模拟测验" }, url: "./grade7-g-a-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "7.G.B 원·각·넓이와 부피 모의고사", en: "7.G.B Circles, Angles, Area and Volume Mock Exam", "zh-Hans": "7.G.B 圆、角、面积与体积模拟测验" }, url: "./grade7-g-b-mock-exam.html?locale=ko" })
+  ]);
   const grade7StatisticsResources = Object.freeze([
     Object.freeze({
       clusterId: "7.SP.A",
@@ -75,7 +79,7 @@
     Object.freeze({ id: "geometry", title: "기하·혼합 문제", description: "축척·삼각형·단면과 원·각·넓이·부피를 그림과 식으로 연결해요.", check: "축척과 삼각형 조건, 원·각·넓이·부피의 관계를 그림과 식으로 설명할 수 있나요?", resources: Object.freeze([
       ...grade7GeometryResources,
       Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" })
-    ]) }),
+    ]), mockLinks: grade7GeometryMockResources }),
     Object.freeze({ id: "statistics", title: "자료·통계·확률", description: "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.", check: "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?", checks: Object.freeze([
       Object.freeze({ standard: "7.SP.C.5", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "확률 0, 1/2, 1이 각각 어떤 가능성을 나타내는지 설명할 수 있나요?", en: "Can you explain what probabilities of 0, 1/2 and 1 tell you about how likely an event is?", "zh-Hans": "你能说明概率0、1/2和1分别表示事件有多大可能发生吗？" }) }),
       Object.freeze({ standard: "7.SP.C.6", clusterId: "7.SP.C.models", prompt: Object.freeze({ ko: "반복 시행의 상대도수로 확률을 추정하고, 다음 시행의 결과가 달라질 수 있는 이유를 설명할 수 있나요?", en: "Can you estimate a probability from the relative frequency and explain why future results may vary?", "zh-Hans": "你能用重复试验的相对频率估计概率，并解释为什么后续结果可能不同吗？" }) }),
@@ -357,5 +361,5 @@
     if (tracks.some(function (track) { return /경시/.test(track[0]); })) return tracks;
     return tracks.concat([Object.freeze(["경시 · 선택", "이 학년 계획 자료에는 별도 경시 과정이 제시되지 않았어요."])]);
   }
-  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, grade7GeometryResources: grade7GeometryResources, grade7StatisticsResources: grade7StatisticsResources, grade7StatisticsMockResources: grade7StatisticsMockResources, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
+  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, grade7GeometryResources: grade7GeometryResources, grade7GeometryMockResources: grade7GeometryMockResources, grade7StatisticsResources: grade7StatisticsResources, grade7StatisticsMockResources: grade7StatisticsMockResources, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
 });

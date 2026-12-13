@@ -391,6 +391,7 @@
       baseResources.push(...(eeStop && eeStop.resources || []).filter(function (resource) { return typeof resource.title !== "string"; }).map(localizedResource));
       baseResources.push(...(eeStop && eeStop.mockLinks || []).map(localizedResource));
       baseResources.push(...(data.grade7GeometryResources || []).map(localizedResource));
+      baseResources.push(...(data.grade7GeometryMockResources || []).map(localizedResource));
       baseResources.push(...(data.grade7StatisticsResources || []).filter(function (resource) { return ["7.SP.A", "7.SP.B", "7.SP.C.models"].includes(resource.clusterId); }).map(localizedResource));
     }
     return baseResources;
@@ -829,7 +830,7 @@
     $("competition-amc10-mock-route").hidden = !gradeNine;
     $("competition-amc8-mock-route").hidden = !gradeAMC8Route;
     const locale = currentCompetitionLocale();
-    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link"].forEach(function (id) {
+    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link", "grade7-g-a-mock-link", "grade7-g-b-mock-link"].forEach(function (id) {
       const link = $(id);
       if (!link) return;
       const url = new URL(link.getAttribute("href"), location.href);

@@ -121,6 +121,12 @@
     ], []),
     "7.EE.B": course("grade7-ee-b-mock-exam.html", "ee-b-m", [
       "g7eeb-01", "g7eeb-02", "g7eeb-03", "g7eeb-04", "g7eeb-05", "g7eeb-06", "g7eeb-07", "g7eeb-08"
+    ], []),
+    "7.G.A": course("grade7-g-a-mock-exam.html", "g-a-m", [
+      "g7ga-01", "g7ga-02", "g7ga-03", "g7ga-04", "g7ga-05", "g7ga-06", "g7ga-07", "g7ga-09"
+    ], []),
+    "7.G.B": course("grade7-g-b-mock-exam.html", "g-b-m", [
+      "g7gb-02", "g7gb-03", "g7gb-05", "g7gb-04", "g7gb-06", "g7gb-07", "g7gb-08", "g7gb-09"
     ], [])
   });
 

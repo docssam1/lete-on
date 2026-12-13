@@ -79,11 +79,11 @@
     "7.G.B": Object.freeze([
       Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
       Object.freeze({ src: "../hselementary/question-bank/figure-kit.js?v=20261207-1", global: "HSE_FIGURE_KIT" }),
-      Object.freeze({ src: "./learning/grade7-g-b-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GBUnitWorkbook" })
+      Object.freeze({ src: "./learning/grade7-g-b-unit-workbook.js?v=20261215-2", global: "GFIELDGrade7GBUnitWorkbook" })
     ])
   });
   const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });
-  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-33", global: "GFIELDGrade7MockReviewPractice" });
+  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-34", global: "GFIELDGrade7MockReviewPractice" });
   const FAILURE_COPY = {
     ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },
     en: { load: "The workbook could not be loaded. Please try again.", retry: "Retry", missing: "This workbook could not be found.", study: "Back to my study" },
@@ -137,7 +137,7 @@
   function isSupportedMockQuestion() {
     const audience = ["student", "teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
     if (audience !== "student") return false;
-    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A", "7.SP.C", "7.EE.A", "7.EE.B"].includes(requestedCluster);
+    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A", "7.SP.C", "7.EE.A", "7.EE.B", "7.G.A", "7.G.B"].includes(requestedCluster);
   }
   function loadClassicScript(dependency) {
     return new Promise(function (resolve, reject) {

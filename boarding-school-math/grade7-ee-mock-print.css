@@ -149,6 +149,18 @@
     padding: 0;
     list-style: none;
   }
+  .ee-exam-print-question .mock-question-figure {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: min(48mm, 100%);
+    margin: 0 0 2mm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ee-exam-print-question .mock-question-figure svg {
+    width: min(48mm, 100%) !important;
+    max-height: 22mm;
+  }
   .ee-exam-print-option {
     min-width: 0;
     display: flex !important;

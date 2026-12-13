@@ -317,7 +317,9 @@
       "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.RP.A": { page: "grade7-rp-a-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
-      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } }
+      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } },
+      "7.G.A": { page: "grade7-g-a-mock-exam.html", title: { ko: "축척·삼각형·단면 모의고사 풀기", en: "Take the Scale, Triangles and Cross Sections mock exam", "zh-Hans": "参加比例图、三角形与截面模拟测验" } },
+      "7.G.B": { page: "grade7-g-b-mock-exam.html", title: { ko: "원·각·넓이와 부피 모의고사 풀기", en: "Take the Circles, Angles, Area and Volume mock exam", "zh-Hans": "参加圆、角、面积与体积模拟测验" } }
     };
     if (mockRoutes[item.id]) {
       const exam = mockRoutes[item.id];

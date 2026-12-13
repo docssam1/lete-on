@@ -39,7 +39,7 @@
       choice("12π cm²", "12π cm²", "12π cm²")
     ], 1,
     tr(
-      "둘레에는 지름의 두 배가 되는 반지름을 사용해요. 먼저 지름을 구한 다음 원의 둘레 공식을 적용하세요.",
+      "지름은 반지름의 두 배예요. 먼저 지름을 구한 다음 원의 둘레 공식을 적용하세요.",
       "Use the radius to find the diameter, which is twice as long. Then apply the circumference formula.",
       "直径是半径的两倍。先求直径，再使用圆的周长公式。"
     ),
