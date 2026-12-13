@@ -62,7 +62,7 @@
     ])
   });
   const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });
-  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-31", global: "GFIELDGrade7MockReviewPractice" });
+  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-33", global: "GFIELDGrade7MockReviewPractice" });
   const FAILURE_COPY = {
     ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },
     en: { load: "The workbook could not be loaded. Please try again.", retry: "Retry", missing: "This workbook could not be found.", study: "Back to my study" },
@@ -116,7 +116,7 @@
   function isSupportedMockQuestion() {
     const audience = ["student", "teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
     if (audience !== "student") return false;
-    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A", "7.SP.C"].includes(requestedCluster);
+    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A", "7.SP.C", "7.EE.A", "7.EE.B"].includes(requestedCluster);
   }
   function loadClassicScript(dependency) {
     return new Promise(function (resolve, reject) {

@@ -3,7 +3,9 @@
   const forms = {
     "7.NS.A": { examId: "gfield-grade7-ns-a-mock-v1", version: "2026-11-03-v1" },
     "7.RP.A": { examId: "gfield-grade7-rp-a-mock-v1", version: "2026-11-04-v1" },
-    "7.SP.C": { examId: "gfield-grade7-sp-c-mock-v1", version: "2026-12-13-v2" }
+    "7.SP.C": { examId: "gfield-grade7-sp-c-mock-v1", version: "2026-12-13-v2" },
+    "7.EE.A": { examId: "gfield-grade7-ee-a-mock-v1", version: "2026-12-13-v1" },
+    "7.EE.B": { examId: "gfield-grade7-ee-b-mock-v1", version: "2026-12-13-v1" }
   };
   function scope(cluster, attemptId) {
     if (!Object.hasOwn(forms, cluster) || !/^[a-f\d-]{8,40}$/.test(attemptId || "")) return null;

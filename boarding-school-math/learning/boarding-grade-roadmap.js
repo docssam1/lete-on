@@ -11,6 +11,10 @@
     Object.freeze({ title: { ko: "지필드 7.EE.B 방정식과 부등식 · 워크북", en: "GFIELD 7.EE.B Equations and inequalities · Workbook", "zh-Hans": "GFIELD 7.EE.B 方程与不等式练习册" }, url: "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4" }),
     Object.freeze({ title: "지필드 Algebra 1 원본 수업·A4 교재", url: "./algebra1-workbook.html" })
   ]);
+  const grade7ExpressionMockResources = Object.freeze([
+    Object.freeze({ title: { ko: "식과 상황 표현 모의고사", en: "Expressions and Contexts Mock Exam", "zh-Hans": "代数式与情境模拟测验" }, url: "./grade7-ee-a-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "방정식과 부등식 모의고사", en: "Equations and Inequalities Mock Exam", "zh-Hans": "方程与不等式模拟测验" }, url: "./grade7-ee-b-mock-exam.html?locale=ko" })
+  ]);
 
   const grade7Stops = Object.freeze([
     Object.freeze({ id: "nsa", title: "유리수", description: "유리수의 덧셈·뺄셈에서 곱셈·나눗셈으로 확장하고, 소수 표현과 문장제까지 연결해요.", checks: Object.freeze([
@@ -20,9 +24,7 @@
       Object.freeze({ standard: "7.NS.A.3", prompt: "문장제: 상황에 맞게 유리수의 사칙연산을 골라 식을 세우고 답의 의미를 설명할 수 있나요?" })
     ]), clusterId: "7.NS.A", resourceState: "public" }),
     Object.freeze({ id: "rpa", title: "비례 관계", description: "단위율과 비례 관계를 표·그래프·식으로 나타내요.", check: "두 양이 비례하는지 표와 그래프를 보고 설명할 수 있나요?", clusterId: "7.RP.A", resourceState: "public" }),
-    Object.freeze({ id: "ee", title: "식·방정식", description: "분배법칙으로 식을 정리하고 방정식·부등식의 해가 조건에 맞는지 확인해요.", check: "식을 바꾼 뒤에도 같은 값을 나타내는 이유와 부등식 해의 범위를 설명할 수 있나요?", resources: Object.freeze([
-      ...grade7ExpressionResources
-    ]) }),
+    Object.freeze({ id: "ee", title: "식·방정식", description: "분배법칙으로 식을 정리하고 방정식·부등식의 해가 조건에 맞는지 확인해요.", check: "식을 바꾼 뒤에도 같은 값을 나타내는 이유와 부등식 해의 범위를 설명할 수 있나요?", resources: grade7ExpressionResources, mockLinks: grade7ExpressionMockResources }),
     Object.freeze({ id: "geometry", title: "기하·혼합 문제", description: "닮음·각·삼각형·원·넓이·부피를 그림과 식으로 연결해요.", check: "도형에서 찾은 관계를 식으로 나타내고 다른 풀이를 설명할 수 있나요?", resources: Object.freeze([
       Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" })
     ]) })

@@ -102,6 +102,35 @@ test("every Grade 7 mock item has different practice within the corresponding st
   }
 });
 
+test("Grade 7 expressions forms map each new question to different practice on the same standard", function () {
+  const forms = require("../grade7-ee-mock-bank.js");
+  const workbooks = require("../learning/grade7-ee-unit-workbooks.js");
+  const locales = ["ko", "en", "zh-Hans"];
+  assert.deepEqual(Object.keys(forms), ["7.EE.A", "7.EE.B"]);
+  for (const [cluster, form] of Object.entries(forms)) {
+    assert.equal(form.items.length, 8);
+    assert.equal(new Set(form.items.map(item => item.answer)).size, 4, cluster);
+    const practiceByQuestion = mockPractice[cluster].targetIds;
+    assert.deepEqual(Object.keys(practiceByQuestion), form.items.map(item => item.id));
+    assert.equal(new Set(Object.values(practiceByQuestion)).size, 8, cluster);
+    for (const item of form.items) {
+      const practice = workbooks[cluster].pack.workbookItems.find(entry => entry.id === practiceByQuestion[item.id]);
+      assert.ok(practice, item.id);
+      assert.deepEqual(practice.standardIds, [item.standard], item.id);
+      assert.equal(item.choices.length, 4, item.id);
+      for (const locale of locales) {
+        assert.notEqual(item.prompt[locale], practice.prompt[locale], item.id);
+        assert.equal(new Set(item.choices.map(option => typeof option === "string" ? option : option[locale])).size, 4, item.id);
+      }
+    }
+  }
+  assert.deepEqual(forms["7.EE.B"].items.slice(-3).map(item => item.numberLines[item.answer]), [
+    { value: 5, closed: false, direction: "left" },
+    { value: 4, closed: true, direction: "left" },
+    { value: 5, closed: true, direction: "right" }
+  ]);
+});
+
 test("Grade 7 unit mocks restore answers and honour the chosen time limit", async function () {
   for (const [slug, timed, locale, toggle] of [
     ["grade7-ns-a", true, "en", "Use the time limit"], ["grade7-rp-a", false, "zh-Hans", "启用答题时限"]
@@ -672,5 +701,45 @@ test("public mock exams move keyboard focus accessibly", async function () {
         await page.close();
       }
     }
+  }
+});
+
+
+test("Grade 7 equations mock prints unmarked question paper after a submitted attempt", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    const target = new URL("./grade7-ee-b-mock-exam.html?locale=ko", url).href;
+    await page.goto(target);
+    const print = page.locator("#ee-print-exam");
+    assert.equal(await print.isVisible(), true);
+    await page.locator("#mock-start").click();
+    const graph = page.locator('[data-item-id="ee-b-m07"] .mock-choice');
+    assert.equal(await graph.locator("svg").count(), 4);
+    await graph.first().click();
+    const prompt = page.locator("#mock-prompt-ee-b-m07");
+    await page.locator('.mock-languages [data-locale="en"]').click();
+    assert.match(await prompt.textContent(), /number[- ]line/i);
+    await page.locator('.mock-languages [data-locale="zh-Hans"]').click();
+    assert.match(await prompt.textContent(), /数轴/);
+    assert.equal(await graph.first().getAttribute("aria-pressed"), "true");
+    await page.locator("#mock-submit").click();
+    await page.evaluate(() => {
+      window.print = () => window.dispatchEvent(new Event("beforeprint"));
+    });
+    await print.click();
+    await page.emulateMedia({ media: "print" });
+    const sheets = page.locator(".ee-exam-paper:visible");
+    assert.equal(await sheets.count(), 4);
+    assert.equal(await sheets.locator(".ee-exam-print-question").count(), 8);
+    assert.equal(await sheets.locator(".ee-exam-print-option").count(), 32);
+    assert.equal(await sheets.locator("[aria-pressed], .mock-result, button").count(), 0);
+    const rays = await sheets.locator("[marker-end]").evaluateAll(lines => lines.map(line => {
+      const id = line.getAttribute("marker-end").slice(5, -1);
+      return document.getElementById(id)?.closest(".ee-exam-print-option") === line.closest(".ee-exam-print-option");
+    }));
+    assert.deepEqual(rays, Array(12).fill(true));
+    assert.equal(await page.locator("#mock-results").isVisible(), false);
+  } finally {
+    await page.close();
   }
 });

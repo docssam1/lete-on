@@ -3,6 +3,7 @@
   const exam = window.GFIELDGrade7UnitMock || window.GFIELDGrade7NSAExam || window.GFIELDAMC10Mock || window.GFIELDAMC12Mock;
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
+  const expressionsMock = ["7.EE.A", "7.EE.B"].includes(exam.clusterId);
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
   const studyTopics = ["7.NS.A", "7.RP.A", "7.SP.C"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
     ? window.GFIELDGrade7NSAStudyTopics : null;
@@ -10,11 +11,11 @@
   const reviewSession = window.GFIELDGrade7MockReviewSession;
   const localeCopy = {
     ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
-      next: "다음 관련 연습", done: "연습 완료", score: (n, total) => `${n} / ${total} 정답`, workbook: "단원 워크북 열기" },
+      next: "다음 관련 연습", done: "연습 완료", score: (n, total) => `${n} / ${total} 정답`, workbook: "단원 워크북 열기", unanswered: "미응답", yourAnswer: "내 답", answer: "정답" },
     en: { title: "Review questions", practice: "Open related practice", count: (n, total) => `${n} of ${total} related exercises complete`,
-      next: "Next related practice", done: "Practice complete", score: (n, total) => `${n} of ${total} correct`, workbook: "Open the unit workbook" },
+      next: "Next related practice", done: "Practice complete", score: (n, total) => `${n} of ${total} correct`, workbook: "Open the unit workbook", unanswered: "No response", yourAnswer: "Your answer", answer: "Answer" },
     "zh-Hans": { title: "复习试题", practice: "打开相关练习", count: (n, total) => `已完成 ${n} / ${total} 道相关练习`,
-      next: "下一道相关练习", done: "已完成练习", score: (n, total) => `答对 ${n} / ${total} 题`, workbook: "打开单元练习册" }
+      next: "下一道相关练习", done: "已完成练习", score: (n, total) => `答对 ${n} / ${total} 题`, workbook: "打开单元练习册", unanswered: "未作答", yourAnswer: "你的答案", answer: "答案" }
   };
   const attemptKey = practicePlan && `gfield:unit-mock:v1:${exam.id}`;
   const answers = new Map();
@@ -29,6 +30,9 @@
   const labels = "ABCDE";
   function localized(value) {
     return typeof value === "object" && value ? value.ko : value;
+  }
+  function questionText(value) {
+    return expressionsMock && typeof value?.ko === "string" ? value.ko : localized(value);
   }
   let secondsLeft = exam.durationMinutes * 60;
   let timerId = null;
@@ -117,6 +121,81 @@
     if (window.GFIELDMathText) window.GFIELDMathText.append(target, value);
     else target.textContent = String(value);
   }
+  function createNumberLine(item, choiceIndex) {
+    const lines = item.numberLines;
+    if (!Array.isArray(lines) || !lines.length || !lines.every(function (line) {
+      return line && Number.isFinite(line.value) && typeof line.closed === "boolean" && ["left", "right"].includes(line.direction);
+    })) return null;
+    const row = lines[choiceIndex];
+    if (!row) return null;
+    const lowValue = Math.min(...lines.map(function (line) { return line.value; }));
+    const highValue = Math.max(...lines.map(function (line) { return line.value; }));
+    const span = Math.max(highValue - lowValue, 1);
+    const low = Math.floor(lowValue - span * 0.4);
+    const high = Math.ceil(highValue + span * 0.4);
+    const step = Math.max(1, Math.ceil((high - low) / 7));
+    const left = 18;
+    const right = 302;
+    const axisY = 34;
+    const xFor = function (value) { return left + ((value - low) / (high - low)) * (right - left); };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 320 68");
+    svg.setAttribute("width", "320");
+    svg.setAttribute("height", "68");
+    svg.setAttribute("class", "mock-choice-number-line");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.style.display = "block";
+    svg.style.width = "min(100%, 320px)";
+    svg.style.height = "auto";
+
+    const appendSvg = function (name, attributes) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(function (entry) { element.setAttribute(entry[0], String(entry[1])); });
+      svg.append(element);
+      return element;
+    };
+    const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+    const markerId = `mock-number-line-arrow-${item.id}-${choiceIndex}`;
+    marker.setAttribute("id", markerId);
+    marker.setAttribute("markerWidth", "7");
+    marker.setAttribute("markerHeight", "7");
+    marker.setAttribute("refX", "6");
+    marker.setAttribute("refY", "3.5");
+    marker.setAttribute("orient", "auto");
+    marker.setAttribute("markerUnits", "strokeWidth");
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    arrow.setAttribute("d", "M0 0 L7 3.5 L0 7 Z");
+    arrow.setAttribute("fill", "#60418f");
+    marker.append(arrow);
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    defs.append(marker);
+    svg.append(defs);
+
+    appendSvg("line", { x1: 14, y1: axisY, x2: 306, y2: axisY, stroke: "#777481", "stroke-width": 1.5 });
+    appendSvg("path", { d: `M19 ${axisY - 4} L12 ${axisY} L19 ${axisY + 4} Z`, fill: "#777481" });
+    appendSvg("path", { d: `M301 ${axisY - 4} L308 ${axisY} L301 ${axisY + 4} Z`, fill: "#777481" });
+    const ticks = new Set();
+    for (let tick = Math.ceil(low / step) * step; tick <= high; tick += step) ticks.add(tick);
+    ticks.add(row.value);
+    Array.from(ticks).sort(function (a, b) { return a - b; }).forEach(function (tick) {
+      const x = xFor(tick);
+      appendSvg("line", { x1: x, y1: axisY - 6, x2: x, y2: axisY + 6, stroke: "#777481", "stroke-width": 1.3 });
+      const text = appendSvg("text", { x: x, y: 58, fill: "#20212b", "font-size": 11, "text-anchor": "middle" });
+      text.textContent = String(tick);
+    });
+    const endpointX = xFor(row.value);
+    const rayEnd = row.direction === "left" ? 27 : 293;
+    appendSvg("line", {
+      x1: endpointX, y1: axisY, x2: rayEnd, y2: axisY,
+      stroke: "#60418f", "stroke-width": 3, "marker-end": `url(#${markerId})`
+    });
+    appendSvg("circle", {
+      cx: endpointX, cy: axisY, r: 5.5,
+      fill: row.closed ? "#60418f" : "#fff", stroke: "#60418f", "stroke-width": 2
+    });
+    return svg;
+  }
   function createQuestion(item, index) {
     const card = document.createElement("article");
     card.className = "mock-question";
@@ -127,12 +206,12 @@
     number.id = `mock-question-number-${item.id}`;
     number.textContent = `문항 ${index + 1}`;
     const scope = document.createElement("span");
-    scope.textContent = `${item.standard} · ${localized(item.focus)}`;
+    scope.textContent = `${item.standard} · ${questionText(item.focus)}`;
     header.append(number, scope);
     const prompt = document.createElement("h2");
     prompt.id = `mock-prompt-${item.id}`;
     prompt.setAttribute("aria-describedby", number.id);
-    addMath(prompt, localized(item.prompt));
+    addMath(prompt, questionText(item.prompt));
     const dataTable = createDataTable(item.dataTable);
     const choices = document.createElement("div");
     choices.className = "mock-choices";
@@ -148,8 +227,18 @@
       mark.className = "mock-choice-mark";
       mark.textContent = labels[choiceIndex];
       const value = document.createElement("span");
-      addMath(value, localized(choice));
+      addMath(value, questionText(choice));
       button.append(mark, value);
+      if (Array.isArray(item.numberLines)) {
+        const numberLine = createNumberLine(item, choiceIndex);
+        if (numberLine) {
+          button.style.alignItems = "flex-start";
+          value.style.display = "grid";
+          value.style.flex = "1 1 auto";
+          value.style.gap = "8px";
+          value.append(numberLine);
+        }
+      }
       button.addEventListener("click", function () {
         if (submitted) return;
         if (deadline !== null && deadline <= Date.now()) { renderResults(true); return; }
@@ -168,6 +257,7 @@
     card.append(choices);
     return card;
   }
+  if (expressionsMock) window.GFIELDGrade7MockQuestionCard = createQuestion;
   function createDataTable(data) {
     if (!data || !Array.isArray(data.headers) || !Array.isArray(data.rows)) return null;
     const wrapper = document.createElement("div");
@@ -282,6 +372,17 @@
       const scoped = exam.items.filter(function (item) { return item.standard === standard; });
       return { id: standard, correct: scoped.filter(function (item) { return answers.get(item.id) === item.answer; }).length, total: scoped.length };
     });
+    const standardTitles = {
+      "7.EE.A.1": ["식의 항과 동류항 정리", "Combine terms and like terms", "合并代数式中的项"],
+      "7.EE.A.2": ["상황을 식으로 나타내기", "Write expressions for situations", "用代数式表示情境"],
+      "7.EE.B.3": ["유리수로 다단계 문제 풀기", "Solve multistep problems with rational numbers", "用有理数解决多步骤问题"],
+      "7.EE.B.4a": ["상황을 방정식으로 나타내고 풀기", "Model and solve equations", "列方程并求解"],
+      "7.EE.B.4b": ["상황을 부등식으로 나타내고 풀기", "Model and solve inequalities", "列不等式并求解"]
+    };
+    function standardTitle(code, locale) {
+      const index = locale === "en" ? 1 : locale === "zh-Hans" ? 2 : 0;
+      return standardTitles[code]?.[index] || "";
+    }
     const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus.ko || item.focus }; });
     const savedResult = restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
       schemaVersion: "gfield-mock-result-v1", id: `mock-${currentAttemptId || timeBasedId()}`,
@@ -298,7 +399,7 @@
     title.id = "mock-results-title";
     title.tabIndex = -1;
     title.setAttribute("aria-describedby", "mock-results-kicker mock-results-score");
-    title.textContent = localized(exam.title);
+    title.textContent = questionText(exam.title);
     const score = document.createElement("div");
     score.id = "mock-results-score";
     score.className = "mock-score";
@@ -309,7 +410,7 @@
     score.append(scoreNumber, scoreCaption);
     const boundary = document.createElement("p");
     boundary.className = "mock-result-boundary";
-    boundary.textContent = exam.rangeNote ? localized(exam.rangeNote) : attemptId
+    boundary.textContent = exam.rangeNote ? questionText(exam.rangeNote) : attemptId
       ? savedResult
         ? "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다."
         : "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요."
@@ -321,7 +422,8 @@
     const standardScores = standardResults.map(function (standard) {
       const article = document.createElement("article");
       const label = document.createElement("strong");
-      label.textContent = standard.id;
+      const scoreLocale = document.documentElement.lang === "en-SG" ? "en" : document.documentElement.lang;
+      label.textContent = `${standard.id}${standardTitle(standard.id, scoreLocale) ? ` · ${standardTitle(standard.id, scoreLocale)}` : ""}`;
       const count = document.createElement("span");
       count.textContent = `${standard.correct} / ${standard.total} 정답`;
       if (practicePlan) count.dataset.contentOriginal = "";
@@ -403,17 +505,19 @@
       article.id = `mock-result-${item.id}`;
       article.tabIndex = -1;
       const itemTitle = document.createElement("h3");
-      itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${localized(item.focus)}`;
+      itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${questionText(item.focus)}`;
       const dataTable = createDataTable(item.dataTable);
       const chosen = document.createElement("p");
       chosen.className = "mock-review-answer";
-      const responseLabel = response === undefined ? "미응답" : `내 답 ${labels[response]}`;
-      chosen.append(document.createTextNode(`${responseLabel} · 정답 ${labels[item.answer]} `));
+      const reviewLocale = document.documentElement.lang === "en-SG" ? "en" : localeCopy[document.documentElement.lang] ? document.documentElement.lang : "ko";
+      const reviewText = localeCopy[expressionsMock ? "ko" : reviewLocale];
+      const responseLabel = response === undefined ? reviewText.unanswered : `${reviewText.yourAnswer} ${labels[response]}`;
+      chosen.append(document.createTextNode(`${responseLabel} · ${reviewText.answer} ${labels[item.answer]} `));
       const answerValue = document.createElement("span");
-      addMath(answerValue, localized(item.choices[item.answer]));
+      addMath(answerValue, questionText(item.choices[item.answer]));
       chosen.append(answerValue);
       const explanation = document.createElement("p");
-      addMath(explanation, localized(item.solution));
+      addMath(explanation, questionText(item.solution));
       article.append(itemTitle);
       if (dataTable) article.append(dataTable);
       article.append(chosen, explanation);

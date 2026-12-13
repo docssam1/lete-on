@@ -313,12 +313,19 @@
     if (item.description) scene.append(element("p", item.description));
     scene.append(openLink(item, prompt, true, progress));
     decorateStudy(scene, item, label, status, progress);
-    if (["7.NS.A", "7.RP.A"].includes(item.id)) {
-      const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
+    const mockRoutes = {
+      "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
+      "7.RP.A": { page: "grade7-rp-a-mock-exam.html", title: "단원 모의고사 풀기" },
+      "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
+      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } }
+    };
+    if (mockRoutes[item.id]) {
+      const exam = mockRoutes[item.id];
       const actions = element("div", "", "study-actions");
-      actions.append(link("단원 모의고사 풀기", "./grade7-" + exam + "-mock-exam.html?study=1&studyGrade=" + roadmapGrade));
+      const locale = language.current();
+      const title = typeof exam.title === "string" ? t(exam.title) : exam.title[locale] || exam.title.en;
+      actions.append(link(title, "./" + exam.page + "?study=1&studyGrade=" + roadmapGrade));
       scene.append(actions);
-
     }
     target.append(scene);
     const stops = element("ol", "", "study-stops");

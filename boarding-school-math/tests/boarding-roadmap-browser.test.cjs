@@ -449,9 +449,9 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.equal(await page.locator("#route-check-block").isVisible(), true);
   assert.equal(await page.locator("#competition-diagnostic .map-head h2").innerText(), "지필드 모의고사 · 경시 연습");
   assert.match(await page.locator("#competition-diagnostic .map-head > p").innerText(), /지필드가 직접 만든 모의고사를 풀고.*문항별 결과와 오답 이유/);
-  assert.equal(await page.locator(".competition-own-mocks article").count(), 5);
+  assert.equal(await page.locator(".competition-own-mocks article").count(), 6);
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
@@ -468,7 +468,7 @@ test("roadmap mock catalog lists GFIELD-authored assessment routes", async funct
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input:visible").count(), 0);
@@ -532,7 +532,9 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./grade7-sp-c-mock-exam.html",
     "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./grade7-ee-a-mock-exam.html?locale=ko",
+    "./grade7-ee-b-mock-exam.html?locale=ko"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -904,11 +906,13 @@ test("roadmap checkpoints open their matching course references", async function
   const cases = [
     {
       stage: 3, name: /살펴볼 지점 3, 식·방정식/, open: true,
-      titles: ["지필드 7.EE.A 식과 상황 표현 · 워크북", "지필드 7.EE.B 방정식과 부등식 · 워크북", "지필드 Algebra 1 원본 수업·A4 교재"],
+      titles: ["지필드 7.EE.A 식과 상황 표현 · 워크북", "지필드 7.EE.B 방정식과 부등식 · 워크북", "지필드 Algebra 1 원본 수업·A4 교재", "식과 상황 표현 모의고사", "방정식과 부등식 모의고사"],
       urls: [
         "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
         "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
-        "./algebra1-workbook.html"
+        "./algebra1-workbook.html",
+        "./grade7-ee-a-mock-exam.html?locale=ko",
+        "./grade7-ee-b-mock-exam.html?locale=ko"
       ]
     },
     { stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, titles: ["지필드 Geometry 원본 수업·A4 교재"], urls: ["./geometry-workbook.html"] }

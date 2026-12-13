@@ -282,7 +282,7 @@
     const stop = grade7 ? data.grade7Stops[stage] : null;
     const gradeResources = data.courseStageResources[grade];
     const externalResources = grade7
-      ? (stop.resources || [])
+      ? (stop.resources || []).concat(stop.mockLinks || [])
       : (gradeResources && gradeResources[stage]) || [];
     const externalDisclosure = $("stage-external-resources");
     externalDisclosure.hidden = externalResources.length === 0;
@@ -368,6 +368,7 @@
     if (selectedGrade === 7) {
       const eeStop = data.grade7Stops.find(function (stop) { return stop.id === "ee"; });
       baseResources.push(...(eeStop && eeStop.resources || []).filter(function (resource) { return typeof resource.title !== "string"; }).map(localizedResource));
+      baseResources.push(...(eeStop && eeStop.mockLinks || []).map(localizedResource));
     }
     return baseResources;
   }
@@ -794,6 +795,14 @@
     $("competition-amc12-mock-route").hidden = !gradeTen;
     $("competition-amc10-mock-route").hidden = !gradeNine;
     $("competition-amc8-mock-route").hidden = !gradeAMC8Route;
+    const locale = currentCompetitionLocale();
+    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link"].forEach(function (id) {
+      const link = $(id);
+      if (!link) return;
+      const url = new URL(link.getAttribute("href"), location.href);
+      url.searchParams.set("locale", locale);
+      link.href = `./${url.pathname.split("/").pop()}${url.search}`;
+    });
     if (gradeAMC8Route) $("competition-amc8-mock-route").querySelector("a").href = `./amc8-grade7-mock-exam.html?grade=${grade}`;
     $("competition-own-mocks-empty").hidden = gradeSeven || gradeTen || gradeNine || gradeAMC8Route;
   }
@@ -960,6 +969,7 @@
     if (locale === competitionLocale) return;
     competitionLocale = locale;
     refreshCompetitionReviewLinks();
+    renderCompetitionMockCatalog();
     renderGrade7ContestBranch();
     if (grade !== 7) return;
     renderAnnualPlan();
