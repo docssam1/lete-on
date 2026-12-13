@@ -47,6 +47,16 @@ require("./source-6-2-silryeok-review-batch27.js");
 require("./source-6-2-silryeok-review-batch28.js");
 require("./source-6-2-silryeok-review-batch29.js");
 require("./source-6-2-silryeok-review-batch30.js");
+require("./source-6-2-silryeok-review-batch31.js");
+require("./source-6-2-silryeok-review-batch32.js");
+require("./source-6-2-silryeok-review-batch33.js");
+require("./source-6-2-silryeok-review-batch34.js");
+require("./source-6-2-silryeok-review-batch35.js");
+require("./source-6-2-silryeok-review-batch36.js");
+require("./source-6-2-silryeok-review-batch37.js");
+require("./source-6-2-silryeok-review-batch38.js");
+require("./source-6-2-silryeok-review-batch39.js");
+require("./source-6-2-silryeok-review-batch40.js");
 require("./source-6-2-silryeok-originals.js");
 require("./source-6-2-silryeok-originals-batch1.js");
 require("./source-6-2-silryeok-originals-batch2.js");
@@ -72,6 +82,12 @@ require("./source-6-2-silryeok-originals-batch27.js");
 require("./source-6-2-silryeok-originals-batch28.js");
 require("./source-6-2-silryeok-originals-batch29.js");
 require("./source-6-2-silryeok-originals-batch30.js");
+require("./source-6-2-silryeok-originals-batch31.js");
+require("./source-6-2-silryeok-originals-batch34.js");
+require("./source-6-2-silryeok-originals-batch35.js");
+require("./source-6-2-silryeok-originals-batch36.js");
+require("./source-6-2-silryeok-originals-batch37.js");
+require("./source-6-2-silryeok-originals-batch38.js");
 
 const ledger = require("./source-inventory/6-2-silryeok-catalog.json");
 const reviewBatch = window.HSE_SILRYEOK_BATCH1;
@@ -104,6 +120,16 @@ const reviewBatch27 = window.HSE_SILRYEOK_BATCH27;
 const reviewBatch28 = window.HSE_SILRYEOK_BATCH28;
 const reviewBatch29 = window.HSE_SILRYEOK_BATCH29;
 const reviewBatch30 = window.HSE_SILRYEOK_BATCH30;
+const reviewBatch31 = window.HSE_SILRYEOK_BATCH31;
+const reviewBatch32 = window.HSE_SILRYEOK_BATCH32;
+const reviewBatch33 = window.HSE_SILRYEOK_BATCH33;
+const reviewBatch34 = window.HSE_SILRYEOK_BATCH34;
+const reviewBatch35 = window.HSE_SILRYEOK_BATCH35;
+const reviewBatch36 = window.HSE_SILRYEOK_BATCH36;
+const reviewBatch37 = window.HSE_SILRYEOK_BATCH37;
+const reviewBatch38 = window.HSE_SILRYEOK_BATCH38;
+const reviewBatch39 = window.HSE_SILRYEOK_BATCH39;
+const reviewBatch40 = window.HSE_SILRYEOK_BATCH40;
 for (const review of reviewBatch.items) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
@@ -614,6 +640,176 @@ for (const review of reviewBatch30.items) {
   });
 }
 Object.assign(ledger.integrity, reviewBatch30.integrityPatch);
+for (const review of reviewBatch31.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch31.integrityPatch);
+for (const review of reviewBatch32.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch32.integrityPatch);
+for (const review of reviewBatch33.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch33.integrityPatch);
+for (const review of reviewBatch34.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: review.candidateTypeId,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch34.integrityPatch);
+for (const review of reviewBatch35.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch35.integrityPatch);
+for (const review of reviewBatch36.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch36.integrityPatch);
+for (const review of reviewBatch37.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch37.integrityPatch);
+for (const review of reviewBatch38.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch38.integrityPatch);
+for (const review of reviewBatch39.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch39.integrityPatch);
+for (const review of reviewBatch40.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewBatch40.integrityPatch);
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
 assert(semester, "6-2 semester exists");
 const units = semester.units.filter(unit => unit.book === "silryeok").sort((a, b) => a.number - b.number);
@@ -818,10 +1014,10 @@ assert.equal(new Set(ids).size, ids.length, "unique runtime type ids");
 assert.equal(new Set(sourceIds).size, sourceIds.length, "unique source item ids");
 assert.equal(ledger.integrity.totalItems, 934);
 assert.equal(ledger.items.length, 934);
-assert.equal(ledger.integrity.itemsDirectlyCompared, 260, "representative and thirty batches' unique direct comparisons are recorded");
+assert.equal(ledger.integrity.itemsDirectlyCompared, 339, "representative and thirty-nine batches' unique direct comparisons are recorded");
 assert.equal(ledger.integrity.itemsWithSourceMismatch, 0, "the exact source-original display resolves the observed prompt mismatch");
-assert.equal(ledger.items.filter(item => item.sourceVerified).length, 162, "verified copy and fixed originals are independently checked");
-assert.equal(ledger.integrity.independentlyCalculatedItems, 214);
+assert.equal(ledger.items.filter(item => item.sourceVerified).length, 190, "verified copy and fixed originals are independently checked");
+assert.equal(ledger.integrity.independentlyCalculatedItems, 251);
 assert.equal(ledger.integrity.publisherAnswerVerifiedItems, 0, "no publisher answer key is present");
 const ledgerIds = new Set(ledger.items.map(item => item.sourceItemId));
 assert.deepEqual(new Set(sourceIds), ledgerIds, "runtime types and private source inventory are 1:1");
@@ -834,13 +1030,15 @@ const verifiedCopies = ledger.items.filter(item => item.copyOfTypeId && item.sou
 assert.equal(copyCandidates, 1);
 assert.equal(verifiedCopies, 1);
 assert.equal(ledger.integrity.verifiedCopiedItems, 1);
-assert.equal(ledger.integrity.fixedOriginalItems, 210);
-assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 161);
+assert.equal(ledger.integrity.fixedOriginalItems, 248);
+assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 189);
 assert.equal(ledger.integrity.copyCandidateMismatches, 90);
-assert.equal(ledger.integrity.lockedItems, 772);
+assert.equal(ledger.integrity.lockedItems, 744);
+assert.equal(ledger.integrity.handwrittenAnswerMismatches, 30);
+assert.equal(ledger.integrity.handwrittenAnswerUnclear, 112);
 assert.equal(ready + locked, 934);
-assert.equal(ready, 162, "only directly checked exact-source items are released");
-assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 161, "verified source-original items do not delegate to mismatched generators");
+assert.equal(ready, 190, "only directly checked exact-source items are released");
+assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 189, "verified source-original items do not delegate to mismatched generators");
 const batchTypes = new Map(allTypes.map(type => [type.sourceItemId, type]));
 const checkedPracticeOne = G.textbookOriginal(batchTypes.get("6-2s-u2-practice-1-original"));
 assert.equal((checkedPracticeOne?.prompt.match(/data-source-answer-blank/g) || []).length, 2, "practice 1 retains the two source answer blanks");
@@ -855,11 +1053,21 @@ for (const review of reviewBatch27.items) latestReviews.set(review.sourceItemId,
 for (const review of reviewBatch28.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch29.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch30.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch31.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch32.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch33.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch34.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch35.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch36.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch37.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch38.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch39.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewBatch40.items) latestReviews.set(review.sourceItemId, review);
 assert.equal(reviewBatch3.items.length, 25, "third review batch contains 25 entries");
 assert.equal(reviewBatch6.items.length, 25, "sixth review batch contains 25 top locked entries");
 assert.equal(reviewBatch6.items.filter(review => review.verified).length, 1, "sixth review batch releases one verified original");
 assert.equal(reviewBatch6.items.filter(review => review.sourceReadable === false).length, 4, "sixth review batch leaves four obscured originals untranscribed and locked");
-assert.equal(latestReviews.size, 260, "thirty batches contain 260 unique reviewed source items");
+assert.equal(latestReviews.size, 339, "forty batches contain 339 unique reviewed source items");
 assert.equal(reviewBatch7.items.length, 25, "seventh review batch contains 25 top locked entries");
 assert.equal(reviewBatch7.items.filter(review => review.verified).length, 1, "seventh review batch releases one verified original");
 assert.equal(reviewBatch7.items.filter(review => review.sourceReadable === false).length, 4, "seventh review batch retains four obscured originals as unreadable");
@@ -969,6 +1177,132 @@ assert.equal(reviewBatch30.items.at(-1).sourceItemId, "6-2s-u4-e5-mission-4", "t
 assert(reviewBatch30.items.every(review => review.sourceItemId.startsWith("6-2s-u4-") && review.candidateTypeId === null), "thirtieth batch is Unit 4-only with no copy candidates");
 assert(reviewBatch30.items.every(review => review.verified || review.reason.includes("확인 필요")), "thirtieth batch records confirmation holds for unresolved items");
 assert(reviewBatch30.items.slice(0, 24).filter(review => !review.verified).every(review => review.reason.includes("묶음 6 재검수")), "thirtieth batch records the current confirmation hold");
+assert.equal(reviewBatch31.items.length, 25, "thirty-first review batch rechecks 24 Unit 4 holds and adds the next locked item");
+assert.equal(reviewBatch31.items.filter(review => review.verified).length, 1, "thirty-first review batch releases one independently checked original");
+assert.equal(reviewBatch31.items.filter(review => review.sourceReadable === false).length, 13, "thirty-first review batch retains 13 obscured originals untranscribed and locked");
+assert.deepEqual(reviewBatch31.items.slice(0, 24).map(review => review.sourceItemId), reviewBatch30.items.filter(review => !review.verified).map(review => review.sourceItemId), "thirty-first batch rechecks prior unresolved Unit 4 items in coverage order");
+assert.equal(reviewBatch31.items.at(-1).sourceItemId, "6-2s-u4-e5-mission-5", "thirty-first batch adds Mission 5 after the prior locked Unit 4 items");
+assert(reviewBatch31.items.every(review => review.sourceItemId.startsWith("6-2s-u4-") && review.candidateTypeId === null), "thirty-first batch is Unit 4-only with no copy candidates");
+assert(reviewBatch31.items.every(review => review.verified || review.reason.includes("확인 필요")), "thirty-first batch records confirmation holds for unresolved items");
+assert(reviewBatch31.items.slice(0, 24).every(review => review.reason.includes("묶음 7 재검수")), "thirty-first batch records the current confirmation hold");
+assert.equal(reviewBatch32.items.length, 25, "thirty-second review batch rechecks 24 Unit 4 holds and adds the next locked item");
+assert.equal(reviewBatch32.items.filter(review => review.verified).length, 0, "thirty-second review batch keeps all items pending confirmation");
+assert.equal(reviewBatch32.items.filter(review => review.sourceReadable === false).length, 14, "thirty-second review batch retains 14 obscured originals untranscribed and locked");
+assert.deepEqual(reviewBatch32.items.slice(0, 24).map(review => review.sourceItemId), reviewBatch31.items.filter(review => !review.verified).map(review => review.sourceItemId), "thirty-second batch rechecks prior unresolved Unit 4 items in coverage order");
+assert.equal(reviewBatch32.items.at(-1).sourceItemId, "6-2s-u4-e5-mission-6", "thirty-second batch adds Mission 6 after the prior locked Unit 4 items");
+assert(reviewBatch32.items.every(review => review.sourceItemId.startsWith("6-2s-u4-") && review.candidateTypeId === null), "thirty-second batch is Unit 4-only with no copy candidates");
+assert(reviewBatch32.items.every(review => !review.verified && review.reason.includes("확인 필요") && review.reason.includes("묶음 8 재검수")), "thirty-second batch records the current confirmation hold for every item");
+assert.equal(reviewBatch33.items.length, 25, "thirty-third review batch rechecks the 25 top locked Unit 4 items");
+assert.equal(reviewBatch33.items.filter(review => review.verified).length, 0, "thirty-third review batch keeps all items pending confirmation");
+assert.equal(reviewBatch33.items.filter(review => review.sourceReadable === false).length, 14, "thirty-third review batch keeps fourteen obscured originals untranscribed and locked");
+assert.deepEqual(reviewBatch33.items.map(review => review.sourceItemId), reviewBatch32.items.map(review => review.sourceItemId), "thirty-third batch rechecks the same top 25 locked Unit 4 items in coverage order");
+assert(reviewBatch33.items.every(review => review.sourceItemId.startsWith("6-2s-u4-") && review.candidateTypeId === null && !review.verified && review.reason.includes("묶음 9 고해상도")), "thirty-third batch records high-resolution source rechecks without copy candidates or releases");
+assert.deepEqual(reviewBatch33.integrityPatch, reviewBatch32.integrityPatch, "thirty-third recheck adds no new unique source items to the integrity totals");
+assert.equal(reviewBatch34.items.length, 25, "thirty-fourth review batch processes the top 25 locked Unit 5 entries");
+assert.equal(reviewBatch34.items.filter(review => review.verified).length, 10, "thirty-fourth review batch releases ten independently checked originals");
+assert.equal(reviewBatch34.items.filter(review => review.sourceReadable === false).length, 10, "thirty-fourth review batch holds ten obscured source diagrams untranscribed");
+assert(reviewBatch34.items.every(review => review.sourceItemId.startsWith("6-2s-u5-") && review.candidateTypeId === null), "thirty-fourth batch is Unit 5-only with no copy candidates");
+assert(reviewBatch34.items.every(review => review.verified || review.reason.includes("확인 필요")), "thirty-fourth batch records a confirmation hold for every unresolved item");
+assert.deepEqual(reviewBatch34.items.map(review => review.sourceItemId), [
+  "6-2s-u5-e1-exploration", "6-2s-u5-e1-example-1", "6-2s-u5-e1-example-2", "6-2s-u5-e1-example-3", "6-2s-u5-e1-example-4",
+  "6-2s-u5-e1-mission-1", "6-2s-u5-e1-mission-2", "6-2s-u5-e1-mission-3", "6-2s-u5-e1-mission-4", "6-2s-u5-e1-mission-5", "6-2s-u5-e1-mission-6",
+  "6-2s-u5-e2-exploration", "6-2s-u5-e2-example-1", "6-2s-u5-e2-example-2", "6-2s-u5-e2-example-3", "6-2s-u5-e2-example-4",
+  "6-2s-u5-e2-mission-1", "6-2s-u5-e2-mission-2", "6-2s-u5-e2-mission-3", "6-2s-u5-e2-mission-4", "6-2s-u5-e2-mission-5", "6-2s-u5-e2-mission-6",
+  "6-2s-u5-e3-exploration", "6-2s-u5-e3-example-1", "6-2s-u5-e3-example-2"
+], "thirty-fourth batch follows coverage order through the first two Example 3 items");
+assert.equal(reviewBatch35.items.length, 25, "thirty-fifth review batch rechecks 15 Unit 5 holds and adds the next ten locked entries");
+assert.equal(reviewBatch35.items.filter(review => review.verified).length, 0, "thirty-fifth review batch keeps all unconfirmed answers locked");
+assert.equal(reviewBatch35.items.filter(review => review.sourceReadable === false).length, 19, "thirty-fifth review batch leaves 19 obscured originals untranscribed");
+assert.equal(reviewBatch35.items.filter(review => review.independent).length, 6, "thirty-fifth review batch records six independent calculations without releasing unconfirmed items");
+assert.deepEqual(reviewBatch35.items.slice(0, 15).map(review => review.sourceItemId), reviewBatch34.items.filter(review => !review.verified).map(review => review.sourceItemId), "thirty-fifth batch rechecks the prior unresolved Unit 5 entries in coverage order");
+assert.deepEqual(reviewBatch35.items.slice(15).map(review => review.sourceItemId), [
+  "6-2s-u5-e3-example-3", "6-2s-u5-e3-example-4", "6-2s-u5-e3-mission-1", "6-2s-u5-e3-mission-2",
+  "6-2s-u5-e3-mission-3", "6-2s-u5-e3-mission-4", "6-2s-u5-e3-mission-5", "6-2s-u5-e3-mission-6",
+  "6-2s-u5-e4-exploration", "6-2s-u5-e4-example-1"
+], "thirty-fifth batch extends the still-locked Unit 5 queue in coverage order");
+assert(reviewBatch35.items.every(review => review.sourceItemId.startsWith("6-2s-u5-") && review.candidateTypeId === null && !review.verified && review.reason.includes("확인 필요")), "thirty-fifth batch keeps unresolved Unit 5 originals locked without copy candidates");
+assert.equal(reviewBatch36.items.length, 25, "thirty-sixth review batch rechecks the top 25 still-locked Unit 5 entries");
+assert.equal(reviewBatch36.items.filter(review => review.verified).length, 0, "thirty-sixth review batch keeps every unconfirmed answer locked");
+assert.equal(reviewBatch36.items.filter(review => review.sourceReadable === false).length, 19, "thirty-sixth review batch leaves 19 obscured originals untranscribed");
+assert.deepEqual(reviewBatch36.items.map(review => review.sourceItemId), reviewBatch35.items.map(review => review.sourceItemId), "thirty-sixth batch rechecks the same top 25 locked items in coverage order");
+assert(reviewBatch36.items.every(review => review.sourceItemId.startsWith("6-2s-u5-") && review.candidateTypeId === null && !review.verified && review.reason.endsWith("2026-12-13 묶음 3 재검수에서도 확인 필요가 해소되지 않아 잠금을 유지했습니다.")), "thirty-sixth batch records confirmation holds without copy candidates or releases");
+assert.deepEqual(reviewBatch36.integrityPatch, reviewBatch35.integrityPatch, "thirty-sixth recheck adds no unique items or integrity-count changes");
+assert.equal(reviewBatch37.items.length, 25, "thirty-seventh review batch contains the top 25 locked Unit 6 entries");
+assert.equal(reviewBatch37.items.filter(review => review.verified).length, 16, "thirty-seventh review batch releases only independently checked originals");
+assert.equal(reviewBatch37.items.filter(review => review.sourceReadable === false).length, 6, "thirty-seventh review batch leaves six uncertain source diagrams untranscribed");
+assert.equal(reviewBatch37.items.filter(review => review.independent).length, 16, "thirty-seventh review batch records the independent calculations");
+assert(reviewBatch37.items.every(review => review.sourceItemId.startsWith("6-2s-u6-") && review.candidateTypeId === null), "thirty-seventh batch is Unit 6-only with no copy candidates");
+assert.deepEqual(reviewBatch37.items.map(review => review.sourceItemId), [
+  "6-2s-u6-e1-exploration", "6-2s-u6-e1-example-1", "6-2s-u6-e1-example-2", "6-2s-u6-e1-example-3", "6-2s-u6-e1-example-4",
+  "6-2s-u6-e1-mission-1", "6-2s-u6-e1-mission-2", "6-2s-u6-e1-mission-3", "6-2s-u6-e1-mission-4", "6-2s-u6-e1-mission-5", "6-2s-u6-e1-mission-6",
+  "6-2s-u6-e2-exploration", "6-2s-u6-e2-example-1", "6-2s-u6-e2-example-2", "6-2s-u6-e2-example-3", "6-2s-u6-e2-example-4",
+  "6-2s-u6-e2-mission-1", "6-2s-u6-e2-mission-2", "6-2s-u6-e2-mission-3", "6-2s-u6-e2-mission-4", "6-2s-u6-e2-mission-5", "6-2s-u6-e2-mission-6",
+  "6-2s-u6-e3-exploration", "6-2s-u6-e3-example-1", "6-2s-u6-e3-example-2"
+], "thirty-seventh batch follows the first 25 still-locked Unit 6 entries in coverage order");
+assert(reviewBatch37.items.every(review => review.verified || review.reason.includes("확인 필요")), "thirty-seventh batch records an explicit reason for every held item");
+assert.equal(reviewBatch37.integrityPatch.itemsDirectlyCompared, 322, "Unit 6 batch updates cumulative direct comparisons");
+assert.equal(reviewBatch37.integrityPatch.fixedOriginalItems, 246, "Unit 6 batch counts only readable fixed originals");
+assert.equal(reviewBatch37.integrityPatch.fixedOriginalVerifiedItems, 188, "Unit 6 batch cumulative verified original count");
+assert.equal(reviewBatch38.items.length, 25, "thirty-eighth review batch rechecks the top 25 locked Unit 6 entries");
+assert.equal(reviewBatch38.items.filter(review => review.verified).length, 1, "thirty-eighth review batch releases only one matching original");
+assert.equal(reviewBatch38.items.filter(review => review.sourceReadable === false).length, 21, "thirty-eighth review batch leaves twenty-one obscured originals untranscribed");
+assert.equal(reviewBatch38.items.filter(review => review.independent).length, 2, "thirty-eighth review batch records two independent calculations");
+assert.equal(reviewBatch38.items.filter(review => review.handwriting === "mismatch").length, 1, "thirty-eighth review batch records one handwritten-answer mismatch");
+assert.deepEqual(reviewBatch38.items.slice(0, 9).map(review => review.sourceItemId), reviewBatch37.items.filter(review => !review.verified).map(review => review.sourceItemId), "thirty-eighth batch rechecks the nine prior Unit 6 holds in coverage order");
+assert.deepEqual(reviewBatch38.items.slice(9).map(review => review.sourceItemId), [
+  "6-2s-u6-e3-example-3", "6-2s-u6-e3-example-4", "6-2s-u6-e3-mission-1", "6-2s-u6-e3-mission-2", "6-2s-u6-e3-mission-3", "6-2s-u6-e3-mission-4", "6-2s-u6-e3-mission-5", "6-2s-u6-e3-mission-6",
+  "6-2s-u6-e4-exploration", "6-2s-u6-e4-example-1", "6-2s-u6-e4-example-2", "6-2s-u6-e4-example-3", "6-2s-u6-e4-example-4", "6-2s-u6-e4-mission-1", "6-2s-u6-e4-mission-2", "6-2s-u6-e4-mission-3"
+], "thirty-eighth batch adds the next sixteen Unit 6 entries in coverage order");
+assert(reviewBatch38.items.every(review => review.sourceItemId.startsWith("6-2s-u6-") && review.candidateTypeId === null), "thirty-eighth batch is Unit 6-only with no copy candidates");
+assert(reviewBatch38.items.every(review => review.verified || review.reason.includes("확인 필요")), "thirty-eighth batch records an explicit reason for every held item");
+assert.equal(reviewBatch38.integrityPatch.itemsDirectlyCompared, 338, "thirty-eighth batch adds sixteen new direct comparisons");
+assert.equal(reviewBatch38.integrityPatch.fixedOriginalItems, 247, "thirty-eighth batch adds one new readable source original");
+assert.equal(reviewBatch38.integrityPatch.fixedOriginalVerifiedItems, 189, "thirty-eighth batch cumulative verified original count");
+assert.equal(reviewBatch39.items.length, 25, "thirty-ninth review batch rechecks the current top 25 locked Unit 6 entries");
+assert.equal(reviewBatch39.items.filter(review => review.verified).length, 0, "thirty-ninth review batch releases no unresolved original");
+assert.equal(reviewBatch39.items.filter(review => review.sourceReadable === false).length, 21, "thirty-ninth review batch leaves twenty-one obscured sources untranscribed");
+assert.equal(reviewBatch39.items.filter(review => review.independent).length, 3, "thirty-ninth review batch records three independent calculations");
+assert.equal(reviewBatch39.items.filter(review => review.handwriting === "mismatch").length, 3, "thirty-ninth review batch records three answer mismatches");
+assert.deepEqual(reviewBatch39.items.slice(0, 24).map(review => review.sourceItemId), reviewBatch38.items.filter(review => !review.verified).map(review => review.sourceItemId), "thirty-ninth batch rechecks all twenty-four current prior holds in coverage order");
+assert.deepEqual(reviewBatch39.items.slice(24).map(review => review.sourceItemId), ["6-2s-u6-e4-mission-4"], "thirty-ninth batch adds the next still-locked Unit 6 item");
+assert(reviewBatch39.items.every(review => review.sourceItemId.startsWith("6-2s-u6-") && review.candidateTypeId === null), "thirty-ninth batch is Unit 6-only with no copy candidates");
+assert(reviewBatch39.items.every(review => !review.verified && review.reason.includes("확인 필요")), "thirty-ninth batch keeps every item locked with an explicit reason");
+assert.equal(reviewBatch39.integrityPatch.itemsDirectlyCompared, 339, "thirty-ninth batch adds one unique direct comparison");
+assert.equal(reviewBatch39.integrityPatch.fixedOriginalItems, 248, "thirty-ninth batch registers one newly readable fixed original");
+assert.equal(reviewBatch39.integrityPatch.fixedOriginalVerifiedItems, 189, "thirty-ninth batch releases no additional original");
+assert.equal(reviewBatch40.items.length, 25, "fortieth review batch rechecks the current top 25 locked Unit 6 entries");
+assert.equal(reviewBatch40.items.filter(review => review.verified).length, 0, "fortieth review batch releases no unresolved original");
+assert.equal(reviewBatch40.items.filter(review => review.sourceReadable === false).length, 21, "fortieth review batch leaves twenty-one obscured sources untranscribed");
+assert.equal(reviewBatch40.items.filter(review => review.independent).length, 3, "fortieth review batch retains three independent calculations for answer comparison");
+assert.equal(reviewBatch40.items.filter(review => review.handwriting === "mismatch").length, 3, "fortieth review batch retains three handwritten-answer mismatches");
+assert.deepEqual(reviewBatch40.items.map(review => review.sourceItemId), reviewBatch39.items.map(review => review.sourceItemId), "fortieth batch rechecks the current 25 locked Unit 6 entries in coverage order");
+assert(reviewBatch40.items.every(review => review.sourceItemId.startsWith("6-2s-u6-") && review.candidateTypeId === null && !review.verified && review.reason.includes("확인 필요")), "fortieth batch keeps every unresolved Unit 6 original locked without copy candidates");
+assert.deepEqual(reviewBatch40.integrityPatch, reviewBatch39.integrityPatch, "fortieth recheck adds no unique items or integrity-count changes");
+const checkedUnit6Mission1 = G.textbookOriginal(batchTypes.get("6-2s-u6-e4-mission-1"));
+const checkedUnit6Mission1Svg = checkedUnit6Mission1?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert(checkedUnit6Mission1?.sourceExact === true
+  && checkedUnit6Mission1.prompt.includes("다음 원기둥의 겉넓이의 차를 구하여라")
+  && checkedUnit6Mission1.answer === "69.08cm²"
+  && !checkedUnit6Mission1.prompt.includes("69.08cm²")
+  && batchTypes.get("6-2s-u6-e4-mission-1").handwrittenAnswerMatches === true,
+"Unit 6 Mission 1 source prompt, two-cylinder dimensions, and independently checked handwritten result are exact");
+assert.equal((checkedUnit6Mission1Svg.match(/<ellipse\b/g) || []).length, 2, "Unit 6 Mission 1 has separate top ellipses and dashed hidden lower arcs");
+assert.deepEqual([...checkedUnit6Mission1Svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["3 cm", "5 cm", "10 cm", "5 cm", "ㄱ", "ㄴ"], "Unit 6 Mission 1 preserves the source labels and dimensions");
+assert.equal(reviewBatch38.items.find(review => review.sourceItemId === "6-2s-u6-e4-mission-2").sourceReadable, false, "Unit 6 Mission 2 stays untranscribed where handwriting obscures the half-cylinder cut boundary");
+assert.equal(batchTypes.get("6-2s-u6-e4-mission-2").reviewLocked, true, "Unit 6 Mission 2 remains locked pending exact figure review");
+assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e4-mission-2"], undefined, "Unit 6 Mission 2 has no guessed diagram or exposed answer");
+const checkedUnit6ShortestCurve = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e2-example-4"];
+const checkedUnit6ShortestCurveSvg = checkedUnit6ShortestCurve?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert(checkedUnit6ShortestCurve?.sourceExact === true && checkedUnit6ShortestCurve.answer === "", "Unit 6 Example 2-4 remains an exact answer-free locked drawing prompt");
+assert.match(checkedUnit6ShortestCurveSvg, /M350 28L252 164/);
+assert.match(checkedUnit6ShortestCurveSvg, /M350 28L448 164/);
+assert.deepEqual([...checkedUnit6ShortestCurveSvg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["A", "B", "A", "A", "B", "O"], "Unit 6 Example 2-4 retains the cone and separate sector net with source point labels");
+const checkedUnit6Sphere = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e3-mission-2"];
+assert(checkedUnit6Sphere?.sourceExact === true && checkedUnit6Sphere.prompt.includes("지름이 15cm") && checkedUnit6Sphere.answer === "", "Unit 6 Mission 2 preserves the exact text without copying the handwritten construction or answer");
+assert.equal(reviewBatch39.items.find(review => review.sourceItemId === "6-2s-u6-e3-mission-3").sourceReadable, false, "Unit 6 Mission 3 stays unregistered where the printed axial section cannot be separated from the scan marks");
+assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e3-mission-3"], undefined, "Unit 6 Mission 3 has no approximate reconstructed figure");
+assert.equal(reviewBatch39.items.find(review => review.sourceItemId === "6-2s-u6-e4-example-4").sourceReadable, false, "Unit 6 Example 4-4 is not registered with an approximate 3D cutout diagram");
+assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e4-example-4"], undefined, "Unit 6 Example 4-4 has no guessed figure registered");
 for (const review of latestReviews.values()) {
   const type = batchTypes.get(review.sourceItemId);
   const original = window.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId];
@@ -995,6 +1329,13 @@ assert(checkedUnit4Exploration?.sourceExact === true
   && checkedUnit4Exploration.prompt.includes("언니가 낸 돈이 15000원일 때")
   && !checkedUnit4Exploration.prompt.includes("150000원")
   && checkedUnit4Exploration.answer === "", "Unit 4 concept exploration 5 preserves the printed amount without publishing an answer");
+const checkedUnit4Mission2 = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u4-e4-mission-2"];
+const checkedUnit4Mission2Svg = checkedUnit4Mission2?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert(checkedUnit4Mission2?.sourceExact === true && checkedUnit4Mission2.answer === "", "Unit 4 Mission 2 remains an exact, answer-free locked original");
+assert.equal((checkedUnit4Mission2Svg.match(/<path\b/g) || []).length, 1, "Unit 4 Mission 2 has one connected rectangular boundary");
+assert.equal((checkedUnit4Mission2Svg.match(/<line\b/g) || []).length, 1, "Unit 4 Mission 2 has exactly one interior dividing segment");
+assert.match(checkedUnit4Mission2Svg, /<line x1="135" y1="24" x2="211" y2="164"/, "Unit 4 Mission 2 diagonal endpoints match the source position and direction");
+assert.deepEqual([...checkedUnit4Mission2Svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["ㄱ", "ㄴ", "ㄹ", "ㄷ", "ㅁ", "ㅂ", "(가)", "(나)"], "Unit 4 Mission 2 preserves the six point names and two region labels");
 const checkedUnit4Mission6 = G.textbookOriginal(batchTypes.get("6-2s-u4-e2-mission-6"));
 assert(checkedUnit4Mission6?.sourceExact === true
   && checkedUnit4Mission6.prompt.includes("aria-label=\"4분의 3\"")
@@ -1002,12 +1343,120 @@ assert(checkedUnit4Mission6?.sourceExact === true
   && checkedUnit4Mission6.answer === "28:5"
   && window.HSE_TEXTBOOK_ORIGINALS["6-2s-u4-e2-mission-6"].handwrittenAnswerMatches === true,
 "Unit 4 Mission 6 preserves the printed spent fraction and independently checked response");
+const checkedUnit4Mission5Type = batchTypes.get("6-2s-u4-e5-mission-5");
+const checkedUnit4Mission5 = G.textbookOriginal(checkedUnit4Mission5Type);
+assert(checkedUnit4Mission5?.sourceExact === true
+  && checkedUnit4Mission5.prompt.includes("63개를 사고 13500원을 지불했다")
+  && checkedUnit4Mission5.prompt.includes("사탕 5개의 가격과 초콜릿 4개의 가격이 같았다")
+  && checkedUnit4Mission5.answer === "200원"
+  && checkedUnit4Mission5Type.independentAnswerCalculated === true
+  && checkedUnit4Mission5Type.handwrittenAnswerMatches === true
+  && !checkedUnit4Mission5.prompt.includes("200원"),
+"Unit 4 Mission 5 preserves the exact printed prompt and only releases the independently checked handwritten match");
+const checkedUnit4Overlap = G.textbookOriginal(batchTypes.get("6-2s-u4-e2-mission-4"));
+const checkedUnit4OverlapSvg = checkedUnit4Overlap.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+assert(checkedUnit4OverlapSvg, "Unit 4 Mission 4 overlap diagram is rendered");
+assert.match(checkedUnit4OverlapSvg, /<rect x="92" y="112" width="82" height="82"/, "Unit 4 Mission 4 second figure is a square");
+assert.match(checkedUnit4OverlapSvg, /M34 18L34 194L174 194Z/, "Unit 4 Mission 4 first figure is a right triangle with source orientation");
+assert.match(checkedUnit4OverlapSvg, /M92 112L108\.75 112L174 194L92 194Z/, "Unit 4 Mission 4 shading is clipped to the actual intersection");
+assert.deepEqual([...checkedUnit4OverlapSvg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(match => match[1].trim()), ["㉮", "㉯"], "Unit 4 Mission 4 retains only the two source figure labels");
+const checkedUnit4Circles = G.textbookOriginal(batchTypes.get("6-2s-u4-e4-mission-4"));
+const checkedUnit4CirclesSvg = checkedUnit4Circles.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+assert(checkedUnit4CirclesSvg, "Unit 4 Mission 4 three-circle diagram is rendered");
+assert.equal((checkedUnit4CirclesSvg.match(/<clipPath\b/g) || []).length, 3, "Unit 4 Mission 4 common shading is clipped to all three circles");
+assert.match(checkedUnit4CirclesSvg, /pattern id="source62-u4-e4m4-dots" width="2" height="2"/, "Unit 4 Mission 4 uses dense source-matched shading for the common region");
+assert.deepEqual([...checkedUnit4CirclesSvg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(match => match[1].trim()), ["㉠", "㉡", "㉢"], "Unit 4 Mission 4 retains the source circle labels");
+const checkedU5SevenCircles = G.textbookOriginal(batchTypes.get("6-2s-u5-e1-mission-5"));
+const checkedU5SevenSvg = checkedU5SevenCircles?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert.equal((checkedU5SevenSvg.match(/data-can-circle=/g) || []).length, 7, "Unit 5 Mission 5 has exactly seven printed circles");
+assert.equal((checkedU5SevenSvg.match(/<path d="M85 28H145A30 30/g) || []).length, 1, "Unit 5 Mission 5 rope follows the rounded outer hull of its 2-3-2 circle stack");
+assert.equal((checkedU5SevenSvg.match(/A30 30/g) || []).length, 6, "Unit 5 Mission 5 rope preserves six rounded corner arcs");
+const checkedU5FourCircles = G.textbookOriginal(batchTypes.get("6-2s-u5-e1-mission-4"));
+const checkedU5FourSvg = checkedU5FourCircles?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert.deepEqual([...checkedU5FourSvg.matchAll(/data-circle-position="([^"]+)"/g)].map(match => match[1]), ["top", "right", "bottom", "left"], "Unit 5 Mission 4 preserves the source's four-circle cross arrangement");
+assert.equal((checkedU5FourSvg.match(/data-outer-perimeter-arc=/g) || []).length, 4, "Unit 5 Mission 4 marks all four exterior arcs");
+assert.equal((checkedU5FourSvg.match(/data-arc-degrees="270"/g) || []).length, 4, "Unit 5 Mission 4 gives each outer arc its source three-quarter-circle span");
+assert(checkedU5FourCircles?.sourceExact === true && checkedU5FourCircles.answer === "270cm" && !checkedU5FourCircles.prompt.includes("270cm"), "Unit 5 Mission 4 independently checked perimeter matches the handwritten answer without exposing it");
+const checkedU5Fan = G.textbookOriginal(batchTypes.get("6-2s-u5-e2-mission-4"));
+const checkedU5FanSvg = checkedU5Fan?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert.equal((checkedU5FanSvg.match(/data-diameter="true"/g) || []).length, 5, "Unit 5 Mission 4 draws exactly five diameters");
+assert.equal((checkedU5FanSvg.match(/data-shaded-sector=/g) || []).length, 5, "Unit 5 Mission 4 shades exactly five sectors");
+const checkedU5Mirror = G.textbookOriginal(batchTypes.get("6-2s-u5-e2-mission-5"));
+const checkedU5MirrorSvg = checkedU5Mirror?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert.equal((checkedU5MirrorSvg.match(/data-sticker-index=/g) || []).length, 24, "Unit 5 Mission 5 preserves all twenty-four stickers");
+const checkedU5Grid = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u5-e2-example-3"];
+const checkedU5GridSvg = checkedU5Grid?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
+assert.equal((checkedU5GridSvg.match(/data-equal-circle=/g) || []).length, 9, "Unit 5 Example 2-3 preserves the three-by-three circle arrangement");
+const checkedU5Overlap = G.textbookOriginal(batchTypes.get("6-2s-u5-e3-example-1"));
+assert(checkedU5Overlap?.sourceExact === true && checkedU5Overlap.answer === "14.25cm²" && !checkedU5Overlap.prompt.includes("14.25cm²"), "Unit 5 Example 3-1 releases the exact shaded-overlap original without exposing its answer");
+const checkedU5TextOrder = G.textbookOriginal(batchTypes.get("6-2s-u5-e2-mission-3"));
+assert.deepEqual([...checkedU5TextOrder.prompt.matchAll(/<p>([^<]+)<\/p>/g)].slice(1).map(match => match[1].trim()), ["㉠ 반지름이 5cm인 원", "㉡ 지름이 14cm인 원", "㉢ 원주가 50.24cm인 원", "㉣ 넓이가 113.04cm²인 원"], "Unit 5 Mission 3 preserves all four printed choices in order");
 const checkedOriginal = G.textbookOriginal(allTypes.find(type => type.sourceItemId === "6-2s-u1-e1-example-1"));
 assert(checkedOriginal && checkedOriginal.sourceExact === true && checkedOriginal.prompt.includes("㉮÷㉯"), "1st-unit example 1-1 exact original is available");
 assert.equal(checkedOriginal.publisherAnswerVerified, false, "publisher answer verification remains explicitly pending");
 assert.equal(checkedOriginal.officialAnswerVerified, false, "official answer verification remains explicitly pending");
 const checkedUnit3Original = G.textbookOriginal(allTypes.find(type => type.sourceItemId === "6-2s-u3-e2-example-1"));
 assert(checkedUnit3Original?.sourceExact === true && checkedUnit3Original.prompt.includes("여섯 번째 모양"), "Unit 3 example 2-1 exact original is available");
+const checkedUnit3StackSvg = checkedUnit3Original.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+assert(checkedUnit3StackSvg, "Unit 3 example 2-1 staircase diagram is rendered");
+const stackCubes = [...checkedUnit3StackSvg.matchAll(/<g data-stack-step="(\d+)" data-cube-column="(\d+)" data-cube-level="(\d+)"[^>]*>([\s\S]*?)<\/g>/g)]
+  .map(match => ({ stage: Number(match[1]), column: Number(match[2]), level: Number(match[3]), markup: match[4] }));
+const expectedStackCounts = [1, 3, 6, 10, 15];
+const expectedStackHeights = [[1], [1, 2], [1, 2, 3], [4, 3, 2, 1], [5, 4, 3, 2, 1]];
+assert.equal((checkedUnit3StackSvg.match(/data-cube="true"/g) || []).length, 35, "Unit 3 example 2-1 marks all thirty-five rendered cubes");
+for (let stage = 1; stage <= expectedStackCounts.length; stage += 1) {
+  const cubes = stackCubes.filter(cube => cube.stage === stage);
+  assert.equal(cubes.length, expectedStackCounts[stage - 1], `Unit 3 example 2-1 stage ${stage} visible cube count`);
+  const heights = Array.from({ length: stage }, (_, column) => cubes.filter(cube => cube.column === column).length);
+  assert.deepEqual(heights, expectedStackHeights[stage - 1], `Unit 3 example 2-1 stage ${stage} preserves its source column heights and direction`);
+  const drawOrder = cubes.map(cube => [cube.column, cube.level]);
+  const expectedDrawOrder = stage <= 3
+    ? Array.from({ length: stage }, (_, column) => stage - 1 - column).flatMap(column => Array.from({ length: expectedStackHeights[stage - 1][column] }, (_, level) => [column, level]))
+    : Array.from({ length: stage }, (_, column) => column).flatMap(column => Array.from({ length: expectedStackHeights[stage - 1][column] }, (_, level) => [column, level]));
+  assert.deepEqual(drawOrder, expectedDrawOrder, `Unit 3 example 2-1 stage ${stage} uses back-to-front painter order`);
+  const coordinates = new Set(cubes.map(cube => `${cube.column},${cube.level}`));
+  assert.equal(coordinates.size, cubes.length, `Unit 3 example 2-1 stage ${stage} has no duplicate cubes`);
+  for (const cube of cubes) {
+    assert(cube.level >= 0 && cube.level < expectedStackHeights[stage - 1][cube.column], `Unit 3 example 2-1 stage ${stage} cube lies in its filled column`);
+    const topPoints = cube.markup.match(/<polygon points="([^"]+)"/);
+    assert(topPoints, `Unit 3 example 2-1 stage ${stage} cube has an opaque top face`);
+    const firstPoint = topPoints[1].match(/^([-+\d.]+),([-+\d.]+)/);
+    assert(firstPoint, `Unit 3 example 2-1 stage ${stage} top face has a measurable origin`);
+    const originY = stage <= 3 ? 146 : 146 - (stage - 1) * 9;
+    const columnDepth = stage <= 3 ? -cube.column * 9 : cube.column * 9;
+    assert(Math.abs(Number(firstPoint[1]) - (18 + cube.column * Math.sqrt(3) * 9)) < 0.001, `Unit 3 example 2-1 stage ${stage} cube has the right-back horizontal pitch`);
+    assert(Math.abs(Number(firstPoint[2]) - (originY + columnDepth - (cube.level + 1) * 18)) < 0.001, `Unit 3 example 2-1 stage ${stage} cube uses its source-directed isometric grid position`);
+    assert.equal((cube.markup.match(/<polygon\b/g) || []).length, 3, `Unit 3 example 2-1 stage ${stage} cube draws only its three visible faces`);
+    const faceEdges = [...cube.markup.matchAll(/<polygon points="([^"]+)"/g)].flatMap(match => {
+      const points = match[1].split(" ").map(point => point.split(",").map(Number));
+      return points.map((point, index) => {
+        const next = points[(index + 1) % points.length];
+        return Math.hypot(next[0] - point[0], next[1] - point[1]);
+      });
+    });
+    assert(faceEdges.every(length => Math.abs(length - 18) < 0.01), `Unit 3 example 2-1 stage ${stage} projected cube edges are equal`);
+    assert.match(cube.markup, /fill="#fff" fill-opacity="1"/);
+    assert.match(cube.markup, /fill="#ddd" fill-opacity="1"/);
+    assert.match(cube.markup, /fill="#f4f4f4" fill-opacity="1"/);
+    assert(!/stroke-dasharray|<line\b|<path\b/.test(cube.markup), `Unit 3 example 2-1 stage ${stage} has no dashed or hidden edges`);
+  }
+  const pending = [cubes[0]];
+  const connected = new Set([`${cubes[0].column},${cubes[0].level}`]);
+  while (pending.length) {
+    const { column, level } = pending.pop();
+    for (const next of [[column - 1, level], [column + 1, level], [column, level - 1], [column, level + 1]]) {
+      const key = next.join(",");
+      if (coordinates.has(key) && !connected.has(key)) { connected.add(key); pending.push({ column: next[0], level: next[1] }); }
+    }
+  }
+  assert.equal(connected.size, cubes.length, `Unit 3 example 2-1 stage ${stage} cubes form one connected solid`);
+}
+const stackLabels = [...checkedUnit3StackSvg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)];
+assert.deepEqual(stackLabels.map(match => match[2].trim()), ["첫째", "둘째", "셋째", "넷째", "다섯째", "…"], "Unit 3 example 2-1 labels and trailing ellipsis contain no added values or hints");
+assert.deepEqual(stackLabels.slice(0, 5).map(match => [match[1].match(/\bx="([^"]+)/)?.[1], match[1].match(/\by="([^"]+)/)?.[1]]), [["33.588", "202"], ["41.383", "202"], ["49.177", "202"], ["56.971", "202"], ["64.765", "202"]], "Unit 3 example 2-1 labels are centered below each shape");
+assert.match(checkedUnit3StackSvg, /viewBox="0 0 820 220"/);
+assert(146 - 4 * 9 - 4 * 18 - 9 > 0, "Unit 3 example 2-1 fifth shape stays within the SVG top edge");
+assert(!checkedUnit3StackSvg.includes("stroke-dasharray"), "Unit 3 example 2-1 hides back edges instead of drawing them as hidden lines");
 assert.equal(checkedUnit3Original.answer, "21개", "Unit 3 example 2-1 independently checked answer is registered");
 assert.equal(checkedUnit3Original.publisherAnswerVerified, false, "Unit 3 publisher answer verification remains pending");
 const checkedUnit3TableOriginal = G.textbookOriginal(allTypes.find(type => type.sourceItemId === "6-2s-u3-e3-example-3"));

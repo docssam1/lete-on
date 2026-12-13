@@ -42,7 +42,7 @@ withServer(async base => {
       const exactType = types.find(type => type.sourceItemId === "6-2s-u1-e1-example-1");
       const exactOriginal = HSE_GENERATORS.textbookOriginal?.(exactType);
       const allReviewItems = [...(HSE_SILRYEOK_BATCH1?.items || []), ...(HSE_SILRYEOK_BATCH2?.items || []), ...(HSE_SILRYEOK_BATCH3?.items || []), ...(HSE_SILRYEOK_BATCH4?.items || []), ...(HSE_SILRYEOK_BATCH5?.items || []), ...(HSE_SILRYEOK_BATCH6?.items || []), ...(HSE_SILRYEOK_BATCH7?.items || []), ...(HSE_SILRYEOK_BATCH8?.items || []), ...(HSE_SILRYEOK_BATCH9?.items || []), ...(HSE_SILRYEOK_BATCH10?.items || []), ...(HSE_SILRYEOK_BATCH11?.items || []), ...(HSE_SILRYEOK_BATCH12?.items || []), ...(HSE_SILRYEOK_BATCH13?.items || []), ...(HSE_SILRYEOK_BATCH14?.items || []), ...(HSE_SILRYEOK_BATCH15?.items || []), ...(HSE_SILRYEOK_BATCH16?.items || []), ...(HSE_SILRYEOK_BATCH17?.items || []), ...(HSE_SILRYEOK_BATCH18?.items || []), ...(HSE_SILRYEOK_BATCH19?.items || []), ...(HSE_SILRYEOK_BATCH20?.items || []), ...(HSE_SILRYEOK_BATCH21?.items || []), ...(HSE_SILRYEOK_BATCH22?.items || [])];
-      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || [])].map(item => [item.sourceItemId, item])).values()];
+      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || []), ...(HSE_SILRYEOK_BATCH31?.items || []), ...(HSE_SILRYEOK_BATCH32?.items || []), ...(HSE_SILRYEOK_BATCH33?.items || []), ...(HSE_SILRYEOK_BATCH34?.items || []), ...(HSE_SILRYEOK_BATCH35?.items || []), ...(HSE_SILRYEOK_BATCH36?.items || []), ...(HSE_SILRYEOK_BATCH37?.items || []), ...(HSE_SILRYEOK_BATCH38?.items || []), ...(HSE_SILRYEOK_BATCH39?.items || [])].map(item => [item.sourceItemId, item])).values()];
       const batch14Reviews = HSE_SILRYEOK_BATCH14?.items || [];
       const batch14Released = batch14Reviews.filter(item => item.verified);
       const batch14ReadyCount = batch14Released.filter(review => {
@@ -155,6 +155,74 @@ withServer(async base => {
         const original = HSE_GENERATORS.textbookOriginal?.(type);
         return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
       }).length;
+      const batch31Reviews = HSE_SILRYEOK_BATCH31?.items || [];
+      const batch31Released = batch31Reviews.filter(item => item.verified);
+      const batch31ReadyCount = batch31Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch32Reviews = HSE_SILRYEOK_BATCH32?.items || [];
+      const batch32Released = batch32Reviews.filter(item => item.verified);
+      const batch32ReadyCount = batch32Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch33Reviews = HSE_SILRYEOK_BATCH33?.items || [];
+      const batch33Released = batch33Reviews.filter(item => item.verified);
+      const batch33ReadyCount = batch33Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch34Reviews = HSE_SILRYEOK_BATCH34?.items || [];
+      const batch34Released = batch34Reviews.filter(item => item.verified);
+      const batch34ReadyCount = batch34Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch35Reviews = HSE_SILRYEOK_BATCH35?.items || [];
+      const batch35Released = batch35Reviews.filter(item => item.verified);
+      const batch35ReadyCount = batch35Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch37Reviews = HSE_SILRYEOK_BATCH37?.items || [];
+      const batch37Released = batch37Reviews.filter(item => item.verified);
+      const batch37ReadyCount = batch37Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch38Reviews = HSE_SILRYEOK_BATCH38?.items || [];
+      const batch38Released = batch38Reviews.filter(item => item.verified);
+      const batch38ReadyCount = batch38Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch39Reviews = HSE_SILRYEOK_BATCH39?.items || [];
+      const batch39Released = batch39Reviews.filter(item => item.verified);
+      const batch39ReadyCount = batch39Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      const batch40Reviews = HSE_SILRYEOK_BATCH40?.items || [];
+      const batch40Released = batch40Reviews.filter(item => item.verified);
+      const batch40ReadyCount = batch40Released.filter(review => {
+        const type = allTypes.find(candidate => candidate.sourceItemId === review.sourceItemId);
+        const original = HSE_GENERATORS.textbookOriginal?.(type);
+        return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly === true && original?.sourceExact === true && original.answer && original.solution);
+      }).length;
+      for (const review of batch40Reviews) {
+        const index = reviewItems.findIndex(item => item.sourceItemId === review.sourceItemId);
+        if (index >= 0) reviewItems[index] = review;
+        else reviewItems.push(review);
+      }
       const batchPromptCount = reviewItems.filter(item => HSE_TEXTBOOK_ORIGINALS?.[item.sourceItemId]?.sourceExact === true && HSE_TEXTBOOK_ORIGINALS[item.sourceItemId].prompt).length;
       const lockedBatchWithAnswer = reviewItems.filter(item => !item.verified && HSE_TEXTBOOK_ORIGINALS?.[item.sourceItemId]?.answer).length;
       const exactOriginalReady = Boolean(exactOriginal?.sourceExact === true
@@ -266,6 +334,33 @@ withServer(async base => {
         batch30ReviewCount: batch30Reviews.length,
         batch30ReleasedCount: batch30Released.length,
         batch30ReadyCount,
+        batch31ReviewCount: batch31Reviews.length,
+        batch31ReleasedCount: batch31Released.length,
+        batch31ReadyCount,
+        batch32ReviewCount: batch32Reviews.length,
+        batch32ReleasedCount: batch32Released.length,
+        batch32ReadyCount,
+        batch33ReviewCount: batch33Reviews.length,
+        batch33ReleasedCount: batch33Released.length,
+        batch33ReadyCount,
+        batch34ReviewCount: batch34Reviews.length,
+        batch34ReleasedCount: batch34Released.length,
+        batch34ReadyCount,
+        batch35ReviewCount: batch35Reviews.length,
+        batch35ReleasedCount: batch35Released.length,
+        batch35ReadyCount,
+        batch37ReviewCount: batch37Reviews.length,
+        batch37ReleasedCount: batch37Released.length,
+        batch37ReadyCount,
+        batch38ReviewCount: batch38Reviews.length,
+        batch38ReleasedCount: batch38Released.length,
+        batch38ReadyCount,
+        batch39ReviewCount: batch39Reviews.length,
+        batch39ReleasedCount: batch39Released.length,
+        batch39ReadyCount,
+        batch40ReviewCount: batch40Reviews.length,
+        batch40ReleasedCount: batch40Released.length,
+        batch40ReadyCount,
         batchPromptCount,
         lockedBatchWithAnswer,
         copied,
@@ -281,13 +376,13 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 208, "checked Unit 4 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingMainCount, 180, "checked Unit 6 originals are released while unresolved main items remain locked");
     assert.equal(model.pendingPracticeCount, 551, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
     assert.equal(model.locked.length, 13, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
-    assert.equal(model.fixedOriginals, 52, "copy mismatch items use only checked fixed originals");
-    assert.equal(model.batchReviewCount, 260, "thirty review batches' unique entries");
+    assert.equal(model.fixedOriginals, 52, "the 1st-unit copy mismatch items use only checked fixed originals");
+    assert.equal(model.batchReviewCount, 339, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
     assert.equal(model.batch4ReviewCount, 25, "fourth review batch entries");
@@ -348,7 +443,34 @@ withServer(async base => {
     assert.equal(model.batch30ReviewCount, 25, "the sixth Unit 4 batch rechecks 24 holds and adds the next item");
     assert.equal(model.batch30ReleasedCount, 1, "the sixth Unit 4 batch releases one checked original");
     assert.equal(model.batch30ReadyCount, 1, "the released sixth-batch original is registered");
-    assert.equal(model.batchPromptCount, 210, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.batch31ReviewCount, 25, "the seventh Unit 4 batch rechecks 24 holds and adds the next item");
+    assert.equal(model.batch31ReleasedCount, 1, "the seventh Unit 4 batch releases one checked original");
+    assert.equal(model.batch31ReadyCount, 1, "the released seventh-batch original is registered");
+    assert.equal(model.batch32ReviewCount, 25, "the eighth Unit 4 batch rechecks 24 holds and adds the next item");
+    assert.equal(model.batch32ReleasedCount, 0, "the eighth Unit 4 batch keeps every unresolved item locked");
+    assert.equal(model.batch32ReadyCount, 0, "the eighth Unit 4 batch registers no unverified original");
+    assert.equal(model.batch33ReviewCount, 25, "the ninth Unit 4 batch rechecks the top 25 locked entries");
+    assert.equal(model.batch33ReleasedCount, 0, "the ninth Unit 4 batch keeps all unresolved items locked");
+    assert.equal(model.batch33ReadyCount, 0, "the ninth Unit 4 batch registers no unverified original");
+    assert.equal(model.batch34ReviewCount, 25, "the first Unit 5 batch processes the top 25 locked entries");
+    assert.equal(model.batch34ReleasedCount, 10, "the first Unit 5 batch releases only matching independently checked originals");
+    assert.equal(model.batch34ReadyCount, 10, "all ten released Unit 5 originals are registered");
+    assert.equal(model.batch35ReviewCount, 25, "the second Unit 5 batch rechecks the held top entries and adds the next locked entries");
+    assert.equal(model.batch35ReleasedCount, 0, "the second Unit 5 batch releases no unresolved original");
+    assert.equal(model.batch35ReadyCount, 0, "no unchecked Unit 5 original is exposed as ready");
+    assert.equal(model.batch37ReviewCount, 25, "thirty-seventh review batch entries");
+    assert.equal(model.batch37ReleasedCount, 16, "the first Unit 6 batch releases only matched original answers");
+    assert.equal(model.batch37ReadyCount, 16, "all released Unit 6 originals are registered exactly");
+    assert.equal(model.batch38ReviewCount, 25, "thirty-eighth review batch rechecks the top 25 locked Unit 6 entries");
+    assert.equal(model.batch38ReleasedCount, 1, "the second Unit 6 batch releases only the fully checked original");
+    assert.equal(model.batch38ReadyCount, 1, "the one second-batch release has an exact registered original");
+    assert.equal(model.batch39ReviewCount, 25, "the third Unit 6 batch rechecks the current top 25 locked entries");
+    assert.equal(model.batch39ReleasedCount, 0, "the third Unit 6 batch keeps every unresolved item locked");
+    assert.equal(model.batch39ReadyCount, 0, "the third Unit 6 batch exposes no unchecked answer");
+    assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
+    assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
+    assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
+    assert.equal(model.batchPromptCount, 248, "readable reviewed originals have exact registered prompts");
     assert.equal(model.lockedBatchWithAnswer, 0, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
@@ -601,11 +723,17 @@ withServer(async base => {
     const releasedUnit3Original = await page.locator("#problemView .question-item").evaluate(item => ({
       typeId: item.dataset.typeId,
       prompt: item.querySelector(".question-prompt")?.textContent.replace(/\s+/g, " ").trim(),
-      svgCount: item.querySelectorAll(".question-prompt svg").length
+      svgCount: item.querySelectorAll(".question-prompt svg").length,
+      cubeCounts: [1, 2, 3, 4, 5].map(stage => item.querySelectorAll(`.question-prompt [data-stack-step="${stage}"]`).length),
+      labels: [...item.querySelectorAll(".question-prompt svg text")].map(label => label.textContent.trim()),
+      labelPositions: [...item.querySelectorAll(".question-prompt svg text")].slice(0, 5).map(label => [label.getAttribute("x"), label.getAttribute("y")])
     }));
     assert.equal(releasedUnit3Original.typeId, "6-2s-u3-t13");
     assert.match(releasedUnit3Original.prompt, /여섯 번째 모양/);
     assert(releasedUnit3Original.svgCount > 0, "Unit 3 exact staircase diagram renders in the actual worksheet");
+    assert.deepEqual(releasedUnit3Original.cubeCounts, [1, 3, 6, 10, 15], "Unit 3 staircase cube counts render in the worksheet");
+    assert.deepEqual(releasedUnit3Original.labels, ["첫째", "둘째", "셋째", "넷째", "다섯째", "…"], "Unit 3 staircase labels and ellipsis render without added numeric hints");
+    assert.deepEqual(releasedUnit3Original.labelPositions, [["33.588", "202"], ["41.383", "202"], ["49.177", "202"], ["56.971", "202"], ["64.765", "202"]], "Unit 3 staircase labels are centered below each connected shape");
     assert(!releasedUnit3Original.prompt.includes("21개"), "Unit 3 answer is not exposed in the problem prompt");
     await page.click("#backButton");
     await batch21Question.uncheck();
@@ -820,10 +948,16 @@ withServer(async base => {
     const releasedUnit4Diagram = await page.locator("#problemView .question-item").evaluate(item => ({
       typeId: item.dataset.typeId,
       prompt: item.querySelector(".question-prompt")?.textContent.replace(/\s+/g, " ").trim(),
-      svgCount: item.querySelectorAll(".question-prompt svg").length
+      svgCount: item.querySelectorAll(".question-prompt svg").length,
+      squareSize: (() => { const square = item.querySelector(".question-prompt svg rect"); return square ? [square.getAttribute("width"), square.getAttribute("height")] : []; })(),
+      overlapPath: item.querySelector('.question-prompt svg path[fill="url(#source62u4dots)"]')?.getAttribute("d"),
+      labels: [...item.querySelectorAll(".question-prompt svg text")].map(label => label.textContent.trim())
     }));
     assert.equal(releasedUnit4Diagram.typeId, "6-2s-u4-t20");
     assert(releasedUnit4Diagram.prompt.includes("직각삼각형") && releasedUnit4Diagram.svgCount > 0, "Unit 4 overlap diagram renders in the exact original");
+    assert.deepEqual(releasedUnit4Diagram.squareSize, ["82", "82"], "Unit 4 second figure renders with equal square sides");
+    assert.equal(releasedUnit4Diagram.overlapPath, "M92 112L108.75 112L174 194L92 194Z", "Unit 4 shaded polygon is the exact triangle-square intersection");
+    assert.deepEqual(releasedUnit4Diagram.labels, ["㉮", "㉯"], "Unit 4 overlap labels render without added values");
     assert(!releasedUnit4Diagram.prompt.includes("64%"), "Unit 4 diagram answer is not exposed in the problem prompt");
     await page.click("#backButton");
     await unit4Diagram.uncheck();
@@ -848,12 +982,25 @@ withServer(async base => {
       const rendered = await page.locator("#problemView .question-item").evaluate(item => ({
         typeId: item.dataset.typeId,
         prompt: item.querySelector(".question-prompt")?.textContent.replace(/\s+/g, " ").trim(),
-        svgCount: item.querySelectorAll(".question-prompt svg").length
+        svgCount: item.querySelectorAll(".question-prompt svg").length,
+        sourceFigure: (() => {
+          const svg = item.querySelector(".question-prompt svg");
+          if (!svg) return null;
+          return {
+            circles: svg.querySelectorAll(":scope > circle").length,
+            clipPaths: svg.querySelectorAll("clipPath").length,
+            labels: [...svg.querySelectorAll("text")].map(label => label.textContent.trim()),
+            denseCommonPattern: svg.querySelector('pattern[id="source62-u4-e4m4-dots"]')?.getAttribute("width") === "2"
+          };
+        })()
       }));
       assert.equal(rendered.typeId, check.id);
       assert(rendered.prompt.includes(check.include), `${check.id} exact-source prompt renders`);
       assert(!rendered.prompt.includes(check.answer), `${check.id} answer is not exposed in the problem prompt`);
-      if (check.hasSvg) assert(rendered.svgCount > 0, `${check.id} source circle diagram renders`);
+      if (check.hasSvg) {
+        assert(rendered.svgCount > 0, `${check.id} source circle diagram renders`);
+        assert.deepEqual(rendered.sourceFigure, { circles: 3, clipPaths: 3, labels: ["㉠", "㉡", "㉢"], denseCommonPattern: true }, `${check.id} preserves the three labeled circles and their dark common area`);
+      }
       await page.click("#backButton");
       await checkbox.uncheck();
     }
@@ -937,6 +1084,95 @@ withServer(async base => {
       };
     });
     assert.deepEqual(batch30State, { total: 25, released: 1, held: 24, unreadable: 13, releasedReady: true, heldLocked: true }, "batch 30 releases only the corrected exact original and holds unresolved sources without answers");
+    const batch31State = await page.evaluate(() => {
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const reviews = HSE_SILRYEOK_BATCH31?.items || [];
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        releasedReady: released.every(review => {
+          const type = types.find(item => item.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
+        }),
+        heldLocked: held.every(review => {
+          const type = types.find(item => item.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
+              : type.fixedOriginalRegistered === true && original?.sourceExact === true && original.answer === ""));
+        })
+      };
+    });
+    assert.deepEqual(batch31State, { total: 25, released: 1, held: 24, unreadable: 13, releasedReady: true, heldLocked: true }, "batch 31 releases only the exact original with matching independent and handwritten answers");
+    const batch32State = await page.evaluate(() => {
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const reviews = HSE_SILRYEOK_BATCH32?.items || [];
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: reviews.filter(review => review.verified).length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        heldLocked: held.every(review => {
+          const type = types.find(item => item.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
+              : type.fixedOriginalRegistered === true && original?.sourceExact === true && original.answer === ""));
+        })
+      };
+    });
+    assert.deepEqual(batch32State, { total: 25, released: 0, held: 25, unreadable: 14, heldLocked: true }, "batch 32 keeps all unresolved originals locked and does not expose answers");
+    const batch33State = await page.evaluate(() => {
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const reviews = HSE_SILRYEOK_BATCH33?.items || [];
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: reviews.filter(review => review.verified).length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        heldLocked: held.every(review => {
+          const type = types.find(item => item.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
+              : type.fixedOriginalRegistered === true && original?.sourceExact === true && original.answer === ""));
+        })
+      };
+    });
+    assert.deepEqual(batch33State, { total: 25, released: 0, held: 25, unreadable: 14, heldLocked: true }, "batch 33 keeps unresolved originals locked and does not expose answers");
+    const batch31Mission5 = page.locator('#typeList input[data-type-id="6-2s-u4-t54"]');
+    await page.selectOption("#compositionOriginalCount", "1");
+    await page.selectOption("#compositionSimilarCount", "0");
+    await batch31Mission5.check();
+    await page.click("#generateButton");
+    await page.waitForFunction(() => document.querySelector("#problemView .question-item")?.dataset.typeId === "6-2s-u4-t54");
+    const releasedBatch31Mission5 = await page.locator("#problemView .question-item").evaluate(item => ({
+      typeId: item.dataset.typeId,
+      prompt: item.querySelector(".question-prompt")?.textContent.replace(/\s+/g, " ").trim(),
+      svgCount: item.querySelectorAll(".question-prompt svg").length,
+      registeredAnswer: HSE_TEXTBOOK_ORIGINALS?.["6-2s-u4-e5-mission-5"]?.answer
+    }));
+    assert.equal(releasedBatch31Mission5.typeId, "6-2s-u4-t54");
+    assert(releasedBatch31Mission5.prompt.includes("63개를 사고 13500원을 지불했다")
+      && releasedBatch31Mission5.prompt.includes("사탕 5개의 가격과 초콜릿 4개의 가격이 같았다"), "batch 31 prompt preserves the exact printed counts and price condition");
+    assert.equal(releasedBatch31Mission5.svgCount, 0, "batch 31 text-only source does not gain an invented figure");
+    assert.equal(releasedBatch31Mission5.registeredAnswer, "200원");
+    assert(!releasedBatch31Mission5.prompt.includes("200원"), "batch 31 answer is not exposed in the problem prompt");
+    if (process.env.HSE_UNIT4_BATCH7_COMPARE_CAPTURE) {
+      await page.locator("#problemView .question-item .question-prompt").screenshot({ path: process.env.HSE_UNIT4_BATCH7_COMPARE_CAPTURE });
+    }
+    await page.click("#backButton");
+    await batch31Mission5.uncheck();
     const heldUnit4Exploration = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const type = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types)).find(item => item.sourceItemId === "6-2s-u4-e5-exploration");
@@ -946,7 +1182,234 @@ withServer(async base => {
         && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
     });
     assert.equal(heldUnit4Exploration, true, "the two-part Unit 4 exploration remains transcribed but locked because one handwritten response conflicts");
+    await page.selectOption("#unitFilter", "6-2s-u5");
+    const activeUnit5 = [
+      ["6-2s-u5-t5", "11.16m", false], ["6-2s-u5-t6", "45cm", true], ["6-2s-u5-t8", "39.25m", true],
+      ["6-2s-u5-t9", "굵은 선으로 표시된 바깥 둘레", true], ["6-2s-u5-t10", "13cm", true], ["6-2s-u5-t17", "20cm", true],
+      ["6-2s-u5-t19", "50.24cm", false], ["6-2s-u5-t20", "78.84cm", true], ["6-2s-u5-t21", "9.42cm", true],
+      ["6-2s-u5-t24", "정사각형 안에 사분원 2개", true]
+    ];
+    for (const [typeId, sourceText, expectsDiagram] of activeUnit5) {
+      const checkbox = page.locator(`#typeList input[data-type-id="${typeId}"]`);
+      await checkbox.check();
+      await page.selectOption("#compositionOriginalCount", "1");
+      await page.selectOption("#compositionSimilarCount", "0");
+      await page.click("#generateButton");
+      await page.waitForFunction(expected => document.querySelector("#problemView .question-item")?.dataset.typeId === expected, typeId);
+      const rendered = await page.locator("#problemView .question-item").evaluate(item => ({
+        typeId: item.dataset.typeId,
+        prompt: item.querySelector(".question-prompt")?.textContent.replace(/\s+/g, " ").trim(),
+        svgCount: item.querySelectorAll(".question-prompt svg").length,
+        sourceAnswer: HSE_TEXTBOOK_ORIGINALS?.[HSE_CURRICULUM.semesters.find(s => s.id === "6-2").units.flatMap(unit => unit.subunits.flatMap(group => group.types)).find(type => type.id === item.dataset.typeId)?.sourceItemId]?.answer
+      }));
+      assert.equal(rendered.typeId, typeId, `${typeId} selected Unit 5 original renders`);
+      assert(rendered.prompt.includes(sourceText), `${typeId} prompt preserves the source wording/data`);
+      assert.equal(rendered.svgCount > 0, expectsDiagram, `${typeId} preserves the source diagram/text-only format`);
+      assert(rendered.sourceAnswer && !rendered.prompt.includes(rendered.sourceAnswer), `${typeId} answer is held outside the problem prompt`);
+      await page.click("#backButton");
+      await checkbox.uncheck();
+    }
+    const batch34State = await page.evaluate(() => {
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const reviews = HSE_SILRYEOK_BATCH34?.items || [];
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLocked: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        })
+      };
+    });
+    assert.deepEqual(batch34State, { total: 25, released: 10, held: 15, unreadable: 10, releasedReady: true, heldLocked: true }, "batch 34 releases only exact originals with matching independent and handwritten answers");
+    const batch35State = await page.evaluate(() => {
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const reviews = HSE_SILRYEOK_BATCH35?.items || [];
+      const held = reviews.filter(review => !review.verified);
+      const trackType = types.find(type => type.sourceItemId === "6-2s-u5-e3-example-3");
+      const trackOriginal = HSE_TEXTBOOK_ORIGINALS?.["6-2s-u5-e3-example-3"];
+      return {
+        total: reviews.length,
+        released: reviews.filter(review => review.verified).length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        heldLocked: held.every(review => {
+          const type = types.find(item => item.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        }),
+        trackPromptRegisteredWithoutAnswer: Boolean(trackType?.fixedOriginalRegistered && trackOriginal?.sourceExact === true && trackOriginal.answer === ""),
+        trackStillLocked: Boolean(trackType?.reviewLocked && trackType.independentAnswerCalculated && !trackType.handwrittenAnswerMatches)
+      };
+    });
+    assert.deepEqual(batch35State, { total: 25, released: 0, held: 25, unreadable: 19, heldLocked: true, trackPromptRegisteredWithoutAnswer: true, trackStillLocked: true }, "batch 35 preserves readable source prompts while holding every unconfirmed answer");
+    const batch36State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_BATCH36?.items || [];
+      const previous = HSE_SILRYEOK_BATCH35?.items || [];
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      return {
+        total: reviews.length,
+        held: reviews.filter(review => !review.verified).length,
+        released: reviews.filter(review => review.verified).length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        sameOrder: reviews.every((review, index) => review.sourceItemId === previous[index]?.sourceItemId),
+        latestReasons: reviews.every(review => review.reason.endsWith("2026-12-13 묶음 3 재검수에서도 확인 필요가 해소되지 않아 잠금을 유지했습니다.")),
+        allLocked: reviews.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          return Boolean(type?.reviewLocked && !type.sourceVerified && type.reviewReason === review.reason
+            && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
+        }),
+        noAnswers: reviews.every(review => {
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return !original || original.answer === "";
+        })
+      };
+    });
+    assert.deepEqual(batch36State, { total: 25, held: 25, released: 0, unreadable: 19, sameOrder: true, latestReasons: true, allLocked: true, noAnswers: true }, "batch 36 rechecks the same unresolved Unit 5 entries without exposing answers");
+    const batch37State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_BATCH37?.items || [];
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const expectedIds = [
+        "6-2s-u6-e1-exploration", "6-2s-u6-e1-example-1", "6-2s-u6-e1-example-2", "6-2s-u6-e1-example-3", "6-2s-u6-e1-example-4",
+        "6-2s-u6-e1-mission-1", "6-2s-u6-e1-mission-2", "6-2s-u6-e1-mission-3", "6-2s-u6-e1-mission-4", "6-2s-u6-e1-mission-5", "6-2s-u6-e1-mission-6",
+        "6-2s-u6-e2-exploration", "6-2s-u6-e2-example-1", "6-2s-u6-e2-example-2", "6-2s-u6-e2-example-3", "6-2s-u6-e2-example-4",
+        "6-2s-u6-e2-mission-1", "6-2s-u6-e2-mission-2", "6-2s-u6-e2-mission-3", "6-2s-u6-e2-mission-4", "6-2s-u6-e2-mission-5", "6-2s-u6-e2-mission-6",
+        "6-2s-u6-e3-exploration", "6-2s-u6-e3-example-1", "6-2s-u6-e3-example-2"
+      ];
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        ordered: reviews.every((review, index) => review.sourceItemId === expectedIds[index]),
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLockedWithoutAnswers: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        }),
+        mismatchCount: reviews.filter(review => review.handwriting === "mismatch").length
+      };
+    });
+    assert.deepEqual(batch37State, { total: 25, released: 16, held: 9, unreadable: 6, ordered: true, releasedReady: true, heldLockedWithoutAnswers: true, mismatchCount: 0 }, "batch 37 only releases source-exact Unit 6 originals with matching independent and handwritten answers");
+    const batch38State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_BATCH38?.items || [];
+      const previous = (HSE_SILRYEOK_BATCH37?.items || []).filter(review => !review.verified);
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const expectedNewIds = [
+        "6-2s-u6-e3-example-3", "6-2s-u6-e3-example-4", "6-2s-u6-e3-mission-1", "6-2s-u6-e3-mission-2", "6-2s-u6-e3-mission-3", "6-2s-u6-e3-mission-4", "6-2s-u6-e3-mission-5", "6-2s-u6-e3-mission-6",
+        "6-2s-u6-e4-exploration", "6-2s-u6-e4-example-1", "6-2s-u6-e4-example-2", "6-2s-u6-e4-example-3", "6-2s-u6-e4-example-4", "6-2s-u6-e4-mission-1", "6-2s-u6-e4-mission-2", "6-2s-u6-e4-mission-3"
+      ];
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        sameOrder: reviews.slice(0, previous.length).every((review, index) => review.sourceItemId === previous[index]?.sourceItemId),
+        ordered: reviews.slice(previous.length).every((review, index) => review.sourceItemId === expectedNewIds[index]),
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLockedWithoutAnswers: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          const currentReview = (HSE_SILRYEOK_BATCH39?.items || []).find(item => item.sourceItemId === review.sourceItemId) || review;
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (currentReview.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        }),
+        mismatchCount: reviews.filter(review => review.handwriting === "mismatch").length
+      };
+    });
+    assert.deepEqual(batch38State, { total: 25, released: 1, held: 24, unreadable: 21, sameOrder: true, ordered: true, releasedReady: true, heldLockedWithoutAnswers: true, mismatchCount: 1 }, "batch 38 rechecks the nine remaining Unit 6 holds and adds sixteen source items, releasing only the fully checked original");
+    const batch39State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_BATCH39?.items || [];
+      const previous = (HSE_SILRYEOK_BATCH38?.items || []).filter(review => !review.verified);
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const expectedNewIds = ["6-2s-u6-e4-mission-4"];
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        sameOrder: reviews.slice(0, previous.length).every((review, index) => review.sourceItemId === previous[index]?.sourceItemId),
+        ordered: reviews.slice(previous.length).every((review, index) => review.sourceItemId === expectedNewIds[index]),
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLockedWithoutAnswers: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (review.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        }),
+        mismatchCount: reviews.filter(review => review.handwriting === "mismatch").length
+      };
+    });
+    assert.deepEqual(batch39State, { total: 25, released: 0, held: 25, unreadable: 21, sameOrder: true, ordered: true, releasedReady: true, heldLockedWithoutAnswers: true, mismatchCount: 3 }, "batch 39 rechecks exactly the current top 25 locked Unit 6 items without releasing unresolved sources");
+    const batch40State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_BATCH40?.items || [];
+      const previous = (HSE_SILRYEOK_BATCH39?.items || []).filter(review => !review.verified);
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        unreadable: reviews.filter(review => review.sourceReadable === false).length,
+        sameOrder: reviews.every((review, index) => review.sourceItemId === previous[index]?.sourceItemId),
+        ordered: reviews.slice(previous.length).length === 0,
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLockedWithoutAnswers: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          const currentReview = (HSE_SILRYEOK_BATCH40?.items || []).find(item => item.sourceItemId === review.sourceItemId) || review;
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && (currentReview.sourceReadable ? original?.sourceExact === true && original.answer === "" : type.fixedOriginalRegistered === false && original === undefined));
+        }),
+        mismatchCount: reviews.filter(review => review.handwriting === "mismatch").length
+      };
+    });
+    assert.deepEqual(batch40State, { total: 25, released: 0, held: 25, unreadable: 21, sameOrder: true, ordered: true, releasedReady: true, heldLockedWithoutAnswers: true, mismatchCount: 3 }, "batch 40 rechecks exactly the top 25 still-locked Unit 6 items without exposing unresolved answers");
     assert.deepEqual(errors, []);
-    console.log(`6-2 실력 브라우저 감사 통과: 본문 ${model.dataCount}개(검증 복사 ${model.copied} · 고정 원문 ${model.fixedOriginals} · 1단원 잠금 ${model.locked.length} · 2–6단원 잠금 ${model.pendingMainCount}) · 확인학습 색인 ${model.practiceCount}개(잠금 ${model.pendingPracticeCount}) · 검수 원문 ${model.batchReviewCount}개 · 묶음 30 활성화 ${model.batch30ReleasedCount}개`);
+    console.log(`6-2 실력 브라우저 감사 통과: 본문 ${model.dataCount}개(검증 복사 ${model.copied} · 고정 원문 ${model.fixedOriginals} · 1단원 잠금 ${model.locked.length} · 2–6단원 잠금 ${model.pendingMainCount}) · 확인학습 색인 ${model.practiceCount}개(잠금 ${model.pendingPracticeCount}) · 검수 원문 ${model.batchReviewCount}개 · 묶음 40 활성 ${batch40State.released} · 잠금 ${batch40State.held}`);
   } finally { await browser.close(); }
 }).catch(error => { console.error(error); process.exitCode = 1; });
