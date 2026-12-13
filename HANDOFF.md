@@ -1,8 +1,16 @@
+### 2026-12-13 · Grade 7 식·방정식 단원 모의고사
+
+- 7.EE.A 식과 상황 표현, 7.EE.B 방정식과 부등식의 자체 모의고사를 각 8문항으로 추가했다. 보딩 로드맵 ‘식·방정식’, 학년 비교와 ‘내 공부’에서 바로 연다. 제한 시간 20분은 선택이며, 같은 탭에서 답안과 시간이 복원된다. 성적 요약은 문항 응답과 기준별 정답 수를 보여 준다. [7.EE.A 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-a-mock-exam.html?locale=ko) · [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko)
+- 오답·미응답마다 풀이와 동일한 기준의 별도 워크북 문항을 연다. 같은 응시로 돌아오면 복습 완료가 표시된다. 부등식 세 문항은 빈 점·채운 점과 해의 방향을 수직선 그림으로 고른다. 시험·해설은 한국어·영어·싱가포르 중국어로 전환된다. A4 시험지는 각 4쪽이며 쪽당 두 문항과 풀이 공간이 있고 응시를 마친 뒤에도 보기에 답을 표시하지 않는다. [7학년 학습 기준](https://www.thecorestandards.org/Math/Content/7/EE/)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 문제, 채점·복습 연결과 시험지 기능을 구현했다. Codex가 16문항의 조건과 정답, 언어를 바꿔도 답이 남는지, 선택형 타이머와 시간 만료 1회 제출, 각 회차 저장 분리, A4 6종 24쪽을 확인했다. 답 배치와 수직선 보기 순서, 인쇄 버튼의 언어 갱신, 확률 교재의 로딩 완료를 기다리는 검사를 손봤다. 검수 자료는 외장 `.scratch/boarding-grade7-ee-mock-20261213`에 있다.
+- ISINJ와 翰林 자료에서 2019 AMC 12 B, 2020 AMC 12 A, 2021 봄 AMC 12 B의 재조판·영중 미리보기를 확인했다. 같은 영어 시행 책자 4회차 대조와 점수 분포 9회차, 번역본 공개 승인은 남아 있다. 외장 검수 폴더의 `source-check/verified-candidates.md`에 근거가 있다. [ISINJ AMC 12 자료실](https://www.isinj.com/mt-amc12/) · [翰林 2021 봄 AMC 12 B](https://amc12.org.cn/news/259.html)
+- 회귀 검사 168건을 통과했다. 메인 `a94064d15`의 공개 파일 30개 SHA-256이 일치했다. 운영에서 세 언어 전환, 오답·미응답 복습과 같은 응시로 돌아오기, 타이머 만료·요약 한 번 저장, A4 6종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49096259327)
+
 ### 2026-12-13 · Grade 7 식·방정식 교재
 
 - Grade 7 로드맵의 ‘식·방정식’에서 7.EE.A 식과 상황 표현, 7.EE.B 방정식과 부등식을 연다. 6학년 문자식·등식에서 이어지는 선행 개념을 표시했다. 월별 계획과 학년 비교에서도 두 책을 열고, ‘내 공부’에 경시 기출과 함께 담아 순서를 바꿀 수 있다. 각 책은 개념 설명, 연습 8문항, 재확인 4문항으로 구성했다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 수학 기준](https://www.thecorestandards.org/Math/Content/7/EE/)
 - 7.EE.A는 분수 계수, 분배법칙, 동류항, 상황에 맞는 동치식을 다룬다. 7.EE.B는 문장제에서 어림한 값과 계산값을 비교하고, 두 형태의 방정식과 부등식을 풀어 수직선에 나타낸다. 한국어·영어·싱가포르 중국어로 학생용·교사용을 연다. 연습을 끝내면 재확인과 ‘내 공부’의 완료 표시가 켜진다. [7.EE.A](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.EE.A&locale=ko) · [7.EE.B](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.EE.B&locale=ko)
-- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 책과 진입점을 구현했다. Codex가 기준별 구성과 24문항을 검산하고 세 언어와 수직선 표시를 대조했다. 한국어 힌트의 중국어 문장, 단위·끝값·학습 링크을 손봤다. 화면에서 선택했던 답의 색이 학생용 인쇄에 남던 공통 문제를 수정했다. 회귀 214건과 마지막 관련 검사 3건이 통과했다. 세 화면 크기, 경시와 교과를 섞은 순서 변경, 완료 표시와 A4 학생용·교사용 교재 및 재확인지 24종을 검수했다. 기록은 외장 `.scratch/boarding-grade7-ee-20261213`에 있다.
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 책과 진입점을 구현했다. Codex가 기준별 구성과 24문항을 검산하고 세 언어와 수직선 표시를 대조했다. 한국어 힌트의 중국어 문장, 단위·끝값·학습 링크를 손봤다. 화면에서 선택했던 답의 색이 학생용 인쇄에 남던 공통 문제를 수정했다. 회귀 214건과 마지막 관련 검사 3건이 통과했다. 세 화면 크기, 경시와 교과를 섞은 순서 변경, 완료 표시와 A4 학생용·교사용 교재 및 재확인지 24종을 검수했다. 기록은 외장 `.scratch/boarding-grade7-ee-20261213`에 있다.
 - 매쓰 캥거루 키프로스판 2019의 남은 8문항은 스페인·체코·멕시코·이탈리아·영국의 자료를 추가로 대조했다. 일치하는 문제의 정답표와 유사한 다른 문제의 해설을 확인했다. 같은 문항의 주최 측 상세 해설 8건은 계속 미확보다. 자료별 근거는 외장 `.scratch/kangaroo-2019-publisher-evidence-20261213/source-check.md`에 있다.
 - 메인 `36f95cf28` 배포 뒤 공개 파일 12개의 SHA-256이 일치했다. 운영 브라우저에서 두 교재의 세 언어, 학습 순서 변경, 재확인과 완료 표시, A4 24종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49094868330)
 

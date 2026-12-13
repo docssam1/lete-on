@@ -296,6 +296,7 @@ test("the probability mock saves interleaved standards and restores targeted wor
     const lastItem = page.locator("#mock-result-sp-c-m08");
     await lastItem.locator(".mock-practice-link").click();
     const target = page.locator("#practice-g7spc-08");
+    await target.waitFor();
     const expected = await page.evaluate(() => {
       const workbook = GFIELDGrade7SPCUnitWorkbook;
       return workbook.formatResult(workbook.pack.workbookItems.find(item => item.id === "g7spc-08"));
