@@ -777,14 +777,18 @@
     if (gradeAMC8Route) $("competition-amc8-mock-route").querySelector("a").href = `./amc8-grade7-mock-exam.html?grade=${grade}`;
     $("competition-own-mocks-empty").hidden = gradeSeven || gradeTen || gradeNine || gradeAMC8Route;
   }
+  function currentCompetitionLocale() {
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    return locale === "en-SG" ? "en" : ["ko", "en", "zh-Hans"].includes(locale) ? locale : "ko";
+  }
   function renderGrade7ContestBranch() {
     const link = $("grade7-contest-branch");
     if (!link) return;
     const options = data.competitionOptions(grade);
     const selected = options.find(function (entry) { return entry.id === competition; });
     const program = selected ? selected.id : "amc8";
-    const locale = window.GFIELDContentI18n && window.GFIELDContentI18n.current ? window.GFIELDContentI18n.current() : "ko";
-    const sasmoLocale = locale === "en-SG" ? "en" : locale;
+    const contentLocale = currentCompetitionLocale();
+    const sasmoLocale = contentLocale;
     const branches = {
       sasmo: {
         href: `./sasmo.html?grade=${grade}&locale=${encodeURIComponent(sasmoLocale)}#past-papers`,
@@ -796,10 +800,13 @@
         }
       },
       kangaroo: {
-        href: `https://mathkangaroo.org/mks/practice/grades-${Math.floor((grade - 1) / 2) * 2 + 1}-${Math.floor((grade - 1) / 2) * 2 + 2}/`,
-        title: "Math Kangaroo · 공식 기출 시험지",
-        copy: `${Math.floor((grade - 1) / 2) * 2 + 1}–${Math.floor((grade - 1) / 2) * 2 + 2}학년용 공식 기출 PDF를 열어요. 지필드 자체 문항과 결과 확인은 G·MAP 안에서 이어갑니다.`,
-        external: true
+        href: `./competition-paper-review.html?grade=${grade}&program=kangaroo&locale=${encodeURIComponent(contentLocale)}`,
+        title: "Math Kangaroo · 기출 풀기",
+        copy: "학년과 연도를 골라 기출을 풀고, 답을 입력해 채점한 뒤 풀이를 확인해요.",
+        localized: {
+          en: ["Math Kangaroo · Past papers", "Choose your grade and year, try a past paper, enter your answers, and review the solutions."],
+          "zh-Hans": ["数学袋鼠 · 历年试卷", "选择年级和年份，完成历年试卷，输入答案评分并查看解答。"]
+        }
       },
       amc8: {
         href: "./competition-practice.html?program=amc8",
@@ -814,31 +821,42 @@
     };
     const branch = branches[program] || branches.amc8;
     link.href = branch.href;
-    if (branch.external) {
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    } else {
-      link.removeAttribute("target");
-      link.removeAttribute("rel");
-    }
-    const localized = program === "sasmo" && branch.localized && branch.localized[sasmoLocale];
+    const localized = branch.localized && branch.localized[contentLocale];
     $("grade7-contest-title").textContent = localized ? localized[0] : branch.title;
     $("grade7-contest-copy").textContent = localized ? localized[1] : branch.copy;
   }
+  function refreshCompetitionReviewLinks() {
+    const locale = currentCompetitionLocale();
+    const options = data.competitionOptions(grade);
+    const selected = options.find(function (entry) { return entry.id === competition; });
+    const defaultProgram = grade <= 8 ? "amc8" : grade <= 10 ? "amc10" : "amc12";
+    const program = selected ? selected.id : options.some(function (entry) { return entry.id === defaultProgram; }) ? defaultProgram : "amc8";
+    const href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(program)}${program === "kangaroo" ? `&locale=${encodeURIComponent(locale)}` : ""}`;
+    const kangarooLabel = {
+      ko: ["Math Kangaroo", "기출 풀기"],
+      en: ["Math Kangaroo", "See past papers"],
+      "zh-Hans": ["Math Kangaroo", "练习历年试题"]
+    }[locale];
+    const mainLabels = {
+      ko: "원본 답안 입력 · 결과 확인",
+      en: "Enter answers · Review results",
+      "zh-Hans": "输入答案 · 查看结果"
+    };
+    const mainLink = $("competition-paper-review-route");
+    mainLink.href = href;
+    mainLink.textContent = selected?.id === "kangaroo" ? `${kangarooLabel[0]} · ${kangarooLabel[1]}` : mainLabels[locale];
+    const kangarooLink = $("competition-kangaroo-original-route");
+    kangarooLink.href = `./competition-paper-review.html?grade=${grade}&program=kangaroo&locale=${encodeURIComponent(locale)}`;
+    kangarooLink.querySelector("span").textContent = kangarooLabel[0];
+    kangarooLink.querySelector("strong").textContent = kangarooLabel[1];
+  }
   function render(historyMode) {
     const entry = data.getGrade(grade);
-    const competitionChoices = data.competitionOptions(grade);
-    const selectedCompetition = competitionChoices.find(function (item) { return item.id === competition; });
     const defaultArchiveProgram = grade <= 8 ? "amc8" : grade <= 10 ? "amc10" : "amc12";
-    const paperReviewProgram = selectedCompetition ? competition : competitionChoices.some(function (item) { return item.id === defaultArchiveProgram; }) ? defaultArchiveProgram : "amc8";
-    $("competition-paper-review-route").href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(paperReviewProgram)}`;
-    $("competition-paper-review-route").textContent = selectedCompetition && selectedCompetition.id === "kangaroo" ? "Math Kangaroo 결과 입력 · 학년 비교" : "원본 답안 입력 · 결과 확인";
+    refreshCompetitionReviewLinks();
     const amcArchiveRoute = $("competition-amc-original-route");
     amcArchiveRoute.href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(defaultArchiveProgram)}`;
-    const kangarooBandStart = grade % 2 === 1 ? grade : grade - 1;
-    const kangarooArchiveRoute = $("competition-kangaroo-original-route");
-    kangarooArchiveRoute.href = `https://mathkangaroo.org/mks/practice/grades-${kangarooBandStart}-${kangarooBandStart + 1}/`;
-    kangarooArchiveRoute.querySelector("span").textContent = `Math Kangaroo · Grade ${kangarooBandStart}–${kangarooBandStart + 1}`;
+
     const planHref = grade === 7 ? "./learning-plan.html?goal=school-g7-nsa" : "./learning-plan.html";
     $("boarding-learning-plan-link").href = planHref;
     $("boarding-learning-plan-link").textContent = grade === 7 ? "7학년 학습 계획" : "학습 계획";
@@ -916,4 +934,12 @@
   renderAlgebra1Course();
   renderConceptFlows();
   setupRoadmapShortcuts();
+  let competitionLocale = window.GFIELDContentI18n?.current();
+  new MutationObserver(function () {
+    const locale = window.GFIELDContentI18n?.current();
+    if (locale === competitionLocale) return;
+    competitionLocale = locale;
+    refreshCompetitionReviewLinks();
+    renderGrade7ContestBranch();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

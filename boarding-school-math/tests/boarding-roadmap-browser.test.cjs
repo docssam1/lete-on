@@ -758,8 +758,15 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.equal(await page.locator("#grade7-contest-branch").getAttribute("href"), "./competition-practice.html?program=amc8");
   assert.match(await page.locator("#grade7-contest-title").innerText(), /6학년 기초 연결/);
   await page.goto(`${url}?grade=7&program=kangaroo#grade7-branches`, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("#grade7-contest-branch").getAttribute("href"), "https://mathkangaroo.org/mks/practice/grades-7-8/", "a direct Math Kangaroo visit opens its matching official paper band");
-  assert.match(await page.locator("#grade7-contest-title").innerText(), /Math Kangaroo · 공식 기출 시험지/);
+  for (const id of ["grade7-contest-branch", "competition-kangaroo-original-route", "competition-paper-review-route"]) {
+    const href = new URL(await page.locator("#" + id).getAttribute("href"), url);
+    assert.match(href.pathname, /\/competition-paper-review\.html$/);
+    assert.equal(href.searchParams.get("program"), "kangaroo");
+    assert.equal(href.searchParams.get("grade"), "7");
+    assert.equal(href.searchParams.get("locale"), "ko");
+    assert.notEqual(await page.locator("#" + id).getAttribute("target"), "_blank");
+  }
+  assert.match(await page.locator("#grade7-contest-title").innerText(), /Math Kangaroo.*기출/);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
   assert.ok(await page.locator(".competition-own-mocks a").count() >= 3, "the diagnostic remains in GFIELD-authored mock routes");
   await page.locator(".grade-track > summary").focus();
@@ -1041,7 +1048,7 @@ test("cross-grade concept flows render as examples on phone, tablet, and desktop
       "./competition-paper-review.html?grade=9&program=amc10",
       "https://maa.org/student-programs/amc/",
       "https://maa.org/maa-invitational-competitions/",
-      "https://mathkangaroo.org/mks/practice/grades-9-10/"
+      "./competition-paper-review.html?grade=9&program=kangaroo&locale=ko"
     ]);
     assert.equal(await studySequence.locator("li").count(), 4);
     assert.deepEqual(await studySequence.locator("h4").allInnerTexts(), ["목표 대회 원본을 풀어요", "공식 해설로 풀이를 분석해요", "지필드 모의고사로 약점을 찾아요", "개념을 보완하고 새 문제로 확인해요"]);

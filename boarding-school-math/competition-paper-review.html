@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-11">
+  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-12">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261212-1">
@@ -28,8 +28,8 @@
         <form id="paper-review-form" novalidate><div class="paper-library"><div class="paper-library-filters"><div class="review-heading"><h2 id="setup-title">시험지 선택</h2></div><div class="review-settings"><div class="review-program-picker"><span id="review-program-title" class="visually-hidden">대회</span><div id="review-program-buttons" tabindex="-1" class="review-program-buttons" role="group" aria-labelledby="review-program-title"></div><select id="review-program" hidden aria-hidden="true" tabindex="-1"></select></div></div></div>
           <section id="official-paper-sources" class="official-paper-sources" aria-labelledby="official-paper-sources-title" hidden><h3 id="official-paper-sources-title" class="visually-hidden">연도별 원본 기출</h3><div id="amc-archive-picker" class="amc-archive-picker" hidden><label for="archive-year" aria-hidden="true">연도<select id="archive-year" tabindex="-1"></select></label><label id="archive-form-field" for="archive-form" aria-hidden="true" hidden>시험지<select id="archive-form"></select></label><label id="archive-response-population-field" for="archive-response-population" hidden>응답 집단<select id="archive-response-population"><option value="korea">한국 참가자 표본 · 741명</option><option value="maa-national">MAA 보고서 Table 8 · 151,367명</option></select><small>MAA Table 8 표본 수는 같은 보고서의 Table 1 수치(150,733명)와 다르게 적혀 있어요.</small></label><div class="paper-choice-heading"><h3>최근 8개년 기출</h3><p>회차를 누르면 시험지가 열립니다.</p></div><div id="paper-choice-list" class="paper-choice-list"></div><details class="archive-source-details"><summary>시험지·정답·해설</summary><nav class="archive-actions" aria-label="선택한 회차 자료"><a id="archive-print-link" class="archive-print-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">영어 시험지 PDF ↗</a><a id="archive-answer-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">정답표 ↗</a><a id="archive-solutions-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">해설 보기 ↗</a><a id="archive-open-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">웹에서 시험지 보기 ↗</a></nav><p id="archive-route-note" hidden></p></details></div></section></div><section id="kangaroo-paper-sources" hidden aria-labelledby="kangaroo-paper-title" data-content-original>
   <h3 id="kangaroo-paper-title"></h3>
-  <div id="kangaroo-grade-slot"></div>
-  <div id="kangaroo-years" class="paper-choice-list" role="group" aria-labelledby="kangaroo-paper-title"></div>
+  <div id="kangaroo-grade-slot"><p id="kangaroo-grade-label" class="kangaroo-picker-label"></p><div id="kangaroo-grade-buttons" class="kangaroo-grade-buttons" role="group" aria-labelledby="kangaroo-grade-label"></div><p id="kangaroo-year-label" class="kangaroo-picker-label"></p></div>
+  <div id="kangaroo-years" class="paper-choice-list" role="group" aria-labelledby="kangaroo-year-label"></div>
   <nav class="archive-actions" aria-labelledby="kangaroo-paper-title">
     <a id="kangaroo-paper" class="archive-print-link" target="_blank" rel="noopener noreferrer"></a>
     <a id="kangaroo-print-edition" target="_blank" rel="noopener noreferrer" hidden></a>
@@ -220,7 +220,7 @@
   <script src="./competition/kangaroo-2026-g910-board.js?v=3"></script>
   <script src="./competition/kangaroo-paper-practice.js?v=20261213-5"></script>
   <script src="./competition/kangaroo-study-tags.js?v=20261213-9"></script>
-  <script src="./competition-paper-review.js?v=20261213-41"></script>
+  <script src="./competition-paper-review.js?v=20261213-42"></script>
   <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
   <script src="./shared/paper-choice-buttons.js?v=20261211-2"></script>
   <script src="./shared/math-inline.js?v=20261204-20"></script>
