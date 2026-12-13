@@ -1,3 +1,10 @@
+### 2026-12-13 · 매쓰 캥거루 키프로스판 채점 대조
+
+- 2022년 7–8·11–12학년과 2026년 5–6·7–8·9–10학년에서 실제 인쇄 시험지와 같은 판본의 키프로스 공식 정답표로 채점한다. 외장에 받은 시험지 5개와 정답표 2개의 SHA-256, 정답 150개와 문항별 배점을 대조했다. 각 회차는 120점 만점이다. 2026년 9–10학년 4번은 인쇄 문구에 따른 풀이 D와 주최 측 채점 E를 세 언어로 확인할 수 있다. [2022 키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2022/04/KANGOUROU-MATHEMATICS-ANSWERS-2022-Cyprus-1.pdf) · [2026 키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 40회차 시험지의 채점·판서 판본을 맞춰 보고, 기존 교재 연결 347개 중 이번 다섯 회차의 44개가 같은 교재로 열리는 것을 확인했다. 이전에 썼던 미국 정답표와 키프로스 공식 정답표의 보기 문자는 150개가 모두 일치했다. 저장된 미국판 점수 기록과 새 키프로스판 기록을 분리하고, 같은 원본에서 풀어 둔 유사문제 완료 표시는 이어진다.
+- 로컬에서는 실제 시험지 5개의 A4 37쪽, 오답·미응답 채점, 미국 답안표와 잘못 올린 파일 거부, 세 언어 표시, 저장된 복습, 그림판서에서 해당 교재로 이동을 확인했다. 단위 검사 59건과 경시 브라우저 회귀 9건이 통과했다. 원본 대조와 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/remaining-source-review`에 보관한다.
+- 메인 `397e92a85`를 배포했다. 공개 파일 8개의 SHA-256이 커밋과 일치했다. 운영 화면에서 실제 시험지 5개 채점과 저장, 다른 판본 거부, 세 언어 판서와 교재 복습을 다시 확인했다. 로드맵·개념 지도 브라우저 검사 49건도 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49052090640)
+
 ### 2026-12-13 · 매쓰 캥거루 공식 해설 두 문항 추가
 
 - 2019년 키프로스판 7–8학년 20번은 몬테네그로 주최 단체 Tinker가 발간한 해설집 72쪽을 연다. 그림과 수치, 보기 값과 순서는 일치하고 보기 기호가 다르다. 2024년 키프로스판 5–6학년 29번은 스웨덴 주최 측 해설 4쪽을 연다. 조건, 조각 그림과 보기 값은 일치하고 마지막 두 보기의 순서가 다르다. 두 차이를 한국어·영어·싱가포르 중국어로 안내한다. [Tinker 주최 안내](https://www.igramiranje.me/kengur-bez-granica/kengurtakmicenje) · [몬테네그로 해설](https://img1.wsimg.com/blobby/go/2569f01c-cd14-4ae3-9297-418400b5364c/downloads/KENGUR%20zbirka%20zadataka%20JUNIOR_2017_2019_online.pdf?ver=1684226827843#page=72) · [스웨덴 해설](https://ncm.gu.se/media/namnaren/kanguru/2024/problem_facit/K2024_benjamin_facit.pdf#page=4)
