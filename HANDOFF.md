@@ -1,4 +1,11 @@
 
+### 2026-12-13 · SASMO 6학년 8개년 인쇄용 답안지
+
+- 2019–2026년 기출 자료실에서 시험지와 함께 지필드 연습용 A4 답안지를 연다. 1–15번은 A–E 선택칸, 16–25번은 답을 적는 칸이다. 한국어·영어·싱가포르 중국어와 요청한 회차를 유지한다. [SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [2026 답안지](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo-g6-answer-sheet.html?year=2026&locale=ko)
+- 2019·2020·2023년은 답안지에서 같은 해 채점 화면을 열 수 있다. 채점 화면에서 인쇄용 양식을 열면 별도 탭에 표시해 이미 입력한 답과 선택한 PDF를 유지한다. 2021·2022년은 보호 검수판에 있고, 2024–2026년 채점은 같은 판본의 공식 답안표 대조가 남았다. [SIMCC 2025 Grade 6](https://sasmo.simcc.org/courses/sasmo-2025-grade-6/)
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 실제 시험지의 객관식과 단답형 구성을 대조하고, 24개 A4 출력물의 쪽수·문항·글자와 여백을 검수했다. 2020·2023년 시행지와 검증팩을 사용해 새 탭을 닫은 뒤 답안이 유지되고 채점되는 것을 확인했다. 회귀 검사 49건이 통과했고 기존 2019년 보호 자료가 필요한 6건은 이번 실행에서 제외했다.
+- 메인 `0443869e8`과 모바일 터치 영역 수정 `f8454ddad`를 반영했다. 운영에서 공개 파일 9개의 SHA-256, 세 언어·8회차 A4 출력, 320px 세로·740px 가로·데스크톱, 실제 2020·2023년 채점 흐름을 확인했다. 기록은 외장 `.scratch/boarding-sasmo-print-sheet-20261213`에 보관한다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/49081196294)
+
 ### 2026-12-13 · 삼각형의 세 변과 둘레 교재
 
 - 삼각형이 성립하는 변의 범위, 둘레가 정해진 이등변삼각형의 정수 변, 정삼각형을 포함하는 조건을 지필드 차시로 연결했다. 개념과 예제, 창작 연습 두 문항, 새 문제로 다시 확인하기 한 문항을 한국어·영어·싱가포르 중국어로 제공한다. Grade 7–12 ‘내 공부’에 담을 수 있다. [삼각형의 세 변과 둘레](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-triangle-inequality&mode=workbook&audience=student&locale=ko&paper=A4)
