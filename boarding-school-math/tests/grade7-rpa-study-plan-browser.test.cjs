@@ -485,10 +485,14 @@ for (const [cluster, standard] of Object.entries(recheckCases)) {
       assert.equal(new URL(page.url()).searchParams.get("mode"), "workbook");
       assert.equal(await mode.isDisabled(), true);
       assert.ok((await page.locator("#workbook-status").textContent()).trim());
+      assert.equal(await page.locator("#local-progress-note").isVisible(), true);
+      assert.match(await page.locator("#local-progress-note").textContent(), /practice items/);
+      assert.equal(await mode.getAttribute("aria-describedby"), "local-progress-note");
       assert.ok(matching.length > 0 && newItems.length > 0);
       assert.equal(await page.locator(".book-problem").count(), matching.length);
       for (const item of matching) await grade7Answer(page, item, book.solveItem(item));
       assert.equal(await mode.isEnabled(), true);
+      assert.match(await page.locator("#local-progress-note").textContent(), /You can now try/);
       assert.equal(await page.evaluate(k => localStorage.getItem(k), book.pack.completionKey), null);
       await page.waitForFunction(([storageKey, count]) => JSON.parse(localStorage.getItem(storageKey))?.correctItemIds.length === count, [key, matching.length]);
       const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);

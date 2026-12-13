@@ -226,13 +226,16 @@
     state.correct = latest;
     return true;
   }
-  function announceRecheckReady() {
-    lockedRecheckEntry = false;
-    document.getElementById("workbook-status").textContent = {
+  function standardRecheckReadyMessage() {
+    return {
       ko: "이 기준의 재확인 문제를 풀 수 있어요.",
       en: "You can now try the recheck for this standard.",
       "zh-Hans": "可以开始做本学习目标的复习题。"
     }[state.locale];
+  }
+  function announceRecheckReady() {
+    lockedRecheckEntry = false;
+    document.getElementById("workbook-status").textContent = standardRecheckReadyMessage();
   }
   function savePracticeProgress(id, correct) {
     if (!progressKey || !workbookItemIds.has(id)) return;
@@ -432,11 +435,17 @@
     const locked = state.audience === "student" && !canUseRecheck(state.standard);
     const workbookCount = source.pack.workbookItems.filter(function (item) { return matchesStandard(item, state.standard); }).length;
     const recheckCount = source.pack.recheckItems.filter(function (item) { return matchesStandard(item, state.standard); }).length;
+    const showStandardHint = Boolean(progressKey && state.audience === "student" && state.mode === "workbook" && state.standard && recheckCount);
+    if (showStandardHint) {
+      document.getElementById("local-progress-note").textContent = locked ? recheckLockedMessage() : standardRecheckReadyMessage();
+    }
     document.querySelectorAll("[data-mode]").forEach(function(button){
       const isRecheck = button.dataset.mode === "recheck";
       button.textContent = (isRecheck ? (state.standard ? c().filteredRecheck : c().recheck) : (state.standard ? c().filteredUnit : c().unit)) + " " + (isRecheck ? recheckCount : workbookCount);
       button.disabled = isRecheck && (locked || recheckCount === 0);
       button.setAttribute("aria-pressed",String(button.dataset.mode===state.mode));
+      if (isRecheck && showStandardHint) button.setAttribute("aria-describedby", "local-progress-note");
+      else button.removeAttribute("aria-describedby");
       if (isRecheck && locked) button.title = recheckLockedMessage();
       else if (isRecheck && recheckCount === 0) button.title = c().recheckEmpty;
       else button.removeAttribute("title");
