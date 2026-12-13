@@ -1,3 +1,10 @@
+### 2026-12-13 · 2021년 봄 AMC 12 B 3번 연분수 판서와 시험지 대조
+
+- 질문 도우미는 첫 화면에 원래 연분수 식을 표시한다. 다음 단계에서 바깥 분수부터 분수선을 강조하고 현재 계산을 세로 분수로 보여 준다. 마지막 설명에 양변의 역수를 취해 2를 곱하고 3을 빼는 과정을 세 언어로 명시했다. 유사문제에서 돌아오면 판서 단계가 유지된다. [보딩스쿨 질문 도우미](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=amc12&year=2021&form=B&locale=ko#amc12-2021B-q3) · [대회 문항과 공개 해설](https://live.poshenloh.com/past-contests/amc12/2021B/problem/3)
+- Hermes OpenAI API의 `gpt-6-luna`가 작성한 판서를 Codex가 수식 배열, 분수선과 단계 연결을 검수·교정했다. 1440×900, 844×390, 740×360, 390×844에서 한국어·영어·싱가포르 중국어 설명과 유사문제 왕복을 확인했다. 경시 회귀 87건과 최종 질문 도우미·시험지 회귀 8건이 통과했다.
+- Ivy의 네 회차 답안 100개를 기존 채점 키와 대조했다. ZIML과 Ivy 자료에서 우선 문항 11개의 해당 쪽을 확인했다. 2019 AMC 12 B 16번의 먹이 칸과 도착 칸은 두 자료 모두 10이다. 2021년 봄 AMC 12 B 3번은 겹분수와 보기를 확인했다. LIVE 웹판과 ZIML의 답 형식 안내는 차이가 있다. PDF 스킬과 Apple Vision으로 검수했고 자료·쪽·SHA-256은 외장 `.scratch/amc-source-booklet-audit-20261213/layered-board`에 보관했다. 당시 영어 시행 책자 4회차, 동일 응시 집단의 점수별 인원표 9회차, 번역 시험지 게시 승인 확인이 남아 있다. [ZIML 연습 시험지](https://ziml.areteem.org/ziml/practicecontests.php?f=1&lang=en&p=AMC12) · [Ivy 답안 자료](https://ivyleaguecenter.org/2021/02/02/2021-amc-10b-12b-problems-and-answers/)
+- 메인 `e6c9611f2`를 배포했다. 공개 파일 5개의 SHA-256과 운영 환경의 학생 학습 화면·질문 도우미에서 세 언어의 단계 3개, 유사문제 복귀를 다시 확인했다. 외장의 `browser-board.log`, `production.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49058787265)
+
 ### 2026-12-13 · 매쓰 캥거루 2019년 7–8학년 4·16번 판서 보강
 
 - 4번은 같은 길이의 두 변을 세는 풀이에 이어 셋째 변을 기준으로 세는 방법을 담았다. 셋째 변은 2부터 28까지의 짝수로, 14가지다. 같은 조건을 사용한 Holbrook 2019 공식 해설과 독립 검산으로 확인했다. [Holbrook 공식 해설 3쪽](https://holbrook.bcamathteam.org/oldcomp/2019/5sol.pdf#page=3)
