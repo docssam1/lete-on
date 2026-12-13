@@ -1,3 +1,9 @@
+### 2026-12-13 · AMC·AIME 채점 결과의 실제 점수 구간
+
+- 회차별 정답·오답·미응답 배점과 무효 문항의 고정 점수를 계산해 공개 기준 구간의 실제 최저·최고점을 채점 결과, 구간 표, 저장 기록에 표시한다. 2025 AMC 10 A의 120점은 112.5–123점 구간에 속하고, 2025 AIME II에서 12점만 가능한 구간은 ‘12점’으로 표시한다. [2025 AMC 10 A 채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 데이터 검증과 UX Writing 스킬을 적용해 전체 60회차를 점검하고, 공개 기준점이 있는 48회차 340구간을 독립 계산과 대조했다. 캐시 버전과 영어·싱가포르 중국어의 점수 단위를 바로잡았다. 회귀 검사 80건을 통과했다.
+- 메인 `3a76fd362`에서 배포한 공개 파일 6개의 SHA-256을 대조했다. 운영 검사 5건으로 세 언어 구간 표기와 저장, 2025 AMC 12 A 무효 문항 보정, 2026 AMC 10·12의 공개 기준 구간과 인원 미확보 상태를 확인했다. 점수별·구간별 인원 자료는 전체 또는 일부가 확보된 51회차를 유지한다. 9회차는 추가 자료를 확보하지 못했다. 외장 `.scratch/boarding-attainable-score-bands-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49109617515) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
 ### 2026-12-13 · 내 공부에서 7학년 단원 모의고사 이어 풀기
 
 - ‘확률과 결과의 목록’ 교재에 해당 모의고사 버튼을 연결했다. ‘내 공부’에 담은 7학년 단원 10종은 같은 탭에 응시 중인 답안이 있으면 ‘모의고사 이어서 풀기’, 제출한 결과가 있으면 ‘모의고사 결과 보기’를 연다. 제한 시간이 끝난 응시도 같은 결과로 이동한다. 교과·경시 목록 순서가 유지되고, 응시 답안은 해당 탭에만 남는다. [7학년 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7&locale=ko#my-study)
