@@ -8,7 +8,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./learning-plan.css?v=20261213-2">
+  <link rel="stylesheet" href="./learning-plan.css?v=20261213-3">
 </head>
 <body class="academy-page page-learning-plan">
   <a class="skip-link" href="#main">본문으로 바로가기</a>
@@ -39,11 +39,11 @@
       <form class="plan-form" id="plan-form">
         <div class="section-heading"><p class="eyebrow">01 · 목표와 시간</p><h2 id="plan-setup-title">언제, 얼마나 공부할까요?</h2><p>첫 진단이나 모의고사 결과가 있어야 예상 점수를 볼 수 있어요.</p></div>
         <a class="assessment-import" id="assessment-import" href="./assessment-entry.html"><span>학교 시험 결과가 있나요?</span><strong>학교 시험 결과 입력하기 →</strong></a>
-        <label>목표 과정<select id="goal-id" name="goalId"><option value="school-g6">Grade 6 학교 과정·배치</option><option value="school-g7-nsa">Grade 7 · 7.NS.A 유리수 단원</option><option value="sasmo-primary6">SASMO Primary 6</option><option value="promotion-g6">Grade 6 승급·선발 대비</option></select></label>
+        <label>목표 과정<select id="goal-id" name="goalId"><option value="school-g6">Grade 6 학교 과정·배치</option><option value="school-g7-nsa">Grade 7 · 7.NS.A 유리수 단원</option><option value="school-g7-rpa">Grade 7 · 7.RP.A 비례 관계 단원</option><option value="sasmo-primary6">SASMO Primary 6</option><option value="promotion-g6">Grade 6 승급·선발 대비</option></select></label>
         <div class="form-row"><label>목표일<input id="target-date" name="targetDate" type="date" required></label><label>주당 학습일<select id="study-days" name="studyDaysPerWeek"><option value="3">주 3일</option><option value="4" selected>주 4일</option><option value="5">주 5일</option><option value="6">주 6일</option></select></label></div>
         <label>하루 학습 시간<select id="minutes-per-day" name="minutesPerDay"><option value="30">30분</option><option value="45" selected>45분</option><option value="60">60분</option><option value="75">75분</option><option value="90">90분</option></select></label>
         <fieldset id="grade6-priorities"><legend id="priority-legend">현재 가장 먼저 보완할 영역</legend><div class="priority-options" role="radiogroup" aria-label="현재 우선 보완 영역"><label><input type="radio" name="priority-g6" value="geometry" checked><span><b>기하·공간 추론</b><small>그림·도형 조건을 관계식으로 바꾸기</small></span></label><label><input type="radio" name="priority-g6" value="ratio"><span><b>비와 비례</b><small>표·비율·단위율로 관계 이해하기</small></span></label><label><input type="radio" name="priority-g6" value="algebra"><span><b>식과 방정식</b><small>식의 구조를 읽고 미지수 관계 세우기</small></span></label></div></fieldset>
-        <fieldset id="grade7-priorities" hidden><legend>학습할 개념을 골라요</legend><p class="priority-help">진단 전 직접 고르는 학습 주제예요. 학생의 약점이나 수준을 뜻하지 않아요.</p><div class="priority-options" role="radiogroup" aria-label="7학년 유리수 학습 주제"><label><input type="radio" name="priority-g7" value="rational-add" checked disabled><span><b>유리수 더하기·빼기</b><small>수직선, 반대수, 절댓값으로 계산 뜻 설명하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-multiply" disabled><span><b>유리수 곱하기·나누기</b><small>부호 규칙과 연산 성질을 예로 설명하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-decimal" disabled><span><b>분수와 소수 표현</b><small>유한·순환소수와 분수 표현을 연결하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-context" disabled><span><b>유리수 문장제</b><small>상황을 식으로 나타내고 연산 순서 해석하기</small></span></label></div></fieldset>
+        <fieldset id="grade7-priorities" hidden><legend>학습할 개념을 골라요</legend><p class="priority-help">진단 전 직접 고르는 학습 주제예요. 학생의 약점이나 수준을 뜻하지 않아요.</p><div class="priority-options" role="radiogroup" aria-label="7학년 학습 주제"><label><input type="radio" name="priority-g7" value="rational-add" checked disabled><span><b>유리수 더하기·빼기</b><small>수직선, 반대수, 절댓값으로 계산 뜻 설명하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-multiply" disabled><span><b>유리수 곱하기·나누기</b><small>부호 규칙과 연산 성질을 예로 설명하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-decimal" disabled><span><b>분수와 소수 표현</b><small>유한·순환소수와 분수 표현을 연결하기</small></span></label><label><input type="radio" name="priority-g7" value="rational-context" disabled><span><b>유리수 문장제</b><small>상황을 식으로 나타내고 연산 순서 해석하기</small></span></label><label><input type="radio" name="priority-g7" value="unit-rates" disabled><span><b>단위율</b><small>분수 비율을 한 단위당 값으로 나타내기</small></span></label><label><input type="radio" name="priority-g7" value="proportional-representations" disabled><span><b>비례 관계의 표·그래프·식</b><small>일정한 비, 원점과 식으로 관계 살펴보기</small></span></label><label><input type="radio" name="priority-g7" value="proportions-percent" disabled><span><b>비례와 백분율 활용</b><small>예제와 연습 문제로 비례·백분율 적용하기</small></span></label></div></fieldset>
         <button class="primary-action" type="submit">학습 계획 보기</button>
       </form>
 
@@ -118,11 +118,11 @@
   <script src="./curriculum/us-k8-content-registry.js?v=20260924-1"></script>
   <script src="./assessment/grade6-placement-plan.js?v=20260924-1"></script>
   <script src="./shared/gmap-local-learning-record.js?v=20261213-1"></script>
-  <script src="./learning/learner-plan-engine.js?v=20261030-3"></script>
+  <script src="./learning/learner-plan-engine.js?v=20261213-1"></script>
   <script src="./learning/roadmap-pace-engine.js?v=20261015-1"></script>
-  <script src="./learning/grade7-nsa-study-topics.js?v=20261213-1"></script>
-  <script src="./learning/grade7-nsa-plan-locale.js?v=20261213-2"></script>
-  <script src="./learning-plan.js?v=20261213-6"></script>
+  <script src="./learning/grade7-nsa-study-topics.js?v=20261213-3"></script>
+  <script src="./learning/grade7-nsa-plan-locale.js?v=20261213-4"></script>
+  <script src="./learning-plan.js?v=20261213-7"></script>
   <script type="importmap">{"imports":{"three":"../geometry/vendor/three/three.module.js"}}</script>
   <script type="module" src="./learning-plan-roadmap-3d.js?v=20261024-2"></script>
 </body>

@@ -2,7 +2,7 @@
   "use strict";
 
   const studyTopics = window.GFIELDGrade7NSAStudyTopics;
-  const topics = studyTopics.topics;
+
   const copy = {
     ko: {
       skip: "본문으로 바로가기",
@@ -283,8 +283,9 @@
   let getTopic = function () {
     return "rational-add";
   };
-  let teacherGridBaseline = null;
-  let todayBlocksBaseline = null;
+  let getGoal = function () { return "school-g7-nsa"; };
+  let getCluster = function () { return "7.NS.A"; };
+
   let wasGrade7 = false;
   const $ = function (selector) {
     return document.querySelector(selector);
@@ -294,11 +295,11 @@
     if (node) node.textContent = value;
   };
   function href(topic, audience, mode, hash) {
-    const standard = studyTopics.standardFor(topic);
+    const standard = studyTopics.standardForCourse(getCluster(), topic);
     const url = new URL("./unit-workbook.html", location.href);
     url.search = "";
     Object.entries({
-      cluster: "7.NS.A",
+      cluster: getCluster(),
       standard: standard,
       mode: mode || "workbook",
       audience: audience,
@@ -372,6 +373,14 @@
       );
       set("#student-workspace-link", "학생용");
       set("#teacher-workspace-link", "강사용");
+      ["#student-workspace-link", "#teacher-workspace-link"].forEach(function (selector) {
+        const link = $(selector);
+        const url = new URL(link.href);
+        url.searchParams.set("goal", getGoal());
+        url.searchParams.delete("topic");
+        url.searchParams.delete("locale");
+        link.href = url.href;
+      });
       set(
         "#plan-audience-eyebrow",
         document.body.dataset.audience === "teacher"
@@ -426,6 +435,7 @@
         option.textContent = [
           "Grade 6 학교 과정·배치",
           "Grade 7 · 7.NS.A 유리수 단원",
+          "Grade 7 · 7.RP.A 비례 관계 단원",
           "SASMO Primary 6",
           "Grade 6 승급·선발 대비",
         ][index];
@@ -436,33 +446,7 @@
       Array.from($("#minutes-per-day").options).forEach(function (option) {
         option.textContent = `${option.value}분`;
       });
-      document
-        .getElementById("grade7-priorities")
-        .querySelectorAll("input")
-        .forEach(function (input) {
-          input.disabled = true;
-          input.parentElement.querySelector("b").textContent = [
-            "유리수 더하기·빼기",
-            "유리수 곱하기·나누기",
-            "분수와 소수 표현",
-            "유리수 문장제",
-          ][
-            Array.from(
-              input.parentElement.parentElement.querySelectorAll("input"),
-            ).indexOf(input)
-          ];
-        });
-      document
-        .getElementById("grade7-priorities")
-        .querySelectorAll("small")
-        .forEach(function (node, index) {
-          node.textContent = [
-            "수직선, 반대수, 절댓값으로 계산 뜻 설명하기",
-            "부호 규칙과 연산 성질을 예로 설명하기",
-            "유한·순환소수와 분수 표현을 연결하기",
-            "상황을 식으로 나타내고 연산 순서 해석하기",
-          ][index];
-        });
+
       document.querySelector("#grade7-priorities legend").textContent =
         "학습할 개념을 골라요";
       document.querySelector("#grade7-priorities .priority-help").textContent =
@@ -482,32 +466,48 @@
       set(".learning-loop .eyebrow", "04 · 공부 순서");
       set("#loop-title", "진단 뒤에는 이렇게 공부해요.");
       set("#footer-tagline", "G·MAP · 진단에서 오늘의 학습까지");
-      if (teacherGridBaseline)
-        $("#teacher-grid").replaceWith(teacherGridBaseline.cloneNode(true));
-      if (todayBlocksBaseline)
-        $("#today-blocks").replaceWith(todayBlocksBaseline.cloneNode(true));
       return;
     }
     wasGrade7 = true;
-    if (!teacherGridBaseline)
-      teacherGridBaseline = $("#teacher-grid").cloneNode(true);
-    if (!todayBlocksBaseline)
-      todayBlocksBaseline = $("#today-blocks").cloneNode(true);
-    const c = copy[locale],
+    const cluster = getCluster(), course = studyTopics.courseForCluster(cluster),
+      courseTopics = course.topics,
+      c = Object.assign({}, copy[locale]),
       teacher = document.body.dataset.audience === "teacher",
       topic = getTopic(),
-      topicCopy = topics[locale][topic];
+      topicCopy = courseTopics[locale][topic];
     const plan = getPlan();
+    const rpa = cluster === "7.RP.A";
+    if (rpa) {
+      c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
+      c.summary = c.plan;
+      c.studentHero = locale === "en" ? ["Plan your Grade 7", "7.RP.A learning."] : locale === "zh-Hans" ? ["制定七年级", "7.RP.A 学习计划。"] : ["7.RP.A 비와 비례", "학습 계획을 세워요."];
+      c.teacherHero = locale === "en" ? ["Prepare Grade 7", "7.RP.A resources."] : locale === "zh-Hans" ? ["准备七年级", "7.RP.A 教学资料。"] : ["7.RP.A 수업 자료를", "준비하세요."];
+      c.studentIntro = locale === "en" ? "Choose a topic and study time, then use the public proportional-relationships workbook." : locale === "zh-Hans" ? "选择主题和学习时间，使用公开的正比例关系练习册。" : "학습 주제와 시간을 직접 골라 7.RP.A 공개 워크북으로 공부해요.";
+      c.teacherIntro = locale === "en" ? "Choose a topic and class schedule. Open the matching public student and teacher workbook materials." : locale === "zh-Hans" ? "选择主题和授课时间，查看对应的公开学生与教师练习册资料。" : "학습 주제와 수업 시간을 정하고 주제에 맞는 공개 학생·교사용 워크북을 살펴보세요.";
+      c.state = locale === "en" ? "Public 7.RP.A plan · diagnostic unavailable" : locale === "zh-Hans" ? "7.RP.A 公开计划 · 诊断暂未开放" : "7.RP.A 공개 학습 계획 · 진단 준비 중";
+      c.noticeTitle = locale === "en" ? "The 7.RP.A diagnostic is not available." : locale === "zh-Hans" ? "7.RP.A 诊断暂未开放。" : "7.RP.A 개인 진단은 아직 제공하지 않아요.";
+      c.noticeCopy = locale === "en" ? "Use the public mock exam, topic review, and workbook to study. The private diagnostic is not available yet." : locale === "zh-Hans" ? "可使用公开模拟测验、主题复习和练习册学习。私人诊断暂未开放。" : "공개 모의고사와 주제별 복습, 워크북으로 공부할 수 있어요. 개인 진단은 아직 제공하지 않아요.";
+      c.roadmap = locale === "en" ? "Public 7.RP.A study" : locale === "zh-Hans" ? "7.RP.A 公开学习" : "7.RP.A 공개 학습";
+      c.roadmapCopy = locale === "en" ? "Choose a topic and schedule, then use the public mock exam, review, and workbook." : locale === "zh-Hans" ? "选择主题和时间，并使用公开模拟测验、主题复习和练习册。" : "주제와 시간을 정한 뒤 공개 모의고사와 주제별 복습, 워크북으로 공부해요.";
+      c.footer = locale === "en" ? "G·MAP · Grade 7 7.RP.A learning plan" : locale === "zh-Hans" ? "G·MAP · 七年级 7.RP.A 学习计划" : "G·MAP · 7.RP.A 학습 계획";
+      c.teacherState = locale === "en" ? "7.RP.A · Selected topic materials" : locale === "zh-Hans" ? "7.RP.A · 所选主题资料" : "7.RP.A · 선택한 주제 자료";
+      c.teacherHelp = locale === "en" ? "Public student and teacher workbook resources filtered by topic. No diagnostic or student record is included." : locale === "zh-Hans" ? "按主题筛选的公开学生与教师练习册资料，不含诊断或学生记录。" : "주제별로 필터링된 공개 학생·교사용 워크북 자료예요. 진단이나 학생 기록은 포함되지 않아요.";
+      c.conceptOpen = locale === "en" ? "Open workbook concepts" : locale === "zh-Hans" ? "打开练习册概念" : "워크북 개념 열기";
+      c.guideOpen = locale === "en" ? "Open 7.RP.A teacher guide" : locale === "zh-Hans" ? "打开 7.RP.A 教师指南" : "7.RP.A 교사용 지도서 열기";
+      c.workbookOpen = locale === "en" ? "Open 7.RP.A student workbook" : locale === "zh-Hans" ? "打开 7.RP.A 学生练习册" : "7.RP.A 학생용 워크북 열기";
+      c.contextDetail = locale === "en" ? "Apply proportional reasoning and percentages to worked examples and practice." : locale === "zh-Hans" ? "通过例题和练习应用比例关系与百分率。" : "예제와 연습 문제에서 비례와 백분율을 활용해요.";
+      c.loopTitle = locale === "en" ? "Connect representations and apply proportional reasoning." : locale === "zh-Hans" ? "联系不同表示并应用比例推理。" : "여러 표현을 연결하고 비례를 활용해요.";
+      c.loopSteps = locale === "en" ? [["Choose a topic", "A 7.RP.A topic you select"], ["Review concepts", "Use the workbook's embedded concepts and examples"], ["Connect representations", "Read tables, graphs, and equations"], ["Apply", "Practice proportions and percentages"], ["Check again", "Revisit the selected topic"]] : locale === "zh-Hans" ? [["选择主题", "自行选择 7.RP.A 主题"], ["学习概念", "使用练习册中的概念和例题"], ["联系表示", "阅读表格、图像和方程"], ["应用", "练习比例与百分率"], ["再次检查", "回顾所选主题"]] : [["주제 선택", "직접 고른 7.RP.A 주제"], ["개념 살펴보기", "워크북에 실린 개념과 예제 활용"], ["표현 연결하기", "표·그래프·식 읽기"], ["적용하기", "비례와 백분율 연습"], ["다시 확인", "고른 주제를 다시 살펴보기"]];
+      c.conceptOpen = topic === "proportions-percent" ? (locale === "en" ? "Open examples and practice" : locale === "zh-Hans" ? "打开例题与练习" : "예제와 연습 열기") : c.conceptOpen;
+    }
     document.documentElement.lang = locale;
-    document.title =
-      locale === "en"
-        ? "My Learning Plan | G·MAP"
-        : locale === "zh-Hans"
-          ? "学习计划 | G·MAP"
-          : "나의 학습 계획 | G·MAP";
+    document.title = rpa
+      ? locale === "en" ? "Grade 7 7.RP.A Learning Plan | G·MAP" : locale === "zh-Hans" ? "七年级 7.RP.A 学习计划 | G·MAP" : "7.RP.A 학습 계획 | G·MAP"
+      : locale === "en" ? "My Learning Plan | G·MAP" : locale === "zh-Hans" ? "学习计划 | G·MAP" : "나의 학습 계획 | G·MAP";
     const description = document.querySelector('meta[name="description"]');
-    description.content =
-      locale === "en"
+    description.content = rpa
+      ? locale === "en" ? "A public Grade 7 7.RP.A study plan with topic-filtered workbook links." : locale === "zh-Hans" ? "七年级 7.RP.A 公开学习计划，提供按主题筛选的练习册链接。" : "7.RP.A 공개 학습 계획과 주제별 단원 워크북 링크"
+      : locale === "en"
         ? "A public Grade 7 7.NS.A study plan with topic-filtered workbook links."
         : locale === "zh-Hans"
           ? "七年级 7.NS.A 公开学习计划，提供按主题筛选的练习册链接。"
@@ -583,13 +583,16 @@
         ($(entry[0]).closest("label").firstChild.textContent = entry[1]);
     });
     const goalOptions = $("#goal-id").options;
-    [
-      "Grade 6",
-      "Grade 7 · 7.NS.A",
-      "SASMO Primary 6",
-      "Grade 6 promotion",
-    ].forEach(function (value, index) {
-      goalOptions[index].textContent = value;
+    const goalLabels = {
+      "school-g6": ["Grade 6", "六年级", "Grade 6"],
+      "school-g7-nsa": ["Grade 7 · 7.NS.A", "七年级 · 7.NS.A", "Grade 7 · 7.NS.A 유리수"],
+      "school-g7-rpa": ["Grade 7 · 7.RP.A", "七年级 · 7.RP.A", "Grade 7 · 7.RP.A 비례 관계"],
+      "sasmo-primary6": ["SASMO Primary 6", "SASMO 小学六年级", "SASMO Primary 6"],
+      "promotion-g6": ["Grade 6 promotion", "六年级升学", "Grade 6 승급"],
+    };
+    Array.from(goalOptions).forEach(function (option) {
+      const labels = goalLabels[option.value];
+      if (labels) option.textContent = labels[locale === "en" ? 0 : locale === "zh-Hans" ? 1 : 2];
     });
     Array.from($("#study-days").options).forEach(function (option) {
       option.textContent =
@@ -620,32 +623,33 @@
         : locale === "zh-Hans"
           ? "自行选择练习主题，不代表学生的弱项或水平。"
           : "직접 고르는 학습 주제예요. 학생의 약점이나 수준을 뜻하지 않아요.";
-    fieldset
-      .querySelector(".priority-options[role='radiogroup']")
-      .setAttribute(
+    fieldset.querySelector(".priority-options[role='radiogroup']").setAttribute(
         "aria-label",
-        locale === "en"
-          ? "Grade 7 rational-number topics"
-          : locale === "zh-Hans"
-            ? "七年级有理数学习主题"
-            : "7학년 유리수 학습 주제",
+        locale === "en" ? `Grade 7 ${cluster} study topics` : locale === "zh-Hans" ? `七年级 ${cluster} 学习主题` : `7학년 ${cluster} 학습 주제`,
       );
     fieldset
       .querySelectorAll("input[name='priority-g7']")
       .forEach(function (input) {
-        input.disabled = false;
-        input.parentElement.querySelector("b").textContent =
-          topics[locale][input.value][0];
-        input.parentElement.querySelector("small").textContent =
-          topics[locale][input.value][1];
+        const topic = courseTopics[locale][input.value];
+        const label = input.parentElement;
+        label.hidden = !topic;
+        input.disabled = !topic;
+        if (topic) {
+          label.querySelector("b").textContent = topic[0];
+          label.querySelector("small").textContent = topic[1];
+        }
       });
     $("#plan-form .primary-action").textContent = teacher
       ? c.teacherSubmit
       : c.studentSubmit;
     set("#plan-state", c.state);
     set("#plan-title", c.summary);
-    if (plan && plan.goal.id === "school-g7-nsa") {
-      const schedule =
+    if (plan && ["school-g7-nsa", "school-g7-rpa"].includes(plan.goal.id)) {
+      const schedule = rpa
+        ? locale === "en" ? `Planned for ${plan.availability.studyDaysPerWeek} days per week and ${plan.availability.minutesPerDay} minutes per day. You choose the topic; this public plan does not predict results or assess ability.`
+          : locale === "zh-Hans" ? `计划按每周 ${plan.availability.studyDaysPerWeek} 天、每天 ${plan.availability.minutesPerDay} 分钟安排。主题由你选择；本公开计划不预测结果或评估能力。`
+            : `주 ${plan.availability.studyDaysPerWeek}일, 하루 ${plan.availability.minutesPerDay}분을 기준으로 한 공개 계획이에요. 주제는 직접 고르며 성적을 예측하거나 능력을 평가하지 않아요.`
+        :
         locale === "en"
           ? `Planned for ${plan.availability.studyDaysPerWeek} days per week and ${plan.availability.minutesPerDay} minutes per day. You choose the topic; this plan does not assess ability or weaknesses. The private diagnostic and result-based level comparison are under review.`
           : locale === "zh-Hans"
@@ -684,7 +688,7 @@
             ? `${plan.calendar.usableMinutes.toLocaleString("zh-Hans")} 分钟`
             : `${plan.calendar.usableMinutes.toLocaleString("ko-KR")}분`,
       );
-      set("#goal-program", "Grade 7 · 7.NS.A");
+      set("#goal-program", `Grade 7 · ${cluster}`);
       $(".plan-numbers dt").textContent = c.remaining;
       $(".plan-numbers div:nth-child(2) dt").textContent = c.studyDays;
       $(".plan-numbers div:nth-child(3) dt").textContent = c.available;
@@ -709,7 +713,7 @@
       teacher ? "teacher" : "student",
       "workbook",
     );
-    const mock = new URL("./grade7-ns-a-mock-exam.html", location.href);
+    const mock = new URL("./" + course.mockPage, location.href);
     mock.searchParams.set("locale", locale);
     mockLink.href = mock.href;
     mockLink.textContent = c.mock;
@@ -746,14 +750,14 @@
     $("#teacher-pack .section-heading p:last-child").textContent =
       c.teacherHelp;
     set(".teacher-context span", c.preview);
-    set("#teacher-pack-state", `${topicCopy[0]} · 7.NS.A`);
+    set("#teacher-pack-state", `${topicCopy[0]} · ${cluster}`);
     set(".teacher-context small", c.teacherNote);
     set(".teacher-context a", c.teacherCatalog);
     set("#footer-tagline", c.footer);
     set("#footer-map-link", c.footerMap);
     set("#footer-catalog-link", c.footerCatalog);
-    const anchor = studyTopics.anchorFor(topic);
-    const contextTopic = topic === "rational-context";
+    const anchor = studyTopics.anchorForCourse(cluster, topic);
+    const contextTopic = topic === "rational-context" || topic === "proportions-percent";
     const conceptDesc = contextTopic
       ? c.contextDetail
       : locale === "en"
@@ -856,9 +860,9 @@
       const hash = url.hash;
       url.search = "";
       url.searchParams.set("audience", audience);
-      url.searchParams.set("goal", "school-g7-nsa");
+      url.searchParams.set("goal", getGoal());
       url.searchParams.set("locale", locale);
-      if (studyTopics.hasTopic(getTopic())) url.searchParams.set("topic", getTopic());
+      url.searchParams.set("topic", topic);
       url.hash = hash;
       return url.href;
     };
@@ -891,6 +895,8 @@
     getPlan = options.getPlan;
     isGrade7 = options.isGrade7;
     getTopic = options.getTopic;
+    getGoal = options.getGoal || getGoal;
+    getCluster = options.getCluster || getCluster;
     const params = new URLSearchParams(location.search),
       requested = params.get("locale");
     let saved = "ko";

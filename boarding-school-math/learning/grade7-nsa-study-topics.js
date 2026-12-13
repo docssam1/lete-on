@@ -34,5 +34,46 @@
     if (item.standard === "7.NS.A.3") return "rational-context";
     return null;
   }
-  root.GFIELDGrade7NSAStudyTopics = Object.freeze({ topics, topicOrder, hasTopic, standardFor, anchorFor, topicForMock });
+  const rpTopics = Object.freeze({
+    ko: Object.freeze({
+      "unit-rates": Object.freeze(["단위율", "분수 비율을 한 단위당 값으로 나타내요."]),
+      "proportional-representations": Object.freeze(["비례 관계의 표·그래프·식", "일정한 비와 원점, 식으로 비례 관계를 살펴봐요."]),
+      "proportions-percent": Object.freeze(["비례와 백분율 활용", "비례 관계와 백분율을 문제에 적용해요."])
+    }),
+    en: Object.freeze({
+      "unit-rates": Object.freeze(["Unit rates", "Express a ratio as an amount per one unit."]),
+      "proportional-representations": Object.freeze(["Proportional relationships in tables, graphs, and equations", "Identify proportional relationships using constant ratios, the origin, and equations."]),
+      "proportions-percent": Object.freeze(["Proportions and percentages", "Apply proportional reasoning and percentages to problems."])
+    }),
+    "zh-Hans": Object.freeze({
+      "unit-rates": Object.freeze(["单位率", "把比表示为每一个单位对应的量。"]),
+      "proportional-representations": Object.freeze(["用表格、图像和方程表示正比例关系", "用固定比、原点和方程识别正比例关系。"]),
+      "proportions-percent": Object.freeze(["比例与百分率", "在问题中应用比例关系和百分率。"])
+    })
+  });
+  const courses = Object.freeze({
+    "7.NS.A": Object.freeze({ goalId: "school-g7-nsa", topics, topicOrder, standards: standardByTopic,
+      anchors: anchorByTopic, mockPage: "grade7-ns-a-mock-exam.html", courseKey: "nsa" }),
+    "7.RP.A": Object.freeze({ goalId: "school-g7-rpa", topics: rpTopics,
+      topicOrder: Object.freeze(["unit-rates", "proportional-representations", "proportions-percent"]),
+      standards: Object.freeze({ "unit-rates": "7.RP.A.1", "proportional-representations": "7.RP.A.2", "proportions-percent": "7.RP.A.3" }),
+      anchors: Object.freeze({ "unit-rates": "unit-concepts", "proportional-representations": "unit-concept-2", "proportions-percent": "unit-practice" }),
+      mockPage: "grade7-rp-a-mock-exam.html", courseKey: "rpa" })
+  });
+  function courseForCluster(cluster) { return courses[cluster] || null; }
+  function topicForCourse(cluster, key) { const course = courseForCluster(cluster); return !!course && Object.prototype.hasOwnProperty.call(course.standards, key); }
+  function standardForCourse(cluster, key) { const course = courseForCluster(cluster); return topicForCourse(cluster, key) ? course.standards[key] : null; }
+  function anchorForCourse(cluster, key) { const course = courseForCluster(cluster); return topicForCourse(cluster, key) ? course.anchors[key] : null; }
+  function topicForMockCourse(cluster, item, targetId) {
+    if (cluster === "7.NS.A") return topicForMock(item, targetId);
+    if (cluster !== "7.RP.A" || !item || typeof item.id !== "string" || typeof targetId !== "string") return null;
+    if (item.standard === "7.RP.A.1") return "unit-rates";
+    if (item.standard === "7.RP.A.2" || /^7\.RP\.A\.2[a-d]$/.test(item.standard || "")) return "proportional-representations";
+    if (item.standard === "7.RP.A.3") return "proportions-percent";
+    return null;
+  }
+  const api = Object.freeze({ topics, topicOrder, hasTopic, standardFor, anchorFor, topicForMock, courses,
+    courseForCluster, topicForCourse, standardForCourse, anchorForCourse, topicForMockCourse });
+  root.GFIELDGrade7NSAStudyTopics = api;
+  root.GFIELDGrade7StudyTopics = api;
 })(typeof window === "undefined" ? globalThis : window);

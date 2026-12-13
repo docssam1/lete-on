@@ -4,8 +4,9 @@
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
-  const studyTopics = exam.clusterId === "7.NS.A" && window.GFIELDGrade7NSAStudyTopics
+  const studyTopics = ["7.NS.A", "7.RP.A"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
     ? window.GFIELDGrade7NSAStudyTopics : null;
+  const course = studyTopics && studyTopics.courseForCluster(exam.clusterId);
   const reviewSession = window.GFIELDGrade7MockReviewSession;
   const localeCopy = {
     ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
@@ -211,9 +212,9 @@
     if (!studyTopics || !practicePlan) return null;
     const selected = new Set(reviewFocuses.map(function (focus) {
       const item = exam.items.find(candidate => candidate.id === focus.itemId);
-      return item ? studyTopics.topicForMock(item, practicePlan.targetIds[item.id]) : null;
-    }).filter(topic => topic && studyTopics.hasTopic(topic)));
-    const topics = studyTopics.topicOrder.filter(topic => selected.has(topic));
+      return item ? studyTopics.topicForMockCourse(exam.clusterId, item, practicePlan.targetIds[item.id]) : null;
+    }).filter(topic => topic && studyTopics.topicForCourse(exam.clusterId, topic)));
+    const topics = course.topicOrder.filter(topic => selected.has(topic));
     const section = document.createElement("section");
     section.className = "mock-study-plan";
     section.setAttribute("aria-labelledby", "mock-study-plan-title");
@@ -229,7 +230,7 @@
       link.dataset.topic = topic;
       link.dataset.contentOriginal = "";
       const url = new URL("./learning-plan.html", window.location.href);
-      url.searchParams.set("goal", "school-g7-nsa");
+      url.searchParams.set("goal", course.goalId);
       url.searchParams.set("topic", topic);
       link.href = url.href;
       links.append(link);
@@ -239,7 +240,7 @@
       link.className = "mock-study-plan-general";
       link.dataset.contentOriginal = "";
       const url = new URL("./learning-plan.html", window.location.href);
-      url.searchParams.set("goal", "school-g7-nsa");
+      url.searchParams.set("goal", course.goalId);
       link.href = url.href;
       links.append(link);
     }
@@ -254,7 +255,7 @@
       help.textContent = copy[1];
       help.hidden = !topics.length;
       links.querySelectorAll("a").forEach(function (link) {
-        link.textContent = link.dataset.topic ? studyTopics.topics[locale][link.dataset.topic][0] : copy[2];
+        link.textContent = link.dataset.topic ? course.topics[locale][link.dataset.topic][0] : copy[2];
         const url = new URL(link.href);
         url.searchParams.set("locale", locale);
         link.href = url.href;
