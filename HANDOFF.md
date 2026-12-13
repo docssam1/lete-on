@@ -1,3 +1,11 @@
+### 2026-12-13 · Grade 7 기하 단원 모의고사
+
+- 7학년 로드맵의 ‘기하·혼합 문제’에서 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피 단원 모의고사를 연다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에 담은 교재에서도 열 수 있다. 각 8문항이고 20분 타이머를 선택할 수 있다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [Grade 7 기하 학습 기준](https://www.thecorestandards.org/Math/Content/7/G/)
+- 제출하면 기준별 정답 수와 각 문항의 풀이가 나온다. 오답·미응답에서 기준에 맞는 워크북 연습을 열고, 연습 후 같은 시험 결과로 돌아오면 완료 기록이 보인다. 자른 직육면체와 ㄱ자 도형은 시험·풀이·인쇄에 그림을 같이 보여 준다. 한국어·영어·싱가포르 중국어로 각 시험지를 A4 4쪽에 두 문제씩 인쇄할 수 있다. [7.G.A 시험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-g-a-mock-exam.html?locale=ko) · [7.G.B 시험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-g-b-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. 수업 설계 스킬로 기준별 문항을 배정했고 Codex가 16문항의 정답과 16개 복습 대응을 검수했다. 원의 넓이 설명을 부채꼴 배열에 맞게 고치고, 여각과 맞꼭지각의 복습 연결 및 지름과 반지름이 뒤바뀐 교재 힌트를 바로잡았다. 키보드 응시·언어 전환·제출, 타이머 만료, 탭 복구와 회차별 요약을 검수했다. 기존 회귀 검사 209건을 통과했다.
+- 메인 변경 `dda0f9d91`이 포함된 `2216461bc` 배포에서 보딩 파일 34개의 SHA-256이 일치했다. 운영 브라우저에서 세 언어의 응시·문항 복습·내 공부 복귀, A4 6종 24쪽을 다시 확인했다. 최종 변경 뒤 진입점과 기존 식·방정식 인쇄를 다룬 검사 5건도 통과했다. 외장 `.scratch/boarding-grade7-geometry-mocks-20261213`에 검수 자료가 있다. 중간 출력·미리보기 4개를 정리하고 최종 A4를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49104886839)
+- 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 7.SP.C 확률 모델과 모의실험의 워크북은 공개되어 있다. 이 세 범위의 별도 단원 평가와 결과에서 복습 연결을 추가 검수해야 한다. 7.NS.A 정식 진단의 독립 교사 검토와 학생 파일럿은 기존 공개 조건을 따른다.
+
 ### 2026-12-13 · AMC·AIME 기출에서 바로 채점
 
 - AMC 8·10·12와 AIME 기출에서 답을 입력한 뒤 ‘결과 보기’를 누르면 선택한 연도·시험형의 공개 정답표로 채점한다. 빈칸은 미응답으로 처리한다. AIME은 `001`과 `000`처럼 앞에 0이 있는 답을 결과에 입력한 그대로 표시한다. 2025 AMC 12 A 무효 문항은 회차의 보정점수를 적용한다. 정답표가 없는 경우에는 문항별 수동 채점을 안내한다. [2023 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
