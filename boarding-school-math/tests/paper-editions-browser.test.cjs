@@ -1709,6 +1709,7 @@ for(const [year,form,label,papers] of [
     const dialog=page.locator('#study-board-window');
     const params=new URL(page.url()).searchParams;
     assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),[program,String(year),form,String(question)]);
+    await dialog.locator('[data-mark="'+marks[0]+'"]').waitFor();
     assert.match(await dialog.innerText(),dialogTitle('ko'));
     const steps=dialog.locator('.sb-diagram-steps li');
     const manuscript=pack.items[question-1].versions;
