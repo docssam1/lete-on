@@ -43,6 +43,7 @@
     "모의고사 이어서 풀기": ["Resume mock exam", "继续模拟测验"],
     "모의고사 결과 보기": ["View mock exam results", "查看模拟测验结果"],
     "열어 봄": ["Opened", "已打开"],
+    "유사문제 완료": ["Practice complete", "相似题已完成"],
     "시험 완료": ["Paper completed", "试卷已完成"],
     "워크북 완료": ["Workbook completed", "练习册已完成"],
     "다시 공부하기": ["Study again", "再次学习"],

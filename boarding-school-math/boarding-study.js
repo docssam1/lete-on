@@ -178,6 +178,7 @@
       const query = new URLSearchParams({ board: "review", program: program, year: String(year), form: form,
         number: String(number), explain: "1", grade: String(roadmapGrade) });
       const item = { id: id, kind: "notebook-question", program: program, year: year, form: form, number: number,
+        practiceVersion: studyManifest.practiceVersionFor(program, year, form, number),
         label: "오답노트", href: "./prototypes/study-desk.html?" + query.toString() };
       register(item);
     }
@@ -263,7 +264,10 @@
   function studyState(item, progress) {
     if (progress?.complete) return "complete";
     if (progress?.completedCount) return "started";
-    if (item.kind === "notebook-question") return plan.opened[item.id] ? "started" : "new";
+    if (item.kind === "notebook-question") {
+      if (notebook?.practiced(item, item.number, item.practiceVersion)) return "complete";
+      return plan.opened[item.id] ? "started" : "new";
+    }
     if ((item.kind === "curriculum" && Number.isInteger(item.grade)) || item.workbook) {
       try {
         if (localStorage.getItem(model.workbookCompletionKey(item.id)) === "complete-v1") return "complete";
@@ -293,7 +297,9 @@
       label.after(element("span", count, "study-progress-badge"));
       return;
     }
-    const badge = element("span", status === "started" ? "열어 봄" : item.year ? "시험 완료" : "워크북 완료", "study-progress-badge");
+    const badgeLabel = status === "started" ? "열어 봄"
+      : item.kind === "notebook-question" ? "유사문제 완료" : item.year ? "시험 완료" : "워크북 완료";
+    const badge = element("span", badgeLabel, "study-progress-badge");
     label.after(badge);
   }
   function renderCurrent() {
@@ -309,9 +315,14 @@
     const progress = courseProgress(item);
     const status = studyState(item, progress);
     const prompt = status === "complete" ? "다시 공부하기" : status === "started" ? "이어서 공부하기" : "공부 시작하기";
-    scene.append(label, element("h2", studyTitle(item)));
+    const title = element("h2", studyTitle(item));
+    title.id = "study-current-title";
+    title.tabIndex = -1;
+    scene.append(label, title);
     if (item.description) scene.append(element("p", item.description));
-    scene.append(openLink(item, prompt, true, progress));
+    const primary = openLink(item, prompt, true, progress);
+    primary.id = "study-current-open";
+    scene.append(primary);
     decorateStudy(scene, item, label, status, progress);
     const mockRoutes = {
       "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
@@ -344,12 +355,31 @@
     target.append(scene);
     const stops = element("ol", "", "study-stops");
     const last = Object.entries(plan.opened).filter(function (entry) { return entry[0] !== item.id; }).sort(function (a, b) { return b[1] - a[1]; })[0];
-    const next = catalog.get(plan.items[plan.items.indexOf(currentId) + 1]);
-    [["열어 본 공부", last ? studyTitle(catalog.get(last[0])) : "아직 없어요"], ["지금 고른 공부", studyTitle(item)], ["다음 공부", next ? studyTitle(next) : "공부를 더 담아 보세요"]].forEach(function (entry) {
+    const currentIndex = plan.items.indexOf(currentId);
+    const next = catalog.get(plan.items[currentIndex + 1]);
+    [["열어 본 공부", last ? studyTitle(catalog.get(last[0])) : "아직 없어요"], ["지금 고른 공부", studyTitle(item)]].forEach(function (entry) {
       const stop = element("li", entry[0]);
       stop.append(element("strong", entry[1]));
       stops.append(stop);
     });
+    const nextStop = element("li", "다음 공부");
+    const completedCurrentNotebook = item.kind === "notebook-question" && status === "complete";
+    let nextItem = next;
+    if (completedCurrentNotebook) {
+      nextItem = plan.items.slice(currentIndex + 1).map(id => catalog.get(id))
+        .find(candidate => studyState(candidate, courseProgress(candidate)) !== "complete") || next;
+    }
+    if (nextItem) {
+      const nextId = nextItem.id;
+      const nextTitle = studyTitle(nextItem);
+      const nextButton = button(nextTitle, function () {
+        save(function (state) { state.active = nextId; }, "", "study-current-title");
+      }, "study-next-title");
+      nextButton.id = "study-next-item";
+      nextButton.setAttribute("aria-label", t("다음 공부") + " · " + nextTitle);
+      nextStop.append(nextButton);
+    } else nextStop.append(element("strong", "공부를 더 담아 보세요"));
+    stops.append(nextStop);
     target.append(stops);
   }
   function renderQueue() {
@@ -440,6 +470,7 @@
       titleLink.className = "study-resource-link";
       titleLink.id = "study-resource-" + item.id;
       copy.append(titleLink);
+      if (notebookSelected && studyState(item) === "complete") decorateStudy(copy, item, titleLink, "complete");
       if (item.kind === "contest") copy.append(element("p", item.description, "study-muted"));
       const actions = element("div", "", "study-actions");
       const inPlan = plan.items.includes(item.id);
@@ -634,12 +665,25 @@
     render();
     showView();
   });
+  function refreshNotebookPractice(event) {
+    const queued = plan.items.map(id => catalog.get(id)).filter(item => item.kind === "notebook-question");
+    const listed = filters.kind === "notebook-question" ? savedNotebookQuestions() : [];
+    const affectsQueue = queued.some(paper => notebook?.isPracticeChange(paper, event));
+    const affectsCatalog = listed.some(paper => notebook?.isPracticeChange(paper, event));
+    if (!affectsQueue && !affectsCatalog) return false;
+    const focusedId = document.activeElement?.id;
+    if (affectsQueue) { renderCurrent(); renderQueue(); }
+    if (affectsCatalog) renderCatalog();
+    if (focusedId) ($(focusedId) || $("study-current-title"))?.focus({ preventScroll: true });
+    return true;
+  }
   window.addEventListener("storage", function (event) {
     const notebookChanged = notebook?.isNotebookChange?.(event);
     if (notebookChanged && event.key !== null) {
       refreshNotebookCatalog();
       return;
     }
+    if (event.key !== null && refreshNotebookPractice(event)) return;
     if (event.key?.startsWith("gfield-us-course-progress:") || event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey || event.key === competitionSeriesStorageKey ||
         event.key?.startsWith("gfield-unit-workbook:") || event.key?.startsWith("gfield-clinic-workbook:")) {
       render();
@@ -649,6 +693,7 @@
     try { plan = model.load(localStorage, catalog); render(); if (notebookChanged) refreshNotebookCatalog(); }
     catch (_error) { $("study-status").textContent = t("목록을 다시 읽지 못했어요. 새로고침해 주세요."); }
   });
+  window.addEventListener("gfield:reviewed-practice-change", refreshNotebookPractice);
   window.addEventListener("pageshow", function () { render(); refreshNotebookCatalog(); });
   drawFilters();
   render();

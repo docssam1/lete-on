@@ -20,7 +20,7 @@ test.before(async function () {
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(function (resolve) { server.listen(0, "127.0.0.1", resolve); });
-  base = "http://127.0.0.1:" + server.address().port + "/boarding-school-math";
+  base = process.env.GFIELD_STUDY_QA_BASE || "http://127.0.0.1:" + server.address().port + "/boarding-school-math";
   browser = await chromium.launch({ headless: true, executablePath: process.env.GFIELD_CHROME_EXECUTABLE });
 });
 test.after(async function () {
@@ -598,6 +598,63 @@ test("saved question notes join My Study without copying note text; queue edits 
   assert.deepEqual(await page.locator(".study-item-title").allTextContents(), ["Operations with rational numbers"]);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test("My Study reflects current similar practice and advances through the chosen mixed order", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
+    const peer = await context.newPage();
+    await peer.goto(base + "/prototypes/study-desk.html?board=review&program=aime&year=2022&form=II&number=15&explain=1&locale=ko");
+    await peer.evaluate(function () {
+      const aime = { program: "aime", year: 2022, form: "II" };
+      const amc = { program: "amc8", year: 2023, form: "" };
+      GFIELDStudyNotebook.add(aime, 15);
+      GFIELDStudyNotebook.recordPractice(aime, 15);
+      GFIELDStudyNotebook.markPractice(aime, 15, true);
+      GFIELDStudyNotebook.add(amc, 8);
+      GFIELDStudyNotebook.recordPractice(amc, 8);
+    });
+    const items = ["notebook-question:aime:2022:II:15", "notebook-question:amc8:2023:-:8", "7.NS.A"];
+    const choose = id => page.locator(`[id="study-item-${id}"]`);
+    const row = id => page.locator("#study-queue li", { has: choose(id) });
+    await page.locator("#study-filter-kind-notebook-question").check();
+    for (const id of items.slice(0, 2)) await page.locator(`[id="study-add-${id}"]`).click();
+    await page.locator("#study-filter-kind-curriculum").check();
+    await page.locator('[id="study-add-7.NS.A"]').click();
+    await choose(items[0]).focus();
+    assert.equal(await row(items[0]).getAttribute("data-study-state"), "new");
+    assert.equal(await row(items[1]).getAttribute("data-study-state"), "complete");
+    const dialog = peer.locator("#study-board-window[open]");
+    await dialog.locator('[data-sb="twin"]:visible').first().click();
+    const answer = await peer.evaluate(() => GFIELDStudyPaperIndex.practice({ program: "aime", year: 2022, form: "II" }, 15).answer);
+    await dialog.locator('form[data-for="practice"] input[name="response"]').fill(answer);
+    await dialog.locator('form[data-for="practice"] button[type="submit"]').click();
+    await row(items[0]).getByText("유사문제 완료", { exact: true }).waitFor();
+    assert.equal(await choose(items[0]).evaluate(element => document.activeElement === element), true);
+    assert.equal(await choose(items[0]).getAttribute("aria-current"), "true");
+    await page.locator("#study-current .study-scene").getByText("유사문제 완료", { exact: true }).waitFor();
+    await page.locator("#study-filter-kind-notebook-question").check();
+    const listed = page.locator("#study-catalog li", { has: page.locator(`[id="study-resource-${items[0]}"]`) });
+    await listed.getByText("유사문제 완료", { exact: true }).waitFor();
+    for (const [locale, text, width, height] of [["en", "Practice complete", 740, 360], ["zh-Hans", "相似题已完成", 1280, 800], ["ko", "유사문제 완료", 320, 740]]) {
+      await page.setViewportSize({ width, height });
+      await page.locator("#study-locale").selectOption(locale);
+      await row(items[0]).getByText(text, { exact: true }).waitFor();
+      await listed.getByText(text, { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    const next = page.locator("#study-current .study-stops").getByRole("button", { name: /유리수의 연산/ });
+    await next.click();
+    assert.equal(await page.locator("#study-current h2").textContent(), "유리수의 연산");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "study-current-title");
+    assert.equal(await choose(items[2]).getAttribute("aria-current"), "true");
+    assert.deepEqual(await page.locator("#study-queue .study-item-title").evaluateAll(buttons => buttons.map(button => button.id.slice("study-item-".length))), items);
+    await page.reload();
+    assert.equal(await row(items[0]).getAttribute("data-study-state"), "complete");
+    assert.equal(await choose(items[2]).getAttribute("aria-current"), "true");
+  } finally { await context.close(); }
 });
 
 test("the four Grade 6 concept workbooks are available through the SASMO topic picker and My Study", async function () {

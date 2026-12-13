@@ -96,6 +96,8 @@ test('AMC 10 and AMC 12 practice is complete, localized, and identical on both s
           const label = [program, year, form, number].join(':');
           const exercise = context.GFIELDStudyPaperIndex.practice(paper, number);
           assert.equal(exercise.direct, true, label);
+          assert.equal(context.GFIELDAMCStudyPapers.practiceVersionFor(program, year, form, Number(number)), item.practiceVersion, label);
+          assert.equal(exercise.practiceVersion, item.practiceVersion, label);
           assert.equal(exercise.answer, item.answer, label);
           assert.equal(context.GFIELDPaperReviewStudy.accepts(item.answer, item.answer), true, label);
           for (const locale of locales) {
