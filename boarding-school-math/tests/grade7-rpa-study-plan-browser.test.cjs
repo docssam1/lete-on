@@ -20,7 +20,7 @@ test.before(async function () {
     fs.createReadStream(file).pipe(response);
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${server.address().port}/boarding-school-math/`;
+  base = process.env.GFIELD_STUDY_QA_BASE || `http://127.0.0.1:${server.address().port}/boarding-school-math/`;
   browser = await chromium.launch({ headless: true, executablePath: process.env.GFIELD_CHROME_EXECUTABLE || undefined });
 });
 test.after(async function () {
@@ -53,7 +53,7 @@ test("7.RP.A mock review maps wrong and blank answers to ordered topics and pres
     await page.locator('.mock-languages [data-locale="zh-Hans"]').click();
     assert.deepEqual(await links.allInnerTexts(), ["单位率", "用表格、图像和方程表示正比例关系", "比例与百分率"]);
     const route = new URL(await links.nth(1).getAttribute("href"), page.url());
-    assert.deepEqual([...route.searchParams].sort(), [["goal", "school-g7-rpa"], ["locale", "zh-Hans"], ["topic", "proportional-representations"]]);
+    assert.deepEqual([...route.searchParams].sort(), [["goal", "school-g7-rpa"], ["locale", "zh-Hans"], ["mockAttempt", new URL(page.url()).searchParams.get("mockAttempt")], ["topic", "proportional-representations"]]);
   } finally { await page.close(); }
 });
 
@@ -72,7 +72,82 @@ test("all-correct 7.RP.A results fall back to the general course plan", async fu
     assert.equal(route.searchParams.get("goal"), "school-g7-rpa");
     assert.equal(route.searchParams.has("topic"), false);
     assert.equal(route.searchParams.get("locale"), "en");
+    await link.click();
+    await page.locator("#grade7-mock-return").click();
+    assert.equal(await page.locator(".mock-score strong").innerText(), "14 / 14");
   } finally { await page.close(); }
+});
+
+test("a review plan returns to the same submitted unit mock in three languages and checks its tab and course", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  try {
+    for (const [file, goal, otherGoal, cluster] of [["grade7-ns-a-mock-exam.html", "school-g7-nsa", "school-g7-rpa", "7.NS.A"], ["grade7-rp-a-mock-exam.html", "school-g7-rpa", "school-g7-nsa", "7.RP.A"]]) {
+      await page.goto(`${base}${file}?locale=ko&study=1&studyGrade=8`);
+      await page.locator("#mock-use-timer").uncheck();
+      await page.locator("#mock-start").click();
+      const exam = await page.evaluate(() => GFIELDGrade7UnitMock.id);
+      const attemptId = new URL(page.url()).searchParams.get("mockAttempt");
+      const planUrl = new URL(`${base}learning-plan.html?goal=${goal}&mockAttempt=${attemptId}`);
+      await page.goto(planUrl.href);
+      assert.equal(await page.locator("#grade7-mock-return").isHidden(), true);
+      await page.goBack();
+      await page.locator("#mock-submit").click();
+      const originalScore = await page.locator(".mock-score strong").innerText();
+      const firstPractice = page.locator(".mock-practice-link").first();
+      const practiceUrl = new URL(await firstPractice.getAttribute("href"));
+      const questionId = practiceUrl.searchParams.get("mockQuestion");
+      const practiceId = practiceUrl.hash.slice("#practice-".length);
+      const { extras } = require("../learning/grade7-mock-review-practice.js")[cluster];
+      const workbook = require(cluster === "7.NS.A" ? "../learning/grade7-ns-a-unit-workbook.js" : "../learning/grade7-rp-a-unit-workbook.js");
+      const answer = extras[practiceId]?.correct || workbook.solveItem(workbook.pack.workbookItems.find(item => item.id === practiceId));
+      await firstPractice.click();
+      const exercise = page.locator(`#practice-${practiceId}`);
+      await exercise.locator(`[data-answer-id="${answer}"]`).click();
+      await exercise.locator(".unit-mock-return").click();
+      const completion = page.locator(`#mock-result-${questionId} .mock-practice-complete`);
+      await completion.waitFor();
+      const review = page.locator(".mock-study-plan a[data-topic]").first();
+      const link = new URL(await review.getAttribute("href"));
+      assert.deepEqual(Array.from(link.searchParams.keys()).sort(), ["goal", "locale", "mockAttempt", "study", "studyGrade", "topic"]);
+      await review.click();
+      const back = page.locator("#grade7-mock-return");
+      for (const [locale, label, resultContext] of [["en", "Return to this mock-exam result", /mock-exam result/], ["zh-Hans", "返回本次模拟测验结果", /模拟测验结果/], ["ko", "이 모의고사 결과로 돌아가기", /모의고사 결과/]]) {
+        await page.locator(`[data-plan-locale="${locale}"]`).click();
+        await back.waitFor();
+        assert.equal(await back.innerText(), label);
+        assert.match(await page.locator("#today-description").innerText(), resultContext);
+        const destination = new URL(await back.getAttribute("href"), page.url());
+        assert.equal(destination.pathname, new URL(`${base}${file}`).pathname);
+        assert.deepEqual([...destination.searchParams].sort(), [["locale", locale], ["mockAttempt", attemptId], ["study", "1"], ["studyGrade", "8"]]);
+      }
+      const teacherLink = page.locator("#teacher-workspace-link");
+      assert.equal(new URL(await teacherLink.getAttribute("href"), page.url()).searchParams.get("mockAttempt"), attemptId);
+      await teacherLink.click();
+      await back.click();
+      assert.equal(await page.locator(".mock-score strong").innerText(), originalScore);
+      assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attemptId);
+      assert.equal(await completion.isVisible(), true);
+      const otherTab = await context.newPage();
+      try {
+        await otherTab.goto(link.href);
+        assert.equal(await otherTab.locator("#grade7-mock-return").isHidden(), true);
+        assert.equal(await otherTab.locator("#grade7-mock-return").getAttribute("href"), null);
+      } finally { await otherTab.close(); }
+      planUrl.searchParams.set("goal", otherGoal);
+      await page.goto(planUrl.href);
+      assert.equal(await back.isHidden(), true);
+      await page.evaluate(exam => {
+        const key = "gfield:unit-mock:v1:" + exam;
+        const attempt = JSON.parse(sessionStorage.getItem(key));
+        attempt.answers = [["invalid-question", 1]];
+        sessionStorage.setItem(key, JSON.stringify(attempt));
+      }, exam);
+      await page.goto(link.href);
+      assert.equal(await back.isHidden(), true);
+      assert.equal(await back.getAttribute("href"), null);
+    }
+  } finally { await context.close(); }
 });
 
 test("7.RP.A topic plans retain settings, use real workbook filters and anchors, and switch courses", async function () {

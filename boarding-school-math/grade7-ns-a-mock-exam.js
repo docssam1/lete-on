@@ -466,14 +466,23 @@
     help.dataset.contentOriginal = "";
     const links = document.createElement("div");
     links.className = "mock-study-plan-links";
+    const planUrl = new URL("./learning-plan.html", location.href);
+    planUrl.searchParams.set("goal", course.goalId);
+    if (validAttemptId(attemptId)) {
+      planUrl.searchParams.set("mockAttempt", attemptId);
+      const current = new URLSearchParams(location.search);
+      const grade = current.get("studyGrade") || "7";
+      if (current.get("study") === "1" && /^(?:[3-9]|1[0-2])$/.test(grade)) {
+        planUrl.searchParams.set("study", "1");
+        planUrl.searchParams.set("studyGrade", grade);
+      }
+    }
     topics.forEach(function (topic) {
       const link = document.createElement("a");
       link.dataset.topic = topic;
       link.dataset.contentOriginal = "";
-      const url = new URL("./learning-plan.html", window.location.href);
-      url.searchParams.set("goal", course.goalId);
+      const url = new URL(planUrl);
       url.searchParams.set("topic", topic);
-      if (exam.clusterId === "7.SP.C" && attemptId && validAttemptId(attemptId)) url.searchParams.set("mockAttempt", attemptId);
       link.href = url.href;
       links.append(link);
     });
@@ -481,10 +490,7 @@
       const link = document.createElement("a");
       link.className = "mock-study-plan-general";
       link.dataset.contentOriginal = "";
-      const url = new URL("./learning-plan.html", window.location.href);
-      url.searchParams.set("goal", course.goalId);
-      if (exam.clusterId === "7.SP.C" && attemptId && validAttemptId(attemptId)) url.searchParams.set("mockAttempt", attemptId);
-      link.href = url.href;
+      link.href = planUrl.href;
       links.append(link);
     }
     section.append(title, help, links);

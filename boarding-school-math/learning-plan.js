@@ -426,13 +426,8 @@
   function render(plan) {
     const grade7Goal = isGrade7Goal();
     const returnLink = document.getElementById("grade7-mock-return");
-    const requestedAttempt = new URLSearchParams(window.location.search).get("mockAttempt");
-    let validMockReturn = false;
-    try {
-      validMockReturn = goalId.value === "school-g7-spc" && Boolean(window.GFIELDGrade7MockReviewSession?.isSubmittedAttempt(window.sessionStorage, "7.SP.C", requestedAttempt));
-    } catch (_error) {}
-    returnLink.hidden = !validMockReturn;
-    if (validMockReturn) returnLink.href = `./grade7-sp-c-mock-exam.html?mockAttempt=${encodeURIComponent(requestedAttempt)}`;
+    returnLink.hidden = true;
+    returnLink.removeAttribute("href");
     if (grade7Goal) { appliedGrade7Topic = selectedPriorityKey(); savedGrade7Topics[activeGrade7Cluster()] = appliedGrade7Topic; }
     const competitionEvidence = linkedCompetitionEvidence();
     const competitionSeries = linkedCompetitionSeries();
@@ -497,14 +492,12 @@
     const goalQuery = requestedGoal && engine.GOALS[requestedGoal] ? `&goal=${encodeURIComponent(requestedGoal)}` : "";
     const topicQuery = query.get("topic") ? `&topic=${encodeURIComponent(query.get("topic"))}` : "";
     const localeQuery = ["ko", "en", "zh-Hans"].includes(query.get("locale")) ? `&locale=${query.get("locale")}` : "";
-    const attempt = query.get("mockAttempt");
-    const attemptQuery = requestedGoal === "school-g7-spc" && /^[a-f\d-]{8,40}$/.test(attempt || "") ? `&mockAttempt=${encodeURIComponent(attempt)}` : "";
     const runtimeQuery = privateRuntime ? `&runtime=local-private&token=${encodeURIComponent(privateRuntime.token)}` : "";
     document.body.dataset.audience = audience;
     teacherSection.hidden = audience !== "teacher";
     document.getElementById("paper-ox-panel").hidden = audience !== "teacher";
-    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}`;
-    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}#teacher-pack`;
+    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${topicQuery}${localeQuery}${runtimeQuery}`;
+    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${topicQuery}${localeQuery}${runtimeQuery}#teacher-pack`;
     if (audience === "teacher") {
       studentLink.removeAttribute("aria-current");
       teacherLink.setAttribute("aria-current", "page");
@@ -563,6 +556,9 @@
     event.preventDefault();
     const plan = createPlan();
     const url = new URL(window.location.href);
+    if (url.searchParams.get("goal") !== plan.goal.id) {
+      for (const key of ["mockAttempt", "study", "studyGrade"]) url.searchParams.delete(key);
+    }
     url.searchParams.set("goal", plan.goal.id);
     if (isGrade7Goal() && studyTopics && studyTopics.topicForCourse(activeGrade7Cluster(), selectedPriorityKey())) url.searchParams.set("topic", selectedPriorityKey());
     else url.searchParams.delete("topic");

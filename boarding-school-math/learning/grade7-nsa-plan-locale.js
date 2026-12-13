@@ -480,6 +480,18 @@
     const plan = getPlan();
     const rpa = cluster === "7.RP.A";
     const spc = cluster === "7.SP.C";
+    const params = new URLSearchParams(location.search);
+    const attempt = params.get("mockAttempt");
+    let submittedAttempt = false;
+    try {
+      const reviewSession = window.GFIELDGrade7MockReviewSession;
+      if (attempt && params.get("goal") === course.goalId && reviewSession?.isSubmittedAttempt(sessionStorage, cluster, attempt)) {
+        const pointer = reviewSession.readAttemptPointer(sessionStorage, cluster);
+        submittedAttempt = pointer?.id === attempt && pointer.stage === "submitted";
+      }
+    } catch (_error) { /* The plan works when this tab cannot store a result. */ }
+    const studyGrade = params.get("studyGrade");
+    const fromStudy = submittedAttempt && params.get("study") === "1" && /^(?:[3-9]|1[0-2])$/.test(studyGrade || "");
     if (rpa) {
       c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
       c.summary = c.plan;
@@ -753,9 +765,17 @@
     const returnLink = $("#grade7-mock-return");
     if (returnLink) {
       returnLink.textContent = locale === "en" ? "Return to this mock-exam result" : locale === "zh-Hans" ? "返回本次模拟测验结果" : "이 모의고사 결과로 돌아가기";
-      const returnUrl = new URL(returnLink.href, location.href);
-      returnUrl.searchParams.set("locale", locale);
-      returnLink.href = returnUrl.href;
+      returnLink.hidden = !submittedAttempt;
+      if (submittedAttempt) {
+        const returnUrl = new URL("./" + course.mockPage, location.href);
+        returnUrl.searchParams.set("mockAttempt", attempt);
+        returnUrl.searchParams.set("locale", locale);
+        if (fromStudy) {
+          returnUrl.searchParams.set("study", "1");
+          returnUrl.searchParams.set("studyGrade", studyGrade);
+        }
+        returnLink.href = returnUrl.href;
+      } else returnLink.removeAttribute("href");
     }
     set("#roadmap-title", c.roadmap);
     set("#roadmap-intro-copy", c.roadmapCopy);
@@ -907,10 +927,11 @@
       url.searchParams.set("goal", getGoal());
       url.searchParams.set("locale", locale);
       url.searchParams.set("topic", topic);
-      const attempt = spc && returnLink && !returnLink.hidden
-        ? new URL(returnLink.href).searchParams.get("mockAttempt")
-        : null;
-      if (attempt) url.searchParams.set("mockAttempt", attempt);
+      if (submittedAttempt) url.searchParams.set("mockAttempt", attempt);
+      if (fromStudy) {
+        url.searchParams.set("study", "1");
+        url.searchParams.set("studyGrade", studyGrade);
+      }
       url.hash = hash;
       return url.href;
     };
@@ -920,11 +941,17 @@
     $("#teacher-workspace-link").href = teacherUrl;
     set(
       "#today-description",
-      locale === "en"
-        ? `You selected ${topicCopy[0]}. This is a learner-chosen topic, not a diagnosis or placement.`
-        : locale === "zh-Hans"
-          ? `你选择了“${topicCopy[0]}”。这是自行选择的学习主题，不是诊断或分班结果。`
-          : `선택한 학습 주제는 ${topicCopy[0]}입니다. 직접 고른 주제이며 약점이나 수준을 판정하지 않습니다.`,
+      submittedAttempt
+        ? locale === "en"
+          ? `This plan links to your mock-exam result. Today’s topic is ${topicCopy[0]}.`
+          : locale === "zh-Hans"
+            ? `此计划已关联本次模拟测验结果。今天复习${topicCopy[0]}。`
+            : `이 계획은 모의고사 결과와 이어져 있어요. 오늘의 복습 주제는 ${topicCopy[0]}입니다.`
+        : locale === "en"
+          ? `You selected ${topicCopy[0]}. This is a learner-chosen topic, not a diagnosis or placement.`
+          : locale === "zh-Hans"
+            ? `你选择了“${topicCopy[0]}”。这是自行选择的学习主题，不是诊断或分班结果。`
+            : `선택한 학습 주제는 ${topicCopy[0]}입니다. 직접 고른 주제이며 약점이나 수준을 판정하지 않습니다.`,
     );
   }
   function setLocale(value, updateUrl) {

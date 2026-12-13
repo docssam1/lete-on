@@ -373,7 +373,8 @@ test("the public 7.NS.A result hands off only missed topics to a localized study
     const link = section.locator("a").first();
     assert.equal(await link.innerText(), "분수와 소수 표현");
     let target = new URL(await link.getAttribute("href"), page.url());
-    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale", "topic"]);
+    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale", "mockAttempt", "topic"]);
+    assert.equal(target.searchParams.get("mockAttempt"), new URL(page.url()).searchParams.get("mockAttempt"));
     assert.equal(target.searchParams.get("topic"), "rational-decimal");
     await page.locator('.mock-languages [data-locale="zh-Hans"]').click();
     assert.equal(await link.innerText(), "分数与小数表示");
@@ -404,7 +405,7 @@ test("a fully correct public 7.NS.A result offers only the general Grade 7 plan"
     assert.equal(await links.count(), 1);
     assert.equal(await links.innerText(), "View a general Grade 7 plan");
     const target = new URL(await links.getAttribute("href"), page.url());
-    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale"]);
+    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale", "mockAttempt"]);
   } finally { await page.close(); }
 });
 
