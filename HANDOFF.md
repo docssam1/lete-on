@@ -1,3 +1,10 @@
+### 2026-12-13 · 매쓰 캥거루 2019 기출 14문항의 개념 교재 연결
+
+- 2019년 키프로스 시행지 다섯 학년군의 14문항에서 판서와 채점 결과를 지필드 교재로 연결했다. 자릿값별 숫자 출현 횟수, 겉으로 드러난 면, 방정식, 포함배제, 참·거짓 경우, 최댓값·최솟값, 비와 단위율, 일차함수 차시를 연다. 2019–2026년 기출에서 교재로 바로 갈 수 있는 문항은 361개다. [9–10학년 18번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&grade=10&number=18&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 연결을 구현했다. Codex가 PDF와 교수설계 스킬을 적용해 판서 풀이, 원본 판본, 기존 교재를 대조했다. 320px 세로, 740px 가로와 데스크톱에서 세 언어로 총 42번 판서→교재→원래 문항 연결을 확인했다. 판서 마지막 단계와 채점 결과에서 교재를 열 수 있으며 방문만으로 완료 표시는 생기지 않는다. 회귀 37건이 통과했다.
+- 프랑스, 스웨덴, 북마케도니아의 2019년 자료를 더 대조했다. 조건이 다른 문항과 정답만 표시된 자료는 제외했다. 키프로스판 8문항의 공식 상세 해설은 미확보다. 폴란드 2019년 Kadet·Junior·Student 인쇄 해설집의 공개 견본을 확인했고 본편 문항은 대조 전이다. 출처, 원본 PDF 검수와 회귀 기록은 외장 `.scratch/kangaroo-2019-source-followup-20261213`에 보관한다. [키프로스 자료실](https://thalescyprus.com/past-competitions/) · [스웨덴 자료실](https://ncm.gu.se/klassrum/kanguru/arbetavidare/) · [폴란드 인쇄 해설집](https://www.aksjomat.torun.pl/pl/p/Matematyka-z-wesolym-kangurem-Suplement-2019-KadetJuniorStudent/248)
+- 메인 `16ee5955a`를 배포했다. 운영 파일 4개의 SHA-256이 일치한다. 운영 사이트에서 실제 PDF를 사용해 세 언어의 문항 42건, 채점 결과의 일차함수 교재 연결, 교재에서 같은 문항으로 돌아오는 흐름을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49070299066)
+
 ### 2026-12-13 · Grade 7 유리수 연산 정식 진단의 응시·채점 검수
 
 - 외장 Mac의 격리된 PostgreSQL 17.5에서 가상 계정과 답안으로 18문항의 제출, 자동 채점 14문항과 교사 채점 4문항, 학생용·교사용 결과 저장을 검수했다. 교사 채점이 모두 끝나야 결과가 열린다. 서술형 미응답은 교사가 확인한 뒤 0점으로 기록하며 오개념 집계에서 제외한다.
