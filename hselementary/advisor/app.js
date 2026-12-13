@@ -62,11 +62,12 @@
     pagedTypes.sort(compareTypes);
     pageSlots.forEach((slot, index) => { types[slot] = pagedTypes[index]; });
   }
-  function renderFilters() {
+  function renderFilters(preferredGrade = choiceValue("gradeFilter"), preferredTerm = choiceValue("termFilter")) {
     const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
     const grades = [...new Set(available.map(s => s.grade))].sort((a,b) => a-b);
     $("gradeFilter").innerHTML = grades.map(grade => `<button class="choice-button" type="button" data-value="${grade}" aria-pressed="false">${grade}학년</button>`).join("");
-    const preferred = available.find(s => s.grade === 4 && s.term === 1) || available[0];
+    const preferred = available.find(s => s.grade === Number(preferredGrade) && s.term === Number(preferredTerm))
+      || available.find(s => s.grade === 4 && s.term === 1) || available[0];
     if (!preferred) { $("bankNotice").textContent = "승인된 학년·학기가 없습니다. 문제은행 관리자 승인을 확인해 주세요."; $("unitList").innerHTML = '<div class="empty-library">승인된 학년·학기의 문제만 표시합니다.</div>'; return; }
     setChoice("gradeFilter", preferred.grade); renderTerms(preferred.grade, preferred.term);
   }
@@ -323,7 +324,7 @@
   function setBook(nextBook) {
     if (!BOOKS[nextBook]) return; window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); book = nextBook; document.body.dataset.book = nextBook; $("bookHeading").textContent = BOOKS[book].title;
     document.querySelectorAll(".teacher-card").forEach(card => { const active = card.dataset.book === book; card.classList.toggle("is-active", active); card.setAttribute("aria-pressed", String(active)); });
-    $("welcome").hidden = true; $("studyShell").hidden = false; if (bank) renderUnits();
+    $("welcome").hidden = true; $("studyShell").hidden = false; if (bank) renderFilters();
   }
   function setLoading(ratio) {
     const box = $("bankLoading"), pct = Math.round(Math.min(1, Math.max(0, ratio)) * 100);

@@ -491,7 +491,7 @@
       const curatedCount = actualDifficulty === 0 ? textbookSimilars(type).length : 0;
       const capacity = type.generationMode === "fixed-verified-pool"
         ? curatedCount + (Number(type.verifiedVariantCount) || 0)
-        : Infinity;
+        : type.generationMode === "fixed-textbook-original" ? curatedCount : Infinity;
       const expected = Math.min(state.similarCount, capacity);
       estimatedCount += expected;
     }
@@ -726,7 +726,8 @@
         const fixedPool = type.generationMode === "fixed-verified-pool";
         const attemptLimit = fixedPool
           ? Math.max(0, Number(type.verifiedVariantCount) || 0)
-          : Math.max(32, Math.min(2048, state.similarCount * 20));
+          : type.generationMode === "fixed-textbook-original" ? 0
+            : Math.max(32, Math.min(2048, state.similarCount * 20));
         for (let attempt = 0; actualSimilarCount < state.similarCount && attempt < attemptLimit; attempt += 1) {
           const seed = (baseSeed + typeIndex * 7919 + attempt * 104729 + hash(type.id)) >>> 0;
           let candidate;
