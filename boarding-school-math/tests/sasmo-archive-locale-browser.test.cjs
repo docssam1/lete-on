@@ -98,15 +98,28 @@ test("SASMO archive localizes dynamic rows and preserves query, filter, hash, an
       assert.equal(await yearCard.locator(".archive-scoring-status").innerText(), "批改准备中");
       assert.ok(await yearCard.locator(".archive-file-link").count() > 0, `${year} must retain its public paper action`);
     }
+    const officialLinks = page.locator("[data-official-results-year]");
+    assert.deepEqual(await officialLinks.evaluateAll(links => links.map(link => Number(link.dataset.officialResultsYear))), [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]);
+    assert.equal(await officialLinks.first().getAttribute("href"), "https://drive.google.com/file/d/1b-6gCYF2L7uxBMvgplQDVaTJRYX8kmLj/view?usp=sharing");
+    assert.equal(await officialLinks.last().getAttribute("href"), "https://drive.google.com/file/d/1uL_CUmVtmMbmMvMFIkb3AawShFxvgpVG/view?usp=sharing");
+    assert.match(await officialLinks.first().getAttribute("aria-label"), /2026.*六年级.*成绩/u);
+    const award = page.locator('[data-archive-year="2026"] .archive-award-criteria');
+    assert.equal(await award.locator("summary").innerText(), "2026年奖项标准");
+    await award.locator("summary").press("Enter");
+    assert.equal(await award.evaluate(details => details.open), true);
+    for (const ratio of ["8%", "12%", "20%", "10%"]) assert.ok((await award.innerText()).includes(ratio));
     assert.equal(await page.locator('.archive-record-row .archive-record-label:has-text("巴西版")').count(), 3);
     assert.equal(await page.locator('.archive-file-link[aria-label*="巴西版 · 英语·葡萄牙语"]').count(), 3);
     const localizedRows = await page.locator(".archive-record-row").allTextContents();
     assert.equal(localizedRows.some(text => /(?:^|\s)(?:english|primary\d+|secondary\d+|Official LMS)(?:\s|$)/iu.test(text)), false);
     await page.locator('[data-archive-locale="ko"]').click();
     assert.equal(await page.locator('.archive-file-link[aria-label*="브라질판 · 영어·포르투갈어"]').count(), 3);
+    assert.equal(await award.evaluate(details => details.open), true);
+    assert.match(await officialLinks.first().getAttribute("aria-label"), /2026.*결과표/u);
     await page.locator("#archive-grade-filter").selectOption("4");
     assert.equal(await page.locator("#archive-grade6-links").isHidden(), true);
     assert.equal(await page.locator("#archive-route-notice").isHidden(), true);
+    assert.equal(await officialLinks.count(), 0);
     assert.deepEqual(pageErrors, []);
   } finally { await context.close(); }
 });

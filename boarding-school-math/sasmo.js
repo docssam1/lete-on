@@ -197,6 +197,9 @@
   function setArchiveLocale(locale) {
     if (!supportedLocales.includes(locale)) return;
     const focusedYear = document.activeElement?.dataset?.scoringYear || null;
+    const focusedResultsYear = document.activeElement?.dataset?.officialResultsYear || null;
+    const focusedAwardSummary = document.activeElement?.closest("[data-award-criteria]")?.querySelector("summary") === document.activeElement;
+    const openAwardCriteria = Array.from(document.querySelectorAll("[data-award-criteria]"), node => node.open);
     archiveLocale = locale;
     try { localStorage.setItem(archiveLocaleKey, locale); } catch (_error) {}
     const url = new URL(window.location.href);
@@ -205,6 +208,10 @@
     renderArchiveChrome();
     if (publicArchive) renderPublicArchive();
     if (focusedYear) document.querySelector(`#archive-grade6-actions [data-scoring-year="${focusedYear}"]`)?.focus();
+    if (focusedResultsYear) document.querySelector(`[data-official-results-year="${focusedResultsYear}"]`)?.focus();
+    const newAwardCriteria = Array.from(document.querySelectorAll("[data-award-criteria]"));
+    newAwardCriteria.forEach((node, index) => { node.open = Boolean(openAwardCriteria[index]); });
+    if (focusedAwardSummary) newAwardCriteria[0]?.querySelector("summary")?.focus();
   }
   function renderGrade6Actions() {
     const panel = document.getElementById("archive-grade6-links");
@@ -570,6 +577,36 @@
     return state.archiveGrade === "all" ? grades : grades.filter(grade => String(grade) === state.archiveGrade);
   }
 
+  function renderAwardCriteria(container, locale) {
+    const copy = window.GFIELDSASMOMockCatalog?.officialAward2026(locale);
+    if (!copy) return;
+    const details = document.createElement("details");
+    details.className = "archive-award-criteria";
+    details.dataset.awardCriteria = "";
+    const summary = document.createElement("summary");
+    summary.textContent = copy.criteria;
+    const ratios = document.createElement("p");
+    ratios.textContent = copy.groups;
+    const grouping = document.createElement("p");
+    grouping.textContent = copy.rules;
+    const limitation = document.createElement("p");
+    limitation.textContent = copy.score;
+    const official = document.createElement("a");
+    official.className = "archive-official-result-link";
+    official.href = "https://sasmo.simcc.org/";
+    official.target = "_blank";
+    official.rel = "noopener noreferrer";
+    official.textContent = copy.guide;
+    const report = document.createElement("a");
+    report.className = "archive-official-result-link";
+    report.href = "https://form.simcc.org/login-page/";
+    report.target = "_blank";
+    report.rel = "noopener noreferrer";
+    report.textContent = copy.report;
+    details.append(summary, ratios, grouping, limitation, official, report);
+    container.append(details);
+  }
+
   function visibleArchiveRecords() {
     if (!publicArchive) return [];
     const sourceHosted = publicArchive.records.map(function (record) {
@@ -714,6 +751,19 @@
         sheet.textContent = archiveText("archiveAnswerSheet");
         sheet.setAttribute("aria-label", archiveText("archiveSheetAria", { year }));
         rows.append(sheet);
+        const officialResults = window.GFIELDSASMOMockCatalog?.officialResultsFor(Number(year), archiveLocale);
+        if (officialResults) {
+          const resultLink = document.createElement("a");
+          resultLink.className = "archive-official-result-link";
+          resultLink.href = officialResults.url;
+          resultLink.target = "_blank";
+          resultLink.rel = "noopener noreferrer";
+          resultLink.textContent = officialResults.label;
+          resultLink.setAttribute("aria-label", officialResults.ariaLabel);
+          resultLink.dataset.officialResultsYear = year;
+          rows.append(resultLink);
+        }
+        if (Number(year) === 2026) renderAwardCriteria(rows, archiveLocale);
       }
       section.append(header, rows);
       list.append(section);

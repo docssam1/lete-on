@@ -112,6 +112,24 @@
       correctionQuestion: 22
     })
   });
+  const officialResultIds = Object.freeze({
+    2019: "1uL_CUmVtmMbmMvMFIkb3AawShFxvgpVG", 2020: "1LQCiD2eLfxPaRsVzCtV_uUGuW-T9hMxT",
+    2021: "1u-pVzjtRfml5ReCmjousm3A8vzrP_FHC", 2022: "11R7EiV4Qt15Dhbb6cMLp49LqwgKdEfTC",
+    2023: "1jSu2HDNcdEsYVB0PL_YkqG2O0REU_4Fl", 2024: "1xFNe_agEnEgtpS7o1yn08b4yCwELsnHo",
+    2025: "1mPue7hbocOnaqe2s5l9sha3fawPfjdsy", 2026: "1b-6gCYF2L7uxBMvgplQDVaTJRYX8kmLj"
+  });
+  const officialResultCopy = Object.freeze({
+    ko: Object.freeze({ action: "주최 측 결과표 ↗", name: year => `${year}년 Grade 6 주최 측 결과표 열기`, criteria: "2026 수상 기준", groups: "금상(Gold) 상위 8%, 은상(Silver) 다음 12%, 동상(Bronze) 다음 20%, 장려상(Honorable Mention) 다음 10%입니다.", rules: "SIMCC는 한 국가의 등록 참가자가 500명 이상이면 해당 국가를 별도로, 500명 미만이면 다른 소규모 참가국과 합산해 구분합니다. 소규모 참가국의 공식 수상 그룹에는 이 합산 기준이 적용됩니다.", score: "공식 수상은 실제 응시 성적과 주최 측 기준으로 결정돼요.", report: "공식 개인 성적표", guide: "공식 안내 및 수상 기준 ↗" }),
+    en: Object.freeze({ action: "Official results ↗", name: year => `${year} Grade 6 official results`, criteria: "2026 award criteria", groups: "Gold (금상) top 8%, Silver (은상) next 12%, Bronze (동상) next 20%, Honorable Mention (장려상) next 10%.", rules: "SIMCC treats a country's cohort independently when it has at least 500 registered participants; smaller cohorts are pooled. This official grouping applies to awards for smaller cohorts.", score: "Official awards are determined by actual examination results and the organiser's criteria.", report: "Official individual score report", guide: "Official information and award criteria ↗" }),
+    "zh-Hans": Object.freeze({ action: "官方成绩名单 ↗", name: year => `${year}年六年级官方成绩名单`, criteria: "2026年奖项标准", groups: "金奖（Gold）前8%、银奖（Silver）接下来的12%、铜奖（Bronze）接下来的20%、优秀奖（Honorable Mention）接下来的10%。", rules: "SIMCC规定，一个国家的注册参赛人数达到500人时单独分组；不足500人的国家合并计算。小规模组别的正式奖项也按此规则评定。", score: "正式奖项由实际考试成绩和主办方标准决定。", report: "官方个人成绩单", guide: "官方信息与奖项标准 ↗" })
+  });
+  function officialResultsFor(year, locale) {
+    const id = officialResultIds[Number(year)];
+    if (!id) return null;
+    const copy = officialResultCopy[locale] || officialResultCopy.ko;
+    return Object.freeze({ url: `https://drive.google.com/file/d/${id}/view?usp=sharing`, label: copy.action, ariaLabel: copy.name(Number(year)) });
+  }
+  function officialAward2026(locale) { return officialResultCopy[locale] || officialResultCopy.ko; }
   const forms = Object.freeze([g6Baseline2019, gradeSix2020, gradeSix2023]);
   function roundInfo(year) {
     return roundDetails[year] || null;
@@ -125,5 +143,5 @@
   function getPrivateReview(formId) {
     return PRIVATE_REVIEWS[formId] || null;
   }
-  return Object.freeze({ FORM_SCHEMA_VERSION, forms, getForm, availableFor, getPrivateReview, roundInfo, STANDARD_STARTING_POINTS });
+  return Object.freeze({ FORM_SCHEMA_VERSION, forms, getForm, availableFor, getPrivateReview, roundInfo, STANDARD_STARTING_POINTS, officialResultsFor, officialAward2026 });
 });

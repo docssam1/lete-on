@@ -147,6 +147,18 @@
     const locale = contentI18n.current();
     return ["ko", "en", "en-SG", "zh-Hans"].includes(locale) ? locale : "ko";
   }
+  function updateOfficialResultsLink() {
+    const link = document.getElementById("official-results-link");
+    const result = catalog.officialResultsFor(form.year, boardLanguage());
+    link.hidden = privateRuntime || results.hidden || !result;
+    if (!result || privateRuntime) return;
+    link.href = result.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = result.label;
+    link.title = result.ariaLabel;
+    link.setAttribute("aria-label", result.ariaLabel + (boardLanguage() === "ko" ? " (새 탭에서 열기)" : boardLanguage() === "zh-Hans" ? "（在新标签页打开）" : " (opens in a new tab)"));
+  }
   function studyContextSuffix() {
     if (privateRuntime || pageParameters.get("study") !== "1") return "";
     const requestedGrade = Number(pageParameters.get("studyGrade"));
@@ -309,6 +321,7 @@
     document.getElementById("score-total").textContent = fullScore;
     document.getElementById("paper-file-name").textContent = paperInputLabel;
     document.getElementById("pack-file-name").textContent = packInputLabel;
+    updateOfficialResultsLink();
     const startRule = document.getElementById("start-points-rule");
     startRule.hidden = !basePoints;
     if (!basePoints) return;
@@ -362,6 +375,7 @@
       currentBoardLanguage = locale;
       workedBoard.setLocale(locale);
     }
+    updateOfficialResultsLink();
     document.querySelectorAll("#paper-history a, #paper-rounds a").forEach(function (link) {
       const url = new URL(link.href);
       url.searchParams.set("locale", navigationLocale());
@@ -1000,6 +1014,7 @@
     }
     syncSasmoPracticeMarkers();
     results.hidden = false;
+    updateOfficialResultsLink();
     results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function clearSession() {
