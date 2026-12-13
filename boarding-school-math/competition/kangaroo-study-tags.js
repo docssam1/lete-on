@@ -99,6 +99,7 @@
       5: ["add-shaded-areas-as-fractions-of-the-whole", "area-decomposition"],
       8: ["compare-negative-products-by-absolute-value", "signed-integer-operations"],
       12: ["use-a-target-mean-to-plan-the-remaining-days", "mean"],
+      6: ["rule-out-a-score-by-enumerating-fixed-game-results", "casework-exclude-candidates"],
       14: ["find-a-double-counted-overlap", "inclusion-exclusion-and-double-counting"],
       17: ["compare-rotated-square-and-equal-triangle-areas", "area-decomposition"],
       18: ["measure-percent-increase-against-the-starting-value", "percentage"],
@@ -146,6 +147,7 @@
       28: ["count-face-diagonals-and-deduplicate-corners", "inclusion-exclusion-and-double-counting"],
     },
     "2021:7-8:mawhiba": {
+      3: ["evaluate-the-denominator-before-dividing", "order-of-operations"],
       1: ["check-reflection-across-a-diagonal-axis", "reflection-geometry"],
       13: ["subtract-corner-squares-and-four-white-triangles", "area-decomposition"],
       24: ["sum-four-complement-bounds-and-build-an-example", "bounding-to-limit-cases"],
@@ -179,6 +181,8 @@
       27: ["track-stripe-orientation-while-folding-a-net", "net-3d-geometry"],
     },
     "2022:7-8:cyprus": {
+      14: ["split-opposite-garden-regions-into-triangles", "triangle-area"],
+      9: ["multiply-allowed-digit-choices", "multiplication-principle"],
       4: ["rotate-paired-characters-through-half-a-turn", "plane-transformations"],
       7: ["replace-one-plus-by-minus", "signed-integer-operations"],
       13: ["recover-an-omitted-age-from-a-pair-average", "mean"],
@@ -222,6 +226,8 @@
       29: ["compare-irregular-areas-using-complementary-triangles", "area-decomposition"],
     },
     "2023:7-8:mawhiba": {
+      5: ["combine-reflected-segments", "reflection-geometry"],
+      20: ["use-the-middle-of-odd-length-integer-sequence", "paired-sums-and-bounds"],
       6: ["check-divisibility-of-area-by-tile-size", "divisibility"],
       9: ["count-disc-towers-by-the-two-omitted-discs", "combinations"],
       16: ["cancel-equal-base-angle-parts", "triangle-interior-exterior-angles"],
@@ -263,6 +269,7 @@
       29: ["count-caterpillars-by-connector-types", "multiplication-principle"],
     },
     "2024:7-8:cyprus": {
+      28: ["eliminate-inconsistent-testimony", "casework-exclude-candidates"],
       3: ["area-increase-by-equal-parts", "area-decomposition"],
       4: ["order-within-a-fraction", "order-of-operations"],
       19: ["double-counting-shared-edges", "inclusion-exclusion-and-double-counting"],
@@ -297,6 +304,7 @@
       30: ["fixed-total-coin-combinations", "casework-integer-candidates"],
     },
     "2025:7-8:us": {
+      9: ["remove-double-counted-area", "inclusion-exclusion-and-double-counting"],
       2: ["rotation-period", "plane-transformations"],
       7: ["signed-digit-placement", "signed-integer-operations"],
       11: ["directed-grid-paths", "sequence-and-path-recurrence"],
@@ -359,6 +367,7 @@
       16: ["opposite-angles-in-four-triangles", "triangle-interior-exterior-angles"],
       17: ["partition-overlapping-groups", "inclusion-exclusion-and-double-counting"],
       18: ["model-a-removed-units-digit", "place-value"],
+      19: ["opposite-and-adjacent-cube-faces", "net-3d-geometry"],
       21: ["subtract-area-of-a-parallel-cut", "area-decomposition"],
       22: ["compare-clock-rates", "rate"],
       25: ["rotation-and-isosceles-angles", "triangle-interior-exterior-angles"],
