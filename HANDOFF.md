@@ -1,3 +1,10 @@
+### 2026-12-13 · 매쓰 캥거루 공식 해설 두 문항 추가
+
+- 2019년 키프로스판 7–8학년 20번은 몬테네그로 주최 단체 Tinker가 발간한 해설집 72쪽을 연다. 그림과 수치, 보기 값과 순서는 일치하고 보기 기호가 다르다. 2024년 키프로스판 5–6학년 29번은 스웨덴 주최 측 해설 4쪽을 연다. 조건, 조각 그림과 보기 값은 일치하고 마지막 두 보기의 순서가 다르다. 두 차이를 한국어·영어·싱가포르 중국어로 안내한다. [Tinker 주최 안내](https://www.igramiranje.me/kengur-bez-granica/kengurtakmicenje) · [몬테네그로 해설](https://img1.wsimg.com/blobby/go/2569f01c-cd14-4ae3-9297-418400b5364c/downloads/KENGUR%20zbirka%20zadataka%20JUNIOR_2017_2019_online.pdf?ver=1684226827843#page=72) · [스웨덴 해설](https://ncm.gu.se/media/namnaren/kanguru/2024/problem_facit/K2024_benjamin_facit.pdf#page=4)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 등록 시험지의 SHA-256과 공식 정답표를 재대조했다. 두 회차 60문항의 판서, 세 언어, 지정 해설 주소, 유사문제 복귀와 잘못된 PDF 거부를 확인했다. 자동 검사 16건과 브라우저 회귀 9건이 통과했다.
+- 매쓰 캥거루 2019–2026년 등록 시험지 40개의 1,152문항 중 1,130문항에 공식 해설이 연결돼 있다. 21문항은 조건과 보기가 일치하는 주최 측 해설을 더 확인해야 한다. 2019년 7–8학년 6번에는 공식 무효 안내가 표시된다. 대조 근거와 검수 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/gap-review`에 보관한다.
+- 메인 `14c99f2f0`를 배포했다. 공개 파일 4개의 SHA-256이 커밋과 일치했다. 운영 화면에서도 동일한 60문항을 검사했고 두 해설 PDF가 새 탭에서 각각 72쪽과 4쪽으로 열렸다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49051098114)
+
 ### 2026-12-13 · 매쓰 캥거루 2023년 키프로스판 84문항 공식 해설
 
 - 2023년 키프로스판 3–4·5–6·11–12학년의 실제 원본, 그림, 보기, 공식 정답을 문항별로 대조해 84문항에 해설을 연결했다. 사우디 해설의 그림이 가려진 3–4학년 9번, 영문 풀이의 설명이 잘못된 5–6학년 19번은 크로아티아 자료를 쓴다. 답 표시와 본문 풀이가 다른 5–6학년 27번은 동일한 가격 관계와 보기 순서를 확인한 노르웨이 해설을 연다. [크로아티아 2023년 자료](https://matematika.hr/klokan/2023/) · [노르웨이 5–6학년 대응 해설](https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Benajmin%202023%20l%C3%B8sninger.pdf#page=5)
