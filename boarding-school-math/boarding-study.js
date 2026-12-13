@@ -126,7 +126,8 @@
     ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]],
     ["contest-primary-cube-layers", "쌓기나무를 층별로 세기", "kangaroo", null, [3, 4]],
     ["contest-primary-equal-groups", "같은 크기의 묶음으로 나누기", "kangaroo", null, [3, 4]],
-    ["contest-triangle-inequality", "삼각형의 세 변과 둘레", "kangaroo", null, [7, 8, 9, 10, 11, 12]]
+    ["contest-triangle-inequality", "삼각형의 세 변과 둘레", "kangaroo", null, [7, 8, 9, 10, 11, 12]],
+    ["contest-organised-casework", "조건을 기준으로 경우 나누기", "kangaroo", null, [5, 6, 7, 8, 9, 10, 11, 12]]
   ].forEach(function ([id, title, program, grade, gradeScope]) {
     register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), ...(Array.isArray(gradeScope) ? { gradeScope: Object.freeze(gradeScope.slice()) } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

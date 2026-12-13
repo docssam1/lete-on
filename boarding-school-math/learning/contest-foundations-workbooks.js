@@ -17,6 +17,8 @@
     primaryCubeLayers: tr("아래층부터 위층까지 세고, 그 수가 이미 있는 것인지 완성할 수인지 표시하세요. 완성할 수에서 이미 있는 수를 빼면 더 놓을 수가 나와요.", "Count from bottom to top and label each count as cubes present or cubes needed for the full shape. Subtract the present count from the full count.", "从底层往上数，并标明是已有数量还是完整形状所需数量。用完整数量减去已有数量。"),
     primaryEqualGroups: tr("문제에서 주어진 것이 한 묶음의 크기인지 묶음의 수인지 동그라미 치세요. 곱셈으로 나눈 수를 확인하고, 나머지가 있으면 함께 확인하세요.", "Circle whether the given number is the size of each group or the number of groups. Verify with multiplication, and check any remainder.", "圈出题目给出的是每组的数量还是组数。用乘法验算；如果有余数，也要一并检查。"),
     truthCases: tr("각 배열에서 참인 진술을 하나씩 표시하고, 개수가 조건과 같은지 확인하세요.", "Mark each true statement for an arrangement and check that the count is exactly the one required.", "在每一种排列中逐条标出真陈述，再检查数量是否恰好符合条件。"),
+    integerCandidates: tr("한 묶음 수를 가능한 정수마다 고정하고, 남은 양이 다른 묶음 크기의 배수인지 확인하세요.", "Fix one packet count at each possible integer and check whether the remainder is divisible by the other packet size.", "逐一固定一种袋数的整数候选，再检查剩余数量是否是另一种袋子大小的倍数。"),
+    excludeCandidates: tr("후보를 빠짐없이 한 번씩 적고, 조건을 하나씩 확인해 맞지 않는 후보를 지우세요.", "List every candidate once, test the conditions, and cross out any candidate that fails.", "逐一列全候选，检查各项条件，划去不符合的候选。"),
     comparePatterns: tr("두 규칙을 같은 첫 항에 적용하고 항 번호를 맞춰 비교하세요.", "Start both rules at the same first term and compare the values at matching term numbers.", "两条规则从相同的第1项开始，比较相同项号上的值。"),
     calendarInputs: tr("월 번호와 그달의 날짜 수를 서로 다른 칸에 적고, 해당 월에 적용할 규칙을 확인하세요.", "Write the month number and its length in separate cells, then check which rule applies to that month.", "把月份编号和该月天数分开填写，再确认这个月适用的规则。"),
     digitOccurrence: tr("일의 자리와 십의 자리를 따로 세고, 출현 횟수와 해당 숫자가 든 수의 개수를 구별하세요.", "Count the ones and tens separately. Distinguish digit occurrences from the number of integers containing it.", "分别统计个位与十位，再区分数字出现次数和含有它的整数个数。"),
@@ -1867,6 +1869,52 @@
     foundation("triangle-inequality-r01","triangleInequality",10,tr("둘레가 45 cm인 이등변삼각형의 변은 양의 정수 cm이고, 정확히 두 변만 같습니다. 가능한 삼각형은 몇 가지인가요?","An isosceles triangle has perimeter 45 cm and positive integer side lengths. Exactly two sides are equal. How many triangles are possible?","一个等腰三角形的周长为45厘米，边长为正整数厘米，且恰有两边相等。这样的三角形有多少个？"),tr("같은 변을 x라 두면 세 번째 변은 45−2x입니다. 45−2x>0과 2x>45−2x에서 11.25<x<22.5이므로 정수 x는 12부터 22까지 11개예요. 이 중 x=15이면 세 변이 모두 15인 정삼각형이므로 제외합니다. 11−1=10가지입니다.","Let the repeated side be x; the third side is 45−2x. From 45−2x>0 and 2x>45−2x, we get 11.25<x<22.5, so x=12 through 22 gives 11 values. Exclude x=15, which gives an equilateral triangle. There are 11−1=10 triangles.","设相等边长为x，第三边为45−2x。由45−2x>0和2x>45−2x得11.25<x<22.5，因此整数x为12至22，共11个。排除x=15，因为此时三边都是15。答案为11−1=10个。"),true)
   ]);
 
+  const organisedCasesWorkbook = foundationWorkbook("contest-organised-casework", {
+    title: tr("조건을 기준으로 경우 나누기", "Organise cases by a condition", "按条件分类讨论"),
+    subtitle: tr("가능한 후보를 차례로 확인해 빠짐없이 세어요.", "Check candidates in order without omissions.", "按顺序检查候选情况，做到不遗漏。"),
+    scopeNotice: tr("두 종류를 모두 사용하면 각 개수는 양수입니다. 0개도 허용되는 경우와 구별하세요.", "Using both kinds means each count is positive. Distinguish this from cases where zero is allowed.", "两种都使用表示每种数量都是正数，要与允许数量为零的情况区分。"),
+    conceptPages: [
+      {
+        id: "casework-integer-candidates",
+        title: tr("한 수를 고정하고 나머지를 확인하기", "Fix one value and check the rest", "固定一个数，再检查另一个数"),
+        body: tr(
+          "전체가 정해지면 한 종류의 개수를 가능한 정수 범위에서 하나씩 고정해요. 매번 남은 양이 다른 묶음 크기의 배수인지 확인해 표에 적습니다. 각 행은 고정한 개수가 달라 서로 겹치지 않고, 가능한 범위를 모두 적으면 빠짐없어요. 개수는 0도 될 수 있고, ‘두 종류를 모두 사용’할 때만 두 개수가 양수예요. 고정된 크기의 묶음은 (a,b)가 각 크기에 대응하는 개수이므로 a와 b를 바꿔도 같은 경우라고 할 수 없어요.",
+          "When a total is fixed, try each possible integer count of one packet size. Check whether the remainder is a multiple of the other size. Rows cannot overlap because the fixed count differs; listing its full range makes the table exhaustive. Counts may be zero; both must be positive only when the condition says both packet sizes are used. For fixed labelled packet sizes, (a,b) assigns a count to each corresponding size, so swapping a and b is not the same case.",
+          "总数固定时，逐一尝试一种袋子数量的所有整数候选，并检查剩余数量是否为另一种袋子大小的倍数。固定数量不同，各行不会重复；列出完整范围就不会遗漏。数量可以为0；只有题目要求两种袋子都使用时，两个数量才都必须为正数。对于大小有标记的袋子，(a,b)分别对应各自大小的数量，因此交换a和b不是同一种情况。"
+        ),
+        example: tr(
+          "5개 묶음과 6개 묶음으로 20~24를 만들 수 있어요: 20=4×5, 21=3×5+6, 22=2×5+2×6, 23=5+3×6, 24=4×6. 25 이상은 n과 5로 나눈 나머지가 같은 20~24의 수에서 시작해 5개 묶음을 거듭 더하면 만들 수 있어요. 19는 6개 묶음 수 b가 0, 1, 2, 3뿐이고 남는 수 19, 13, 7, 1이 5의 배수가 아니어서 만들 수 없어요.",
+          "Packets of 5 and 6 make every total from 20 to 24: 20=4×5, 21=3×5+6, 22=2×5+2×6, 23=5+3×6, and 24=4×6. For any n≥25, choose the number from 20 to 24 with the same remainder modulo 5, then keep adding packets of 5. For 19, the number b of 6-packets can only be 0, 1, 2 or 3. The remainders 19, 13, 7 and 1 are not multiples of 5, so 19 is impossible.",
+          "用5个和6个一袋可以组成20至24：20=4×5，21=3×5+6，22=2×5+2×6，23=5+3×6，24=4×6。对任意n≥25，从20至24中选一个与n除以5余数相同的数，再不断加上5个一袋即可。对于19，6个一袋的数量b只能是0、1、2或3；余数19、13、7、1都不是5的倍数，所以19无法组成。"
+        )
+      },
+      {
+        id: "casework-exclude-candidates",
+        title: tr("후보를 하나씩 검사해 조건에 맞지 않으면 빼기", "Test each candidate and exclude failures", "逐个检验候选值，排除不符合的情况"),
+        body: tr(
+          "가능한 자리나 수를 후보별로 적고 단서를 열로 나누어 참인지 표시해요. 필요한 조건 하나라도 어기면 그 후보를 제외합니다. 가능한 범위를 빠짐없이 한 번씩 적으면 행은 겹치지 않고 모든 경우를 다룹니다. 조건을 적용하니 (R,G,B), (G,R,B), (G,B,R) 세 배치만 남았어요. B의 색이 초록이면 첫 배치라 빨강은 A, 빨강이면 둘째라 B, 파랑이면 셋째라 C에 있어요. 따라서 B를 보면 빨강의 위치를 알 수 있어요. A=초록이면 남은 두 배치에서 빨강은 B 또는 C, C=파랑이면 빨강은 A 또는 B라서 위치가 둘로 남아요. 숫자 배열에서는 반복 숫자, 다른 숫자, 다른 숫자가 놓일 위치를 차례로 정해요.",
+          "List each possible position or value as a candidate and mark each clue in its own column. Exclude any candidate that fails a required condition. Listing the full range once makes the rows disjoint and exhaustive. Applying the conditions leaves exactly three given arrangements: (R,G,B), (G,R,B), and (G,B,R). If B is green, the first arrangement puts red in A; if B is red, the second puts red in B; if B is blue, the third puts red in C. Thus B’s colour identifies red’s location. If A=green, the two remaining candidates put red in B or C; if C=blue, they put red in A or B. Each observation leaves two possible locations. For digit patterns, choose the repeated digit, the different digit, and the different digit’s position.",
+          "逐一列出可能的位置或数值，并把每条线索分别列成一列。候选情况只要不满足必要条件，就排除。完整范围各列一次，各行就互不重复且不遗漏。应用条件后，给定的候选只剩三种：(R,G,B)、(G,R,B)、(G,B,R)。若B是绿色，对应第一种，红色在A；若B是红色，对应第二种，红色在B；若B是蓝色，对应第三种，红色在C。因此观察B的颜色就能确定红色的位置。若A=绿色，剩下两种候选中的红色位置为B或C；若C=蓝色，红色位置为A或B。每种观察都留下两个可能位置。数字排列中依次选择重复数字、不同数字及不同数字的位置。"
+        ),
+        example: tr(
+          "숫자 1, 2, 3, 4 중 하나를 두 번 쓰고, 다른 숫자 하나를 한 번 써서 세 자리 수를 만들어요. 반복 숫자는 4가지, 다른 숫자는 3가지, 다른 숫자가 놓일 자리는 3가지예요. 따라서 4×3×3=36개입니다.",
+          "Make a three-digit number by writing one digit from 1, 2, 3, 4 twice and a different digit once. There are 4 choices for the repeated digit, 3 for the different digit, and 3 positions for that digit. Thus 4×3×3=36.",
+          "从数字1、2、3、4中选一个数字写两次，再选另一个不同数字写一次，组成三位数。重复数字有4种，不同数字有3种，不同数字的位置有3种，因此4×3×3=36个。"
+        )
+      }
+    ],
+    teacherObservation: tr("후보 범위를 모두 다뤘는지, 개수가 양수인지 0도 되는지, 숫자의 위치 순서를 구별했는지 확인하세요.", "Check the full candidate range, whether counts must be positive or may be zero, and whether digit positions are treated as ordered.", "检查候选范围是否完整、数量必须为正还是可为零，以及是否区分数字位置顺序。"),
+    reflection: tr("표가 빠짐없고 겹치지 않는 이유", "Why the table is exhaustive and disjoint", "表格为何不遗漏也不重复"),
+    reflectionPrompt: tr("고정한 후보와 가능한 범위를 쓰고, 각 행이 서로 겹치지 않으며 모든 후보를 포함하는 이유를 설명하세요.", "State the fixed candidate and its range. Explain why rows do not overlap and cover every candidate.", "写出固定的候选及其范围，并说明各行为何互不重复且涵盖所有候选。")
+  }, { integerCandidates: tr("정수 후보 표", "Integer candidates", "整数候选"), excludeCandidates: tr("후보 제외 표", "Candidate elimination", "排除候选") }, [
+    foundation("cases-integer-01", "integerCandidates", 3, tr("4개 묶음과 7개 묶음으로 26개를 만들었습니다. 두 종류를 모두 사용했다면 4개 묶음은 몇 개입니까?", "Packets hold 4 or 7 items. A total of 26 uses both sizes. How many 4-item packets?", "每袋装4个或7个，共26个且两种都用。4个一袋有几袋？"), tr("4개 묶음 수는 1부터 5까지예요. 26에서 4씩 빼며 7의 배수인지 확인하면 3개일 때 남은 수가 14예요. 따라서 4개 묶음은 3개입니다.", "Try 1–5 packets of 4. Only 3 leaves 14, a multiple of 7. So there are 3 packets of 4.", "4个一袋可为1至5袋。逐一检查，只有3袋时剩14，是7的倍数。因此有3袋4个。")),
+    foundation("cases-integer-02", "integerCandidates", 2, tr("3개 묶음과 5개 묶음으로 31개를 만들어요. 두 종류를 모두 사용할 때 가능한 묶음 수 조합은 몇 가지인가요?", "Make 31 using packets of 3 and 5, with both sizes used. How many packet-count pairs are possible?", "用每袋3个和5个装出31个，两种都用。可能的袋数组合有几种？"), tr("3개 묶음 수 a는 1부터 10까지예요. 31−3a가 양의 5의 배수인 경우는 a=2, 남은 25개와 a=7, 남은 10개뿐입니다. 두 쌍은 (2,5)와 (7,2)이므로 조합은 2가지예요.", "The positive count a ranges from 1 to 10. The only values leaving a positive multiple of 5 are a=2 (25 left) and a=7 (10 left), giving pairs (2,5) and (7,2). There are 2 pairs.", "3个一袋的数量a为1至10。只有a=2时剩25，a=7时剩10，都是正的5的倍数，对应(2,5)和(7,2)，共2种组合。")),
+    foundation("cases-exclude-01", "excludeCandidates", 1, tr("별은 1, 2, 3번 상자 중 하나에 있습니다. ‘별은 2번에 없다’와 ‘별은 3번에 있다’ 중 정확히 하나만 참입니다. 별은 몇 번 상자에 있나요?", "A star is in box 1, 2 or 3. Exactly one is true: ‘not in box 2’ and ‘in box 3’. Which box?", "星星在1、2、3号盒之一。‘不在2号盒’和‘在3号盒’恰好一句为真。星星在哪个盒子？"), tr("1번은 참·거짓이라 하나만 참이에요. 2번은 거짓·거짓, 3번은 참·참입니다. 따라서 1번 상자예요.", "Box 1 gives true, false; box 2 gives false, false; box 3 gives true, true. Only box 1 has exactly one true statement.", "1号盒对应真、假；2号盒对应假、假；3号盒对应真、真。只有1号盒恰有一句为真。")),
+    foundation("cases-exclude-02", "excludeCandidates", 18, tr("숫자 1, 2, 3으로 세 자리 수를 만들어요. 정확히 두 숫자만 같을 때 가능한 수는 몇 개입니까?", "Make three-digit numbers from 1, 2, 3 with exactly two equal digits. How many?", "用数字1、2、3组成三位数，恰有两个数字相同的有多少个？"), tr("반복 숫자 3가지, 다른 숫자 2가지, 다른 숫자의 자리 3가지예요. 3×2×3=18개입니다. 세 숫자가 모두 같은 경우는 포함되지 않아요.", "Choose the repeated digit in 3 ways, the different digit in 2 ways, and its position in 3 ways: 3×2×3=18. All-equal numbers are excluded.", "重复数字有3种，不同数字有2种，不同数字的位置有3种，共3×2×3=18个。不包括三个数字都相同的情况。")),
+    foundation("cases-integer-r01", "integerCandidates", 1, tr("4개 묶음과 9개 묶음을 모두 사용해 41개를 만들 때 가능한 (4개 묶음 수, 9개 묶음 수) 조합은 몇 가지인가요?", "Using both 4-item and 9-item packets to make 41, how many possible pairs (number of 4-packets, number of 9-packets) are there?", "用4个一袋和9个一袋两种袋子装出41个，可能的组合（4个袋数，9个袋数）有几种？"), tr("두 개수가 모두 양수인 정수쌍을 확인해요. 41=4a+9b에서 b=1이면 a=8이고, b=2이면 남은 수가 23으로 4의 배수가 아니에요. b=3이면 남은 수가 14, b=4이면 5라서 안 됩니다. 따라서 가능한 쌍은 (8,1) 하나예요.", "Check positive integer pairs. In 41=4a+9b, b=1 gives a=8. For b=2,3,4 the remainders for 4-packets are 23,14,5, none divisible by 4. So the only pair is (8,1).", "检查正整数对。由41=4a+9b，b=1时a=8；b=2、3、4时留给4个一袋的数量分别为23、14、5，都不是4的倍数。因此只有一组：(8,1)。"), true),
+    foundation("cases-exclude-r01", "excludeCandidates", 2, tr("수는 1, 2, 3, 4 중 하나입니다. ‘짝수’, ‘4보다 작다’, ‘3과 같다’ 중 정확히 두 조건이 참인 수는 몇 개입니까?", "A number is 1, 2, 3 or 4. Exactly two are true: even, less than 4, equals 3. How many values work?", "一个数是1、2、3、4之一。“是偶数”“小于4”“等于3”恰有两个条件为真。有几个数符合？"), tr("1과 4는 참인 조건이 하나씩이에요. 2는 짝수이고 4보다 작고, 3은 4보다 작고 3과 같아요. 가능한 수는 2와 3, 두 개입니다.", "For 1 and 4, only one condition is true. For 2, ‘even’ and ‘less than 4’ are true; for 3, ‘less than 4’ and ‘equals 3’ are true. Two values work: 2 and 3.", "1和4各只有一个条件为真。2满足“偶数”和“小于4”；3满足“小于4”和“等于3”。符合的数是2和3，共两个。"), true)
+  ]);
+
   const digitOccurrencesWorkbook=foundationWorkbook("contest-digit-occurrences",{
     title:tr("특정 숫자가 나타나는 횟수","Counting occurrences of a digit","统计指定数字出现的次数"),subtitle:tr("자릿값별로 세고, 한 수 안의 반복도 놓치지 않아요.","Count by place, including repeats within a number.","按数位统计，也要计入同一整数中的重复。"),scopeNotice:tr("닫힌 정수 범위에서 숫자의 출현 횟수와 그 숫자를 포함한 정수의 개수를 구별합니다.","Distinguish occurrences from integers containing the digit in an inclusive range.","区分包含端点范围内数字出现次数与包含该数字的整数个数。"),
     conceptPages:[{id:"digit-target-count",title:tr("반복을 자릿값마다 세기","Count each place separately","按数位分别统计"),body:tr("범위의 각 수에서 찾는 숫자를 일의 자리, 십의 자리처럼 나누어 세세요. 한 수에 같은 숫자가 두 번 있으면 출현 횟수에는 두 번 넣지만, 그 숫자를 포함한 수의 개수에는 한 번만 넣어요. 범위가 양 끝을 포함하는지도 확인합니다.","Count the target digit separately in the ones, tens and other places. If it appears twice in one number, count two occurrences but only one integer containing it. Check whether both endpoints are included.","分别统计个位、十位等数位上的目标数字。同一个数中出现两次，出现次数计两次，但包含该数字的整数只计一个。还要确认是否包含两个端点。"),example:tr("1~35에서 숫자2는 일의 자리 2,12,22,32에 4회, 십의 자리 20~29에 10회 나타나 총14회예요. 숫자2를 포함한 수는 22를 한 번 세므로 13개입니다.","From 1 to 35, digit 2 appears 4 times in the ones place (2,12,22,32) and 10 times in the tens place (20–29), for 14 occurrences. Thirteen integers contain it because 22 is one integer.","在1至35中，数字2在个位出现4次（2、12、22、32），在十位出现10次（20至29），共14次。包含数字2的整数有13个，因为22只算一个整数。")}],teacherObservation:tr("양 끝과 각 자리를 확인하고, 중복 숫자를 출현 횟수와 포함된 정수 수에서 다르게 세는지 보세요.","Check endpoints and places, and distinguish repeated occurrences from the count of integers.","检查端点与数位，并区分重复出现次数和整数个数。"),reflection:tr("같은 수 안의 두 숫자","Two copies in one number","同一整数中的两个数字"),reflectionPrompt:tr("숫자가 한 정수에 두 번 나타나는 범위 예를 만들고 출현 횟수와 해당 정수 개수에 어떻게 반영되는지 설명하세요.","Create a range containing an integer with two copies of the target digit; explain how it affects both counts.","自编一个范围，其中有整数含两个目标数字，并说明它对两种计数的影响。")
@@ -2416,6 +2464,7 @@
     "contest-balance-weight-differences": balanceDifferencesWorkbook,
     "contest-checking-rules": checkingRulesWorkbook,
     "contest-triangle-inequality": triangleInequalityWorkbook,
+    "contest-organised-casework": organisedCasesWorkbook,
     "contest-digit-occurrences": digitOccurrencesWorkbook,
     "contest-nested-fraction-bounds": nestedBoundsWorkbook,
     "contest-common-perimeters": commonPerimetersWorkbook,

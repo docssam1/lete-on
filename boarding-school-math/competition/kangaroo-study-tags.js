@@ -294,6 +294,7 @@
     "2025:5-6:us": {
       25: ["tiling-lower-bound", "bounding-to-limit-cases"],
       26: ["balance-equivalence", "linear-equation"],
+      30: ["fixed-total-coin-combinations", "casework-integer-candidates"],
     },
     "2025:7-8:us": {
       2: ["rotation-period", "plane-transformations"],
@@ -306,6 +307,7 @@
       24: ["subtract-corner-triangles", "area-decomposition"],
       26: ["cuboid-lateral-area-change", "rectangular-prism"],
       27: ["equal-altitude-base-ratio", "area-decomposition"],
+      30: ["box-label-casework", "casework-exclude-candidates"],
     },
     "2025:9-10:us": {
       1: ["folding-reflection", "reflection-geometry"],
@@ -344,6 +346,7 @@
       8: ["minimum-cover-on-a-ring", "bounding-to-limit-cases"],
       16: ["sum-overlapping-pairs-after-folds", "paired-sums-and-bounds"],
       22: ["compare-areas-on-a-unit-grid", "area-decomposition"],
+      23: ["combine-two-pot-counts", "casework-integer-candidates"],
       25: ["choose-digits-then-order", "arrangements-with-restrictions"],
     },
     "2026:7-8:cyprus": {
@@ -360,15 +363,18 @@
       22: ["compare-clock-rates", "rate"],
       25: ["rotation-and-isosceles-angles", "triangle-interior-exterior-angles"],
       26: ["maximize-surface-gain-per-cube", "surface-area"],
+      27: ["test-two-truth-cases", "truth-count-casework"],
       28: ["enumerate-divisible-consecutive-triples", "divisibility"],
       29: ["equal-legs-and-parallel-base-angles", "triangle-interior-exterior-angles"],
     },
     "2026:9-10:cyprus": {
+      4: ["count-years-with-one-repeated-digit", "casework-exclude-candidates"],
       5: ["half-of-a-trapezium-in-a-similar-triangle", "area-ratio"],
       6: ["combine-two-divisibility-tests", "divisibility"],
       9: ["add-three-sixty-degree-arcs", "arc-length"],
       10: ["minimise-an-ordered-integer-count", "bounding-to-limit-cases"],
       12: ["prime-neighbours-on-a-ring", "arrangements-with-restrictions"],
+      17: ["deduce-the-single-false-statement", "truth-count-casework"],
       18: ["compare-water-and-air-in-a-cylinder", "cylinder"],
       20: ["maximize-equal-line-sums-on-a-grid", "optimization"],
       21: ["count-games-from-total-points", "combinations"],
@@ -387,6 +393,7 @@
       10: ["rational-square-root-of-an-integer", "verified-perfect-powers"],
       12: ["opposite-halves-of-a-line-segment", "basic-probability"],
       13: ["perpendicular-slopes-in-a-square", "coordinate-geometry"],
+      14: ["construct-all-large-lengths", "casework-integer-candidates"],
       16: ["count-divisible-dice-products", "least-common-multiple"],
       18: ["orthogonal-projection-in-a-prism", "right-triangle-length"],
       20: ["bound-prime-factor-counts", "factor-counting"],

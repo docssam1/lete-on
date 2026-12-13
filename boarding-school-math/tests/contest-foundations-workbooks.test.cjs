@@ -903,3 +903,40 @@ test("Grade 3–4 area diagrams keep a common unit square and show the full bord
   assert.equal([...border.matchAll(/<rect\b/g)].length, 28);
   assert.equal([...border.matchAll(/<rect[^>]+fill="#d8e8dc"/g)].length, 22);
 });
+
+test("the organised casework lesson grades every original example consistently", () => {
+  const source = workbooks["contest-organised-casework"];
+  assert.equal(source.validatePack(), true);
+  const { workbookItems, recheckItems } = source.pack;
+  assert.equal(workbookItems.length, 4);
+  assert.equal(recheckItems.length, 2);
+  const expected = [3, 2, 1, 18, 1, 2];
+  [...workbookItems, ...recheckItems].forEach((item, index) => {
+    assert.equal(source.evaluateResponse(item, expected[index]), true, item.id);
+    assert.equal(source.evaluateResponse(item, expected[index] + 1), false, item.id);
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      assert.ok(source.hintFor(item, locale)?.trim(), `${item.id} ${locale} teacher hint`);
+      assert.ok(source.solutionFor(item, locale)?.trim(), `${item.id} ${locale} solution`);
+    }
+  });
+});
+
+test("Kangaroo casework review distinguishes the US and Cyprus papers and grade groups", () => {
+  const practice = require("../competition/kangaroo-paper-practice.js");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  const expected = [
+    [2025, "5-6", "us", 30, "casework-integer-candidates"],
+    [2025, "7-8", "us", 30, "casework-exclude-candidates"],
+    [2025, "9-10", "us", 30, "sequence-and-path-recurrence"],
+    [2026, "5-6", "cyprus", 23, "casework-integer-candidates"],
+    [2026, "7-8", "cyprus", 27, "truth-count-casework"],
+    [2026, "9-10", "cyprus", 4, "casework-exclude-candidates"],
+    [2026, "9-10", "cyprus", 17, "truth-count-casework"],
+    [2026, "11-12", "cyprus", 14, "casework-integer-candidates"]
+  ];
+  for (const [year, form, edition, question, method] of expected) {
+    const item = practice.referenceFor(year, form, question);
+    assert.equal(tags.tagFor(year, form, edition, question, item.sourceConcepts), method);
+    assert.equal(tags.tagFor(year, form, "another-edition", question, item.sourceConcepts), null);
+  }
+});
