@@ -2149,6 +2149,17 @@
   function formatCountRange(format, [low, high]) {
     return low === high ? format.format(low) : `${format.format(low)}–${format.format(high)}`;
   }
+  function frequencyObservation(rows, step, partial, estimated) {
+    return { rows: rows, step: step, partial: Boolean(partial), estimated: Boolean(estimated) };
+  }
+  function overallPopulationLabel(population, locale) {
+    const labels = {
+      ko: { Global: "전 세계", "United States": "미국", "United States and Canada": "미국·캐나다", "MAA Overall reported-grade cohort": "MAA 보고 학년 응시 집단" },
+      en: { Global: "Global", "United States": "United States", "United States and Canada": "US/Canada", "MAA Overall reported-grade cohort": "MAA reported-grade cohort" },
+      "zh-Hans": { Global: "全球", "United States": "美国", "United States and Canada": "美国/加拿大", "MAA Overall reported-grade cohort": "MAA报告年级参赛群体" }
+    };
+    return (labels[locale] || labels.ko)[population] || population;
+  }
   function refreshAimeArchivedSummary() {
     const context = lastOverviewContext;
     const summary = context?.programId === "aime" && context.result.complete && context.result.scoreEstimate
@@ -2196,7 +2207,7 @@
     if (!counts) {
       details.open = false;
       $("aime-score-counts-rows").replaceChildren();
-      return;
+      return null;
     }
     const locale = window.GFIELDContentI18n?.current() || "ko";
     const format = new Intl.NumberFormat(locale);
@@ -2260,30 +2271,47 @@
       sourceLink.href = (archive || range).sourceUrl;
       sourceLink.textContent = range ? rangeCopy.source : copy.source;
     }
+    const observations = [];
     const values = counts.map(function (count, index) {
-      const score = index + minimum;
+      const score = range
+        ? range.plottedScores ? range.plottedScores[index] : (range.minimum ?? 0) + index
+        : index + minimum;
+      if (score === null) return null;
+      const low = range ? count[0] : count;
+      const high = range ? count[1] : count;
+      observations.push({ score: score, low: low, high: high });
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
       const scoreCell = document.createElement("th"); scoreCell.scope = "row"; scoreCell.textContent = format.format(score);
       const countCell = document.createElement("td"); countCell.textContent = range ? formatCountRange(format, count) : format.format(count);
       row.append(scoreCell, countCell);
       return row;
-    });
+    }).filter(Boolean);
     $("aime-score-counts-rows").replaceChildren(...values);
+    return frequencyObservation(observations, 1,
+      Boolean(archive && archive.minimum > 0 || range && (range.minimum > 0 || range.plottedScores?.includes(null))), Boolean(range));
   }
   function refreshAmcHistoricalScoreCounts() {
     const context = lastOverviewContext;
     const library = window.GFIELDAMCHistoricalScoreCounts;
     const complete = context?.programId !== "aime" && context?.result.complete && context.result.scoreEstimate;
-    const ref = complete && (library?.referenceFor(context.programId, context.year, context.form)
+    let ref = complete && (library?.referenceFor(context.programId, context.year, context.form)
       || library?.chartRangeFor(context.programId, context.year, context.form));
+    let overallFallback = null;
+    if (!ref && context?.programId === "amc8" && complete) {
+      overallFallback = window.GFIELDAMC8OverallCohortReference?.referenceFor(context.year, context.result.scoreEstimate.points);
+      if (Array.isArray(overallFallback?.scoreCounts)) {
+        ref = { counts: overallFallback.scoreCounts, minimum: 0, scoreStep: 1,
+          participants: overallFallback.distributionParticipants, sourceUrl: overallFallback.sourceUrl };
+      }
+    }
     const panel = $("amc-historical-score-counts");
     const rows = $("amc-historical-counts-rows");
     panel.hidden = !ref;
     if (!ref) {
       panel.open = false;
       rows.replaceChildren();
-      return;
+      return null;
     }
     const locale = window.GFIELDContentI18n?.current() || "ko";
     const format = new Intl.NumberFormat(locale);
@@ -2292,18 +2320,19 @@
         full: n => `MAA 점수표 표본 ${n}명`, partial: minimum => `MAA 보존본은 ${minimum}점부터 확인할 수 있어요.`,
         position: (below, tied, above) => `내 점수보다 낮은 점수 ${below}명 · 같은 점수 ${tied}명 · 높은 점수 ${above}명`,
         above: (count, ties) => `내 점수보다 높은 점수 ${count}명 · 같은 점수 ${ties}명`,
-        unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요." },
+        unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요.", overallTable: n => `${n}명` , tableSource: "점수표 출처" },
       en: { title: "Number of contestants by score", score: "Score", people: "Contestants", source: "Archived MAA report ↗",
         full: n => `${n} contestants in this MAA table`, partial: minimum => `Archived MAA table covers scores from ${minimum} upward.`,
         position: (below, tied, above) => `${below} below your score · ${tied} at your score · ${above} above your score`,
         above: (count, ties) => `${count} above your score · ${ties} at your score`,
-        unavailable: "Your score is outside the available range." },
+        unavailable: "Your score is outside the available range.", overallTable: n => `${n} contestants`, tableSource: "Score table source" },
       "zh-Hans": { title: "各分数的参赛人数", score: "分数", people: "参赛人数", source: "美国数学协会存档 ↗",
         full: n => `这份美国数学协会表格涵盖 ${n} 名参赛者`, partial: minimum => `存档表格收录 ${minimum} 分及以上的数据。`,
         position: (below, tied, above) => `${below} 人低于你的分数 · ${tied} 人与你同分 · ${above} 人高于你的分数`,
         above: (count, ties) => `${count} 人的分数高于你的分数 · ${ties} 人与你同分`,
-        unavailable: "存档表格未收录你的分数。" },
+        unavailable: "存档表格未收录你的分数。", overallTable: n => `${n} 人`, tableSource: "成绩表出处" },
     };
+
     const language = locale === "en-SG" ? "en" : locale;
     const copy = labels[language] || labels.ko;
     const rangeCopy = countRangeCopy[language] || countRangeCopy.ko;
@@ -2314,7 +2343,9 @@
     const renderRange = value => formatCountRange(format, value);
     const chartGaps = ref.plottedScores?.includes(null) ? rangeCopy.gaps : "";
     const describeChartScope = ref.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
-    const description = isChartRange ? describeChartScope(renderNumber(ref.participants)) + chartGaps
+    const description = overallFallback
+      ? `${overallPopulationLabel(overallFallback.population, language)} · ${copy.overallTable(renderNumber(ref.participants))}`
+      : isChartRange ? describeChartScope(renderNumber(ref.participants)) + chartGaps
       : ref.participants === null ? copy.partial(renderNumber(ref.minimum)) : copy.full(renderNumber(ref.participants));
     setText("amc-historical-counts-title", isChartRange ? rangeCopy.title : copy.title);
     setText("amc-historical-counts-score", copy.score);
@@ -2326,11 +2357,16 @@
       : copy.position(renderNumber(position.below), renderNumber(position.tied), renderNumber(position.above)));
     const link = $("amc-historical-counts-source");
     link.href = ref.sourceUrl;
-    link.textContent = isChartRange ? rangeCopy.source : copy.source;
+    link.textContent = overallFallback ? copy.tableSource : isChartRange ? rangeCopy.source : copy.source;
     const entries = [];
+    const observations = [];
+    const step = ref.scoreStep ?? (context.programId === "amc8" ? 1 : library.step);
     (ref.countRanges || ref.counts).forEach(function (count, index) {
-      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * (ref.scoreStep || library.step);
+      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * step;
       if (score === null) return;
+      const low = isChartRange ? count[0] : count;
+      const high = isChartRange ? count[1] : count;
+      observations.push({ score: score, low: low, high: high });
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
       const scoreCell = document.createElement("th");
@@ -2342,12 +2378,14 @@
       entries.push(row);
     });
     rows.replaceChildren(...entries);
+    return frequencyObservation(observations, step,
+      Boolean(ref.minimum > 0 || ref.plottedScores?.includes(null)), isChartRange);
   }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;
     refreshAimeArchivedSummary();
-    refreshAimeScoreCounts();
-    refreshAmcHistoricalScoreCounts();
+    const aimeFrequency = refreshAimeScoreCounts();
+    const amcFrequency = refreshAmcHistoricalScoreCounts();
     const range = window.GFIELDPaperScoreRange;
     const context = lastOverviewContext;
     const format = paperLibrary && paperLibrary.formatFor(context.programId, context.year, context.form);
@@ -2368,7 +2406,8 @@
     const forecast = range.forecast(attempts, { programId: context.programId, grade: grade, max: current?.max || format?.scoring?.max,
       scoringKey, adjusted, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
-    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank }));
+    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank,
+      frequency: context.programId === "aime" ? aimeFrequency : amcFrequency, locale: window.GFIELDContentI18n?.current() || "ko" }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
       edition: edition || undefined }, domains: context.result.domains,
       reviewQuestions: kangaroo ? savedKangarooReviewQuestions(paper) : null,

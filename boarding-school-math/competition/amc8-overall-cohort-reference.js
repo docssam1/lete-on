@@ -97,7 +97,8 @@
     const strictlyLowerShare = distributionParticipants ? belowLearner / distributionParticipants * 100 : null;
     return Object.freeze({ year: selectedYear, population: values[0], participants: values[1], perfectScores: values[2],
       scoreAtLeast20: values[3], meanScore: values[4], learnerScore: points, differenceFromMean: points - values[4],
-      strictlyLowerShare: strictlyLowerShare, distributionParticipants: distributionParticipants, belowLearner: belowLearner, scoreAtLearner: scoreCountData ? scoreCountData[points] : null,
+      strictlyLowerShare: strictlyLowerShare, distributionParticipants: distributionParticipants, scoreCounts: scoreCountData,
+      belowLearner: belowLearner, scoreAtLearner: scoreCountData ? scoreCountData[points] : null,
       sourceUrl: selectedYear === 2005 ? amc8_2005_source_url
         : selectedYear === 2006 ? amc8_2006_source_url
         : selectedYear === 2007 || selectedYear === 2008 ? amc8_2007_2008_source_url
