@@ -1,3 +1,8 @@
+### 2026-12-13 · 매쓰 캥거루 2026년 다섯 학년군의 기출과 개념 교재
+
+- 2026년 키프로스판 다섯 시험지의 12문항에서 채점 결과와 그림판서의 마지막 단계에 지필드 개념 교재를 연결했다. 3–4학년 21번은 같은 길이의 묶음과 나머지, 5–6학년 17번은 변을 공유할 때 둘레, 7–8학년 10번은 조건에 따른 후보 제외, 9–10·11–12학년은 부호를 정하는 경우에 곱의 법칙을 적용한다. 교재에서 ‘내 공부’를 거쳐 같은 학년군·판본·문항으로 돌아간다. 2026년 144문항 중 교재 연결은 71개이며, 전체 회차는 404개에서 416개로 늘었다. [2026년 5–6학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=5-6&grade=5&number=17&locale=ko) · [주최 측 시험지와 답안표](https://thalescyprus.com/past-competitions/)
+- Codex가 지필드 스킬지도와 교수설계 기준으로 문항의 핵심 행동과 교재 예제를 대조했다. 처음 Hermes 탐색 결과에 후보가 없어 Codex가 원본과 교재에서 12개를 직접 선정했고, 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 연결을 적용했다. 시험지 다섯 개와 정답표의 파일 해시를 확인했고, 새 연결 12개의 판서 정답을 공식 표와 비교했다. 이전 Grade 7 검사의 저장 대기를 보완했다. 회귀 101건을 통과했다. 메인 `e5a08ee8e`의 공개 파일 4개 SHA-256을 대조한 뒤, 320px 세로·740px 가로·1280px 데스크톱에서 12문항의 한국어·영어·싱가포르 중국어 판서·교재 복귀와 다섯 학년군의 공식 답안표 채점을 재검수했다. 바이트가 같은 새 임시 PDF 6개 3,796,109바이트를 정리했다. 외장 `.scratch/kangaroo-2026-study-links-audit-20261213`에 문항별 연결 근거와 검수 기록을 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49117746406)
+
 ### 2026-12-13 · 7학년 복습 기준별 재확인
 
 - 단원 모의고사 10종의 복습 계획에서 28개 주제의 ‘마무리 확인’을 연결했다. 선택한 학습 기준의 연습을 모두 맞히면 같은 기준의 새 문항이 열린다. 열리기 전에는 해당 연습과 남은 조건을 보여 준다. 단원 전체 완료와 전체 재확인은 전체 연습을 기준으로 한다. [부등식과 수직선 복습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-eeb&topic=inequalities-on-number-lines&locale=ko)
