@@ -146,7 +146,7 @@
     }
     if (!possible.includes(points)) return null;
     return { programId: record.programId, grade: record.grade, year: paper.year, form: paper.form, points: points, max: max,
-      scoringKey: scoringKey(format), examDate: record.examDate, savedAt: record.savedAt, complete: true };
+      adjusted: Boolean(format.scoreAdjustment), scoringKey: scoringKey(format), examDate: record.examDate, savedAt: record.savedAt, complete: true };
   }
   function forecast(records, context) {
     const date = context && context.asOf;

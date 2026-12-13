@@ -293,7 +293,7 @@
       host.append(comparison);
     }
 
-    if (["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId) && !adjustedKangaroo && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
+    if (["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId) && !adjustedKangaroo && !context.adjustedScore && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
       const forecast = context.forecast || { ready: false, count: 0, entries: [] };
       const section = node("section", "", "paper-score-forecast");
       section.id = "paper-score-forecast";

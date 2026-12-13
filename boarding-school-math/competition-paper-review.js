@@ -2357,14 +2357,18 @@
     const kangaroo = context.programId === "kangaroo";
     const paper = kangaroo ? selectedKangarooPaper() : null;
     const edition = paper?.officialKey ? paper.printPublisher : null;
-    const scoringKey = kangaroo ? (context.result.voidedCount ? null : ["3-4-5", context.result.itemCount / 3, edition].filter(Boolean).join(":")) : range.scoringKey(format);
-    if (context.result.complete && current && scoringKey) attempts.push({ programId: context.programId, grade: grade, year: context.year, form: context.form,
-      points: current.points, max: current.max, scoringKey, examDate: $("review-exam-date").value || (kangaroo ? localToday() : ""), savedAt: "~current", complete: true });
-    const asOf = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const adjusted = Boolean(kangaroo ? context.result.voidedCount : format?.scoreAdjustment);
+    const scoringKey = kangaroo ? (adjusted ? null : ["3-4-5", context.result.itemCount / 3, edition].filter(Boolean).join(":")) : range.scoringKey(format);
+    const examDate = $("review-exam-date").value;
+    const today = localToday();
+    const asOf = examDate && examDate <= today ? examDate : today;
+    if (context.result.complete && current && scoringKey && !adjusted) attempts.push({ programId: context.programId, grade: grade, year: context.year, form: context.form,
+      points: current.points, max: current.max, scoringKey,
+      examDate: examDate || (kangaroo ? today : ""), savedAt: "~current", complete: true });
     const forecast = range.forecast(attempts, { programId: context.programId, grade: grade, max: current?.max || format?.scoring?.max,
-      scoringKey, asOf });
+      scoringKey, adjusted, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
-    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value, kangarooRank: kangarooRank }));
+    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
       edition: edition || undefined }, domains: context.result.domains,
       reviewQuestions: kangaroo ? savedKangarooReviewQuestions(paper) : null,

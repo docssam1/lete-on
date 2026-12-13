@@ -98,3 +98,21 @@ test("paper identity survives partial marks and custom notes independently from 
  assert.deepEqual(engine.identityFromDiagnostic({programId:"amc10",paperLabel:"2020 AMC 10 A"},library),{year:2020,form:"A"});
  assert.equal(engine.identityFromDiagnostic({programId:"amc10",paperLabel:"Review in 2020"},library),null);
 });
+
+test("legacy 2025 AMC 12 A records are adjusted and excluded from ordinary forecast ranges",()=>{
+ const library=require("../competition/amc-original-paper-library.js");
+ const format=library.formatFor("amc12",2025,"A");
+ const legacy={programId:"amc12",grade:10,paperLabel:"2025 AMC 12 A",examDate:"2026-11-01",summary:{itemCount:25,unmarked:0,correct:20,wrong:5,blank:0}};
+ const recovered=engine.attemptFromDiagnostic({...legacy,paper:{year:2025,form:"A",points:126,max:150}},library);
+ assert.equal(recovered.adjusted,true);
+ assert.equal(recovered.points,126);
+ const ctx={programId:"amc12",grade:10,max:150,scoringKey:engine.scoringKey(format),asOf:"2026-11-15"};
+ const entries=[
+  {programId:"amc12",grade:10,year:2023,form:"A",points:108,max:150,scoringKey:ctx.scoringKey,examDate:"2026-09-01",complete:true},
+  {programId:"amc12",grade:10,year:2024,form:"A",points:120,max:150,scoringKey:ctx.scoringKey,examDate:"2026-10-01",complete:true},
+  {programId:"amc12",grade:10,year:2026,form:"A",points:138,max:150,scoringKey:ctx.scoringKey,examDate:"2026-11-01",complete:true}
+ ];
+ assert.equal(engine.forecast([recovered,...entries.slice(0,2)],ctx).ready,false);
+ const result=engine.forecast([recovered,...entries],ctx);
+ assert.deepEqual([result.ready,result.count,result.lower,result.upper],[true,3,108,138]);
+});

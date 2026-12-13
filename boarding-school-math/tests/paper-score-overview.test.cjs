@@ -438,6 +438,49 @@ test("three actual saved original-paper results produce a range and persist with
   await context.close();
 });
 
+test("AMC forecast uses the sitting date and skips the awarded-point paper while preserving its score comparison", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.clock.install({ time: new Date("2026-12-13T04:00:00Z") });
+    const examDate = page.locator("#review-exam-date");
+    const forecast = page.locator("#paper-score-forecast-value");
+    const open = (year, form) => page.goto(base + `/competition-paper-review.html?grade=10&program=amc12&year=${year}&form=${form}&locale=ko`);
+    for (const [year, form, date, correct, itemCount] of [
+      [2024, "A", "2026-12-01", 12, 25], [2024, "B", "2026-12-03", 15, 25],
+      [2025, "B", "2026-12-07", 19, 25], [2025, "A", "2026-12-04", 0, 24]
+    ]) {
+      await open(year, form);
+      await openReviewOptions(page);
+      await examDate.fill(date);
+      await mark(page, correct, itemCount);
+      await page.locator("#save-diagnostic").click();
+    }
+    const adjusted = page.locator(".saved-diagnostic-entry").filter({ has: page.locator('a[href*="year=2025"][href*="form=A"]') });
+    assert.equal(await page.locator("#paper-score-current").textContent(), "6 / 150");
+    assert.equal(await page.locator("#paper-score-forecast").count(), 0);
+    assert.equal(await adjusted.locator(".paper-profile-score-interval").count(), 1);
+    assert.equal(await adjusted.locator(".paper-profile-forecast-label").count(), 0);
+
+    await open(2026, "A");
+    await openReviewOptions(page);
+    await examDate.fill("2026-12-02");
+    await mark(page, 20, 25);
+    assert.match(await forecast.textContent(), /3회가 필요/);
+    await examDate.fill("2026-12-14");
+    assert.equal(await forecast.textContent(), "72–114 / 150점");
+    await examDate.fill("2026-12-05");
+    assert.equal(await forecast.textContent(), "72–120 / 150점");
+    await page.locator("#save-diagnostic").click();
+    const saved = page.locator(".saved-diagnostic-entry").filter({ has: page.locator('a[href*="year=2026"][href*="form=A"]') });
+    assert.match(await saved.locator(".paper-profile-forecast-label").textContent(), /72–120/);
+    const timelineRow = page.locator(".paper-profile-timeline li").filter({ hasText: "2025 AMC 12 A" });
+    assert.equal(await timelineRow.locator(".paper-profile-score-interval").count(), 1);
+    assert.equal(await timelineRow.locator(".paper-profile-history-forecast").count(), 0);
+  } finally {
+    await page.close();
+  }
+});
+
 test("recovered fall reports show score intervals and retain their source notes in all languages", async function () {
   const page=await browser.newPage();
   for(const [program,form,grade,lower,upper] of [["amc10","C",9,75,100.5],["amc12","D",10,69,103.5]]){
@@ -944,6 +987,7 @@ test("Kangaroo restores the correct edition and the 117-point result after reloa
       }
       await page.locator(".review-form-actions button[type=submit]").click();
     } else {
+      await page.locator("#kangaroo-grading-options").evaluate(options => { options.open = true; });
       await page.locator("#kangaroo-mode").click();
       for (let number = 1; number <= 30; number += 1) {
         const input = page.locator(`[data-field="status"][data-question="${number}"]`);
@@ -995,11 +1039,12 @@ test("Kangaroo restores the correct edition and the 117-point result after reloa
   }
 });
 
-test("Kangaroo shows the 2026 published award-list counts with the saved U.S. paper", async function () {
+test("Kangaroo keeps the 2026 U.S. award-list counts on saved U.S. papers only", async function () {
   const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
   const widths = [320, 740, 1280];
   try {
     await page.goto(base + "/competition-paper-review.html?grade=7&program=kangaroo&year=2026&locale=ko");
+    await page.locator("#kangaroo-grading-options").evaluate(options => { options.open = true; });
     await page.locator("#kangaroo-mode").click();
     await page.locator('[data-field="status"]').evaluateAll(controls => {
       controls.forEach((control, index) => {
@@ -1009,21 +1054,27 @@ test("Kangaroo shows the 2026 published award-list counts with the saved U.S. pa
     });
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.equal(await page.locator("#paper-score-current").textContent(), "105 / 120");
-    const current = page.locator("#paper-score-overview .kangaroo-award-counts");
-    assert.match(await current.innerText(), /같은 수상자 36명 · 더 높은 점수 115명/u);
-    assert.match(await current.innerText(), /공개 명단 285명 · 최저 98점/u);
-    await current.locator("summary").click();
-    const match = current.locator("tr.is-current");
-    assert.deepEqual(await match.locator("th,td").allTextContents(), ["13", "105", "36"]);
-    assert.equal(await current.locator("tbody tr").count(), 20);
+    assert.equal(await page.locator("#paper-score-overview .kangaroo-award-counts").count(), 0);
     await page.locator("#save-diagnostic").click();
+    const archived = await page.evaluate(() => GFIELDLocalLearningRecord.storage.saveCompetitionDiagnostic({
+      schemaVersion: "gfield-competition-diagnostic-v1", id: "2026-us-archive", programId: "kangaroo",
+      programTitle: "Math Kangaroo", grade: 7, paperLabel: GFIELDKangarooPaperLibrary.paperFor(7, 2026).title,
+      paper: { year: 2026, form: "7-8", points: 105, max: 120 }, examDate: "2026-11-29",
+      summary: { itemCount: 30, correct: 27, wrong: 0, blank: 3, unmarked: 0, attempted: 27, domainClassified: 0, reasonClassified: 0 },
+      domains: ["algebra", "number", "geometry", "counting", "data", "functions"].map(id => ({ id, correct: 0, wrong: 0, blank: 0, attempted: 0 })),
+      reasons: [], blankReasons: []
+    }));
+    assert.ok(archived);
     await page.reload();
 
     const saved = page.locator("#saved-diagnostic-list .kangaroo-award-counts");
     assert.equal(await saved.count(), 1);
+    assert.match(await saved.innerText(), /같은 수상자 36명 · 더 높은 점수 115명/u);
+    assert.match(await saved.innerText(), /공개 명단 285명 · 최저 98점/u);
     const summary = saved.locator("summary");
     await summary.click();
     assert.deepEqual(await saved.locator("tr.is-current th, tr.is-current td").allTextContents(), ["13", "105", "36"]);
+    assert.equal(await saved.locator("tbody tr").count(), 20);
     assert.match(await saved.locator("a").getAttribute("href"), /grade-7-national-winners\/$/u);
     for (const [index, [locale, label]] of [
       ["ko", /전국 수상자 명단 속 점수 분포/u],
@@ -1039,6 +1090,7 @@ test("Kangaroo shows the 2026 published award-list counts with the saved U.S. pa
     }
 
     await page.goto(base + "/competition-paper-review.html?grade=3&program=kangaroo&year=2026&locale=ko");
+    await page.locator("#kangaroo-grading-options").evaluate(options => { options.open = true; });
     await page.locator("#kangaroo-mode").click();
     await mark(page, 24, 24);
     assert.equal(await page.locator("#paper-score-current").textContent(), "96 / 96");

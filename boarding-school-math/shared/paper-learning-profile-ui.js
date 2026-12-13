@@ -298,7 +298,9 @@
     if (!attempt) return null;
     const attempts = records.filter(function (row) { return row.examDate < record.examDate || row.examDate === record.examDate && String(row.savedAt || "") <= String(record.savedAt || ""); })
       .map(function (row) { return range.attemptFromDiagnostic(row, library, kangarooLibrary); }).filter(Boolean);
-    return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, adjusted: attempt.adjusted, asOf: record.examDate });
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const asOf = record.examDate && record.examDate <= today ? record.examDate : today;
+    return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, adjusted: attempt.adjusted, asOf: asOf });
   }
   function forecastText(forecast) { return forecast && forecast.ready ? forecast.lower + "–" + forecast.upper + " / " + forecast.max + "점" : "서로 다른 시험지 3회가 필요해요."; }
   function practiceLink(record, conceptId, related, kangarooMatch) {
@@ -377,8 +379,9 @@
     const attempt = range.attemptFromDiagnostic(record, library, kangarooLibrary);
     const identity = range.identityFromDiagnostic(record, library, kangarooLibrary);
     if (identity?.edition) host.append(node("span", editionLabel(identity.edition), "paper-profile-edition"));
-    const score = node("p", attempt && !attempt.adjusted ? "이번 점수 " + attempt.points + " / " + attempt.max : "", "paper-profile-score");
-    if (attempt?.adjusted) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
+    const adjustedKangaroo = attempt?.programId === "kangaroo" && attempt.adjusted;
+    const score = node("p", attempt && !adjustedKangaroo ? "이번 점수 " + attempt.points + " / " + attempt.max : "", "paper-profile-score");
+    if (adjustedKangaroo) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
     if (!attempt) score.textContent = identity ? record.summary.unmarked ? "답안 입력을 마쳐 주세요" : "이 회차는 정답 수로 확인해요." : "점수 비교는 원본 회차 확인 후 표시해요.";
     if (!identity) host.append(node("p", "원본 회차 미확인", "paper-profile-note"));
     host.append(score);
@@ -388,10 +391,12 @@
     }
     const questionReview = record.programId === "kangaroo" ? savedKangarooQuestionReview(record) : null;
     if (questionReview) host.append(questionReview);
-    if (attempt && !attempt.adjusted) {
+    if (attempt && !adjustedKangaroo) {
       host.append(scoreComparison(attempt));
-      const forecast = node("p", "이 회차까지의 예상 범위", "paper-profile-forecast-label");
-      forecast.append(node("strong", forecastText(forecastAt(record, records)))); host.append(forecast);
+      if (!attempt.adjusted) {
+        const forecast = node("p", "이 회차까지의 예상 범위", "paper-profile-forecast-label");
+        forecast.append(node("strong", forecastText(forecastAt(record, records)))); host.append(forecast);
+      }
     }
     host.append(strengths(engine.domainsFor(record.domains)));
     const details = node("details"); details.append(node("summary", "개념·판단 기준 보기"), conceptReview(record), criteria()); host.append(details);
@@ -469,10 +474,14 @@
         const row = node("li"); row.dataset.recordId = record.id;
         const date = node("time", "응시 날짜 · " + record.examDate, "paper-profile-attempt-date"); date.dateTime = record.examDate;
         const attempt = group.attempts[index];
-        const score = node("p", attempt.adjusted ? "" : "이번 점수 " + attempt.points + " / " + attempt.max);
-        if (attempt.adjusted) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
+        const adjustedKangaroo = attempt.programId === "kangaroo" && attempt.adjusted;
+        const score = node("p", adjustedKangaroo ? "" : "이번 점수 " + attempt.points + " / " + attempt.max);
+        if (adjustedKangaroo) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
         row.append(node("strong", paperTitle(record, attempt)), date, score);
-        if (!attempt.adjusted) row.append(scoreComparison(attempt), node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
+        if (!adjustedKangaroo) {
+          row.append(scoreComparison(attempt));
+          if (!attempt.adjusted) row.append(node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
+        }
         entries.append(row);
       });
       timeline.append(entries);
