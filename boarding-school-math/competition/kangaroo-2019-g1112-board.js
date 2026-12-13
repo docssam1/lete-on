@@ -25,13 +25,34 @@
   });
 
   const label = (x, y, value) => ["text", { x, y }, value];
+  const foldedRoute = {
+    viewBox: [0, 0, 120, 112],
+    label: tr("정사각형 안에서 위쪽, 아래쪽, 위쪽 변에 닿는 경로", "Path touching the top, bottom, then top inside the square", "正方形内依次碰到上边、下边、上边的路径"),
+    shapes: [
+      ["path", { d: "M20 12H100V92H20Z" }],
+      ["path", { d: "M20 92L40 12L60 92L80 12L100 92", class: "blue", style: "fill:none" }],
+      label(9, 15, "B"), label(103, 15, "C"), label(9, 104, "A"), label(103, 104, "D")
+    ]
+  };
+  const crossingStrip = {
+    viewBox: [0, 0, 118, 130],
+    label: tr("펼친 네 정사각형과 직선이 세 경계를 지나는 점", "A straight segment crossing the three joins in four unfolded squares", "展开后的四个正方形及直线穿过三条接缝的位置"),
+    shapes: [
+      ["path", { d: "M45 14H69V110H45Z M45 38H69 M45 62H69 M45 86H69" }],
+      ["path", { d: "M45 110L69 14", class: "blue" }],
+      ...[[51, 86], [57, 62], [63, 38]].map(([cx, cy]) => ["circle", { cx, cy, r: 2.5, class: "blue" }]),
+      label(34, 116, "A"), label(73, 16, "D′")
+    ]
+  };
   const unfoldedPath = {
-    viewBox: [0, 0, 175, 130],
+    viewBox: [0, 0, 118, 130],
     label: tr("정사각형 네 개를 펼친 직선 경로", "Straight path through four unfolded squares", "展开四个正方形后的直线路径"),
     shapes: [
-      ["path", { d: "M70 14H94V110H70Z M70 38H94 M70 62H94 M70 86H94" }],
-      ["path", { d: "M70 110L94 14", class: "blue" }],
-      label(62, 120, "A"), label(99, 16, "D′"), label(78, 126, "1"), label(105, 66, "4")
+      ["path", { d: "M45 14H69V110H45Z M45 38H69 M45 62H69 M45 86H69" }],
+      ["path", { d: "M45 110L69 14", class: "blue" }],
+      ["path", { d: "M46 118H68 M79 110V20 M62 110V103H69", class: "guide" }],
+      label(34, 116, "A"), label(73, 16, "D′"), label(54, 128, "1"), label(85, 66, "4"),
+      label(22, 67, "√17")
     ]
   };
   const labelledSquares = {
@@ -191,15 +212,15 @@
         [82, 698, 386, 782], [rect(84, 760, 180, 778)], [])
     ], practice(tr("알렉스: ‘내가 모자를 쓰면 벤도 써.’ 벤: ‘카라가 모자를 안 쓰면 나는 써.’ 카라는 안 써요. 모자를 쓴다고 확실히 말할 수 있는 사람은 몇 명인가요?", "Alex: “If I wear a hat, Ben does too.” Ben: “If Cara wears no hat, I wear one.” Cara wears no hat. How many people are certain to wear a hat?", "亚历克斯：“如果我戴帽子，本也戴。”本：“如果卡拉没戴帽子，我就戴。”卡拉没戴帽子。能确定戴帽子的人有几位？"), 1, tr("카라가 안 쓰므로 벤은 써야 해요. 알렉스는 확실하지 않으니 답은 1명이에요.", "Since Cara wears no hat, Ben must wear one. Alex is uncertain, so the answer is 1.", "卡拉没戴帽子，所以本一定戴帽子。亚历克斯不确定，因此答案是1人。"))),
     lesson(15, "geometry", "unfold-a-shortest-reflected-path", tr("접힌 길 펴기", "Unfold the Path", "展开路径"), tr("닿는 변을 따라 정사각형을 펼쳐 보세요.", "Unfold the squares across each side the path touches.", "沿着路径接触的边展开正方形。"), [
-      step(tr("정사각형 펼치기", "Unfold the squares", "展开正方形"),
-        tr("닿는 변마다 길이를 그대로 둔 채 반사합니다. 모두 세 번 반사하며, 순서는 위쪽, 아래쪽, 위쪽입니다.", "Reflect across each side touched, keeping every segment the same length. There are three reflections: top, bottom, then top.", "每次碰到边界时都作镜面反射，并保持每段长度不变。共反射三次，依次是上边、下边、上边。"),
-        [82, 201, 171, 275], [[[102, 263], [123, 210], [134, 263], [134, 210], [155, 263]]], []),
-      { ...step(tr("끝점 사이 거리", "Measure the endpoints", "求两端距离"),
-        tr("펼친 그림에서 끝점은 가로 1, 세로 4만큼 떨어져 있어요.", "In the unfolded strip, the endpoints are 1 across and 4 up.", "在展开图中，两端横向相距1，纵向相距4。"),
-        [86, 201, 170, 273], [line(102, 210, 154, 210), line(102, 263, 155, 263)], []), diagram: unfoldedPath },
-      { ...step(tr("가장 짧은 길", "Find the shortest path", "求最短路径"),
-        tr("펼친 그림에서 선분은 띠 안에 머물며 각 경계를 가로지릅니다. 직선이 가장 짧으므로 길이는 √(1²+4²)=√17입니다.", "In the unfolded diagram, the segment stays in the strip and crosses each boundary. A straight segment is shortest, so its length is √(1²+4²)=√17.", "在展开图中，线段留在条带内并穿过每条边界。直线最短，所以长度是 √(1²+4²)=√17。"),
-        [82, 294, 441, 324], [rect(382, 300, 432, 320)], ["1² + 4² = 17", "√17"]), diagram: unfoldedPath }
+      { ...step(tr("지그재그 경로 따라가기", "Trace the zigzag route", "沿折线路径找出接触点"),
+        tr("A에서 출발해 위쪽 변 BC, 아래쪽 변 AD, 다시 위쪽 변 BC를 거쳐 D에 도착해요. 경로는 네 선분으로 이루어져요.", "Starting at A, the path touches top side BC, bottom side AD, then BC again before reaching D. This makes four line segments.", "从 A 出发，路径依次碰到上边 BC、下边 AD、再碰到上边 BC，最后到达 D。路径由四条线段组成。"),
+        [82, 201, 171, 275], [[[101, 263], [123, 208], [134, 263], [134, 208], [156, 263]]], []), diagram: foldedRoute },
+      { ...step(tr("네 칸을 펼쳐 경계 표시하기", "Unfold four squares and mark crossings", "展开四个方格并标出穿越点"),
+        tr("닿는 변을 대칭축으로 삼아 네 선분을 한 칸씩 펼쳐요. 대칭이동해도 길이는 같아요. 펼친 그림의 선분 AD′는 세 경계를 모두 지나므로 접으면 원래 조건을 만족해요.", "Reflect each successive segment across the side it touches to unfold the four squares. Reflection preserves length. Segment AD′ crosses all three joins, so it meets the original conditions when folded back.", "以每次碰到的边为对称轴，逐段翻折，展开四个正方形。轴对称保持长度不变。线段 AD′ 穿过三条分界线，折回后符合原题的条件。"),
+        [82, 201, 171, 275], [rect(120, 205, 126, 211), rect(131, 260, 137, 266), rect(131, 205, 137, 211)], []), diagram: crossingStrip },
+      { ...step(tr("펼친 직선의 길이", "Measure the straight segment", "求展开后的直线长度"),
+        tr("A와 D′를 잇는 선분이 두 점 사이에서 가장 짧아요. 가로 1, 세로 4인 직각삼각형의 빗변이므로 피타고라스 정리로 길이는 √17이에요.", "Segment AD′ is the shortest path between the two points. It is the hypotenuse of a right triangle with legs 1 and 4, so the Pythagorean theorem gives √17.", "线段 AD′ 是两点之间最短的路径。它是两条直角边分别长 1 和 4 的直角三角形的斜边，根据勾股定理，长度为 √17。"),
+        [82, 294, 441, 324], [rect(384, 300, 430, 320)], ["1² + 4² = 17", "√17"]), diagram: unfoldedPath }
     ], practice(tr("미로 길이 평행한 두 벽 사이를 반사하며 갑니다. 펼친 그림에서 길은 가로 3미터, 세로 4미터인 직사각형의 맞은편 꼭짓점을 잇습니다. 가장 짧은 길의 길이는 얼마인가요?", "A maze path reflects between parallel sides. In the unfolded diagram, it joins opposite corners of a rectangle measuring 3 metres by 4 metres. What is the shortest path length?", "迷宫路径在两条平行边之间反射。在展开图中，路径连接一个长3米、宽4米的长方形的两个对角顶点。最短路径有多长？"), 5, tr("펼친 그림에서 가장 짧은 길은 직사각형의 대각선입니다. 길이는 √(3²+4²)=5미터입니다.", "In the unfolded diagram, the shortest path is the rectangle’s diagonal: √(3²+4²)=5 metres.", "在展开图中，最短路径是长方形的对角线：√(3²+4²)=5米。"))),
     lesson(16, "number", "largest-proper-divisor", tr("가장 큰 진약수", "Largest Proper Divisor", "最大真因数"), tr("가장 큰 진약수를 n에서 빼서 조건에 넣으세요.", "Subtract the largest proper divisor from n and use the condition.", "用n减去最大真因数，再利用条件。"), [
       step(tr("약수 후보 찾기", "Find divisor candidates", "找因数候选"),

@@ -73,6 +73,31 @@
     ]
   };
 
+  const meanBalance = (revealed) => ({
+    viewBox: [0, 0, 180, 76],
+    label: revealed
+      ? tr("2019에서 1021과 3017까지의 거리는 각각 998", "1021 and 3017 are both 998 from 2019", "1021 和 3017 到 2019 的距离都是 998")
+      : tr("1021과 구하는 수의 중점은 2019", "2019 is halfway between 1021 and the unknown number", "2019 是 1021 和未知数的中点"),
+    shapes: [
+      ["path", { d: "M18 42H160", class: "guide" }],
+      ["circle", { cx: 35, cy: 42, r: 3 }], ["circle", { cx: 91, cy: 42, r: 3, class: "blue" }], ["circle", { cx: 147, cy: 42, r: 3, class: "blue" }],
+      ["path", { d: "M35 26V18H147V26 M91 18V26", class: "blue", style: "fill:none" }],
+      vertexLabel(24, 66, "1021"), vertexLabel(80, 66, "2019"), vertexLabel(revealed ? 136 : 144, 66, revealed ? "3017" : "?"),
+      vertexLabel(49, 14, "998"), vertexLabel(105, 14, "998")
+    ]
+  });
+  const ageJumps = {
+    viewBox: [0, 0, 180, 72],
+    label: tr("나이 합이 88에서 100까지 4씩 세 번 늘어요", "The total rises from 88 to 100 in three jumps of 4", "年龄总和从88到100，每次增加4，共三次"),
+    shapes: [
+      ["path", { d: "M20 43H160", class: "guide" }],
+      ...[20, 66, 112, 158].map((x, i) => ["circle", { cx: x, cy: 43, r: 3, class: i ? "blue" : "" }]),
+      ["path", { d: "M20 27V19H158V27 M66 19V27 M112 19V27", class: "blue", style: "fill:none" }],
+      vertexLabel(11, 64, "88"), vertexLabel(54, 64, "92"), vertexLabel(99, 64, "96"), vertexLabel(143, 64, "100"),
+      vertexLabel(37, 15, "+4"), vertexLabel(83, 15, "+4"), vertexLabel(129, 15, "+4")
+    ]
+  };
+
   return [
     lesson(1, "number", "order-of-operations-multiplication-before-addition", tr("곱셈 뒤에 덧셈하기", "Multiply before adding", "先乘后加"), tr("곱셈을 먼저 하고 남은 수를 더해요.", "Multiply first, then add the remaining numbers.", "先做乘法，再加其余的数。"), [
       step(tr("곱셈부터 하기", "Multiply first", "先做乘法"),
@@ -206,20 +231,27 @@
         [80, 424, 616, 453], [rect(151, 431, 188, 451)], ["1/4 ÷ 1/2 = 1/2"])
     ], practice(tr("음료에서 농축액과 물의 비율은 1:4입니다. 음료 2 L를 만들려면 농축액이 몇 L 필요한가요?", "A drink is made with concentrate and water in a ratio of 1:4. How many liters of concentrate are needed to make 2 liters of the drink?", "饮料中浓缩液与水的比例是 1:4。制作 2 升饮料需要多少升浓缩液？"), 0.4, tr("비율의 전체 부분 수는 1+4=5입니다. 농축액은 음료 전체의 1/5이므로 필요한 양은 2×1/5=0.4 L입니다.", "The ratio has 1+4=5 parts in total. Concentrate is 1/5 of the drink, so the amount needed is 2×1/5=0.4 L.", "这个比例总共分为 1+4=5 份。浓缩液占饮料的 1/5，因此所需浓缩液为 2×1/5=0.4 升。"))),
     lesson(17, "data", "recover-number-from-mean", tr("평균으로 다른 수 찾기", "Find a Number from the Mean", "根据平均数求另一个数"), tr("평균에 두 수의 개수를 곱해 합을 구한다", "Multiply the mean by the number of values to get their sum.", "平均数乘以数的个数，得到总和。"), [
-      step(tr("두 수의 합", "Find the sum", "求两数之和"),
-        tr("두 수의 평균이 이천십구이므로 두 수의 합은 사천삼십팔이다. 알려진 수를 빼면 다른 수를 얻는다.", "A mean of 2019 for two numbers gives a total of 4038. Subtract the known number to find the other.", "两个数的平均数是2019，因此两数之和为4038。减去已知数即可得到另一个数。"),
-        [81, 471, 610, 515], [line(182, 493, 539, 493)], ["2 × 2019 = 4038"]),
-      step(tr("답 확인", "Check the answer", "验证答案"),
-        tr("두 수를 더하면 사천삼십팔이다. 그 합을 둘로 나누면 평균 이천십구가 되므로 답은 삼천십칠이다.", "The two values add to 4038, and half their sum is 2019. The other number is 3017.", "两数之和为4038，其一半为2019。因此另一个数是3017。"),
-        [80, 519, 485, 548], [rect(84, 526, 130, 545)], ["4038 − 1021 = 3017"])
+      { ...step(tr("평균을 수직선에 표시하기", "Mark the mean on the number line", "在数轴上标出平均数"),
+        tr("두 수의 평균 2019는 수직선에서 두 수의 중점이에요. 1021은 2019보다 998 작으므로 다른 수는 2019보다 998 커야 해요.", "The mean, 2019, is halfway between the two numbers. Since 1021 is 998 below 2019, the other number must be 998 above it.", "两个数的平均数 2019 在数轴上正好位于两数中间。1021 比 2019 小 998，所以另一个数比 2019 大 998。"),
+        [81, 471, 610, 515], [line(264, 493, 290, 493), line(420, 493, 447, 493)], ["2019 − 1021 = 998"]), diagram: meanBalance(false) },
+      { ...step(tr("다른 수를 구하고 확인하기", "Find and check the other number", "求出并验证另一个数"),
+        tr("2019에 998을 더하면 3017이에요. 1021과 3017의 합은 4038이고 그 절반이 2019이므로 정답은 A예요.", "Adding 998 to 2019 gives 3017. The sum of 1021 and 3017 is 4038, and half of that is 2019. The answer is A.", "2019 加上 998 得 3017。1021 与 3017 的和是 4038，一半正好是 2019。答案是 A。"),
+        [80, 519, 485, 548], [rect(84, 526, 132, 543)], ["2019 + 998 = 3017", "4038 ÷ 2 = 2019"]), diagram: meanBalance(true) }
     ], practice(tr("두 수의 평균은 154이고, 그중 한 수는 79입니다. 다른 수는 얼마인가요?", "The average of two numbers is 154. One of the numbers is 79. What is the other number?", "两个数的平均数是 154，其中一个数是 79。另一个数是多少？"), 229, tr("두 수의 합은 평균에 2를 곱한 154×2=308입니다. 다른 수는 308−79=229입니다.", "The sum of the two numbers is twice their average: 154×2=308. The other number is 308−79=229.", "两个数的和是平均数的 2 倍：154×2=308。另一个数是 308−79=229。"))),
     lesson(18, "number", "family-age-sum-growth", tr("가족 나이 합의 변화", "Change in a Family’s Total Age", "家庭年龄总和的变化"), tr("사람마다 해마다 한 살씩 늘어남을 이용한다", "Use the fact that each person gains one year per year.", "利用每个人每年增长一岁的规律。"), [
-      step(tr("나이 합의 차이", "Find the change in the total", "求年龄总和的变化"),
-        tr("가족의 나이 합은 팔십팔에서 백으로 늘어 십이 살 증가한다. 가족은 티나를 포함해 네 명이다.", "The family’s total age rises from 88 to 100, an increase of 12. There are four family members, including Tina.", "家庭年龄总和从88增加到100，增加了12岁。包括蒂娜在内共有四位家庭成员。"),
-        [80, 570, 644, 637], [line(88, 617, 639, 617)], ["100 − 88 = 12"]),
-      step(tr("지난 시간 계산", "Find the elapsed time", "求经过的时间"),
-        tr("네 사람이 해마다 한 살씩 늘어 나이 합은 일 년에 네 살씩 증가한다. 십이 살의 증가는 삼 년이 걸린다.", "The total age increases by 4 each year because all four people age by one year. An increase of 12 therefore takes 3 years.", "四个人每年各长一岁，所以年龄总和每年增加4岁。增加12岁需要3年。"),
-        [80, 679, 650, 708], [rect(84, 687, 126, 705)], ["12 ÷ 4 = 3"])
+      { ...step(tr("나이 합의 변화", "Change in total age", "年龄总和的变化"),
+        tr("티나와 부모님, 티나의 형제 한 명까지 네 명이에요. 나이의 합은 88세에서 100세가 되어야 하므로 12세 늘어야 해요.", "There are four people: Tina, her parents, and her brother. Their ages must add up to 100 instead of 88, an increase of 12 years.", "蒂娜、父母及她的一位兄弟，共四人。他们的年龄总和要从 88 岁增至 100 岁，即增加 12 岁。"),
+        [80, 570, 644, 637], [line(429, 604, 447, 604), line(212, 621, 235, 621)], ["100 − 88 = 12"]), diagram: {
+          viewBox: [0, 0, 160, 56], label: tr("나이의 합은 88에서 100까지 12 증가", "Total age rises by 12 from 88 to 100", "年龄总和从 88 增到 100，增加 12"),
+          shapes: [
+            ["path", { d: "M20 31H140", class: "guide" }],
+            ["path", { d: "M20 21V14H140V21", class: "blue", style: "fill:none" }],
+            vertexLabel(12, 51, "88"), vertexLabel(128, 51, "100"), vertexLabel(72, 11, "+12")
+          ]
+        } },
+      { ...step(tr("한 해에 4세씩 더하기", "Add 4 years for each year that passes", "每过一年，年龄总和就增加 4 岁"),
+        tr("네 사람이 해마다 한 살씩 더 먹으므로 나이의 합은 해마다 4세씩 늘어요. 88에서 100까지는 4씩 세 번 더하므로 12÷4=3, 정답은 A예요.", "Each of the four people gets one year older each year, so their total age rises by 4. From 88 to 100 takes three jumps of 4: 12÷4=3. The answer is A.", "四个人每过一年各长一岁，所以每年年龄总和增加 4 岁。从 88 到 100 要加三次 4，因此 12÷4=3。答案是 A。"),
+        [80, 679, 650, 708], [rect(84, 686, 116, 704)], ["12 ÷ 4 = 3"]), diagram: ageJumps }
     ], practice(tr("가족은 5명이고, 현재 나이의 합은 135세입니다. 나이의 합이 150세가 되려면 몇 년이 지나야 하나요?", "A family has 5 members whose ages currently sum to 135 years. How many years will it take for their ages to sum to 150 years?", "一个家庭有 5 名成员，目前年龄总和为 135 岁。还要过多少年，他们的年龄总和才会达到 150 岁？"), 3, tr("해마다 가족 5명의 나이 합은 5세씩 늘어납니다. 합을 135세에서 150세로 늘리려면 15세가 더 필요하므로 15÷5=3년이 걸립니다.", "Each year, the sum of the ages increases by 5 years because there are 5 family members. The sum must increase by 150−135=15, so it will take 15÷5=3 years.", "每过一年，5 名家庭成员的年龄总和增加 5 岁。总和需要增加 150−135=15 岁，因此需要 15÷5=3 年。"))),
     lesson(19, "counting", "divisors-and-distinct-counts", tr("상자 수의 최댓값", "Maximizing the Number of Boxes", "使箱子数量最大"), tr("나눗셈 조건과 서로 다른 개수의 합을 함께 본다", "Combine the divisibility condition with the minimum sum of distinct counts.", "同时考虑整除条件与不同数量的最小和。"), [
       step(tr("상자 수의 상한", "Bound the number of boxes", "确定箱子数量上限"),
