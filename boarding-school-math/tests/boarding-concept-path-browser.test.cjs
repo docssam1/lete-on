@@ -51,6 +51,7 @@ test("actual unit answers award only the unit badge, unlock recheck and preserve
   const items = await page.evaluate(() => GFIELDGrade7NSAUnitWorkbook.pack.workbookItems.map(i => ({id:i.id,answer:GFIELDGrade7NSAUnitWorkbook.solveItem(i)})));
   assert.equal(items.length, 36);
   for (const item of items) await page.locator('[data-item-id="' + item.id + '"] [data-answer-id="' + item.answer + '"]').click();
+  await page.waitForFunction(() => localStorage.getItem("gfield-unit-workbook:7.NS.A:v1") === "complete-v1");
   assert.equal(await page.evaluate(() => localStorage.getItem("gfield-unit-workbook:7.NS.A:v1")), "complete-v1");
   await page.locator("#study-return-link").click(); await page.locator(".concept-path-badge").waitFor();
   assert.equal(await page.locator('[data-concept-node="rational-operations"] .concept-path-badge').textContent(), "단원 연습 완료");
