@@ -138,8 +138,8 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     const book = solutionBook(2022, form);
     assert.equal(book.examSha256, practice.editionFor(2022, form).hash, form);
     assert.equal(book.questions.length, 30, form);
-    const absent = book.questions.flatMap((item, index) => item === null ? [index + 1] : []);
-    assert.deepEqual(absent, form === "11-12" ? [5] : []);
+    const withoutMatchingChoices = book.questions.flatMap((item, index) => !item || item.choicesDiffer ? [index + 1] : []);
+    assert.deepEqual(withoutMatchingChoices, form === "11-12" ? [5] : []);
   }
   assert.equal(solutionBook(2022, "9-10"), null);
 
@@ -148,9 +148,9 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     const book = solutionBook(2024, form);
     assert.equal(book.examSha256, practice.editionFor(2024, form).hash, form);
     assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
-    assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
+    assert.deepEqual(book.questions.flatMap((item, index) => !item || item.choicesDiffer ? [index + 1] : []), exclusions, form);
     for (const [index, item] of book.questions.entries()) {
-      if (!item) continue;
+      if (!item || item.choicesDiffer) continue;
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
       if (form === "5-6" && index === 28) {
@@ -165,6 +165,16 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       assert.equal(item.language, "ar", form);
       assert.ok(Number.isInteger(item.page) && item.page > 1, form);
     }
+  }
+
+  const differentChoices = [
+    [2022, "11-12", 5, "https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-S-2022-rjesenja.pdf", "hr", 1],
+    [2024, "7-8", 30, "https://ukmt.org.uk/wp-content/uploads/2024/04/Grey-Kangaroo-2024-Solutions.pdf", "en", 13],
+    [2024, "11-12", 26, "https://matematika.hr/wp-content/uploads/2024/04/MATEMATICKI-KLOKAN-S-2024-rjesenja.pdf", "hr", 6]
+  ];
+  for (const [year, form, question, url, language, page] of differentChoices) {
+    assert.deepEqual(solutionBook(year, form).questions[question - 1],
+      { url, language, page, choicesReordered: false, choicesDiffer: true });
   }
 
   const exclusions2019 = { "3-4": [4, 11, 22], "5-6": [], "7-8": [4, 6, 16], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };

@@ -116,6 +116,14 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-S-2022-rjesenja.pdf",
     "language": "hr"
   },
+  "ukmt-grey-2024-solutions.pdf": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2024/04/Grey-Kangaroo-2024-Solutions.pdf",
+    "language": "en"
+  },
+  "croatia-S-2024": {
+    "url": "https://matematika.hr/wp-content/uploads/2024/04/MATEMATICKI-KLOKAN-S-2024-rjesenja.pdf",
+    "language": "hr"
+  },
   "norway-cadet-2023": {
     "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Cadet%202023%20l%C3%B8sninger.pdf",
     "language": "no"
@@ -871,7 +879,11 @@ const EDITION_BOOKS = Object.freeze({
           "source": "cyprus-2022-11-12",
           "page": 5
         },
-        null,
+        {
+          "source": "croatia-S-2022",
+          "page": 1,
+          "choicesDiffer": true
+        },
         {
           "source": "cyprus-2022-11-12",
           "page": 7
@@ -1227,7 +1239,7 @@ const EDITION_BOOKS = Object.freeze({
     "7-8": {
       "examSha256": "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
       "source": "cyprus-2024-7-8",
-      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 26, 28, 29, 31, 32, 33, 34, 35, 37, null]
+      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 26, 28, 29, 31, 32, 33, 34, 35, 37, { "source": "ukmt-grey-2024-solutions.pdf", "page": 13, "choicesDiffer": true }]
     },
     "9-10": {
       "examSha256": "d26b183504f94bf6c55b2262c07d1a1d552efcb20cd1b83e474864ca0290d800",
@@ -1237,7 +1249,7 @@ const EDITION_BOOKS = Object.freeze({
     "11-12": {
       "examSha256": "966626c8ac906406792f107a5c008e75790b856c8d010b28b97c6a2a80def7e5",
       "source": "cyprus-2024-11-12",
-      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 25, 27, 28, 30, 31, null, 33, 34, 35, 36]
+      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 25, 27, 28, 30, 31, { "source": "croatia-S-2024", "page": 6, "choicesDiffer": true }, 33, 34, 35, 36]
     }
   },
   "2025": {
@@ -2035,7 +2047,8 @@ export function solutionBook(year, form) {
         language: source.language,
         page: reference.page,
         choicesReordered: Boolean(reference.choicesReordered),
-        ...(reference.choiceLabelsDiffer === true ? { choiceLabelsDiffer: true } : {})
+        ...(reference.choiceLabelsDiffer === true ? { choiceLabelsDiffer: true } : {}),
+        ...(reference.choicesDiffer === true ? { choicesDiffer: true } : {})
       };
     })
   };
