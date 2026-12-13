@@ -28,7 +28,7 @@
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
-    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"], ["7.EE.A", { ko:"7.EE.A 식과 상황 표현", en:"7.EE.A Expressions and contexts", "zh-Hans":"7.EE.A 代数式与情境" }], ["7.EE.B", { ko:"7.EE.B 방정식과 부등식", en:"7.EE.B Equations and inequalities", "zh-Hans":"7.EE.B 方程与不等式" }], ["7.G.A", { ko:"축척·삼각형·단면", en:"Scale, triangles and cross sections", "zh-Hans":"比例图、三角形与截面" }], ["7.G.B", { ko:"원·각·넓이와 부피", en:"Circles, angles, area and volume", "zh-Hans":"圆、角、面积与体积" }]]
+    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.A", { ko:"표본과 모집단", en:"Samples and populations", "zh-Hans":"样本与总体" }], ["7.SP.B", { ko:"두 집단의 분포 비교", en:"Comparing two distributions", "zh-Hans":"比较两组数据的分布" }], ["7.SP.C", "확률과 결과의 목록"], ["7.SP.C.models", { ko:"확률 모델과 모의실험", en:"Probability models and simulation", "zh-Hans":"概率模型与模拟试验" }], ["7.EE.A", { ko:"7.EE.A 식과 상황 표현", en:"7.EE.A Expressions and contexts", "zh-Hans":"7.EE.A 代数式与情境" }], ["7.EE.B", { ko:"7.EE.B 방정식과 부등식", en:"7.EE.B Equations and inequalities", "zh-Hans":"7.EE.B 方程与不等式" }], ["7.G.A", { ko:"축척·삼각형·단면", en:"Scale, triangles and cross sections", "zh-Hans":"比例图、三角形与截面" }], ["7.G.B", { ko:"원·각·넓이와 부피", en:"Circles, angles, area and volume", "zh-Hans":"圆、角、面积与体积" }]]
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }
@@ -317,7 +317,9 @@
       "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.RP.A": { page: "grade7-rp-a-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
-      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } }
+      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } },
+      "7.G.A": { page: "grade7-g-a-mock-exam.html", title: { ko: "축척·삼각형·단면 모의고사 풀기", en: "Take the Scale, Triangles and Cross Sections mock exam", "zh-Hans": "参加比例图、三角形与截面模拟测验" } },
+      "7.G.B": { page: "grade7-g-b-mock-exam.html", title: { ko: "원·각·넓이와 부피 모의고사 풀기", en: "Take the Circles, Angles, Area and Volume mock exam", "zh-Hans": "参加圆、角、面积与体积模拟测验" } }
     };
     if (mockRoutes[item.id]) {
       const exam = mockRoutes[item.id];

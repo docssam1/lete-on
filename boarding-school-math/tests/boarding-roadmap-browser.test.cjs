@@ -422,7 +422,7 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.deepEqual(footerLinkStyle, { color: "rgb(86, 98, 116)", textDecoration: "none" });
   assert.match(await page.locator("#grade-title").innerText(), /유리수/);
   assert.equal(await page.locator(".grade-button").count(), 10);
-  assert.equal(await page.locator(".stage-button").count(), 4);
+  assert.equal(await page.locator(".stage-button").count(), 5);
   assert.match(await page.locator(".journey-position-card").innerText(), /지필드 7\.NS\.A 유리수 연산 단원 모의고사/);
   assert.match(await page.locator("#journey-next-preview").innerText(), /경로 지점을 눌러/);
   assert.equal(await page.locator("#journey-next-stop").isHidden(), true);
@@ -449,9 +449,9 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.equal(await page.locator("#route-check-block").isVisible(), true);
   assert.equal(await page.locator("#competition-diagnostic .map-head h2").innerText(), "지필드 모의고사 · 경시 연습");
   assert.match(await page.locator("#competition-diagnostic .map-head > p").innerText(), /지필드가 직접 만든 모의고사를 풀고.*문항별 결과와 오답 이유/);
-  assert.equal(await page.locator(".competition-own-mocks article").count(), 6);
+  assert.equal(await page.locator(".competition-own-mocks article").count(), 7);
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
@@ -468,7 +468,7 @@ test("roadmap mock catalog lists GFIELD-authored assessment routes", async funct
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input:visible").count(), 0);
@@ -529,14 +529,19 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./algebra1-workbook.html",
     "./geometry-workbook.html",
-    "./grade7-sp-c-mock-exam.html",
+    "./grade7-sp-c-mock-exam.html?locale=ko",
     "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
     "./grade7-ee-a-mock-exam.html?locale=ko",
     "./grade7-ee-b-mock-exam.html?locale=ko",
     "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./grade7-g-a-mock-exam.html?locale=ko",
+    "./grade7-g-b-mock-exam.html?locale=ko",
+    "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -562,7 +567,7 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   await page.locator("#grade-practice-more summary").click();
   const additionalLinks = page.locator("#grade-practice-more-links a");
   assert.deepEqual(await additionalLinks.evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get("cluster"))),
-    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B"]);
+    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C.models"]);
   const additionalLabels = await additionalLinks.allInnerTexts();
   assert.deepEqual(additionalLabels.slice(0, 2), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
   assert.match(additionalLabels[2], /축척.*삼각형.*단면.*9문항/);
@@ -759,7 +764,7 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /현재 위치 미확인/);
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /진단 후/);
   assert.equal(await page.locator(".stage-detail").isHidden(), true);
-  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제"]);
+  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제", "자료·통계·확률"]);
   assert.deepEqual(await page.locator(".grade7-path .stage-button[aria-pressed='true']").allInnerTexts(), []);
   await page.getByRole("button", { name: /살펴볼 지점 2, 비례 관계/ }).click();
   assert.equal(await page.getByText("살펴보는 중", { exact: true }).count(), 1, "the selected-state label is real DOM text");
@@ -925,8 +930,14 @@ test("roadmap checkpoints open their matching course references", async function
     },
     {
       stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, open: true,
-      titles: ["지필드 7.G.A 축척·삼각형·단면 · 워크북", "지필드 7.G.B 원·각·넓이와 부피 · 워크북", "지필드 Geometry 원본 수업·A4 교재"],
-      urls: ["./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4", "./geometry-workbook.html"]
+      titles: ["지필드 7.G.A 축척·삼각형·단면 · 워크북", "지필드 7.G.B 원·각·넓이와 부피 · 워크북", "지필드 Geometry 원본 수업·A4 교재", "7.G.A 축척·삼각형·단면 모의고사", "7.G.B 원·각·넓이와 부피 모의고사"],
+      urls: [
+        "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./geometry-workbook.html",
+        "./grade7-g-a-mock-exam.html?locale=ko",
+        "./grade7-g-b-mock-exam.html?locale=ko"
+      ]
     }
   ];
   for (const item of cases) {
@@ -1101,10 +1112,11 @@ test("the branded learning-world map frames every grade and phones keep the vert
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const grade of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     await desktop.goto(`${url}?grade=${grade}#grade-map`, { waitUntil: "networkidle" });
-    assert.equal(await desktop.locator("#stage-list button").count(), 4, `Grade ${grade} has four named route stops`);
+    const stopCount = grade === 7 ? 5 : 4;
+    assert.equal(await desktop.locator("#stage-list button").count(), stopCount, `Grade ${grade} route stops`);
     assert.ok(await desktop.locator("#stage-list button strong").allTextContents().then((labels) => labels.every((label) => label.trim())), `Grade ${grade} route labels are HTML text`);
     assert.match(await desktop.locator(".stage-map-scene").evaluate((node) => getComputedStyle(node).backgroundImage), /mathematics-learning-world-gmap-v2\.webp/, `Grade ${grade} uses the shared branded map scene`);
-    assert.equal(await desktop.locator("#stage-map-markers button").count(), 4, `Grade ${grade} exposes four matching map markers`);
+    assert.equal(await desktop.locator("#stage-map-markers button").count(), stopCount, `Grade ${grade} map markers match its route`);
     const sceneBottom = await desktop.locator(".stage-map-scene").evaluate((node) => node.getBoundingClientRect().bottom);
     const cardsTop = await desktop.locator("#stage-list").evaluate((node) => node.getBoundingClientRect().top);
     assert.ok(cardsTop >= sceneBottom, `Grade ${grade} route cards sit below the artwork`);
@@ -1237,4 +1249,43 @@ test("Grade 7 roadmap opens original AMC 10 concept practice with topic filters 
   assert.equal(await page.locator("#review-program").inputValue(), "amc10");
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test("the roadmap preserves prerequisite terminology and both AIME eligibility conditions in three languages", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    const cases = [
+      [8, /단계 3, 준비되면 심화 보기/],
+      [9, /단계 1, 빈 곳 메우기 보기/],
+      [10, /단계 3, 필요한 실전 연습 보기/]
+    ];
+    for (const [grade, button] of cases) {
+      await page.goto(`${url}?grade=${grade}&locale=ko#grade-map`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: button }).click();
+      await page.locator("#stage-external-resources summary").click();
+      const note = page.locator("#stage-external-resource-note");
+      const original = await note.innerText();
+      const expected = grade === 9 ? {
+        zh: /先修概念/u,
+        en: /prerequisite concepts/u
+      } : {
+        zh: /通过\s*AMC\s*成绩.*年满\s*13\s*岁.*(?:并且|并|且).*AMC 10.*100.*或.*AMC 12.*85/u,
+        en: /qualify through the AMC.*(?:at least 13|13 or older)\s+and\b.*\b100\b.*\bAMC 10\b.*\bor\b.*\b85\b.*\bAMC 12\b/iu
+      };
+      await page.locator("#study-locale").selectOption("zh-Hans");
+      await page.waitForFunction(() => document.documentElement.lang === "zh-Hans");
+      assert.match(await note.innerText(), expected.zh);
+      assert.doesNotMatch(await note.innerText(), /[가-힣]|玩家|球员|运动员|年满\s*13\s*岁\s*或/u);
+      await page.locator("#study-locale").selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      assert.match(await note.innerText(), expected.en);
+      assert.doesNotMatch(await note.innerText(), /player concepts|athlete concepts|[가-힣]/iu);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.locator("#study-locale").selectOption("ko");
+      await page.waitForFunction(() => document.documentElement.lang === "ko");
+      assert.equal(await note.innerText(), original);
+    }
+  } finally {
+    await page.close();
+  }
 });

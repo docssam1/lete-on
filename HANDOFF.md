@@ -1,3 +1,33 @@
+### 2026-12-13 · AMC·AIME 기출에서 바로 채점
+
+- AMC 8·10·12와 AIME 기출에서 답을 입력한 뒤 ‘결과 보기’를 누르면 선택한 연도·시험형의 공개 정답표로 채점한다. 빈칸은 미응답으로 처리한다. AIME은 `001`과 `000`처럼 앞에 0이 있는 답을 결과에 입력한 그대로 표시한다. 2025 AMC 12 A 무효 문항은 회차의 보정점수를 적용한다. 정답표가 없는 경우에는 문항별 수동 채점을 안내한다. [2023 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 AIME 앞자리 0과 화면의 입력 초점, 기존 수동 채점의 보존을 검수하고 수정했다. 세 언어에서 AIME 답을 수정하고 Enter를 눌러 재채점했다. AMC 8에서 마지막 답을 지우면 결과가 지워지고 첫 답안 버튼으로 초점이 이동하는 것을 확인했다. 기기에 저장하는 요약은 회차·점수·복습 문항 번호를 포함한다. 개별 답은 해당 탭의 임시 답안으로 관리한다.
+- 메인 `be643ca55` 배포 후 공개 파일 5개의 SHA-256이 일치했다. 회귀 검사 197건이 통과했다. 운영에서 최근 8년의 AMC 8 8회, AMC 10·12 각 18회, AIME 16회 등 60회차의 채점·복습 연결을 확인했다. 대표 5회차는 저장 후 새로 고침, 해당 문항 판서의 단계 이동, 유사문제 채점까지 재검수했다. 외장 `.scratch/boarding-direct-paper-grading-20261213`에 검수 기록을 남겼으며 같은 SHA-256의 로컬 캡처 4개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49103235552)
+
+### 2026-12-13 · 2027 AIME 참가 조건과 교과 로드맵 번역 검수
+
+- 보딩 수학 8·10학년 로드맵의 영어·싱가포르 중국어를 바로잡았다. 미국·캐나다의 2027 AIME에서 AMC 성적으로 참가할 경우 만 13세 이상과 AMC 10 100점 이상 또는 AMC 12 85점 이상 요건을 함께 충족해야 한다. USAMTS처럼 별도 경로가 있어 점수 조건은 AMC 경로에 한정해 표기했다. 9학년을 비롯한 중·고등 교과 안내에서는 선수 개념과 수강 과목을 정확한 교육 용어로 고쳤다. 전체 18개 번역 항목을 수정했다. [MAA 자격 규정 3–4쪽](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf#page=3) · [USAMTS 자격 안내](https://usamts.org/about/prizes/) · [8학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=8#grade-map)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 작성했다. UX Writing 스킬을 적용했으며 Codex가 MAA 안내와 대조하고 추가 자격 규정 안내를 확인했다. 로드맵 검사 51건과 경시 채점·출처·분포·복습 검사 132건이 통과했다. AMC 경로를 명시한 뒤 로드맵 51건을 다시 실행해 전부 통과했다.
+- Gonit의 영어 PDF 네 개를 기존 LIVE 재조판과 각각 SHA-256으로 대조했다. 네 파일이 모두 일치했다. 기존 보관본은 보존했고 새 중복 4개를 정리했다. 대만 주관처의 2026년 12월 4일 안내는 개인 성적 조회와 성적표 발송 안내다. 현재 공개 MAA 점수 분포 화면의 최신 선택지는 2025/26학년도다. MAA 규정집의 2026년 AMC 성적 확정 예정은 12월 중순이다. 회차별 인원 미확보 9건과 영어 시행 책자 4회차 11문항은 계속 남아 있다. 외장 `.scratch/boarding-four-booklets-20261213`에 대조 근거가 있다. [Gonit](https://gonit.app/amc-past-papers/) · [99CEF 성적 안내](https://www.99cef.org.tw/16438/) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 메인 `e55d1c157`을 배포했다. 운영 공개 파일 3개의 SHA-256이 일치했고, 8·9·10학년과 세 언어를 320px 세로·740px 가로·1280px 화면에서 확인했다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/49102120541)
+
+### 2026-12-13 · Grade 7 확률 모델과 모의실험
+
+- 보딩 로드맵 ‘자료·통계·확률’에서 확률의 크기, 상대도수와 예상 횟수, 자료에 따른 확률 모델, 복합사건 모의실험을 연다. 7.SP.C.5·6·7b·8c 기준별 연습 2문항과 재확인 1문항을 각각 제공한다. 기존 ‘확률과 결과의 목록’은 .7a·.8a–b와 자체 모의고사 복습을 이어 간다. 두 교재를 서로 오갈 수 있고, ‘내 공부’에서 경시 자료와 함께 순서를 바꿀 수 있다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [확률 워크북](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.C.models&locale=ko) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 학생용 화면에서는 한 쌍을 한 번의 시행으로 세어 20번씩 반복하며 누적 상대도수를 구한다. 학생용·교사용 인쇄본에서는 숫자를 적고 다시 넣어 뽑는 규칙, 네 번의 기록표와 상대도수 분수칸을 제공한다. 한국어·영어·싱가포르 중국어 전환을 지원한다. 모의실험 실행은 문항 채점·완료 기록과 별개다.
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 워크북·모의실험·진입점을 만들었다. Codex가 12문항을 독립 검산했다. 연습 8번에서 81을 포함한 3/6을 정답으로 바로잡고, 개념 지도에서 경시 연습 수를 읽는 오류와 영어 A4 3쪽 넘침을 수정했다. 회귀 검사 212건과 기존 정식 진단 공개 로직 검사 33건이 통과했다. 세 언어 A4 12종 63쪽과 Letter 학생용·교사용 6조합을 확인했다.
+- 매쓰 캥거루 2019년 미확보 공식 해설 7문항과 AMC·AIME 영어 시행 책자 4회차 11문항, 점수별 인원표 9회차, 번역본 공개 승인, SASMO 6학년 공식 정답표 및 공개 범위, Grade 7 정식 진단의 독립 교사 검토·실제 사용 검수와 학생 파일럿이 남아 있다. 이번 공개 웹 확인에서는 매쓰 캥거루 러시아·폴란드 2019 정답표와 SIMCC의 회원용 자료 안내를 확인했다. 외장 검수 폴더 `.scratch/boarding-grade7-probability-models-20261213`에 자료별 근거를 남겼다.
+- 메인 `5a9f47053` 배포를 마쳤다. 공개 파일 13개의 SHA-256, 세 언어의 기준별 연결·모의실험·채점·복습, 운영 A4 12종을 확인했다. 초기 로컬 출력물 12개를 정리하고 운영 출력물을 비교 자료로 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49100923190)
+
+### 2026-12-13 · Grade 7 표본과 두 집단의 분포
+
+- 7학년 로드맵에 ‘자료·통계·확률’ 지점을 추가했다. 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 기존 7.SP.C 확률 교재와 모의고사를 함께 연다. 새 교재는 각각 개념 세 차시, 연습 8문항, 재확인 4문항이다. 학년 비교·월별 계획·개념 지도에서도 열 수 있다. [보딩 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 7.SP.A는 표본을 뽑는 방법과 표본마다 달라지는 추정값을 비교한다. 7.SP.B는 두 점그래프의 눈금을 맞추고 중심·산포·겹침을 비교한다. 평균절대편차와 사분위범위를 실제 자료에 적용한다. ‘내 공부’에서 교과와 경시를 함께 담아 순서를 바꿀 수 있고, 다시 열면 같은 기기의 정답 기록과 재확인 진행이 이어진다. [표본과 모집단](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.A&locale=ko) · [두 집단의 분포 비교](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.B&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 교재와 진입점을 만들었다. Codex가 24문항의 답, 기준 태그, 겹치는 점과 중복값의 높이, 세 언어를 확인했다. 예제의 혼입 언어와 표의 설문 표시를 걷어 내고, 통계 기준에 맞춰 문항을 재분류했다. 기존 기하 교재의 로더 주소와 진행 키는 그대로 두었다. 학생용·교사용 A4에는 표와 점그래프가 나온다.
+- 2020 AMC 12 A 22번은 Areteem의 복습 자료 39쪽에서 본문 수식과 보기 배열을 Apple Vision과 직접 열람으로 확인했다. 수학 및 보기 순서는 기존 검수와 일치한다. 시행 책자 4회차 11문항의 표지·본문 대조, 점수별 인원표 9회차와 번역본 승인, 매쓰 캥거루 2019년의 공식 해설 7문항은 계속 남아 있다. [Areteem 자료 39쪽](https://areteem.org/blog/wp-content/uploads/2020/01/2020_AMC10A_12A.pdf#page=39)
+- 확률 교재에서 추가로 다룰 7.SP.C.5·6·7b·8c를 외장 `.scratch/boarding-grade7-statistics-20261213/next-grade7-probability.md`에 정리했다. 현재 7.SP.C에서 배울 수 있는 범위는 .7a와 .8a–b다. 검수 기록은 같은 외장 폴더에 있다.
+- 회귀 검사 221건이 통과했다. 메인 `ab189f901`의 공개 파일 15개 SHA-256이 운영과 일치했다. 한국어·영어·싱가포르 중국어로 단계 이동, 교과와 경시 순서 변경, 풀이를 이어서 하기와 재확인, 학생용·교사용 A4 교재 및 재확인지 24종 126쪽을 운영에서 다시 확인했다. 검수용 초기 A4 24개를 정리하고 최종 출력물을 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49099586349)
+
 ### 2026-12-13 · Grade 7 기하 워크북과 매쓰 캥거루 2019 해설
 
 - Grade 7 로드맵 ‘기하·혼합 문제’에 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피를 추가했다. 두 교재에서 각각 개념 세 차시, 연습 9문항, 재확인 3문항을 연다. 월별 계획·학년 비교·개념 지도에서도 열 수 있다. ‘내 공부’에서 2023 AMC 8과 함께 담아 순서를 바꾸고, 연습을 끝내면 완료와 재확인이 켜진다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 기하 기준](https://www.thecorestandards.org/Math/Content/7/G/)

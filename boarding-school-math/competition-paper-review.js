@@ -596,20 +596,45 @@
     lastKangarooGrading = null;
     lastSavedDiagnosticId = null;
   }
+  function publicAnswerKeyForm(format, paperFormat) {
+    if (!answerKeyReference || !["amc8", "amc10", "amc12", "aime"].includes(format?.id) || !paperFormat) return null;
+    const year = Number($("archive-year").value || params.get("year"));
+    const form = $("archive-form").value || params.get("form") || "";
+    const reference = answerKeyReference.formFor(format.id, year, form);
+    return reference && reference.itemCount === paperFormat.itemCount ? reference : null;
+  }
+  function updateAnswerEntryGuide(format, hasPublicKey) {
+    const guide = $("answer-entry-guide");
+    const supported = ["amc8", "amc10", "amc12", "aime"].includes(format?.id);
+    guide.hidden = !supported;
+    if (!supported) return;
+    guide.querySelector("strong").textContent = "답을 입력하고 결과를 확인해요";
+    const copy = format.id === "aime"
+      ? hasPublicKey
+        ? "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요."
+        : "각 문항에 내가 쓴 정수 답(0–999)을 입력한 뒤 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 직접 표시해 주세요."
+      : hasPublicKey
+        ? "A–E에서 고른 답을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요."
+        : "A–E에서 고른 답을 입력한 뒤 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시하고 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 직접 표시해야 해요.";
+    guide.querySelector("p").textContent = copy;
+  }
   function updateReviewSourceNote(format) {
     const paperFormat = selectedPaperFormat(format);
     const note = $("review-source-note");
     if (format?.id === "kangaroo" && !kangarooManual) {
+      $("answer-entry-guide").hidden = true;
       note.dataset.contentOriginal = "";
       note.textContent = `${kangarooLabels().answers(paperFormat.itemCount)} ${kangarooLabels().tabDraft}`;
       return;
     }
     note.removeAttribute("data-content-original");
+    const publicKey = publicAnswerKeyForm(format, paperFormat);
+    updateAnswerEntryGuide(format, Boolean(publicKey));
     setText("review-source-note", format
       ? ["amc8", "amc10", "amc12"].includes(format.id)
-        ? `${paperFormat && paperFormat.title === "AHSME" ? `${paperFormat.title} ${$("archive-year").value} · ` : `${format.title} · `}${paperFormat ? `${paperFormat.itemCount}문항${paperFormat.durationMinutes ? ` · ${paperFormat.durationMinutes}분` : ""}` : `${format.itemCount}문항`}. ${paperFormat && paperFormat.rawOnly ? `${paperFormat.formatNote} 시간은 원본 시험지 안내를 확인하세요.` : paperFormat && paperFormat.formatNote ? paperFormat.formatNote : "먼저 A–E 답을 입력하고 공개 정답표와 대조해 결과를 표시하세요."} 풀이 영역을 모르면 비워 두세요.`
+        ? `${paperFormat && paperFormat.title === "AHSME" ? `${paperFormat.title} ${$("archive-year").value} · ` : `${format.title} · `}${paperFormat ? `${paperFormat.itemCount}문항${paperFormat.durationMinutes ? ` · ${paperFormat.durationMinutes}분` : ""}` : `${format.itemCount}문항`}. ${paperFormat?.formatNote ? ` ${paperFormat.formatNote}${paperFormat.rawOnly ? " 시간은 원본 시험지 안내를 확인하세요." : ""}` : ""}`
         : format.id === "aime"
-          ? `${format.title} · ${format.itemCount}문항. 공개 정답표와 대조할 수 있도록 각 문항의 정수 답(0–999)을 적고, 맞힘·오답·미응답을 표시하세요.`
+          ? `${format.title} · ${format.itemCount}문항 · 정수 답(0–999)`
         : `${format.title} · ${format.itemCount}문항. 공개 정답표를 확인한 뒤 맞힘·오답·미응답을 표시하세요. 풀이 영역을 모르면 비워 두세요.`
       : "먼저 대회를 선택하세요.");
   }
@@ -826,11 +851,7 @@
     if (format?.id === "kangaroo" && !$("review-exam-date").value) $("review-exam-date").value = localToday();
     $("aime-review-note").hidden = programId !== "aime";
     document.querySelector(".score-history").hidden = ["aime", "kangaroo"].includes(programId) || !historyEngine;
-    $("answer-entry-guide").hidden = !format || !["amc8", "amc10", "amc12", "aime"].includes(format.id);
-    $("answer-entry-guide").querySelector("strong").textContent = "답을 입력하고 공개 정답표와 대조해요";
-    $("answer-entry-guide").querySelector("p").textContent = programId === "aime"
-      ? "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘정답표 대조’를 누르면 해당 회차의 공개 답안 키로 자동 채점합니다. 빈칸은 미응답으로 처리합니다. 시험지를 펼쳐 풀 때 답안은 이 탭에 임시 저장됩니다."
-      : "A–E에서 고른 답을 입력하고 ‘정답표 대조’를 누르면 해당 회차의 공개 답안 키로 자동 채점합니다. 빈칸은 미응답으로 처리하며, 풀이 영역과 오답 이유는 결과 화면에서 직접 조정할 수 있어요.";
+
     document.querySelector(".review-change-note").hidden = !format;
     $("review-amc8-practice").hidden = !(grade === 6 && programId === "amc8");
     $("review-sasmo-source").hidden = programId !== "sasmo";
@@ -919,9 +940,14 @@
         if (config.field === "reason" || voided || kangarooAuto && config.field === "status") select.disabled = true;
         if (voided && config.field === "status") select.replaceChildren(option("unmarked", isKangaroo ? kangarooLabels().voided : `무효 문항 · ${adjustedPoints}점`));
         if (config.field === "domain" && concept) select.value = concept.domain;
+        if (config.field === "answer" && hasIntegerAnswers) select.addEventListener("input", function () {
+          if (lastAutoGradeSummary || lastAutoGradeScope) select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
         select.addEventListener("change", function () {
           if (config.field === "status") {
             li.dataset.state = select.value;
+            if (select.value === "unmarked") delete li.dataset.statusOrigin;
+            else li.dataset.statusOrigin = "manual";
             syncReasonField(li, select.value);
             const reasonSelect = li.querySelector('[data-field="reason"]');
             if (reasonSelect.disabled) reasonSelect.value = "none";
@@ -934,14 +960,19 @@
             }
           }
           if (config.field === "domain") li.dataset.domainOrigin = concept && select.value === concept.domain ? "source-mapped" : select.value === "unclassified" ? "unclassified" : "manual";
-          if (config.field === "answer" && (lastAutoGradeSummary || kangarooAuto && li.dataset.state !== "unmarked")) {
+          if (config.field === "answer" && (lastAutoGradeSummary || lastAutoGradeScope || kangarooAuto && li.dataset.state !== "unmarked")) {
+            const hadAutoGrade = Boolean(lastAutoGradeSummary || lastAutoGradeScope);
             lastAutoGradeSummary = null;
             lastAutoGradeScope = null;
-            li.querySelector('[data-field="status"]').value = "unmarked";
-            li.dataset.state = "unmarked";
-            syncReasonField(li, "unmarked");
-            li.querySelector('[data-field="reason"]').value = "none";
-            $("answer-key-action-status").textContent = "답이 바뀌었어요. 정답표를 다시 대조해 주세요.";
+            if (hadAutoGrade && !kangarooAuto) clearAutomaticMarks();
+            else {
+              li.querySelector('[data-field="status"]').value = "unmarked";
+              li.dataset.state = "unmarked";
+              delete li.dataset.statusOrigin;
+              syncReasonField(li, "unmarked");
+              li.querySelector('[data-field="reason"]').value = "none";
+            }
+            if (!kangarooAuto) $("answer-key-action-status").textContent = "답이 바뀌었어요. ‘결과 보기’를 눌러 다시 확인해요.";
           } else if (config.field === "status" && lastAutoGradeSummary) lastAutoGradeSummary.adjusted = true;
           if (config.field === "answer") persistKangarooDraft();
           if (config.field === "status" || config.field === "answer") updateProgress();
@@ -1032,6 +1063,43 @@
     });
   }
 
+  function clearAutomaticMarks() {
+    for (const row of $("paper-mark-list").children) {
+      if (row.dataset.statusOrigin !== "automatic") continue;
+      const status = row.querySelector('[data-field="status"]');
+      const reason = row.querySelector('[data-field="reason"]');
+      status.value = "unmarked";
+      row.dataset.state = "unmarked";
+      delete row.dataset.statusOrigin;
+      syncReasonField(row, "unmarked");
+      reason.value = "none";
+    }
+  }
+  function hasManualStatus() {
+    return Array.from($("paper-mark-list").children).some(function (row) {
+      return row.dataset.statusOrigin === "manual" && row.querySelector('[data-field="status"]').value !== "unmarked";
+    });
+  }
+  function hasEnabledAnswer() {
+    return Array.from($("paper-mark-list").querySelectorAll('[data-field="answer"]:not(:disabled)'))
+      .some(function (input) { return input.value.trim() !== ""; });
+  }
+  function focusFirstAnswer() {
+    const target = $("paper-mark-list").querySelector('.omr-answer-buttons button:not(:disabled), input[data-field="answer"]:not(:disabled)');
+    if (target) { target.focus(); target.scrollIntoView({ block: "nearest" }); }
+  }
+  function focusFirstStatus() {
+    const toggle = $("book-detail-marks");
+    if (toggle.getClientRects().length && toggle.getAttribute("aria-pressed") === "false") toggle.click();
+    const target = $("paper-mark-list").querySelector('[data-field="status"]:not(:disabled)');
+    if (target) { target.focus(); target.scrollIntoView({ block: "nearest" }); }
+  }
+  function autoGradeScopeMatches(format) {
+    return Boolean(lastAutoGradeScope && lastAutoGradeScope.program === format.id
+      && lastAutoGradeScope.year === Number($("archive-year").value || params.get("year"))
+      && lastAutoGradeScope.form === ($("archive-form").value || params.get("form") || ""));
+  }
+
   function applyPublicAnswerKey(format, options) {
     if (!format) return null;
     const kangaroo = format.id === "kangaroo";
@@ -1070,6 +1138,7 @@
       const reason = kangaroo && statusField.value === status ? reasonField.value : "none";
       statusField.value = status;
       row.dataset.state = status;
+      row.dataset.statusOrigin = "automatic";
       syncReasonField(row, status);
       reasonField.value = reason;
       if (row.dataset.domainOrigin === "unclassified" && row.dataset.suggestedDomain && row.dataset.suggestedDomain !== "unclassified") {
@@ -2678,6 +2747,27 @@
       rememberAutoGrade(graded, format); originalExam.finish();
     }
     const paperFormat = selectedPaperFormat(format);
+    const keySupported = ["amc8", "amc10", "amc12", "aime"].includes(format.id);
+    const keyForm = keySupported ? publicAnswerKeyForm(format, paperFormat) : null;
+    if (!submittedOriginal && keySupported && !hasManualStatus() && (!lastAutoGradeSummary || !autoGradeScopeMatches(format))) {
+      if (!keyForm) {
+        showAlert("paper-error", "이 회차는 공개 정답표가 없어요. 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시한 뒤 결과 보기를 누르세요.");
+        focusFirstStatus();
+        return;
+      }
+      if (!hasEnabledAnswer()) {
+        showAlert("paper-error", "먼저 답을 하나 이상 입력해 주세요. 빈칸은 자동으로 미응답 처리됩니다.");
+        focusFirstAnswer();
+        return;
+      }
+      const graded = applyPublicAnswerKey(format);
+      if (!graded) {
+        showAlert("paper-error", "선택한 회차의 공개 정답표로 채점하지 못했어요. 문항별 정답 확인을 직접 표시해 주세요.");
+        focusFirstStatus();
+        return;
+      }
+      rememberAutoGrade(graded, format);
+    }
     const result = analyzer.analyze(readMarks(), paperFormat ? paperFormat.itemCount : format.itemCount, format.id, paperFormat);
     if (!result.valid) { showAlert("paper-error", result.error === "문항별 표시와 영역을 확인하세요." ? "문항별 표시·영역·이유를 확인하세요." : result.error); return; }
     clearAlert("paper-error");

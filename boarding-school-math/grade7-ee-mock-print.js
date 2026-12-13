@@ -3,7 +3,7 @@
 
   const exam = window.GFIELDGrade7UnitMock;
   const renderer = window.GFIELDGrade7MockQuestionCard;
-  const supportedClusters = new Set(["7.EE.A", "7.EE.B"]);
+  const supportedClusters = new Set(["7.EE.A", "7.EE.B", "7.G.A", "7.G.B"]);
   if (!exam || !supportedClusters.has(exam.clusterId) || !Array.isArray(exam.items) ||
       exam.items.length !== 8 || typeof renderer !== "function" || !exam.title ||
       !document.querySelector(".mock-header") || document.getElementById("ee-print-exam")) return;
@@ -16,15 +16,18 @@
   const copy = {
     ko: {
       print: "시험지 인쇄", name: "이름", date: "날짜", question: "문항", page: "쪽",
-      fallbackA: "식과 상황 표현 단원 모의고사", fallbackB: "방정식과 부등식 단원 모의고사"
+      fallbackA: "식과 상황 표현 단원 모의고사", fallbackB: "방정식과 부등식 단원 모의고사",
+      fallbackGA: "축척·삼각형·단면 단원 모의고사", fallbackGB: "원·각·넓이와 부피 단원 모의고사"
     },
     en: {
       print: "Print question paper", name: "Name", date: "Date", question: "Question", page: "Page",
-      fallbackA: "Expressions and Contexts Unit Mock Exam", fallbackB: "Equations and Inequalities Unit Mock Exam"
+      fallbackA: "Expressions and Contexts Unit Mock Exam", fallbackB: "Equations and Inequalities Unit Mock Exam",
+      fallbackGA: "Scale, Triangles and Cross Sections Unit Mock Exam", fallbackGB: "Circles, Angles, Area and Volume Unit Mock Exam"
     },
     "zh-Hans": {
       print: "打印试卷", name: "姓名", date: "日期", question: "题目", page: "页",
-      fallbackA: "代数式与情境单元模拟测验", fallbackB: "方程与不等式单元模拟测验"
+      fallbackA: "代数式与情境单元模拟测验", fallbackB: "方程与不等式单元模拟测验",
+      fallbackGA: "比例图、三角形与截面单元模拟测验", fallbackGB: "圆、角、面积与体积单元模拟测验"
     }
   };
 
@@ -44,12 +47,16 @@
   function examTitle(locale) {
     if (typeof exam.title === "string" && locale !== "ko") {
       const words = copy[locale];
-      return exam.clusterId === "7.EE.A" ? words.fallbackA : words.fallbackB;
+      return exam.clusterId === "7.EE.A" ? words.fallbackA
+        : exam.clusterId === "7.EE.B" ? words.fallbackB
+          : exam.clusterId === "7.G.A" ? words.fallbackGA : words.fallbackGB;
     }
     const title = localized(exam.title, locale);
     if (title) return title;
     const words = copy[locale];
-    return exam.clusterId === "7.EE.A" ? words.fallbackA : words.fallbackB;
+    return exam.clusterId === "7.EE.A" ? words.fallbackA
+      : exam.clusterId === "7.EE.B" ? words.fallbackB
+        : exam.clusterId === "7.G.A" ? words.fallbackGA : words.fallbackGB;
   }
 
   function printQuestion(item, index, locale) {
@@ -63,6 +70,7 @@
     const prompt = document.createElement("p");
     prompt.className = "ee-exam-prompt";
     for (const node of source.querySelector("h2").childNodes) prompt.append(node.cloneNode(true));
+    const figure = source.querySelector(".mock-question-figure");
 
     const choices = document.createElement("ol");
     choices.className = "mock-choices ee-exam-print-choices";
@@ -81,7 +89,9 @@
     const work = document.createElement("div");
     work.className = "ee-exam-print-work";
     work.setAttribute("aria-hidden", "true");
-    card.append(number, prompt, choices, work);
+    card.append(number, prompt);
+    if (figure) card.append(figure.cloneNode(true));
+    card.append(choices, work);
     return card;
   }
 
@@ -102,7 +112,7 @@
         const title = document.createElement("h1");
         title.textContent = examTitle(locale);
         heading.append(title);
-        if (pageIndex === 0) {
+        if (pageIndex === 0 && !["7.G.A", "7.G.B"].includes(exam.clusterId)) {
           const fields = document.createElement("div");
           fields.className = "ee-exam-paper-fields";
           fields.innerHTML = `<span>${copy[locale].name}<i></i></span><span>${copy[locale].date}<i></i></span>`;

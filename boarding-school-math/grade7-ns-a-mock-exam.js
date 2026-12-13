@@ -4,6 +4,7 @@
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const expressionsMock = ["7.EE.A", "7.EE.B"].includes(exam.clusterId);
+  const geometryMock = ["7.G.A", "7.G.B"].includes(exam.clusterId);
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
   const studyTopics = ["7.NS.A", "7.RP.A", "7.SP.C"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
     ? window.GFIELDGrade7NSAStudyTopics : null;
@@ -11,11 +12,41 @@
   const reviewSession = window.GFIELDGrade7MockReviewSession;
   const localeCopy = {
     ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
-      next: "다음 관련 연습", done: "연습 완료", score: (n, total) => `${n} / ${total} 정답`, workbook: "단원 워크북 열기", unanswered: "미응답", yourAnswer: "내 답", answer: "정답" },
+      next: "다음 관련 연습", done: "연습 완료", score: (n, total) => `${n} / ${total} 정답`, workbook: "단원 워크북 열기", unanswered: "미응답", yourAnswer: "내 답", answer: "정답",
+      question: n => `문항 ${n}`, questionTitle: (n, standard, focus) => `문항 ${n} · ${standard} · ${focus}`, progress: (n, total) => `${n} / ${total} 응답`,
+      submitted: "제출 완료 · 결과", expired: "제한 시간 종료 · 결과", scoreCaption: n => `이번 회차 정답 · ${n}문항 응답`,
+      boundarySaved: "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다.",
+      boundaryUnsaved: "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요.",
+      boundarySavedNoAttempt: "결과 요약을 이 기기에 저장했어요. 이름·학교 학년·문항별 답은 저장하지 않습니다.",
+      boundaryUnsavedNoAttempt: "이번 점수는 정답 수입니다. 저장할 수 없어 새로고침하면 사라질 수 있어요.",
+      reviewNext: "다시 확인할 개념 이어서 풀기", explainNext: "풀이를 설명하고 한 걸음 더 풀기",
+      missedMessage: "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요.",
+      allCorrect: "이번 회차의 모든 문항을 맞혔어요. 이 결과만으로 전체 영역의 숙달을 판단하지 않고, 풀이 설명과 새로운 문제로 이어갑니다.",
+      retry: "한 번 더 풀기", roadmap: "로드맵에서 내 모의고사 기록 보기 →" },
     en: { title: "Review questions", practice: "Open related practice", count: (n, total) => `${n} of ${total} related exercises complete`,
-      next: "Next related practice", done: "Practice complete", score: (n, total) => `${n} of ${total} correct`, workbook: "Open the unit workbook", unanswered: "No response", yourAnswer: "Your answer", answer: "Answer" },
+      next: "Next related practice", done: "Practice complete", score: (n, total) => `${n} of ${total} correct`, workbook: "Open the unit workbook", unanswered: "No response", yourAnswer: "Your answer", answer: "Answer",
+      question: n => `Question ${n}`, questionTitle: (n, standard, focus) => `Question ${n} · ${standard} · ${focus}`, progress: (n, total) => `${n} of ${total} answered`,
+      submitted: "Submitted · Results", expired: "Time ended · Results", scoreCaption: n => `${n} answered in this attempt`,
+      boundarySaved: "This score is the number correct on this form. The summary is saved on this device; item responses stay in this tab.",
+      boundaryUnsaved: "This score is the number correct on this form. Review in this tab and return to these results.",
+      boundarySavedNoAttempt: "This result summary is saved on this device. No name, school grade, or item responses are saved.",
+      boundaryUnsavedNoAttempt: "This score counts correct responses. Storage is unavailable, so it may disappear when this page is refreshed.",
+      reviewNext: "Continue with concepts to review", explainNext: "Explain your work and take one more step",
+      missedMessage: "Open related practice below any missed or unanswered question.",
+      allCorrect: "You answered every question correctly. This result alone does not establish mastery of the full domain; continue by explaining your work and trying new problems.",
+      retry: "Try again", roadmap: "View my mock-exam history on the roadmap →" },
     "zh-Hans": { title: "复习试题", practice: "打开相关练习", count: (n, total) => `已完成 ${n} / ${total} 道相关练习`,
-      next: "下一道相关练习", done: "已完成练习", score: (n, total) => `答对 ${n} / ${total} 题`, workbook: "打开单元练习册", unanswered: "未作答", yourAnswer: "你的答案", answer: "答案" }
+      next: "下一道相关练习", done: "已完成练习", score: (n, total) => `答对 ${n} / ${total} 题`, workbook: "打开单元练习册", unanswered: "未作答", yourAnswer: "你的答案", answer: "答案",
+      question: n => `第${n}题`, questionTitle: (n, standard, focus) => `第${n}题 · ${standard} · ${focus}`, progress: (n, total) => `已作答 ${n} / ${total} 题`,
+      submitted: "已提交 · 结果", expired: "时间结束 · 结果", scoreCaption: n => `本次已作答 ${n} 题`,
+      boundarySaved: "本次得分表示这套题的答对题数。结果摘要保存在此设备上，逐题答案只保留在当前标签页。",
+      boundaryUnsaved: "本次得分表示这套题的答对题数。你可以在当前标签页复习并返回此结果。",
+      boundarySavedNoAttempt: "结果摘要保存在此设备上，不保存姓名、学校年级或逐题答案。",
+      boundaryUnsavedNoAttempt: "此分数仅统计答对题数。由于无法保存，刷新页面后结果可能消失。",
+      reviewNext: "继续练习需要复习的概念", explainNext: "说明解题过程，再进一步练习",
+      missedMessage: "可在答错或未作答的题目下方打开相关练习。",
+      allCorrect: "本套题全部答对了。仅凭此结果不能判定已掌握整个领域；请继续说明解题过程并尝试新题。",
+      retry: "再做一次", roadmap: "在学习路线中查看我的模拟测验记录 →" }
   };
   const attemptKey = practicePlan && `gfield:unit-mock:v1:${exam.id}`;
   const answers = new Map();
@@ -28,15 +59,29 @@
   const timerOption = document.getElementById("mock-use-timer");
   const draftStatus = document.getElementById("mock-draft-status");
   const labels = "ABCDE";
-  function localized(value) {
-    return typeof value === "object" && value ? value.ko : value;
+  function activeLocale() {
+    const lang = document.documentElement.lang || "ko";
+    if (lang === "en" || lang.toLowerCase().startsWith("en-")) return "en";
+    if (lang === "zh-Hans" || lang.toLowerCase().startsWith("zh-")) return "zh-Hans";
+    return "ko";
+  }
+  function localized(value, locale = "ko") {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object") return "";
+    return value[locale] || value[locale === "zh-Hans" ? "zh" : locale] || value.ko || value.en || "";
   }
   function questionText(value) {
+    if (geometryMock) return localized(value, activeLocale());
     return expressionsMock && typeof value?.ko === "string" ? value.ko : localized(value);
   }
   let secondsLeft = exam.durationMinutes * 60;
   let timerId = null;
   let submitted = false;
+  let resultSaved = false;
+  let resultTimeExpired = false;
+  let reviewPracticeObserver = null;
+  let reviewPracticePageshowHandler = null;
+  let renderedLocale = activeLocale();
   let currentAttemptId = null;
   let deadline = null;
   const isUnitMock = Boolean(attemptKey);
@@ -196,6 +241,54 @@
     });
     return svg;
   }
+  function createQuestionFigure(item) {
+    const data = item && item.figure;
+    const supportedKinds = ["prism-parallel-base", "prism-opposite-edges", "rectangle-corner-cut"];
+    if (!geometryMock || !data || !supportedKinds.includes(data.kind) || !data.alt || typeof data.alt !== "object") return null;
+    const locale = activeLocale();
+    const alt = localized(data.alt, locale);
+    if (!alt) return null;
+    const figure = document.createElement("figure");
+    figure.className = "mock-question-figure";
+    figure.setAttribute("role", "img");
+    figure.setAttribute("aria-label", alt);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 220 100");
+    svg.setAttribute("width", "220");
+    svg.setAttribute("height", "100");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    function shape(name, attributes) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(function (entry) { node.setAttribute(entry[0], String(entry[1])); });
+      svg.append(node);
+      return node;
+    }
+    function edges(vertices) {
+      vertices.forEach(function (edge) {
+        shape("line", { x1: edge[0], y1: edge[1], x2: edge[2], y2: edge[3], class: edge[4] ? "mock-figure-hidden" : "mock-figure-edge" });
+      });
+    }
+    if (data.kind === "prism-parallel-base") {
+      shape("polygon", { points: "42,54 144,54 178,36 76,36", class: "mock-figure-plane" });
+      edges([
+        [42, 31, 144, 31], [144, 31, 144, 78], [144, 78, 42, 78], [42, 78, 42, 31],
+        [42, 31, 76, 13], [144, 31, 178, 13], [144, 78, 178, 60], [42, 78, 76, 60],
+        [76, 13, 178, 13], [178, 13, 178, 60], [178, 60, 76, 60, true], [76, 60, 76, 13]
+      ]);
+    } else if (data.kind === "prism-opposite-edges") {
+      shape("polygon", { points: "42,28 178,10 178,59 42,77", class: "mock-figure-plane" });
+      edges([
+        [42, 28, 144, 28], [144, 28, 144, 77], [144, 77, 42, 77], [42, 77, 42, 28],
+        [42, 28, 76, 10], [144, 28, 178, 10], [144, 77, 178, 59], [42, 77, 76, 59],
+        [76, 10, 178, 10], [178, 10, 178, 59], [178, 59, 76, 59, true], [76, 59, 76, 10]
+      ]);
+    } else {
+      shape("polygon", { points: "45,10 125,10 125,40 175,40 175,90 45,90", class: "mock-figure-outline" });
+    }
+    figure.append(svg);
+    return figure;
+  }
   function createQuestion(item, index) {
     const card = document.createElement("article");
     card.className = "mock-question";
@@ -204,7 +297,7 @@
     const header = document.createElement("header");
     const number = document.createElement("strong");
     number.id = `mock-question-number-${item.id}`;
-    number.textContent = `문항 ${index + 1}`;
+    number.textContent = geometryMock ? localeCopy[activeLocale()].question(index + 1) : `문항 ${index + 1}`;
     const scope = document.createElement("span");
     scope.textContent = `${item.standard} · ${questionText(item.focus)}`;
     header.append(number, scope);
@@ -213,6 +306,7 @@
     prompt.setAttribute("aria-describedby", number.id);
     addMath(prompt, questionText(item.prompt));
     const dataTable = createDataTable(item.dataTable);
+    const figure = createQuestionFigure(item);
     const choices = document.createElement("div");
     choices.className = "mock-choices";
     choices.setAttribute("role", "group");
@@ -254,10 +348,11 @@
     });
     card.append(header, prompt);
     if (dataTable) card.append(dataTable);
+    if (figure) card.append(figure);
     card.append(choices);
     return card;
   }
-  if (expressionsMock) window.GFIELDGrade7MockQuestionCard = createQuestion;
+  if (expressionsMock || geometryMock) window.GFIELDGrade7MockQuestionCard = createQuestion;
   function createDataTable(data) {
     if (!data || !Array.isArray(data.headers) || !Array.isArray(data.rows)) return null;
     const wrapper = document.createElement("div");
@@ -294,7 +389,9 @@
     return wrapper;
   }
   function updateProgress() {
-    progress.textContent = `${answers.size} / ${exam.items.length} 응답`;
+    progress.textContent = geometryMock
+      ? localeCopy[activeLocale()].progress(answers.size, exam.items.length)
+      : `${answers.size} / ${exam.items.length} 응답`;
   }
   function showTime() {
     const minutes = Math.floor(secondsLeft / 60).toString().padStart(2, "0");
@@ -358,9 +455,19 @@
     }
     return { section: section, syncLocale: syncLocale };
   }
-  function renderResults(timeExpired, restored, focusItem) {
-    if (submitted) return;
-    submitted = true;
+  function renderResults(timeExpired, restored, focusItem, localeRefresh) {
+    if (submitted && !localeRefresh) return;
+    if (localeRefresh) {
+      timeExpired = resultTimeExpired;
+      reviewPracticeObserver?.disconnect();
+      reviewPracticeObserver = null;
+      if (reviewPracticePageshowHandler) window.removeEventListener("pageshow", reviewPracticePageshowHandler);
+      reviewPracticePageshowHandler = null;
+    }
+    else {
+      submitted = true;
+      resultTimeExpired = timeExpired;
+    }
     if (timerId) window.clearInterval(timerId);
     startPanel.hidden = true;
     examPanel.hidden = true;
@@ -377,24 +484,32 @@
       "7.EE.A.2": ["상황을 식으로 나타내기", "Write expressions for situations", "用代数式表示情境"],
       "7.EE.B.3": ["유리수로 다단계 문제 풀기", "Solve multistep problems with rational numbers", "用有理数解决多步骤问题"],
       "7.EE.B.4a": ["상황을 방정식으로 나타내고 풀기", "Model and solve equations", "列方程并求解"],
-      "7.EE.B.4b": ["상황을 부등식으로 나타내고 풀기", "Model and solve inequalities", "列不等式并求解"]
+      "7.EE.B.4b": ["상황을 부등식으로 나타내고 풀기", "Model and solve inequalities", "列不等式并求解"],
+      "7.G.A.1": ["축척 도면의 길이와 넓이", "Lengths and areas in scale drawings", "比例图中的长度与面积"],
+      "7.G.A.2": ["삼각형 조건과 합동", "Triangle conditions and congruence", "三角形条件与全等"],
+      "7.G.A.3": ["입체도형의 단면", "Cross-sections of solids", "立体图形的截面"],
+      "7.G.B.4": ["원주율·원주와 넓이", "Pi, circumference, and area", "圆周率、周长与面积"],
+      "7.G.B.5": ["각의 관계와 방정식", "Angle relationships and equations", "角的关系与方程"],
+      "7.G.B.6": ["도형의 넓이와 부피", "Areas and volumes of figures", "图形的面积与体积"]
     };
     function standardTitle(code, locale) {
       const index = locale === "en" ? 1 : locale === "zh-Hans" ? 2 : 0;
       return standardTitles[code]?.[index] || "";
     }
     const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus.ko || item.focus }; });
-    const savedResult = restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
+    const savedResult = localeRefresh ? resultSaved : restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
       schemaVersion: "gfield-mock-result-v1", id: `mock-${currentAttemptId || timeBasedId()}`,
       examId: exam.id, formVersion: exam.formVersion, grade: exam.grade,
       score: { correct: correctCount, answered: answers.size }, standards: standardResults, reviewFocuses: reviewFocuses,
       completedAt: new Date().toISOString()
     });
-    const attemptId = restored ? restored.id : saveAttempt(timeExpired, Boolean(savedResult));
+    const attemptId = localeRefresh ? currentAttemptId : restored ? restored.id : saveAttempt(timeExpired, Boolean(savedResult));
+    if (!localeRefresh) resultSaved = Boolean(savedResult);
     const heading = document.createElement("p");
     heading.className = "mock-kicker";
     heading.id = "mock-results-kicker";
-    heading.textContent = timeExpired ? "제한 시간 종료 · 결과" : "제출 완료 · 결과";
+    heading.textContent = geometryMock ? (timeExpired ? localeCopy[activeLocale()].expired : localeCopy[activeLocale()].submitted)
+      : timeExpired ? "제한 시간 종료 · 결과" : "제출 완료 · 결과";
     const title = document.createElement("h2");
     title.id = "mock-results-title";
     title.tabIndex = -1;
@@ -406,11 +521,14 @@
     const scoreNumber = document.createElement("strong");
     scoreNumber.textContent = `${correctCount} / ${exam.items.length}`;
     const scoreCaption = document.createElement("span");
-    scoreCaption.textContent = `이번 회차 정답 · ${answers.size}문항 응답`;
+    scoreCaption.textContent = geometryMock ? localeCopy[activeLocale()].scoreCaption(answers.size) : `이번 회차 정답 · ${answers.size}문항 응답`;
     score.append(scoreNumber, scoreCaption);
     const boundary = document.createElement("p");
     boundary.className = "mock-result-boundary";
-    boundary.textContent = exam.rangeNote ? questionText(exam.rangeNote) : attemptId
+    boundary.textContent = geometryMock && !exam.rangeNote
+      ? attemptId ? savedResult ? localeCopy[activeLocale()].boundarySaved : localeCopy[activeLocale()].boundaryUnsaved
+        : savedResult ? localeCopy[activeLocale()].boundarySavedNoAttempt : localeCopy[activeLocale()].boundaryUnsavedNoAttempt
+      : exam.rangeNote ? questionText(exam.rangeNote) : attemptId
       ? savedResult
         ? "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다."
         : "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요."
@@ -422,10 +540,10 @@
     const standardScores = standardResults.map(function (standard) {
       const article = document.createElement("article");
       const label = document.createElement("strong");
-      const scoreLocale = document.documentElement.lang === "en-SG" ? "en" : document.documentElement.lang;
+      const scoreLocale = geometryMock ? activeLocale() : document.documentElement.lang === "en-SG" ? "en" : document.documentElement.lang;
       label.textContent = `${standard.id}${standardTitle(standard.id, scoreLocale) ? ` · ${standardTitle(standard.id, scoreLocale)}` : ""}`;
       const count = document.createElement("span");
-      count.textContent = `${standard.correct} / ${standard.total} 정답`;
+      count.textContent = geometryMock ? localeCopy[activeLocale()].score(standard.correct, standard.total) : `${standard.correct} / ${standard.total} 정답`;
       if (practicePlan) count.dataset.contentOriginal = "";
       article.append(label, count);
       standards.append(article);
@@ -435,12 +553,16 @@
     const nextStudy = document.createElement("section");
     nextStudy.className = "mock-next-study";
     const nextStudyHeading = document.createElement("h3");
-    nextStudyHeading.textContent = needsReview ? "다시 확인할 개념 이어서 풀기" : "풀이를 설명하고 한 걸음 더 풀기";
+    nextStudyHeading.textContent = geometryMock
+      ? needsReview ? localeCopy[activeLocale()].reviewNext : localeCopy[activeLocale()].explainNext
+      : needsReview ? "다시 확인할 개념 이어서 풀기" : "풀이를 설명하고 한 걸음 더 풀기";
     const nextStudyCopy = document.createElement("p");
-    const missedMessage = practicePlan ? "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요."
+    const missedMessage = geometryMock ? localeCopy[activeLocale()].missedMessage : practicePlan ? "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요."
       : "틀렸거나 비워 둔 문항은 복습할 문제를 찾는 표시예요. 점수로 실력이나 등급을 정하지 않고, 같은 범위의 단원 연습으로 이어갑니다.";
     nextStudyCopy.textContent = needsReview ? missedMessage
-      : exam.allCorrectCopy || "이번 회차의 모든 문항을 맞혔어요. 이 결과만으로 전체 영역의 숙달을 판단하지 않고, 풀이 설명과 새로운 문제로 이어갑니다.";
+      : exam.allCorrectCopy ? questionText(exam.allCorrectCopy)
+        : geometryMock ? localeCopy[activeLocale()].allCorrect
+          : "이번 회차의 모든 문항을 맞혔어요. 이 결과만으로 전체 영역의 숙달을 판단하지 않고, 풀이 설명과 새로운 문제로 이어갑니다.";
     const resultContent = [nextStudyHeading, nextStudyCopy];
     if (reviewFocuses.length && !practicePlan) {
       const focusList = document.createElement("ul");
@@ -480,14 +602,15 @@
       nextStudyUrl.searchParams.set("mockWrongQuestions", wrongItems.map(function (entry) { return entry.number; }).join(","));
       nextStudyLink.href = nextStudyUrl.href;
     }
-    nextStudyLink.textContent = exam.nextStudyLabel || `${exam.clusterId} 단원 워크북으로 이어서 풀기 →`;
+    nextStudyLink.textContent = geometryMock ? localeCopy[activeLocale()].workbook
+      : exam.nextStudyLabel || `${exam.clusterId} 단원 워크북으로 이어서 풀기 →`;
     resultContent.push(nextStudyLink);
     if (savedResult) {
       const roadmapLink = document.createElement("a");
       roadmapLink.className = "mock-roadmap-result-link";
       const roadmapSection = ["gfield-amc12-concept-mock-v1", "gfield-amc10-concept-mock-v1", "gfield-grade7-amc8-style-mock-v2"].includes(exam.id) || exam.clusterId === "AMC8" ? "competition-diagnostic" : "grade-practice";
       roadmapLink.href = `./boarding-roadmap.html?grade=${encodeURIComponent(exam.grade || 7)}#${roadmapSection}`;
-      roadmapLink.textContent = "로드맵에서 내 모의고사 기록 보기 →";
+      roadmapLink.textContent = geometryMock ? localeCopy[activeLocale()].roadmap : "로드맵에서 내 모의고사 기록 보기 →";
       resultContent.push(roadmapLink);
     }
     const studyPlan = createGrade7StudyPlan(reviewFocuses, attemptId);
@@ -505,12 +628,14 @@
       article.id = `mock-result-${item.id}`;
       article.tabIndex = -1;
       const itemTitle = document.createElement("h3");
-      itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${questionText(item.focus)}`;
+      itemTitle.textContent = geometryMock
+        ? localeCopy[activeLocale()].questionTitle(index + 1, item.standard, questionText(item.focus))
+        : `문항 ${index + 1} · ${item.standard} · ${questionText(item.focus)}`;
       const dataTable = createDataTable(item.dataTable);
       const chosen = document.createElement("p");
       chosen.className = "mock-review-answer";
       const reviewLocale = document.documentElement.lang === "en-SG" ? "en" : localeCopy[document.documentElement.lang] ? document.documentElement.lang : "ko";
-      const reviewText = localeCopy[expressionsMock ? "ko" : reviewLocale];
+      const reviewText = localeCopy[geometryMock ? reviewLocale : expressionsMock ? "ko" : reviewLocale];
       const responseLabel = response === undefined ? reviewText.unanswered : `${reviewText.yourAnswer} ${labels[response]}`;
       chosen.append(document.createTextNode(`${responseLabel} · ${reviewText.answer} ${labels[item.answer]} `));
       const answerValue = document.createElement("span");
@@ -518,7 +643,9 @@
       chosen.append(answerValue);
       const explanation = document.createElement("p");
       addMath(explanation, questionText(item.solution));
+      const figure = createQuestionFigure(item);
       article.append(itemTitle);
+      if (figure) article.append(figure);
       if (dataTable) article.append(dataTable);
       article.append(chosen, explanation);
       const targetedPractice = !correct && practiceLink(item, attemptId);
@@ -534,7 +661,7 @@
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "primary-action";
-    retry.textContent = "한 번 더 풀기";
+    retry.textContent = geometryMock ? localeCopy[activeLocale()].retry : "한 번 더 풀기";
     retry.addEventListener("click", function () {
       if (attemptKey) {
         try { sessionStorage.removeItem(attemptKey); } catch (_error) { /* Storage may be unavailable. */ }
@@ -597,10 +724,16 @@
         if (unfinished.length) nextRelatedLink.href = unfinished[0].link.href;
       }
       syncReviewPractice();
-      new MutationObserver(function () {
+      reviewPracticeObserver = new MutationObserver(function () {
         if (activeLocale() !== renderedLocale) syncReviewPractice();
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-      window.addEventListener("pageshow", syncReviewPractice);
+      });
+      reviewPracticeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+      reviewPracticePageshowHandler = syncReviewPractice;
+      window.addEventListener("pageshow", reviewPracticePageshowHandler);
+    }
+    if (localeRefresh) {
+      window.GFIELDContentI18n?.refresh();
+      return;
     }
     const target = focusItem && document.getElementById(`mock-result-${focusItem}`);
     if (target) {
@@ -654,6 +787,26 @@
     else renderResults(false);
   });
   updateProgress();
+  if (geometryMock) {
+    const languageNames = { ko: "언어", en: "Language", "zh-Hans": "语言" };
+    function setGeometryLanguage(locale) {
+      document.title = `${localized(exam.title, locale)} · G·MAP`;
+      document.querySelector(".mock-languages")?.setAttribute("aria-label", languageNames[locale]);
+    }
+    setGeometryLanguage(activeLocale());
+    new MutationObserver(function () {
+      const locale = activeLocale();
+      if (locale === renderedLocale) return;
+      renderedLocale = locale;
+      setGeometryLanguage(locale);
+      if (submitted) renderResults(resultTimeExpired, null, null, true);
+      else if (!examPanel.hidden) {
+        questionList.replaceChildren(...exam.items.map(function (item, index) { return createQuestion(item, index); }));
+        updateProgress();
+        window.GFIELDContentI18n?.refresh();
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
   const params = new URLSearchParams(location.search);
   if (isUnitMock) {
     const hasAttemptId = params.has("mockAttempt");

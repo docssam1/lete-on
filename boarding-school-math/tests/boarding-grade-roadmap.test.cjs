@@ -8,7 +8,7 @@ test("grade roadmap covers the Grade 3–12 map and labels inferred high-school 
   [9, 11, 12].forEach(function (grade) { assert.equal(roadmap.getGrade(grade).source, "inferred"); });
   assert.equal(roadmap.getGrade(7).source, "provided");
   [7, 8, 10].forEach(function (grade) { assert.match(roadmap.getGrade(grade).pathNote, /가속 학습 예시.*학교 학년 기준 아님/); });
-  roadmap.grades.forEach(function (entry) { assert.equal(entry.steps.length, 4); });
+  roadmap.grades.forEach(function (entry) { assert.equal(entry.steps.length, entry.grade === 7 ? 5 : 4); });
 });
 
 test("school, competition, and SAT stay separate in upper-grade examples", function () {
@@ -102,23 +102,27 @@ test("concept-flow examples connect supplied routes without learner placement", 
 });
 
 test("Grade 7 route names checkpoints and identifies its public workbooks", function () {
-  assert.deepEqual(roadmap.grade7Stops.map(function (stop) { return stop.id; }), ["nsa", "rpa", "ee", "geometry"]);
+  assert.deepEqual(roadmap.grade7Stops.map(function (stop) { return stop.id; }), ["nsa", "rpa", "ee", "geometry", "statistics"]);
   assert.deepEqual(roadmap.getGrade(7).steps.map(function (step) { return step[0]; }), roadmap.grade7Stops.map(function (stop) { return stop.title; }));
   assert.equal(roadmap.grade7Stops[0].resourceState, "public");
   assert.equal(roadmap.grade7Stops[1].resourceState, "public");
   assert.ok(roadmap.grade7Stops.every(function (stop) { return Boolean(stop.check || (stop.checks && stop.checks.length)); }));
   assert.equal(roadmap.grade7Stops[0].checks.length, 4);
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return !stop.clusterId; }));
-  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [3, 3]);
+  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [3, 3, 4]);
   assert.deepEqual(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources.map(function (resource) { return resource.url; }); }), [
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
     "./algebra1-workbook.html",
     "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
-    "./geometry-workbook.html"
+    "./geometry-workbook.html",
+    "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
-  assert.ok(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources; }).every(function (resource) { return /지필드/.test(resource.title.ko || resource.title); }));
+  assert.ok(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources; }).every(function (resource) { return /지필드|7\.SP\.[ABC]/.test(resource.title.ko || resource.title); }));
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return Object.isFrozen(stop.resources) && stop.resources.every(Object.isFrozen); }));
 });
 
@@ -138,7 +142,7 @@ test("upper-grade course references cover high-school stages and keep Grade 9 in
   assert.deepEqual(roadmap.annualPlanResourceLinks[6][3].map(function (resource) { return resource.url; }), ["./concept-learning.html", "./competition-practice.html?program=amc8"]);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][0], roadmap.grade7Stops[2].resources);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][1].map(function (resource) { return resource.url; }), ["./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4", "./geometry-workbook.html", "./amc10-practice.html?grade=7", "https://maa.org/student-programs/amc/"]);
-  assert.deepEqual(roadmap.annualPlanResourceLinks[7][2].map(function (resource) { return resource.url; }), ["./sat-foundation-practice.html?grade=7", "https://www.khanacademy.org/digital-sat", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
+  assert.deepEqual(roadmap.annualPlanResourceLinks[7][2].map(function (resource) { return resource.url; }), ["./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4", "./sat-foundation-practice.html?grade=7", "https://www.khanacademy.org/digital-sat", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
   assert.equal(roadmap.courseStageResources[8][0][0].url, "./geometry-workbook.html");
   assert.equal(roadmap.annualPlanResourceLinks[8][0][0].url, "./algebra2-workbook.html");
   assert.match(roadmap.annualPlanResourceLinks[8][0][0].title, /지필드 Algebra 2 원본/);
