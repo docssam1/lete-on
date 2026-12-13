@@ -152,6 +152,29 @@
     const grade = Number.isInteger(requestedGrade) && requestedGrade >= 3 && requestedGrade <= 12 ? requestedGrade : null;
     return "&study=1" + (grade ? "&studyGrade=" + grade : "");
   }
+  function updateBlankAnswerSheetLink() {
+    const link = document.getElementById("blank-answer-sheet-link");
+    if (!link) return;
+    const catalogForm = catalog.availableFor("G6").find(entry => entry.formId === form.formId && entry.year === form.year);
+    link.hidden = !catalogForm;
+    if (!catalogForm) return;
+    const url = new URL("./sasmo-g6-answer-sheet.html", window.location.href);
+    url.searchParams.set("year", String(catalogForm.year));
+    const locale = navigationLocale();
+    url.searchParams.set("locale", locale === "en-SG" ? "en" : locale);
+    url.searchParams.set("audience", pageAudience);
+    if (!privateRuntime && pageParameters.get("study") === "1") {
+      url.searchParams.set("study", "1");
+      const grade = Number(pageParameters.get("studyGrade"));
+      if (Number.isInteger(grade) && grade >= 3 && grade <= 12) url.searchParams.set("studyGrade", String(grade));
+    }
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.href = url.href;
+    link.textContent = locale === "en" || locale === "en-SG" ? "Print A4 answer sheet"
+      : locale === "zh-Hans" ? "打印A4答题纸" : "A4 답안지 인쇄";
+    link.setAttribute("aria-label", link.textContent);
+  }
   function reviewUrl(year, questionNumber) {
     const query = new URLSearchParams({ year: String(year), reviewQuestion: String(questionNumber), locale: navigationLocale(), audience: pageAudience });
     return `./sasmo-real-paper.html?${query.toString()}${studyContextSuffix()}`;
@@ -307,6 +330,7 @@
     ["learning-plan-nav", "plan-link"].forEach(function (id) { document.getElementById(id).href = planUrl.href; });
   }
   document.getElementById("setup-label").textContent = pageAudience === "teacher" ? "TEACHER SETUP" : "STUDENT SETUP";
+  updateBlankAnswerSheetLink();
   if (pageAudience === "teacher") {
     document.getElementById("question-review-summary").textContent = "교사용 문항별 득점·관찰표와 복습 열기";
     let reviewCopy = "각 문항의 실제 득점과 학생에게 확인할 다음 행동을 봅니다. 9번·15번·19번·21번은 점수에만 포함합니다.";
@@ -341,6 +365,7 @@
       url.searchParams.set("locale", navigationLocale());
       link.href = url.href;
     });
+    updateBlankAnswerSheetLink();
     refreshReportStudyLinks();
     syncSasmoPracticeMarkers();
   });

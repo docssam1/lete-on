@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GFIELD SASMO Grade 6 A4 answer sheet">
+  <title>SASMO 2019 Grade 6 A4 답안지 | GFIELD</title>
+  <link rel="stylesheet" href="./gfield-tokens.css?v=20260922-1">
+  <link rel="stylesheet" href="./sasmo-g6-answer-sheet.css?v=20261213-2">
+</head>
+<body class="gfield-ui answer-sheet-page">
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
+  <header class="page-tools" aria-label="페이지 도구">
+    <a id="archive-link" href="./sasmo.html?grade=6#past-papers">기출 자료실로</a>
+    <div class="language-control" id="language-control" role="group" aria-label="언어 선택">
+      <button type="button" data-locale="ko" lang="ko" aria-pressed="true">한국어</button>
+      <button type="button" data-locale="en" lang="en" aria-pressed="false">English</button>
+      <button type="button" data-locale="zh-Hans" lang="zh-Hans-SG" aria-label="中文（新加坡）" aria-pressed="false">中文（新加坡）</button>
+    </div>
+    <button class="print-button" id="print-button" type="button" aria-label="A4 답안지 인쇄" hidden>답안지 인쇄</button>
+  </header>
+  <main id="main" class="main-content">
+    <h1 id="main-title" class="route-title">SASMO Grade 6 답안지</h1>
+    <p id="route-notice" class="route-notice" role="status" hidden></p>
+    <article id="worksheet" class="sheet" hidden aria-labelledby="sheet-title">
+    <header class="sheet-heading">
+      <div class="brand-line"><span>GFIELD</span><span class="brand-rule"></span><span>SASMO</span></div>
+      <h1 id="sheet-title">2019 SASMO · Grade 6</h1>
+      <div class="student-lines"><span id="name-label">이름</span><i></i><span id="date-label">날짜</span><i></i></div>
+    </header>
+    <div class="sections">
+      <section class="choice-section" aria-labelledby="choice-title">
+        <h2 id="choice-title">객관식 <span>1–15</span></h2>
+        <ol class="choice-list" id="choice-list"></ol>
+      </section>
+      <section class="write-section" aria-labelledby="write-title">
+        <h2 id="write-title">단답형 <span>16–25</span></h2>
+        <ol class="write-list" id="write-list" start="16"></ol>
+      </section>
+    </div>
+    <footer id="sheet-foot">지필드 연습용 답안지</footer>
+    </article>
+    <a class="score-link" id="score-link" hidden></a>
+  </main>
+  <script src="./competition/sasmo-mock-catalog.js?v=20261212-11" defer></script>
+  <script src="./sasmo-g6-answer-sheet.js?v=20261213-3" defer></script>
+</body>
+</html>

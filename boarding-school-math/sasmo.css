@@ -129,6 +129,8 @@ h1 span { color: var(--blue); }
 .archive-coverage { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.72); }
 .archive-coverage summary { min-height: 48px; padding: 13px 17px; display: flex; align-items: center; cursor: pointer; color: #284a68; font-size: .76rem; font-weight: 900; }
 .archive-coverage > p { margin: 0; padding: 0 17px 14px; color: #687783; font-size: .7rem; line-height: 1.55; }
+.archive-answer-sheet-link { width: max-content; min-height: 42px; margin: 8px 0 2px; padding: 9px 12px; display: inline-flex; align-items: center; border: 1px solid var(--academy-rule); border-radius: 4px; color: var(--academy-ink); background: #fff; font-size: .74rem; font-weight: 800; text-decoration: none; }
+.archive-answer-sheet-link:hover, .archive-answer-sheet-link:focus-visible { border-color: var(--academy-brass); background: #f8f4ea; }
 .coverage-list { padding: 0 17px 17px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .coverage-row { min-width: 0; padding: 10px 11px; display: flex; justify-content: space-between; gap: 12px; border: 1px solid #dae2e8; border-radius: 9px; background: #fff; color: #536675; font-size: .68rem; }
 .coverage-row strong { color: #18374f; }

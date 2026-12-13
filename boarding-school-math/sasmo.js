@@ -147,7 +147,7 @@
       sourceTitle: "SASMO 자료실", sourceCopy: "2025년 영어 시험지는 ICA, 브라질판은 Mathletes에서 열려요. 두 곳 모두 SIMCC의 국가별 운영처입니다.", sourceLink: "K12 Math Contests SASMO 원본 색인", grade6Scoring: "2019·2020·2023 6학년 채점·해설", labels: { p: "문제", s: "해설", ps: "문제+해설", a: "정답", pa: "문제+정답", "official-lms": "공식 자료 열기", "print-paper": "시험지 열기" },
       access: { "A4 인쇄": "A4 인쇄", "login or enrollment may be required": "로그인 또는 과정 등록이 필요할 수 있음", "登录或注册课程可能为必需": "로그인 또는 과정 등록이 필요할 수 있음" },
       groupCount: "{grade} · {n}개 연도·학년 묶음 · 연결 자료 {assets}개", gradeCount: "{n}개 학년", grade: "Grade {n}", grades: "Grade {a}–{b}", sourcePage: "자료 페이지 ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "공식 자료", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n}쪽", ariaGrades: "Grades {grades}", englishEdition: "영어", brazilEdition: "브라질판 · 영어·포르투갈어", unknown: "자료 열기",
-      grade6Scoring: "6학년 채점·해설", yearUnavailable: "채점 준비 중", invalidYearNotice: "요청한 연도를 확인할 수 없습니다. 아래에서 Grade 6 기출 자료를 확인하세요.", noYearPaperNotice: "{year}년 Grade 6 문제지는 확인되지 않았습니다. 아래에서 공개 자료를 확인하세요."
+      grade6Scoring: "6학년 채점·해설", yearUnavailable: "채점 준비 중", invalidYearNotice: "요청한 연도를 확인할 수 없습니다. 아래에서 Grade 6 기출 자료를 확인하세요.", noYearPaperNotice: "{year}년 Grade 6 문제지는 확인되지 않았습니다. 아래에서 공개 자료를 확인하세요.", archiveAnswerSheet: "A4 답안지 인쇄", archiveSheetAria: "{year}년 Grade 6 답안지 인쇄"
     },
     en: {
       heading: "SASMO past papers", lead: "View or print the 2025 English papers for Grades 1–12. Grades 11 and 12 share one paper.",
@@ -157,7 +157,7 @@
       sourceTitle: "SASMO past papers", sourceCopy: "English 2025 papers are available through ICA; the Brazil edition through Mathletes. Both are national operators for SIMCC.", sourceLink: "K12 Math Contests SASMO source index", grade6Scoring: "Grade 6 scoring and solutions (2019, 2020, 2023)", labels: { p: "Questions", s: "Solutions", ps: "Questions + solutions", a: "Answers", pa: "Questions + answers", "official-lms": "Open official materials", "print-paper": "Open paper" },
       access: { "A4 인쇄": "A4 print", "login or enrollment may be required": "Login or course enrolment may be required", "登录或注册课程可能为必需": "Login or course enrolment may be required" },
       groupCount: "{grade} · {n} year-grade groups · {assets} linked files", gradeCount: "{n} grades", grade: "Grade {n}", grades: "Grades {a}–{b}", sourcePage: "Source page ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "Official source", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n} pages", ariaGrades: "Grades {grades}", englishEdition: "English", brazilEdition: "Brazil edition · English and Portuguese", unknown: "Open file",
-      grade6Scoring: "Grade 6 scoring and solutions", yearUnavailable: "Scoring in preparation", invalidYearNotice: "That year could not be verified. Check the Grade 6 archive below.", noYearPaperNotice: "No Grade 6 paper is listed for {year}. Check the public archive below."
+      grade6Scoring: "Grade 6 scoring and solutions", yearUnavailable: "Scoring in preparation", invalidYearNotice: "That year could not be verified. Check the Grade 6 archive below.", noYearPaperNotice: "No Grade 6 paper is listed for {year}. Check the public archive below.", archiveAnswerSheet: "Print A4 answer sheet", archiveSheetAria: "Print {year} Grade 6 answer sheet"
     },
     "zh-Hans": {
       heading: "SASMO历年真题", lead: "2025年一至十二年级英文试卷可查看和打印。十一、十二年级共用一份试卷。",
@@ -167,7 +167,7 @@
       sourceTitle: "SASMO历年真题", sourceCopy: "2025年英文试卷由ICA提供，巴西版由Mathletes提供。两者均为SIMCC的国家地区合作机构。", sourceLink: "K12 Math Contests SASMO来源索引", grade6Scoring: "六年级真题批改与讲解（2019、2020、2023）", labels: { p: "题目", s: "解析", ps: "题目＋解析", a: "答案", pa: "题目＋答案", "official-lms": "打开官方资料", "print-paper": "打开试卷" },
       access: { "A4 인쇄": "A4打印", "login or enrollment may be required": "可能需要登录或注册课程", "登录或注册课程可能为必需": "可能需要登录或注册课程" },
       groupCount: "{grade} · {n}组年份与年级 · {assets}个资料链接", gradeCount: "{n}个年级", grade: "{n}年级", grades: "{a}–{b}年级", sourcePage: "来源页面 ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "官方资料", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n}页", ariaGrades: "{grades}年级", englishEdition: "英文", brazilEdition: "巴西版 · 英语·葡萄牙语", unknown: "打开资料",
-      grade6Scoring: "六年级批改与讲解", yearUnavailable: "批改准备中", invalidYearNotice: "无法核实所选年份。请查看下方六年级资料。", noYearPaperNotice: "资料库中没有{year}年六年级试卷。请查看下方公开资料。"
+      grade6Scoring: "六年级批改与讲解", yearUnavailable: "批改准备中", invalidYearNotice: "无法核实所选年份。请查看下方六年级资料。", noYearPaperNotice: "资料库中没有{year}年六年级试卷。请查看下方公开资料。", archiveAnswerSheet: "打印A4答题纸", archiveSheetAria: "打印{year}年六年级答题纸"
     }
   });
   const archiveAssetLabels = Object.freeze({
@@ -695,6 +695,26 @@
         if (record.sourceKind !== "official-lms") row.append(source);
         rows.append(row);
       });
+      if (hasGradeSixPaper) {
+        const sheet = document.createElement("a");
+        const sheetUrl = new URL("./sasmo-g6-answer-sheet.html", window.location.href);
+        sheetUrl.searchParams.set("year", year);
+        sheetUrl.searchParams.set("locale", archiveLocale);
+        sheetUrl.searchParams.set("audience", requestedRole);
+        const params = new URLSearchParams(window.location.search);
+        if (params.getAll("study").length === 1 && params.get("study") === "1") {
+          const grades = params.getAll("studyGrade");
+          if (grades.length === 1 && /^(?:[3-9]|1[0-2])$/u.test(grades[0])) {
+            sheetUrl.searchParams.set("study", "1");
+            sheetUrl.searchParams.set("studyGrade", grades[0]);
+          }
+        }
+        sheet.href = sheetUrl.pathname.split("/").pop() + sheetUrl.search;
+        sheet.className = "archive-answer-sheet-link";
+        sheet.textContent = archiveText("archiveAnswerSheet");
+        sheet.setAttribute("aria-label", archiveText("archiveSheetAria", { year }));
+        rows.append(sheet);
+      }
       section.append(header, rows);
       list.append(section);
     });
