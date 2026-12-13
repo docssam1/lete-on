@@ -46,6 +46,36 @@ test('printing renders exactly all, current or selected original pages and rejec
  assert.equal(await page.locator('#book-print-dialog').isVisible(),false);assert.deepEqual(errors,[]);await context.close();
 });
 
+test('selected pages accept English dashes and Chinese fullwidth page numbers',async t=>{
+ const {page,context,errors}=await setup(5,390);
+ t.after(()=>context.close());
+ await open(page);
+ for(const [locale,input,pages] of [
+  ['en','1–2, 4','1,2,4'],
+  ['zh-Hans','５、２－３，３','2,3,5'],
+  ['ko','１−２，５','1,2,5']
+ ]){
+  await page.locator('[data-boarding-content-locale]').selectOption(locale);
+  await page.evaluate(()=>GFIELDContentI18n.refresh());
+  const dialog=page.locator('#book-print-dialog');
+  if(!await dialog.isVisible())await page.locator('#book-print').click();
+  await page.locator('#book-print-scope').selectOption('range');
+  await page.locator('#book-print-pages').fill(input);
+  await page.locator('#book-print-confirm').click();
+  const frame=page.locator('.paper-book-print-frame');
+  await page.waitForFunction(wanted=>document.querySelector('.paper-book-print-frame')?.dataset.pages===wanted,pages);
+  assert.equal(await frame.contentFrame().locator('.sheet').count(),3);
+  assert.equal(await page.locator('#book-sheet').getAttribute('data-page'),'1');
+ }
+ for(const invalid of ['３－１','６','①','１，','１ーー３']){
+  await page.locator('#book-print-pages').fill(invalid);
+  await page.locator('#book-print-confirm').click();
+  await page.waitForFunction(()=>Boolean(document.getElementById('book-print-error').textContent.trim()));
+  assert.equal(await page.locator('.paper-book-print-frame').getAttribute('data-pages'),'1,2,5');
+ }
+ assert.deepEqual(errors,[]);
+});
+
 test('review printing uses only a complete heading map and keeps continuation pages',async()=>{
  const {page,context}=await setup(25);await open(page);await page.locator('#book-detail-marks').click();await page.locator('[data-question="3"][data-field="status"]').selectOption('wrong');await page.locator('#book-print').click();await page.locator('#book-print-scope').selectOption('review');await page.locator('#book-print-confirm').click();await printed(page,'3,4');await context.close();
  const other=await setup(3);await open(other.page);await other.page.locator('#book-detail-marks').click();await other.page.locator('[data-question="3"][data-field="status"]').selectOption('wrong');await other.page.locator('#book-print').click();await other.page.locator('#book-print-scope').selectOption('review');await other.page.locator('#book-print-confirm').click();await other.page.waitForFunction(()=>document.getElementById('book-print-error').textContent.includes('自動')||document.getElementById('book-print-error').textContent.includes('자동으로 구분'));assert.equal(await other.page.locator('.paper-book-print-frame').count(),0);await other.context.close();

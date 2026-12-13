@@ -74,21 +74,41 @@
     '先还原轴对称，再绕旋转中心顺时针转回90°。'];
 
   function pouredVolume(step,t,locale){
-    const ellipse=(x,y,rx,ry,col,fill='none')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+col+'" stroke-width="1.6"/>';
-    const level=step>=2?6:0;
-    let art=mark('cone-volume-before-pour',poly([[35,125],[105,125],[70,200]],C.blue,'#dceaf5',2)+
-      ellipse(70,125,35,10,C.blue,'#dceaf5')+segment([70,125],[105,125],C.blue,1.4)+
-      label(87,116,'12',C.blue,14)+label(69,167,'18',C.blue,14)+
-      label(382,92,'V = π × 12² × 18 ÷ 3',C.blue,19));
-    if(step>=2)art+=mark('cylinder-volume-after-pour',rect(140,200-level,140,level,{fill:'#d5ebe5'})+
-      ellipse(210,200-level,70,18,C.teal,'#d5ebe5')+ellipse(210,121,70,18,C.teal)+
-      segment([140,121],[140,200],C.teal,1.7)+segment([280,121],[280,200],C.teal,1.7)+
-      ellipse(210,200,70,18,C.teal)+label(241,190,'24',C.teal,14)+
-      label(382,148,'V = π × 24² × h',C.teal,19));
-    if(step===3)art+=mark('poured-water-depth',label(382,223,'h = 18 ÷ (3 × 4)',C.muted,19)+
-      write(382,258,['1.5'],t,{size:23}));
+    const tick=(x,y,color)=>segment([x-4,y+4],[x+4,y-4],color,1.8);
+    const dimension=(a,b,color)=>segment(a,b,color,1.8)+tick(...a,color)+tick(...b,color);
+    const coneCenter=123, coneRim=102, coneTip=190, coneRadius=41;
+    const coneLeft=coneCenter-coneRadius, coneRight=coneCenter+coneRadius;
+    const cone=mark('cone-outline',
+      poly([[coneLeft,coneRim],[coneRight,coneRim],[coneCenter,coneTip]],C.blue,'#dceaf5',2));
+    if(step===0)return cone;
+    let art=mark('cone-volume-before-pour',cone+
+      mark('cone-radius',dimension([coneCenter,coneRim],[coneRight,coneRim],C.blue)+
+        label(144,91,'12 cm',C.blue,16))+
+      mark('cone-height',segment([64,coneRim],[coneLeft,coneRim],C.line,1.3,'3 3')+
+        segment([64,coneTip],[coneCenter,coneTip],C.line,1.3,'3 3')+
+        dimension([64,coneRim],[64,coneTip],C.blue)+text(57,151,'18 cm',{color:C.blue,size:16,anchor:'end'})));
+    const coneVolume=write(coneCenter,218,[['π × 12² × 18','3']],1,{size:19,color:C.blue});
+    if(step<2)return art+mark('cone-volume-calculation',coneVolume);
+
+    const left=287, right=451, middle=(left+right)/2, rim=92, bottom=190, water=169;
+    art+=mark('cylinder-volume-after-pour',
+      rect(left,water,right-left,bottom-water,{fill:'#d5ebe5'})+
+      path([[left,rim],[left,bottom],[right,bottom],[right,rim]],C.teal,2)+
+      segment([left,water],[right,water],C.teal,2)+
+      mark('cylinder-radius',dimension([middle,bottom],[right,bottom],C.teal)+
+        label(408,185,'24 cm',C.teal,16))+
+      mark('cylinder-water-depth',dimension([465,water],[465,bottom],C.teal)+
+        label(480,184,'h',C.teal,17)))+
+      write(221,144,['→'],1,{size:24,color:C.muted})+
+      mark('equal-water-volumes',coneVolume+label(221,225,'=',C.ink,22)+
+        write(352,218,['π × 24² ×'],1,{size:19})+label(402,224,'h',C.teal,18));
+    if(step===3)art+=mark('poured-water-depth',
+      label(176,271,'h =',C.teal,19)+
+      write(253,266,[['18','3 × 4'],' = ',['3','2'],' = 1.5'],t,{size:20})+
+      label(331,271,'cm',C.teal,16));
     return art;
   }
+  pouredVolume.base=()=>pouredVolume(0,1);
   pouredVolume.prompt=['물을 옮겨도 부피가 같다는 조건으로 원기둥의 물 높이를 구해 보자.',
     'Use the unchanged water volume to find its depth in the cylinder.',
     '利用倒水前后体积不变，求圆柱中的水深。'];

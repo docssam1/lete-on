@@ -48,6 +48,9 @@
   }
   function parsePages(value, count) {
     if (!Number.isInteger(count) || count < 1 || typeof value !== "string" || !value.trim() || value.length > 300) return null;
+    value = value.replace(/[０-９]/g, function (digit) {
+      return String(digit.charCodeAt(0) - 0xFF10);
+    }).replace(/[，、]/g, ",").replace(/[–—−－‐‑]/g, "-");
     const pages = new Set();
     for (const token of value.split(",")) {
       const match = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(token);

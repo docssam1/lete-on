@@ -8,11 +8,24 @@ const languages=['ko','en','zh-Hans'];
 function context(){
   const c={console};c.window=c;vm.createContext(c);
   for(const f of ['competition/amc-original-paper-library.js','competition/amc-original-answer-key-reference.js','competition/amc-original-item-concept-reference.js','competition/amc-study-paper-manifest.js','competition/paper-review-concept-practice.js','competition/aime-chinese-solutions.js','competition/paper-review-study.js','competition/paper-edition-catalog.js','prototypes/motion-ink.js','prototypes/motion-handwriting.js','prototypes/ink-2023-core.js','prototypes/motion-authored-steps.js'])vm.runInContext(read(f),c,{filename:f});
+  c.URL=URL;
+  c.matchMedia=()=>({matches:true,addEventListener(){}});
+  c.document={
+    currentScript:{src:'https://board.test/shared/contest-motion-loader.js'},
+    createElement:()=>({}),
+    addEventListener(){},
+    head:{append(script){
+      const file=new URL(script.src).pathname.slice(1);
+      vm.runInContext(read(file),c,{filename:file});
+      script.onload();
+    }}
+  };
+  vm.runInContext(read('shared/contest-motion-loader.js'),c);
   const source=read('shared/paper-tutor.js');
-  vm.runInContext('let pack=null,lang="ko";'+source.slice(source.indexOf('  const motionBase='),source.indexOf('  const clearMotion='))+';globalThis.audit={motionFiles,sceneFor,specificSceneFor,set(p,l){pack=p;lang=l;paperLoads.set(paperKey(p.paper),true)}}',c);
-  c.GFIELDProcessPlayer={};return c;
+  vm.runInContext('let pack=null,lang="ko";'+source.slice(source.indexOf('  const paperKey='),source.indexOf('  const clearMotion='))+';globalThis.audit={sceneFor,specificSceneFor,set(p,l){pack=p;lang=l}}',c);
+  return c;
 }
-test('all 52 authored packs select a dedicated board for every question and locale',()=>{
+test('all 52 authored packs select a dedicated board for every question and locale',async()=>{
   const c=context();
   const counts={amc10:[0,0],amc12:[0,0],aime:[0,0]};
   let checkedSteps=0;
@@ -21,7 +34,8 @@ test('all 52 authored packs select a dedicated board for every question and loca
     const pack=program==='aime'?c.GFIELDPaperReviewStudy.solutionPackFor(paper):JSON.parse(read(entry.url.replace(/^\.\//,'')));
     assert.ok(pack);
     counts[program][0]++;
-    for(const f of c.audit.motionFiles(paper)||[])vm.runInContext(read('prototypes/'+f.split('?')[0]),c);
+    await c.GFIELDContestMotionLoader.ensure(paper);
+    assert.equal(c.GFIELDContestMotionLoader.ready(paper),true);
     for(const item of pack.items){
       counts[program][1]++;
       for(const locale of languages){
@@ -38,7 +52,7 @@ test('all 52 authored packs select a dedicated board for every question and loca
     }
   }
   assert.deepEqual(counts,{amc10:[18,450],amc12:[18,450],aime:[16,240]});
-  assert.equal(checkedSteps,11556);
+  assert.equal(checkedSteps,11559);
 });
 test('fallback handwriting preserves every row in a multipart step',()=>{
   const c=context(),api=c.GFIELDAuthoredStepBoard;
@@ -93,6 +107,50 @@ before(async()=>{
   browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
 });
 after(async()=>{await browser?.close();server?.closeAllConnections();if(server)await new Promise(r=>server.close(r));});
+test('spring 2021 AMC 10B and 12B show radius, depth and volume equality in the matching step',async t=>{
+  const page=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
+  t.after(()=>page.close());
+  await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  for(const [program,number] of [['amc10',10],['amc12',6]]){
+    const path='/competition-paper-review.html?grade=9&program='+program+'&year=2021&form=B&locale=en#'+program+'-2021B-q'+number;
+    await page.goto(base+path);
+    const tutor=page.locator('#paper-tutor[open]'),stage=tutor.locator('.tutor-current-text');
+    const mark=name=>tutor.locator('svg [data-mark="'+name+'"]');
+    await mark('cone-outline').waitFor();
+    assert.equal(await mark('cone-radius').count(),0);
+    await tutor.locator('[data-action=next]').click();
+    await mark('cone-radius').waitFor();
+    assert.match(await mark('cone-radius').textContent(),/12/);
+    assert.match(await mark('cone-height').textContent(),/18/);
+    assert.equal(await mark('cylinder-radius').count(),0);
+    assert.equal(await mark('equal-water-volumes').count(),0);
+    await tutor.locator('[data-action=next]').click();
+    for(const locale of languages){
+      await tutor.locator('[data-tutor-lang="'+locale+'"]').click();
+      const pack=JSON.parse(read('competition/paper-solutions/'+program+'-2021-b.json'));
+      const expected=pack.items.find(item=>item.number===number).versions[locale].steps;
+      assert.equal(await stage.getAttribute('aria-current'),'step');
+      assert.match(await stage.textContent(),/24²/);
+      assert.ok((await stage.textContent()).includes(expected[1].split('π')[0]));
+      assert.match(await mark('cylinder-radius').textContent(),/24/);
+      assert.match(await mark('cylinder-water-depth').textContent(),/h/);
+      assert.match(await mark('equal-water-volumes').textContent(),/12².*=.*24²/);
+      assert.equal(await mark('poured-water-depth').count(),0);
+      await tutor.locator('[data-action=next]').click();
+      assert.match(await stage.textContent(),/1\.5/);
+      assert.match(await mark('poured-water-depth').textContent(),/1\.5/);
+      assert.ok(await mark('poured-water-depth').evaluate(group=>{
+        const {x,y,width,height}=group.getBBox();
+        const box=group.ownerSVGElement.viewBox.baseVal;
+        return x>=0&&y>=0&&x+width<=box.width&&y+height<=box.height;
+      }));
+      assert.ok(await tutor.evaluate(node=>node.scrollWidth<=node.clientWidth+2));
+      await tutor.locator('[data-action=prev]').click();
+      assert.equal(await mark('poured-water-depth').count(),0);
+    }
+  }
+});
+
 async function simulateMissingDedicatedBoard(page,program,form){
   // Keep offline behavior in the test while simulating a missing per-paper drawing asset.
   const missing=new Set(['motion-'+program+'-2026-'+form.toLowerCase()+'.js']);
