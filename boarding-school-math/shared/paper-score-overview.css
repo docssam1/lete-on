@@ -74,6 +74,9 @@
 .paper-frequency-legend-marker { display: inline-block; width: 3px; height: 13px; background: #0f766e; }
 .paper-frequency-legend-hatch { display: inline-block; width: 16px; height: 12px; border: 1px solid #9aa6b2; background: repeating-linear-gradient(135deg, #8795a5 0 1px, #e8edf2 1px 4px); }
 .paper-frequency-caption { margin-top: 6px; color: #475467; font-size: 13px; line-height: 1.5; }
+.paper-score-position-band { margin: 10px 0 16px; padding: 10px 12px; border: 1px solid #d8dee8; border-radius: 6px; background: #f6f8fa; }
+.paper-score-position-band p { margin: 0; font-size: 14px; line-height: 1.6; }
+.paper-score-position-band p + p { margin-top: 4px; color: #665e6d; }
 @media(max-width:360px) {
   .paper-frequency-graph, .paper-frequency-x-axis { grid-template-columns: 42px minmax(0, 1fr); gap: 6px; }
   .paper-frequency-graph { height: 120px; padding-top: 14px; }

@@ -595,6 +595,7 @@
       syncReportLinkLocale();
       refreshScoreOverview();
     }
+    window.GFIELDPaperScoreOverview.syncPositionBandLocale(locale);
     window.GFIELDPaperLearningProfileUI.syncKangarooLocale();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   function appendSolutionMath(node, text, locale) {
@@ -2149,8 +2150,8 @@
   function formatCountRange(format, [low, high]) {
     return low === high ? format.format(low) : `${format.format(low)}–${format.format(high)}`;
   }
-  function frequencyObservation(rows, step, partial, estimated) {
-    return { rows: rows, step: step, partial: Boolean(partial), estimated: Boolean(estimated) };
+  function frequencyObservation(rows, step, partial, estimated, positionBand) {
+    return { rows: rows, step: step, partial: Boolean(partial), estimated: Boolean(estimated), positionBand: positionBand || null };
   }
   function overallPopulationLabel(population, locale) {
     const labels = {
@@ -2249,8 +2250,8 @@
     setText("aime-score-counts-score", copy.score);
     setText("aime-score-counts-people", range ? rangeCopy.people : copy.people);
     if (range) {
-      const { below, tied, above } = library.chartPositionFor(range, points);
-      setText("aime-score-counts-position", rangeCopy.position(...[below, tied, above].map(value => formatCountRange(format, value))));
+      const chartPosition = library.chartPositionFor(range, points);
+      setText("aime-score-counts-position", chartPosition ? rangeCopy.position(...[chartPosition.below, chartPosition.tied, chartPosition.above].map(value => formatCountRange(format, value))) : rangeCopy.unavailable);
       const describeScope = range.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
       setText("aime-score-counts-method", describeScope(format.format(range.participants)));
     } else {
@@ -2288,8 +2289,20 @@
       return row;
     }).filter(Boolean);
     $("aime-score-counts-rows").replaceChildren(...values);
-    return frequencyObservation(observations, 1,
-      Boolean(archive && archive.minimum > 0 || range && (range.minimum > 0 || range.plottedScores?.includes(null))), Boolean(range));
+    const partial = Boolean(archive && archive.minimum > 0 || range && (range.minimum > 0 || range.plottedScores?.includes(null)));
+    const participants = range ? range.participants : counts.reduce((sum, value) => sum + value, 0);
+    const rawPosition = range ? library.chartPositionFor(range, points) : {
+      below: counts.slice(0, Math.max(0, points - minimum)).reduce((sum, value) => sum + value, 0),
+      tied: counts[points - minimum] ?? 0,
+      above: counts.slice(Math.max(0, points - minimum + 1)).reduce((sum, value) => sum + value, 0)
+    };
+    const identified = range ? library.chartCoverageForPosition(range, points) : !partial;
+    const totalLow = range ? range.countRanges.reduce((sum, item) => sum + item[0], 0) : counts.reduce((sum, count) => sum + count, 0);
+    const totalHigh = range ? range.countRanges.reduce((sum, item) => sum + item[1], 0) : totalLow;
+    const cohortMatches = Number.isInteger(participants) && totalLow <= participants && totalHigh >= participants;
+    const positionBand = identified && cohortMatches && rawPosition
+      ? window.GFIELDPaperScoreRange.scorePositionBand(rawPosition.below, rawPosition.tied, rawPosition.above, participants) : null;
+    return frequencyObservation(observations, 1, partial, Boolean(range), positionBand);
   }
   function refreshAmcHistoricalScoreCounts() {
     const context = lastOverviewContext;
@@ -2301,8 +2314,9 @@
     if (!ref && context?.programId === "amc8" && complete) {
       overallFallback = window.GFIELDAMC8OverallCohortReference?.referenceFor(context.year, context.result.scoreEstimate.points);
       if (Array.isArray(overallFallback?.scoreCounts)) {
+        const countTotal = overallFallback.scoreCounts.reduce((sum, count) => sum + count, 0);
         ref = { counts: overallFallback.scoreCounts, minimum: 0, scoreStep: 1,
-          participants: overallFallback.distributionParticipants, sourceUrl: overallFallback.sourceUrl };
+          participants: countTotal === overallFallback.distributionParticipants ? overallFallback.distributionParticipants : null, sourceUrl: overallFallback.sourceUrl };
       }
     }
     const panel = $("amc-historical-score-counts");
@@ -2378,8 +2392,15 @@
       entries.push(row);
     });
     rows.replaceChildren(...entries);
-    return frequencyObservation(observations, step,
-      Boolean(ref.minimum > 0 || ref.plottedScores?.includes(null)), isChartRange);
+    const partial = Boolean(ref.minimum > 0 || ref.plottedScores?.includes(null));
+    const participants = ref.participants ?? (ref.counts && ref.minimum === 0 ? ref.counts.reduce((sum, value) => sum + value, 0) : null);
+    const identified = isChartRange ? library.chartCoverageForPosition(ref, points) : !partial;
+    const totalLow = isChartRange ? ref.countRanges.reduce((sum, item) => sum + item[0], 0) : participants;
+    const totalHigh = isChartRange ? ref.countRanges.reduce((sum, item) => sum + item[1], 0) : participants;
+    const cohortMatches = Number.isInteger(participants) && totalLow <= participants && totalHigh >= participants;
+    const positionBand = identified && cohortMatches && position
+      ? window.GFIELDPaperScoreRange.scorePositionBand(position.below, position.tied, position.above, participants) : null;
+    return frequencyObservation(observations, step, partial, isChartRange, positionBand);
   }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;

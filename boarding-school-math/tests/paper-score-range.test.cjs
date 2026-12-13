@@ -11,6 +11,31 @@ test("published interval bounds include their lower bound and exclude the next c
   assert.equal(engine.intervalFor(151,150,reference,bands),null);
   assert.equal(engine.intervalFor(75,150,null,bands),null);
 });
+test("score position uses strict-below and inclusive-at-or-below counts with outward range bounds",()=>{
+  assert.deepEqual(engine.scorePositionBand(91676,918,2040,94634), { total: 94634, lower: 96.8, upper: 97.9 });
+  assert.deepEqual(engine.scorePositionBand(3210,400,629,4239), { total: 4239, lower: 75.7, upper: 85.2 });
+  assert.deepEqual(engine.scorePositionBand([10,12],[2,4],[3,5],20), { total: 20, lower: 50, upper: 85 });
+  assert.deepEqual(engine.scorePositionBand(0,5,0,5), { total: 5, lower: 0, upper: 100 });
+  assert.equal(engine.scorePositionBand(0,0,5,5).upper, 0);
+  assert.equal(engine.scorePositionBand(1,1,1,2), null);
+  assert.equal(engine.scorePositionBand(1,1,1,0), null);
+  assert.equal(engine.scorePositionBand([2,1],0,0,3), null);
+  assert.equal(engine.scorePositionBand(1,1,-1,3), null);
+});
+test("gapped MAA charts allow identified bars only when both cumulative boundaries exist",()=>{
+  const reference=require("../competition/amc-historical-score-count-reference.js");
+  const chart=reference.chartRangeFor("amc10",2025,"B");
+  assert.equal(chart.participants,25204);
+  assert.equal(reference.chartCoverageForPosition(chart,90),true);
+  assert.deepEqual(reference.chartPositionFor(chart,90).below,[22780,22883]);
+  assert.deepEqual(reference.chartPositionFor(chart,90).above,[25204-23031,25204-22930]);
+  assert.deepEqual(engine.scorePositionBand([22780,22883],[146,152],[2173,2274],25204),
+    {total:25204,lower:90.3,upper:91.4});
+  assert.equal(reference.chartCoverageForPosition(chart,6),false);
+  assert.equal(reference.chartPositionFor(chart,6),null);
+  const complete={minimum:0,participants:10,countRanges:[[2,3],[2,3]],plottedScores:[0,1]};
+  assert.equal(reference.chartCoverageForPosition(complete,0),true);
+});
 test("ties, sparse cutoffs and a cutoff at the maximum never create empty intervals",()=>{
   assert.deepEqual(engine.intervalsFor(15,{top1:15,top5:15,top25:8},bands).map(x=>[x.id,x.lower,x.upper,x.upperInclusive]),[["top1",15,15,true],["top25",8,15,false],["below",0,8,false]]);
   assert.deepEqual(engine.intervalsFor(15,{top5:0},bands).map(x=>[x.lower,x.upper]),[[0,15]]);

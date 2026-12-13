@@ -186,6 +186,11 @@
   function countEvidence(attempt, reference) {
     const { programId, year, form, points } = attempt;
     const counts = window.GFIELDAMCHistoricalScoreCounts;
+    function withBand(position, total, source, partialZero, eligible = true) {
+      const band = eligible && position && Number.isInteger(total)
+        ? range.scorePositionBand(position.below, position.tied, position.above, total) : null;
+      return { position: position, source: source, partialZero: Boolean(partialZero), positionBand: band };
+    }
     if (programId === "aime") {
       const archive = window.GFIELDAimeScoreDistributionReference.archivedFrequencyFor(year, form);
       const official = reference?.scoreCounts;
@@ -195,18 +200,28 @@
         const total = frequencies.reduce((sum, count) => sum + count, 0);
         const table = { minimum, counts: frequencies, scoreStep: 1, participants: minimum ? null : total };
         const position = points < minimum ? { below: null, tied: null, above: total } : counts.positionFor(table, points);
-        return { position, source: official ? reference.sourceUrl : archive.sourceUrl, partialZero: Boolean(minimum) };
+        return withBand(position, total, official ? reference.sourceUrl : archive.sourceUrl, Boolean(minimum));
       }
     }
     const table = counts.referenceFor(programId, year, form);
-    if (table) return { position: counts.positionFor(table, points), source: table.sourceUrl };
+    if (table) return withBand(counts.positionFor(table, points), table.participants, table.sourceUrl, false,
+      table.minimum === 0 && Number.isInteger(table.participants));
     const chart = counts.chartRangeFor(programId, year, form);
-    if (chart) return { position: counts.chartPositionFor(chart, points), source: chart.sourceUrl };
+    if (chart) {
+      const position = counts.chartPositionFor(chart, points);
+      const minimumTotal = chart.countRanges.reduce((sum, item) => sum + item[0], 0);
+      const maximumTotal = chart.countRanges.reduce((sum, item) => sum + item[1], 0);
+      const total = Number.isInteger(chart.participants) && minimumTotal <= chart.participants && maximumTotal >= chart.participants
+        ? chart.participants : null;
+      return withBand(position, total, chart.sourceUrl, false, counts.chartCoverageForPosition(chart, points));
+    }
     if (programId !== "amc8") return null;
     const overall = window.GFIELDAMC8OverallCohortReference.referenceFor(year, points);
     if (!overall?.distributionParticipants) return null;
     const { belowLearner: below, scoreAtLearner: tied, distributionParticipants } = overall;
-    return { position: { below, tied, above: distributionParticipants - below - tied }, source: overall.sourceUrl };
+    const position = { below, tied, above: distributionParticipants - below - tied };
+    const countTotal = Array.isArray(overall.scoreCounts) ? overall.scoreCounts.reduce((sum, count) => sum + count, 0) : null;
+    return withBand(position, countTotal === distributionParticipants ? distributionParticipants : null, overall.sourceUrl, false);
   }
   function appendSource(row, url, label) {
     if (!url) return;
@@ -259,6 +274,8 @@
       row.append(node("span", text));
       appendSource(row, evidence.source, "인원 자료 출처");
       host.append(row);
+      const positionBand = !attempt.adjusted && window.GFIELDPaperScoreOverview.renderPositionBand(evidence.positionBand, profileLocale());
+      if (positionBand) host.append(positionBand);
       if (evidence.partialZero) host.append(node("p", "이 자료에서 0점 인원은 확인되지 않아요.", "paper-profile-note"));
     }
     if (summary && !evidence) {

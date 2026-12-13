@@ -28,6 +28,36 @@
     item.href = href;
     return item;
   }
+  function renderPositionBand(band, locale) {
+    if (!band || !Number.isFinite(band.lower) || !Number.isFinite(band.upper) || !Number.isInteger(band.total) || band.total <= 0) return null;
+    const language = locale === "en-SG" || String(locale || "").startsWith("en-") ? "en" : locale || "ko";
+    const copy = {
+      ko: ["표본 내 점수 위치", "내 점수보다 낮은 응시자의 비율부터 내 점수 이하인 응시자의 비율까지예요.", total => `${new Intl.NumberFormat("ko").format(total)}명 기준`],
+      en: ["Position within this score table", "From the share below your score to the share at or below it.", total => `${new Intl.NumberFormat("en").format(total)} contestants`],
+      "zh-Hans": ["在本成绩表中的位置", "从低于你分数的比例到不高于你分数的比例。", total => `以 ${new Intl.NumberFormat("zh-Hans").format(total)} 人为基准`]
+    }[language] || ["표본 내 점수 위치", "내 점수보다 낮은 응시자의 비율부터 내 점수 이하인 응시자의 비율까지예요.", total => `${new Intl.NumberFormat("ko").format(total)}명 기준`];
+    const number = new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const item = node("div", "", "paper-score-position-band");
+    item.dataset.contentOriginal = "";
+    item.dataset.bandLower = String(band.lower);
+    item.dataset.bandUpper = String(band.upper);
+    item.dataset.bandTotal = String(band.total);
+    item.setAttribute("role", "group");
+    item.setAttribute("aria-label", copy[0]);
+    const result = node("p", "", "paper-score-position-result");
+    result.append(node("strong", copy[0]), document.createTextNode(" · " + number.format(band.lower) + "%–" + number.format(band.upper) + "% · " + copy[2](band.total)));
+    item.append(result, node("p", copy[1], "paper-score-note"));
+    return item;
+  }
+
+  function syncPositionBandLocale(locale) {
+    const language = locale === "en-SG" || String(locale || "").startsWith("en-") ? "en" : locale || "ko";
+    document.querySelectorAll(".paper-score-position-band[data-band-total]").forEach(function (item) {
+      const band = { lower: Number(item.dataset.bandLower), upper: Number(item.dataset.bandUpper), total: Number(item.dataset.bandTotal) };
+      const rendered = renderPositionBand(band, language);
+      if (rendered) item.replaceWith(rendered);
+    });
+  }
 
   function renderFrequencyFigure(frequency, score, maximum, locale) {
     if (!frequency || !Array.isArray(frequency.rows) || !frequency.rows.some(function (row) { return row.high > 0; })) return null;
@@ -355,6 +385,8 @@
     if (complete && ["amc8", "amc10", "amc12", "aime"].includes(context.programId)) {
       const frequencyFigure = renderFrequencyFigure(context.frequency, score, maximum, context.locale);
       if (frequencyFigure) host.append(frequencyFigure);
+      const positionBand = !context.adjustedScore && renderPositionBand(context.frequency?.positionBand, context.locale);
+      if (positionBand) host.append(positionBand);
     }
 
     if (!isAime) renderGradeComparison();
@@ -428,5 +460,5 @@
     if (followUp && !followUp.hidden && followUpLink.getAttribute("href")) actions.append(link("다음 연습 시작", followUpLink.getAttribute("href")));
     host.append(actions);
   }
-  return Object.freeze({ positionFor: positionFor, render: render, renderKangarooAwardCounts: renderKangarooAwardCounts });
+  return Object.freeze({ positionFor: positionFor, renderPositionBand: renderPositionBand, syncPositionBandLocale: syncPositionBandLocale, render: render, renderKangarooAwardCounts: renderKangarooAwardCounts });
 });
