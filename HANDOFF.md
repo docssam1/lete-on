@@ -1,3 +1,11 @@
+
+### 2026-12-13 · Grade 7 비와 비례 관계 모의고사에서 복습 계획 열기
+
+- 지필드 공개 7.RP.A 단원 모의고사에서 틀리거나 비워 둔 문항을 단위율, 비례 관계의 표·그래프·식, 비례와 백분율 활용으로 모아 한 번씩 보여 준다. 주제마다 기존 워크북 8·20·8문항을 열며, 모두 맞히면 비와 비례 관계의 일반 학습 계획을 연다. [7학년 비와 비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
+- 한국어·영어·싱가포르 중국어로 결과, 계획, 학생용 워크북과 교사용 지도서가 이어진다. 목표일·학습일·학습 시간을 사용하고 뒤로 가면 응시 결과를 복원한다. 브라우저 설정에 들어가는 값은 과정·주제·일정이다. 공개 모의고사 결과와 별도로 정식 진단은 준비 상태다. [7.RP.A 학습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-rpa)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 제공 워크북과 교과 기준을 대조하고, 320px 세로·740px 가로·데스크톱에서 세 주제의 문항과 언어, 계획 설정, 교사용 링크, 만점, 유리수와 Grade 6 과정 전환을 검수했다. 회귀 검사 59건을 통과했다.
+- 메인 `bdb120228`을 배포했다. 운영 파일 9개의 SHA-256을 대조하고 공개 주소에서 세 언어의 복습 계획, 워크북 왕복, 만점과 과정 전환을 다시 확인했다. 외장 `.scratch/grade7-rpa-mock-plan-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49077700905)
+
 ### 2026-12-13 · Grade 7 유리수 모의고사 결과에서 복습 계획 열기
 
 - 공개 7.NS.A 단원 모의고사 제출 뒤 틀렸거나 비워 둔 문항에 해당하는 복습 주제를 한 번씩 보여 준다. 10번만 틀리면 ‘분수와 소수 표현’을 열어 7.NS.A.2d 워크북 4문항으로 이어진다. 모두 맞히면 일반 Grade 7 학습 계획을 연다. [Grade 7 공개 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html?locale=ko)
