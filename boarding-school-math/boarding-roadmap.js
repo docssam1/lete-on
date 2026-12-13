@@ -783,11 +783,17 @@
     const options = data.competitionOptions(grade);
     const selected = options.find(function (entry) { return entry.id === competition; });
     const program = selected ? selected.id : "amc8";
+    const locale = window.GFIELDContentI18n && window.GFIELDContentI18n.current ? window.GFIELDContentI18n.current() : "ko";
+    const sasmoLocale = locale === "en-SG" ? "en" : locale;
     const branches = {
       sasmo: {
-        href: "./sasmo.html",
+        href: `./sasmo.html?grade=${grade}&locale=${encodeURIComponent(sasmoLocale)}#past-papers`,
         title: "SASMO · 대회 자료와 연습",
-        copy: "SASMO 안내와 지필드 연습 자료를 살펴봐요. 공식 대회 결과나 등급 판정은 아니에요."
+        copy: "SASMO 연도별 기출 자료실을 열어요.",
+        localized: {
+          en: ["SASMO · past papers", "Open the SASMO past-paper archive."],
+          "zh-Hans": ["SASMO · 历年试卷", "打开SASMO历年试卷资料库。"]
+        }
       },
       kangaroo: {
         href: `https://mathkangaroo.org/mks/practice/grades-${Math.floor((grade - 1) / 2) * 2 + 1}-${Math.floor((grade - 1) / 2) * 2 + 2}/`,
@@ -815,8 +821,9 @@
       link.removeAttribute("target");
       link.removeAttribute("rel");
     }
-    $("grade7-contest-title").textContent = branch.title;
-    $("grade7-contest-copy").textContent = branch.copy;
+    const localized = program === "sasmo" && branch.localized && branch.localized[sasmoLocale];
+    $("grade7-contest-title").textContent = localized ? localized[0] : branch.title;
+    $("grade7-contest-copy").textContent = localized ? localized[1] : branch.copy;
   }
   function render(historyMode) {
     const entry = data.getGrade(grade);

@@ -126,6 +126,43 @@
     role: requestedRole
   };
   const levels = Object.freeze(["K2", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12"]);
+  const archiveLocaleKey = "gfield-boarding-locale:v1";
+  const localeParams = new URLSearchParams(window.location.search);
+  const supportedLocales = ["ko", "en", "zh-Hans"];
+  let archiveLocaleSaved = "";
+  try { archiveLocaleSaved = localStorage.getItem(archiveLocaleKey) || ""; } catch (_error) {}
+  let archiveLocale = localeParams.get("locale") === "en-SG" ? "en"
+    : supportedLocales.includes(localeParams.get("locale")) ? localeParams.get("locale")
+      : supportedLocales.includes(archiveLocaleSaved) ? archiveLocaleSaved : "ko";
+  const archiveCopy = Object.freeze({
+    ko: {
+      heading: "SASMO 연도별 기출", lead: "2025년 영어 시험지는 Grade 1–12에서 열고 인쇄할 수 있어요. Grade 11과 12는 같은 시험지를 사용해요.",
+      group: "자료실 언어", filter: "기출 학년", all: "전체 학년", summaryLoading: "기출 목록을 불러오는 중입니다.", keyLabel: "자료 버튼 안내", key: [["문제", "문제지"], ["정답", "답만 수록"], ["해설", "풀이 수록"], ["결합본", "문제와 답 또는 해설"]],
+      statusLoading: "자료 목록을 확인하고 있습니다.", statusReady: "아래에서 연도와 자료 종류를 고르세요.", statusEmpty: "{grade}의 확인된 과거 원문 링크는 현재 자료실에 없습니다. 공식 SASMO 안내에서 제공 여부를 확인해 주세요.",
+      emptyTitle: "{grade} 과거 원문 미확보", k2Empty: "등록된 K2 기출이 없습니다.", officialGuide: "SIMCC SASMO 공식 안내 ↗", error: "연도별 자료 목록을 불러오지 못했습니다. 아래 원본 색인에서 확인해 주세요.", invalidError: "자료 목록을 확인할 수 없습니다. 원본 색인에서 확인해 주세요.",
+      sourceTitle: "SASMO 자료실", sourceCopy: "2025년 영어 시험지는 ICA, 브라질판은 Mathletes에서 열려요. 두 곳 모두 SIMCC의 국가별 운영처입니다.", sourceLink: "K12 Math Contests SASMO 원본 색인", grade6Scoring: "2019·2020·2023 6학년 채점·해설", labels: { p: "문제", s: "해설", ps: "문제+해설", a: "정답", pa: "문제+정답", "official-lms": "공식 자료 열기", "print-paper": "시험지 열기" },
+      access: { "A4 인쇄": "A4 인쇄", "login or enrollment may be required": "로그인 또는 과정 등록이 필요할 수 있음", "登录或注册课程可能为必需": "로그인 또는 과정 등록이 필요할 수 있음" },
+      groupCount: "{grade} · {n}개 연도·학년 묶음 · 연결 자료 {assets}개", gradeCount: "{n}개 학년", grade: "Grade {n}", grades: "Grade {a}–{b}", sourcePage: "자료 페이지 ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "공식 자료", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n}쪽", ariaGrades: "Grades {grades}", englishEdition: "영어", brazilEdition: "브라질판 · 영어·포르투갈어", unknown: "자료 열기"
+    },
+    en: {
+      heading: "SASMO past papers", lead: "View or print the 2025 English papers for Grades 1–12. Grades 11 and 12 share one paper.",
+      group: "Archive language", filter: "Filter by grade", all: "All grades", summaryLoading: "Loading past papers…", keyLabel: "Paper link guide", key: [["Questions", "Question paper"], ["Answers", "Answers only"], ["Solutions", "Worked solutions"], ["Combined", "Questions with answers or solutions"]],
+      statusLoading: "Checking the paper list…", statusReady: "Choose a year and paper type below.", statusEmpty: "No papers listed for {grade}.",
+      emptyTitle: "No papers listed for {grade}.", k2Empty: "No papers listed for K2.", officialGuide: "SIMCC SASMO official information ↗", error: "Could not load the year-by-year list. Use the source index below.", invalidError: "The paper list could not be verified. Use the source index below.",
+      sourceTitle: "SASMO past papers", sourceCopy: "English 2025 papers are available through ICA; the Brazil edition through Mathletes. Both are national operators for SIMCC.", sourceLink: "K12 Math Contests SASMO source index", grade6Scoring: "Grade 6 scoring and solutions (2019, 2020, 2023)", labels: { p: "Questions", s: "Solutions", ps: "Questions + solutions", a: "Answers", pa: "Questions + answers", "official-lms": "Open official materials", "print-paper": "Open paper" },
+      access: { "A4 인쇄": "A4 print", "login or enrollment may be required": "Login or course enrolment may be required", "登录或注册课程可能为必需": "Login or course enrolment may be required" },
+      groupCount: "{grade} · {n} year-grade groups · {assets} linked files", gradeCount: "{n} grades", grade: "Grade {n}", grades: "Grades {a}–{b}", sourcePage: "Source page ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "Official source", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n} pages", ariaGrades: "Grades {grades}", englishEdition: "English", brazilEdition: "Brazil edition · English and Portuguese", unknown: "Open file"
+    },
+    "zh-Hans": {
+      heading: "SASMO历年真题", lead: "2025年一至十二年级英文试卷可查看和打印。十一、十二年级共用一份试卷。",
+      group: "资料库语言", filter: "按年级筛选", all: "所有年级", summaryLoading: "正在加载历年试卷…", keyLabel: "试卷链接说明", key: [["题目", "试题"], ["答案", "仅答案"], ["解析", "解题步骤"], ["合订本", "题目与答案或解析"]],
+      statusLoading: "正在检查试卷清单…", statusReady: "请在下方选择年份和资料类型。", statusEmpty: "暂无{grade}历年试卷。",
+      emptyTitle: "暂无{grade}历年试卷。", k2Empty: "暂无K2历年试卷。", officialGuide: "SIMCC SASMO官方信息 ↗", error: "无法加载历年资料清单。请使用下方来源索引。", invalidError: "无法核实资料清单。请使用下方来源索引。",
+      sourceTitle: "SASMO历年真题", sourceCopy: "2025年英文试卷由ICA提供，巴西版由Mathletes提供。两者均为SIMCC的国家地区合作机构。", sourceLink: "K12 Math Contests SASMO来源索引", grade6Scoring: "六年级真题批改与讲解（2019、2020、2023）", labels: { p: "题目", s: "解析", ps: "题目＋解析", a: "答案", pa: "题目＋答案", "official-lms": "打开官方资料", "print-paper": "打开试卷" },
+      access: { "A4 인쇄": "A4打印", "login or enrollment may be required": "可能需要登录或注册课程", "登录或注册课程可能为必需": "可能需要登录或注册课程" },
+      groupCount: "{grade} · {n}组年份与年级 · {assets}个资料链接", gradeCount: "{n}个年级", grade: "{n}年级", grades: "{a}–{b}年级", sourcePage: "来源页面 ↗", partnerIca: "ICA", partnerMathletes: "Mathletes", lmsSource: "官方资料", divisionPrimary: "Primary {n}", divisionSecondary: "Secondary {n}", ariaPage: "{n}页", ariaGrades: "{grades}年级", englishEdition: "英文", brazilEdition: "巴西版 · 英语·葡萄牙语", unknown: "打开资料"
+    }
+  });
   const archiveAssetLabels = Object.freeze({
     p: "문제",
     s: "해설",
@@ -136,8 +173,79 @@
     "print-paper": "시험지 열기"
   });
   let publicArchive = null;
+  let archiveLoadState = "loading";
 
   function text(value) { return String(value || ""); }
+  function archiveText(key, values) {
+    const template = archiveCopy[archiveLocale][key] || "";
+    return template.replace(/\{(\w+)\}/g, function (_match, name) { return values && values[name] != null ? String(values[name]) : ""; });
+  }
+  function gradeText(grade) {
+    return grade === "all" ? archiveText("all") : grade === "K2" ? "K2" : archiveText("grade", { n: grade });
+  }
+  function setArchiveLocale(locale) {
+    if (!supportedLocales.includes(locale)) return;
+    archiveLocale = locale;
+    try { localStorage.setItem(archiveLocaleKey, locale); } catch (_error) {}
+    const url = new URL(window.location.href);
+    url.searchParams.set("locale", locale);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    renderArchiveChrome();
+    if (publicArchive) renderPublicArchive();
+  }
+  function grade6ContextUrl(path, params) {
+    const url = new URL(path, window.location.href);
+    url.searchParams.set("locale", archiveLocale);
+    ["study", "studyGrade"].forEach(function (key) {
+      const value = params.get(key);
+      if (value) url.searchParams.set(key, value);
+    });
+    return `${url.pathname.split("/").pop()}${url.search}`;
+  }
+  function renderGrade6Actions() {
+    const panel = document.getElementById("archive-grade6-links");
+    const actions = document.getElementById("archive-grade6-actions");
+    const show = state.archiveGrade === "6";
+    panel.hidden = !show;
+    panel.setAttribute("lang", archiveLocale === "en" ? "en" : archiveLocale === "zh-Hans" ? "zh-Hans-SG" : "ko");
+    if (!show) return;
+    const copy = archiveCopy[archiveLocale];
+    const params = new URLSearchParams(window.location.search);
+    actions.href = grade6ContextUrl("./sasmo-real-paper.html?audience=student", params);
+    actions.textContent = copy.grade6Scoring;
+    actions.setAttribute("aria-label", copy.grade6Scoring);
+  }
+  function renderArchiveChrome() {
+    const copy = archiveCopy[archiveLocale];
+    const section = document.getElementById("past-papers");
+    section.lang = archiveLocale === "en" ? "en" : archiveLocale === "zh-Hans" ? "zh-Hans-SG" : "ko";
+    document.getElementById("past-papers-heading").textContent = copy.heading;
+    document.getElementById("archive-lead").textContent = copy.lead;
+    document.getElementById("archive-languages").setAttribute("aria-label", copy.group);
+    document.querySelectorAll("[data-archive-locale]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.archiveLocale === archiveLocale));
+    });
+    document.getElementById("archive-grade-label").textContent = copy.filter;
+    renderArchiveFilter();
+    document.getElementById("archive-summary").textContent = archiveLoadState === "loading" ? copy.summaryLoading : archiveLoadState === "ready" ? document.getElementById("archive-summary").textContent : "";
+    const key = document.getElementById("archive-key");
+    key.setAttribute("aria-label", copy.keyLabel);
+    Array.from(key.children).forEach(function (item, index) {
+      const values = copy.key[index];
+      item.replaceChildren();
+      const bold = document.createElement("b");
+      bold.textContent = values[0];
+      item.append(bold, document.createTextNode(` ${values[1]}`));
+    });
+    if (archiveLoadState === "loading") document.getElementById("archive-status").textContent = copy.statusLoading;
+    else if (archiveLoadState === "error") document.getElementById("archive-status").textContent = copy.error;
+    else if (archiveLoadState === "invalid") document.getElementById("archive-status").textContent = copy.invalidError;
+    document.getElementById("archive-source-title").textContent = copy.sourceTitle;
+    document.getElementById("archive-source-copy").textContent = copy.sourceCopy;
+    const sourceLink = document.getElementById("archive-source-link");
+    sourceLink.replaceChildren(document.createTextNode(copy.sourceLink + " "), Object.assign(document.createElement("span"), { textContent: "↗" }));
+    renderGrade6Actions();
+  }
   function levelLabel(level) {
     const value = String(level);
     return value === "K2" ? "K2" : value.replace(/^G?/, "G");
@@ -380,7 +488,7 @@
     filter.replaceChildren();
     const all = document.createElement("option");
     all.value = "all";
-    all.textContent = "전체 학년";
+    all.textContent = archiveText("all");
     filter.append(all);
     const kindergarten = document.createElement("option");
     kindergarten.value = "K2";
@@ -389,7 +497,7 @@
     for (let grade = 1; grade <= 12; grade += 1) {
       const option = document.createElement("option");
       option.value = String(grade);
-      option.textContent = `Grade ${grade}`;
+      option.textContent = archiveText("grade", { n: grade });
       filter.append(option);
     }
     filter.value = state.archiveGrade;
@@ -402,12 +510,16 @@
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
     anchor.dataset.fileType = asset.type;
-    anchor.textContent = archiveAssetLabels[asset.type];
-    const pageLabel = Number.isInteger(asset.pages) ? `, ${asset.pages}쪽` : "";
-    const accessLabel = asset.access ? `, ${asset.access}` : "";
-    const gradeText = Array.isArray(record.grades) && record.grades.length > 1 ? `Grades ${record.grades.join("–")}` : `Grade ${record.grade}`;
-    const languageLabel = asset.language ? ` ${asset.language}` : "";
-    anchor.setAttribute("aria-label", `${record.year} ${gradeText}${languageLabel} ${anchor.textContent}${pageLabel}${accessLabel}`);
+    const pageLabel = Number.isInteger(asset.pages) ? `, ${archiveText("ariaPage", { n: asset.pages })}` : "";
+    const access = asset.type === "official-lms" ? "login or enrollment may be required" : asset.access;
+    const accessLabel = access ? `, ${archiveCopy[archiveLocale].access[access] || archiveCopy[archiveLocale].unknown}` : "";
+    const accessibleGrade = Array.isArray(record.grades) && record.grades.length > 1
+      ? archiveText("ariaGrades", { grades: record.grades.join("–") })
+      : gradeText(record.grade);
+    const languageLabel = record.sourceKind === "partner-paper" ? ` ${archiveText(record.partner === "ica" ? "englishEdition" : "brazilEdition")}`
+      : asset.language ? ` ${archiveText("englishEdition")}` : "";
+    anchor.textContent = archiveCopy[archiveLocale].labels[asset.type] || archiveCopy[archiveLocale].unknown;
+    anchor.setAttribute("aria-label", `${record.year} ${accessibleGrade}${languageLabel} ${anchor.textContent}${pageLabel}${accessLabel}`);
     return anchor;
   }
 
@@ -428,11 +540,12 @@
         year: record.year,
         grade: record.grade,
         grades: record.grades,
-        division: ica ? "영어" : "브라질판 · 영어·포르투갈어",
+        partner: record.partner || "mathletes",
+        division: ica ? "english" : "brazil",
         sourcePageUrl: ica ? "https://www.ica.net.pk/new/contest_detail.php?id=7" : "https://olimpiadasinternacionais.org/sasmo/",
         sourceKind: "partner-paper",
         sourceLabel: ica ? "ICA ↗" : "Mathletes ↗",
-        assets: [{ type: "print-paper", url: record.url, pages: record.pages, access: "A4 인쇄", language: ica ? "영어" : undefined }]
+        assets: [{ type: "print-paper", url: record.url, pages: record.pages, access: "A4 인쇄" }]
       };
     });
     const officialLms = publicArchive.officialLmsRecords.map(function (record) {
@@ -463,25 +576,25 @@
       return groups;
     }, {});
     const assetCount = records.reduce(function (total, record) { return total + record.assets.length; }, 0);
-    const gradeLabel = state.archiveGrade === "all" ? "전체 학년" : state.archiveGrade === "K2" ? "K2" : `Grade ${state.archiveGrade}`;
+    const gradeLabel = gradeText(state.archiveGrade);
     const coveredPairs = records.flatMap(record => matchingArchiveGrades(record).map(grade => `${record.year}:${grade}`));
     const yearGradeCount = new Set(coveredPairs).size;
-    summary.textContent = `${gradeLabel} · ${yearGradeCount}개 연도·학년 묶음 · 연결 자료 ${assetCount}개`;
-    status.textContent = records.length ? "아래에서 연도와 자료 종류를 고르세요." : `${gradeLabel}의 확인된 과거 원문 링크는 현재 자료실에 없습니다. 공식 SASMO 안내에서 제공 여부를 확인해 주세요.`;
+    summary.textContent = archiveText("groupCount", { grade: gradeLabel, n: yearGradeCount, assets: assetCount });
+    status.textContent = records.length ? archiveText("statusReady") : state.archiveGrade === "K2" ? archiveText("k2Empty") : archiveText("statusEmpty", { grade: gradeLabel });
     list.replaceChildren();
     if (!records.length) {
       const unavailable = document.createElement("article");
       unavailable.className = "archive-unavailable";
       const title = document.createElement("strong");
-      const detail = document.createElement("p");
       const official = document.createElement("a");
-      title.textContent = `${gradeLabel} 과거 원문 미확보`;
-      detail.textContent = "확인하지 못한 기출을 다른 학년 자료로 대체하거나 임의로 만들어 넣지 않습니다.";
+      title.textContent = state.archiveGrade === "K2" ? "" : archiveText("emptyTitle", { grade: gradeLabel });
       official.href = "https://sasmo.simcc.org/";
       official.target = "_blank";
       official.rel = "noopener noreferrer";
-      official.textContent = "SIMCC SASMO 공식 안내 ↗";
-      unavailable.append(title, detail, official);
+      official.textContent = archiveText("officialGuide");
+      official.setAttribute("aria-label", official.textContent);
+      if (title.textContent) unavailable.append(title);
+      unavailable.append(official);
       list.append(unavailable);
     }
     Object.keys(yearGroups).sort(function (left, right) { return Number(right) - Number(left); }).forEach(function (year) {
@@ -492,7 +605,7 @@
       const title = document.createElement("h3");
       const count = document.createElement("span");
       title.textContent = year;
-      count.textContent = `${new Set(yearGroups[year].flatMap(matchingArchiveGrades)).size}개 학년`;
+      count.textContent = archiveText("gradeCount", { n: new Set(yearGroups[year].flatMap(matchingArchiveGrades)).size });
       header.append(title, count);
       const rows = document.createElement("div");
       rows.className = "archive-records";
@@ -504,11 +617,15 @@
         label.className = "archive-record-label";
         const grade = document.createElement("strong");
         const division = document.createElement("small");
-        grade.textContent = Array.isArray(record.grades) && record.grades.length > 1 ? `Grade ${record.grades[0]}–${record.grades[record.grades.length - 1]}` : `Grade ${record.grade}`;
+        grade.textContent = Array.isArray(record.grades) && record.grades.length > 1
+          ? archiveText("grades", { a: record.grades[0], b: record.grades[record.grades.length - 1] })
+          : gradeText(record.grade);
         division.textContent = record.sourceKind === "official-lms"
-          ? "로그인 또는 과정 등록"
-          : record.sourceKind === "partner-paper" ? record.division
-            : record.division.startsWith("primary") ? `Primary ${record.division.replace("primary", "")}` : `Secondary ${record.division.replace("secondary", "")}`;
+          ? archiveCopy[archiveLocale].access["login or enrollment may be required"]
+          : record.sourceKind === "partner-paper" ? record.division === "english" ? archiveText("englishEdition") : archiveText("brazilEdition")
+            : record.division === "Official LMS" ? archiveText("lmsSource")
+              : record.division.startsWith("primary") ? archiveText("divisionPrimary", { n: record.division.slice(7) })
+                : record.division.startsWith("secondary") ? archiveText("divisionSecondary", { n: record.division.slice(9) }) : archiveText("unknown");
         label.append(grade, division);
         const links = document.createElement("div");
         links.className = "archive-file-links";
@@ -518,7 +635,9 @@
         source.href = record.sourcePageUrl;
         source.target = "_blank";
         source.rel = "noopener noreferrer";
-        source.textContent = record.sourceLabel;
+        source.textContent = record.sourceKind === "source-hosted-pdf" || record.sourceKind === "partner-paper" ? archiveText("sourcePage")
+            : archiveText("lmsSource");
+        source.setAttribute("aria-label", `${record.year} ${gradeText(record.grade)} ${source.textContent}`);
         row.append(label, links);
         if (record.sourceKind !== "official-lms") row.append(source);
         rows.append(row);
@@ -527,6 +646,7 @@
       list.append(section);
     });
     list.dataset.ready = "true";
+    renderGrade6Actions();
   }
 
   async function loadPublicArchive() {
@@ -537,10 +657,13 @@
       const data = await response.json();
       if (!validPublicArchive(data)) throw new Error("invalid archive metadata");
       publicArchive = data;
+      archiveLoadState = "ready";
       renderArchiveFilter();
       renderPublicArchive();
     } catch (error) {
-      status.textContent = "연도별 자료 목록을 불러오지 못했습니다. 아래 원본 색인에서 확인해 주세요.";
+      archiveLoadState = error && error.message === "invalid archive metadata" ? "invalid" : "error";
+      document.getElementById("archive-summary").textContent = "";
+      status.textContent = archiveLoadState === "invalid" ? archiveText("invalidError") : archiveText("error");
       document.getElementById("archive-year-list").dataset.ready = "error";
     }
   }
@@ -622,10 +745,12 @@
   }
   function bindEvents() {
     document.addEventListener("click", function (event) {
+      const archiveLanguage = event.target.closest("[data-archive-locale]");
       const level = event.target.closest("[data-level]");
       const goal = event.target.closest("[data-goal]");
       const role = event.target.closest("[data-role]");
       const roleJump = event.target.closest("[data-role-jump]");
+      if (archiveLanguage) setArchiveLocale(archiveLanguage.dataset.archiveLocale);
       if (level) updateLevel(level.dataset.level);
       if (goal) updateGoal(goal.dataset.goal);
       if (role) updateRole(role.dataset.role);
@@ -650,6 +775,7 @@
     });
   }
   function initialize() {
+    renderArchiveChrome();
     renderDomains();
     renderSourceInventory();
     renderDiagnosticEvidence();

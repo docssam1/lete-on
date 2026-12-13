@@ -281,7 +281,7 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
     const link = page.locator(`a[href="https://drive.google.com/file/d/${paper.id}/view"]`);
     assert.equal(await link.count(), 1);
     assert.equal(await link.textContent(), "시험지 열기");
-    assert.equal(await link.getAttribute("aria-label"), `${paper.year} Grade 6 시험지 열기, ${paper.pages}쪽, A4 인쇄`);
+    assert.equal(await link.getAttribute("aria-label"), `${paper.year} Grade 6 브라질판 · 영어·포르투갈어 시험지 열기, ${paper.pages}쪽, A4 인쇄`);
     assert.equal(await link.getAttribute("target"), "_blank");
     assert.match(await link.getAttribute("rel"), /noopener/);
     assert.match(await link.getAttribute("rel"), /noreferrer/);
