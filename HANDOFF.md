@@ -1,3 +1,10 @@
+### 2026-12-13 · SASMO 6학년 공식 결과표와 2026 수상 기준
+
+- 2019–2026년 Grade 6 자료실에서 해당 연도의 주최 측 결과표를 연다. 2026년 링크는 주최 측 최종 발표 목록의 6학년 자료를 연다. 2019·2020·2023년 채점 결과에서도 같은 회차의 결과표를 열 수 있다. 각 회차에서 결과표, 시험지와 A4 답안지를 바로 열 수 있다. [지필드 SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6&locale=ko#past-papers) · [SIMCC 과거 결과](https://sasmo.simcc.org/sasmo-past-year-results/) · [SIMCC 2026 결과](https://sasmo.simcc.org/sasmo-results/)
+- 2026 안내를 펼치면 금상 상위 8%, 은상 다음 12%, 동상 다음 20%, 장려상 다음 10%와 주최 측 응시 집단 분류 기준을 확인한다. 개인 성적표는 SIMCC 포털에서 확인한다. 공식 수상은 실제 응시 성적과 주최 측 기준으로 결정된다. Apple Vision으로 공식 안내 이미지를 읽고 지역 주최처의 2026 안내서 8·11쪽과 대조했다. [SIMCC 수상 안내](https://sasmo.simcc.org/) · [2026 안내서 8쪽](https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6abb45ca0c36a4.16093419.pdf#page=8) · [SIMCC 개인 성적표 포털](https://form.simcc.org/login-page/)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 세 언어와 320·740·1280px 화면, 8회차 링크의 출처·학년, 키보드와 언어 전환, 실제 2020·2023년 채점 결과와 판서를 대조했다. 회귀 34건이 통과했고 공개용 2019 보호 채점팩 관련 6건은 제외했다. 2019 외장 교사용 검수판은 실제 기출로 검증했다.
+- 메인 `ab78cecd1`을 배포했다. 공개 파일 6개의 SHA-256과 운영 사이트의 회차별 공식 결과 링크, 한국어·영어·싱가포르 중국어, 실제 채점 흐름을 다시 확인했다. 검수 기록은 외장 `.scratch/boarding-sasmo-cohort-source-20261213`에 있다. 2020·2021년 결과표의 순위·수상 열과 원점수 열 미확보를 확인하고 검수용 사본을 지웠다. 2024–2026년 같은 판본 공식 답안표와 MAA 2026/2027 공개 점수별 분포는 확보가 남았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49086831786) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
 ### 2026-12-13 · SASMO Grade 6 같은 탭에서 답안 이어 쓰기
 
 - 학생용 SASMO 6학년 채점에서 고른 답과 입력 중인 숫자·분수를 회차별로 임시 보관한다. 같은 탭을 새로고침한 뒤 해당 시험지 PDF와 검증 채점팩을 다시 열면 답안이 복원된다. 시험지와 채점팩은 기존 SHA-256 대조를 거친다. 교사용 화면에는 임시 저장이 적용되지 않는다. [SASMO Grade 6 채점](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo-real-paper.html?year=2023&locale=ko)
