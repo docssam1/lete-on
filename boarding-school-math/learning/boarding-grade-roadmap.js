@@ -64,7 +64,10 @@
     })
   ]);
   const grade7StatisticsMockResources = Object.freeze([
-    Object.freeze({ title: { ko: "7.SP.C 확률과 결과의 목록 모의고사 · 1회", en: "7.SP.C Probability and possible outcomes · Mock exam 1", "zh-Hans": "7.SP.C 概率与可能结果 · 模拟测验第1套" }, url: "./grade7-sp-c-mock-exam.html?locale=ko" })
+    Object.freeze({ title: { ko: "7.SP.A 표본과 모집단 모의고사", en: "7.SP.A Samples and Populations Mock Exam", "zh-Hans": "7.SP.A 样本与总体模拟测验" }, url: "./grade7-sp-a-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "7.SP.B 두 집단의 분포 비교 모의고사", en: "7.SP.B Comparing Two Distributions Mock Exam", "zh-Hans": "7.SP.B 比较两组数据分布模拟测验" }, url: "./grade7-sp-b-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "7.SP.C 확률과 결과의 목록 모의고사 · 1회", en: "7.SP.C Probability and possible outcomes · Mock exam 1", "zh-Hans": "7.SP.C 概率与可能结果 · 模拟测验第1套" }, url: "./grade7-sp-c-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "7.SP.C 확률 모형과 모의실험 모의고사", en: "7.SP.C Probability Models and Simulation Mock Exam", "zh-Hans": "7.SP.C 概率模型与模拟试验模拟测验" }, url: "./grade7-sp-c-models-mock-exam.html?locale=ko" })
   ]);
 
   const grade7Stops = Object.freeze([

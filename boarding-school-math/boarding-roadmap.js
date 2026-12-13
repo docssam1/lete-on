@@ -830,7 +830,7 @@
     $("competition-amc10-mock-route").hidden = !gradeNine;
     $("competition-amc8-mock-route").hidden = !gradeAMC8Route;
     const locale = currentCompetitionLocale();
-    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link", "grade7-g-a-mock-link", "grade7-g-b-mock-link"].forEach(function (id) {
+    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link", "grade7-g-a-mock-link", "grade7-g-b-mock-link", "grade7-sp-a-mock-link", "grade7-sp-b-mock-link", "grade7-sp-c-models-mock-link"].forEach(function (id) {
       const link = $(id);
       if (!link) return;
       const url = new URL(link.getAttribute("href"), location.href);

@@ -5,6 +5,7 @@
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const expressionsMock = ["7.EE.A", "7.EE.B"].includes(exam.clusterId);
   const geometryMock = ["7.G.A", "7.G.B"].includes(exam.clusterId);
+  const localizedUnitMock = geometryMock || ["7.SP.A", "7.SP.B", "7.SP.C.models"].includes(exam.clusterId);
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
   const studyTopics = ["7.NS.A", "7.RP.A", "7.SP.C"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
     ? window.GFIELDGrade7NSAStudyTopics : null;
@@ -71,7 +72,7 @@
     return value[locale] || value[locale === "zh-Hans" ? "zh" : locale] || value.ko || value.en || "";
   }
   function questionText(value) {
-    if (geometryMock) return localized(value, activeLocale());
+    if (localizedUnitMock) return localized(value, activeLocale());
     return expressionsMock && typeof value?.ko === "string" ? value.ko : localized(value);
   }
   let secondsLeft = exam.durationMinutes * 60;
@@ -244,6 +245,56 @@
   function createQuestionFigure(item) {
     const data = item && item.figure;
     const supportedKinds = ["prism-parallel-base", "prism-opposite-edges", "rectangle-corner-cut"];
+    const dotPlot = item && item.dotPlot;
+    if (localizedUnitMock && dotPlot && Array.isArray(dotPlot.groups) && dotPlot.groups.length === 2 &&
+        dotPlot.groups.every(group => Array.isArray(group) && group.length === 6 && group.every(value => Number.isSafeInteger(value) && value >= 0 && value <= 100)) && dotPlot.alt && typeof dotPlot.alt === "object") {
+      const alt = localized(dotPlot.alt, activeLocale());
+      if (!alt) return null;
+      const figure = document.createElement("figure");
+      figure.className = "mock-question-figure mock-dot-plot";
+      figure.setAttribute("role", "img");
+      figure.setAttribute("aria-label", alt);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 360 150");
+      svg.setAttribute("width", "360");
+      svg.setAttribute("height", "150");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      function add(name, attributes) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+        svg.append(node);
+        return node;
+      }
+      const groups = dotPlot.groups;
+      const values = groups.flat();
+      const low = Math.min(...values);
+      const high = Math.max(...values);
+      const step = Math.max(1, Math.ceil((high - low) / 8));
+      const min = Math.floor(low / step) * step;
+      const max = Math.ceil(high / step) * step;
+      const left = 38;
+      const right = 342;
+      const x = value => left + ((value - min) / Math.max(max - min, step)) * (right - left);
+      ["A", "B"].forEach((label, row) => {
+        const base = 50 + row * 58;
+        add("text", { x: 4, y: base + 4, "font-size": 13, "text-anchor": "start" }).textContent = label;
+        add("line", { x1: left, y1: base, x2: right, y2: base, stroke: "#39495b", "stroke-width": 1.5 });
+        for (let tick = min; tick <= max; tick += step) {
+          const px = x(tick);
+          add("line", { x1: px, y1: base - 4, x2: px, y2: base + 4, stroke: "#39495b", "stroke-width": 1 });
+          add("text", { x: px, y: base + 19, "font-size": 13, "text-anchor": "middle" }).textContent = String(tick);
+        }
+        const counts = new Map();
+        groups[row].forEach(value => {
+          const stack = counts.get(value) || 0;
+          counts.set(value, stack + 1);
+          add("circle", { cx: x(value), cy: base - 9 - stack * 10, r: 4, fill: "#60418f", stroke: "#38265b", "stroke-width": .7 });
+        });
+      });
+      figure.append(svg);
+      return figure;
+    }
     if (!geometryMock || !data || !supportedKinds.includes(data.kind) || !data.alt || typeof data.alt !== "object") return null;
     const locale = activeLocale();
     const alt = localized(data.alt, locale);
@@ -297,7 +348,7 @@
     const header = document.createElement("header");
     const number = document.createElement("strong");
     number.id = `mock-question-number-${item.id}`;
-    number.textContent = geometryMock ? localeCopy[activeLocale()].question(index + 1) : `문항 ${index + 1}`;
+    number.textContent = localizedUnitMock ? localeCopy[activeLocale()].question(index + 1) : `문항 ${index + 1}`;
     const scope = document.createElement("span");
     scope.textContent = `${item.standard} · ${questionText(item.focus)}`;
     header.append(number, scope);
@@ -352,7 +403,7 @@
     card.append(choices);
     return card;
   }
-  if (expressionsMock || geometryMock) window.GFIELDGrade7MockQuestionCard = createQuestion;
+  if (expressionsMock || localizedUnitMock) window.GFIELDGrade7MockQuestionCard = createQuestion;
   function createDataTable(data) {
     if (!data || !Array.isArray(data.headers) || !Array.isArray(data.rows)) return null;
     const wrapper = document.createElement("div");
@@ -389,7 +440,7 @@
     return wrapper;
   }
   function updateProgress() {
-    progress.textContent = geometryMock
+    progress.textContent = localizedUnitMock
       ? localeCopy[activeLocale()].progress(answers.size, exam.items.length)
       : `${answers.size} / ${exam.items.length} 응답`;
   }
@@ -490,7 +541,15 @@
       "7.G.A.3": ["입체도형의 단면", "Cross-sections of solids", "立体图形的截面"],
       "7.G.B.4": ["원주율·원주와 넓이", "Pi, circumference, and area", "圆周率、周长与面积"],
       "7.G.B.5": ["각의 관계와 방정식", "Angle relationships and equations", "角的关系与方程"],
-      "7.G.B.6": ["도형의 넓이와 부피", "Areas and volumes of figures", "图形的面积与体积"]
+      "7.G.B.6": ["도형의 넓이와 부피", "Areas and volumes of figures", "图形的面积与体积"],
+      "7.SP.A.1": ["무작위 추출과 대표성", "Random samples and representativeness", "随机抽样与代表性"],
+      "7.SP.A.2": ["모집단 추정과 표본 간 차이", "Population estimates and sampling variability", "总体估计与抽样变异"],
+      "7.SP.B.3": ["분포의 겹침과 산포", "Overlap and spread of two distributions", "两组分布的重叠与离散程度"],
+      "7.SP.B.4": ["중심과 산포로 두 집단 비교", "Comparing two groups using center and spread", "用中心和离散程度比较两组数据"],
+      "7.SP.C.5": ["확률의 범위", "Probability as a number from 0 to 1", "概率介于0与1之间"],
+      "7.SP.C.6": ["실험으로 확률 추정", "Estimate probability from experiments", "用实验估计概率"],
+      "7.SP.C.7b": ["관찰 빈도에서 확률 모형 만들기", "Building an observed probability model", "根据观测频率建立概率模型"],
+      "7.SP.C.8c": ["모의실험으로 복합 사건 분석", "Analyze compound events with simulations", "用模拟实验分析复合事件"]
     };
     function standardTitle(code, locale) {
       const index = locale === "en" ? 1 : locale === "zh-Hans" ? 2 : 0;
@@ -508,7 +567,7 @@
     const heading = document.createElement("p");
     heading.className = "mock-kicker";
     heading.id = "mock-results-kicker";
-    heading.textContent = geometryMock ? (timeExpired ? localeCopy[activeLocale()].expired : localeCopy[activeLocale()].submitted)
+    heading.textContent = localizedUnitMock ? (timeExpired ? localeCopy[activeLocale()].expired : localeCopy[activeLocale()].submitted)
       : timeExpired ? "제한 시간 종료 · 결과" : "제출 완료 · 결과";
     const title = document.createElement("h2");
     title.id = "mock-results-title";
@@ -521,11 +580,11 @@
     const scoreNumber = document.createElement("strong");
     scoreNumber.textContent = `${correctCount} / ${exam.items.length}`;
     const scoreCaption = document.createElement("span");
-    scoreCaption.textContent = geometryMock ? localeCopy[activeLocale()].scoreCaption(answers.size) : `이번 회차 정답 · ${answers.size}문항 응답`;
+    scoreCaption.textContent = localizedUnitMock ? localeCopy[activeLocale()].scoreCaption(answers.size) : `이번 회차 정답 · ${answers.size}문항 응답`;
     score.append(scoreNumber, scoreCaption);
     const boundary = document.createElement("p");
     boundary.className = "mock-result-boundary";
-    boundary.textContent = geometryMock && !exam.rangeNote
+    boundary.textContent = localizedUnitMock && !exam.rangeNote
       ? attemptId ? savedResult ? localeCopy[activeLocale()].boundarySaved : localeCopy[activeLocale()].boundaryUnsaved
         : savedResult ? localeCopy[activeLocale()].boundarySavedNoAttempt : localeCopy[activeLocale()].boundaryUnsavedNoAttempt
       : exam.rangeNote ? questionText(exam.rangeNote) : attemptId
@@ -540,10 +599,10 @@
     const standardScores = standardResults.map(function (standard) {
       const article = document.createElement("article");
       const label = document.createElement("strong");
-      const scoreLocale = geometryMock ? activeLocale() : document.documentElement.lang === "en-SG" ? "en" : document.documentElement.lang;
+      const scoreLocale = localizedUnitMock ? activeLocale() : document.documentElement.lang === "en-SG" ? "en" : document.documentElement.lang;
       label.textContent = `${standard.id}${standardTitle(standard.id, scoreLocale) ? ` · ${standardTitle(standard.id, scoreLocale)}` : ""}`;
       const count = document.createElement("span");
-      count.textContent = geometryMock ? localeCopy[activeLocale()].score(standard.correct, standard.total) : `${standard.correct} / ${standard.total} 정답`;
+      count.textContent = localizedUnitMock ? localeCopy[activeLocale()].score(standard.correct, standard.total) : `${standard.correct} / ${standard.total} 정답`;
       if (practicePlan) count.dataset.contentOriginal = "";
       article.append(label, count);
       standards.append(article);
@@ -553,15 +612,15 @@
     const nextStudy = document.createElement("section");
     nextStudy.className = "mock-next-study";
     const nextStudyHeading = document.createElement("h3");
-    nextStudyHeading.textContent = geometryMock
+    nextStudyHeading.textContent = localizedUnitMock
       ? needsReview ? localeCopy[activeLocale()].reviewNext : localeCopy[activeLocale()].explainNext
       : needsReview ? "다시 확인할 개념 이어서 풀기" : "풀이를 설명하고 한 걸음 더 풀기";
     const nextStudyCopy = document.createElement("p");
-    const missedMessage = geometryMock ? localeCopy[activeLocale()].missedMessage : practicePlan ? "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요."
+    const missedMessage = localizedUnitMock ? localeCopy[activeLocale()].missedMessage : practicePlan ? "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요."
       : "틀렸거나 비워 둔 문항은 복습할 문제를 찾는 표시예요. 점수로 실력이나 등급을 정하지 않고, 같은 범위의 단원 연습으로 이어갑니다.";
     nextStudyCopy.textContent = needsReview ? missedMessage
       : exam.allCorrectCopy ? questionText(exam.allCorrectCopy)
-        : geometryMock ? localeCopy[activeLocale()].allCorrect
+        : localizedUnitMock ? localeCopy[activeLocale()].allCorrect
           : "이번 회차의 모든 문항을 맞혔어요. 이 결과만으로 전체 영역의 숙달을 판단하지 않고, 풀이 설명과 새로운 문제로 이어갑니다.";
     const resultContent = [nextStudyHeading, nextStudyCopy];
     if (reviewFocuses.length && !practicePlan) {
@@ -602,7 +661,7 @@
       nextStudyUrl.searchParams.set("mockWrongQuestions", wrongItems.map(function (entry) { return entry.number; }).join(","));
       nextStudyLink.href = nextStudyUrl.href;
     }
-    nextStudyLink.textContent = geometryMock ? localeCopy[activeLocale()].workbook
+    nextStudyLink.textContent = localizedUnitMock ? localeCopy[activeLocale()].workbook
       : exam.nextStudyLabel || `${exam.clusterId} 단원 워크북으로 이어서 풀기 →`;
     resultContent.push(nextStudyLink);
     if (savedResult) {
@@ -610,7 +669,7 @@
       roadmapLink.className = "mock-roadmap-result-link";
       const roadmapSection = ["gfield-amc12-concept-mock-v1", "gfield-amc10-concept-mock-v1", "gfield-grade7-amc8-style-mock-v2"].includes(exam.id) || exam.clusterId === "AMC8" ? "competition-diagnostic" : "grade-practice";
       roadmapLink.href = `./boarding-roadmap.html?grade=${encodeURIComponent(exam.grade || 7)}#${roadmapSection}`;
-      roadmapLink.textContent = geometryMock ? localeCopy[activeLocale()].roadmap : "로드맵에서 내 모의고사 기록 보기 →";
+      roadmapLink.textContent = localizedUnitMock ? localeCopy[activeLocale()].roadmap : "로드맵에서 내 모의고사 기록 보기 →";
       resultContent.push(roadmapLink);
     }
     const studyPlan = createGrade7StudyPlan(reviewFocuses, attemptId);
@@ -628,14 +687,14 @@
       article.id = `mock-result-${item.id}`;
       article.tabIndex = -1;
       const itemTitle = document.createElement("h3");
-      itemTitle.textContent = geometryMock
+      itemTitle.textContent = localizedUnitMock
         ? localeCopy[activeLocale()].questionTitle(index + 1, item.standard, questionText(item.focus))
         : `문항 ${index + 1} · ${item.standard} · ${questionText(item.focus)}`;
       const dataTable = createDataTable(item.dataTable);
       const chosen = document.createElement("p");
       chosen.className = "mock-review-answer";
       const reviewLocale = document.documentElement.lang === "en-SG" ? "en" : localeCopy[document.documentElement.lang] ? document.documentElement.lang : "ko";
-      const reviewText = localeCopy[geometryMock ? reviewLocale : expressionsMock ? "ko" : reviewLocale];
+      const reviewText = localeCopy[localizedUnitMock ? reviewLocale : expressionsMock ? "ko" : reviewLocale];
       const responseLabel = response === undefined ? reviewText.unanswered : `${reviewText.yourAnswer} ${labels[response]}`;
       chosen.append(document.createTextNode(`${responseLabel} · ${reviewText.answer} ${labels[item.answer]} `));
       const answerValue = document.createElement("span");
@@ -661,7 +720,7 @@
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "primary-action";
-    retry.textContent = geometryMock ? localeCopy[activeLocale()].retry : "한 번 더 풀기";
+    retry.textContent = localizedUnitMock ? localeCopy[activeLocale()].retry : "한 번 더 풀기";
     retry.addEventListener("click", function () {
       if (attemptKey) {
         try { sessionStorage.removeItem(attemptKey); } catch (_error) { /* Storage may be unavailable. */ }
@@ -787,7 +846,7 @@
     else renderResults(false);
   });
   updateProgress();
-  if (geometryMock) {
+  if (localizedUnitMock) {
     const languageNames = { ko: "언어", en: "Language", "zh-Hans": "语言" };
     function setGeometryLanguage(locale) {
       document.title = `${localized(exam.title, locale)} · G·MAP`;

@@ -116,6 +116,9 @@
     "7.SP.C": course("grade7-sp-c-mock-exam.html", "sp-c-m", [
       "g7spc-01", "g7spc-02", "g7spc-03", "g7spc-04", "g7spc-05", "g7spc-06", "g7spc-07", "g7spc-08"
     ], []),
+    "7.SP.A": course("grade7-sp-a-mock-exam.html", "sp-a-m", ["g7spa-01", "g7spa-02", "g7spa-03", "g7spa-04", "g7spa-05", "g7spa-06", "g7spa-07", "g7spa-08"], []),
+    "7.SP.B": course("grade7-sp-b-mock-exam.html", "sp-b-m", ["g7spb-01", "g7spb-02", "g7spb-03", "g7spb-04", "g7spb-05", "g7spb-06", "g7spb-07", "g7spb-08"], []),
+    "7.SP.C.models": course("grade7-sp-c-models-mock-exam.html", "sp-cm-m", ["g7spcm-01", "g7spcm-02", "g7spcm-03", "g7spcm-04", "g7spcm-05", "g7spcm-06", "g7spcm-07", "g7spcm-08"], []),
     "7.EE.A": course("grade7-ee-a-mock-exam.html", "ee-a-m", [
       "g7eea-01", "g7eea-02", "g7eea-03", "g7eea-04", "g7eea-05", "g7eea-06", "g7eea-07", "g7eea-08"
     ], []),

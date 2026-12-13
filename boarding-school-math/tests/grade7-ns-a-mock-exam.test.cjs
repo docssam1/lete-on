@@ -40,6 +40,30 @@ test.after(async function () {
   if (server) await new Promise(function (resolve) { server.close(resolve); });
 });
 
+test("statistics plots and simulation solutions agree with their displayed observations", function () {
+  const forms = require("../grade7-sp-unit-mock-bank.js");
+  const comparison = forms["7.SP.B"].items.find(item => item.id === "sp-b-m04");
+  const [first, second] = comparison.dotPlot.groups;
+  assert.deepEqual(first.map(value => value + 1), second);
+  const shared = Array.from(new Set(first.filter(value => second.includes(value))));
+  assert.deepEqual(shared, [4, 5, 6]);
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    const values = comparison.choices[comparison.answer][locale].match(/\d+/g).map(Number);
+    assert.deepEqual(values.slice(-3), shared);
+  }
+
+  const simulation = forms["7.SP.C.models"].items.find(item => item.id === "sp-cm-m08");
+  const pairs = simulation.prompt.en.match(/\b\d{2}\b/g);
+  assert.equal(pairs.length, 10);
+  assert.ok(pairs.includes("02") && pairs.includes("09"));
+  const successes = pairs.filter(pair => Array.from(pair).filter(digit => Number(digit) <= 3).length === 1);
+  assert.deepEqual(successes, ["15", "37", "62", "91", "09", "28"]);
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    assert.deepEqual(simulation.solution[locale].split(/[.;。]/)[0].replace(/\d+\/\d+/g, "").match(/\d{2}/g), successes);
+    assert.match(simulation.choices[simulation.answer][locale], /6\/10/);
+  }
+});
+
 test("the original mock covers the declared Grade 7 rational-number standards with unique, keyed items", function () {
   assert.equal(exam.id, "gfield-grade7-ns-a-mock-v1");
   assert.equal(exam.durationMinutes, 40);

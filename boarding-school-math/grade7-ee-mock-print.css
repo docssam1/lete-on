@@ -161,6 +161,13 @@
     width: min(48mm, 100%) !important;
     max-height: 22mm;
   }
+  .ee-exam-print-question .mock-dot-plot {
+    width: min(80mm, 100%);
+  }
+  .ee-exam-print-question .mock-dot-plot svg {
+    width: 100% !important;
+    max-height: 34mm;
+  }
   .ee-exam-print-option {
     min-width: 0;
     display: flex !important;

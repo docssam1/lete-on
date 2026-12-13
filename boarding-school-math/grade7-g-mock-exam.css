@@ -33,3 +33,6 @@
   stroke-width: 1.4;
   stroke-dasharray: 4 3;
 }
+
+.mock-question-figure.mock-dot-plot { width: min(100%, 320px); }
+.mock-dot-plot svg { width: 100%; max-height: 136px; }

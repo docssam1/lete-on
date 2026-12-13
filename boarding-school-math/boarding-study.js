@@ -319,7 +319,10 @@
       "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
       "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } },
       "7.G.A": { page: "grade7-g-a-mock-exam.html", title: { ko: "축척·삼각형·단면 모의고사 풀기", en: "Take the Scale, Triangles and Cross Sections mock exam", "zh-Hans": "参加比例图、三角形与截面模拟测验" } },
-      "7.G.B": { page: "grade7-g-b-mock-exam.html", title: { ko: "원·각·넓이와 부피 모의고사 풀기", en: "Take the Circles, Angles, Area and Volume mock exam", "zh-Hans": "参加圆、角、面积与体积模拟测验" } }
+      "7.G.B": { page: "grade7-g-b-mock-exam.html", title: { ko: "원·각·넓이와 부피 모의고사 풀기", en: "Take the Circles, Angles, Area and Volume mock exam", "zh-Hans": "参加圆、角、面积与体积模拟测验" } },
+      "7.SP.A": { page: "grade7-sp-a-mock-exam.html", title: { ko: "표본과 모집단 모의고사 풀기", en: "Take the Samples and Populations mock exam", "zh-Hans": "参加样本与总体模拟测验" } },
+      "7.SP.B": { page: "grade7-sp-b-mock-exam.html", title: { ko: "두 집단의 분포 비교 모의고사 풀기", en: "Take the Comparing Two Distributions mock exam", "zh-Hans": "参加比较两组数据分布模拟测验" } },
+      "7.SP.C.models": { page: "grade7-sp-c-models-mock-exam.html", title: { ko: "확률 모형과 모의실험 모의고사 풀기", en: "Take the Probability Models and Simulation mock exam", "zh-Hans": "参加概率模型与模拟试验模拟测验" } }
     };
     if (mockRoutes[item.id]) {
       const exam = mockRoutes[item.id];

@@ -449,9 +449,9 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.equal(await page.locator("#route-check-block").isVisible(), true);
   assert.equal(await page.locator("#competition-diagnostic .map-head h2").innerText(), "지필드 모의고사 · 경시 연습");
   assert.match(await page.locator("#competition-diagnostic .map-head > p").innerText(), /지필드가 직접 만든 모의고사를 풀고.*문항별 결과와 오답 이유/);
-  assert.equal(await page.locator(".competition-own-mocks article").count(), 7);
+  assert.equal(await page.locator(".competition-own-mocks article").count(), 8);
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-sp-a-mock-exam.html?locale=ko", "./grade7-sp-b-mock-exam.html?locale=ko", "./grade7-sp-c-models-mock-exam.html?locale=ko", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
@@ -468,7 +468,7 @@ test("roadmap mock catalog lists GFIELD-authored assessment routes", async funct
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-sp-a-mock-exam.html?locale=ko", "./grade7-sp-b-mock-exam.html?locale=ko", "./grade7-sp-c-models-mock-exam.html?locale=ko", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input:visible").count(), 0);
@@ -529,7 +529,10 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./algebra1-workbook.html",
     "./geometry-workbook.html",
+    "./grade7-sp-a-mock-exam.html?locale=ko",
+    "./grade7-sp-b-mock-exam.html?locale=ko",
     "./grade7-sp-c-mock-exam.html?locale=ko",
+    "./grade7-sp-c-models-mock-exam.html?locale=ko",
     "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",

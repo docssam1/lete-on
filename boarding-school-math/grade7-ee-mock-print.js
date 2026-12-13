@@ -3,15 +3,15 @@
 
   const exam = window.GFIELDGrade7UnitMock;
   const renderer = window.GFIELDGrade7MockQuestionCard;
-  const supportedClusters = new Set(["7.EE.A", "7.EE.B", "7.G.A", "7.G.B"]);
+  const supportedClusters = new Set(["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C.models"]);
   if (!exam || !supportedClusters.has(exam.clusterId) || !Array.isArray(exam.items) ||
-      exam.items.length !== 8 || typeof renderer !== "function" || !exam.title ||
+      exam.items.length !== 8 || !Array.isArray(exam.standards) || typeof renderer !== "function" || !exam.title ||
       !document.querySelector(".mock-header") || document.getElementById("ee-print-exam")) return;
 
   const ids = exam.items.map(item => item && item.id);
   if (ids.some(id => typeof id !== "string" || !id) || new Set(ids).size !== ids.length ||
       exam.items.some(item => !Array.isArray(item.choices) || !item.choices.length ||
-        typeof item.standard !== "string" || !item.standard.startsWith(`${exam.clusterId}.`))) return;
+        !exam.standards.includes(item.standard))) return;
 
   const copy = {
     ko: {
