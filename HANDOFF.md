@@ -1,3 +1,10 @@
+### 2026-12-13 · SASMO Grade 6 같은 탭에서 답안 이어 쓰기
+
+- 학생용 SASMO 6학년 채점에서 고른 답과 입력 중인 숫자·분수를 회차별로 임시 보관한다. 같은 탭을 새로고침한 뒤 해당 시험지 PDF와 검증 채점팩을 다시 열면 답안이 복원된다. 시험지와 채점팩은 기존 SHA-256 대조를 거친다. 교사용 화면에는 임시 저장이 적용되지 않는다. [SASMO Grade 6 채점](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo-real-paper.html?year=2023&locale=ko)
+- 첫 응시 성적과 오답·미응답 번호는 기존대로 저장한다. 브라우저 세션에 임시 보관하는 값은 학생이 입력한 답이다. ‘이 기기의 진단 내용 지우기’를 확인하면 같은 탭의 SASMO 임시 답안을 함께 지운다.
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 실제 2020·2023 시험지와 채점팩으로 회차 분리와 78/85점 채점, 오답 판서·유사문제, 한국어·영어·싱가포르 중국어, 320px·740px·1280px를 검수했다. 다른 회차 PDF와 손상된 저장값, 저장 차단을 시험했다. 회귀 52건을 통과했고, 공개 2019 등록 채점팩과 옛 교사용 화면이 필요한 6건은 제외했다. 2019 교사용 외장 검수판에서 실제 63/70점 및 임시 답안 미저장을 별도로 확인했다.
+- 메인 `cdf29aa4f`을 배포했다. 공개 파일 3개의 SHA-256과 실제 두 회차의 세 언어 답안 복원·채점·판서를 다시 확인했다. 근거는 외장 `.scratch/boarding-sasmo-answer-draft-20261213`에 있다. 같은 판본의 공식 정답표 대조가 남은 2024–2026년은 시험지 자료실에서 열린다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49085711477)
+
 ### 2026-12-13 · 매쓰 캥거루 학년·회차 선택과 답안 복원
 
 - 보딩 로드맵의 매쓰 캥거루 버튼에서 학생 학년과 화면 언어를 이어 받아 지필드 기출 화면을 연다. Grade 3–12와 2019–2026년을 버튼으로 고른다. 같은 회차의 공식 시험지와 정답표, 지필드 그림판서를 연결한다. [Grade 7 매쓰 캥거루](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&locale=ko)
