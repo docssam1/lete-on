@@ -72,6 +72,7 @@
   const runtimeNote = document.getElementById("runtime-note");
   const paperHistory = document.getElementById("paper-history");
   const paperHistoryRecords = document.getElementById("paper-history-records");
+  const answerDraftPrefix = "gfield-sasmo-answer-draft-v1:";
 
   const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const historicalPaper = form.year === 2019;
@@ -330,6 +331,7 @@
     ["learning-plan-nav", "plan-link"].forEach(function (id) { document.getElementById(id).href = planUrl.href; });
   }
   document.getElementById("setup-label").textContent = pageAudience === "teacher" ? "TEACHER SETUP" : "STUDENT SETUP";
+  document.getElementById("answer-draft-note").hidden = pageAudience !== "student" || Boolean(privateRuntime);
   updateBlankAnswerSheetLink();
   if (pageAudience === "teacher") {
     document.getElementById("question-review-summary").textContent = "교사용 문항별 득점·관찰표와 복습 열기";
@@ -629,8 +631,9 @@
     document.getElementById("answer-status").textContent = enabled ? "답을 입력한 뒤 채점하세요. 미입력 문항은 빈칸으로 처리됩니다." : privateRuntime ? "검증된 로컬 학습 자료를 연결하는 중입니다." : `${form.year} 시험지 PDF와 채점팩을 모두 선택하세요.`;
   }
   function updateDiagnosticReady() {
-    const ready = Boolean(activePack && activePdf && paperFingerprint && paperFingerprint === activePack.paper.sourceFingerprintSha256);
+    const ready = originalDiagnosticReady();
     setAnswerInputsEnabled(ready);
+    if (ready) restoreAnswerDraft();
     if (ready) {
       let detail = "시험지와 25문항 채점팩을 확인했습니다.";
       if (historicalPaper) detail = "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.";
@@ -651,6 +654,60 @@
       const input = answerForm.querySelector(`input[name="q${number}"]`);
       return input ? input.value.trim() : "";
     });
+  }
+  function answerDraftKey() {
+    return answerDraftPrefix + JSON.stringify([form.formId, form.formVersion, form.sourceFingerprintSha256, form.packFingerprintSha256]);
+  }
+  function validAnswerDraft(value) {
+    return Array.isArray(value) && value.length === session.ITEM_COUNT
+      && value.every(function (answer, index) {
+        return index < 15 ? typeof answer === "string" && answer.length <= 200 && (answer === "" || /^[A-E]$/u.test(answer))
+          : validCoordinateDraft(answer);
+      });
+  }
+  function diagnosticReady() {
+    return originalDiagnosticReady() && pdfStage.dataset.ready === "true";
+  }
+  function originalDiagnosticReady() {
+    if (!activePdf || !activePack || !paperFingerprint || paperFingerprint !== form.sourceFingerprintSha256
+      || activePack.paper.sourceFingerprintSha256 !== paperFingerprint) return false;
+    return true;
+  }
+  function validCoordinateDraft(answer) {
+    return typeof answer === "string" && answer.length <= 64 && /^[0-9/.,+\-−±\s]*$/u.test(answer);
+  }
+  function restoreAnswerDraft() {
+    if (privateRuntime || pageAudience !== "student" || !diagnosticReady()) return;
+    let saved;
+    try { saved = window.sessionStorage.getItem(answerDraftKey()); } catch (_error) { return; }
+    if (saved == null) return;
+    try {
+      const draft = JSON.parse(saved);
+      if (!validAnswerDraft(draft)) return;
+      draft.forEach(function (answer, index) {
+        const number = index + 1;
+        if (!answer) return;
+        if (number <= 15) {
+          const selected = answerForm.querySelector(`input[name="q${number}"]:checked`);
+          if (!selected) answerForm.querySelector(`input[name="q${number}"][value="${answer}"]`).checked = true;
+        } else {
+          const input = answerForm.querySelector(`input[name="q${number}"]`);
+          if (input && !input.value) input.value = answer;
+        }
+      });
+      updateAnsweredCount();
+    } catch (_error) { /* malformed draft is ignored */ }
+  }
+  function saveAnswerDraft() {
+    if (privateRuntime || pageAudience !== "student" || !diagnosticReady()) return;
+    const answers = Array.from({ length: session.ITEM_COUNT }, function (_, index) {
+      const number = index + 1;
+      if (number <= 15) return answerForm.querySelector(`input[name="q${number}"]:checked`)?.value || "";
+      const value = answerForm.querySelector(`input[name="q${number}"]`)?.value || "";
+      return validCoordinateDraft(value) ? value : "";
+    });
+    if (!validAnswerDraft(answers)) return;
+    try { window.sessionStorage.setItem(answerDraftKey(), JSON.stringify(answers)); } catch (_error) { /* storage is optional */ }
   }
   function enablePack(pack, fileName) {
     session.validatePack(pack);
@@ -947,6 +1004,12 @@
   }
   function clearSession() {
     if (!window.confirm(contentI18n.text("이 기기의 답안과 SASMO 기출 진단 결과를 지울까요? 원본 PDF 파일은 삭제되지 않습니다."))) return;
+    try {
+      for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+        const key = window.sessionStorage.key(index);
+        if (key && key.startsWith(answerDraftPrefix)) window.sessionStorage.removeItem(key);
+      }
+    } catch (_error) { /* storage is optional */ }
     pendingReview = null;
     clearReviewQuestionFromUrl();
     closeBoardInternally();
@@ -1012,9 +1075,11 @@
   });
   answerForm.addEventListener("input", updateAnsweredCount);
   answerForm.addEventListener("change", updateAnsweredCount);
+  answerForm.addEventListener("input", saveAnswerDraft);
+  answerForm.addEventListener("change", saveAnswerDraft);
   answerForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (!activePack || !activePdf || paperFingerprint !== activePack.paper.sourceFingerprintSha256) { updateDiagnosticReady(); return; }
+    if (!diagnosticReady()) { updateDiagnosticReady(); return; }
     try {
       const prior = localRecord.storage.getComparableCompetitionSeries(catalog, "G6");
       const alreadyRecorded = prior.some(function (entry) { return entry.formId === form.formId; });

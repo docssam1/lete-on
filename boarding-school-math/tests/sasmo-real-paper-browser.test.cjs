@@ -320,6 +320,20 @@ test("public SASMO history opens only a saved queued question after both synthet
     assert.equal(await page.locator("input[name=q17]").inputValue(), "123");
     assert.equal(await page.locator("#pdf-stage").isVisible(), true);
 
+    await page.locator('label:has(input[name=q1][value="C"])').click();
+    await page.locator("input[name=q17]").fill("123/");
+    const savedBeforeReload = await page.evaluate(() => localStorage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"));
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await page.locator("input[name=q17]").inputValue(), "");
+    assert.equal(await page.locator("#score-button").isDisabled(), true);
+    await page.locator("#pack-file").setInputFiles({ name: "synthetic-2020.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack2020)) });
+    assert.equal(await page.locator("input[name=q17]").inputValue(), "");
+    await page.locator("#paper-file").setInputFiles({ name: "synthetic-2020.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-SYNTHETIC:2020") });
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    assert.equal(await page.locator('input[name=q1][value="C"]').isChecked(), true);
+    assert.equal(await page.locator("input[name=q17]").inputValue(), "123/");
+    assert.equal(await page.evaluate(() => localStorage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2")), savedBeforeReload);
+
     const plan = await context.newPage();
     await plan.goto(`${baseUrl}learning-plan.html?goal=sasmo-primary6&audience=teacher&locale=zh-Hans`, { waitUntil: "networkidle" });
     assert.equal(await plan.locator("#review-queue").isVisible(), true);
@@ -337,6 +351,11 @@ test("public SASMO history opens only a saved queued question after both synthet
     assert.equal(await page.locator("#paper-history").isHidden(), true);
     assert.equal(new URL(page.url()).searchParams.has("reviewQuestion"), false);
     assert.equal(await page.evaluate(function () { return localStorage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"); }), null);
+    await page.locator("#paper-file").setInputFiles({ name: "synthetic-2020.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-SYNTHETIC:2020") });
+    await page.locator("#pack-file").setInputFiles({ name: "synthetic-2020.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack2020)) });
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    assert.equal(await page.locator('input[name=q1][value="C"]').isChecked(), false);
+    assert.equal(await page.locator("input[name=q17]").inputValue(), "");
     await page.goto(`${baseUrl}sasmo-real-paper.html?year=2023&reviewQuestion=1&locale=zh-Hans`, { waitUntil: "networkidle" });
     assert.equal(await page.locator("#paper-board").isVisible(), false);
     assert.equal(new URL(page.url()).searchParams.has("reviewQuestion"), false);
