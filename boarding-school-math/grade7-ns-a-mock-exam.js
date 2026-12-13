@@ -4,6 +4,8 @@
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
+  const studyTopics = exam.clusterId === "7.NS.A" && window.GFIELDGrade7NSAStudyTopics
+    ? window.GFIELDGrade7NSAStudyTopics : null;
   const reviewSession = window.GFIELDGrade7MockReviewSession;
   const localeCopy = {
     ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
@@ -205,6 +207,61 @@
     const seconds = (secondsLeft % 60).toString().padStart(2, "0");
     timer.textContent = `${minutes}:${seconds}`;
   }
+  function createGrade7StudyPlan(reviewFocuses) {
+    if (!studyTopics || !practicePlan) return null;
+    const selected = new Set(reviewFocuses.map(function (focus) {
+      const item = exam.items.find(candidate => candidate.id === focus.itemId);
+      return item ? studyTopics.topicForMock(item, practicePlan.targetIds[item.id]) : null;
+    }).filter(topic => topic && studyTopics.hasTopic(topic)));
+    const topics = studyTopics.topicOrder.filter(topic => selected.has(topic));
+    const section = document.createElement("section");
+    section.className = "mock-study-plan";
+    section.setAttribute("aria-labelledby", "mock-study-plan-title");
+    const title = document.createElement("h3");
+    title.id = "mock-study-plan-title";
+    title.dataset.contentOriginal = "";
+    const help = document.createElement("p");
+    help.dataset.contentOriginal = "";
+    const links = document.createElement("div");
+    links.className = "mock-study-plan-links";
+    topics.forEach(function (topic) {
+      const link = document.createElement("a");
+      link.dataset.topic = topic;
+      link.dataset.contentOriginal = "";
+      const url = new URL("./learning-plan.html", window.location.href);
+      url.searchParams.set("goal", "school-g7-nsa");
+      url.searchParams.set("topic", topic);
+      link.href = url.href;
+      links.append(link);
+    });
+    if (!topics.length) {
+      const link = document.createElement("a");
+      link.className = "mock-study-plan-general";
+      link.dataset.contentOriginal = "";
+      const url = new URL("./learning-plan.html", window.location.href);
+      url.searchParams.set("goal", "school-g7-nsa");
+      link.href = url.href;
+      links.append(link);
+    }
+    section.append(title, help, links);
+    function syncLocale(locale) {
+      const copy = {
+        ko: ["복습 계획", "다시 공부할 주제를 골라요.", "7학년 학습 계획 보기"],
+        en: ["Plan your review", "Choose a topic to study again.", "View a general Grade 7 plan"],
+        "zh-Hans": ["复习计划", "选择要重新学习的主题。", "查看七年级通用学习计划"]
+      }[locale];
+      title.textContent = copy[0];
+      help.textContent = copy[1];
+      help.hidden = !topics.length;
+      links.querySelectorAll("a").forEach(function (link) {
+        link.textContent = link.dataset.topic ? studyTopics.topics[locale][link.dataset.topic][0] : copy[2];
+        const url = new URL(link.href);
+        url.searchParams.set("locale", locale);
+        link.href = url.href;
+      });
+    }
+    return { section: section, syncLocale: syncLocale };
+  }
   function renderResults(timeExpired, restored, focusItem) {
     if (submitted) return;
     submitted = true;
@@ -325,6 +382,9 @@
       roadmapLink.textContent = "로드맵에서 내 모의고사 기록 보기 →";
       resultContent.push(roadmapLink);
     }
+    const studyPlan = createGrade7StudyPlan(reviewFocuses);
+    const studyPlanSection = studyPlan && studyPlan.section;
+    if (studyPlanSection) resultContent.push(studyPlanSection);
     nextStudy.append(...resultContent);
     const review = document.createElement("div");
     review.className = "mock-review";
@@ -398,6 +458,7 @@
         const locale = activeLocale();
         renderedLocale = locale;
         const copy = localeCopy[locale];
+        studyPlan?.syncLocale(locale);
         if (reviewLinks.length) nextStudyHeading.textContent = copy.title;
         nextStudyLink.textContent = copy.workbook;
         standardScores.forEach(function (element, index) {

@@ -7,6 +7,7 @@
   const readiness = window.GFIELDSASMOMockReadiness;
   const placementPlan = window.GFIELDGrade6PlacementPlan;
   const roadmapEngine = window.GFIELDRoadmapPaceEngine;
+  const studyTopics = window.GFIELDGrade7NSAStudyTopics;
   if (!engine || !localRecord || !placementPlan || !roadmapEngine) throw new Error("GFIELD learner plan dependencies did not load");
 
   const pageQuery = new URLSearchParams(window.location.search);
@@ -501,6 +502,14 @@
     if (settings.priority && priorityProfiles[settings.priority]) document.querySelector(`input[name="priority-g6"][value="${settings.priority}"]`).checked = true;
     if (settings.priority && grade7PriorityProfiles[settings.priority]) document.querySelector(`input[name="priority-g7"][value="${settings.priority}"]`).checked = true;
   }
+  function applyContextTopic() {
+    const params = new URLSearchParams(window.location.search);
+    const topic = params.get("topic");
+    if (params.get("goal") !== "school-g7-nsa" || goalId.value !== "school-g7-nsa" || !studyTopics || !studyTopics.hasTopic(topic)) return;
+    const input = document.querySelector(`input[name="priority-g7"][value="${topic}"]`);
+    if (!input) return;
+    input.checked = true;
+  }
   function applyAssessmentSchedule() {
     if (new URLSearchParams(window.location.search).get("fromAssessment") !== "external") return;
     const evidence = localRecord.storage.loadAssessmentEvidence();
@@ -515,6 +524,8 @@
     const plan = createPlan();
     const url = new URL(window.location.href);
     url.searchParams.set("goal", plan.goal.id);
+    if (plan.goal.id === "school-g7-nsa" && studyTopics && studyTopics.hasTopic(selectedPriorityKey())) url.searchParams.set("topic", selectedPriorityKey());
+    else url.searchParams.delete("topic");
     window.history.replaceState({}, "", url);
     localRecord.storage.savePlanSettings({ goalId: plan.goal.id, targetDate: targetDate.value, studyDays: Number(studyDays.value), minutesPerDay: Number(minutesPerDay.value), priority: selectedPriorityKey() });
     render(plan);
@@ -538,6 +549,7 @@
   restoreSettings();
   setInitialGoalFromQuery();
   applyAssessmentSchedule();
+  applyContextTopic();
   syncPriorityFields();
   render(createPlan());
   if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.init({

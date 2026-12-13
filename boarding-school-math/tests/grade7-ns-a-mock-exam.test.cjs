@@ -251,6 +251,56 @@ test("the practice can open without session storage and leaves the mock result o
   } finally { await page.close(); }
 });
 
+test("the public 7.NS.A result hands off only missed topics to a localized study plan", async function () {
+  const page = await browser.newPage();
+  try {
+    await page.goto(url + "?locale=ko");
+    await page.locator("#mock-start").click();
+    for (const item of exam.items) {
+      if (item.id === "ns-a-m10") continue;
+      await page.locator(`#mock-question-${item.id} .mock-choice`).nth(item.answer).click();
+    }
+    await page.locator("#mock-submit").click();
+    const section = page.locator(".mock-study-plan");
+    assert.equal(await section.locator("a").count(), 1);
+    const link = section.locator("a").first();
+    assert.equal(await link.innerText(), "분수와 소수 표현");
+    let target = new URL(await link.getAttribute("href"), page.url());
+    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale", "topic"]);
+    assert.equal(target.searchParams.get("topic"), "rational-decimal");
+    await page.locator('.mock-languages [data-locale="zh-Hans"]').click();
+    assert.equal(await link.innerText(), "分数与小数表示");
+    target = new URL(await link.getAttribute("href"), page.url());
+    assert.equal(target.searchParams.get("locale"), "zh-Hans");
+    await link.click();
+    const choice = page.locator('input[name="priority-g7"][value="rational-decimal"]');
+    await choice.waitFor();
+    assert.equal(await choice.isChecked(), true);
+    await page.locator('[data-plan-locale="en"]').click();
+    assert.equal(await choice.isChecked(), true);
+    await page.locator("#plan-form .primary-action").click();
+    assert.equal(new URL(page.url()).searchParams.get("topic"), "rational-decimal");
+    await page.goBack();
+    assert.equal(await page.locator(".mock-study-plan").count(), 1);
+    assert.equal(await page.locator("#mock-result-ns-a-m10").count(), 1);
+  } finally { await page.close(); }
+});
+
+test("a fully correct public 7.NS.A result offers only the general Grade 7 plan", async function () {
+  const page = await browser.newPage();
+  try {
+    await page.goto(url + "?locale=en");
+    await page.locator("#mock-start").click();
+    for (const item of exam.items) await page.locator(`#mock-question-${item.id} .mock-choice`).nth(item.answer).click();
+    await page.locator("#mock-submit").click();
+    const links = page.locator(".mock-study-plan a");
+    assert.equal(await links.count(), 1);
+    assert.equal(await links.innerText(), "View a general Grade 7 plan");
+    const target = new URL(await links.getAttribute("href"), page.url());
+    assert.deepEqual(Array.from(target.searchParams.keys()).sort(), ["goal", "locale"]);
+  } finally { await page.close(); }
+});
+
 test("the GFIELD proportional-relationships form covers 7.RP.A with unique, keyed original items", function () {
   assert.equal(rpExam.id, "gfield-grade7-rp-a-mock-v1");
   assert.equal(rpExam.formVersion, "2026-11-04-v1");
