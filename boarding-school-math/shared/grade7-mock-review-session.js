@@ -27,6 +27,12 @@
     try { return reviewed(read(storage, target, attemptId), targetIds); }
     catch (_error) { return []; }
   }
+  function isSubmittedAttempt(storage, cluster, attemptId) {
+    const target = scope(cluster, attemptId);
+    if (!target) return false;
+    try { return Boolean(read(storage, target, attemptId)); }
+    catch (_error) { return false; }
+  }
   function markReviewed(storage, cluster, attemptId, targetIds, questionId) {
     const target = scope(cluster, attemptId);
     if (!target || !targetIds || !Object.hasOwn(targetIds, questionId)) return false;
@@ -42,7 +48,7 @@
       return true;
     } catch (_error) { return false; }
   }
-  const api = Object.freeze({ readReviewed, markReviewed });
+  const api = Object.freeze({ readReviewed, markReviewed, isSubmittedAttempt });
   if (root) root.GFIELDGrade7MockReviewSession = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window === "undefined" ? globalThis : window);

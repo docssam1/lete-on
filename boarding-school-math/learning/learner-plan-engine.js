@@ -61,6 +61,18 @@
       conceptDelivery: "embedded",
       assessmentState: "preparing",
       scoreUnit: null
+    }),
+    "school-g7-spc": Object.freeze({
+      id: "school-g7-spc",
+      label: "Grade 7 · 7.SP.C 확률과 결과의 목록",
+      program: "school-curriculum",
+      assessmentLabel: "7.SP.C 단원 진단 준비 중",
+      assessmentHref: "./grade7-sp-c-mock-exam.html",
+      clusterId: "7.SP.C",
+      clusterLabel: "확률과 결과의 목록",
+      conceptDelivery: "embedded",
+      assessmentState: "preparing",
+      scoreUnit: null
     })
   });
   const ERROR_PROFILES = Object.freeze({

@@ -147,3 +147,59 @@ test("7.RP.A standards expose the expected filtered workbook counts and concept 
     assert.equal(new URL(page.url()).searchParams.get("standard"), "7.RP.A.2");
   } finally { await page.close(); }
 });
+
+test("all eight probability mock questions map to review topics supported by their workbook exercises", function () {
+  require("../learning/grade7-nsa-study-topics.js");
+  require("../grade7-sp-c-mock-bank.js");
+  const { items, clusterId } = globalThis.GFIELDGrade7UnitMock;
+  const { pack } = require("../learning/grade7-sp-c-unit-workbook.js");
+  const { targetIds } = require("../learning/grade7-mock-review-practice.js")[clusterId];
+  const topics = globalThis.GFIELDGrade7StudyTopics;
+  const expectedTopics = Array(4).fill("equally-likely-outcomes").concat(Array(4).fill("compound-event-outcomes"));
+  assert.deepEqual(items.map(item => topics.topicForMockCourse(clusterId, item, targetIds[item.id])), expectedTopics);
+  items.forEach((item, index) => {
+    const practice = pack.workbookItems.find(candidate => candidate.id === targetIds[item.id]);
+    assert.ok(practice.standardIds.includes(topics.standardForCourse(clusterId, expectedTopics[index])), item.id);
+  });
+});
+
+test("probability review suggests distinct topics and opens the matching concept plan", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${base}grade7-sp-c-mock-exam.html?locale=en`);
+    await page.locator("#mock-use-timer").uncheck();
+    await page.locator("#mock-start").click();
+    const items = await page.evaluate(() => GFIELDGrade7UnitMock.items.map(({ id, answer }) => ({ id, answer })));
+    for (const item of items.slice(0, 4)) {
+      await page.locator(`#mock-question-${item.id} .mock-choice`).nth(item.answer).click();
+    }
+    await page.locator("#mock-submit").click();
+    const links = page.locator(".mock-study-plan-links a");
+    assert.deepEqual(await links.evaluateAll(nodes => nodes.map(node => node.dataset.topic)), ["compound-event-outcomes"]);
+    await page.locator('.mock-languages [data-locale="zh-Hans"]').click();
+    const route = new URL(await links.first().getAttribute("href"));
+    assert.equal(route.searchParams.get("locale"), "zh-Hans");
+    assert.equal(route.searchParams.get("goal"), "school-g7-spc");
+    await links.first().click();
+    assert.equal(await page.locator('input[name="priority-g7"]:checked').inputValue(), "compound-event-outcomes");
+    await page.locator("#study-days").selectOption("5");
+    await page.locator("#minutes-per-day").selectOption("60");
+    await page.locator("#plan-form").evaluate(form => form.requestSubmit());
+    await page.reload();
+    assert.equal(await page.locator("#study-days").inputValue(), "5");
+    assert.equal(await page.locator("#minutes-per-day").inputValue(), "60");
+    const sameResult = page.locator("#grade7-mock-return");
+    assert.equal(await sameResult.isVisible(), true);
+    const returnRoute = new URL(await sameResult.getAttribute("href"), page.url());
+    assert.equal(returnRoute.searchParams.get("mockAttempt"), route.searchParams.get("mockAttempt"));
+    assert.equal(returnRoute.searchParams.get("locale"), "zh-Hans");
+    const href = new URL(await page.locator("#teacher-grid a").first().getAttribute("href"), page.url());
+    assert.equal(href.searchParams.get("cluster"), "7.SP.C");
+    assert.equal(href.searchParams.get("standard"), "7.SP.C.8a");
+    assert.equal(href.hash, "#unit-concept-2");
+    await page.goto(href.href);
+    await page.locator("#unit-concept-2").waitFor();
+    assert.equal(await page.locator(".book-problem").count(), 4);
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+  } finally { await page.close(); }
+});

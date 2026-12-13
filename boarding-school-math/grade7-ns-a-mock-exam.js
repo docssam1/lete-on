@@ -4,7 +4,7 @@
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
-  const studyTopics = ["7.NS.A", "7.RP.A"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
+  const studyTopics = ["7.NS.A", "7.RP.A", "7.SP.C"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
     ? window.GFIELDGrade7NSAStudyTopics : null;
   const course = studyTopics && studyTopics.courseForCluster(exam.clusterId);
   const reviewSession = window.GFIELDGrade7MockReviewSession;
@@ -211,7 +211,7 @@
     const seconds = (secondsLeft % 60).toString().padStart(2, "0");
     timer.textContent = `${minutes}:${seconds}`;
   }
-  function createGrade7StudyPlan(reviewFocuses) {
+  function createGrade7StudyPlan(reviewFocuses, attemptId) {
     if (!studyTopics || !practicePlan) return null;
     const selected = new Set(reviewFocuses.map(function (focus) {
       const item = exam.items.find(candidate => candidate.id === focus.itemId);
@@ -235,6 +235,7 @@
       const url = new URL("./learning-plan.html", window.location.href);
       url.searchParams.set("goal", course.goalId);
       url.searchParams.set("topic", topic);
+      if (exam.clusterId === "7.SP.C" && attemptId && validAttemptId(attemptId)) url.searchParams.set("mockAttempt", attemptId);
       link.href = url.href;
       links.append(link);
     });
@@ -244,6 +245,7 @@
       link.dataset.contentOriginal = "";
       const url = new URL("./learning-plan.html", window.location.href);
       url.searchParams.set("goal", course.goalId);
+      if (exam.clusterId === "7.SP.C" && attemptId && validAttemptId(attemptId)) url.searchParams.set("mockAttempt", attemptId);
       link.href = url.href;
       links.append(link);
     }
@@ -386,7 +388,7 @@
       roadmapLink.textContent = "로드맵에서 내 모의고사 기록 보기 →";
       resultContent.push(roadmapLink);
     }
-    const studyPlan = createGrade7StudyPlan(reviewFocuses);
+    const studyPlan = createGrade7StudyPlan(reviewFocuses, attemptId);
     const studyPlanSection = studyPlan && studyPlan.section;
     if (studyPlanSection) resultContent.push(studyPlanSection);
     nextStudy.append(...resultContent);

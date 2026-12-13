@@ -58,13 +58,38 @@
       topicOrder: Object.freeze(["unit-rates", "proportional-representations", "proportions-percent"]),
       standards: Object.freeze({ "unit-rates": "7.RP.A.1", "proportional-representations": "7.RP.A.2", "proportions-percent": "7.RP.A.3" }),
       anchors: Object.freeze({ "unit-rates": "unit-concepts", "proportional-representations": "unit-concept-2", "proportions-percent": "unit-practice" }),
-      mockPage: "grade7-rp-a-mock-exam.html", courseKey: "rpa" })
+      mockPage: "grade7-rp-a-mock-exam.html", courseKey: "rpa" }),
+    "7.SP.C": Object.freeze({ goalId: "school-g7-spc",
+      topics: Object.freeze({
+        ko: Object.freeze({
+          "equally-likely-outcomes": Object.freeze(["가능성이 같은 결과", "가능한 결과가 왜 같은 가능성인지 설명하고, 유리한 결과 수를 전체 결과 수로 나누어 확률을 나타내요."]),
+          "compound-event-outcomes": Object.freeze(["두 시행의 결과와 확률", "표나 순서쌍으로 두 시행의 결과를 나타내요. 되돌려 놓지 않는 경우도 구별해 세고 확률을 구해요."])
+        }),
+        en: Object.freeze({
+          "equally-likely-outcomes": Object.freeze(["Equally likely outcomes", "Explain why outcomes are equally likely and find probability as favourable outcomes over all outcomes."]),
+          "compound-event-outcomes": Object.freeze(["Outcomes and probability for two trials", "Represent two-trial outcomes with tables or ordered pairs, including draws without replacement, and find probabilities."])
+        }),
+        "zh-Hans": Object.freeze({
+          "equally-likely-outcomes": Object.freeze(["等可能结果", "说明各结果为什么等可能，并用有利结果数除以全部结果数表示概率。"]),
+          "compound-event-outcomes": Object.freeze(["两次试验的结果与概率", "用表格或有序数对表示两次试验的结果，包括不放回的情形，并求概率。"])
+        })
+      }),
+      topicOrder: Object.freeze(["equally-likely-outcomes", "compound-event-outcomes"]),
+      standards: Object.freeze({ "equally-likely-outcomes": "7.SP.C.7a", "compound-event-outcomes": "7.SP.C.8a" }),
+      anchors: Object.freeze({ "equally-likely-outcomes": "unit-concepts", "compound-event-outcomes": "unit-concept-2" }),
+      mockPage: "grade7-sp-c-mock-exam.html", courseKey: "spc" })
   });
   function courseForCluster(cluster) { return courses[cluster] || null; }
   function topicForCourse(cluster, key) { const course = courseForCluster(cluster); return !!course && Object.prototype.hasOwnProperty.call(course.standards, key); }
   function standardForCourse(cluster, key) { const course = courseForCluster(cluster); return topicForCourse(cluster, key) ? course.standards[key] : null; }
   function anchorForCourse(cluster, key) { const course = courseForCluster(cluster); return topicForCourse(cluster, key) ? course.anchors[key] : null; }
   function topicForMockCourse(cluster, item, targetId) {
+    if (cluster === "7.SP.C") {
+      if (!item || typeof item.id !== "string" || typeof targetId !== "string") return null;
+      if (item.standard === "7.SP.C.7a" && /^g7spc-0[1-4]$/.test(targetId)) return "equally-likely-outcomes";
+      if (["7.SP.C.8a", "7.SP.C.8b"].includes(item.standard) && /^g7spc-0[5-8]$/.test(targetId)) return "compound-event-outcomes";
+      return null;
+    }
     if (cluster === "7.NS.A") return topicForMock(item, targetId);
     if (cluster !== "7.RP.A" || !item || typeof item.id !== "string" || typeof targetId !== "string") return null;
     if (item.standard === "7.RP.A.1") return "unit-rates";

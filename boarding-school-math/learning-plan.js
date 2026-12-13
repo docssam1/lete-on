@@ -29,7 +29,9 @@
     "rational-context": Object.freeze({ label: "유리수 문장제", clusterId: "7.NS.A", errorType: "strategy-gap", difficulty: "core" }),
     "unit-rates": Object.freeze({ label: "단위율", clusterId: "7.RP.A", errorType: "concept-gap", difficulty: "core" }),
     "proportional-representations": Object.freeze({ label: "비례 관계의 표·그래프·식", clusterId: "7.RP.A", errorType: "representation-error", difficulty: "core" }),
-    "proportions-percent": Object.freeze({ label: "비례와 백분율 활용", clusterId: "7.RP.A", errorType: "strategy-gap", difficulty: "core" })
+    "proportions-percent": Object.freeze({ label: "비례와 백분율 활용", clusterId: "7.RP.A", errorType: "strategy-gap", difficulty: "core" }),
+    "equally-likely-outcomes": Object.freeze({ label: "가능성이 같은 결과", clusterId: "7.SP.C", errorType: "concept-gap", difficulty: "core" }),
+    "compound-event-outcomes": Object.freeze({ label: "두 시행의 결과와 확률", clusterId: "7.SP.C", errorType: "representation-error", difficulty: "core" })
   });
   const goalId = document.getElementById("goal-id");
   const targetDate = document.getElementById("target-date");
@@ -41,7 +43,7 @@
   const paperMarks = new Map();
   let currentPlan = null;
   let appliedGrade7Topic = "rational-add";
-  const savedGrade7Topics = { "7.NS.A": "rational-add", "7.RP.A": "unit-rates" };
+  const savedGrade7Topics = { "7.NS.A": "rational-add", "7.RP.A": "unit-rates", "7.SP.C": "equally-likely-outcomes" };
   let previousGrade7Cluster = "7.NS.A";
 
   function isoDate(offsetDays) {
@@ -50,8 +52,8 @@
     date.setDate(date.getDate() + offsetDays);
     return date.toISOString().slice(0, 10);
   }
-  function isGrade7Goal() { return ["school-g7-nsa", "school-g7-rpa"].includes(goalId.value); }
-  function activeGrade7Cluster() { return goalId.value === "school-g7-rpa" ? "7.RP.A" : "7.NS.A"; }
+  function isGrade7Goal() { return Boolean(engine.GOALS[goalId.value]?.clusterId?.startsWith("7.")); }
+  function activeGrade7Cluster() { return engine.GOALS[goalId.value]?.clusterId || "7.NS.A"; }
   function activePriorityName() { return isGrade7Goal() ? "priority-g7" : "priority-g6"; }
   function selectedPriorityKey() { return document.querySelector(`input[name="${activePriorityName()}"]:checked`).value; }
   function selectedPriority() {
@@ -226,8 +228,8 @@
     document.querySelector(".roadmap-layout").hidden = grade7;
     document.getElementById("paper-ox-panel").hidden = grade7 || document.body.dataset.audience !== "teacher";
     if (grade7) {
-      text("roadmap-title", "7.NS.A 학습 주제를 고르세요.");
-      text("roadmap-intro-copy", "학생이 선택한 개념을 공개 워크북과 학습 시간에 연결합니다.");
+      text("roadmap-title", `${activeGrade7Cluster()} 학습 주제를 고르세요.`);
+      text("roadmap-intro-copy", "직접 고른 개념을 공개 워크북과 학습 시간에 연결합니다.");
       return;
     }
     text("roadmap-title", roadmapText("점수 한 번으로 진도를 바꾸지 않아요.", "One score does not set the speed. Build a stable route to the goal.", "一次成绩不决定提速，先稳定，再走向目标。"));
@@ -335,7 +337,12 @@
     host.replaceChildren();
     if (document.body.dataset.audience !== "teacher") return;
     text("teacher-pack-state", `${plan.priorities[0].label} · ${plan.materials.clusterId} 수업 세트`);
-    const resources = isGrade7Goal() ? [
+    const resources = activeGrade7Cluster() === "7.SP.C" ? [
+      ["학생용 개념", "가능성이 같은 결과와 두 시행의 결과를 설명하는 개념·예제", plan.materials.studentConceptHref, "개념 살펴보기"],
+      ["교사용 지도서", "선택한 주제에 맞춘 풀이와 수업 안내", plan.materials.teacherWorkbookHref, "교사용 자료 열기"],
+      ["학생용 워크북", "선택한 주제로 거른 연습 문제", plan.materials.studentWorkbookHref, "학생용 연습 열기"],
+      ["재확인 자료", "선택한 주제의 다시 풀기 자료", plan.materials.teacherWorkbookHref.replace("mode=workbook", "mode=recheck"), "재확인 자료 열기"]
+    ] : isGrade7Goal() ? [
       ["학생용 개념", "7.NS.A 단원 워크북 안의 개념 설명과 예시", plan.materials.studentConceptHref, "개념 설명 열기"],
       ["교사용 지도서", "36문항 전체의 정답·풀이·관찰 포인트", plan.materials.teacherWorkbookHref, "교사용 지도서 열기"],
       ["학생용 워크북", "정답을 분리한 36문항 연습", plan.materials.studentWorkbookHref, "학생용 워크북 열기"],
@@ -418,6 +425,14 @@
   }
   function render(plan) {
     const grade7Goal = isGrade7Goal();
+    const returnLink = document.getElementById("grade7-mock-return");
+    const requestedAttempt = new URLSearchParams(window.location.search).get("mockAttempt");
+    let validMockReturn = false;
+    try {
+      validMockReturn = goalId.value === "school-g7-spc" && Boolean(window.GFIELDGrade7MockReviewSession?.isSubmittedAttempt(window.sessionStorage, "7.SP.C", requestedAttempt));
+    } catch (_error) {}
+    returnLink.hidden = !validMockReturn;
+    if (validMockReturn) returnLink.href = `./grade7-sp-c-mock-exam.html?mockAttempt=${encodeURIComponent(requestedAttempt)}`;
     if (grade7Goal) { appliedGrade7Topic = selectedPriorityKey(); savedGrade7Topics[activeGrade7Cluster()] = appliedGrade7Topic; }
     const competitionEvidence = linkedCompetitionEvidence();
     const competitionSeries = linkedCompetitionSeries();
@@ -480,12 +495,16 @@
     const teacherSection = document.getElementById("teacher-pack");
     const requestedGoal = query.get("goal");
     const goalQuery = requestedGoal && engine.GOALS[requestedGoal] ? `&goal=${encodeURIComponent(requestedGoal)}` : "";
+    const topicQuery = query.get("topic") ? `&topic=${encodeURIComponent(query.get("topic"))}` : "";
+    const localeQuery = ["ko", "en", "zh-Hans"].includes(query.get("locale")) ? `&locale=${query.get("locale")}` : "";
+    const attempt = query.get("mockAttempt");
+    const attemptQuery = requestedGoal === "school-g7-spc" && /^[a-f\d-]{8,40}$/.test(attempt || "") ? `&mockAttempt=${encodeURIComponent(attempt)}` : "";
     const runtimeQuery = privateRuntime ? `&runtime=local-private&token=${encodeURIComponent(privateRuntime.token)}` : "";
     document.body.dataset.audience = audience;
     teacherSection.hidden = audience !== "teacher";
     document.getElementById("paper-ox-panel").hidden = audience !== "teacher";
-    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${runtimeQuery}`;
-    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${runtimeQuery}#teacher-pack`;
+    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}`;
+    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}#teacher-pack`;
     if (audience === "teacher") {
       studentLink.removeAttribute("aria-current");
       teacherLink.setAttribute("aria-current", "page");
@@ -511,7 +530,7 @@
   function restoreSettings() {
     const settings = localRecord.storage.loadPlanSettings();
     if (settings.goalId && engine.GOALS[settings.goalId]) goalId.value = settings.goalId;
-    const savedCluster = settings.goalId === "school-g7-rpa" ? "7.RP.A" : settings.goalId === "school-g7-nsa" ? "7.NS.A" : null;
+    const savedCluster = engine.GOALS[settings.goalId]?.clusterId?.startsWith("7.") ? engine.GOALS[settings.goalId].clusterId : null;
     if (savedCluster && settings.priority && studyTopics.topicForCourse(savedCluster, settings.priority)) savedGrade7Topics[savedCluster] = settings.priority;
     if (settings.targetDate && settings.targetDate >= targetDate.min) targetDate.value = settings.targetDate;
     if (settings.studyDays && settings.studyDays >= 1 && settings.studyDays <= 7) studyDays.value = String(settings.studyDays);

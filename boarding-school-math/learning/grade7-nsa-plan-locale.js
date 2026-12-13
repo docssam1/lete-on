@@ -431,14 +431,16 @@
           ][index];
         },
       );
-      Array.from($("#goal-id").options).forEach(function (option, index) {
-        option.textContent = [
-          "Grade 6 학교 과정·배치",
-          "Grade 7 · 7.NS.A 유리수 단원",
-          "Grade 7 · 7.RP.A 비례 관계 단원",
-          "SASMO Primary 6",
-          "Grade 6 승급·선발 대비",
-        ][index];
+      const inactiveGoalLabels = {
+        "school-g6": "Grade 6 학교 과정·배치",
+        "school-g7-nsa": "Grade 7 · 7.NS.A 유리수 단원",
+        "school-g7-rpa": "Grade 7 · 7.RP.A 비례 관계 단원",
+        "school-g7-spc": "Grade 7 · 7.SP.C 확률 단원",
+        "sasmo-primary6": "SASMO Primary 6",
+        "promotion-g6": "Grade 6 승급·선발 대비",
+      };
+      Array.from($("#goal-id").options).forEach(function (option) {
+        if (inactiveGoalLabels[option.value]) option.textContent = inactiveGoalLabels[option.value];
       });
       Array.from($("#study-days").options).forEach(function (option) {
         option.textContent = `주 ${option.value}일`;
@@ -477,6 +479,7 @@
       topicCopy = courseTopics[locale][topic];
     const plan = getPlan();
     const rpa = cluster === "7.RP.A";
+    const spc = cluster === "7.SP.C";
     if (rpa) {
       c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
       c.summary = c.plan;
@@ -500,12 +503,41 @@
       c.loopSteps = locale === "en" ? [["Choose a topic", "A 7.RP.A topic you select"], ["Review concepts", "Use the workbook's embedded concepts and examples"], ["Connect representations", "Read tables, graphs, and equations"], ["Apply", "Practice proportions and percentages"], ["Check again", "Revisit the selected topic"]] : locale === "zh-Hans" ? [["选择主题", "自行选择 7.RP.A 主题"], ["学习概念", "使用练习册中的概念和例题"], ["联系表示", "阅读表格、图像和方程"], ["应用", "练习比例与百分率"], ["再次检查", "回顾所选主题"]] : [["주제 선택", "직접 고른 7.RP.A 주제"], ["개념 살펴보기", "워크북에 실린 개념과 예제 활용"], ["표현 연결하기", "표·그래프·식 읽기"], ["적용하기", "비례와 백분율 연습"], ["다시 확인", "고른 주제를 다시 살펴보기"]];
       c.conceptOpen = topic === "proportions-percent" ? (locale === "en" ? "Open examples and practice" : locale === "zh-Hans" ? "打开例题与练习" : "예제와 연습 열기") : c.conceptOpen;
     }
+    if (spc) {
+      const copyByLocale = {
+        ko: { studentHero: ["7.SP.C 확률을", "차근차근 공부해요."], teacherHero: ["7.SP.C 수업 자료를", "준비하세요."], studentIntro: "학습 주제와 시간을 직접 고르고, 공개 확률 워크북으로 공부해요.", teacherIntro: "수업 시간과 학습 주제를 정하고, 주제별 학생 워크북과 교사용 자료를 살펴보세요.", state: "7.SP.C 공개 학습 계획 · 정식 진단 준비 중", noticeTitle: "7.SP.C 정식 진단은 준비 중이에요.", noticeCopy: "공개 모의고사와 주제별 워크북으로 공부할 수 있어요. 결과로 수준이나 배정을 정하지 않아요.", roadmap: "7.SP.C 공개 학습", roadmapCopy: "가능성이 같은 결과와 두 시행의 결과를 설명하고, 순서쌍과 확률을 연습해요.", footer: "G·MAP · 7.SP.C 확률 학습 계획", teacherState: "7.SP.C · 선택한 주제 자료", teacherHelp: "주제별 공개 학생 자료와 교사용 안내예요. 정식 진단이나 학생 기록은 포함되지 않아요.", conceptOpen: "개념과 예제 살펴보기", guideOpen: "교사용 자료 열기", workbookOpen: "주제별 학생 워크북 열기", loopTitle: "결과를 세고 확률을 설명해요.", steps: [["주제 선택", "직접 고른 7.SP.C 개념"], ["가능성 설명", "같은 가능성과 전체 결과 수 살펴보기"], ["결과 나타내기", "표와 순서쌍으로 두 시행 정리하기"], ["확률 구하기", "되돌려 놓지 않는 경우도 구별하기"], ["다시 확인", "선택한 주제를 워크북에서 복습하기"]] },
+        en: { studentHero: ["Study Grade 7", "7.SP.C probability."], teacherHero: ["Prepare Grade 7", "7.SP.C lesson resources."], studentIntro: "Choose a topic and schedule, then study with the public probability workbook.", teacherIntro: "Choose a class schedule and topic, then review the matching public student and teacher materials.", state: "Public 7.SP.C plan · formal assessment preparing", noticeTitle: "The formal 7.SP.C assessment is being prepared.", noticeCopy: "Study with the public mock exam and topic-filtered workbook. Results do not set a level or placement.", roadmap: "Public 7.SP.C study", roadmapCopy: "Explain equally likely outcomes, represent two trials with ordered pairs, and practise probability.", footer: "G·MAP · Grade 7 7.SP.C probability plan", teacherState: "7.SP.C · Selected topic resources", teacherHelp: "Public student materials and teacher guidance filtered by topic. No formal diagnostic or student record is included.", conceptOpen: "Review concepts and examples", guideOpen: "Open teacher resources", workbookOpen: "Open topic-filtered workbook", loopTitle: "Count outcomes and explain probability.", steps: [["Choose a topic", "A 7.SP.C idea you select"], ["Explain likelihood", "Why outcomes are equally likely; count all outcomes"], ["Represent outcomes", "Use tables and ordered pairs for two trials"], ["Find probability", "Distinguish draws without replacement"], ["Check again", "Review the selected topic in the workbook"]] },
+        "zh-Hans": { studentHero: ["学习七年级", "7.SP.C 概率。"], teacherHero: ["准备七年级", "7.SP.C 教学资料。"], studentIntro: "自行选择主题和时间，使用公开概率练习册学习。", teacherIntro: "选择授课时间和主题，查看对应的公开学生练习册与教师资料。", state: "7.SP.C 公开学习计划 · 正式测评准备中", noticeTitle: "7.SP.C 正式测评正在准备。", noticeCopy: "可使用公开模拟测验和按主题筛选的练习册学习。结果不用于确定水平或分班。", roadmap: "7.SP.C 公开学习", roadmapCopy: "说明等可能结果，用有序数对表示两次试验，并练习求概率。", footer: "G·MAP · 七年级 7.SP.C 概率学习计划", teacherState: "7.SP.C · 所选主题资料", teacherHelp: "按主题筛选的公开学生资料和教师指引，不含正式诊断或学生记录。", conceptOpen: "学习概念与例题", guideOpen: "打开教师资料", workbookOpen: "打开主题练习册", loopTitle: "统计结果并解释概率。", steps: [["选择主题", "自行选择 7.SP.C 内容"], ["说明可能性", "理解等可能并统计全部结果"], ["表示结果", "用表格和有序数对整理两次试验"], ["求概率", "辨别不放回的情形"], ["再次检查", "在练习册中复习所选主题"]] }
+      }[locale];
+      c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
+      c.summary = c.plan;
+      c.studentHero = copyByLocale.studentHero; c.teacherHero = copyByLocale.teacherHero;
+      c.studentIntro = copyByLocale.studentIntro; c.teacherIntro = copyByLocale.teacherIntro;
+      c.state = copyByLocale.state; c.noticeTitle = copyByLocale.noticeTitle; c.noticeCopy = copyByLocale.noticeCopy;
+      c.roadmap = copyByLocale.roadmap; c.roadmapCopy = copyByLocale.roadmapCopy; c.footer = copyByLocale.footer;
+      c.teacherState = copyByLocale.teacherState; c.teacherHelp = copyByLocale.teacherHelp;
+      c.conceptOpen = copyByLocale.conceptOpen; c.guideOpen = copyByLocale.guideOpen; c.workbookOpen = copyByLocale.workbookOpen;
+      c.setupHelp = locale === "en" ? "Choose a topic, target date, study days, and daily study time. No score or answer data is entered." : locale === "zh-Hans" ? "选择主题、目标日期、每周学习日和每天学习时间。不输入成绩或答案。" : "학습 주제와 목표일, 주당 학습일, 하루 학습 시간을 정해요. 점수나 답안은 입력하지 않아요.";
+      c.conceptDetail = locale === "en" ? "Explain why outcomes are equally likely, then connect favourable outcomes to the total number of outcomes." : locale === "zh-Hans" ? "说明结果为什么等可能，再把有利结果数与全部结果数联系起来。" : "결과가 왜 같은 가능성인지 설명하고, 유리한 결과 수와 전체 결과 수를 연결해요.";
+      c.contextDetail = locale === "en" ? "List two-trial outcomes as ordered pairs, including cases without replacement." : locale === "zh-Hans" ? "用有序数对列出两次试验的结果，包括不放回的情形。" : "되돌려 놓지 않는 경우를 포함해 두 시행의 결과를 순서쌍으로 나타내요.";
+      c.guide = locale === "en" ? "Teacher resources" : locale === "zh-Hans" ? "教师资料" : "교사용 자료";
+      c.guideCopy = locale === "en" ? "Topic-filtered solutions and teaching notes." : locale === "zh-Hans" ? "按主题筛选的解答与教学提示。" : "선택한 주제에 맞춘 풀이와 수업 안내예요.";
+      c.workbook = locale === "en" ? "Student workbook" : locale === "zh-Hans" ? "学生练习册" : "학생용 워크북";
+      c.workbookCopy = locale === "en" ? "Practice filtered to the selected topic." : locale === "zh-Hans" ? "筛选所选主题的练习题。" : "선택한 주제로 거른 연습 문제예요.";
+      c.recheck = locale === "en" ? "Recheck materials" : locale === "zh-Hans" ? "复习资料" : "재확인 자료";
+      c.recheckCopy = locale === "en" ? "Revisit the selected topic with workbook practice." : locale === "zh-Hans" ? "用练习册再次学习所选主题。" : "워크북에서 선택한 주제를 다시 살펴봐요.";
+      c.loopTitle = copyByLocale.loopTitle; c.loopSteps = copyByLocale.steps;
+    }
     document.documentElement.lang = locale;
-    document.title = rpa
+    document.title = spc
+      ? locale === "en" ? "Grade 7 7.SP.C Probability Learning Plan | G·MAP" : locale === "zh-Hans" ? "七年级 7.SP.C 概率学习计划 | G·MAP" : "7.SP.C 확률 학습 계획 | G·MAP"
+      : rpa
       ? locale === "en" ? "Grade 7 7.RP.A Learning Plan | G·MAP" : locale === "zh-Hans" ? "七年级 7.RP.A 学习计划 | G·MAP" : "7.RP.A 학습 계획 | G·MAP"
       : locale === "en" ? "My Learning Plan | G·MAP" : locale === "zh-Hans" ? "学习计划 | G·MAP" : "나의 학습 계획 | G·MAP";
     const description = document.querySelector('meta[name="description"]');
-    description.content = rpa
+    description.content = spc
+      ? locale === "en" ? "A public Grade 7 7.SP.C study plan with topic-filtered probability workbook links." : locale === "zh-Hans" ? "七年级 7.SP.C 公开学习计划，提供按主题筛选的概率练习册链接。" : "7.SP.C 공개 학습 계획과 주제별 확률 워크북 링크"
+      : rpa
       ? locale === "en" ? "A public Grade 7 7.RP.A study plan with topic-filtered workbook links." : locale === "zh-Hans" ? "七年级 7.RP.A 公开学习计划，提供按主题筛选的练习册链接。" : "7.RP.A 공개 학습 계획과 주제별 단원 워크북 링크"
       : locale === "en"
         ? "A public Grade 7 7.NS.A study plan with topic-filtered workbook links."
@@ -587,6 +619,7 @@
       "school-g6": ["Grade 6", "六年级", "Grade 6"],
       "school-g7-nsa": ["Grade 7 · 7.NS.A", "七年级 · 7.NS.A", "Grade 7 · 7.NS.A 유리수"],
       "school-g7-rpa": ["Grade 7 · 7.RP.A", "七年级 · 7.RP.A", "Grade 7 · 7.RP.A 비례 관계"],
+      "school-g7-spc": ["Grade 7 · 7.SP.C Probability", "七年级 · 7.SP.C 概率", "Grade 7 · 7.SP.C 확률"],
       "sasmo-primary6": ["SASMO Primary 6", "SASMO 小学六年级", "SASMO Primary 6"],
       "promotion-g6": ["Grade 6 promotion", "六年级升学", "Grade 6 승급"],
     };
@@ -644,8 +677,8 @@
       : c.studentSubmit;
     set("#plan-state", c.state);
     set("#plan-title", c.summary);
-    if (plan && ["school-g7-nsa", "school-g7-rpa"].includes(plan.goal.id)) {
-      const schedule = rpa
+    if (plan && ["school-g7-nsa", "school-g7-rpa", "school-g7-spc"].includes(plan.goal.id)) {
+      const schedule = rpa || spc
         ? locale === "en" ? `Planned for ${plan.availability.studyDaysPerWeek} days per week and ${plan.availability.minutesPerDay} minutes per day. You choose the topic; this public plan does not predict results or assess ability.`
           : locale === "zh-Hans" ? `计划按每周 ${plan.availability.studyDaysPerWeek} 天、每天 ${plan.availability.minutesPerDay} 分钟安排。主题由你选择；本公开计划不预测结果或评估能力。`
             : `주 ${plan.availability.studyDaysPerWeek}일, 하루 ${plan.availability.minutesPerDay}분을 기준으로 한 공개 계획이에요. 주제는 직접 고르며 성적을 예측하거나 능력을 평가하지 않아요.`
@@ -717,6 +750,13 @@
     mock.searchParams.set("locale", locale);
     mockLink.href = mock.href;
     mockLink.textContent = c.mock;
+    const returnLink = $("#grade7-mock-return");
+    if (returnLink) {
+      returnLink.textContent = locale === "en" ? "Return to this mock-exam result" : locale === "zh-Hans" ? "返回本次模拟测验结果" : "이 모의고사 결과로 돌아가기";
+      const returnUrl = new URL(returnLink.href, location.href);
+      returnUrl.searchParams.set("locale", locale);
+      returnLink.href = returnUrl.href;
+    }
     set("#roadmap-title", c.roadmap);
     set("#roadmap-intro-copy", c.roadmapCopy);
     $(".roadmap-heading .eyebrow").textContent =
@@ -727,9 +767,13 @@
           : "02 · 학습 준비";
     set(
       "#grade7-plan-notice",
-      locale === "ko"
-        ? "7.NS.A 개인 진단과 결과 기반 수준 비교는 검수 중입니다. GFIELD 공개 단원 워크북이나 모의고사로 시작할 수 있어요."
-        : c.noticeCopy,
+      spc
+        ? c.noticeCopy
+        : cluster === "7.NS.A"
+          ? c.noticeCopy
+          : locale === "ko"
+            ? "7.NS.A 개인 진단과 결과 기반 수준 비교는 검수 중입니다. GFIELD 공개 단원 워크북이나 모의고사로 시작할 수 있어요."
+            : c.noticeCopy,
     );
     set("#today-eyebrow", c.today);
     set("#today-title", c.todayTitle);
@@ -757,7 +801,7 @@
     set("#footer-map-link", c.footerMap);
     set("#footer-catalog-link", c.footerCatalog);
     const anchor = studyTopics.anchorForCourse(cluster, topic);
-    const contextTopic = topic === "rational-context" || topic === "proportions-percent";
+    const contextTopic = topic === "rational-context" || topic === "proportions-percent" || (spc && topic === "compound-event-outcomes");
     const conceptDesc = contextTopic
       ? c.contextDetail
       : locale === "en"
@@ -863,6 +907,10 @@
       url.searchParams.set("goal", getGoal());
       url.searchParams.set("locale", locale);
       url.searchParams.set("topic", topic);
+      const attempt = spc && returnLink && !returnLink.hidden
+        ? new URL(returnLink.href).searchParams.get("mockAttempt")
+        : null;
+      if (attempt) url.searchParams.set("mockAttempt", attempt);
       url.hash = hash;
       return url.href;
     };
