@@ -1,3 +1,10 @@
+### 2026-12-13 · SASMO 연도별 기출의 언어 전환
+
+- SASMO 자료실의 학년 필터, 시험지·정답·해설, 인쇄 안내와 접근성 이름을 한국어·영어·싱가포르 중국어로 전환한다. 보딩 로드맵에서 선택한 학년과 언어가 자료실로 이어진다. 자료실에서 언어를 바꿔도 학년 선택과 들어온 위치가 유지된다. [SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers)
+- 6학년을 선택하면 학년 필터 바로 아래에서 2019·2020·2023년 채점·해설로 들어갈 수 있다. 채점 화면에서 자료실로 돌아올 때도 같은 언어와 공부 맥락을 유지한다. 이번 전환 범위는 SASMO 연도별 자료실이다. PDF는 시행판의 언어로 열리며 2024–2026년 채점에는 같은 판본의 공식 답안표가 필요하다.
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬을 적용해 학년 용어와 버튼 위치를 설계하고, 11개 2025 영어 시험지의 주소와 브라질판 안내, 로그인 안내, 저장 차단과 자료 목록 오류를 검수했다. 320px 모바일과 가로 화면, 데스크톱에서도 확인했다. 검수 기록은 외장 `.scratch/boarding-sasmo-locale-20261213`에 있다.
+- 메인 `7656941f7`을 배포했다. 단위·브라우저 회귀 검사 65건이 통과했고 운영 파일 6개의 SHA-256을 대조했다. 운영 사이트에서 세 언어 전환, 채점 화면 왕복, 기출 링크, 3개 화면 너비, 저장 차단과 자료 요청 실패를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49066614293)
+
 ### 2026-12-13 · SASMO 2025 영어 원본 시험지 자료실
 
 - 2025년 영어 원본 시험지 11개를 Grade 1–12 필터에서 연다. Grade 11·12는 공통 PDF 한 개를 사용한다. Grade 6은 ICA의 영어판 20쪽과 Mathletes의 영어·포르투갈어판 17쪽을 고를 수 있다. 11개 PDF는 A4다. [6학년 SASMO 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [ICA 2025 원본 목록](https://www.ica.net.pk/new/contest_detail.php?id=7) · [SIMCC 국가별 운영처](https://simcc.org/country-partners/)
