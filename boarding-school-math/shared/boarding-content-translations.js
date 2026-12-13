@@ -65,7 +65,12 @@ window.GFIELDContentTranslations = {
   "__GFIELD_0__ · __GFIELD_1__ 교사용 풀이": ["__GFIELD_0__ · __GFIELD_1__ teacher solutions", "__GFIELD_0__ · __GFIELD_1__教师版解答"],
   "문제 __GFIELD_0__": ["Question __GFIELD_0__", "第__GFIELD_0__题"],
   "풀이": ["Working", "解题过程"],
+  "연습문제 풀기": ["Go to practice", "开始练习"],
+  "답과 풀이": ["Answer and solution", "答案与解题过程"],
   "답": ["Answer", "答案"],
+  "(x + 4)(x − 7)를 전개하세요.": ["Expand (x + 4)(x − 7).", "展开 (x + 4)(x − 7)。"],
+  "x² − 3x − 28": ["x² − 3x − 28", "x² − 3x − 28"],
+  "분배법칙으로 x² − 7x + 4x − 28을 얻어요. 동류항 −7x와 4x를 정리해요.": ["Use the distributive property to get x² − 7x + 4x − 28. Combine the like terms −7x and 4x.", "用分配律展开，得到 x² − 7x + 4x − 28。合并同类项 −7x 和 4x。"],
   "정답과 풀이": ["Answers and solutions", "答案与解答"],
   "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 연습 __GFIELD_2__문항 · A4": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Practice questions: __GFIELD_2__ · A4", "__GFIELD_0__个单元 · __GFIELD_1__课时 · __GFIELD_2__道练习题 · A4"],
   "교사용 자료 인쇄 · PDF 저장": ["Print teacher edition / Save as PDF", "打印教师版 / 保存为 PDF"],
@@ -4829,6 +4834,13 @@ window.GFIELDContentTranslations = {
     "比较 __GFIELD_0__ 和 __GFIELD_1__ 年级之间的学习主题和概念联系。"
   ],
   "지필드 7.SP.C 확률과 결과의 목록 단원 워크북": ["GFIELD 7.SP.C Probability and possible outcomes workbook", "GFIELD 7.SP.C 概率与可能结果练习册"],
+  "확률과 결과의 목록": ["Probability and Sample Spaces", "概率与样本空间"],
+  "확률과 결과의 목록 모의고사": ["Probability and Sample Spaces Mock Exam", "概率与样本空间模拟测验"],
+  "7.SP.C 확률과 결과의 목록": ["7.SP.C Probability and Sample Spaces", "7.SP.C 概率与样本空间"],
+  "7.SP.C 확률과 결과의 목록 모의고사": ["7.SP.C Probability and Sample Spaces Mock Exam", "7.SP.C 概率与样本空间模拟测验"],
+  "확률과 결과의 목록 · 7.SP.C": ["Probability and Sample Spaces · 7.SP.C", "概率与样本空间 · 7.SP.C"],
+  "확률 모의고사 풀기 →": ["Take the probability mock exam →", "参加概率模拟测验 →"],
+
   "확률과 결과의 목록 · 8문항 →": ["Probability and possible outcomes · 8 questions →", "概率与可能结果 · 8题 →"],
   "단원 워크북": [
     "unit workbook",
@@ -14729,10 +14741,7 @@ window.GFIELDContentTranslations = {
     "7.NS.A Rational Number Operations · Mock Test 1",
     "7.NS.A 有理数运算模拟测验（第1份）"
   ],
-  "문항 __GFIELD_0__": [
-    "Question __GFIELD_0__",
-    "问题 __GFIELD_0__"
-  ],
+
   "__GFIELD_0__ / __GFIELD_1__ 응답": [
     "__GFIELD_0__ / __GFIELD_1__ response",
     "__GFIELD_0__ / __GFIELD_1__ 响应"
@@ -14747,7 +14756,7 @@ window.GFIELDContentTranslations = {
   ],
   "이번 회차 정답 · __GFIELD_0__문항 응답": [
     "correct · __GFIELD_0__ answered",
-    "题答对 · 已作答 __GFIELD_0__ 题"
+    "答对题数 · 已作答 __GFIELD_0__ 题"
   ],
   "이번 지필드 모의고사의 결과 요약을 이 기기에 저장했어요. 이름·학교 성적·문항별 답은 저장하지 않습니다. 이 점수는 다른 회차·학년과 같은 기준으로 비교한 값이 아니며, 학년 등급을 판정하지 않아요.": [
     "I saved a summary of the results of this GFIELD mock test on this device. Names, school grades, and answers to each question are not saved. This score is not compared to other rounds and grades, and does not determine grade level.",
@@ -18605,6 +18614,18 @@ window.GFIELDContentTranslations = {
     "View official study scope ↗",
     "查看官方研究范围↗"
   ],
+  "제한 시간 사용": [
+    "Use the time limit",
+    "启用答题时限"
+  ],
+  "문항별 답은 이 탭에서 이어 풀 수 있어요. 제출한 결과 요약은 이 기기에 저장돼요. 이름이나 외부 성적을 입력하지 않아요.": [
+    "You can resume with your answers in this tab. After you submit, the result summary stays on this device. You do not need to enter your name or school grades.",
+    "你可以在此标签页继续答题。提交后的成绩摘要保存在此设备上。无需填写姓名或学校成绩。"
+  ],
+  "답안을 저장할 수 없어요. 제출할 때까지 이 화면을 열어 두세요.": [
+    "Your answers couldn’t be saved here. Keep this page open until you submit.",
+    "此标签页无法保存答案。请保持页面打开，直到提交。"
+  ],
   "14문항을 40분 동안 풀어요. 답을 고친 뒤 제출할 수 있고, 제출 전에는 정답과 풀이가 보이지 않습니다. 이름이나 외부 성적을 입력하지 않아요. 결과 요약은 이 기기에만 저장됩니다.": [
     "Solve 14 questions in 40 minutes. You can edit your answer and then submit it, but the correct answer and solution will not be visible until you submit it. I do not enter my name or external grades. Results summaries are stored only on this device.",
     "40 分钟内解决 14 个问题。您可以编辑答案然后提交，但只有在提交后才能看到正确的答案和解决方案。我不输入我的名字或外部成绩。结果摘要仅存储在此设备上。"
@@ -19453,5 +19474,23 @@ window.GFIELDContentTranslations = {
   "동류항의 정리": [
   "Collecting like terms",
   "合并同类项"
-]
+],
+  "표의 행으로 순서쌍 나타내기": ["Representing ordered pairs with a table row", "用表格行表示有序数对"],
+  "7.SP.C.8a 확률과 결과의 목록": ["7.SP.C.8a Probability and Sample Spaces", "7.SP.C.8a 概率与样本空间"],
+  "7.SP.C.8b 확률과 결과의 목록": ["7.SP.C.8b Probability and Sample Spaces", "7.SP.C.8b 概率与样本空间"],
+  "지필드 자체 단원 모의고사": ["GFIELD unit mock exam", "GFIELD 单元模拟测验"],
+  "8문항 · 20분. 확률과 순서쌍으로 가능한 결과를 나타내요.": ["8 questions · 20 minutes. Represent possible outcomes with probability and ordered pairs.", "8题 · 20分钟。用概率和有序数对表示可能结果。"],
+  "이 점수는 이 8문항의 응답을 보여 줍니다. 7.SP.C 전체 숙달을 판정하지 않습니다.": ["This score describes responses to these 8 items; it does not establish mastery of all 7.SP.C.", "此分数仅反映这8道题的作答情况，不代表已掌握全部7.SP.C内容。"],
+  "문항 복습": ["Review questions", "复习试题"],
+  "관련 연습 풀기": ["Open related practice", "打开相关练习"],
+  "확률과 결과의 목록 모의고사 · 1회": ["7.SP.C Probability and Sample Spaces Mock Exam · 1", "7.SP.C 概率与样本空间模拟测验 · 第1次"],
+  "모의고사 시작": ["Start mock exam", "开始模拟测验"],
+  "답안 제출": ["Submit answers", "提交答案"],
+  "언어": ["Study language", "学习语言"],
+  "같은 가능성의 결과 세기": ["Counting equally likely outcomes", "数等可能的结果"],
+  "각 색상의 개수로 확률 구하기": ["Using counts of each colour", "按颜色数量求概率"],
+  "불가능한 결과의 확률": ["Probability of an impossible outcome", "不可能结果的概率"],
+  "여사건을 이용한 확률": ["Using the complement", "利用对立事件求概率"],
+  "두 주사위 합의 순서쌍": ["Ordered pairs for a dice sum", "用有序数对求骰子点数和"],
+  "여사건으로 ‘한 번 이상’ 세기": ["A complement for ‘at least once’", "用对立事件计算“至少一次”"]
 };

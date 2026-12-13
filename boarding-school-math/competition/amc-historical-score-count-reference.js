@@ -628,5 +628,17 @@
     };
   }
 
-  return Object.freeze({ step, referenceFor, positionFor, chartRangeFor, chartPositionFor });
+  function chartCoverageForPosition(reference, score) {
+    if (!reference || !Number.isInteger(reference.participants) || reference.participants <= 0) return false;
+    const index = reference.plottedScores ? reference.plottedScores.indexOf(score) : (score - reference.minimum) / step;
+    if (!Number.isInteger(index) || index < 0 || index >= reference.countRanges.length) return false;
+    const hasGaps = reference.minimum > 0 || reference.plottedScores?.some(value => value === null);
+    if (!hasGaps) return true;
+    const below = reference.cumulativeCountRanges?.[index];
+    const through = reference.cumulativeCountRanges?.[index + 1];
+    return Boolean(below && through && below.length >= 2 && through.length >= 2 &&
+      below.every(Number.isFinite) && through.every(Number.isFinite));
+  }
+
+  return Object.freeze({ step, referenceFor, positionFor, chartRangeFor, chartPositionFor, chartCoverageForPosition });
 });

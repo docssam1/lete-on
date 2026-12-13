@@ -191,5 +191,6 @@ window.GFIELDContentTranslations = Object.freeze({
   "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습 열기": ["Open review · __GFIELD_2__ · __GFIELD_0__ Question __GFIELD_1__","打开复习 · __GFIELD_0__年 第__GFIELD_1__题 · __GFIELD_2__"],
   "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습을 열려면 시험지 PDF와 검증된 채점팩을 모두 선택하세요.": ["Select both the __GFIELD_0__ paper PDF and verified marking file to review Question __GFIELD_1__ (__GFIELD_2__).","请选择__GFIELD_0__年试卷 PDF 和已核对的评分文件，以复习第__GFIELD_1__题。"],
   "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습을 엽니다.": ["Opening review for __GFIELD_0__ Question __GFIELD_1__ (__GFIELD_2__).","正在打开__GFIELD_0__年第__GFIELD_1__题的复习。"],
-  "이 문항의 풀이 자료는 준비되어 있지 않습니다.": ["Worked material for this question is not available.","此题的解题资料尚未提供。"]
+  "이 문항의 풀이 자료는 준비되어 있지 않습니다.": ["Worked material for this question is not available.","此题的解题资料尚未提供。"],
+  "시험지와 채점팩을 다시 열면 이 탭에서 답안을 이어 쓸 수 있어요.": ["Reopen the paper and marking file to continue your answers in this tab.","重新打开试卷和评分文件后，可在此标签页继续作答。"]
 });

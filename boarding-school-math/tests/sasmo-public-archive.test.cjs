@@ -57,7 +57,7 @@ test("SASMO public archive exposes only verified source-hosted links", function 
 });
 
 test("SASMO public archive includes the three external Brazil partner print-paper records", function () {
-  assert.deepEqual(archive.partnerPaperRecords.map(function (record) {
+  assert.deepEqual(archive.partnerPaperRecords.filter(record => !record.partner).map(function (record) {
     return {
       id: record.id,
       year: record.year,
@@ -89,12 +89,38 @@ test("SASMO public archive includes the three external Brazil partner print-pape
     }
   ]);
   archive.partnerPaperRecords.forEach(function (record) {
+    if (record.partner === "ica") return;
     assert.deepEqual(Object.keys(record).sort(), ["grade", "id", "pages", "url", "year"]);
     assert.equal(record.grade, 6);
     assert.ok(Number.isInteger(record.year));
     assert.ok(Number.isInteger(record.pages) && record.pages > 0);
     assert.doesNotMatch(JSON.stringify(record), /\.pdf|answer.?key|solution|questionText|embedded/i);
   });
+});
+
+test("2025 ICA English papers cover grades 1–12 with one shared Grade 11–12 PDF", function () {
+  const records = archive.partnerPaperRecords.filter(record => record.partner === "ica");
+  assert.equal(records.length, 11);
+  assert.deepEqual(records.map(record => record.grade), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(records.at(-1).grades, [11, 12]);
+  assert.deepEqual(records.map(record => record.pages), [22, 24, 24, 22, 24, 20, 22, 20, 20, 22, 22]);
+  records.forEach(function (record) {
+    assert.deepEqual(Object.keys(record).sort(), record.grades
+      ? ["grade", "grades", "id", "pages", "partner", "url", "year"]
+      : ["grade", "id", "pages", "partner", "url", "year"]);
+    assert.equal(record.year, 2025);
+    assert.match(record.url, /^https:\/\/www\.ica\.net\.pk\/new\/admin_dashboard\/uploads\/contests\/documents\/7\/doc_[a-f0-9]{14}\.[0-9]{8}\.pdf$/);
+    const url = new URL(record.url);
+    assert.equal(url.port, "");
+    assert.equal(url.username, "");
+    assert.equal(url.password, "");
+    assert.equal(url.search, "");
+    assert.equal(url.hash, "");
+  });
+  const coveredGrades = new Set(records.flatMap(record => record.grades || [record.grade]));
+  assert.deepEqual([...coveredGrades], Array.from({ length: 12 }, (_, index) => index + 1));
+  assert.equal(records.filter(record => record.grades).length, 1);
+  assert.equal(archive.partnerPaperRecords.filter(record => record.id === "sasmo-brazil-2025-g6").length, 1);
 });
 
 test("SASMO public archive contains no private inventory or question payload", function () {

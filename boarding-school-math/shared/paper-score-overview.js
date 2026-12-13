@@ -28,6 +28,132 @@
     item.href = href;
     return item;
   }
+  function renderPositionBand(band, locale) {
+    if (!band || !Number.isFinite(band.lower) || !Number.isFinite(band.upper) || !Number.isInteger(band.total) || band.total <= 0) return null;
+    const language = locale === "en-SG" || String(locale || "").startsWith("en-") ? "en" : locale || "ko";
+    const copy = {
+      ko: ["표본 내 점수 위치", "내 점수보다 낮은 응시자의 비율부터 내 점수 이하인 응시자의 비율까지예요.", total => `${new Intl.NumberFormat("ko").format(total)}명 기준`],
+      en: ["Position within this score table", "From the share below your score to the share at or below it.", total => `${new Intl.NumberFormat("en").format(total)} contestants`],
+      "zh-Hans": ["在本成绩表中的位置", "从低于你分数的比例到不高于你分数的比例。", total => `以 ${new Intl.NumberFormat("zh-Hans").format(total)} 人为基准`]
+    }[language] || ["표본 내 점수 위치", "내 점수보다 낮은 응시자의 비율부터 내 점수 이하인 응시자의 비율까지예요.", total => `${new Intl.NumberFormat("ko").format(total)}명 기준`];
+    const number = new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const item = node("div", "", "paper-score-position-band");
+    item.dataset.contentOriginal = "";
+    item.dataset.bandLower = String(band.lower);
+    item.dataset.bandUpper = String(band.upper);
+    item.dataset.bandTotal = String(band.total);
+    item.setAttribute("role", "group");
+    item.setAttribute("aria-label", copy[0]);
+    const result = node("p", "", "paper-score-position-result");
+    result.append(node("strong", copy[0]), document.createTextNode(" · " + number.format(band.lower) + "%–" + number.format(band.upper) + "% · " + copy[2](band.total)));
+    item.append(result, node("p", copy[1], "paper-score-note"));
+    return item;
+  }
+
+  function syncPositionBandLocale(locale) {
+    const language = locale === "en-SG" || String(locale || "").startsWith("en-") ? "en" : locale || "ko";
+    document.querySelectorAll(".paper-score-position-band[data-band-total]").forEach(function (item) {
+      const band = { lower: Number(item.dataset.bandLower), upper: Number(item.dataset.bandUpper), total: Number(item.dataset.bandTotal) };
+      const rendered = renderPositionBand(band, language);
+      if (rendered) item.replaceWith(rendered);
+    });
+  }
+
+  function renderFrequencyFigure(frequency, score, maximum, locale) {
+    if (!frequency || !Array.isArray(frequency.rows) || !frequency.rows.some(function (row) { return row.high > 0; })) return null;
+    const language = locale === "en-SG" ? "en" : locale || "ko";
+    const labels = {
+      ko: { title: "점수별 응시 인원", rangeTitle: "점수별 응시 인원 범위", countAxis: "응시 인원", scoreAxis: max => `점수 / ${max}`,
+        myScore: (value, max) => `내 점수 ${value} / ${max}`, marker: "내 점수", rangeLegend: "색 막대는 최소 인원, 사선 끝은 최대 인원이에요.",
+        partial: "원자료에 표시된 점수만 그렸어요.", tooltip: (value, count) => `${value}점 · ${count}명`, rangeTooltip: (value, low, high) => `${value}점 · ${low}–${high}명` },
+      en: { title: "Contestants by score", rangeTitle: "Contestant count ranges by score", countAxis: "Contestants", scoreAxis: max => `Score / ${max}`,
+        myScore: (value, max) => `My score: ${value} / ${max}`, marker: "My score", rangeLegend: "Solid shows the minimum; the hatched top shows the maximum.",
+        partial: "Only scores identified in the source are plotted.", tooltip: (value, count) => `${value} points · ${count} contestants`, rangeTooltip: (value, low, high) => `${value} points · ${low}–${high} contestants` },
+      "zh-Hans": { title: "各分数的参赛人数", rangeTitle: "各分数的参赛人数范围", countAxis: "参赛人数", scoreAxis: max => `分数 / ${max}`,
+        myScore: (value, max) => `我的分数 ${value} / ${max}`, marker: "我的分数", rangeLegend: "实色表示最少人数，斜线顶端表示最多人数。",
+        partial: "仅绘制原始资料中标明的分数。", tooltip: (value, count) => `${value} 分 · ${count} 人`, rangeTooltip: (value, low, high) => `${value} 分 · ${low}–${high} 人` }
+    };
+    const copy = labels[language] || labels.ko;
+    const number = new Intl.NumberFormat(language);
+    const observations = frequency.rows.filter(function (row) {
+      return Number.isFinite(row.score) && Number.isFinite(row.low) && Number.isFinite(row.high) && row.low >= 0 && row.high >= row.low;
+    });
+    if (!observations.some(function (row) { return row.high > 0; })) return null;
+    const step = Number.isFinite(frequency.step) && frequency.step > 0 ? frequency.step : 1;
+    const firstScore = Math.min(...observations.map(function (row) { return row.score; }));
+    const lastScore = Math.max(...observations.map(function (row) { return row.score; }));
+    const domainStart = Math.min(0, firstScore - step / 2);
+    const domainEnd = Math.max(Number.isFinite(maximum) ? maximum : 0, lastScore) + step / 2;
+    const domainSpan = Math.max(step, domainEnd - domainStart);
+    const highCount = Math.max(...observations.map(function (row) { return row.high; }));
+    const position = value => Math.max(0, Math.min(100, (value - domainStart) / domainSpan * 100));
+    const figure = node("figure", "", "paper-frequency-figure");
+    figure.dataset.contentOriginal = "";
+    const title = node("h4", frequency.estimated ? copy.rangeTitle : copy.title, "paper-frequency-title");
+    title.id = "paper-frequency-title";
+    figure.setAttribute("aria-labelledby", title.id);
+    const graph = node("div", "", "paper-frequency-graph");
+    graph.setAttribute("aria-hidden", "true");
+    const yAxis = node("div", "", "paper-frequency-y-axis");
+    yAxis.append(node("span", copy.countAxis, "paper-frequency-y-title"),
+      node("span", number.format(highCount), "paper-frequency-y-maximum"), node("span", "0", "paper-frequency-y-zero"));
+    const plot = node("div", "", "paper-frequency-plot");
+    observations.forEach(function (row) {
+      const bar = node("span", "", "paper-frequency-bar");
+      bar.dataset.score = String(row.score);
+      bar.dataset.low = String(row.low);
+      bar.dataset.high = String(row.high);
+      bar.style.left = position(row.score) + "%";
+      bar.style.width = (step * 0.84 / domainSpan * 100) + "%";
+      bar.style.height = row.high ? row.high / highCount * 100 + "%" : "1px";
+      if (row.high === 0) bar.classList.add("is-zero");
+      const low = number.format(row.low);
+      const high = number.format(row.high);
+      bar.title = row.low === row.high ? copy.tooltip(number.format(row.score), low) : copy.rangeTooltip(number.format(row.score), low, high);
+      if (row.high > row.low) {
+        const hatched = node("span", "", "paper-frequency-bar-range");
+        hatched.style.height = (row.high - row.low) / row.high * 100 + "%";
+        bar.append(hatched);
+      }
+      if (row.low > 0) {
+        const solid = node("span", "", "paper-frequency-bar-solid");
+        solid.style.height = row.low / row.high * 100 + "%";
+        bar.append(solid);
+      }
+      plot.append(bar);
+    });
+    if (Number.isFinite(score)) {
+      const marker = node("span", "", "paper-frequency-user-marker");
+      marker.dataset.score = String(score);
+      marker.style.left = position(score) + "%";
+      plot.append(marker);
+    }
+    graph.append(yAxis, plot);
+    const xAxis = node("div", "", "paper-frequency-x-axis");
+    const xTitle = node("span", copy.scoreAxis(number.format(maximum)), "paper-frequency-x-title");
+    const ticks = node("div", "", "paper-frequency-x-ticks");
+    const middleTick = Math.max(step, Math.min(maximum - step, Math.round(maximum / (2 * step)) * step));
+    [0, middleTick, maximum].forEach(function (value, index) {
+      const tick = node("span", number.format(value), "paper-frequency-x-tick");
+      tick.style.left = position(value) + "%";
+
+      ticks.append(tick);
+    });
+    xAxis.append(xTitle, ticks);
+    const legend = node("div", "", "paper-frequency-legend");
+    const markerKey = node("span", copy.marker, "paper-frequency-legend-item");
+    markerKey.prepend(node("span", "", "paper-frequency-legend-marker"));
+    legend.append(markerKey);
+    if (frequency.estimated) {
+      const rangeKey = node("span", copy.rangeLegend, "paper-frequency-legend-item");
+      rangeKey.prepend(node("span", "", "paper-frequency-legend-hatch"));
+      legend.append(rangeKey);
+    }
+    const caption = node("figcaption", copy.myScore(number.format(score), number.format(maximum)), "paper-frequency-caption");
+    if (frequency.partial) caption.append(" · ", copy.partial);
+    figure.append(title, graph, xAxis, legend, caption);
+    return figure;
+  }
 
   function renderKangarooAwardCounts(year, grade, score, showSource) {
     if (![year, grade, score].every(Number.isInteger)) return null;
@@ -139,7 +265,7 @@
     const hasOverall = overall && !overall.hidden;
     const scoreCounts = document.getElementById(isAime ? "aime-score-counts" : "amc-historical-score-counts");
     const amcSummary = !isAime && document.getElementById("amc-cohort-reference");
-    const hasScoreCounts = scoreCounts && !scoreCounts.hidden && (isAime || amcSummary && !amcSummary.hidden);
+    const hasScoreCounts = scoreCounts && !scoreCounts.hidden;
     const aimeSummary = isAime && document.getElementById("aime-archived-summary");
     const hasAimeSummary = aimeSummary && !aimeSummary.hidden;
     let bandText = "이 회차의 전체 응시자 기준점 자료가 아직 없어요.";
@@ -256,6 +382,13 @@
       }
     }
 
+    if (complete && ["amc8", "amc10", "amc12", "aime"].includes(context.programId)) {
+      const frequencyFigure = renderFrequencyFigure(context.frequency, score, maximum, context.locale);
+      if (frequencyFigure) host.append(frequencyFigure);
+      const positionBand = !context.adjustedScore && renderPositionBand(context.frequency?.positionBand, context.locale);
+      if (positionBand) host.append(positionBand);
+    }
+
     if (!isAime) renderGradeComparison();
 
     function renderGradeComparison() {
@@ -327,5 +460,5 @@
     if (followUp && !followUp.hidden && followUpLink.getAttribute("href")) actions.append(link("다음 연습 시작", followUpLink.getAttribute("href")));
     host.append(actions);
   }
-  return Object.freeze({ positionFor: positionFor, render: render, renderKangarooAwardCounts: renderKangarooAwardCounts });
+  return Object.freeze({ positionFor: positionFor, renderPositionBand: renderPositionBand, syncPositionBandLocale: syncPositionBandLocale, render: render, renderKangarooAwardCounts: renderKangarooAwardCounts });
 });

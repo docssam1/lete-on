@@ -67,6 +67,7 @@
   const fromCheck = /^[a-f0-9-]{8,40}$/.test(checkAttempt || "") &&
     ["pre-algebra", "algebra-1", "algebra-2", "geometry", "precalculus"].includes(checkCourse);
   const checkReturn = fromCheck ? node("a", "workbook-check-return screen-only") : null;
+  const practiceReturn = fromCheck ? node("a", "workbook-check-return screen-only") : null;
   const linkedLesson = () => document.getElementById(location.hash.slice(1))?.closest(".lesson-page");
 
   function updateCheckReturn(language) {
@@ -78,12 +79,15 @@
     url.searchParams.set("locale", Object.hasOwn(labels, locale) ? locale : "ko");
     const question = query.get("checkQuestion");
     if (/^[1-9]\d?$/.test(question || "")) url.searchParams.set("question", question);
-    checkReturn.href = url.href;
-    checkReturn.textContent = labels[locale] || labels.ko;
+    [checkReturn, practiceReturn].filter(Boolean).forEach(link => {
+      link.href = url.href;
+      link.textContent = labels[locale] || labels.ko;
+    });
   }
 
   if (checkReturn) {
     checkReturn.dataset.contentOriginal = "";
+    practiceReturn.dataset.contentOriginal = "";
     updateCheckReturn(window.GFIELDContentI18n?.current() || document.documentElement.lang);
     document.querySelector("[data-boarding-language-buttons]")?.addEventListener("click", event => {
       const language = event.target.closest("button[data-locale]")?.dataset.locale;
@@ -162,6 +166,19 @@
       example.append(node("p", "answer-label", "예제 풀이"), node("p", "teacher-answer", lesson.example.solution));
     }
     sheet.append(example);
+    if (edition === "student") {
+      const targetId = `practice-${unit.id}-${lessonIndex + 1}`;
+      const practiceLink = node("button", "workbook-practice-link screen-only", "연습문제 풀기");
+      practiceLink.type = "button";
+      practiceLink.addEventListener("click", function () {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      sheet.append(practiceLink);
+    }
     labelPage(sheet);
     host.append(sheet);
     if (edition === "student") addPracticePage(unit, unitIndex, lesson, lessonIndex);
@@ -169,6 +186,7 @@
   }
   function addPracticePage(unit, unitIndex, lesson, lessonIndex) {
     const sheet = page("practice-page");
+    sheet.id = `practice-${unit.id}-${lessonIndex + 1}`;
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0") + " 연습"));
     sheet.append(node("h2", "practice-title", lesson.title));
     const practice = node("section", "practice-section");
@@ -178,6 +196,11 @@
       item.append(node("p", "exercise-number", "문제 " + (exerciseIndex + 1)));
       item.append(node("p", "exercise-prompt", exercise.prompt));
       item.append(node("div", "work-lines", "풀이"));
+      const solution = node("details", "exercise-solution screen-only");
+      solution.append(node("summary", "", "답과 풀이"));
+      solution.append(node("p", "answer-label", "답"), node("p", "teacher-answer", exercise.answer));
+      solution.append(node("p", "teacher-feedback", exercise.feedback));
+      item.append(solution);
       practice.append(item);
     });
     if (progressCourseId) {
@@ -235,6 +258,11 @@
     printButton.textContent = edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
     printButton.disabled = false;
     if (checkReturn) (linkedLesson() || document.querySelector(".workbook-controls")).prepend(checkReturn);
+    if (practiceReturn && edition === "student") {
+      const lesson = linkedLesson();
+      const practicePage = lesson?.nextElementSibling;
+      if (practicePage?.matches(".practice-page")) practicePage.prepend(practiceReturn);
+    }
     refreshCourseProgress();
   }
   course.units.forEach(function (unit, index) {
@@ -269,6 +297,7 @@
   if (startLesson) {
     startLesson.tabIndex = -1;
     requestAnimationFrame(() => {
+      if (document.activeElement !== document.body && document.activeElement !== startLesson) return;
       startLesson.focus({ preventScroll: true });
       startLesson.scrollIntoView({ block: "start", behavior: "instant" });
     });

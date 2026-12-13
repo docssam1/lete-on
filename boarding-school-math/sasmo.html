@@ -6,7 +6,7 @@
   <meta name="description" content="GFIELD SASMO 준비 프로그램: 학생의 풀이를 영역별로 분석하고 교사의 다음 수업과 맞춤 연습으로 연결하는 학습 프로그램">
   <title>GFIELD SASMO 준비 프로그램</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./sasmo.css?v=20261003-1">
+  <link rel="stylesheet" href="./sasmo.css?v=20261213-results-1">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./sasmo-showcase.css?v=20260918-1">
 </head>
@@ -263,18 +263,28 @@
       <div class="shell">
         <div class="section-heading archive-heading">
           <div>
-            <p class="eyebrow">08 · YEARLY PAST PAPERS</p>
-            <h2 id="past-papers-heading">학년을 고르면<br>연도별 기출이 바로 열립니다.</h2>
+            <h2 id="past-papers-heading">SASMO 연도별 기출</h2>
           </div>
-          <p>K12 Math Contests에 공개된 SASMO 원문 링크를 2014–2024 연도와 G1–G10 학년으로 정리했습니다. GFIELD가 PDF를 복제하지 않고 원 출처의 파일을 엽니다.</p>
+          <p id="archive-lead">2025년 영어 시험지는 Grade 1–12에서 열고 인쇄할 수 있어요. Grade 11과 12는 같은 시험지를 사용해요.</p>
+        </div>
+
+        <div class="archive-languages" id="archive-languages" role="group" aria-label="자료실 언어">
+          <button type="button" data-archive-locale="ko" lang="ko" aria-pressed="true">한국어</button>
+          <button type="button" data-archive-locale="en" lang="en" aria-pressed="false">English</button>
+          <button type="button" data-archive-locale="zh-Hans" lang="zh-Hans-SG" aria-label="中文（新加坡）" aria-pressed="false">中文（新加坡）</button>
         </div>
 
         <div class="archive-toolbar">
-          <label for="archive-grade-filter">기출 학년</label>
+          <label id="archive-grade-label" for="archive-grade-filter">기출 학년</label>
           <select id="archive-grade-filter" aria-describedby="archive-summary"></select>
           <p id="archive-summary" aria-live="polite">기출 목록을 불러오는 중입니다.</p>
         </div>
-        <div class="archive-key" aria-label="자료 버튼 안내">
+        <div class="archive-grade6-links" id="archive-grade6-links" hidden>
+          <strong id="archive-grade6-heading"></strong>
+          <div id="archive-grade6-actions" role="group" aria-labelledby="archive-grade6-heading"></div>
+        </div>
+        <p class="archive-route-notice" id="archive-route-notice" role="status" hidden></p>
+        <div class="archive-key" id="archive-key" aria-label="자료 버튼 안내">
           <span><b>문제</b> 문제지</span>
           <span><b>정답</b> 답만 수록</span>
           <span><b>해설</b> 풀이 수록</span>
@@ -283,9 +293,9 @@
         <p class="archive-status" id="archive-status" role="status">자료 목록을 확인하고 있습니다.</p>
         <div class="archive-year-list" id="archive-year-list"></div>
         <aside class="archive-source-note">
-          <strong>출처를 분리해 표시합니다.</strong>
-          <p>이 자료실은 제3자 색인인 K12 Math Contests가 현재 제공하는 원문 파일 링크입니다. SIMCC 공식 자료실과 동일하다는 뜻은 아니며, 공식 참가·시험 정보는 아래 SIMCC 링크에서 따로 확인합니다. 브라질판 시험지는 SIMCC의 브라질 파트너 Mathletes가 공개한 자료입니다.</p>
-          <a href="https://www.k12mathcontests.com/contest/sasmo" target="_blank" rel="noopener noreferrer">K12 Math Contests SASMO 원본 색인 <span aria-hidden="true">↗</span></a>
+          <strong id="archive-source-title">SASMO 자료실</strong>
+          <p id="archive-source-copy">2025년 영어 시험지는 ICA, 브라질판은 Mathletes에서 열려요. 두 곳 모두 SIMCC의 국가별 운영처입니다.</p>
+          <a id="archive-source-link" href="https://www.k12mathcontests.com/contest/sasmo" target="_blank" rel="noopener noreferrer">K12 Math Contests SASMO 원본 색인 <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
     </section>
@@ -344,6 +354,7 @@
   <script src="./competition/sasmo-program-architecture.js"></script>
   <script src="./competition/sasmo-diagnostic-foundation.js"></script>
   <script src="./competition/sasmo-source-inventory.js"></script>
-  <script src="./sasmo.js?v=20261213-1"></script>
+  <script src="./competition/sasmo-mock-catalog.js?v=20261213-results-1"></script>
+  <script src="./sasmo.js?v=20261213-results-1"></script>
 </body>
 </html>

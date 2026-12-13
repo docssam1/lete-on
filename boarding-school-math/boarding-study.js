@@ -28,7 +28,7 @@
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
-    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"]]
+    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"], ["7.EE.A", { ko:"7.EE.A 식과 상황 표현", en:"7.EE.A Expressions and contexts", "zh-Hans":"7.EE.A 代数式与情境" }], ["7.EE.B", { ko:"7.EE.B 방정식과 부등식", en:"7.EE.B Equations and inequalities", "zh-Hans":"7.EE.B 方程与不等式" }], ["7.G.A", { ko:"축척·삼각형·단면", en:"Scale, triangles and cross sections", "zh-Hans":"比例图、三角形与截面" }], ["7.G.B", { ko:"원·각·넓이와 부피", en:"Circles, angles, area and volume", "zh-Hans":"圆、角、面积与体积" }]]
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }
@@ -39,6 +39,7 @@
     return kangarooIdentity(item.grade, item.year, item.form, item.edition);
   }
   function studyTitle(item) {
+    if (item.kind === "curriculum" && item.title && typeof item.title === "object") return item.title[language.current()] || item.title.en || item.title.ko;
     if (item.kind === "notebook-question") {
       const locale = language.current();
       const number = locale === "ko" ? item.number + "번" : locale === "en" ? "Question " + item.number : "第" + item.number + "题";
@@ -123,7 +124,12 @@
     ["contest-primary-grid-paths", "격자에서 길 따라가기", "kangaroo", null, [3, 4]],
     ["contest-primary-turn-reflect", "도형을 돌리고 뒤집기", "kangaroo", null, [3, 4]],
     ["contest-primary-place-value", "자릿값과 받아올림", "kangaroo", null, [3, 4]],
-    ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]]
+    ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]],
+    ["contest-primary-cube-layers", "쌓기나무를 층별로 세기", "kangaroo", null, [3, 4]],
+    ["contest-primary-equal-groups", "같은 크기의 묶음으로 나누기", "kangaroo", null, [3, 4]],
+    ["contest-primary-part-whole", "전체와 부분의 합", "kangaroo", null, [3, 4]],
+    ["contest-triangle-inequality", "삼각형의 세 변과 둘레", "kangaroo", null, [7, 8, 9, 10, 11, 12]],
+    ["contest-organised-casework", "조건을 기준으로 경우 나누기", "kangaroo", null, [5, 6, 7, 8, 9, 10, 11, 12]]
   ].forEach(function ([id, title, program, grade, gradeScope]) {
     register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), ...(Array.isArray(gradeScope) ? { gradeScope: Object.freeze(gradeScope.slice()) } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
@@ -307,12 +313,19 @@
     if (item.description) scene.append(element("p", item.description));
     scene.append(openLink(item, prompt, true, progress));
     decorateStudy(scene, item, label, status, progress);
-    if (["7.NS.A", "7.RP.A"].includes(item.id)) {
-      const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
+    const mockRoutes = {
+      "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
+      "7.RP.A": { page: "grade7-rp-a-mock-exam.html", title: "단원 모의고사 풀기" },
+      "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
+      "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } }
+    };
+    if (mockRoutes[item.id]) {
+      const exam = mockRoutes[item.id];
       const actions = element("div", "", "study-actions");
-      actions.append(link("단원 모의고사 풀기", "./grade7-" + exam + "-mock-exam.html?study=1&studyGrade=" + roadmapGrade));
+      const locale = language.current();
+      const title = typeof exam.title === "string" ? t(exam.title) : exam.title[locale] || exam.title.en;
+      actions.append(link(title, "./" + exam.page + "?study=1&studyGrade=" + roadmapGrade));
       scene.append(actions);
-
     }
     target.append(scene);
     const stops = element("ol", "", "study-stops");

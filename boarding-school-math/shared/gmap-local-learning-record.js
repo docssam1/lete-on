@@ -22,6 +22,9 @@
   const GFIELD_MOCK_RESULT_RULES = Object.freeze({
     "gfield-grade7-ns-a-mock-v1": Object.freeze({ formVersion: "2026-11-03-v1", title: "7.NS.A 유리수 연산", clusterId: "7.NS.A", prefix: "ns-a-m", standards: ["7.NS.A.1", "7.NS.A.2", "7.NS.A.3"], itemsPerStandard: [5, 5, 4] }),
     "gfield-grade7-rp-a-mock-v1": Object.freeze({ formVersion: "2026-11-04-v1", title: "7.RP.A 비와 비례 관계", clusterId: "7.RP.A", prefix: "rp-a-m", standards: ["7.RP.A.1", "7.RP.A.2", "7.RP.A.3"], itemsPerStandard: [4, 5, 5] }),
+    "gfield-grade7-sp-c-mock-v1": Object.freeze({ formVersion: "2026-12-13-v2", title: "7.SP.C 확률과 결과의 목록", clusterId: "7.SP.C", prefix: "sp-c-m", standards: ["7.SP.C.7a", "7.SP.C.8a", "7.SP.C.8b"], itemsPerStandard: [4, 2, 2], itemStandards: ["7.SP.C.7a", "7.SP.C.7a", "7.SP.C.7a", "7.SP.C.7a", "7.SP.C.8a", "7.SP.C.8b", "7.SP.C.8b", "7.SP.C.8a"] }),
+    "gfield-grade7-ee-a-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "식과 상황 표현 모의고사", clusterId: "7.EE.A", prefix: "ee-a-m", standards: ["7.EE.A.1", "7.EE.A.2"], itemsPerStandard: [5, 3], itemStandards: ["7.EE.A.1", "7.EE.A.1", "7.EE.A.1", "7.EE.A.1", "7.EE.A.2", "7.EE.A.2", "7.EE.A.2", "7.EE.A.1"] }),
+    "gfield-grade7-ee-b-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "방정식과 부등식 모의고사", clusterId: "7.EE.B", prefix: "ee-b-m", standards: ["7.EE.B.3", "7.EE.B.4a", "7.EE.B.4b"], itemsPerStandard: [3, 2, 3], itemStandards: ["7.EE.B.3", "7.EE.B.3", "7.EE.B.3", "7.EE.B.4a", "7.EE.B.4a", "7.EE.B.4b", "7.EE.B.4b", "7.EE.B.4b"] }),
     "gfield-grade7-amc8-style-mock-v1": Object.freeze({ formVersion: "2026-11-04-v1", title: "지필드 AMC 8 스타일 모의고사 · 1회", clusterId: "AMC8", prefix: "amc8-g7-m", standards: ["수 감각·비율", "대수·규칙", "기하·좌표", "경우의 수·확률", "정수·자료 해석"], itemsPerStandard: [5, 5, 5, 5, 5] }),
     "gfield-grade7-amc8-style-mock-v2": Object.freeze({ formVersion: "2026-11-04-v2", title: "지필드 AMC 8 스타일 모의고사 · 2회", clusterId: "AMC8", prefix: "amc8-g7-v2-m", gradeRange: Object.freeze({ min: 6, max: 8 }), standards: ["수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석"], itemsPerStandard: [5, 5, 5, 5, 5], itemStandards: ["수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석"] }),
     "gfield-amc10-concept-mock-v1": Object.freeze({
@@ -442,6 +445,46 @@
     if (paper.max !== max || paper.points !== points) return null;
     return { wrong: questions.wrong.slice(), blank: questions.blank.slice() };
   }
+  function sanitizedAuthoredReviewQuestions(value, summary, programId) {
+    const questions = value.reviewQuestions;
+    const paper = value.paper;
+    const counts = { amc8: 25, amc10: 25, amc12: 25, aime: 15 };
+    const count = counts[programId];
+    if (!count || !object(paper) || !object(questions)
+      || JSON.stringify(Object.keys(questions).sort()) !== JSON.stringify(["blank", "wrong"])
+      || summary.unmarked !== 0 || summary.itemCount !== count || typeof paper.points !== "number"
+      || !Number.isFinite(paper.points) || !Number.isInteger(paper.points * 2)
+      || !Number.isInteger(paper.max) || !Number.isInteger(summary.voided ?? 0)
+      || !Number.isInteger(paper.year) || paper.year < 1950 || paper.year > 2100) return null;
+    const validForm = programId === "amc8" ? paper.form === ""
+      : programId === "aime" ? ["I", "II"].includes(paper.form)
+        : ["A", "B", "C", "D"].includes(paper.form);
+    const voided = programId === "amc12" && paper.year === 2025 && paper.form === "A" ? 1 : 0;
+    const expectedMax = programId === "amc8" ? 25 : programId === "aime" ? 15 : 150;
+    if (!validForm || paper.max !== expectedMax || (summary.voided ?? 0) !== voided
+      || paper.points < 0 || paper.points > expectedMax) return null;
+    function validNumbers(numbers) {
+      if (!Array.isArray(numbers) || numbers.length > count) return false;
+      for (let i = 0; i < numbers.length; i += 1) {
+        if (!Object.prototype.hasOwnProperty.call(numbers, i) || !Number.isInteger(numbers[i])
+          || numbers[i] < 1 || numbers[i] > count || numbers[i] === 25 && voided
+          || i > 0 && numbers[i] <= numbers[i - 1]) return false;
+      }
+      return true;
+    }
+    if (!validNumbers(questions.wrong) || !validNumbers(questions.blank)
+      || !questions.wrong.length && !questions.blank.length
+      || questions.wrong.length !== summary.wrong || questions.blank.length !== summary.blank
+      || summary.correct !== count - voided - summary.wrong - summary.blank
+      || summary.correct + summary.wrong + summary.blank + voided !== count) return null;
+    const missed = new Set(questions.wrong.concat(questions.blank));
+    if (missed.size !== questions.wrong.length + questions.blank.length) return null;
+    const expectedPoints = programId === "amc8" ? summary.correct
+      : programId === "aime" ? summary.correct
+        : summary.correct * 6 + summary.blank * 1.5 + voided * 6;
+    if (paper.points !== expectedPoints) return null;
+    return { wrong: questions.wrong.slice(), blank: questions.blank.slice() };
+  }
   function sanitizedCompetitionDiagnostic(value) {
     if (!object(value) || value.schemaVersion !== "gfield-competition-diagnostic-v1" || !["amc8", "amc10", "amc12", "aime", "kangaroo", "sasmo"].includes(value.programId) || !Number.isInteger(value.grade) || value.grade < 3 || value.grade > 12 || (value.programId === "amc8" && (value.grade < 6 || value.grade > 8)) || (value.programId === "amc10" && (value.grade < 7 || value.grade > 10)) || (value.programId === "amc12" && value.grade < 8) || (value.programId === "aime" && value.grade < 8) || !object(value.summary) || !Array.isArray(value.domains) || !Array.isArray(value.reasons)) return null;
     const summary = value.summary;
@@ -465,7 +508,9 @@
       value.paper?.form === `${kangarooBand}-${kangarooBand + 1}`;
     const scoreMax = kangarooPaper ? (cyprus2019Cadet ? 117 : summary.itemCount * 4)
       : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150;
-    const reviewQuestions = sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet);
+    const reviewQuestions = value.programId === "kangaroo"
+      ? sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet)
+      : sanitizedAuthoredReviewQuestions(value, summary, value.programId);
     const correct = summary.correct;
     const low = 3 * Math.min(9, correct) + 4 * Math.min(10, Math.max(0, correct - 9)) + 5 * Math.max(0, correct - 19);
     const high = 5 * Math.min(10, correct) + 4 * Math.min(10, Math.max(0, correct - 10)) + 3 * Math.max(0, correct - 20);
@@ -489,7 +534,7 @@
       paperLabel: typeof value.paperLabel === "string" ? value.paperLabel.trim().slice(0, 80) : "",
       ...(object(value.paper) && (kangarooPaper || ["amc8", "amc10", "amc12", "aime"].includes(value.programId))
         && Number.isInteger(value.paper.year) && value.paper.year >= 1950 && value.paper.year <= 2100
-        && typeof value.paper.form === "string" && (kangarooPaper || /^(?:|A|B|C|D|I|II)$/.test(value.paper.form))
+        && typeof value.paper.form === "string" && (kangarooPaper || (value.programId === "amc8" ? value.paper.form === "" : value.programId === "aime" ? ["I", "II"].includes(value.paper.form) : /^[ABCD]$/.test(value.paper.form)))
         ? { paper: { year: value.paper.year, form: value.paper.form,
           ...(kangarooPaper && ["mawhiba", "cyprus"].includes(value.paper.edition) ? { edition: value.paper.edition } : {}),
           ...(summary.unmarked === 0 && Number.isFinite(value.paper.points) && value.paper.points >= 0

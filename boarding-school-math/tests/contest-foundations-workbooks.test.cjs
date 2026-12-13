@@ -857,7 +857,9 @@ test("Grade 3–4 workbooks have readable hints and solutions in all three langu
     "grid-paths": [3, 5, 4],
     "turn-reflect": [3, 4, 2],
     "place-value": [4335, 9630, 7],
-    perimeter: [14, 10, 12]
+    perimeter: [14, 10, 12],
+    "cube-layers": [14, 8, 7],
+    "equal-groups": [5, 14, 6]
   };
   const language = {
     ko: [/\p{Script=Hangul}/u, /\p{Script=Han}/u],
@@ -900,4 +902,83 @@ test("Grade 3–4 area diagrams keep a common unit square and show the full bord
   const border = workbook.renderVisual(workbook.pack.recheckItems[0], "ko");
   assert.equal([...border.matchAll(/<rect\b/g)].length, 28);
   assert.equal([...border.matchAll(/<rect[^>]+fill="#d8e8dc"/g)].length, 22);
+});
+
+test("the organised casework lesson grades every original example consistently", () => {
+  const source = workbooks["contest-organised-casework"];
+  assert.equal(source.validatePack(), true);
+  const { workbookItems, recheckItems } = source.pack;
+  assert.equal(workbookItems.length, 4);
+  assert.equal(recheckItems.length, 2);
+  const expected = [3, 2, 1, 18, 1, 2];
+  [...workbookItems, ...recheckItems].forEach((item, index) => {
+    assert.equal(source.evaluateResponse(item, expected[index]), true, item.id);
+    assert.equal(source.evaluateResponse(item, expected[index] + 1), false, item.id);
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      assert.ok(source.hintFor(item, locale)?.trim(), `${item.id} ${locale} teacher hint`);
+      assert.ok(source.solutionFor(item, locale)?.trim(), `${item.id} ${locale} solution`);
+    }
+  });
+});
+
+test("Kangaroo casework review distinguishes the US and Cyprus papers and grade groups", () => {
+  const practice = require("../competition/kangaroo-paper-practice.js");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  const expected = [
+    [2025, "5-6", "us", 30, "casework-integer-candidates"],
+    [2025, "7-8", "us", 30, "casework-exclude-candidates"],
+    [2025, "9-10", "us", 30, "sequence-and-path-recurrence"],
+    [2026, "5-6", "cyprus", 23, "casework-integer-candidates"],
+    [2026, "7-8", "cyprus", 27, "truth-count-casework"],
+    [2026, "9-10", "cyprus", 4, "casework-exclude-candidates"],
+    [2026, "9-10", "cyprus", 17, "truth-count-casework"],
+    [2026, "11-12", "cyprus", 14, "casework-integer-candidates"]
+  ];
+  for (const [year, form, edition, question, method] of expected) {
+    const item = practice.referenceFor(year, form, question);
+    assert.equal(tags.tagFor(year, form, edition, question, item.sourceConcepts), method);
+    assert.equal(tags.tagFor(year, form, "another-edition", question, item.sourceConcepts), null);
+  }
+});
+
+test("Grade 3–4 part–whole review opens the exact lesson for each original edition", () => {
+  const board = require("../competition/kangaroo-paper-practice.js");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  const graph = require("../learning/boarding-concept-paths.js");
+  const workbook = workbooks["contest-primary-part-whole"];
+  assert.equal(workbook.validatePack(), true);
+  const items = [...workbook.pack.workbookItems, ...workbook.pack.recheckItems];
+  assert.deepEqual(items.map(workbook.formatResult), [19, 23, 50, 440, 21, 39].map(String));
+  const scripts = { ko: /\p{Script=Hangul}/u, en: /[a-z]/i, "zh-Hans": /\p{Script=Han}/u };
+  for (const [locale, script] of Object.entries(scripts)) {
+    for (const concept of workbook.pack.conceptPages) assert.match(concept.example[locale], script, concept.id);
+    for (const item of items) {
+      assert.match(workbook.hintFor(item, locale), script, `${item.id} ${locale} teacher hint`);
+      assert.match(workbook.solutionFor(item, locale), script, `${item.id} ${locale} solution`);
+    }
+    for (const index of [0, 2, 3]) {
+      const item = workbook.pack.workbookItems[index];
+      assert.match(workbook.renderVisual(item, locale), /<table\b/, `${item.id} ${locale} exercise table`);
+    }
+  }
+  const remaining = ["primary-subtract-known-parts", "#unit-concept-1"];
+  const overlap = ["primary-compare-overlapping-totals", "#unit-concept-2"];
+  const rows = [
+    [2019, 15, remaining], [2019, 17, overlap], [2019, 21, remaining], [2020, 20, remaining],
+    [2021, 8, overlap], [2021, 13, overlap], [2021, 19, remaining], [2022, 10, remaining],
+    [2022, 24, overlap], [2023, 12, remaining], [2024, 18, overlap]
+  ];
+  for (const [year, question, [tag, hash]] of rows) {
+    const form = "3-4";
+    const edition = board.editionFor(year, form).publisher;
+    const reference = board.referenceFor(year, form, question);
+    assert.equal(tags.tagFor(year, form, edition, question, reference.sourceConcepts), tag);
+    assert.equal(tags.tagFor(year, form, "us", question, reference.sourceConcepts), null);
+    assert.equal(tags.tagFor(year, form, edition, question, []), null);
+    const { node, path } = graph.studyForTags([tag]);
+    assert.deepEqual(node.grades, [3, 4]);
+    assert.equal(path.id, "number");
+    assert.equal(node.cluster, "contest-primary-part-whole");
+    assert.ok(node.href.endsWith(hash));
+  }
 });

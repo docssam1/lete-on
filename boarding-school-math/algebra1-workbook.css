@@ -7,6 +7,11 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .workbook-header a { color:inherit; text-decoration:none; }
 .workbook-check-return { display:inline-flex; align-items:center; min-height:44px; margin-bottom:8px; color:var(--book-violet-dark); text-underline-offset:3px; }
 .workbook-check-return:focus-visible { outline:3px solid #a789d1; outline-offset:3px; }
+.workbook-practice-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; margin-top:4mm; padding:8px 13px; border:1px solid var(--book-violet); border-radius:6px; color:#fff; background:var(--book-violet); font-size:11pt; font-weight:800; text-decoration:none; }
+.workbook-practice-link:focus-visible,.exercise-solution summary:focus-visible { outline:3px solid #a789d1; outline-offset:3px; }
+.exercise-solution { margin-top:3mm; overflow-wrap:anywhere; }
+.exercise-solution summary { min-height:44px; box-sizing:border-box; padding:10px 0; cursor:pointer; color:var(--book-violet-dark); font-size:10pt; font-weight:800; }
+.exercise-solution .teacher-answer,.exercise-solution .teacher-feedback { overflow-wrap:anywhere; }
 .workbook-language { display:flex; flex-wrap:wrap; gap:4px; padding:6px 0; }
 .workbook-language button { min-height:44px; padding:4px 10px; border:1px solid transparent; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
 .workbook-language button[aria-pressed="true"] { border-color:var(--book-rule); background:var(--book-lavender); }
@@ -83,6 +88,9 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
   .student-fields div+div { border-top:1px solid var(--book-ink); border-left:0; }
   .student-fields div { min-height:76px; }
   .student-fields i { margin-top:18px; }
+}
+@media screen and (max-width:600px) {
+  .practice-page .work-lines { min-height:30mm; }
 }
 @page { size:A4 portrait; margin:0; }
 @media print {

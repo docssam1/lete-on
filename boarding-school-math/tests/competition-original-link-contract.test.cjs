@@ -177,7 +177,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       { url, language, page, choicesReordered: false, choicesDiffer: true });
   }
 
-  const exclusions2019 = { "3-4": [4, 11], "5-6": [], "7-8": [4, 6, 16], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
+  const exclusions2019 = { "3-4": [4, 11], "5-6": [], "7-8": [4, 6], "9-10": [12, 17, 18, 21], "11-12": [9, 15, 27] };
   const reordered2019 = { "3-4": [3, 7], "5-6": [13] };
   for (const [form, exclusions] of Object.entries(exclusions2019)) {
     const book = solutionBook(2019, form);
@@ -197,6 +197,13 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
       assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, form);
+      if (form === "7-8" && index === 15) {
+        assert.deepEqual(item, {
+          url: "https://kengura.lt/uzduotys/2019/spC.pdf",
+          language: "lt", page: 13, choicesReordered: false
+        });
+        continue;
+      }
       if (form === "7-8" && index === 19) {
         assert.equal(url.hostname, "img1.wsimg.com", form);
         assert.equal(url.searchParams.get("ver"), "1684226827843", form);

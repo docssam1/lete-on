@@ -6,6 +6,30 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  const grade7ExpressionResources = Object.freeze([
+    Object.freeze({ title: { ko: "지필드 7.EE.A 식과 상황 표현 · 워크북", en: "GFIELD 7.EE.A Expressions and contexts · Workbook", "zh-Hans": "GFIELD 7.EE.A 代数式与情境练习册" }, url: "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4" }),
+    Object.freeze({ title: { ko: "지필드 7.EE.B 방정식과 부등식 · 워크북", en: "GFIELD 7.EE.B Equations and inequalities · Workbook", "zh-Hans": "GFIELD 7.EE.B 方程与不等式练习册" }, url: "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4" }),
+    Object.freeze({ title: "지필드 Algebra 1 원본 수업·A4 교재", url: "./algebra1-workbook.html" })
+  ]);
+  const grade7ExpressionMockResources = Object.freeze([
+    Object.freeze({ title: { ko: "식과 상황 표현 모의고사", en: "Expressions and Contexts Mock Exam", "zh-Hans": "代数式与情境模拟测验" }, url: "./grade7-ee-a-mock-exam.html?locale=ko" }),
+    Object.freeze({ title: { ko: "방정식과 부등식 모의고사", en: "Equations and Inequalities Mock Exam", "zh-Hans": "方程与不等式模拟测验" }, url: "./grade7-ee-b-mock-exam.html?locale=ko" })
+  ]);
+  const grade7GeometryResources = Object.freeze([
+    Object.freeze({
+      title: { ko: "지필드 7.G.A 축척·삼각형·단면 · 워크북", en: "GFIELD 7.G.A Scale, triangles and cross sections · Workbook", "zh-Hans": "GFIELD 7.G.A 比例图、三角形与截面 · 练习册" },
+      practiceTitle: { ko: "축척·삼각형·단면", en: "Scale, triangles and cross sections", "zh-Hans": "比例图、三角形与截面" },
+      practiceQuestions: 9,
+      url: "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4"
+    }),
+    Object.freeze({
+      title: { ko: "지필드 7.G.B 원·각·넓이와 부피 · 워크북", en: "GFIELD 7.G.B Circles, angles, area and volume · Workbook", "zh-Hans": "GFIELD 7.G.B 圆、角、面积与体积 · 练习册" },
+      practiceTitle: { ko: "원·각·넓이와 부피", en: "Circles, angles, area and volume", "zh-Hans": "圆、角、面积与体积" },
+      practiceQuestions: 9,
+      url: "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
+    })
+  ]);
+
   const grade7Stops = Object.freeze([
     Object.freeze({ id: "nsa", title: "유리수", description: "유리수의 덧셈·뺄셈에서 곱셈·나눗셈으로 확장하고, 소수 표현과 문장제까지 연결해요.", checks: Object.freeze([
       Object.freeze({ standard: "7.NS.A.1", prompt: "덧셈·뺄셈: 수직선에서 이동과 거리를 나타내고, 빼기를 반대수 더하기로 설명할 수 있나요?" }),
@@ -14,10 +38,9 @@
       Object.freeze({ standard: "7.NS.A.3", prompt: "문장제: 상황에 맞게 유리수의 사칙연산을 골라 식을 세우고 답의 의미를 설명할 수 있나요?" })
     ]), clusterId: "7.NS.A", resourceState: "public" }),
     Object.freeze({ id: "rpa", title: "비례 관계", description: "단위율과 비례 관계를 표·그래프·식으로 나타내요.", check: "두 양이 비례하는지 표와 그래프를 보고 설명할 수 있나요?", clusterId: "7.RP.A", resourceState: "public" }),
-    Object.freeze({ id: "ee", title: "식·방정식", description: "분배법칙으로 식을 정리하고 방정식·부등식의 해가 조건에 맞는지 확인해요.", check: "식을 바꾼 뒤에도 같은 값을 나타내는 이유와 부등식 해의 범위를 설명할 수 있나요?", resources: Object.freeze([
-      Object.freeze({ title: "지필드 Algebra 1 원본 수업·A4 교재", url: "./algebra1-workbook.html" })
-    ]) }),
-    Object.freeze({ id: "geometry", title: "기하·혼합 문제", description: "닮음·각·삼각형·원·넓이·부피를 그림과 식으로 연결해요.", check: "도형에서 찾은 관계를 식으로 나타내고 다른 풀이를 설명할 수 있나요?", resources: Object.freeze([
+    Object.freeze({ id: "ee", title: "식·방정식", description: "분배법칙으로 식을 정리하고 방정식·부등식의 해가 조건에 맞는지 확인해요.", check: "식을 바꾼 뒤에도 같은 값을 나타내는 이유와 부등식 해의 범위를 설명할 수 있나요?", resources: grade7ExpressionResources, mockLinks: grade7ExpressionMockResources }),
+    Object.freeze({ id: "geometry", title: "기하·혼합 문제", description: "축척·삼각형·단면과 원·각·넓이·부피를 그림과 식으로 연결해요.", check: "축척과 삼각형 조건, 원·각·넓이·부피의 관계를 그림과 식으로 설명할 수 있나요?", resources: Object.freeze([
+      ...grade7GeometryResources,
       Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" })
     ]) })
   ]);
@@ -38,8 +61,8 @@
       3: Object.freeze([Object.freeze({ title: "지필드 Grade 6 개념 복습", url: "./concept-learning.html" }), Object.freeze({ title: "지필드 AMC 8 유형 다시 풀기", url: "./competition-practice.html?program=amc8" })])
     }),
     7: Object.freeze({
-      0: Object.freeze([Object.freeze({ title: "지필드 Algebra 1 원본 수업·A4 교재", url: "./algebra1-workbook.html" })]),
-      1: Object.freeze([Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" }), Object.freeze({ title: "지필드 AMC 10 개념 연결 연습", url: "./amc10-practice.html?grade=7" }), Object.freeze({ title: "MAA AMC 공식 범위·형식", url: "https://maa.org/student-programs/amc/" })]),
+      0: grade7ExpressionResources,
+      1: Object.freeze([...grade7GeometryResources, Object.freeze({ title: "지필드 Geometry 원본 수업·A4 교재", url: "./geometry-workbook.html" }), Object.freeze({ title: "지필드 AMC 10 개념 연결 연습", url: "./amc10-practice.html?grade=7" }), Object.freeze({ title: "MAA AMC 공식 범위·형식", url: "https://maa.org/student-programs/amc/" })]),
       2: Object.freeze([Object.freeze({ title: "지필드 SAT Math 기초 연결 연습 · 자체 20문항", url: "./sat-foundation-practice.html?grade=7" }), Object.freeze({ title: "Khan Academy Digital SAT", url: "https://www.khanacademy.org/digital-sat" }), Object.freeze({ title: "College Board 수학 문제은행", url: "https://satsuite.collegeboard.org/practice/student-question-bank/math" })]),
       3: Object.freeze([Object.freeze({ title: "MAA AMC 안내", url: "https://maa.org/student-programs/amc/" }), Object.freeze({ title: "College Board SAT 연습", url: "https://satsuite.collegeboard.org/practice/practice-tests/bluebook" })])
     }),
@@ -295,5 +318,5 @@
     if (tracks.some(function (track) { return /경시/.test(track[0]); })) return tracks;
     return tracks.concat([Object.freeze(["경시 · 선택", "이 학년 계획 자료에는 별도 경시 과정이 제시되지 않았어요."])]);
   }
-  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
+  return Object.freeze({ grades: Object.freeze(grades), grade7Stops: grade7Stops, grade7GeometryResources: grade7GeometryResources, courseStageResources: courseStageResources, annualPlanResourceLinks: annualPlanResourceLinks, routes: Object.freeze(routes), strands: strands, conceptFlows: conceptFlows, getGrade: getGrade, getAnnualPlan: getAnnualPlan, getRoute: getRoute, getTracks: getTracks, competitionOptions: competitionOptions, competitionDomains: competitionDomains, analyzeCompetition: analyzeCompetition });
 });

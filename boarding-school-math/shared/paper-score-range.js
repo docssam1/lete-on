@@ -64,6 +64,19 @@
     const scoring = format && format.scoring;
     return scoring ? [scoring.base || 0, scoring.correct, scoring.wrong, scoring.blank, scoring.max, format.itemCount].join(":") : null;
   }
+  function scorePositionBand(lower, tied, higher, total) {
+    function bounds(value) {
+      if (Number.isInteger(value) && value >= 0) return [value, value];
+      if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isInteger) || value[0] < 0 || value[1] < value[0]) return null;
+      return value;
+    }
+    const low = bounds(lower), ties = bounds(tied), above = bounds(higher);
+    if (!Number.isInteger(total) || total <= 0 || !low || !ties || !above
+      || low[0] + ties[0] + above[0] > total || low[1] + ties[1] + above[1] < total) return null;
+    return Object.freeze({ total: total,
+      lower: Math.floor(low[0] * 1000 / total) / 10,
+      upper: Math.ceil((total - above[0]) * 1000 / total) / 10 });
+  }
   function identityFromDiagnostic(record, library, kangarooLibrary) {
     if (!record) return null;
     let paper = record.paper;
@@ -176,5 +189,5 @@
     return Object.assign(result, { lower: values[0], upper: values[values.length - 1],
       median: values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2 });
   }
-  return Object.freeze({ intervalsFor: intervalsFor, intervalFor: intervalFor, attainableCutoffBands: attainableCutoffBands, scoringKey: scoringKey, identityFromDiagnostic: identityFromDiagnostic, attemptFromDiagnostic: attemptFromDiagnostic, forecast: forecast });
+  return Object.freeze({ intervalsFor: intervalsFor, intervalFor: intervalFor, scorePositionBand: scorePositionBand, attainableCutoffBands: attainableCutoffBands, scoringKey: scoringKey, identityFromDiagnostic: identityFromDiagnostic, attemptFromDiagnostic: attemptFromDiagnostic, forecast: forecast });
 });

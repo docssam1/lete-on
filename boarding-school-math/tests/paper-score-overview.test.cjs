@@ -72,6 +72,11 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
       assert.equal(await card.locator("[data-paper-memo]").count(), 0);
       assert.equal(await row.locator("span").textContent(), expected);
       assert.equal(new URL(await row.locator("a").getAttribute("href")).hostname, source);
+      if (program === "amc10" && year === 2025) {
+        assert.equal(await row.evaluate(node => node.nextElementSibling?.matches(".paper-score-position-band")), true);
+        assert.equal(await card.locator(".paper-score-position-band").getAttribute("data-band-total"), "25204");
+        assert.doesNotMatch(await card.locator(".paper-score-position-band").textContent(), /N=/);
+      }
       assert.equal(await card.locator('a[href*="competition-paper-review.html?"]').count(), 1);
       if (year === 2021) assert.match(await card.textContent(), /0점 인원은 확인되지 않아요/);
       if (program === "aime" && year === 2020 && form === "II") assert.match(await card.locator("h3").textContent(), /2020 AOIME/);
@@ -98,6 +103,23 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
     }
     await page.locator(".saved-diagnostic-entry").filter({ hasText: "2025 AMC 10 B" }).getByRole("link", { name: "打开本场试卷" }).click();
     await page.waitForURL(/program=amc10&year=2025&form=B&locale=zh-Hans/);
+  } finally {
+    await page.close();
+  }
+});
+
+test("partial historical AMC count tables retain available comparisons without a position band", async function () {
+  const page = await browser.newPage();
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=B&locale=ko");
+    await mark(page, 19, 25);
+    await page.locator("#save-diagnostic").click();
+    const card = page.locator(".saved-diagnostic-entry").filter({ has: page.locator('a[href*="year=2020"][href*="form=B"]') }).first();
+    const position = card.locator(".paper-profile-count-position");
+    assert.equal(await position.count(), 1);
+    assert.match(await position.textContent(), /동점 .*높은 점수/);
+    assert.equal(await card.locator(".paper-score-position-band").count(), 0);
+    assert.doesNotMatch(await card.textContent(), /0점 인원은 확인되지 않아요/);
   } finally {
     await page.close();
   }
@@ -926,7 +948,8 @@ test("verified concepts connect distinct original papers to the same workbook an
       await page.locator("[data-boarding-content-locale]").selectOption(locale);
       assert.match(await row.textContent(),label);
       assert.doesNotMatch(await row.textContent(), /[가-힣]/);
-      const [workbook] = await Promise.all([page.waitForEvent("popup"), row.locator("a").click()]);
+      const workbookLink = row.locator('a[href*="cluster=contest-reversing-changes"]');
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), workbookLink.click()]);
       await workbook.locator("#unit-concepts").waitFor();
       const query = new URL(workbook.url()).searchParams;
       assert.equal(query.get("sourceProgram"),"amc8");

@@ -7,6 +7,7 @@
   const readiness = window.GFIELDSASMOMockReadiness;
   const placementPlan = window.GFIELDGrade6PlacementPlan;
   const roadmapEngine = window.GFIELDRoadmapPaceEngine;
+  const studyTopics = window.GFIELDGrade7NSAStudyTopics;
   if (!engine || !localRecord || !placementPlan || !roadmapEngine) throw new Error("GFIELD learner plan dependencies did not load");
 
   const pageQuery = new URLSearchParams(window.location.search);
@@ -25,7 +26,12 @@
     "rational-add": Object.freeze({ label: "유리수 더하기·빼기", clusterId: "7.NS.A", errorType: "concept-gap", difficulty: "core" }),
     "rational-multiply": Object.freeze({ label: "유리수 곱하기·나누기", clusterId: "7.NS.A", errorType: "representation-error", difficulty: "core" }),
     "rational-decimal": Object.freeze({ label: "분수와 소수 표현", clusterId: "7.NS.A", errorType: "concept-gap", difficulty: "core" }),
-    "rational-context": Object.freeze({ label: "유리수 문장제", clusterId: "7.NS.A", errorType: "strategy-gap", difficulty: "core" })
+    "rational-context": Object.freeze({ label: "유리수 문장제", clusterId: "7.NS.A", errorType: "strategy-gap", difficulty: "core" }),
+    "unit-rates": Object.freeze({ label: "단위율", clusterId: "7.RP.A", errorType: "concept-gap", difficulty: "core" }),
+    "proportional-representations": Object.freeze({ label: "비례 관계의 표·그래프·식", clusterId: "7.RP.A", errorType: "representation-error", difficulty: "core" }),
+    "proportions-percent": Object.freeze({ label: "비례와 백분율 활용", clusterId: "7.RP.A", errorType: "strategy-gap", difficulty: "core" }),
+    "equally-likely-outcomes": Object.freeze({ label: "가능성이 같은 결과", clusterId: "7.SP.C", errorType: "concept-gap", difficulty: "core" }),
+    "compound-event-outcomes": Object.freeze({ label: "두 시행의 결과와 확률", clusterId: "7.SP.C", errorType: "representation-error", difficulty: "core" })
   });
   const goalId = document.getElementById("goal-id");
   const targetDate = document.getElementById("target-date");
@@ -36,6 +42,9 @@
   const roadmapRetention = document.getElementById("roadmap-retention");
   const paperMarks = new Map();
   let currentPlan = null;
+  let appliedGrade7Topic = "rational-add";
+  const savedGrade7Topics = { "7.NS.A": "rational-add", "7.RP.A": "unit-rates", "7.SP.C": "equally-likely-outcomes" };
+  let previousGrade7Cluster = "7.NS.A";
 
   function isoDate(offsetDays) {
     const date = new Date();
@@ -43,7 +52,8 @@
     date.setDate(date.getDate() + offsetDays);
     return date.toISOString().slice(0, 10);
   }
-  function isGrade7Goal() { return goalId.value === "school-g7-nsa"; }
+  function isGrade7Goal() { return Boolean(engine.GOALS[goalId.value]?.clusterId?.startsWith("7.")); }
+  function activeGrade7Cluster() { return engine.GOALS[goalId.value]?.clusterId || "7.NS.A"; }
   function activePriorityName() { return isGrade7Goal() ? "priority-g7" : "priority-g6"; }
   function selectedPriorityKey() { return document.querySelector(`input[name="${activePriorityName()}"]:checked`).value; }
   function selectedPriority() {
@@ -57,7 +67,16 @@
     grade6Fieldset.hidden = grade7;
     grade7Fieldset.hidden = !grade7;
     grade6Fieldset.querySelectorAll("input").forEach(function (input) { input.disabled = grade7; });
-    grade7Fieldset.querySelectorAll("input").forEach(function (input) { input.disabled = !grade7; });
+    const cluster = activeGrade7Cluster();
+    const checked = grade7Fieldset.querySelector("input:checked");
+    if (checked && studyTopics.topicForCourse(previousGrade7Cluster, checked.value)) savedGrade7Topics[previousGrade7Cluster] = checked.value;
+    grade7Fieldset.querySelectorAll("input").forEach(function (input) { input.disabled = !grade7 || !studyTopics.topicForCourse(cluster, input.value); });
+    if (grade7) {
+      const wanted = savedGrade7Topics[cluster];
+      const target = grade7Fieldset.querySelector(`input[value="${wanted}"]`);
+      if (target && !target.disabled) target.checked = true;
+      previousGrade7Cluster = cluster;
+    }
     text("priority-legend", grade7 ? "학습할 개념을 골라요" : "현재 가장 먼저 보완할 영역");
   }
   function linkedCompetitionEvidence() {
@@ -209,8 +228,8 @@
     document.querySelector(".roadmap-layout").hidden = grade7;
     document.getElementById("paper-ox-panel").hidden = grade7 || document.body.dataset.audience !== "teacher";
     if (grade7) {
-      text("roadmap-title", "7.NS.A 학습 주제를 고르세요.");
-      text("roadmap-intro-copy", "학생이 선택한 개념을 공개 워크북과 학습 시간에 연결합니다.");
+      text("roadmap-title", `${activeGrade7Cluster()} 학습 주제를 고르세요.`);
+      text("roadmap-intro-copy", "직접 고른 개념을 공개 워크북과 학습 시간에 연결합니다.");
       return;
     }
     text("roadmap-title", roadmapText("점수 한 번으로 진도를 바꾸지 않아요.", "One score does not set the speed. Build a stable route to the goal.", "一次成绩不决定提速，先稳定，再走向目标。"));
@@ -284,7 +303,9 @@
   }
   function renderToday(plan) {
     text("today-minutes", `${plan.today.totalMinutes}분`);
-    text("today-problems", `${plan.today.totalProblemCount}문항 내외`);
+    const problemSummary = document.getElementById("today-problems");
+    problemSummary.hidden = isGrade7Goal();
+    problemSummary.textContent = `${plan.today.totalProblemCount}문항 내외`;
     text("today-plan-note", isGrade7Goal() ? "개념을 설명하고 적용하는 데 필요한 시간을 먼저 확보해요. 문항 수는 학습 시간에 맞춘 참고량이에요." : "문항 수를 고정하지 않습니다. 개념 결손이면 설명 시간을 늘리고, 계산 실수면 짧은 연습을 늘립니다.");
     const competition = linkedCompetitionEvidence();
     const assessmentEvidence = linkedAssessmentEvidence();
@@ -306,7 +327,7 @@
       detail.textContent = block.detail;
       copy.append(title, detail);
       const time = document.createElement("b");
-      time.textContent = `${block.minutes}분${block.problemCount ? ` · ${block.problemCount}문항` : ""}`;
+      time.textContent = `${block.minutes}분${!isGrade7Goal() && block.problemCount ? ` · ${block.problemCount}문항` : ""}`;
       item.append(marker, copy, time);
       host.append(item);
     });
@@ -316,7 +337,12 @@
     host.replaceChildren();
     if (document.body.dataset.audience !== "teacher") return;
     text("teacher-pack-state", `${plan.priorities[0].label} · ${plan.materials.clusterId} 수업 세트`);
-    const resources = isGrade7Goal() ? [
+    const resources = activeGrade7Cluster() === "7.SP.C" ? [
+      ["학생용 개념", "가능성이 같은 결과와 두 시행의 결과를 설명하는 개념·예제", plan.materials.studentConceptHref, "개념 살펴보기"],
+      ["교사용 지도서", "선택한 주제에 맞춘 풀이와 수업 안내", plan.materials.teacherWorkbookHref, "교사용 자료 열기"],
+      ["학생용 워크북", "선택한 주제로 거른 연습 문제", plan.materials.studentWorkbookHref, "학생용 연습 열기"],
+      ["재확인 자료", "선택한 주제의 다시 풀기 자료", plan.materials.teacherWorkbookHref.replace("mode=workbook", "mode=recheck"), "재확인 자료 열기"]
+    ] : isGrade7Goal() ? [
       ["학생용 개념", "7.NS.A 단원 워크북 안의 개념 설명과 예시", plan.materials.studentConceptHref, "개념 설명 열기"],
       ["교사용 지도서", "36문항 전체의 정답·풀이·관찰 포인트", plan.materials.teacherWorkbookHref, "교사용 지도서 열기"],
       ["학생용 워크북", "정답을 분리한 36문항 연습", plan.materials.studentWorkbookHref, "학생용 워크북 열기"],
@@ -399,6 +425,15 @@
   }
   function render(plan) {
     const grade7Goal = isGrade7Goal();
+    const returnLink = document.getElementById("grade7-mock-return");
+    const requestedAttempt = new URLSearchParams(window.location.search).get("mockAttempt");
+    let validMockReturn = false;
+    try {
+      validMockReturn = goalId.value === "school-g7-spc" && Boolean(window.GFIELDGrade7MockReviewSession?.isSubmittedAttempt(window.sessionStorage, "7.SP.C", requestedAttempt));
+    } catch (_error) {}
+    returnLink.hidden = !validMockReturn;
+    if (validMockReturn) returnLink.href = `./grade7-sp-c-mock-exam.html?mockAttempt=${encodeURIComponent(requestedAttempt)}`;
+    if (grade7Goal) { appliedGrade7Topic = selectedPriorityKey(); savedGrade7Topics[activeGrade7Cluster()] = appliedGrade7Topic; }
     const competitionEvidence = linkedCompetitionEvidence();
     const competitionSeries = linkedCompetitionSeries();
     const trend = competitionPrediction(competitionSeries);
@@ -430,8 +465,8 @@
     state.textContent = grade7Goal ? "단원 학습 계획 · 진단 검수 중" : grade6Diagnostic ? "42문항 진단 연결" : assessmentEvidence ? "학교 평가 연결" : competitionScoreOnly ? "기출 점수 연결" : competitionEvidence ? "기출 진단 연결" : "진단 결과 없음";
     state.className = `state-chip ${evidence ? "connected" : "waiting"}`;
     text("prediction-label", grade7Goal ? "진단 진행 상태" : "예상 점수");
-    text("prediction-title", grade7Goal ? "7.NS.A 개인 진단은 검수 중입니다." : grade6Diagnostic ? "42문항 진단이 오늘의 개념과 문제 수로 이어졌습니다." : assessmentEvidence ? "학교 평가 결과가 오늘의 학습에 반영되었습니다." : competitionScoreOnly ? "기출 점수만 학습계획에 연결했습니다." : competitionEvidence ? "검증된 기출 결과가 오늘의 학습에 반영되었습니다." : "예상 성적은 진단 후 계산합니다.");
-    text("prediction-copy", grade7Goal ? "현재는 공개 단원 워크북과 직접 고른 학습 주제로 계획을 만듭니다. 성적·등급·경시 수준은 추정하지 않습니다." : grade6Diagnostic ? `${grade6Diagnostic.score.earnedPoints} / ${grade6Diagnostic.score.maxPoints}점 · ${grade6Diagnostic.score.percentage}% · ${grade6Diagnostic.priorities.length ? `우선 보완 ${plan.priorities[0].label}` : "자동 확인된 약점 없음"}. 이 결과는 학교의 공식 배정·승급 판정이나 실전 예상 점수가 아닙니다.` : assessmentEvidence ? `${assessmentEvidence.source.label} · 현재 과정 ${assessmentEvidence.currentCourse.label} · 학습 영역 ${plan.priorities[0].label} (직접 선택). 학교의 공식 배정이나 약점 판정이 아니며, 실전 예상 점수도 계산하지 않습니다.` : competitionEvidence ? `실제 점수 ${contestScore} · ${competitionScoreOnly ? `영역 판정 재검수 중 · ${plan.priorities[0].label} 학습` : competitionPriorityConfirmed ? `우선 보완 ${plan.priorities[0].label}` : `자동 확정 약점 없음 · ${plan.priorities[0].label} 유지 학습`}. ${scoreOutlook}` : `${plan.diagnostic.actionLabel}의 최초 응시 결과와 이후 실전 모의 기록이 있어야 점수 범위와 신뢰도를 계산합니다.`);
+    text("prediction-title", grade7Goal ? `${plan.goal.clusterId} 개인 진단은 준비 중입니다.` : grade6Diagnostic ? "42문항 진단이 오늘의 개념과 문제 수로 이어졌습니다." : assessmentEvidence ? "학교 평가 결과가 오늘의 학습에 반영되었습니다." : competitionScoreOnly ? "기출 점수만 학습계획에 연결했습니다." : competitionEvidence ? "검증된 기출 결과가 오늘의 학습에 반영되었습니다." : "예상 성적은 진단 후 계산합니다.");
+    text("prediction-copy", grade7Goal ? "공개 워크북과 직접 고른 주제로 계획을 세웁니다. 성적·등급·경시 수준을 추정하지 않습니다." : grade6Diagnostic ? `${grade6Diagnostic.score.earnedPoints} / ${grade6Diagnostic.score.maxPoints}점 · ${grade6Diagnostic.score.percentage}% · ${grade6Diagnostic.priorities.length ? `우선 보완 ${plan.priorities[0].label}` : "자동 확인된 약점 없음"}. 이 결과는 학교의 공식 배정·승급 판정이나 실전 예상 점수가 아닙니다.` : assessmentEvidence ? `${assessmentEvidence.source.label} · 현재 과정 ${assessmentEvidence.currentCourse.label} · 학습 영역 ${plan.priorities[0].label} (직접 선택). 학교의 공식 배정이나 약점 판정이 아니며, 실전 예상 점수도 계산하지 않습니다.` : competitionEvidence ? `실제 점수 ${contestScore} · ${competitionScoreOnly ? `영역 판정 재검수 중 · ${plan.priorities[0].label} 학습` : competitionPriorityConfirmed ? `우선 보완 ${plan.priorities[0].label}` : `자동 확정 약점 없음 · ${plan.priorities[0].label} 유지 학습`}. ${scoreOutlook}` : `${plan.diagnostic.actionLabel}의 최초 응시 결과와 이후 실전 모의 기록이 있어야 점수 범위와 신뢰도를 계산합니다.`);
     const diagnosticAction = document.getElementById("diagnostic-action");
     if (grade7Goal) diagnosticAction.href = document.body.dataset.audience === "teacher" ? plan.materials.teacherWorkbookHref : plan.materials.studentWorkbookHref;
     else if (grade6Diagnostic) diagnosticAction.href = "./diagnostic.html?runtime=local-qa";
@@ -450,6 +485,7 @@
     renderTeacherPack(plan);
     renderStudyLoop();
     renderRoadmap(plan);
+    if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.refresh();
   }
   function applyAudienceMode() {
     const query = new URLSearchParams(window.location.search);
@@ -459,12 +495,16 @@
     const teacherSection = document.getElementById("teacher-pack");
     const requestedGoal = query.get("goal");
     const goalQuery = requestedGoal && engine.GOALS[requestedGoal] ? `&goal=${encodeURIComponent(requestedGoal)}` : "";
+    const topicQuery = query.get("topic") ? `&topic=${encodeURIComponent(query.get("topic"))}` : "";
+    const localeQuery = ["ko", "en", "zh-Hans"].includes(query.get("locale")) ? `&locale=${query.get("locale")}` : "";
+    const attempt = query.get("mockAttempt");
+    const attemptQuery = requestedGoal === "school-g7-spc" && /^[a-f\d-]{8,40}$/.test(attempt || "") ? `&mockAttempt=${encodeURIComponent(attempt)}` : "";
     const runtimeQuery = privateRuntime ? `&runtime=local-private&token=${encodeURIComponent(privateRuntime.token)}` : "";
     document.body.dataset.audience = audience;
     teacherSection.hidden = audience !== "teacher";
     document.getElementById("paper-ox-panel").hidden = audience !== "teacher";
-    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${runtimeQuery}`;
-    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${runtimeQuery}#teacher-pack`;
+    studentLink.href = `./learning-plan.html?audience=student${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}`;
+    teacherLink.href = `./learning-plan.html?audience=teacher${goalQuery}${topicQuery}${localeQuery}${attemptQuery}${runtimeQuery}#teacher-pack`;
     if (audience === "teacher") {
       studentLink.removeAttribute("aria-current");
       teacherLink.setAttribute("aria-current", "page");
@@ -490,11 +530,25 @@
   function restoreSettings() {
     const settings = localRecord.storage.loadPlanSettings();
     if (settings.goalId && engine.GOALS[settings.goalId]) goalId.value = settings.goalId;
+    const savedCluster = engine.GOALS[settings.goalId]?.clusterId?.startsWith("7.") ? engine.GOALS[settings.goalId].clusterId : null;
+    if (savedCluster && settings.priority && studyTopics.topicForCourse(savedCluster, settings.priority)) savedGrade7Topics[savedCluster] = settings.priority;
     if (settings.targetDate && settings.targetDate >= targetDate.min) targetDate.value = settings.targetDate;
     if (settings.studyDays && settings.studyDays >= 1 && settings.studyDays <= 7) studyDays.value = String(settings.studyDays);
     if (settings.minutesPerDay && settings.minutesPerDay >= 20 && settings.minutesPerDay <= 180) minutesPerDay.value = String(settings.minutesPerDay);
     if (settings.priority && priorityProfiles[settings.priority]) document.querySelector(`input[name="priority-g6"][value="${settings.priority}"]`).checked = true;
     if (settings.priority && grade7PriorityProfiles[settings.priority]) document.querySelector(`input[name="priority-g7"][value="${settings.priority}"]`).checked = true;
+  }
+  function applyContextTopic() {
+    const params = new URLSearchParams(window.location.search);
+    const topic = params.get("topic");
+    if (!isGrade7Goal() || params.get("goal") !== goalId.value || !studyTopics || !studyTopics.topicForCourse(activeGrade7Cluster(), topic)) return;
+    const input = document.querySelector(`input[name="priority-g7"][value="${topic}"]`);
+    if (!input) return;
+    input.checked = true;
+    savedGrade7Topics[activeGrade7Cluster()] = topic;
+  }
+  function previewPlan() {
+    if (targetDate.value && targetDate.value >= targetDate.min) render(createPlan());
   }
   function applyAssessmentSchedule() {
     if (new URLSearchParams(window.location.search).get("fromAssessment") !== "external") return;
@@ -510,11 +564,17 @@
     const plan = createPlan();
     const url = new URL(window.location.href);
     url.searchParams.set("goal", plan.goal.id);
+    if (isGrade7Goal() && studyTopics && studyTopics.topicForCourse(activeGrade7Cluster(), selectedPriorityKey())) url.searchParams.set("topic", selectedPriorityKey());
+    else url.searchParams.delete("topic");
     window.history.replaceState({}, "", url);
     localRecord.storage.savePlanSettings({ goalId: plan.goal.id, targetDate: targetDate.value, studyDays: Number(studyDays.value), minutesPerDay: Number(minutesPerDay.value), priority: selectedPriorityKey() });
     render(plan);
   });
-  goalId.addEventListener("change", syncPriorityFields);
+  goalId.addEventListener("change", function () {
+    syncPriorityFields();
+    previewPlan();
+  });
+
   roadmapLocale.addEventListener("change", function () {
     renderRoadmap(currentPlan);
     renderCompetitionReviewQueue(linkedCompetitionEvidence());
@@ -532,6 +592,18 @@
   restoreSettings();
   setInitialGoalFromQuery();
   applyAssessmentSchedule();
+  applyContextTopic();
+  const restoredTopic = document.querySelector("input[name='priority-g7']:checked");
+  if (isGrade7Goal() && restoredTopic && studyTopics.topicForCourse(activeGrade7Cluster(), restoredTopic.value)) {
+    savedGrade7Topics[activeGrade7Cluster()] = restoredTopic.value;
+  }
   syncPriorityFields();
   render(createPlan());
+  if (window.GFIELDGrade7NSAPlanLocale) window.GFIELDGrade7NSAPlanLocale.init({
+    getPlan: function () { return currentPlan; },
+    isGrade7: isGrade7Goal,
+    getTopic: function () { return appliedGrade7Topic; },
+    getGoal: function () { return currentPlan ? currentPlan.goal.id : goalId.value; },
+    getCluster: function () { return isGrade7Goal() ? activeGrade7Cluster() : "7.NS.A"; }
+  });
 })();

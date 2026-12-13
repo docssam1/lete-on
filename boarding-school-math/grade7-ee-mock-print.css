@@ -1,0 +1,189 @@
+.ee-exam-print-button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--line, #e3dfeb);
+  border-radius: 7px;
+  color: var(--plum-dark, #38265b);
+  background: #fff;
+  font: 650 .84rem/1.25 Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  cursor: pointer;
+}
+.ee-exam-print-button:hover { background: var(--plum-soft, #f2edf8); }
+.ee-exam-print-button:focus-visible { outline: 3px solid #a88bcc; outline-offset: 3px; }
+.ee-exam-print-root { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+
+  html, body {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+    overflow: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body > *:not(#ee-print-exam-root) { display: none !important; }
+  #ee-print-exam-root {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+    font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif !important;
+    font-size: 10pt !important;
+    line-height: 1.45 !important;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  #ee-print-exam-root * {
+    box-sizing: border-box !important;
+    color: #000 !important;
+    background-color: #fff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  #ee-print-exam-root .ee-exam-paper {
+    position: relative;
+    display: flex !important;
+    flex-direction: column;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 15mm !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  #ee-print-exam-root .ee-exam-paper:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .ee-exam-paper-heading {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5mm;
+    margin: 0 0 5mm !important;
+    padding: 0 0 4mm !important;
+    border: 0 !important;
+    border-bottom: .35mm solid #555 !important;
+  }
+  .ee-exam-paper-heading h1 {
+    margin: 0 !important;
+    font-size: 16pt !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+  }
+  .ee-exam-paper-fields {
+    display: flex;
+    gap: 14mm;
+    font-size: 9pt;
+    font-weight: 650;
+  }
+  .ee-exam-paper-fields span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3mm;
+    min-width: 55mm;
+  }
+  .ee-exam-paper-fields i {
+    display: inline-block;
+    flex: 1;
+    min-width: 35mm;
+    height: 5mm;
+    border-bottom: .25mm solid #555;
+  }
+  .ee-exam-paper-questions {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ee-exam-print-question {
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column;
+    padding: 4mm 0 3mm !important;
+    border: 0 !important;
+    border-bottom: .2mm solid #aaa !important;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ee-exam-print-question:last-child { border-bottom: 0 !important; }
+  .ee-exam-question-number {
+    flex: 0 0 auto;
+    margin: 0 0 2mm !important;
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+  }
+  .ee-exam-prompt {
+    flex: 0 0 auto;
+    margin: 0 0 3mm !important;
+    font-family: "Noto Serif KR", "Songti SC", "AppleMyungjo", Georgia, serif;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+  }
+  .ee-exam-print-question p,
+  .ee-exam-print-question h2,
+  .ee-exam-print-question h3 { break-inside: avoid; }
+  .ee-exam-print-question .mock-choices,
+  .ee-exam-print-question .ee-exam-print-choices {
+    flex: 0 0 auto;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 2mm 6mm;
+    margin: 2mm 0 3mm !important;
+    padding: 0;
+    list-style: none;
+  }
+  .ee-exam-print-option {
+    min-width: 0;
+    display: flex !important;
+    align-items: flex-start;
+    gap: 2mm;
+    padding: 1mm 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.4 !important;
+    break-inside: avoid;
+  }
+  .ee-exam-print-option .mock-choice-mark {
+    flex: 0 0 auto;
+    font-weight: 700 !important;
+  }
+  .ee-exam-print-work {
+    flex: 1 1 auto;
+    min-height: 22mm;
+    margin-top: 2mm;
+    border-top: .2mm solid #aaa;
+    background-image: repeating-linear-gradient(to bottom, #fff 0, #fff 9mm, #ddd 9.1mm, #ddd 9.25mm) !important;
+  }
+  .ee-exam-paper-footer {
+    flex: 0 0 auto;
+    margin-top: 2mm;
+    padding-top: 2mm;
+    border-top: .2mm solid #aaa;
+    font-size: 8pt;
+    line-height: 1;
+    text-align: right;
+  }
+  .ee-exam-print-option .mock-choice-number-line { max-width: 100%; }
+  #ee-print-exam-root svg [fill]:not([fill="none"]):not([fill="#fff"]) { fill: #000; }
+  #ee-print-exam-root svg [stroke]:not([stroke="none"]) { stroke: #000 !important; }
+  #ee-print-exam-root svg text,
+  #ee-print-exam-root svg tspan { fill: #000 !important; }
+}

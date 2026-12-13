@@ -396,6 +396,33 @@ test("saved AMC 8 diagnostics accept the five official-scope groups without expo
   assert.equal(store.saveCompetitionDiagnostic(invalidOtherContest), false);
 });
 
+test("authored AMC review keeps the adjusted score and only reconciled sorted wrong/blank numbers", function () {
+  const diagnostic = {
+    schemaVersion: "gfield-competition-diagnostic-v1", id: "diag-amc10-1395", programId: "amc10", programTitle: "AMC 10", grade: 10,
+    paper: { year: 2024, form: "A", points: 139.5, max: 150 },
+    summary: { itemCount: 25, correct: 23, wrong: 1, blank: 1, unmarked: 0, attempted: 24, domainClassified: 0, reasonClassified: 0 },
+    domains: ["algebra", "number", "geometry", "counting", "data", "functions"].map(id => ({ id, attempted: 0, correct: 0, wrong: 0, blank: 0 })),
+    reasons: [], reviewQuestions: { wrong: [24], blank: [25] }
+  };
+  const store = records.create(memoryStorage());
+  const saved = store.saveCompetitionDiagnostic(diagnostic);
+  assert.equal(saved.paper.points, 139.5);
+  assert.equal(saved.summary.correct, 23);
+  assert.deepEqual(saved.reviewQuestions, { wrong: [24], blank: [25] });
+  assert.equal(store.loadCompetitionDiagnosticHistory(10, "amc10")[0].paper.points, 139.5);
+
+  for (const reviewQuestions of [
+    { wrong: [24, 24], blank: [25] },
+    { wrong: [24], blank: [24] },
+    { wrong: [25], blank: [] }
+  ]) {
+    const invalid = { ...diagnostic, id: "diag-amc10-invalid-" + JSON.stringify(reviewQuestions), reviewQuestions };
+    const result = records.create(memoryStorage()).saveCompetitionDiagnostic(invalid);
+    assert.equal(result.paper.points, 139.5);
+    assert.equal(Object.hasOwn(result, "reviewQuestions"), false);
+  }
+});
+
 test("AIME review saves aggregate-only evidence for grade 8+ and rejects lower grades", function () {
   const storage = memoryStorage();
   const store = records.create(storage);

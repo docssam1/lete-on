@@ -53,10 +53,25 @@
     ]),
     "7.SP.C": Object.freeze([
       Object.freeze({ src: "./learning/grade7-sp-c-unit-workbook.js?v=20261212-2", global: "GFIELDGrade7SPCUnitWorkbook" })
+    ]),
+    "7.EE.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEAUnitWorkbook" })
+    ]),
+    "7.EE.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEBUnitWorkbook" })
+    ]),
+    "7.G.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-g-a-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GAUnitWorkbook" })
+    ]),
+    "7.G.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "../hselementary/question-bank/figure-kit.js?v=20261207-1", global: "HSE_FIGURE_KIT" }),
+      Object.freeze({ src: "./learning/grade7-g-b-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GBUnitWorkbook" })
     ])
   });
-  const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-25", global: "GFIELDContestFoundationsWorkbooks" });
-  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-30", global: "GFIELDGrade7MockReviewPractice" });
+  const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });
+  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261213-33", global: "GFIELDGrade7MockReviewPractice" });
   const FAILURE_COPY = {
     ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },
     en: { load: "The workbook could not be loaded. Please try again.", retry: "Retry", missing: "This workbook could not be found.", study: "Back to my study" },
@@ -110,7 +125,7 @@
   function isSupportedMockQuestion() {
     const audience = ["student", "teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
     if (audience !== "student") return false;
-    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A"].includes(requestedCluster);
+    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A", "7.SP.C", "7.EE.A", "7.EE.B"].includes(requestedCluster);
   }
   function loadClassicScript(dependency) {
     return new Promise(function (resolve, reject) {
@@ -479,6 +494,7 @@
     let perPage=state.audience==="teacher"?2:source.pack.printPlan.itemsPerPracticePage;if(state.paper==="Letter"&&state.mode==="recheck"&&state.cluster==="7.NS.A")perPage=2; const pages=[];
     for(let offset=0;offset<items.length;offset+=perPage){
       const slice=items.slice(offset,offset+perPage); const node=page(startPage+pages.length,"practice-page"); const section=slice[0].section;
+      if (offset === 0) node.id = "unit-practice";
       const head=el("header","practice-heading"); head.append(el("div","",null),el("span","",(offset+1)+"-"+(offset+slice.length)+" / "+items.length+" "+c().items));
       const heading=el("h2","",text(source.pack.ui.sectionLabels[section]));if(state.mode==="recheck"&&state.standard)heading.append(document.createTextNode(" "+c().partialHeadingSuffix));
       head.firstChild.append(el("p","page-kicker",c().practice+" · "+scopeLabel()),heading); node.append(head);
@@ -502,7 +518,15 @@
     clearProgressButton.hidden=!tracksLocalProgress; clearProgressButton.textContent=tracksLocalProgress?c().clearProgress:"";
     let pageStyle=document.getElementById("dynamic-page-size"); if(!pageStyle){pageStyle=document.createElement("style"); pageStyle.id="dynamic-page-size"; document.head.append(pageStyle);} pageStyle.textContent="@page { size: "+state.paper+"; margin: 0; }";
     const printButton=document.getElementById("print-book"); printButton.disabled=true; printButton.dataset.ready="false"; printButton.dataset.readyPaper=""; printButton.dataset.empty="false";
-    document.title=text(source.pack.title)+" · GFIELD Math"; const conceptLink=document.getElementById("concept-link");conceptLink.href=source.pack.conceptDelivery==="embedded"?(state.mode==="workbook"?"#unit-concepts":"./unit-workbook.html?audience="+encodeURIComponent(state.audience)+"&mode=workbook&locale="+encodeURIComponent(state.locale)+"&paper="+encodeURIComponent(state.paper)+"&cluster="+encodeURIComponent(state.cluster)+(state.standard?"&standard="+encodeURIComponent(state.standard):"")+"#unit-concepts"):"./concept-learning.html?cluster="+encodeURIComponent(state.cluster)+"&from=diagnostic"; document.getElementById("role-chip").textContent=state.audience==="teacher"?c().teacher:c().student; document.getElementById("edition-label").textContent=state.audience==="teacher"?c().teacherEdition:c().studentEdition; printButton.textContent=c().print;
+    document.title=text(source.pack.title)+" · GFIELD Math";
+    if (state.cluster === "7.NS.A") {
+      document.querySelector(".skip-link").textContent = state.locale === "en" ? "Skip to workbook" : state.locale === "zh-Hans" ? "跳至练习册" : "본문으로 바로가기";
+      document.querySelector(".site-header nav").setAttribute("aria-label", state.locale === "en" ? "Workbook navigation" : state.locale === "zh-Hans" ? "练习册导航" : "워크북 탐색");
+      document.querySelector(".site-header nav a:first-child").textContent = state.locale === "en" ? "Diagnostic · analysis" : state.locale === "zh-Hans" ? "诊断与分析" : "진단·분석·처방";
+      document.querySelector(".site-header nav a:last-child").textContent = state.locale === "en" ? "Concept learning" : state.locale === "zh-Hans" ? "概念学习" : "개념 학습";
+      document.querySelector(".site-header .brand").setAttribute("aria-label", state.locale === "en" ? "GFIELD Math home" : state.locale === "zh-Hans" ? "GFIELD 数学主页" : "GFIELD Math 홈");
+    }
+    const conceptLink=document.getElementById("concept-link");conceptLink.href=source.pack.conceptDelivery==="embedded"?(state.mode==="workbook"?"#unit-concepts":"./unit-workbook.html?audience="+encodeURIComponent(state.audience)+"&mode=workbook&locale="+encodeURIComponent(state.locale)+"&paper="+encodeURIComponent(state.paper)+"&cluster="+encodeURIComponent(state.cluster)+(state.standard?"&standard="+encodeURIComponent(state.standard):"")+"#unit-concepts"):"./concept-learning.html?cluster="+encodeURIComponent(state.cluster)+"&from=diagnostic"; document.getElementById("role-chip").textContent=state.audience==="teacher"?c().teacher:c().student; document.getElementById("edition-label").textContent=state.audience==="teacher"?c().teacherEdition:c().studentEdition; printButton.textContent=c().print;
     syncModeControls(); syncStandardFilter();
     document.getElementById("locale-label").textContent=c().language; document.getElementById("paper-label").textContent=c().paper;
     document.getElementById("locale-select").value=state.locale; document.getElementById("paper-select").value=state.paper; updateProgress();
@@ -534,6 +558,13 @@
   document.getElementById("clear-local-progress").addEventListener("click",function(){if(!progressKey||!window.confirm(c().clearProgressConfirm))return;state.correct.clear();state.selected.clear();try{localStorage.removeItem(progressKey);localStorage.removeItem(completionKey);}catch(_error){}if(state.mode==="recheck")state.mode="workbook";render();document.getElementById("workbook-status").textContent=c().progressCleared;});
   document.getElementById("print-book").addEventListener("click",function(){window.print();});
   render();
+  if (["#unit-concepts", "#unit-concept-2", "#unit-practice"].includes(location.hash)) {
+    const anchorId = location.hash.slice(1);
+    requestAnimationFrame(function () {
+      const target = document.getElementById(anchorId);
+      if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   if (mockPracticeId && location.hash === "#practice-" + mockPracticeId) {
     const target = document.getElementById("practice-" + mockPracticeId);
     if (target) requestAnimationFrame(function () {

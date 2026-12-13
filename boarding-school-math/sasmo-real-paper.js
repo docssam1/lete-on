@@ -1,12 +1,47 @@
 (function () {
   "use strict";
 
-  const session = window.GFIELDSASMOLocalPaperSession;
   const catalog = window.GFIELDSASMOMockCatalog;
+  if (!catalog) throw new Error("SASMO mock catalog did not load");
+  const pageParameters = new URLSearchParams(window.location.search);
+  const pageAudience = pageParameters.get("audience") === "teacher" ? "teacher" : "student";
+  const runtimeToken = pageParameters.get("runtime") === "local-private" ? pageParameters.get("token") : null;
+  const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]).has(window.location.hostname);
+  const privateRuntime = loopback && /^[A-Za-z0-9_-]{32}$/u.test(runtimeToken || "")
+    ? Object.freeze({ baseUrl: new URL(`/__gfield_private/${runtimeToken}/`, window.location.origin), audience: pageAudience, token: runtimeToken })
+    : null;
+  const requestedYears = pageParameters.getAll("year");
+  const explicitYear = requestedYears.length === 1 ? requestedYears[0] : null;
+  const isExactYear = typeof explicitYear === "string" && /^\d{4}$/u.test(explicitYear);
+  const requestedLocales = pageParameters.getAll("locale");
+  const routeLocaleValue = requestedLocales.length === 1 ? requestedLocales[0] : null;
+  const routeLocale = routeLocaleValue === "en-SG" ? "en"
+    : ["ko", "en", "zh-Hans"].includes(routeLocaleValue) ? routeLocaleValue
+      : ["ko", "en", "zh-Hans"].includes(window.GFIELDContentI18n?.current?.()) ? window.GFIELDContentI18n.current() : "ko";
+  const forms = catalog.availableFor("G6");
+  const explicitForm = isExactYear ? forms.find(row => String(row.year) === explicitYear) || null : null;
+  if (!privateRuntime && requestedYears.length && (!isExactYear || !explicitForm)) {
+    const destination = new URL("./sasmo.html", window.location.href);
+    destination.searchParams.set("grade", "6");
+    destination.searchParams.set("year", isExactYear ? explicitYear : "invalid");
+    destination.searchParams.set("locale", routeLocale);
+    const studyValues = pageParameters.getAll("study");
+    if (studyValues.length === 1 && studyValues[0] === "1") {
+      destination.searchParams.set("study", "1");
+      const studyGrades = pageParameters.getAll("studyGrade");
+      const requestedStudyGrade = studyGrades.length === 1 ? studyGrades[0] : null;
+      if (/^(?:[3-9]|1[0-2])$/u.test(requestedStudyGrade || "")) destination.searchParams.set("studyGrade", requestedStudyGrade);
+    }
+    window.location.replace(destination.pathname + destination.search + "#past-papers");
+    return;
+  }
+
+  const session = window.GFIELDSASMOLocalPaperSession;
   const readiness = window.GFIELDSASMOMockReadiness;
   const localRecord = window.GFIELDLocalLearningRecord;
   const pdfjs = window.pdfjsLib;
-  if (!session || !catalog || !readiness || !localRecord || !pdfjs) throw new Error("SASMO local diagnostic dependencies did not load");
+  if (!session || !readiness || !localRecord || !pdfjs) throw new Error("SASMO local diagnostic dependencies did not load");
+  const form = (!privateRuntime && explicitForm) || catalog.getForm(session.FORM_ID);
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("../reading-world/vendor/pdfjs/pdf.worker.min.js", window.location.href).href;
 
   const axisLabels = Object.freeze({
@@ -37,16 +72,8 @@
   const runtimeNote = document.getElementById("runtime-note");
   const paperHistory = document.getElementById("paper-history");
   const paperHistoryRecords = document.getElementById("paper-history-records");
+  const answerDraftPrefix = "gfield-sasmo-answer-draft-v1:";
 
-  const pageParameters = new URLSearchParams(window.location.search);
-  const pageAudience = pageParameters.get("audience") === "teacher" ? "teacher" : "student";
-  const runtimeToken = pageParameters.get("runtime") === "local-private" ? pageParameters.get("token") : null;
-  const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]).has(window.location.hostname);
-  const privateRuntime = loopback && /^[A-Za-z0-9_-]{32}$/u.test(runtimeToken || "")
-    ? Object.freeze({ baseUrl: new URL(`/__gfield_private/${runtimeToken}/`, window.location.origin), audience: pageAudience, token: runtimeToken })
-    : null;
-  const forms = catalog.availableFor("G6");
-  const form = (!privateRuntime && forms.find(row => String(row.year) === pageParameters.get("year"))) || catalog.getForm(session.FORM_ID);
   const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const historicalPaper = form.year === 2019;
   const round = catalog.roundInfo(form.year);
@@ -120,11 +147,46 @@
     const locale = contentI18n.current();
     return ["ko", "en", "en-SG", "zh-Hans"].includes(locale) ? locale : "ko";
   }
+  function updateOfficialResultsLink() {
+    const link = document.getElementById("official-results-link");
+    const result = catalog.officialResultsFor(form.year, boardLanguage());
+    link.hidden = privateRuntime || results.hidden || !result;
+    if (!result || privateRuntime) return;
+    link.href = result.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = result.label;
+    link.title = result.ariaLabel;
+    link.setAttribute("aria-label", result.ariaLabel + (boardLanguage() === "ko" ? " (새 탭에서 열기)" : boardLanguage() === "zh-Hans" ? "（在新标签页打开）" : " (opens in a new tab)"));
+  }
   function studyContextSuffix() {
     if (privateRuntime || pageParameters.get("study") !== "1") return "";
     const requestedGrade = Number(pageParameters.get("studyGrade"));
     const grade = Number.isInteger(requestedGrade) && requestedGrade >= 3 && requestedGrade <= 12 ? requestedGrade : null;
     return "&study=1" + (grade ? "&studyGrade=" + grade : "");
+  }
+  function updateBlankAnswerSheetLink() {
+    const link = document.getElementById("blank-answer-sheet-link");
+    if (!link) return;
+    const catalogForm = catalog.availableFor("G6").find(entry => entry.formId === form.formId && entry.year === form.year);
+    link.hidden = !catalogForm;
+    if (!catalogForm) return;
+    const url = new URL("./sasmo-g6-answer-sheet.html", window.location.href);
+    url.searchParams.set("year", String(catalogForm.year));
+    const locale = navigationLocale();
+    url.searchParams.set("locale", locale === "en-SG" ? "en" : locale);
+    url.searchParams.set("audience", pageAudience);
+    if (!privateRuntime && pageParameters.get("study") === "1") {
+      url.searchParams.set("study", "1");
+      const grade = Number(pageParameters.get("studyGrade"));
+      if (Number.isInteger(grade) && grade >= 3 && grade <= 12) url.searchParams.set("studyGrade", String(grade));
+    }
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.href = url.href;
+    link.textContent = locale === "en" || locale === "en-SG" ? "Print A4 answer sheet"
+      : locale === "zh-Hans" ? "打印A4答题纸" : "A4 답안지 인쇄";
+    link.setAttribute("aria-label", link.textContent);
   }
   function reviewUrl(year, questionNumber) {
     const query = new URLSearchParams({ year: String(year), reviewQuestion: String(questionNumber), locale: navigationLocale(), audience: pageAudience });
@@ -259,6 +321,7 @@
     document.getElementById("score-total").textContent = fullScore;
     document.getElementById("paper-file-name").textContent = paperInputLabel;
     document.getElementById("pack-file-name").textContent = packInputLabel;
+    updateOfficialResultsLink();
     const startRule = document.getElementById("start-points-rule");
     startRule.hidden = !basePoints;
     if (!basePoints) return;
@@ -281,6 +344,8 @@
     ["learning-plan-nav", "plan-link"].forEach(function (id) { document.getElementById(id).href = planUrl.href; });
   }
   document.getElementById("setup-label").textContent = pageAudience === "teacher" ? "TEACHER SETUP" : "STUDENT SETUP";
+  document.getElementById("answer-draft-note").hidden = pageAudience !== "student" || Boolean(privateRuntime);
+  updateBlankAnswerSheetLink();
   if (pageAudience === "teacher") {
     document.getElementById("question-review-summary").textContent = "교사용 문항별 득점·관찰표와 복습 열기";
     let reviewCopy = "각 문항의 실제 득점과 학생에게 확인할 다음 행동을 봅니다. 9번·15번·19번·21번은 점수에만 포함합니다.";
@@ -310,11 +375,13 @@
       currentBoardLanguage = locale;
       workedBoard.setLocale(locale);
     }
+    updateOfficialResultsLink();
     document.querySelectorAll("#paper-history a, #paper-rounds a").forEach(function (link) {
       const url = new URL(link.href);
       url.searchParams.set("locale", navigationLocale());
       link.href = url.href;
     });
+    updateBlankAnswerSheetLink();
     refreshReportStudyLinks();
     syncSasmoPracticeMarkers();
   });
@@ -578,8 +645,9 @@
     document.getElementById("answer-status").textContent = enabled ? "답을 입력한 뒤 채점하세요. 미입력 문항은 빈칸으로 처리됩니다." : privateRuntime ? "검증된 로컬 학습 자료를 연결하는 중입니다." : `${form.year} 시험지 PDF와 채점팩을 모두 선택하세요.`;
   }
   function updateDiagnosticReady() {
-    const ready = Boolean(activePack && activePdf && paperFingerprint && paperFingerprint === activePack.paper.sourceFingerprintSha256);
+    const ready = originalDiagnosticReady();
     setAnswerInputsEnabled(ready);
+    if (ready) restoreAnswerDraft();
     if (ready) {
       let detail = "시험지와 25문항 채점팩을 확인했습니다.";
       if (historicalPaper) detail = "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.";
@@ -600,6 +668,60 @@
       const input = answerForm.querySelector(`input[name="q${number}"]`);
       return input ? input.value.trim() : "";
     });
+  }
+  function answerDraftKey() {
+    return answerDraftPrefix + JSON.stringify([form.formId, form.formVersion, form.sourceFingerprintSha256, form.packFingerprintSha256]);
+  }
+  function validAnswerDraft(value) {
+    return Array.isArray(value) && value.length === session.ITEM_COUNT
+      && value.every(function (answer, index) {
+        return index < 15 ? typeof answer === "string" && answer.length <= 200 && (answer === "" || /^[A-E]$/u.test(answer))
+          : validCoordinateDraft(answer);
+      });
+  }
+  function diagnosticReady() {
+    return originalDiagnosticReady() && pdfStage.dataset.ready === "true";
+  }
+  function originalDiagnosticReady() {
+    if (!activePdf || !activePack || !paperFingerprint || paperFingerprint !== form.sourceFingerprintSha256
+      || activePack.paper.sourceFingerprintSha256 !== paperFingerprint) return false;
+    return true;
+  }
+  function validCoordinateDraft(answer) {
+    return typeof answer === "string" && answer.length <= 64 && /^[0-9/.,+\-−±\s]*$/u.test(answer);
+  }
+  function restoreAnswerDraft() {
+    if (privateRuntime || pageAudience !== "student" || !diagnosticReady()) return;
+    let saved;
+    try { saved = window.sessionStorage.getItem(answerDraftKey()); } catch (_error) { return; }
+    if (saved == null) return;
+    try {
+      const draft = JSON.parse(saved);
+      if (!validAnswerDraft(draft)) return;
+      draft.forEach(function (answer, index) {
+        const number = index + 1;
+        if (!answer) return;
+        if (number <= 15) {
+          const selected = answerForm.querySelector(`input[name="q${number}"]:checked`);
+          if (!selected) answerForm.querySelector(`input[name="q${number}"][value="${answer}"]`).checked = true;
+        } else {
+          const input = answerForm.querySelector(`input[name="q${number}"]`);
+          if (input && !input.value) input.value = answer;
+        }
+      });
+      updateAnsweredCount();
+    } catch (_error) { /* malformed draft is ignored */ }
+  }
+  function saveAnswerDraft() {
+    if (privateRuntime || pageAudience !== "student" || !diagnosticReady()) return;
+    const answers = Array.from({ length: session.ITEM_COUNT }, function (_, index) {
+      const number = index + 1;
+      if (number <= 15) return answerForm.querySelector(`input[name="q${number}"]:checked`)?.value || "";
+      const value = answerForm.querySelector(`input[name="q${number}"]`)?.value || "";
+      return validCoordinateDraft(value) ? value : "";
+    });
+    if (!validAnswerDraft(answers)) return;
+    try { window.sessionStorage.setItem(answerDraftKey(), JSON.stringify(answers)); } catch (_error) { /* storage is optional */ }
   }
   function enablePack(pack, fileName) {
     session.validatePack(pack);
@@ -892,10 +1014,17 @@
     }
     syncSasmoPracticeMarkers();
     results.hidden = false;
+    updateOfficialResultsLink();
     results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function clearSession() {
     if (!window.confirm(contentI18n.text("이 기기의 답안과 SASMO 기출 진단 결과를 지울까요? 원본 PDF 파일은 삭제되지 않습니다."))) return;
+    try {
+      for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+        const key = window.sessionStorage.key(index);
+        if (key && key.startsWith(answerDraftPrefix)) window.sessionStorage.removeItem(key);
+      }
+    } catch (_error) { /* storage is optional */ }
     pendingReview = null;
     clearReviewQuestionFromUrl();
     closeBoardInternally();
@@ -961,9 +1090,11 @@
   });
   answerForm.addEventListener("input", updateAnsweredCount);
   answerForm.addEventListener("change", updateAnsweredCount);
+  answerForm.addEventListener("input", saveAnswerDraft);
+  answerForm.addEventListener("change", saveAnswerDraft);
   answerForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (!activePack || !activePdf || paperFingerprint !== activePack.paper.sourceFingerprintSha256) { updateDiagnosticReady(); return; }
+    if (!diagnosticReady()) { updateDiagnosticReady(); return; }
     try {
       const prior = localRecord.storage.getComparableCompetitionSeries(catalog, "G6");
       const alreadyRecorded = prior.some(function (entry) { return entry.formId === form.formId; });

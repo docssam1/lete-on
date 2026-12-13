@@ -68,6 +68,44 @@
     const locale = window.GFIELDContentI18n?.current();
     return locale === "en-SG" ? "en" : locale || "ko";
   }
+  function authoredQuestionCopy() {
+    const copy = {
+      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", chip: n => `${n}번`, concept: "문항 풀이", aria: (state, n) => `${state === "wrong" ? "오답" : "미응답"} ${n}번 문항 풀이` },
+      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", chip: n => `Q${n}`, concept: "Worked solution", aria: (state, n) => `Worked solution for ${state === "wrong" ? "incorrect" : "unanswered"} question ${n}` },
+      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", chip: n => `第${n}题`, concept: "查看解法", aria: (state, n) => `查看${state === "wrong" ? "答错" : "未作答"}的第${n}题解法` }
+    };
+    return copy[profileLocale()] || copy.ko;
+  }
+  function authoredQuestionHref(record, identity, number) {
+    const params = new URLSearchParams({ grade: String(record.grade), program: record.programId, year: String(identity.year), form: identity.form || "", locale: profileLocale() });
+    return "./competition-paper-review.html?" + params.toString() + "#" + record.programId + "-" + identity.year + (identity.form || "") + "-q" + number;
+  }
+  function authoredQuestionContext(record) {
+    const identity = range.identityFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary);
+    const attempt = range.attemptFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary);
+    const papers = window.GFIELDAMCStudyPapers;
+    const keys = window.GFIELDAMCOriginalAnswerKeyReference;
+    if (!identity || !attempt || record.programId === "kangaroo" || !record.reviewQuestions || !papers || !keys) return null;
+    const paper = papers.paperFor(record.programId, identity.year, identity.form);
+    const key = keys.formFor(record.programId, identity.year, identity.form);
+    if (!paper?.available || !key || key.itemCount !== record.summary.itemCount) return null;
+    return { identity, paper, key, keys };
+  }
+  function authoredQuestionLink(record, identity, number, state, copy) {
+    const link = node("a", copy.chip(number), "paper-profile-practice authored-question-link");
+    link.href = authoredQuestionHref(record, identity, number);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.dataset.authoredQuestionNumber = String(number);
+    link.dataset.authoredQuestionState = state;
+    link.dataset.authoredQuestionGrade = String(record.grade);
+    link.dataset.authoredQuestionProgram = record.programId;
+    link.dataset.authoredQuestionYear = String(identity.year);
+    link.dataset.authoredQuestionForm = identity.form || "";
+    link.dataset.contentOriginal = "";
+    link.setAttribute("aria-label", copy.aria(state, number));
+    return link;
+  }
   function kangarooBoardLink(match, label, ariaLabel) {
     const params = new URLSearchParams({ year: String(match.identity.year), form: match.identity.form, grade: String(match.grade), number: String(match.number), locale: profileLocale() });
     const link = node("a", label || "같은 개념 판서", "paper-profile-practice kangaroo-board-link");
@@ -139,6 +177,69 @@
     });
     return host;
   }
+  function authoredQuestionReview(record) {
+    const questions = record.reviewQuestions;
+    const context = authoredQuestionContext(record);
+    if (!context) return null;
+    const { identity, keys } = context;
+    const copy = authoredQuestionCopy();
+    const host = node("details", "", "paper-profile-question-review");
+    host.dataset.authoredQuestionReview = "";
+    const heading = node("summary", copy.heading); heading.dataset.authoredReviewHeading = ""; heading.dataset.contentOriginal = ""; host.append(heading);
+    [["wrong", questions.wrong], ["blank", questions.blank]].forEach(function ([state, numbers]) {
+      if (!numbers?.length) return;
+      const row = node("p", "", "paper-profile-question-group");
+      const label = node("span", copy[state], "paper-profile-question-status");
+      label.dataset.authoredQuestionState = state;
+      label.dataset.contentOriginal = "";
+      const links = node("span", "", "paper-profile-question-links");
+      numbers.forEach(function (number) {
+        const answer = keys.answerFor(record.programId, identity.year, identity.form, number);
+        if (!Number.isInteger(number) || number < 1 || number > context.key.itemCount || !answer || answer.voided) return;
+        links.append(authoredQuestionLink(record, identity, number, state, copy));
+      });
+      if (links.childElementCount) { row.append(label, links); host.append(row); }
+    });
+    return host.childElementCount > 1 ? host : null;
+  }
+  function syncAuthoredLocale() {
+    const copy = authoredQuestionCopy();
+    document.querySelectorAll("[data-authored-question-review]").forEach(function (review) {
+      const heading = review.querySelector("[data-authored-review-heading]"); if (heading) { heading.textContent = copy.heading; heading.dataset.contentOriginal = ""; }
+    });
+    document.querySelectorAll("a[data-authored-question-number]").forEach(function (link) {
+      const number = Number(link.dataset.authoredQuestionNumber), state = link.dataset.authoredQuestionState;
+      link.textContent = link.dataset.authoredQuestionConceptLink !== undefined ? copy.concept : copy.chip(number);
+      link.dataset.contentOriginal = "";
+      link.setAttribute("aria-label", copy.aria(state, number));
+      const identity = { year: Number(link.dataset.authoredQuestionYear), form: link.dataset.authoredQuestionForm };
+      const record = { grade: link.dataset.authoredQuestionGrade, programId: link.dataset.authoredQuestionProgram };
+      link.href = authoredQuestionHref(record, identity, number);
+    });
+    document.querySelectorAll(".paper-profile-question-status[data-authored-question-state]").forEach(function (label) {
+      label.textContent = copy[label.dataset.authoredQuestionState]; label.dataset.contentOriginal = "";
+    });
+  }
+  function authoredConceptLinks(record, conceptId) {
+    const context = authoredQuestionContext(record);
+    const references = window.GFIELDAMCOriginalItemConceptReference;
+    if (!context || !references) return [];
+    const { identity, keys } = context;
+    for (const [state, numbers] of [["wrong", record.reviewQuestions.wrong], ["blank", record.reviewQuestions.blank]]) for (const number of numbers || []) {
+      if (!Number.isInteger(number) || number < 1 || number > context.key.itemCount) continue;
+      const reference = references.referenceFor(record.programId, identity.year, identity.form, number);
+      const reviewed = window.GFIELDConceptPaths?.reviewedTagFor(reference);
+      const answer = keys.answerFor(record.programId, identity.year, identity.form, number);
+      const linked = reviewed ? reviewed === conceptId : reference?.sourceConcepts?.includes(conceptId);
+      if (!reference || !answer || answer.voided || !linked) continue;
+      const link = authoredQuestionLink(record, identity, number, state, authoredQuestionCopy());
+      link.textContent = authoredQuestionCopy().concept;
+      link.dataset.authoredQuestionConceptLink = "";
+      link.dataset.contentOriginal = "";
+      return [link];
+    }
+    return [];
+  }
   function syncKangarooLocale() {
     const copy = kangarooQuestionCopy();
     document.querySelectorAll("[data-kangaroo-profile-link]").forEach(function (link) {
@@ -157,6 +258,7 @@
         syncKangarooReviewLink(link, copy);
       });
     });
+    syncAuthoredLocale();
   }
   if (practiceCompletion) practiceCompletion.subscribe(function () {
     const copy = kangarooQuestionCopy();
@@ -186,6 +288,11 @@
   function countEvidence(attempt, reference) {
     const { programId, year, form, points } = attempt;
     const counts = window.GFIELDAMCHistoricalScoreCounts;
+    function withBand(position, total, source, partialZero, eligible = true) {
+      const band = eligible && position && Number.isInteger(total)
+        ? range.scorePositionBand(position.below, position.tied, position.above, total) : null;
+      return { position: position, source: source, partialZero: Boolean(partialZero), positionBand: band };
+    }
     if (programId === "aime") {
       const archive = window.GFIELDAimeScoreDistributionReference.archivedFrequencyFor(year, form);
       const official = reference?.scoreCounts;
@@ -195,18 +302,28 @@
         const total = frequencies.reduce((sum, count) => sum + count, 0);
         const table = { minimum, counts: frequencies, scoreStep: 1, participants: minimum ? null : total };
         const position = points < minimum ? { below: null, tied: null, above: total } : counts.positionFor(table, points);
-        return { position, source: official ? reference.sourceUrl : archive.sourceUrl, partialZero: Boolean(minimum) };
+        return withBand(position, total, official ? reference.sourceUrl : archive.sourceUrl, Boolean(minimum));
       }
     }
     const table = counts.referenceFor(programId, year, form);
-    if (table) return { position: counts.positionFor(table, points), source: table.sourceUrl };
+    if (table) return withBand(counts.positionFor(table, points), table.participants, table.sourceUrl, false,
+      table.minimum === 0 && Number.isInteger(table.participants));
     const chart = counts.chartRangeFor(programId, year, form);
-    if (chart) return { position: counts.chartPositionFor(chart, points), source: chart.sourceUrl };
+    if (chart) {
+      const position = counts.chartPositionFor(chart, points);
+      const minimumTotal = chart.countRanges.reduce((sum, item) => sum + item[0], 0);
+      const maximumTotal = chart.countRanges.reduce((sum, item) => sum + item[1], 0);
+      const total = Number.isInteger(chart.participants) && minimumTotal <= chart.participants && maximumTotal >= chart.participants
+        ? chart.participants : null;
+      return withBand(position, total, chart.sourceUrl, false, counts.chartCoverageForPosition(chart, points));
+    }
     if (programId !== "amc8") return null;
     const overall = window.GFIELDAMC8OverallCohortReference.referenceFor(year, points);
     if (!overall?.distributionParticipants) return null;
     const { belowLearner: below, scoreAtLearner: tied, distributionParticipants } = overall;
-    return { position: { below, tied, above: distributionParticipants - below - tied }, source: overall.sourceUrl };
+    const position = { below, tied, above: distributionParticipants - below - tied };
+    const countTotal = Array.isArray(overall.scoreCounts) ? overall.scoreCounts.reduce((sum, count) => sum + count, 0) : null;
+    return withBand(position, countTotal === distributionParticipants ? distributionParticipants : null, overall.sourceUrl, false);
   }
   function appendSource(row, url, label) {
     if (!url) return;
@@ -259,6 +376,8 @@
       row.append(node("span", text));
       appendSource(row, evidence.source, "인원 자료 출처");
       host.append(row);
+      const positionBand = !attempt.adjusted && window.GFIELDPaperScoreOverview.renderPositionBand(evidence.positionBand, profileLocale());
+      if (positionBand) host.append(positionBand);
       if (evidence.partialZero) host.append(node("p", "이 자료에서 0점 인원은 확인되지 않아요.", "paper-profile-note"));
     }
     if (summary && !evidence) {
@@ -365,6 +484,7 @@
       const item = node("li"); item.dataset.concept = row.id;
       item.append(node("span", resources.label), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
       if (resources.match) item.append(kangarooBoardLink(resources.match));
+      authoredConceptLinks(record, row.id).forEach(link => item.append(link));
       const link = practiceLink(record, row.id, resources.related, resources.match); if (link) item.append(link);
       (index < 5 ? list : extraList).append(item);
     });
@@ -389,7 +509,7 @@
       const link = paperLink(record, identity);
       if (link) host.append(link);
     }
-    const questionReview = record.programId === "kangaroo" ? savedKangarooQuestionReview(record) : null;
+    const questionReview = record.programId === "kangaroo" ? savedKangarooQuestionReview(record) : authoredQuestionReview(record);
     if (questionReview) host.append(questionReview);
     if (attempt && !adjustedKangaroo) {
       host.append(scoreComparison(attempt));
@@ -452,6 +572,7 @@
         const item = node("li"); item.dataset.concept = row.id;
         item.append(node("strong", resources.label), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
         if (resources.match) item.append(kangarooBoardLink(resources.match));
+        authoredConceptLinks(row.latestRecord, row.id).forEach(link => item.append(link));
         const link = practiceLink(row.latestRecord, row.id, resources.related, resources.match); if (link) item.append(link);
         (index < 8 ? list : extraList).append(item);
       });

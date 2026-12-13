@@ -4,7 +4,7 @@ const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
 });
 const BOARD_MODULES = Object.freeze({
-  "2019:3-4": boardModule("GFIELDKangaroo2019Grade34", () => import("./competition/kangaroo-2019-g34-board.js?v=1")),
+  "2019:3-4": boardModule("GFIELDKangaroo2019Grade34", () => import("./competition/kangaroo-2019-g34-board.js?v=2")),
   "2019:5-6": boardModule("GFIELDKangaroo2019Grade56", () => import("./competition/kangaroo-2019-g56-board.js?v=2")),
   "2019:7-8": boardModule("GFIELDKangaroo2019Grade78", () => import("./competition/kangaroo-2019-g78-board.js?v=4")),
   "2019:9-10": boardModule("GFIELDKangaroo2019Grade910", () => import("./competition/kangaroo-2019-g910-board.js?v=3")),
@@ -132,7 +132,8 @@ const KANGAROO_SOLUTION_SOURCE_LANGUAGES = {
   en: { ko: "영어", en: "English", "zh-Hans": "英语" },
   ar: { ko: "아랍어", en: "Arabic", "zh-Hans": "阿拉伯语" },
   sv: { ko: "스웨덴어", en: "Swedish", "zh-Hans": "瑞典语" },
-  cnr: { ko: "몬테네그로어", en: "Montenegrin", "zh-Hans": "黑山语" }
+  cnr: { ko: "몬테네그로어", en: "Montenegrin", "zh-Hans": "黑山语" },
+  lt: { ko: "리투아니아어", en: "Lithuanian", "zh-Hans": "立陶宛语" }
 };
 const KANGAROO_SOLUTION_REORDERED_NOTE = {
   ko: " · 선택지 순서가 다름", en: " · choice order differs", "zh-Hans": " · 选项顺序不同"
@@ -440,7 +441,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=13");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=14");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {

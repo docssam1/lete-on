@@ -118,6 +118,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .numeric-answer { width: 100%; min-height: 38px; padding: 6px 9px; border: 1px solid var(--gf-control-border); border-radius: var(--gf-control-radius); background: #fff; font-size: 16px; }
 .section-break { margin-top: 12px; border-top: 2px solid var(--gf-ink); }
 .answer-status { min-height: 38px; margin: 16px 0 10px; color: var(--gf-muted); font-size: .75rem; }
+.answer-sheet-return { min-height: 44px; margin-top: 10px; padding: 10px 13px; display: inline-flex; align-items: center; border: 1px solid var(--gf-action); border-radius: var(--gf-control-radius); color: var(--gf-action); background: var(--gf-paper); font-size: .8rem; font-weight: 800; text-decoration: none; }
+.answer-sheet-return:hover, .answer-sheet-return:focus-visible { color: #fff; background: var(--gf-action); }
 .results { position: relative; width: min(1240px, calc(100% - 40px)); margin: 0 auto 72px; padding: 40px; overflow: hidden; border: 1px solid var(--gf-line); background: var(--gf-paper); }
 .results-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--gf-ink); }
 .results-heading h2 { margin: 0; font-family: var(--gf-font-cover); font-size: clamp(2rem, 4vw, 3.2rem); }

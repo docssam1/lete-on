@@ -57,6 +57,95 @@
       "grade": 6,
       "pages": 16,
       "url": "https://drive.google.com/file/d/1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk/view"
+    },
+    {
+      "id": "sasmo-ica-2025-g1",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 1,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37eab540799.89228318.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g2",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 2,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37eca295e04.25626481.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g3",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 3,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f07d3a3b1.35847229.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g4",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 4,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f5621a401.35731209.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g5",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 5,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f8465d818.18339220.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g6",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 6,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fb65ff462.97410969.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g7",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 7,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fd8269883.43938078.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g8",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 8,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab38000002415.10703723.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g9",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 9,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab380197ee322.08599685.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g10",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 10,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab38036585ea3.49554343.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g11-g12",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 11,
+      "grades": [11, 12],
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab3804fae0ee0.79937346.pdf"
     }
   ],
   "officialLmsRecords": [

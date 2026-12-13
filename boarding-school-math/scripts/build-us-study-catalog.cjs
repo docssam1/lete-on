@@ -11,7 +11,8 @@ const definitions=[['pre-algebra','Pre-Algebra','prealgebra','prealgebra-workboo
 const diagnostics = {
   "pre-algebra": [
     { href: "./grade7-ns-a-mock-exam.html", title: { ko: "유리수 연산 모의고사", en: "Rational number operations mock", "zh-Hans": "有理数运算模拟测验" } },
-    { href: "./grade7-rp-a-mock-exam.html", title: { ko: "비례 관계 모의고사", en: "Proportional relationships mock", "zh-Hans": "正比例关系模拟测验" } }
+    { href: "./grade7-rp-a-mock-exam.html", title: { ko: "비례 관계 모의고사", en: "Proportional relationships mock", "zh-Hans": "正比例关系模拟测验" } },
+    { href: "./grade7-sp-c-mock-exam.html", title: { ko: "확률과 결과의 목록 모의고사", en: "Probability and Sample Spaces mock", "zh-Hans": "概率与样本空间模拟测验" } }
   ]
 };
 const checks = require("../assessment/us-course-check-items.js");

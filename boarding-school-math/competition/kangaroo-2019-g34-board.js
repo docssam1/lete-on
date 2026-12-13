@@ -122,7 +122,7 @@
     ],practice(tr("같은 인형 두 개는 14 kg보다 무겁고, 인형 하나는 9 kg보다 가벼워요. 한 인형의 무게가 정수라면 몇 kg인가요?","Two identical toys are heavier than 14 kg, and one is lighter than 9 kg. What whole-number weight in kilograms can one toy have?","两个相同的玩具重于14千克，一个玩具轻于9千克。一个玩具的重量是整数千克，它重多少千克？"),8,tr("하나는 7 kg보다 무겁고 9 kg보다 가벼워서 8 kg이에요.","One is heavier than 7 kg and lighter than 9 kg, so it weighs 8 kg.","一个重于7千克且轻于9千克，所以重8千克。"))),
     lesson(13,"number","group-marble-trades-in-whole-batches",tr("구슬을 바꿀 때 완성할 수 있는 묶음 세기","Count whole groups in two marble trades","按整组计算两次换弹珠"),tr("파란 구슬 세 개씩 몇 묶음으로 만들 수 있는지 먼저 세어요.","First count how many complete groups of three blue marbles you can make.","先数蓝弹珠能分成几个完整的三颗一组。"),[
       step(tr("파란 구슬 16개로 빨간 구슬을 다섯 개 얻어요","Sixteen blue marbles give five red ones","16颗蓝弹珠可换5颗红弹珠"),
-        tr("15개를 세 개씩 나누면 다섯 묶음이고, 파란 구슬 한 개가 남아요. 빨간 구슬은 가장 많이 다섯 개를 얻어요.","Fifteen blue marbles form five groups of three, with one left over. So you can get at most five red marbles.","15颗蓝弹珠每三颗一组共五组，还剩一颗。因此最多能换五颗红弹珠。"),[80,337,640,410],
+        tr("16개를 세 개씩 나누면 다섯 묶음이고, 파란 구슬 한 개가 남아요. 빨간 구슬은 가장 많이 다섯 개를 얻어요.","Sixteen blue marbles form five groups of three, with one left over. So you can get at most five red marbles.","16颗蓝弹珠每三颗一组共五组，还剩一颗。因此最多能换五颗红弹珠。"),[80,337,640,410],
         [line(121,351,513,351)],["16 = 5 × 3 + 1"]),
       step(tr("빨간 구슬 두 묶음으로 초록 구슬 열 개를 얻어요","Two red pairs give ten green marbles","两组红弹珠可换十颗绿弹珠"),
         tr("빨간 구슬 다섯 개에서는 두 개씩 두 묶음을 만들 수 있어요. 한 묶음을 초록 다섯 개로 바꿔서 모두 열 개를 얻어요.","Five red marbles contain two complete pairs. Trade each pair for five green marbles, giving ten.","五颗红弹珠可分成两个完整的两颗一组。每组换五颗绿弹珠，共十颗。"),[79,426,537,474],

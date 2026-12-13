@@ -14,11 +14,16 @@
     roundingBoundaries: tr("반올림한 자리의 단위부터 구하세요. 단위의 절반만큼 내려가고 올라가 경계를 확인해요.", "Find the place value used for rounding. Move half that unit down and up to find the boundaries.", "先确定舍入数位的单位，再向下和向上各移动半个单位找边界。"),
     exposedLayers: tr("단면에서 맞닿은 면을 먼저 표시하세요. 길이 방향으로 붙어 있는 면도 확인해요.", "Mark the faces touching cubes within a slice, then check the faces along the length.", "先标出同一层内相贴的面，再检查沿长度方向相贴的面。"),
     balanceDifferences: tr("추를 한 개씩 추가하며 두 접시의 추 무게 차를 써 보세요. 같은 무게는 한 번만 셉니다.", "Add the weights one at a time and record the difference between the pans. Count each mass once.", "逐个加进砝码，记录两盘砝码的质量差。相同质量只数一次。"),
+    primaryCubeLayers: tr("아래층부터 위층까지 세고, 그 수가 이미 있는 것인지 완성할 수인지 표시하세요. 완성할 수에서 이미 있는 수를 빼면 더 놓을 수가 나와요.", "Count from bottom to top and label each count as cubes present or cubes needed for the full shape. Subtract the present count from the full count.", "从底层往上数，并标明是已有数量还是完整形状所需数量。用完整数量减去已有数量。"),
+    primaryEqualGroups: tr("문제에서 주어진 것이 한 묶음의 크기인지 묶음의 수인지 동그라미 치세요. 곱셈으로 나눈 수를 확인하고, 나머지가 있으면 함께 확인하세요.", "Circle whether the given number is the size of each group or the number of groups. Verify with multiplication, and check any remainder.", "圈出题目给出的是每组的数量还是组数。用乘法验算；如果有余数，也要一并检查。"),
     truthCases: tr("각 배열에서 참인 진술을 하나씩 표시하고, 개수가 조건과 같은지 확인하세요.", "Mark each true statement for an arrangement and check that the count is exactly the one required.", "在每一种排列中逐条标出真陈述，再检查数量是否恰好符合条件。"),
+    integerCandidates: tr("한 묶음 수를 가능한 정수마다 고정하고, 남은 양이 다른 묶음 크기의 배수인지 확인하세요.", "Fix one packet count at each possible integer and check whether the remainder is divisible by the other packet size.", "逐一固定一种袋数的整数候选，再检查剩余数量是否是另一种袋子大小的倍数。"),
+    excludeCandidates: tr("후보를 빠짐없이 한 번씩 적고, 조건을 하나씩 확인해 맞지 않는 후보를 지우세요.", "List every candidate once, test the conditions, and cross out any candidate that fails.", "逐一列全候选，检查各项条件，划去不符合的候选。"),
     comparePatterns: tr("두 규칙을 같은 첫 항에 적용하고 항 번호를 맞춰 비교하세요.", "Start both rules at the same first term and compare the values at matching term numbers.", "两条规则从相同的第1项开始，比较相同项号上的值。"),
     calendarInputs: tr("월 번호와 그달의 날짜 수를 서로 다른 칸에 적고, 해당 월에 적용할 규칙을 확인하세요.", "Write the month number and its length in separate cells, then check which rule applies to that month.", "把月份编号和该月天数分开填写，再确认这个月适用的规则。"),
     digitOccurrence: tr("일의 자리와 십의 자리를 따로 세고, 출현 횟수와 해당 숫자가 든 수의 개수를 구별하세요.", "Count the ones and tens separately. Distinguish digit occurrences from the number of integers containing it.", "分别统计个位与十位，再区分数字出现次数和含有它的整数个数。"),
     nestedBounds: tr("안쪽 분모부터 비교하세요. 양수의 역수는 원래 수가 작을수록 커져요.", "Compare the inner denominators first. The reciprocal of a smaller positive number is larger.", "先比较内层分母。正数越小，倒数越大。"),
+    triangleInequality: tr("두 변의 길이 a,b가 정해졌다면 세 번째 변 c는 |a−b|<c<a+b를 만족해야 해요. 등호이면 세 점이 한 직선에 놓여 넓이가 0이므로 삼각형이 아닙니다. 이등변삼각형에서는 같은 변을 x라 두고 둘레 식에서 나머지 변을 구한 다음, 이 부등식과 양의 정수 조건을 모두 확인하세요.", "For fixed side lengths a and b, the third side c must satisfy |a−b|<c<a+b. Equality puts all three points on a line and gives zero area, so it is not a triangle. For an isosceles triangle, let the repeated side be x, find the third side from the perimeter, then apply this inequality and the positive-integer condition.", "已知两边长a、b时，第三边c必须满足|a−b|<c<a+b。取等号时三点共线、面积为0，因此不是三角形。等腰三角形中设相等的边为x，先由周长求第三边，再同时检查三边关系和正整数条件。"),
     rectanglePerimeter: tr("각 넓이의 약수쌍을 나열하고 가로와 세로의 합을 두 배 하세요.", "List the factor pairs for each area, then double the sum of each pair.", "列出每个面积的因数对，再把每对因数的和乘以2。"),
     exchangeCycles: tr("긴 고리는 한 사람을 시작점에 고정하고, 두 사람씩 짝지으면 이미 고른 사람을 다시 세지 마세요.", "Fix the first person in a long cycle. When forming pairs, continue with the people who are still unpaired.", "长循环先固定一个起点。两人配对时，接着从尚未配对的人开始。"),
     directedWalks: tr("출발점과 도착점을 함께 적으세요. 거꾸로 가는 화살표는 따로 세어요.", "Record both the start and the destination. Count the reverse arrow separately.", "同时记录起点和终点。把反方向的箭头分开计数。"),
@@ -97,7 +102,9 @@
     primaryGridPaths: tr("시작 칸과 바라보는 방향을 먼저 표시하세요. 한 칸 이동할 때마다 화살표 하나를 세고, 왼쪽·오른쪽 회전은 현재 진행 방향을 기준으로 해석하세요.", "Mark the starting cell and heading. Count one arrow for each square moved; left and right turns are relative to the direction you are facing.", "先标出起始格和朝向。每移动一格计一支箭头；左转和右转都以当前前进方向为准。"),
     primaryTurnReflect: tr("행과 열을 1부터 세고 회전 방향이나 대칭축을 표시하세요. 회전 뒤에도 점 이름과 순서를 유지하고, 세로축에 반사하면 같은 행의 반대편 열을 찾으세요.", "Number rows from the top and columns from the left, starting at 1. Keep each point's name and order after a turn; reflection over a vertical line keeps the row and swaps the matching columns.", "行号从上到下、列号从左到右，均从1开始。旋转后保留点的名称和顺序；关于竖直轴反射时，行号不变，列号换到另一侧对应的位置。"),
     primaryPlaceValue: tr("천·백·십·일의 자릿값을 구분하세요. 같은 자리의 10개를 다음 자리의 1개로 바꿔 올립니다. 가장 큰 수를 만들 때는 0이 아닌 가장 큰 숫자를 첫 자리에 두세요.", "Distinguish the thousands, hundreds, tens and ones places. Regroup 10 units of one place as 1 unit in the next place. To make the greatest number, put the greatest nonzero digit first.", "区分千位、百位、十位和个位。某一位满10个单位时，换成高一位的1个单位。组成最大数时，把最大的非零数字放在首位。"),
-    primaryPerimeter: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 칸 도형은 칸마다 네 변을 더한 뒤, 안쪽 공용 변 하나마다 2를 빼세요. 또는 바깥에 드러난 변만 세어도 됩니다. 길이가 n칸인 열린 직선에는 양 끝을 포함해 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. For a shape made of cells, count four sides per cell, then subtract 2 for each shared inside side. Or count only the exposed outside sides. An open straight run of n unit lengths needs n+1 posts, including both ends.", "周长是沿图形外侧走一圈的长度。格子图形先按每格四条边计数，再对每条内部共用边减去2；也可以只数外露边。长度为n个单位的开放直线段，连同两端需要n+1根柱子。")
+    primaryPerimeter: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 칸 도형은 칸마다 네 변을 더한 뒤, 안쪽 공용 변 하나마다 2를 빼세요. 또는 바깥에 드러난 변만 세어도 됩니다. 길이가 n칸인 열린 직선에는 양 끝을 포함해 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. For a shape made of cells, count four sides per cell, then subtract 2 for each shared inside side. Or count only the exposed outside sides. An open straight run of n unit lengths needs n+1 posts, including both ends.", "周长是沿图形外侧走一圈的长度。格子图形先按每格四条边计数，再对每条内部共用边减去2；也可以只数外露边。长度为n个单位的开放直线段，连同两端需要n+1根柱子。"),
+    primaryRemainingPart: tr("전체를 서로 겹치지 않는 부분으로 나누고, 알려진 부분을 먼저 더한 뒤 전체에서 빼세요. 전체를 다른 분류로 알면 그 분류의 부분을 먼저 더하세요.", "Split the whole into non-overlapping parts. Add the known parts, then subtract their sum from the whole. If another partition gives the whole, add that partition first.", "把整体分成互不重叠的部分。先加已知部分，再从整体中减去它们的和。如果要从另一种分类得到整体，就先把那种分类中的部分相加。"),
+    primaryOverlapTotals: tr("두 번 잰 값에서 변하지 않은 부분을 표시한 뒤 빼세요. 세 쌍의 합을 더할 때는 각 물건이 몇 번 들어가는지 세어 보세요. 각 물건이 두 번씩 들어갔다면 합계를 2로 나눠요.", "Mark the part that stays the same in both readings, then subtract. When adding the three pair totals, note how often each object appears; if each appears twice, divide by 2.", "先标出两次记录中相同且不变的部分，再相减。相加三个两两合计时，数一数每个物体出现几次；若每个都出现两次，就把总和除以2。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
@@ -1852,6 +1859,64 @@
     foundation("rules-calendar-r01","calendarInputs",37,tr("월 번호 m과 날짜 수 d를 따로 넣어 R=d+2m으로 계산합니다. 평년 2029년 3월의 R은 얼마인가요?","Use separate inputs m and d with R=d+2m. Find R for March 2029, a common year.","把m与d分开输入并按R=d+2m计算。求平年2029年3月的R。"),tr("3월은 m=3,d=31이므로 R=31+2×3=37입니다.","March has m=3 and d=31, so R=31+2×3=37.","3月m=3、d=31，所以R=31+2×3=37。"),true)
   ],renderFoundationsVisual);
 
+  const triangleInequalityWorkbook=foundationWorkbook("contest-triangle-inequality",{
+    title:tr("삼각형의 세 변과 둘레","Triangle sides and perimeter","三角形的边长与周长"),
+    subtitle:tr("두 변의 길이를 비교해 삼각형이 되는 정수 변을 찾아요.","Use the strict triangle inequality to find possible integer side lengths.","用严格的三角形三边关系找出可能的整数边长。"),
+    scopeNotice:tr("변은 양의 정수 길이입니다. 세 점이 한 직선에 놓이는 경우는 삼각형으로 세지 않아요.","Side lengths are positive integers. Three collinear points do not form a triangle.","边长为正整数。三点共线时不构成三角形。"),
+    conceptPages:[{id:"triangle-inequality-perimeter",title:tr("삼각형의 성립 조건","When three lengths form a triangle","三角形的成立条件"),body:tr("두 변 a,b가 고정되면 세 번째 변은 |a−b|<c<a+b를 만족해야 해요. 말로는 ‘삼각형 두 변의 길이의 합은 나머지 한 변의 길이보다 크다’고 해요. a+b와 같으면 세 점이 한 직선에 놓이고 넓이가 0이에요. 따라서 양 끝을 포함하지 않습니다. 이등변삼각형에서 같은 두 변을 x, 둘레를 P라 하면 나머지 변은 P−2x예요. x>0과 세 변의 부등식을 적용하면 P/4<x<P/2가 됩니다. 정수 x는 이 열린 구간 안에서만 골라요.","With two fixed sides a and b, the third side must satisfy |a−b|<c<a+b. In words: the sum of the lengths of two sides of a triangle is greater than the length of the remaining side. At c=a+b the points are collinear and the area is zero, so neither endpoint is included. For an isosceles triangle with repeated side x and perimeter P, the third side is P−2x. Positivity and the triangle inequalities give P/4<x<P/2. Choose integer x values strictly inside this interval.","已知两边a、b时，第三边必须满足|a−b|<c<a+b。也就是说，三角形两边的长度和大于第三边的长度。若c=a+b，三点共线且面积为0，因此两个端点都不包括。等腰三角形的两条相等边为x、周长为P时，第三边是P−2x。由边长为正及三边关系可得P/4<x<P/2，只能选这个开区间内的整数x。"),example:tr("예: P=36이면 9<x<18이므로 x=10,11,…,17, 모두 8개예요. 표의 첫 줄을 x=10,11,12,13,14,15,16,17, 둘째 줄을 나머지 변 16,14,12,10,8,6,4,2로 쓰면 돼요. x=12인 정삼각형도 한 번 셉니다.","Example: If P=36, then 9<x<18, giving 8 values. Make a two-row table: x = 10,11,12,13,14,15,16,17; third side = 16,14,12,10,8,6,4,2. Count the equilateral case x=12 once.","例：P=36时，9<x<18，共8个。可列两行：x＝10、11、12、13、14、15、16、17；第三边＝16、14、12、10、8、6、4、2。x＝12的等边三角形也计一次。") }],
+    teacherObservation:tr("학생이 부등호의 두 끝을 제외하는 이유를 ‘한 직선, 넓이 0’으로 설명하는지 살펴보세요. 둘레 식 P=2x+(P−2x)를 확인하고, 가능한 정수만 하나씩 세게 하세요. ‘두 변이 같다’와 ‘정확히 두 변만 같다’를 구분하고, 정삼각형은 앞 조건에서는 포함되지만 ‘정확히 두 변만 같다’에서는 빼야 합니다.","Listen for why both inequality endpoints are excluded: a straight line has zero area. Check P=2x+(P−2x), then have learners list only the allowed integers. Distinguish ‘at least two equal sides’ from ‘exactly two’; an equilateral triangle belongs to the first but not the second.","留意学生能否说明两个端点都要排除：共线时面积为0。检查周长式P=2x+(P−2x)，再让学生逐个列出符合条件的整数。区分“至少两边相等”与“恰有两边相等”；等边三角形属于前者，不属于后者。"),reflection:tr("끝을 포함할 수 있을까?","Can an endpoint be included?","端点能否包括？"),reflectionPrompt:tr("c=a+b일 때 왜 삼각형이 아닌지 설명하세요. 이어서 P=45인 이등변삼각형에서 x의 범위를 구하고, 정확히 두 변만 같은 경우의 수를 세어 보세요.","Explain why c=a+b is not a triangle. Then find the range of x for an isosceles triangle with P=45 and count the cases with exactly two equal sides.","说明为什么c=a+b时不构成三角形。再求周长P=45的等腰三角形中x的范围，并统计恰有两边相等的情形。")
+  },{triangleInequality:tr("삼각형의 세 변","Triangle side lengths","三角形的三边关系")},[
+    foundation("triangle-inequality-01","triangleInequality",11,tr("두 변의 길이가 6 cm와 11 cm인 삼각형을 만들려고 합니다. 세 번째 변의 길이는 양의 정수 cm입니다. 가능한 길이는 몇 가지인가요?","A triangle has side lengths 6 cm and 11 cm. Its third side is a positive integer number of centimetres. How many lengths are possible?","用长6厘米和11厘米的两边组成三角形，第三边长为正整数厘米。第三边有多少种可能？"),tr("세 번째 변 c는 |11−6|<c<11+6, 즉 5<c<17입니다. 양의 정수는 6,7,…,16으로 11개예요. 5와 17은 세 점이 한 직선에 놓이는 경우라 제외합니다.","The third side c must satisfy |11−6|<c<11+6, so 5<c<17. The integers are 6,7,…,16: 11 lengths. The endpoints 5 and 17 are excluded because they make a straight line.","第三边c满足|11−6|<c<11+6，即5<c<17。整数为6、7、…、16，共11种。端点5和17会使三点共线，因此排除。")),
+    foundation("triangle-inequality-02","triangleInequality",9,tr("둘레가 38 cm인 이등변삼각형의 변은 모두 양의 정수 cm입니다. 이등변삼각형은 몇 가지인가요? 정삼각형도 포함합니다.","An isosceles triangle has perimeter 38 cm, and all side lengths are positive integers. How many such triangles are there, including an equilateral triangle if possible?","一个等腰三角形的周长为38厘米，边长均为正整数厘米。这样的三角形有多少个？若有等边三角形也计入。"),tr("같은 변의 길이를 x라 하면 나머지 변은 38−2x입니다. 세 변의 부등식은 38−2x>0, 즉 x<19와 2x>38−2x, 즉 x>9.5를 줍니다. 따라서 x=10,11,…,18로 9가지예요. 정삼각형이 되려면 3x=38이어야 하지만 정수 x가 없으므로 이 경우는 없습니다.","Let each repeated side be x; the third side is 38−2x. Positivity gives x<19, and 2x>38−2x gives x>9.5. Thus x=10,11,…,18: 9 triangles. An equilateral triangle would require 3x=38, which has no integer solution.","设相等边长为x，第三边为38−2x。正数条件给出x<19；由2x>38−2x得x>9.5。因此x=10,11,…,18，共9个。等边三角形需满足3x=38，没有整数解。")),
+    foundation("triangle-inequality-r01","triangleInequality",10,tr("둘레가 45 cm인 이등변삼각형의 변은 양의 정수 cm이고, 정확히 두 변만 같습니다. 가능한 삼각형은 몇 가지인가요?","An isosceles triangle has perimeter 45 cm and positive integer side lengths. Exactly two sides are equal. How many triangles are possible?","一个等腰三角形的周长为45厘米，边长为正整数厘米，且恰有两边相等。这样的三角形有多少个？"),tr("같은 변을 x라 두면 세 번째 변은 45−2x입니다. 45−2x>0과 2x>45−2x에서 11.25<x<22.5이므로 정수 x는 12부터 22까지 11개예요. 이 중 x=15이면 세 변이 모두 15인 정삼각형이므로 제외합니다. 11−1=10가지입니다.","Let the repeated side be x; the third side is 45−2x. From 45−2x>0 and 2x>45−2x, we get 11.25<x<22.5, so x=12 through 22 gives 11 values. Exclude x=15, which gives an equilateral triangle. There are 11−1=10 triangles.","设相等边长为x，第三边为45−2x。由45−2x>0和2x>45−2x得11.25<x<22.5，因此整数x为12至22，共11个。排除x=15，因为此时三边都是15。答案为11−1=10个。"),true)
+  ]);
+
+  const organisedCasesWorkbook = foundationWorkbook("contest-organised-casework", {
+    title: tr("조건을 기준으로 경우 나누기", "Organise cases by a condition", "按条件分类讨论"),
+    subtitle: tr("가능한 후보를 차례로 확인해 빠짐없이 세어요.", "Check candidates in order without omissions.", "按顺序检查候选情况，做到不遗漏。"),
+    scopeNotice: tr("두 종류를 모두 사용하면 각 개수는 양수입니다. 0개도 허용되는 경우와 구별하세요.", "Using both kinds means each count is positive. Distinguish this from cases where zero is allowed.", "两种都使用表示每种数量都是正数，要与允许数量为零的情况区分。"),
+    conceptPages: [
+      {
+        id: "casework-integer-candidates",
+        title: tr("한 수를 고정하고 나머지를 확인하기", "Fix one value and check the rest", "固定一个数，再检查另一个数"),
+        body: tr(
+          "전체가 정해지면 한 종류의 개수를 가능한 정수 범위에서 하나씩 고정해요. 매번 남은 양이 다른 묶음 크기의 배수인지 확인해 표에 적습니다. 각 행은 고정한 개수가 달라 서로 겹치지 않고, 가능한 범위를 모두 적으면 빠짐없어요. 개수는 0도 될 수 있고, ‘두 종류를 모두 사용’할 때만 두 개수가 양수예요. 고정된 크기의 묶음은 (a,b)가 각 크기에 대응하는 개수이므로 a와 b를 바꿔도 같은 경우라고 할 수 없어요.",
+          "When a total is fixed, try each possible integer count of one packet size. Check whether the remainder is a multiple of the other size. Rows cannot overlap because the fixed count differs; listing its full range makes the table exhaustive. Counts may be zero; both must be positive only when the condition says both packet sizes are used. For fixed labelled packet sizes, (a,b) assigns a count to each corresponding size, so swapping a and b is not the same case.",
+          "总数固定时，逐一尝试一种袋子数量的所有整数候选，并检查剩余数量是否为另一种袋子大小的倍数。固定数量不同，各行不会重复；列出完整范围就不会遗漏。数量可以为0；只有题目要求两种袋子都使用时，两个数量才都必须为正数。对于大小有标记的袋子，(a,b)分别对应各自大小的数量，因此交换a和b不是同一种情况。"
+        ),
+        example: tr(
+          "5개 묶음과 6개 묶음으로 20~24를 만들 수 있어요: 20=4×5, 21=3×5+6, 22=2×5+2×6, 23=5+3×6, 24=4×6. 25 이상은 n과 5로 나눈 나머지가 같은 20~24의 수에서 시작해 5개 묶음을 거듭 더하면 만들 수 있어요. 19는 6개 묶음 수 b가 0, 1, 2, 3뿐이고 남는 수 19, 13, 7, 1이 5의 배수가 아니어서 만들 수 없어요.",
+          "Packets of 5 and 6 make every total from 20 to 24: 20=4×5, 21=3×5+6, 22=2×5+2×6, 23=5+3×6, and 24=4×6. For any n≥25, choose the number from 20 to 24 with the same remainder modulo 5, then keep adding packets of 5. For 19, the number b of 6-packets can only be 0, 1, 2 or 3. The remainders 19, 13, 7 and 1 are not multiples of 5, so 19 is impossible.",
+          "用5个和6个一袋可以组成20至24：20=4×5，21=3×5+6，22=2×5+2×6，23=5+3×6，24=4×6。对任意n≥25，从20至24中选一个与n除以5余数相同的数，再不断加上5个一袋即可。对于19，6个一袋的数量b只能是0、1、2或3；余数19、13、7、1都不是5的倍数，所以19无法组成。"
+        )
+      },
+      {
+        id: "casework-exclude-candidates",
+        title: tr("후보를 하나씩 검사해 조건에 맞지 않으면 빼기", "Test each candidate and exclude failures", "逐个检验候选值，排除不符合的情况"),
+        body: tr(
+          "가능한 자리나 수를 후보별로 적고 단서를 열로 나누어 참인지 표시해요. 필요한 조건 하나라도 어기면 그 후보를 제외합니다. 가능한 범위를 빠짐없이 한 번씩 적으면 행은 겹치지 않고 모든 경우를 다룹니다. 조건을 적용하니 (R,G,B), (G,R,B), (G,B,R) 세 배치만 남았어요. B의 색이 초록이면 첫 배치라 빨강은 A, 빨강이면 둘째라 B, 파랑이면 셋째라 C에 있어요. 따라서 B를 보면 빨강의 위치를 알 수 있어요. A=초록이면 남은 두 배치에서 빨강은 B 또는 C, C=파랑이면 빨강은 A 또는 B라서 위치가 둘로 남아요. 숫자 배열에서는 반복 숫자, 다른 숫자, 다른 숫자가 놓일 위치를 차례로 정해요.",
+          "List each possible position or value as a candidate and mark each clue in its own column. Exclude any candidate that fails a required condition. Listing the full range once makes the rows disjoint and exhaustive. Applying the conditions leaves exactly three given arrangements: (R,G,B), (G,R,B), and (G,B,R). If B is green, the first arrangement puts red in A; if B is red, the second puts red in B; if B is blue, the third puts red in C. Thus B’s colour identifies red’s location. If A=green, the two remaining candidates put red in B or C; if C=blue, they put red in A or B. Each observation leaves two possible locations. For digit patterns, choose the repeated digit, the different digit, and the different digit’s position.",
+          "逐一列出可能的位置或数值，并把每条线索分别列成一列。候选情况只要不满足必要条件，就排除。完整范围各列一次，各行就互不重复且不遗漏。应用条件后，给定的候选只剩三种：(R,G,B)、(G,R,B)、(G,B,R)。若B是绿色，对应第一种，红色在A；若B是红色，对应第二种，红色在B；若B是蓝色，对应第三种，红色在C。因此观察B的颜色就能确定红色的位置。若A=绿色，剩下两种候选中的红色位置为B或C；若C=蓝色，红色位置为A或B。每种观察都留下两个可能位置。数字排列中依次选择重复数字、不同数字及不同数字的位置。"
+        ),
+        example: tr(
+          "숫자 1, 2, 3, 4 중 하나를 두 번 쓰고, 다른 숫자 하나를 한 번 써서 세 자리 수를 만들어요. 반복 숫자는 4가지, 다른 숫자는 3가지, 다른 숫자가 놓일 자리는 3가지예요. 따라서 4×3×3=36개입니다.",
+          "Make a three-digit number by writing one digit from 1, 2, 3, 4 twice and a different digit once. There are 4 choices for the repeated digit, 3 for the different digit, and 3 positions for that digit. Thus 4×3×3=36.",
+          "从数字1、2、3、4中选一个数字写两次，再选另一个不同数字写一次，组成三位数。重复数字有4种，不同数字有3种，不同数字的位置有3种，因此4×3×3=36个。"
+        )
+      }
+    ],
+    teacherObservation: tr("후보 범위를 모두 다뤘는지, 개수가 양수인지 0도 되는지, 숫자의 위치 순서를 구별했는지 확인하세요.", "Check the full candidate range, whether counts must be positive or may be zero, and whether digit positions are treated as ordered.", "检查候选范围是否完整、数量必须为正还是可为零，以及是否区分数字位置顺序。"),
+    reflection: tr("표가 빠짐없고 겹치지 않는 이유", "Why the table is exhaustive and disjoint", "表格为何不遗漏也不重复"),
+    reflectionPrompt: tr("고정한 후보와 가능한 범위를 쓰고, 각 행이 서로 겹치지 않으며 모든 후보를 포함하는 이유를 설명하세요.", "State the fixed candidate and its range. Explain why rows do not overlap and cover every candidate.", "写出固定的候选及其范围，并说明各行为何互不重复且涵盖所有候选。")
+  }, { integerCandidates: tr("정수 후보 표", "Integer candidates", "整数候选"), excludeCandidates: tr("후보 제외 표", "Candidate elimination", "排除候选") }, [
+    foundation("cases-integer-01", "integerCandidates", 3, tr("4개 묶음과 7개 묶음으로 26개를 만들었습니다. 두 종류를 모두 사용했다면 4개 묶음은 몇 개입니까?", "Packets hold 4 or 7 items. A total of 26 uses both sizes. How many 4-item packets?", "每袋装4个或7个，共26个且两种都用。4个一袋有几袋？"), tr("4개 묶음 수는 1부터 5까지예요. 26에서 4씩 빼며 7의 배수인지 확인하면 3개일 때 남은 수가 14예요. 따라서 4개 묶음은 3개입니다.", "Try 1–5 packets of 4. Only 3 leaves 14, a multiple of 7. So there are 3 packets of 4.", "4个一袋可为1至5袋。逐一检查，只有3袋时剩14，是7的倍数。因此有3袋4个。")),
+    foundation("cases-integer-02", "integerCandidates", 2, tr("3개 묶음과 5개 묶음으로 31개를 만들어요. 두 종류를 모두 사용할 때 가능한 묶음 수 조합은 몇 가지인가요?", "Make 31 using packets of 3 and 5, with both sizes used. How many packet-count pairs are possible?", "用每袋3个和5个装出31个，两种都用。可能的袋数组合有几种？"), tr("3개 묶음 수 a는 1부터 10까지예요. 31−3a가 양의 5의 배수인 경우는 a=2, 남은 25개와 a=7, 남은 10개뿐입니다. 두 쌍은 (2,5)와 (7,2)이므로 조합은 2가지예요.", "The positive count a ranges from 1 to 10. The only values leaving a positive multiple of 5 are a=2 (25 left) and a=7 (10 left), giving pairs (2,5) and (7,2). There are 2 pairs.", "3个一袋的数量a为1至10。只有a=2时剩25，a=7时剩10，都是正的5的倍数，对应(2,5)和(7,2)，共2种组合。")),
+    foundation("cases-exclude-01", "excludeCandidates", 1, tr("별은 1, 2, 3번 상자 중 하나에 있습니다. ‘별은 2번에 없다’와 ‘별은 3번에 있다’ 중 정확히 하나만 참입니다. 별은 몇 번 상자에 있나요?", "A star is in box 1, 2 or 3. Exactly one is true: ‘not in box 2’ and ‘in box 3’. Which box?", "星星在1、2、3号盒之一。‘不在2号盒’和‘在3号盒’恰好一句为真。星星在哪个盒子？"), tr("1번은 참·거짓이라 하나만 참이에요. 2번은 거짓·거짓, 3번은 참·참입니다. 따라서 1번 상자예요.", "Box 1 gives true, false; box 2 gives false, false; box 3 gives true, true. Only box 1 has exactly one true statement.", "1号盒对应真、假；2号盒对应假、假；3号盒对应真、真。只有1号盒恰有一句为真。")),
+    foundation("cases-exclude-02", "excludeCandidates", 18, tr("숫자 1, 2, 3으로 세 자리 수를 만들어요. 정확히 두 숫자만 같을 때 가능한 수는 몇 개입니까?", "Make three-digit numbers from 1, 2, 3 with exactly two equal digits. How many?", "用数字1、2、3组成三位数，恰有两个数字相同的有多少个？"), tr("반복 숫자 3가지, 다른 숫자 2가지, 다른 숫자의 자리 3가지예요. 3×2×3=18개입니다. 세 숫자가 모두 같은 경우는 포함되지 않아요.", "Choose the repeated digit in 3 ways, the different digit in 2 ways, and its position in 3 ways: 3×2×3=18. All-equal numbers are excluded.", "重复数字有3种，不同数字有2种，不同数字的位置有3种，共3×2×3=18个。不包括三个数字都相同的情况。")),
+    foundation("cases-integer-r01", "integerCandidates", 1, tr("4개 묶음과 9개 묶음을 모두 사용해 41개를 만들 때 가능한 (4개 묶음 수, 9개 묶음 수) 조합은 몇 가지인가요?", "Using both 4-item and 9-item packets to make 41, how many possible pairs (number of 4-packets, number of 9-packets) are there?", "用4个一袋和9个一袋两种袋子装出41个，可能的组合（4个袋数，9个袋数）有几种？"), tr("두 개수가 모두 양수인 정수쌍을 확인해요. 41=4a+9b에서 b=1이면 a=8이고, b=2이면 남은 수가 23으로 4의 배수가 아니에요. b=3이면 남은 수가 14, b=4이면 5라서 안 됩니다. 따라서 가능한 쌍은 (8,1) 하나예요.", "Check positive integer pairs. In 41=4a+9b, b=1 gives a=8. For b=2,3,4 the remainders for 4-packets are 23,14,5, none divisible by 4. So the only pair is (8,1).", "检查正整数对。由41=4a+9b，b=1时a=8；b=2、3、4时留给4个一袋的数量分别为23、14、5，都不是4的倍数。因此只有一组：(8,1)。"), true),
+    foundation("cases-exclude-r01", "excludeCandidates", 2, tr("수는 1, 2, 3, 4 중 하나입니다. ‘짝수’, ‘4보다 작다’, ‘3과 같다’ 중 정확히 두 조건이 참인 수는 몇 개입니까?", "A number is 1, 2, 3 or 4. Exactly two are true: even, less than 4, equals 3. How many values work?", "一个数是1、2、3、4之一。“是偶数”“小于4”“等于3”恰有两个条件为真。有几个数符合？"), tr("1과 4는 참인 조건이 하나씩이에요. 2는 짝수이고 4보다 작고, 3은 4보다 작고 3과 같아요. 가능한 수는 2와 3, 두 개입니다.", "For 1 and 4, only one condition is true. For 2, ‘even’ and ‘less than 4’ are true; for 3, ‘less than 4’ and ‘equals 3’ are true. Two values work: 2 and 3.", "1和4各只有一个条件为真。2满足“偶数”和“小于4”；3满足“小于4”和“等于3”。符合的数是2和3，共两个。"), true)
+  ]);
+
   const digitOccurrencesWorkbook=foundationWorkbook("contest-digit-occurrences",{
     title:tr("특정 숫자가 나타나는 횟수","Counting occurrences of a digit","统计指定数字出现的次数"),subtitle:tr("자릿값별로 세고, 한 수 안의 반복도 놓치지 않아요.","Count by place, including repeats within a number.","按数位统计，也要计入同一整数中的重复。"),scopeNotice:tr("닫힌 정수 범위에서 숫자의 출현 횟수와 그 숫자를 포함한 정수의 개수를 구별합니다.","Distinguish occurrences from integers containing the digit in an inclusive range.","区分包含端点范围内数字出现次数与包含该数字的整数个数。"),
     conceptPages:[{id:"digit-target-count",title:tr("반복을 자릿값마다 세기","Count each place separately","按数位分别统计"),body:tr("범위의 각 수에서 찾는 숫자를 일의 자리, 십의 자리처럼 나누어 세세요. 한 수에 같은 숫자가 두 번 있으면 출현 횟수에는 두 번 넣지만, 그 숫자를 포함한 수의 개수에는 한 번만 넣어요. 범위가 양 끝을 포함하는지도 확인합니다.","Count the target digit separately in the ones, tens and other places. If it appears twice in one number, count two occurrences but only one integer containing it. Check whether both endpoints are included.","分别统计个位、十位等数位上的目标数字。同一个数中出现两次，出现次数计两次，但包含该数字的整数只计一个。还要确认是否包含两个端点。"),example:tr("1~35에서 숫자2는 일의 자리 2,12,22,32에 4회, 십의 자리 20~29에 10회 나타나 총14회예요. 숫자2를 포함한 수는 22를 한 번 세므로 13개입니다.","From 1 to 35, digit 2 appears 4 times in the ones place (2,12,22,32) and 10 times in the tens place (20–29), for 14 occurrences. Thirteen integers contain it because 22 is one integer.","在1至35中，数字2在个位出现4次（2、12、22、32），在十位出现10次（20至29），共14次。包含数字2的整数有13个，因为22只算一个整数。")}],teacherObservation:tr("양 끝과 각 자리를 확인하고, 중복 숫자를 출현 횟수와 포함된 정수 수에서 다르게 세는지 보세요.","Check endpoints and places, and distinguish repeated occurrences from the count of integers.","检查端点与数位，并区分重复出现次数和整数个数。"),reflection:tr("같은 수 안의 두 숫자","Two copies in one number","同一整数中的两个数字"),reflectionPrompt:tr("숫자가 한 정수에 두 번 나타나는 범위 예를 만들고 출현 횟수와 해당 정수 개수에 어떻게 반영되는지 설명하세요.","Create a range containing an integer with two copies of the target digit; explain how it affects both counts.","自编一个范围，其中有整数含两个目标数字，并说明它对两种计数的影响。")
@@ -1913,11 +1978,33 @@
     "fnd-exposed-cube-faces-r01": { kind: "cuboid-slices", length: 5 },
     "fnd-balance-weight-differences-01": { kind: "signed-weight" },
     "fnd-balance-weight-differences-02": { kind: "signed-weight" },
-    "fnd-balance-weight-differences-r01": { kind: "signed-weight" }
+    "fnd-balance-weight-differences-r01": { kind: "signed-weight" },
+    "fnd-primary-cube-layers-01": { kind: "layer-count", values: [7, 4, 3] },
+    "fnd-primary-cube-layers-02": { kind: "layer-count", values: [6, 3, 1] },
+    "fnd-primary-cube-layers-r01": { kind: "layer-count", values: [8, 6, 3] },
+    "fnd-primary-equal-groups-01": { kind: "equal-groups-counts", total: 23, groupSize: 4 },
+    "fnd-primary-equal-groups-02": { kind: "equal-groups" },
+    "fnd-primary-equal-groups-r01": { kind: "equal-groups-counts", total: 29, setAside: 5, groupCount: 4 }
   });
   function renderMiniWorkbookVisual(item, locale) {
     const model = miniWorkbookVisuals[item.id];
     if (!model) return "";
+    if (model.kind === "layer-count") return renderMiniWorkbookTable(
+      tr("아래층부터 위층까지 쌓기나무 수", "Cubes present, bottom to top", "从底层到顶层已有的小正方体数"),
+      [tr("층", "Layer", "层"), tr("이미 있는 쌓기나무", "Cubes already present", "已有小正方体")],
+      model.values.map((value, index) => [tr(["아래층", "가운데층", "위층"][index], ["Bottom layer", "Middle layer", "Top layer"][index], ["底层", "中间层", "顶层"][index]), String(value)]), locale);
+    if (model.kind === "equal-groups") return renderMiniWorkbookTable(
+      tr("색깔별 묶음 수", "Groups by colour", "各种颜色的组数"),
+      [tr("색깔", "Colour", "颜色"), tr("묶음 수", "Groups", "组")],
+      [[tr("파랑", "Blue", "蓝色"), "2"], [tr("초록", "Green", "绿色"), "3"]], locale);
+    if (model.kind === "equal-groups-counts") {
+      const rows = [[tr("전체 물건", "Total items", "物品总数"), String(model.total)]];
+      if (model.groupSize !== undefined) rows.push([tr("한 묶음의 크기", "Items in each group", "每组物品数"), String(model.groupSize)]);
+      if (model.setAside !== undefined) rows.push([tr("따로 둔 물건", "Items set aside", "暂放一旁的物品"), String(model.setAside)]);
+      if (model.groupCount !== undefined) rows.push([tr("같은 묶음 수", "Number of equal groups", "相同大小的组数"), String(model.groupCount)]);
+      return renderMiniWorkbookTable(tr("문제에 주어진 수", "Numbers given in the problem", "题目给出的数量"),
+        [tr("항목", "Item", "项目"), tr("수", "Count", "数量")], rows, locale);
+    }
     if (model.kind === "row-grid") {
       const caption = tr(`위에서 아래로 세는 ${model.rowCount}행 격자 · 열은 왼쪽부터`,
         `${model.rowCount} rows from top to bottom · columns from the left`,
@@ -2175,6 +2262,25 @@
   }
 
   function renderPrimaryVisual(item, locale) {
+    const partWholeVisuals = {
+      "fnd-primary-part-whole-01": {
+        caption: tr("세 묶음에 나뉜 스티커", "Stickers split into three groups", "分成三组的贴纸"),
+        headings: [tr("묶음", "Group", "组别"), tr("스티커 수", "Stickers", "贴纸数")],
+        rows: [["A", "16"], ["B", "13"], ["C", "?"], [tr("전체", "Total", "总数"), "48"]]
+      },
+      "fnd-primary-part-whole-03": {
+        caption: tr("같은 가방과 책을 넣어 잰 무게", "Mass readings for the same bag with books", "同一个袋子装入书本后的称重记录"),
+        headings: [tr("넣은 책", "Books in bag", "袋中书本"), tr("무게", "Mass", "质量")],
+        rows: [[tr("책 1권", "1 book", "1本书"), tr("230g", "230 g", "230克")], [tr("책 4권", "4 books", "4本书"), tr("380g", "380 g", "380克")]]
+      },
+      "fnd-primary-part-whole-04": {
+        caption: tr("두 물건씩 함께 잰 무게", "Masses of pairs of objects", "两件物品一起称得的质量"),
+        headings: [tr("함께 잰 물건", "Pair", "称重组合"), tr("무게", "Mass", "质量")],
+        rows: [["A+B", tr("220g", "220 g", "220克")], ["B+C", tr("300g", "300 g", "300克")], ["A+C", tr("360g", "360 g", "360克")]]
+      }
+    };
+    const partWholeVisual = partWholeVisuals[item.id];
+    if (partWholeVisual) return renderMiniWorkbookTable(partWholeVisual.caption, partWholeVisual.headings, partWholeVisual.rows, locale);
     const model = primaryGridVisuals[item.id];
     if (model?.kind === "sum-bars") return primarySumBarsSvg(model, locale);
     if (model?.kind === "area-compare") {
@@ -2220,6 +2326,51 @@
     foundation("primary-sum-difference-r01", "primarySumDifference", 28,
       tr("두 수의 합은 91이고 큰 수와 작은 수의 차는 35입니다. 작은 수는 얼마인가요?", "Two numbers have a sum of 91 and a difference of 35. What is the smaller number?", "两个数的和是91，较大数与较小数相差35。较小数是多少？"),
       tr("91−35=56은 같은 부분 두 개의 합입니다. 56÷2=28이므로 작은 수는 28입니다. 큰 수는 28+35=63입니다. 확인하면 28+63=91, 63−28=35입니다.", "91−35=56 is the total of the equal parts. Since 56÷2=28, the smaller number is 28. The greater number is 28+35=63; 28+63=91 and 63−28=35.", "91−35=56是两个相等部分的总和。56÷2=28，所以较小数是28。较大数为28+35=63；28+63=91，63−28=35。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryPartWholeWorkbook = foundationWorkbook("contest-primary-part-whole", {
+    title: tr("전체와 부분의 합", "Whole and part totals", "总量与部分的和"),
+    subtitle: tr("겹치지 않는 부분을 나누고, 같은 부분은 두 번 세지 않아요.", "Separate disjoint parts and avoid counting a shared part twice.", "分清互不重叠的部分，不要把共同部分重复计算。"),
+    scopeNotice: tr("한 가지 기준으로 나눈 부분은 서로 겹치지 않으며 같은 단위를 씁니다. 색깔과 모양처럼 다른 기준으로 나눈 경우는 구별해요.", "Parts in one partition are disjoint and use the same unit. Keep separate classifications, such as colour and shape, distinct.", "同一种分类中的部分互不重叠，且使用相同单位。要区分颜色、形状等不同分类。"),
+    conceptPages: [
+      {
+        id: "primary-remaining-part",
+        title: tr("알려진 부분을 빼어 남은 양 구하기", "Find the remaining part", "求剩余部分"),
+        body: tr("전체는 서로 겹치지 않는 부분을 모두 합친 양이에요. 그중 한 부분이 비어 있으면, 알고 있는 부분을 더해서 전체에서 빼요. 예를 들어 전체가 37이고 두 부분이 12와 9라면, 나머지는 37−(12+9)=16이에요. 전체가 바로 주어지지 않으면 다른 기준으로 나눈 부분을 더해 먼저 전체를 구해요.", "The whole is the sum of all its parts when they do not overlap. To find one missing part, add the known parts and subtract their sum from the whole. If the whole is 37 and two parts are 12 and 9, the remaining part is 37−(12+9)=16. If the whole is not given directly, first add the parts from another grouping.", "各部分互不重叠时，整体等于各部分的和。要求缺少的一个部分，就先把已知部分相加，再用整体减去这个和。若整体是37，两个部分是12和9，则剩余部分是37−(12+9)=16。若没有直接给出整体，先把另一种分法中的各部分相加求出整体。"),
+        example: tr("봉투 두 개에 카드가 25장과 19장 들어 있어 모두 44장이에요. 파랑 14장과 초록 11장을 빼면 빨강은 44−25=19장이에요. 세 색을 더하면 44장이 되는지 확인해요.", "Two envelopes contain 25 and 19 cards, for 44 cards altogether. The blue and green cards total 14+11=25, so the red cards are 44−25=19. Check that the three colours add to 44 cards.", "两个信封里分别有25张和19张卡片，共44张。蓝色14张、绿色11张，合计25张，所以红色有44−25=19张。检查三种颜色的卡片总数是否为44张。")
+      },
+      {
+        id: "primary-overlap-totals",
+        title: tr("공통 부분과 두 번 센 부분", "Shared parts and double counting", "共同部分与重复计数"),
+        body: tr("두 기록에 그대로 들어 있는 공통 부분은 빼면 없어져요. 그래서 두 기록을 빼면 바뀐 부분끼리의 차만 남습니다. 물건 A, B, C를 두 개씩 재면 합은 A+B, A+C, B+C 세 가지예요. 이 세 합을 더하면 A, B, C가 각각 두 번씩 들어갑니다. 각 물건을 한 번씩 적어 보며 확인하고, 세 합의 합을 2로 나누면 세 물건의 전체 무게를 얻어요.", "A shared part that stays unchanged cancels when two readings are subtracted, leaving only the difference between the changed parts. For three objects A, B and C, the pair readings are A+B, A+C and B+C. Adding them counts A, B and C twice each. Write each object once below the pair list to check the repeats; divide the sum of the three readings by 2 to find the total.", "两次记录中保持不变的共同部分相减后会抵消，只留下变化部分之间的差。三个物体A、B、C两两称重，会得到A+B、A+C、B+C。把这三个合计相加时，A、B、C各出现两次。把每个物体在配对表下各写一次，检查重复次数；再把三个合计的总和除以2，就得到三个物体的总质量。"),
+        example: tr("같은 상자에 물건을 담아 두 번 재었더니 27g과 32g이었어요. 상자의 무게는 같으므로 물건의 무게 차는 32−27=5g이에요. 세 물건을 두 개씩 재어 11g, 14g, 17g을 얻었다면 합은 42g이에요. 세 물건을 각각 두 번씩 쟀으니 실제 합은 42÷2=21g이에요.", "Two readings with objects in the same box were 27 g and 32 g. The box has the same mass both times, so the difference in the objects' masses is 32−27=5 g. Pair readings for three objects are 11 g, 14 g and 17 g, totalling 42 g. Each object was weighed twice, so their actual total mass is 42÷2=21 g.", "同一个箱子装入物品后称了两次，读数分别为27克和32克。箱子的质量不变，所以物品的质量差是32−27=5克。三个物体两两称重得到11克、14克和17克，合计42克。每个物体各称了两次，所以实际总质量是42÷2=21克。")
+      }
+    ],
+    teacherObservation: tr("첫 개념에서는 부분들이 겹치지 않는지 표시하고, 다른 분류로 전체를 구해야 할 때 먼저 더하게 하세요. 두 번째 개념에서는 두 기록의 공통 부분이 같은지 확인한 뒤 빼게 하세요. 세 쌍의 합에서는 각 물건을 한 번씩 적어 두 번 세었는지 확인하게 하세요.", "For the first concept, check that parts are disjoint and have learners find the whole first when it comes from another partition. For the second, confirm the shared part is unchanged before subtracting. For pair readings, list each object once and verify it was counted twice.", "第一个概念要检查各部分是否互不重叠；若整体来自另一种分类，先求整体。第二个概念要先确认共同部分没有变化再相减。两两称重时，把每个物体各写一次，检查它是否被计了两次。"),
+    reflection: tr("더하거나 빼기 전에 확인해요", "Check the parts first", "先检查各部分"),
+    reflectionPrompt: tr("겹치지 않는 세 부분으로 전체를 나눈 예를 만들고, 한 부분을 찾는 식을 쓰세요. 이어서 세 물건의 두 개씩 잰 합을 적고, 각 물건이 몇 번 들어가는지 설명하세요.", "Make an example of a whole split into three disjoint parts and write how to find one part. Then list the three pair readings of three objects and explain how often each object appears.", "自编一个把整体分成三个互不重叠部分的例子，并写出求其中一部分的方法。再列出三个物体两两合计的三条记录，说明每个物体出现几次。")
+  }, {
+    primaryRemainingPart: tr("남은 부분", "Remaining part", "剩余部分"),
+    primaryOverlapTotals: tr("공통 부분과 겹치는 합", "Shared parts and overlapping totals", "共同部分与重叠总量")
+  }, [
+    foundation("primary-part-whole-01", "primaryRemainingPart", 19,
+      tr("전체 48개의 스티커를 서로 겹치지 않는 A, B, C 세 묶음으로 나눴어요. A는 16개, B는 13개입니다. C에는 몇 개가 있나요?", "48 stickers are split into three disjoint groups A, B and C. A has 16 and B has 13. How many are in C?", "48张贴纸分成互不重叠的A、B、C三组。A组有16张，B组有13张。C组有多少张？"),
+      tr("A와 B를 먼저 더해요: 16+13=29개입니다. 전체에서 빼면 C=48−29=19개예요. 확인: 16+13+19=48개입니다.", "Add the known disjoint parts: 16+13=29. Then C=48−29=19. Check: 16+13+19=48.", "先加已知且互不重叠的部分：16+13=29。再求C=48−29=19。验算：16+13+19=48。")),
+    foundation("primary-part-whole-02", "primaryRemainingPart", 23,
+      tr("학급 표지는 파랑 32장, 노랑 18장이에요. 표지 하나는 색이 한 가지이고 모양도 한 가지예요. 별 모양 표지가 27장이고, 별이 아닌 표지는 모두 원 모양입니다. 원 모양 표지는 몇 장인가요?", "A class has 32 blue labels and 18 yellow labels. Each label has exactly one colour and one shape. 27 labels are star-shaped, and every non-star label is a circle. How many labels are circles?", "班级标签有32张蓝色、18张黄色。每张标签只有一种颜色和一种形状。星形标签有27张，其余标签都是圆形。圆形标签有多少张？"),
+      tr("색깔로 먼저 전체를 구해요: 32+18=50장입니다. 모양으로 나누면 별 27장과 원이 전체 50장을 이뤄요. 따라서 원은 50−27=23장입니다. 확인: 27+23=50장이고, 색깔 합도 32+18=50장입니다.", "Find the whole from the colour groups: 32+18=50 labels. The shape groups are stars and circles, so circles=50−27=23. Check: 27+23=50, and the colour total is also 32+18=50.", "先按颜色求整体：32+18=50张。按形状分类，星形和圆形合起来是50张，所以圆形有50−27=23张。验算：27+23=50，颜色总数也是32+18=50。")),
+    foundation("primary-part-whole-03", "primaryOverlapTotals", 50,
+      tr("같은 가방에 책 한 권을 넣어 재니 230g이었어요. 같은 가방에 똑같은 책 네 권을 넣어 재니 380g이었습니다. 책 한 권의 무게는 몇 g인가요?", "The same bag with one book weighs 230 g. The same bag with four identical books weighs 380 g. How much does one book weigh?", "同一个袋子装1本书时重230克，装4本相同的书时重380克。每本书重多少克？"),
+      tr("두 기록에서 변하지 않는 가방 무게를 빼면 책 세 권의 무게가 남아요. 380−230=150g이고, 책 한 권은 150÷3=50g입니다. 가방은 230−50=180g이에요. 확인: 180+50=230, 180+4×50=380입니다.", "Subtract the unchanged bag from the two readings: the difference is the mass of three extra books. 380−230=150 g, so one book weighs 150÷3=50 g. The bag weighs 230−50=180 g. Check: 180+50=230 and 180+4×50=380.", "两次记录中袋子的质量不变，相减后剩下3本书的质量差：380−230=150克。每本书重150÷3=50克。袋子重230−50=180克。验算：180+50=230，180+4×50=380。")),
+    foundation("primary-part-whole-04", "primaryOverlapTotals", 440,
+      tr("서로 다른 구슬이 든 세 상자 A, B, C를 두 상자씩 저울에 올렸어요. A와 B는 220g, B와 C는 300g, A와 C는 360g입니다. 세 상자 속 구슬의 무게는 모두 몇 g인가요?", "Three boxes A, B and C contain different beads. Weighing two boxes at a time gives 220 g for A and B, 300 g for B and C, and 360 g for A and C. What is the total mass of the beads in the three boxes?", "A、B、C三个盒子里装着不同的珠子。每次把两个盒子放上秤：A和B重220克，B和C重300克，A和C重360克。三个盒子里的珠子共重多少克？"),
+      tr("세 쌍의 무게를 더하면 220g+300g+360g=880g입니다. 각 상자의 구슬이 두 번씩 들어갔으므로 실제 전체 무게는 880g÷2=440g입니다. 확인: 440g×2=880g입니다.", "Add the three pair readings: 220 g+300 g+360 g=880 g. Each box's beads were counted twice, so the actual total mass is 880 g÷2=440 g. Check: 440 g×2=880 g.", "三组称重记录相加：220克+300克+360克=880克。每个盒子里的珠子都被计了两次，所以实际总质量为880克÷2=440克。验算：440克×2=880克。")),
+    foundation("primary-part-whole-r01", "primaryRemainingPart", 21,
+      tr("구슬 63개를 세 상자에 나눠 담았어요. 첫째 상자에는 18개, 둘째 상자에는 24개가 있어요. 셋째 상자에는 몇 개가 있나요?", "63 marbles are divided among three boxes. The first has 18 and the second has 24. How many are in the third?", "63颗弹珠分装在三个盒子里。第一个盒子有18颗，第二个有24颗。第三个盒子有多少颗？"),
+      tr("알려진 두 상자에는 18+24=42개가 있어요. 남은 수는 63−42=21개입니다. 확인: 18+24+21=63개입니다.", "The two known boxes contain 18+24=42 marbles. The remainder is 63−42=21. Check: 18+24+21=63.", "两个已知盒子共有18+24=42颗。剩下63−42=21颗。验算：18+24+21=63。"), true),
+    foundation("primary-part-whole-r02", "primaryOverlapTotals", 39,
+      tr("세 상자에 담긴 구슬을 두 상자씩 재니 22g, 26g, 30g이었어요. 세 상자 속 구슬은 모두 몇 g인가요?", "Weighing the beads in the three boxes two at a time gives 22 g, 26 g and 30 g. What is the total mass of the beads?", "三个盒子里的珠子每次取两盒称重，读数分别为22克、26克和30克。珠子总质量是多少？"),
+      tr("세 쌍의 무게를 더하면 22g+26g+30g=78g입니다. 각 상자 속 구슬이 두 번씩 들어가므로 실제 무게는 78g÷2=39g입니다. 확인: 39g×2=78g입니다.", "The three pair readings add to 22 g+26 g+30 g=78 g. Each box's beads are counted twice, so the actual mass is 78 g÷2=39 g. Check: 39 g×2=78 g.", "三组称重记录相加：22克+26克+30克=78克。每个盒子里的珠子都被计了两次，所以实际质量为78克÷2=39克。验算：39克×2=78克。"), true)
   ], renderPrimaryVisual);
 
   const primaryUnitSquaresWorkbook = foundationWorkbook("contest-primary-unit-squares", {
@@ -2342,6 +2493,28 @@
       tr("8칸의 변은 8×4=32개입니다. 꽉 찬 3×3 격자에는 가로 공용 변 6개와 세로 공용 변 6개가 있습니다. 왼쪽 위 칸을 빼면 공용 변 2개도 사라져 10개가 남습니다. 공용 변 하나마다 2를 빼므로 둘레는 32−2×10=12단위 길이입니다.", "The 8 cells have 8×4=32 sides. A full 3×3 grid has 6 horizontal and 6 vertical shared sides. Removing one corner cell removes two shared sides, leaving 10. Subtract both sides of every shared edge: 32−2×10=12 unit lengths.", "8格共有8×4=32条边。完整3×3方格有6条横向和6条纵向共用边。去掉一个角格后，少了两条共用边，剩下10条。每条内部共用边要减去两侧，因此32−2×10=12个单位长度。"), true)
   ], renderPrimaryVisual);
 
+  const cubeLayersWorkbook = foundationWorkbook("contest-primary-cube-layers", {
+    title: tr("쌓기나무를 층별로 세기", "Count cubes by layer", "分层数小正方体"), subtitle: tr("한 층씩 세고, 전체에서 이미 있는 수를 빼요.", "Count one layer at a time; subtract cubes present from the whole.", "逐层计数，再用整体数量减去已有数量。"),
+    scopeNotice: tr("속이 꽉 찬 직육면체라면 가려진 쌓기나무도 포함해요. ‘전체’, ‘이미 있는’, ‘더 필요한’을 구별하세요.", "For a completely filled block, include hidden cubes. Distinguish the whole, already present and still needed.", "内部填满的长方体也要计入隐藏的小正方体。区分整体数量、已有数量和还需要的数量。"),
+    conceptPages: [{ id: "primary-cube-layers", title: tr("층별로 세기", "Count by layers", "逐层计数"), body: tr("쌓기나무를 아래층부터 세어요. 속이 찬 모양이라고 했거나, 보이는 쌓기나무가 숨은 자리를 받치고 있을 때 그 자리를 포함해요.", "Count cubes from the bottom. Include a hidden cube when the stated shape or visible supports show it must be there.", "从底层开始数。只有题目说明形状已填满，或可见小正方体支撑着隐藏位置时，才计入隐藏的小正方体。"), example: tr("완성된 모양은 4열×2행×3층이에요. 현재 각 층에는 8개, 5개, 2개가 있어요. 완성된 모양은 24개이고, 현재 15개예요.", "The completed shape is 4 columns by 2 rows by 3 layers. The current layers contain 8, 5 and 2 cubes. The completed shape has 24 cubes; 15 are present now.", "完成后的形状是4列、2行、3层。现在各层有8、5、2个。完成后共24个，现在有15个。") }],
+    teacherObservation: tr("모양 조건이나 보이는 받침이 뒷받침할 때만 숨은 쌓기나무를 세게 하세요.", "Count hidden cubes only when the stated shape or visible supports justify them.", "只有题目给出的形状或可见支撑能说明时，才计入隐藏的小正方体。"), reflection: tr("층마다 살펴보기", "Check each layer", "逐层检查"), reflectionPrompt: tr("위층이 아래층에 놓이려면 아래에 어떤 받침이 있어야 할까요? 그림의 근거를 들어 설명하세요.", "What support must be below an upper cube? Explain using evidence in the diagram.", "上层小正方体下面需要什么支撑？请根据图中的信息说明。")
+  }, { primaryCubeLayers: tr("쌓기나무 층별 세기", "Cube layers", "小正方体分层计数") }, [
+    foundation("primary-cube-layers-01", "primaryCubeLayers", 14, tr("아래층부터 쌓기나무가 7개, 4개, 3개 있어요. 이미 있는 쌓기나무는 모두 몇 개인가요?", "From bottom to top, 7, 4 and 3 cubes are present. How many are present altogether?", "从底层到顶层已有7、4、3个小正方体。一共有多少个？"), tr("층별로 더해요: 7+4+3=14개입니다. 이것은 이미 있는 수예요.", "Add the layers: 7+4+3=14 cubes present.", "逐层相加：7+4+3=14个，这是已有数量。")),
+    foundation("primary-cube-layers-02", "primaryCubeLayers", 8, tr("완성된 모양은 3열×2행×3층이에요. 현재 아래층부터 6개, 3개, 1개가 있어요. 몇 개를 더 놓아 완성할까요?", "The completed shape is 3 columns by 2 rows by 3 layers. The current layers have 6, 3 and 1 cubes. How many more complete it?", "完成后的形状是3列、2行、3层。现在从底层到顶层有6、3、1个。还要放多少个才能完成？"), tr("완성하면 3×2×3=18개예요. 지금은 6+3+1=10개라서 18−10=8개 더 필요해요.", "The completed shape has 3×2×3=18 cubes. There are 6+3+1=10 now, so 18−10=8 more are needed.", "完成后有3×2×3=18个。现在有6+3+1=10个，还需要18−10=8个。")),
+    foundation("primary-cube-layers-r01", "primaryCubeLayers", 7, tr("속이 꽉 찬 4열×2행×3층 직육면체예요. 아래층부터 8개, 6개, 3개가 이미 있어요. 몇 개를 더 놓아야 하나요?", "A filled block has 4 columns, 2 rows and 3 layers. From bottom to top, 8, 6 and 3 are present. How many more are needed?", "一个内部填满的长方体有4列、2行、3层。从底层到顶层已有8、6、3个。还需要多少个？"), tr("한 층은 4×2=8개, 전체는 8×3=24개예요. 이미 있는 수는 17개입니다. 더 필요한 수는 24−17=7개예요. 확인: 17+7=24입니다.", "One layer has 8; the whole has 24. There are 17 present, so 24−17=7 more are needed. Check: 17+7=24.", "每层8个，整体24个。已有17个，还需要24−17=7个。验算：17+7=24。"), true)
+  ], renderMiniWorkbookVisual);
+
+  const equalGroupsWorkbook = foundationWorkbook("contest-primary-equal-groups", {
+    title: tr("같은 크기의 묶음으로 나누기", "Divide into equal groups", "分成大小相同的组"), subtitle: tr("묶음 크기나 묶음 수를 보고 나누어요.", "Use group size or number of groups to share equally.", "根据每组数量或组数进行平均分组。"),
+    scopeNotice: tr("묶음 수와 한 묶음의 수를 구별하세요. 나머지는 완성된 묶음에 들어가지 않은 수입니다.", "Distinguish groups from items per group. A remainder cannot make another full group.", "区分组数与每组数量。余数不能再组成一整组。"),
+    conceptPages: [{ id: "primary-equal-groups", title: tr("묶음 수와 한 묶음의 수", "Number of groups and size of each group", "组数与每组数量"), body: tr("한 묶음에 몇 개씩 넣을지 알면 같은 크기의 묶음을 만들고 완성된 묶음 수를 세어요. 남은 것은 나머지예요. 묶음 수를 알 때는 전체를 그 수만큼 똑같이 나누어 한 묶음의 수를 찾아요. 나눗셈의 답은 묻는 것에 따라 묶음 수 또는 한 묶음의 수입니다.", "If each group’s size is given, make full equal groups and count them; what is left is the remainder. If the number of groups is given, share equally to find the size of each. The quotient can mean groups or items per group, depending on the question.", "已知每组数量时，分成完整等组并数组数；剩下的是余数。已知组数时，把总数平均分配，求每组数量。商可能表示组数或每组数量，要看题目问什么。"), example: tr("19자루를 4자루씩 묶으면 19=4×4+3이므로 완성된 묶음은 4개이고 3자루가 남아요. 연필 20자루를 4묶음에 똑같이 나누면 20÷4=5라서 한 묶음에 5자루예요. 확인: 4×5=20.", "With 19 pencils in groups of 4, 19=4×4+3: four full groups and 3 left. Share 20 pencils among 4 groups: 20÷4=5 in each. Check: 4×5=20.", "19支铅笔每4支一组：19=4×4+3，有4组，剩3支。20支平均分成4组，每组20÷4=5支。验算：4×5=20。") }],
+    teacherObservation: tr("완성된 묶음 수인지 한 묶음의 수인지 짚게 하세요. 나머지가 묶음 크기보다 작은지, 곱셈으로 확인하는지 살펴보세요.", "Ask whether the task seeks full groups or items per group. Check the remainder and verify by multiplication.", "让学生指出题目求完整组数还是每组数量；检查余数并用乘法验算。"), reflection: tr("나머지와 곱셈으로 확인", "Check the remainder with multiplication", "用乘法检验余数"), reflectionPrompt: tr("23개를 5개씩 묶을 때 완성된 묶음 수와 나머지를 구하고, 묶음 수×5+나머지가 23인지 확인하세요.", "Group 23 items in fives. Find full groups and remainder; check groups×5+remainder=23.", "把23个物品每5个分一组，求完整组数和余数，再检验组数×5+余数是否等于23。")
+  }, { primaryEqualGroups: tr("같은 크기의 묶음", "Equal groups", "相同大小的组") }, [
+    foundation("primary-equal-groups-01", "primaryEqualGroups", 5, tr("23개를 4개씩 묶을 때 완성되는 묶음은 몇 개인가요?", "How many full packets of 4 can be made from 23 items?", "23个物品每4个装一袋，能装满几袋？"), tr("23=4×5+3이므로 완성되는 묶음은 5개예요. 3개가 남아요.", "23=4×5+3, so 5 full packets can be made, with 3 left over.", "23=4×5+3，所以能装满5袋，还剩3个。")),
+    foundation("primary-equal-groups-02", "primaryEqualGroups", 14, tr("35개의 바둑돌을 파란 묶음 2개와 초록 묶음 3개에 똑같이 나눠요. 파란 묶음에 있는 바둑돌은 모두 몇 개인가요?", "Share 35 counters equally among 2 blue groups and 3 green groups. How many are in the blue groups altogether?", "把35颗棋子平均分到2个蓝色组和3个绿色组。蓝色组一共有多少颗？"), tr("모두 2+3=5묶음이고, 한 묶음에 35÷5=7개예요. 파란 묶음은 2×7=14개입니다. 확인: 초록 묶음은 3×7=21개이고 14+21=35개예요.", "There are 2+3=5 groups, with 35÷5=7 counters each. The blue groups have 2×7=14. Check: 3×7=21 green and 14+21=35 altogether.", "共有5组，每组7颗。蓝色组有2×7=14颗。验算：绿色组3×7=21颗，14+21=35颗。")),
+    foundation("primary-equal-groups-r01", "primaryEqualGroups", 6, tr("스티커 29장 중 5장은 따로 두고, 나머지를 4명에게 똑같이 나눠요. 한 명은 몇 장을 받나요?", "Set aside 5 of 29 stickers and share the rest equally among 4 people. How many does each get?", "29张贴纸中先拿出5张，再把其余贴纸平均分给4个人。每人分到几张？"), tr("나눌 수는 29−5=24장입니다. 24÷4=6이므로 한 명은 6장을 받아요. 확인: 4×6+5=29장입니다.", "The shared amount is 29−5=24. Then 24÷4=6 per person. Check: 4×6+5=29.", "平均分的是29−5=24张。24÷4=6，所以每人分到6张。验算：4×6+5=29。"), true)
+  ], renderMiniWorkbookVisual);
+
   return Object.freeze({
     "contest-primary-sum-difference": primarySumDifferenceWorkbook,
     "contest-primary-unit-squares": primaryUnitSquaresWorkbook,
@@ -2349,11 +2522,16 @@
     "contest-primary-turn-reflect": primaryTurnReflectWorkbook,
     "contest-primary-place-value": primaryPlaceValueWorkbook,
     "contest-primary-perimeter": primaryPerimeterWorkbook,
+    "contest-primary-cube-layers": cubeLayersWorkbook,
+    "contest-primary-equal-groups": equalGroupsWorkbook,
+    "contest-primary-part-whole": primaryPartWholeWorkbook,
     "contest-alternating-row-numbering": alternatingRowsWorkbook,
     "contest-decimal-rounding-boundaries": decimalBoundariesWorkbook,
     "contest-exposed-cube-faces": exposedCubeFacesWorkbook,
     "contest-balance-weight-differences": balanceDifferencesWorkbook,
     "contest-checking-rules": checkingRulesWorkbook,
+    "contest-triangle-inequality": triangleInequalityWorkbook,
+    "contest-organised-casework": organisedCasesWorkbook,
     "contest-digit-occurrences": digitOccurrencesWorkbook,
     "contest-nested-fraction-bounds": nestedBoundsWorkbook,
     "contest-common-perimeters": commonPerimetersWorkbook,

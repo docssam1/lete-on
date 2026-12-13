@@ -2,13 +2,14 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const graph = require("../learning/boarding-concept-paths.js");
 const contestWorkbooks = require("../learning/contest-foundations-workbooks.js");
+const grade7EEWorkbooks = require("../learning/grade7-ee-unit-workbooks.js");
 const root = path.resolve(__dirname, "..");
 const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js"), precalculus: require("../curriculum/precalculus-course.js") };
-const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a", "7.SP.C": "grade7-sp-c" };
+const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a", "7.SP.C": "grade7-sp-c", "7.G.A": "grade7-g-a", "7.G.B": "grade7-g-b" };
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 112);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 123);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -22,7 +23,7 @@ test("seven paths reference unique public nodes and original trilingual explanat
     assert.ok(fs.existsSync(path.join(root, url.pathname)));
     assert.notEqual(url.searchParams.get("edition"), "teacher"); assert.notEqual(url.searchParams.get("audience"), "teacher");
     if (node.cluster) {
-      const source = contestWorkbooks[node.cluster] || require("../learning/" + files[node.cluster] + "-unit-workbook.js");
+      const source = contestWorkbooks[node.cluster] || grade7EEWorkbooks[node.cluster] || require("../learning/" + files[node.cluster] + "-unit-workbook.js");
       assert.equal(source.pack.clusterId, node.cluster);
       const standards = source.pack.workbookItems.flatMap(i => i.standardIds || []);
       for (const standard of node.standards) assert.ok(standards.some(id => id === standard || id.startsWith(standard) && /^[a-z]$/.test(id.slice(standard.length))), standard);
@@ -38,6 +39,32 @@ test("seven paths reference unique public nodes and original trilingual explanat
     }
     if (node.animation) assert.ok(animation.lessons.some(l => l.id === node.animation));
   }
+});
+
+test("integer triangle inequality workbook and exact paper routes are registered", () => {
+  const pack = contestWorkbooks["contest-triangle-inequality"];
+  assert.equal(pack.pack.clusterId, "contest-triangle-inequality");
+  assert.deepEqual(pack.pack.workbookItems.map(item => item.answer), [11, 9]);
+  assert.deepEqual(pack.pack.recheckItems.map(item => item.answer), [10]);
+  const node = graph.nodes.find(item => item.id === "triangle-inequality-perimeter");
+  const tags = require("../competition/kangaroo-study-tags.js");
+  assert.deepEqual(node.grades, [7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(node.tags, ["triangle-inequality-perimeter"]);
+  assert.equal(graph.studyForTags([tags.tagFor(2019, "7-8", "cyprus", 4, ["isosceles-triangles"])]).node.id, node.id);
+  for (const unrelated of ["triangle-inequality-with-integer-sides", "check-both-isosceles-side-cases-against-the-triangle-inequality", "intersect-triangle-inequality-bounds-for-edges", "isosceles-triangles"]) {
+    assert.equal(graph.studyForTags([unrelated]), null, unrelated);
+  }
+  assert.equal(new URL(node.href, "https://local.test/").searchParams.get("cluster"), "contest-triangle-inequality");
+  for (const [year, form, edition, question, sourceTag] of [
+    [2019, "7-8", "cyprus", 4, "isosceles-triangles"],
+    [2020, "9-10", "mawhiba", 14, "check-both-isosceles-side-cases-against-the-triangle-inequality"],
+    [2023, "11-12", "cyprus", 11, "intersect-triangle-inequality-bounds-for-edges"],
+    [2026, "11-12", "cyprus", 1, "triangle-inequality-with-integer-sides"]
+  ]) assert.equal(tags.tagFor(year, form, edition, question, [sourceTag]), "triangle-inequality-perimeter");
+  const reference = require("../competition/amc-original-item-concept-reference.js").referenceFor("amc10", 2025, "A", 3);
+  assert.ok(graph.reviewTags(reference).includes("triangle-inequality-perimeter"));
+  const studySource = fs.readFileSync(path.join(root, "boarding-study.js"), "utf8");
+  assert.ok(studySource.includes('["contest-triangle-inequality", "삼각형의 세 변과 둘레", "kangaroo", null, [7, 8, 9, 10, 11, 12]]'));
 });
 
 test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
@@ -132,7 +159,9 @@ test("primary concept routes are Grade 3–4 Math Kangaroo workbooks only", () =
     ["primary-grid-paths", "primary-trace-grid-paths", "contest-primary-grid-paths", "geometry", "격자에서 길 따라가기"],
     ["primary-turn-reflect", "primary-turns-and-reflections", "contest-primary-turn-reflect", "geometry", "도형을 돌리고 뒤집기"],
     ["primary-place-value", "primary-place-value-carry", "contest-primary-place-value", "number", "자릿값과 받아올림"],
-    ["primary-perimeter", "primary-count-perimeter-length", "contest-primary-perimeter", "geometry", "단위 길이로 둘레 구하기"]
+    ["primary-perimeter", "primary-count-perimeter-length", "contest-primary-perimeter", "geometry", "단위 길이로 둘레 구하기"],
+    ["primary-cube-layers", "primary-count-cube-layers", "contest-primary-cube-layers", "geometry", "쌓기나무를 층별로 세기"],
+    ["primary-equal-groups", "primary-use-equal-groups", "contest-primary-equal-groups", "number", "같은 크기의 묶음으로 나누기"]
   ];
   const studySource = fs.readFileSync(path.join(root, "boarding-study.js"), "utf8");
   for (const [id, tag, cluster, pathId, title] of specs) {

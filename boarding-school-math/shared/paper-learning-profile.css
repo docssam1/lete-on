@@ -36,4 +36,6 @@
 .paper-profile-question-status { color: #655d6e; font-weight: 700; }
 .paper-profile-question-links { min-width: 0; display: flex; flex-wrap: wrap; gap: 0 10px; }
 .paper-profile-question-links .paper-profile-practice { max-width: 100%; margin-right: 0; overflow-wrap: anywhere; }
+[data-authored-question-review] .paper-profile-question-links { gap: 4px 6px; }
+.paper-profile-question-links .authored-question-link { min-width: 44px; min-height: 44px; justify-content: center; border: 1px solid #d9cce6; border-radius: 4px; text-decoration: none; }
 .paper-profile-question-links a[data-practice-complete="true"]::after { content: "✓"; margin-inline-start: 4px; color: #17604b; font-size: .8em; font-weight: 900; }

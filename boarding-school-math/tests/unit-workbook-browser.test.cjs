@@ -436,7 +436,17 @@ test("Grade 7 rational-number student book renders 36 answer-safe items with sta
   assert.equal(await page.locator(".g7nsa-property-model").count(),2);assert.match(await page.locator('[data-item-id="g7nsa-w22"] .problem-prompt').innerText(),/교환법칙.*결합법칙/);assert.match(await page.locator('[data-item-id="g7nsa-w26"] .problem-prompt').innerText(),/분배법칙/);assert.deepEqual(await page.locator('.g7nsa-property-model').evaluateAll(function(nodes){return nodes.map(function(node){return{fractions:node.querySelectorAll("mfrac").length,operators:Array.from(node.querySelectorAll("b")).map(function(operator){return operator.textContent.trim();}),blank:node.lastElementChild.textContent.trim()};});}),[{fractions:3,operators:["×","×","="],blank:"?"},{fractions:4,operators:["+","="],blank:"?"}]);
   assert.ok(await page.locator("main mfrac").count()>80);assert.equal(await page.locator(".problem-prompt,.choice-label,.problem-visual,.concept-card,.scope-notice,.reflection-box").evaluateAll(function(nodes){return(nodes.map(function(node){return node.innerText;}).join("\n").match(/[−-]?\d+\s*\/\s*[1-9]\d*/g)||[]).length;}),0);
   const first=page.locator('[data-item-id="g7nsa-w01"]'),correct=grade7NumberSource.solveItem(grade7NumberSource.pack.workbookItems[0]),wrong=correct==="A"?"B":"A";await first.locator(`[data-answer-id="${wrong}"]`).click();assert.equal(await first.locator(".choice-feedback.wrong").count(),1);await first.locator(`[data-answer-id="${correct}"]`).click();assert.equal(await first.locator(".choice-feedback.correct").count(),1);assert.equal(await page.locator("#progress-chip").innerText(),"1 / 36");
-  await page.emulateMedia({media:"print"});assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
+  await page.emulateMedia({media:"print"});
+  const styles = await first.locator(".choice-button").evaluateAll(function (buttons) {
+    return buttons.map(function (button) {
+      const style = getComputedStyle(button);
+      return [style.color, style.borderColor, style.backgroundColor, style.boxShadow];
+    });
+  });
+  assert.equal(styles.length, 4);
+  assert.equal(new Set(styles.map(JSON.stringify)).size, 1, "student printing hides previously selected answers");
+  assert.equal(await first.locator(".choice-feedback").isVisible(), false);
+  assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
 });
 
 test("Grade 7 rational-number completion key is isolated and unlocks only its eight-item recheck",async function(){
@@ -685,6 +695,36 @@ test("a failed workbook request can be retried without changing its study link",
     assert.equal(attempts, 2);
     assert.equal(await page.locator("#study-return-link").count(), 1);
     await page.waitForFunction(() => document.getElementById("print-book").dataset.ready === "true");
+  } finally {
+    await page.close();
+  }
+});
+
+test("Grade 7 geometry prints complete cross-sections, angle diagrams and inline fractions", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.goto(`${baseUrl}?cluster=7.G.A&locale=ko&audience=student&paper=A4`);
+    const pyramid = page.locator('[data-item-id="g7ga-08"] .problem-visual svg');
+    await pyramid.waitFor();
+    assert.equal(await pyramid.locator("line").count(), 8);
+
+    await page.goto(`${baseUrl}?cluster=7.G.B&locale=en&audience=teacher&paper=A4`);
+    const linearPair = page.locator('[data-item-id="g7gb-06"] .problem-visual svg');
+    await linearPair.waitFor();
+    assert.equal(await linearPair.locator("path[data-angle]").count(), 2);
+    assert.equal(await linearPair.locator("line").evaluateAll(rays => rays.every(ray => {
+      const { x, y, width, height } = ray.ownerSVGElement.viewBox.baseVal;
+      return ["x1", "x2"].every(key => +ray.getAttribute(key) > x && +ray.getAttribute(key) < x + width)
+        && ["y1", "y2"].every(key => +ray.getAttribute(key) > y && +ray.getAttribute(key) < y + height);
+    })), true);
+    assert.equal(await page.locator('[data-item-id="g7gb-09"] .teacher-key math mfrac').count(), 1);
+    assert.doesNotMatch(await page.locator(".book-problem").allInnerTexts().then(values => values.join(" ")), /<\/?(?:math|mfrac|mn|mi)\b/);
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const clipped = await page.locator(".book-page").evaluateAll(sheets => sheets.filter(sheet =>
+      sheet.scrollHeight > sheet.clientHeight + 2 || sheet.scrollWidth > sheet.clientWidth + 2
+    ).map(sheet => sheet.dataset.pageNumber));
+    assert.deepEqual(clipped, []);
   } finally {
     await page.close();
   }

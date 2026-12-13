@@ -1322,7 +1322,7 @@ test("contest format changes question count and clears old marks", async functio
   assert.equal(await page.locator(".paper-mark-row").count(), 30);
   assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(), "unmarked");
   assert.match(page.url(), /program=kangaroo/);
-  await openReviewOptions(page);await page.locator("#review-grade").selectOption("3");
+  await page.locator('[data-kangaroo-grade="3"]').click();
   assert.equal(await page.locator("#review-program").inputValue(), "kangaroo");
   assert.equal(await page.locator(".paper-mark-row").count(), 24);
   await page.goto(`${url}?grade=3&program=sasmo`, { waitUntil: "networkidle" });
@@ -1505,8 +1505,20 @@ test("a void AMC question stays out of answer and concept results while its six 
     assert.equal(await page.locator('[data-review-question="25"]').count(), 0);
     assert.match(await page.locator("#paper-question-bands .paper-question-band").last().innerText(), /0 \/ 4 정답/);
     await page.locator("#save-diagnostic").click();
-    assert.match(await page.locator("#diagnostic-save-status").innerText(), /복습 요약을 이 기기에 저장/);
+    assert.equal(await page.locator("#diagnostic-save-status").innerText(), "이 기기에 결과와 복습할 문항 번호를 저장했어요.");
     assert.match(await page.locator("#saved-diagnostic-list").innerText(), /AMC 12/);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1")).records[0]);
+    assert.deepEqual(stored.reviewQuestions, { wrong: [], blank: Array.from({ length: 23 }, (_, index) => index + 2) });
+    const review = page.locator('#saved-diagnostic-list [data-authored-question-review]');
+    await review.locator('summary').click();
+    const blankLink = review.locator('a[data-authored-question-number="2"][data-authored-question-state="blank"]');
+    assert.match(await blankLink.getAttribute("href"), /#amc12-2025A-q2$/);
+    const [tutor] = await Promise.all([page.waitForEvent("popup"), blankLink.click()]);
+    try {
+      await tutor.locator('#paper-tutor[open]').waitFor();
+      await tutor.locator('#paper-tutor [data-number="2"][aria-current="true"]').waitFor({ state: "attached" });
+      assert.match(tutor.url(), /#amc12-2025A-q2$/);
+    } finally { await tutor.close(); }
   } finally { await page.close(); }
 });
 
@@ -1552,7 +1564,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.goto(`${url}?grade=7&program=kangaroo&year=2024&locale=ko`);
     await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
     await page.locator("#kangaroo-mode").click();
-    const grade = page.locator("#review-grade");
+    const grade = student => page.locator(`[data-kangaroo-grade="${student}"]`);
     const years = page.locator("#kangaroo-years button");
     const verifiedPrintBands = { 2019: [3, 5, 7, 9, 11], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [3, 5, 7, 9, 11] };
     const printNotices = {
@@ -1583,7 +1595,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     };
     assert.equal(await years.count(), 8);
     for (const studentGrade of [3, 5, 7, 9, 11]) {
-      await grade.selectOption(String(studentGrade));
+      await grade(studentGrade).click();
       for (const year of library.years) {
         const paper = library.paperFor(studentGrade, year);
         await page.locator(`[data-kangaroo-year="${year}"]`).click();
@@ -1709,7 +1721,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       assert.equal(await page.locator(".paper-mark-row").count(), studentGrade === 3 ? 24 : 30);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     }
-    await grade.selectOption("7");
+    await grade(7).click();
     for (const [year, points] of [[2026, 120], [2025, 115], [2024, 110]]) {
       await page.locator(`[data-kangaroo-year="${year}"]`).click();
       assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(), "unmarked");
@@ -1780,14 +1792,14 @@ test("Math Kangaroo scores the exact verified 2025 US and registered Cyprus keys
     assert.match(await page.locator("#score-estimate-value").innerText(), /3 \/ 120/);
     assert.equal(await page.locator("#answer-key-result-note a").getAttribute("href"), "https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf");
 
-    await page.locator("#review-grade").selectOption("3");
+    await page.locator('[data-kangaroo-grade="3"]').click();
     assert.equal(await page.locator(".review-report").isVisible(), false);
     assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
     await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="A"]').click();
     await page.getByRole("button", { name: "채점하기", exact: true }).click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /3 \/ 96/);
 
-    await page.locator("#review-grade").selectOption("7");
+    await page.locator('[data-kangaroo-grade="7"]').click();
     await page.locator('[data-kangaroo-year="2019"]').click();
     assert.equal(await page.locator("#kangaroo-key-source").getAttribute("href"), library.paperFor(7, 2019).officialKey.url);
     assert.equal(await page.locator("#kangaroo-grading-options").getAttribute("open"), "");
@@ -1975,7 +1987,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     assert.equal(saved.concepts.length, 30);
     assert.deepEqual(saved.concepts.find(({ id }) => id === "basic-probability"), { id: "basic-probability", correct: 0, wrong: 1, blank: 0 });
     assert.equal(Object.hasOwn(saved, "answers"), false);
-    await page.locator("#review-grade").selectOption("7");
+    await page.locator('[data-kangaroo-grade="7"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=7-8$/);
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades78print\.pdf$/);
@@ -1984,7 +1996,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     await assertWorkedRoute(gradeSevenCard.locator("..").locator(".kangaroo-board-link"), { number: "17", locale: "zh-Hans", grade: "7", form: "7-8" });
     assert.match(await gradeSevenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades78print\.pdf#page=3$/);
-    await page.locator("#review-grade").selectOption("4");
+    await page.locator('[data-kangaroo-grade="4"]').click();
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades34printCorr012725\.pdf$/);
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 96/);
@@ -1992,14 +2004,14 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     const gradeFourCard = page.locator('[data-kangaroo-practice="19"]');
     await assertWorkedRoute(gradeFourCard.locator("..").locator(".kangaroo-board-link"), { number: "19", locale: "zh-Hans", grade: "4", form: "3-4" });
     assert.match(await gradeFourCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades34printCorr012725\.pdf#page=4$/);
-    await page.locator("#review-grade").selectOption("10");
+    await page.locator('[data-kangaroo-grade="10"]').click();
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const gradeTenCard = page.locator('[data-kangaroo-practice="29"]');
     await assertWorkedRoute(gradeTenCard.locator("..").locator(".kangaroo-board-link"), { number: "29", locale: "zh-Hans", grade: "10", form: "9-10" });
     assert.match(await gradeTenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades910printCorr012725\.pdf#page=4$/);
-    await page.locator("#review-grade").selectOption("12");
+    await page.locator('[data-kangaroo-grade="12"]').click();
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
@@ -2051,5 +2063,52 @@ test("Kangaroo worked paper waits for its library before showing the selected so
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
+  }
+});
+
+test("Math Kangaroo keeps answers in the tab for the exact student grade and printed round", async function () {
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${url}?grade=7&program=kangaroo&year=2019&locale=ko`);
+    const question = number => page.locator(`[data-field="answer"][data-question="${number}"]`);
+    const choose = (number, letter) => page.locator(`.paper-mark-row:has([data-question="${number}"]) [data-omr-choice="${letter}"]`).click();
+    const grade = number => page.locator(`[data-kangaroo-grade="${number}"]`);
+    const year = number => page.locator(`[data-kangaroo-year="${number}"]`);
+    assert.equal(await page.locator("#review-grade").isVisible(), false);
+    assert.equal(await grade(7).getAttribute("aria-pressed"), "true");
+    assert.equal(await question(6).isDisabled(), true);
+    await choose(1, "E");
+    await grade(8).focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await grade(8).getAttribute("aria-pressed"), "true");
+    assert.equal(await grade(8).evaluate(button => document.activeElement === button), true);
+    assert.equal(await question(1).inputValue(), "");
+    await choose(1, "B");
+    await grade(7).click();
+    assert.equal(await question(1).inputValue(), "E");
+    await year(2025).click();
+    await choose(1, "C");
+    await page.reload();
+    assert.equal(await question(1).inputValue(), "C");
+    const other = await context.newPage();
+    await other.goto(page.url());
+    assert.equal(await other.locator('[data-field="answer"][data-question="1"]').inputValue(), "");
+    await other.close();
+    await page.locator("#kangaroo-grading-options > summary").click();
+    await page.locator("#kangaroo-mode").click();
+    assert.equal(await question(1).count(), 0);
+    await page.locator("#kangaroo-mode").click();
+    assert.equal(await question(1).inputValue(), "C");
+    await page.locator("#clear-marks").click();
+    await page.reload();
+    assert.equal(await question(1).inputValue(), "");
+    await year(2019).click();
+    assert.equal(await question(1).inputValue(), "E");
+    assert.equal(await question(6).inputValue(), "");
+    await grade(8).click();
+    assert.equal(await question(1).inputValue(), "B");
+  } finally {
+    await context.close();
   }
 });

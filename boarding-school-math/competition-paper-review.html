@@ -9,14 +9,14 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-11">
+  <link rel="stylesheet" href="./competition-paper-review.css?v=20261213-kangaroo-12">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261212-1">
   <link rel="stylesheet" href="./shared/paper-editions.css?v=20261211-6">
   <link rel="stylesheet" href="./shared/boarding-content-i18n.css?v=20261114-2">
-  <link rel="stylesheet" href="./shared/paper-learning-profile.css?v=20261213-2">
-  <link rel="stylesheet" href="./shared/paper-score-overview.css?v=20261117-1">
+  <link rel="stylesheet" href="./shared/paper-learning-profile.css?v=20261213-3">
+  <link rel="stylesheet" href="./shared/paper-score-overview.css?v=20261213-1">
 </head>
 <body class="academy-page page-paper-review">
   <a class="skip-link" href="#main">본문으로 바로가기</a>
@@ -28,8 +28,8 @@
         <form id="paper-review-form" novalidate><div class="paper-library"><div class="paper-library-filters"><div class="review-heading"><h2 id="setup-title">시험지 선택</h2></div><div class="review-settings"><div class="review-program-picker"><span id="review-program-title" class="visually-hidden">대회</span><div id="review-program-buttons" tabindex="-1" class="review-program-buttons" role="group" aria-labelledby="review-program-title"></div><select id="review-program" hidden aria-hidden="true" tabindex="-1"></select></div></div></div>
           <section id="official-paper-sources" class="official-paper-sources" aria-labelledby="official-paper-sources-title" hidden><h3 id="official-paper-sources-title" class="visually-hidden">연도별 원본 기출</h3><div id="amc-archive-picker" class="amc-archive-picker" hidden><label for="archive-year" aria-hidden="true">연도<select id="archive-year" tabindex="-1"></select></label><label id="archive-form-field" for="archive-form" aria-hidden="true" hidden>시험지<select id="archive-form"></select></label><label id="archive-response-population-field" for="archive-response-population" hidden>응답 집단<select id="archive-response-population"><option value="korea">한국 참가자 표본 · 741명</option><option value="maa-national">MAA 보고서 Table 8 · 151,367명</option></select><small>MAA Table 8 표본 수는 같은 보고서의 Table 1 수치(150,733명)와 다르게 적혀 있어요.</small></label><div class="paper-choice-heading"><h3>최근 8개년 기출</h3><p>회차를 누르면 시험지가 열립니다.</p></div><div id="paper-choice-list" class="paper-choice-list"></div><details class="archive-source-details"><summary>시험지·정답·해설</summary><nav class="archive-actions" aria-label="선택한 회차 자료"><a id="archive-print-link" class="archive-print-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">영어 시험지 PDF ↗</a><a id="archive-answer-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">정답표 ↗</a><a id="archive-solutions-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">해설 보기 ↗</a><a id="archive-open-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">웹에서 시험지 보기 ↗</a></nav><p id="archive-route-note" hidden></p></details></div></section></div><section id="kangaroo-paper-sources" hidden aria-labelledby="kangaroo-paper-title" data-content-original>
   <h3 id="kangaroo-paper-title"></h3>
-  <div id="kangaroo-grade-slot"></div>
-  <div id="kangaroo-years" class="paper-choice-list" role="group" aria-labelledby="kangaroo-paper-title"></div>
+  <div id="kangaroo-grade-slot"><p id="kangaroo-grade-label" class="kangaroo-picker-label"></p><div id="kangaroo-grade-buttons" class="kangaroo-grade-buttons" role="group" aria-labelledby="kangaroo-grade-label"></div><p id="kangaroo-year-label" class="kangaroo-picker-label"></p></div>
+  <div id="kangaroo-years" class="paper-choice-list" role="group" aria-labelledby="kangaroo-year-label"></div>
   <nav class="archive-actions" aria-labelledby="kangaroo-paper-title">
     <a id="kangaroo-paper" class="archive-print-link" target="_blank" rel="noopener noreferrer"></a>
     <a id="kangaroo-print-edition" target="_blank" rel="noopener noreferrer" hidden></a>
@@ -93,7 +93,7 @@
           <div class="review-form-actions" hidden><button class="review-submit" type="submit">결과 보기</button><button id="clear-marks" class="review-clear" type="button">표시 모두 지우기</button></div><p id="paper-error" class="paper-error" role="alert" hidden></p>
         </section></div></form>
       </section>
-      <aside class="review-report" aria-labelledby="report-title" tabindex="-1" hidden><h2 id="report-title" tabindex="-1">입력한 결과</h2><p id="report-intro"></p><section id="paper-score-overview" class="paper-score-overview" aria-labelledby="paper-score-overview-title"></section><p id="answer-key-result-note" class="report-evidence-note" hidden></p><div class="report-metrics" id="report-metrics"></div><p id="score-estimate" class="score-estimate" hidden><strong id="score-estimate-value"></strong><span>선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.</span><a id="score-estimate-adjustment-source" hidden target="_blank" rel="noopener noreferrer"></a><a id="score-estimate-policy" href="https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf" target="_blank" rel="noopener noreferrer">MAA 2026–27 공식 채점 안내 ↗</a></p><p id="score-estimate-note" class="score-estimate-note" hidden></p><section id="paper-performance" class="paper-performance" aria-labelledby="paper-performance-title" hidden><h3 id="paper-performance-title">원본 시험 실전 위치</h3><p id="paper-performance-summary"></p><div id="paper-question-bands" class="paper-question-bands"></div><p class="paper-performance-note">문항 번호 구간별로 이 시험지에서 확인한 결과예요. 회차별 난도는 다를 수 있어 다른 연도의 공식 컷이나 학년별 등급으로 환산하지 않습니다.</p></section><section id="item-response-reference" class="paper-performance item-response-reference" aria-labelledby="item-response-title" hidden><h3 id="item-response-title">같은 회차 응시자의 보기 선택 분포</h3><p id="item-response-summary"></p><div class="item-response-table-wrap"><table class="item-response-table"><thead><tr><th scope="col">문항</th><th scope="col">내 답</th><th scope="col">내가 고른 보기</th><th scope="col">가장 많이 고른 오답</th><th scope="col">정답 보기</th></tr></thead><tbody id="item-response-rows"></tbody></table></div><p class="paper-performance-note"><span id="item-response-scope-copy">선택한 집단의 공개 응답 분포입니다. 표본의 범위는 원자료 표기를 따릅니다. 보기 선택만으로 개인의 풀이 원인이나 개념 숙달을 판정하지 않습니다. </span><a id="item-response-source" target="_blank" rel="noopener noreferrer">원자료 보기 ↗</a></p></section><section id="amc-cohort-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc-cohort-title" hidden><h3 id="amc-cohort-title">같은 연도·회차 참고 점수 기준</h3><p id="amc-cohort-summary"></p><div id="amc-cohort-bands" class="paper-question-bands"></div><p id="amc-cohort-stats" class="paper-performance-note"></p><details id="amc-historical-score-counts" data-content-original hidden>
+      <aside class="review-report" aria-labelledby="report-title" tabindex="-1" hidden><h2 id="report-title" tabindex="-1">입력한 결과</h2><p id="report-intro"></p><section id="paper-score-overview" class="paper-score-overview" aria-labelledby="paper-score-overview-title"></section><p id="answer-key-result-note" class="report-evidence-note" hidden></p><div class="report-metrics" id="report-metrics"></div><p id="score-estimate" class="score-estimate" hidden><strong id="score-estimate-value"></strong><span>선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.</span><a id="score-estimate-adjustment-source" hidden target="_blank" rel="noopener noreferrer"></a><a id="score-estimate-policy" href="https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf" target="_blank" rel="noopener noreferrer">MAA 2026–27 공식 채점 안내 ↗</a></p><p id="score-estimate-note" class="score-estimate-note" hidden></p><section id="paper-performance" class="paper-performance" aria-labelledby="paper-performance-title" hidden><h3 id="paper-performance-title">원본 시험 실전 위치</h3><p id="paper-performance-summary"></p><div id="paper-question-bands" class="paper-question-bands"></div><p class="paper-performance-note">문항 번호 구간별로 이 시험지에서 확인한 결과예요. 회차별 난도는 다를 수 있어 다른 연도의 공식 컷이나 학년별 등급으로 환산하지 않습니다.</p></section><section id="item-response-reference" class="paper-performance item-response-reference" aria-labelledby="item-response-title" hidden><h3 id="item-response-title">같은 회차 응시자의 보기 선택 분포</h3><p id="item-response-summary"></p><div class="item-response-table-wrap"><table class="item-response-table"><thead><tr><th scope="col">문항</th><th scope="col">내 답</th><th scope="col">내가 고른 보기</th><th scope="col">가장 많이 고른 오답</th><th scope="col">정답 보기</th></tr></thead><tbody id="item-response-rows"></tbody></table></div><p class="paper-performance-note"><span id="item-response-scope-copy">선택한 집단의 공개 응답 분포입니다. 표본의 범위는 원자료 표기를 따릅니다. 보기 선택만으로 개인의 풀이 원인이나 개념 숙달을 판정하지 않습니다. </span><a id="item-response-source" target="_blank" rel="noopener noreferrer">원자료 보기 ↗</a></p></section><section id="amc-cohort-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc-cohort-title" hidden><h3 id="amc-cohort-title">같은 연도·회차 참고 점수 기준</h3><p id="amc-cohort-summary"></p><div id="amc-cohort-bands" class="paper-question-bands"></div><p id="amc-cohort-stats" class="paper-performance-note"></p><p id="amc-cohort-source-note" class="paper-performance-note">MAA K–12 공개 보고서 표본의 같은 연도·시험지 기준점입니다. 동점자가 있을 수 있어 개인의 정확한 백분위가 아니며, 응시 학년별 순위·등급이나 공식 자격 판정이 아닙니다. 다른 연도·회차와 직접 비교하지 마세요. <a id="amc-cohort-source" href="https://maa.edvistas.com/eduview/report.aspx?view=1561&amp;mode=6" target="_blank" rel="noopener noreferrer">MAA 공개 점수 분포 ↗</a></p></section><details id="amc-historical-score-counts" class="paper-performance" data-content-original hidden>
   <summary id="amc-historical-counts-title"></summary>
   <p id="amc-historical-counts-position" aria-live="polite"></p>
   <p class="paper-performance-note"><span id="amc-historical-counts-scope"></span> <a id="amc-historical-counts-source" target="_blank" rel="noopener noreferrer"></a></p>
@@ -101,7 +101,7 @@
     <thead><tr><th id="amc-historical-counts-score" scope="col"></th><th id="amc-historical-counts-people" scope="col"></th></tr></thead>
     <tbody id="amc-historical-counts-rows"></tbody>
   </table>
-</details><p id="amc-cohort-source-note" class="paper-performance-note">MAA K–12 공개 보고서 표본의 같은 연도·시험지 기준점입니다. 동점자가 있을 수 있어 개인의 정확한 백분위가 아니며, 응시 학년별 순위·등급이나 공식 자격 판정이 아닙니다. 다른 연도·회차와 직접 비교하지 마세요. <a id="amc-cohort-source" href="https://maa.edvistas.com/eduview/report.aspx?view=1561&amp;mode=6" target="_blank" rel="noopener noreferrer">MAA 공개 점수 분포 ↗</a></p></section><section id="amc8-historical-award-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc8-historical-award-title" hidden><h3 id="amc8-historical-award-title">과거 AMC 8 전체 응시자 수상 기준선</h3><p id="amc8-historical-award-summary"></p><div id="amc8-historical-award-bands" class="paper-question-bands"></div><p class="paper-performance-note">과거 MAA 전국 응시자 표의 Honor Roll·Distinguished Honor Roll 최저점이에요. 선택 학년의 등급이나 이번 답안의 공식 수상 여부를 판정하지 않습니다. 2021년 대회는 없어 기준선이 없습니다. 출처는 과거 MAA 보고서 통계의 2차 정리입니다. <a id="amc8-historical-award-source" href="https://ivyleaguecenter.org/2016/10/12/amc-8-historical-results-from-2011-to-2015/" target="_blank" rel="noopener noreferrer">연도별 컷 원자료 표 ↗</a></p></section><section id="amc-aime-cutoff-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc-aime-cutoff-title" hidden><h3 id="amc-aime-cutoff-title">AIME 관련 점수 기준</h3><p id="amc-aime-cutoff-summary"></p><div id="amc-aime-cutoff-bands" class="paper-question-bands"></div>
+</details><section id="amc8-historical-award-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc8-historical-award-title" hidden><h3 id="amc8-historical-award-title">과거 AMC 8 전체 응시자 수상 기준선</h3><p id="amc8-historical-award-summary"></p><div id="amc8-historical-award-bands" class="paper-question-bands"></div><p class="paper-performance-note">과거 MAA 전국 응시자 표의 Honor Roll·Distinguished Honor Roll 최저점이에요. 선택 학년의 등급이나 이번 답안의 공식 수상 여부를 판정하지 않습니다. 2021년 대회는 없어 기준선이 없습니다. 출처는 과거 MAA 보고서 통계의 2차 정리입니다. <a id="amc8-historical-award-source" href="https://ivyleaguecenter.org/2016/10/12/amc-8-historical-results-from-2011-to-2015/" target="_blank" rel="noopener noreferrer">연도별 컷 원자료 표 ↗</a></p></section><section id="amc-aime-cutoff-reference" class="paper-performance aime-cohort-reference" aria-labelledby="amc-aime-cutoff-title" hidden><h3 id="amc-aime-cutoff-title">AIME 관련 점수 기준</h3><p id="amc-aime-cutoff-summary"></p><div id="amc-aime-cutoff-bands" class="paper-question-bands"></div>
         <div id="amc-aime-attainable-bands" class="paper-aime-attainable" role="group" aria-labelledby="amc-aime-attainable-title" hidden>
           <h4 id="amc-aime-attainable-title">배점에 따른 연습 점수 구간</h4>
           <div class="paper-question-bands">
@@ -145,8 +145,8 @@
   <footer class="site-footer"><span>G·MAP · 경시 문제 복습</span></footer>
     <script src="./shared/boarding-content-translations.js?v=20261213-32"></script>
   <script src="./shared/boarding-content-i18n.js?v=20261203-1"></script>
-<script src="./learning/boarding-grade-roadmap.js?v=20261123-5"></script>
-  <script src="./shared/gmap-local-learning-record.js?v=20261213-30"></script>
+<script src="./learning/boarding-grade-roadmap.js?v=20261215-1"></script>
+  <script src="./shared/gmap-local-learning-record.js?v=20261213-35"></script>
   <script src="./competition/amc-score-history.js?v=20261102-1"></script>
       <script src="./competition/amc-original-paper-library.js?v=20261213-1"></script>
   <script src="./competition/amc-original-answer-key-reference.js?v=20261204-26"></script>
@@ -155,29 +155,29 @@
   <script src="./competition/aime-score-distribution-reference.js?v=20261212-1"></script>
 
   <script src="./competition/amc-score-distribution-reference.js?v=20261211-6"></script>
-  <script src="./competition/amc-historical-score-count-reference.js?v=20261212-1"></script>
+  <script src="./competition/amc-historical-score-count-reference.js?v=20261213-3"></script>
   <script src="./competition/amc-historical-grade-reference.js?v=20261211-1"></script>
       <script src="./competition/amc-grade-percentile-reference.js?v=20261211-2"></script>
   <script src="./competition/amc8-korea-percentile-reference.js?v=20261104-3"></script>
   <script src="./competition/amc8-korea-grade-mean-reference.js?v=20261104-2"></script>
   <script src="./competition/amc8-global-grade-score-reference.js?v=20261211-1"></script>
-  <script src="./competition/amc8-overall-cohort-reference.js?v=20261212-1"></script>
+  <script src="./competition/amc8-overall-cohort-reference.js?v=20261213-1"></script>
   <script src="./competition/amc8-item-response-reference.js?v=20261211-1"></script>
   <script src="./competition/amc10-12-item-response-reference.js?v=20261123-1"></script>
   <script src="./competition/amc8-historical-award-reference.js?v=20261105-1"></script>
   <script src="./competition/amc10-12-aime-cutoff-reference.js?v=20261104-1"></script>
       <script src="./competition/paper-review-analysis.js?v=20261212-28"></script>
-  <script src="./shared/paper-score-range.js?v=20261213-32"></script>
-  <script src="./shared/paper-score-overview.js?v=20261213-33"></script>
+  <script src="./shared/paper-score-range.js?v=20261213-34"></script>
+  <script src="./shared/paper-score-overview.js?v=20261213-36"></script>
   <script src="./shared/paper-concept-labels.js?v=20261116-1"></script>
   <script src="./shared/paper-learning-profile.js?v=20261213-31"></script>
   <script src="./shared/similar-practice-completion.js?v=20261213-similar-practice-3"></script>
-  <script src="./shared/paper-learning-profile-ui.js?v=20261213-38"></script>
+  <script src="./shared/paper-learning-profile-ui.js?v=20261213-41"></script>
   <script src="./competition/amc-paper-languages.js?v=20261126-1"></script>
   <script src="./shared/paper-book-reader.js?v=20261212-18"></script>
   <script src="./competition/amc-study-paper-manifest.js?v=20261123-1"></script>
   <script src="./shared/paper-study-state.js?v=20261123-1"></script>
-  <script src="./learning/boarding-concept-paths.js?v=20261213-28"></script>
+  <script src="./learning/boarding-concept-paths.js?v=20261215-1"></script>
   <script src="./competition/aime-chinese-solutions.js?v=20261212-2"></script>
   <script src="./competition/kangaroo-paper-library.js?v=20261213-9"></script>
   <script src="./competition/kangaroo-rank-reference.js?v=20261213-32"></script>
@@ -186,7 +186,7 @@
   <script src="./competition/kangaroo-cyprus-board-data.js?v=4"></script>
   <script src="./competition/kangaroo-2022-g78-board.js?v=1"></script>
   <script src="./competition/kangaroo-2022-g1112-board.js?v=1"></script>
-  <script src="./competition/kangaroo-2019-g34-board.js?v=1"></script>
+  <script src="./competition/kangaroo-2019-g34-board.js?v=2"></script>
   <script src="./competition/kangaroo-2019-g56-board.js?v=2"></script>
   <script src="./competition/kangaroo-2019-g78-board.js?v=3"></script>
   <script src="./competition/kangaroo-2019-g910-board.js?v=2"></script>
@@ -219,8 +219,8 @@
   <script src="./competition/kangaroo-2026-g78-board.js?v=3"></script>
   <script src="./competition/kangaroo-2026-g910-board.js?v=3"></script>
   <script src="./competition/kangaroo-paper-practice.js?v=20261213-5"></script>
-  <script src="./competition/kangaroo-study-tags.js?v=20261213-6"></script>
-  <script src="./competition-paper-review.js?v=20261213-38"></script>
+  <script src="./competition/kangaroo-study-tags.js?v=20261213-11"></script>
+  <script src="./competition-paper-review.js?v=20261213-42"></script>
   <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
   <script src="./shared/paper-choice-buttons.js?v=20261211-2"></script>
   <script src="./shared/math-inline.js?v=20261204-20"></script>

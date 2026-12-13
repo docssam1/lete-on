@@ -20,7 +20,8 @@
   let kangarooYear = kangarooLibrary?.years.includes(Number(params.get("year"))) ? Number(params.get("year")) : kangarooLibrary?.years[0];
   let kangarooManual = false;
   const kangarooKeys = new Map();
-  let kangarooDraftAnswers = null;
+  const kangarooDraftCache = new Map();
+  const kangarooDraftStoragePrefix = "gfield-kangaroo-answer-draft:v1:";
   let keyReadVersion = 0;
   let keyState = null;
   const reviewGradeLabel = $("review-grade-label");
@@ -34,6 +35,7 @@
   let lastKangarooGrading = null;
   let lastOverviewContext = null;
   let lastAutoGradeSummary = null;
+  let lastAutoGradeScope = null;
   let lastSavedDiagnosticId = null;
   let savedDiagnosticAnnouncementVersion = 0;
   let diagnosticSaveStatusVersion = 0;
@@ -101,7 +103,7 @@
     memo.dataset.archiveDefault = title;
   }
   const kangarooCopy = {
-    ko: { instructions: "시험지를 풀고 답을 입력한 뒤 채점하세요.", grade: "응시 학년", date: "풀이 날짜", options: "채점 옵션",
+    ko: { instructions: "시험지를 풀고 답을 입력한 뒤 채점하세요.", grade: "학생 학년", year: "연도", date: "풀이 날짜", options: "채점 옵션", tabDraft: "자동 채점 답안은 이 탭에만 임시 저장돼요.",
       paper: "시험지 열기 ↗", printEdition: "키프로스판 PDF 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", adjustedScore: "지필드 진단 점수", voided: "무효 문항", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
@@ -115,7 +117,7 @@
       autoScore: "공식 정답표와 대조한 뒤 문항별 3·4·5점 배점을 적용했어요.",
       answers: items => `${items}문항 · A–E에서 답을 고르세요. 빈칸은 미응답으로 채점해요.`,
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
-    en: { instructions: "Complete the paper, enter your answers, then score them.", grade: "Student grade", date: "Practice date", options: "Scoring options",
+    en: { instructions: "Complete the paper, enter your answers, then score them.", grade: "Student grade", year: "Year", date: "Practice date", options: "Scoring options", tabDraft: "Automatic-scoring answers stay temporarily in this tab only.",
       paper: "Open paper ↗", printEdition: "Print Cyprus edition ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", adjustedScore: "GFIELD review score", voided: "Voided question", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
@@ -129,7 +131,7 @@
       autoScore: "The official key was used to score each question at 3, 4 or 5 points.",
       answers: items => `${items} questions · Choose A–E. Blank responses receive no points.`,
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
-    "zh-Hans": { instructions: "完成试卷后，输入答案并评分。", grade: "学生年级", date: "练习日期", options: "评分选项",
+    "zh-Hans": { instructions: "完成试卷后，输入答案并评分。", grade: "学生年级", year: "年份", date: "练习日期", options: "评分选项", tabDraft: "自动评分答案仅暂存在此标签页。",
       paper: "打开试卷 ↗", printEdition: "打印塞浦路斯版 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", adjustedScore: "GFIELD诊断分数", voided: "不计分题目", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
@@ -149,6 +151,46 @@
     return kangarooCopy[locale === "en-SG" ? "en" : locale] || kangarooCopy.ko;
   }
   function selectedKangarooPaper() { return kangarooLibrary?.paperFor(grade, kangarooYear); }
+  function kangarooDraftIdentity(paper) {
+    if (!paper) return null;
+    return [grade, paper.year, paper.form, paper.officialKey ? paper.printPublisher : "us"].join(":");
+  }
+  function kangarooDraftStorageKey(identity) { return kangarooDraftStoragePrefix + identity; }
+  function validKangarooDraft(answers, count) {
+    return Array.isArray(answers) && answers.length === count && answers.every(answer => typeof answer === "string" && (answer === "" || /^[A-E]$/.test(answer)));
+  }
+  function readKangarooDraft(identity, count) {
+    if (!identity) return null;
+    if (kangarooDraftCache.has(identity)) return kangarooDraftCache.get(identity);
+    try {
+      const value = JSON.parse(sessionStorage.getItem(kangarooDraftStorageKey(identity)) || "null");
+      if (!validKangarooDraft(value, count)) return null;
+      return value;
+    } catch (_error) { return null; }
+  }
+  function persistKangarooDraft() {
+    if (selectedFormat()?.id !== "kangaroo" || kangarooManual) return;
+    const paper = selectedKangarooPaper(), key = kangarooDraftIdentity(paper), rows = Array.from($("paper-mark-list").children);
+    const expected = selectedPaperFormat(selectedFormat())?.itemCount;
+    if (!key || !expected || rows.length !== expected) return;
+    const answers = rows.map(row => {
+      const input = row.querySelector('[data-field="answer"]');
+      return !input || input.disabled || !/^[A-E]$/.test(input.value) ? "" : input.value;
+    });
+    kangarooDraftCache.set(key, answers);
+    try { sessionStorage.setItem(kangarooDraftStorageKey(key), JSON.stringify(answers)); } catch (_error) {}
+  }
+  function restoreKangarooDraft() {
+    const paper = selectedKangarooPaper(), key = kangarooDraftIdentity(paper), rows = Array.from($("paper-mark-list").children);
+    const itemCount = selectedPaperFormat(selectedFormat())?.itemCount;
+    const answers = readKangarooDraft(key, itemCount);
+    if (!answers || rows.length !== itemCount) return;
+    rows.forEach((row, index) => {
+      const input = row.querySelector('[data-field="answer"]');
+      if (input && !input.disabled && /^[A-E]$/.test(answers[index])) input.value = answers[index];
+    });
+    syncChoiceButtons();
+  }
   function selectedKangarooPractice(number) {
     const paper = selectedKangarooPaper();
     return kangarooPractice?.referenceFor(paper?.year, paper?.form, number);
@@ -257,14 +299,39 @@
     const labels = kangarooLabels();
     const gradeText = reviewGradeLabel.firstChild;
     if (paper) {
-      if (reviewGradeLabel.parentElement !== $("kangaroo-grade-slot")) $("kangaroo-grade-slot").append(reviewGradeLabel);
+      reviewGradeLabel.hidden = true;
       gradeText.textContent = labels.grade;
       $("review-grade").setAttribute("aria-label", labels.grade);
     } else {
       if (reviewGradeLabel.parentElement !== reviewGradeHome) reviewGradeHome.prepend(reviewGradeLabel);
+      reviewGradeLabel.hidden = false;
       gradeText.textContent = language?.text("학년별 비교") || "학년별 비교";
       $("review-grade").removeAttribute("aria-label");
     }
+    $("kangaroo-grade-label").textContent = labels.grade;
+    $("kangaroo-year-label").textContent = labels.year;
+    const gradeButtons = $("kangaroo-grade-buttons");
+    if (!gradeButtons.childElementCount) {
+      for (let studentGrade = 3; studentGrade <= 12; studentGrade += 1) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.kangarooGrade = String(studentGrade);
+        button.addEventListener("click", function () {
+          if (studentGrade === grade) return;
+          changeReviewGrade(studentGrade);
+          gradeButtons.querySelector(`[data-kangaroo-grade="${studentGrade}"]`)?.focus();
+        });
+        gradeButtons.append(button);
+      }
+    }
+    gradeButtons.querySelectorAll("button").forEach(function (button) {
+      const studentGrade = Number(button.dataset.kangarooGrade);
+      button.textContent = String(studentGrade);
+      const locale = window.GFIELDContentI18n?.current() || "ko";
+      const gradeName = locale === "en" || locale === "en-SG" ? `Grade ${studentGrade}` : locale === "zh-Hans" ? `${studentGrade}年级` : `${studentGrade}학년`;
+      button.setAttribute("aria-label", gradeName);
+      button.setAttribute("aria-pressed", String(studentGrade === grade));
+    });
     setText("review-program-heading", paper ? "Math Kangaroo" : language?.text("AMC · AIME 기출") || "AMC · AIME 기출");
     setText("review-program-instructions", paper ? labels.instructions : language?.text("대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.") || "대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.");
     document.querySelector(".paper-library").hidden = Boolean(paper);
@@ -534,7 +601,7 @@
     const note = $("review-source-note");
     if (format?.id === "kangaroo" && !kangarooManual) {
       note.dataset.contentOriginal = "";
-      note.textContent = kangarooLabels().answers(paperFormat.itemCount);
+      note.textContent = `${kangarooLabels().answers(paperFormat.itemCount)} ${kangarooLabels().tabDraft}`;
       return;
     }
     note.removeAttribute("data-content-original");
@@ -571,6 +638,7 @@
     const format = selectedFormat();
     if (format && paperLibrary?.archiveFor(format.id)) syncArchiveLabels(format);
     renderKangarooPaperSources(format);
+    updateReviewSourceNote(format);
     updateAimeSolutionCoverage();
     if (format?.id === "kangaroo") {
       document.querySelectorAll(".kangaroo-void-label").forEach(label => { label.textContent = kangarooLabels().voided; });
@@ -595,6 +663,7 @@
       syncReportLinkLocale();
       refreshScoreOverview();
     }
+    window.GFIELDPaperScoreOverview.syncPositionBandLocale(locale);
     window.GFIELDPaperLearningProfileUI.syncKangarooLocale();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   function appendSolutionMath(node, text, locale) {
@@ -772,8 +841,8 @@
     renderSavedDiagnosticHistory();
   }
   function renderMarks() {
-    kangarooDraftAnswers = null;
     lastAutoGradeSummary = null;
+    lastAutoGradeScope = null;
     $("answer-key-action-status").textContent = "";
     const list = $("paper-mark-list");
     list.replaceChildren();
@@ -867,12 +936,14 @@
           if (config.field === "domain") li.dataset.domainOrigin = concept && select.value === concept.domain ? "source-mapped" : select.value === "unclassified" ? "unclassified" : "manual";
           if (config.field === "answer" && (lastAutoGradeSummary || kangarooAuto && li.dataset.state !== "unmarked")) {
             lastAutoGradeSummary = null;
+            lastAutoGradeScope = null;
             li.querySelector('[data-field="status"]').value = "unmarked";
             li.dataset.state = "unmarked";
             syncReasonField(li, "unmarked");
             li.querySelector('[data-field="reason"]').value = "none";
             $("answer-key-action-status").textContent = "답이 바뀌었어요. 정답표를 다시 대조해 주세요.";
           } else if (config.field === "status" && lastAutoGradeSummary) lastAutoGradeSummary.adjusted = true;
+          if (config.field === "answer") persistKangarooDraft();
           if (config.field === "status" || config.field === "answer") updateProgress();
           resetReport("내용이 바뀌었어요");
         });
@@ -926,6 +997,7 @@
       });
       list.append(li);
     }
+    if (kangarooAuto) restoreKangarooDraft();
     updateProgress();
     resetReport();
     document.dispatchEvent(new Event("gfield:paper-marks-ready"));
@@ -2149,6 +2221,17 @@
   function formatCountRange(format, [low, high]) {
     return low === high ? format.format(low) : `${format.format(low)}–${format.format(high)}`;
   }
+  function frequencyObservation(rows, step, partial, estimated, positionBand) {
+    return { rows: rows, step: step, partial: Boolean(partial), estimated: Boolean(estimated), positionBand: positionBand || null };
+  }
+  function overallPopulationLabel(population, locale) {
+    const labels = {
+      ko: { Global: "전 세계", "United States": "미국", "United States and Canada": "미국·캐나다", "MAA Overall reported-grade cohort": "MAA 보고 학년 응시 집단" },
+      en: { Global: "Global", "United States": "United States", "United States and Canada": "US/Canada", "MAA Overall reported-grade cohort": "MAA reported-grade cohort" },
+      "zh-Hans": { Global: "全球", "United States": "美国", "United States and Canada": "美国/加拿大", "MAA Overall reported-grade cohort": "MAA报告年级参赛群体" }
+    };
+    return (labels[locale] || labels.ko)[population] || population;
+  }
   function refreshAimeArchivedSummary() {
     const context = lastOverviewContext;
     const summary = context?.programId === "aime" && context.result.complete && context.result.scoreEstimate
@@ -2196,7 +2279,7 @@
     if (!counts) {
       details.open = false;
       $("aime-score-counts-rows").replaceChildren();
-      return;
+      return null;
     }
     const locale = window.GFIELDContentI18n?.current() || "ko";
     const format = new Intl.NumberFormat(locale);
@@ -2238,8 +2321,8 @@
     setText("aime-score-counts-score", copy.score);
     setText("aime-score-counts-people", range ? rangeCopy.people : copy.people);
     if (range) {
-      const { below, tied, above } = library.chartPositionFor(range, points);
-      setText("aime-score-counts-position", rangeCopy.position(...[below, tied, above].map(value => formatCountRange(format, value))));
+      const chartPosition = library.chartPositionFor(range, points);
+      setText("aime-score-counts-position", chartPosition ? rangeCopy.position(...[chartPosition.below, chartPosition.tied, chartPosition.above].map(value => formatCountRange(format, value))) : rangeCopy.unavailable);
       const describeScope = range.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
       setText("aime-score-counts-method", describeScope(format.format(range.participants)));
     } else {
@@ -2260,30 +2343,60 @@
       sourceLink.href = (archive || range).sourceUrl;
       sourceLink.textContent = range ? rangeCopy.source : copy.source;
     }
+    const observations = [];
     const values = counts.map(function (count, index) {
-      const score = index + minimum;
+      const score = range
+        ? range.plottedScores ? range.plottedScores[index] : (range.minimum ?? 0) + index
+        : index + minimum;
+      if (score === null) return null;
+      const low = range ? count[0] : count;
+      const high = range ? count[1] : count;
+      observations.push({ score: score, low: low, high: high });
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
       const scoreCell = document.createElement("th"); scoreCell.scope = "row"; scoreCell.textContent = format.format(score);
       const countCell = document.createElement("td"); countCell.textContent = range ? formatCountRange(format, count) : format.format(count);
       row.append(scoreCell, countCell);
       return row;
-    });
+    }).filter(Boolean);
     $("aime-score-counts-rows").replaceChildren(...values);
+    const partial = Boolean(archive && archive.minimum > 0 || range && (range.minimum > 0 || range.plottedScores?.includes(null)));
+    const participants = range ? range.participants : counts.reduce((sum, value) => sum + value, 0);
+    const rawPosition = range ? library.chartPositionFor(range, points) : {
+      below: counts.slice(0, Math.max(0, points - minimum)).reduce((sum, value) => sum + value, 0),
+      tied: counts[points - minimum] ?? 0,
+      above: counts.slice(Math.max(0, points - minimum + 1)).reduce((sum, value) => sum + value, 0)
+    };
+    const identified = range ? library.chartCoverageForPosition(range, points) : !partial;
+    const totalLow = range ? range.countRanges.reduce((sum, item) => sum + item[0], 0) : counts.reduce((sum, count) => sum + count, 0);
+    const totalHigh = range ? range.countRanges.reduce((sum, item) => sum + item[1], 0) : totalLow;
+    const cohortMatches = Number.isInteger(participants) && totalLow <= participants && totalHigh >= participants;
+    const positionBand = identified && cohortMatches && rawPosition
+      ? window.GFIELDPaperScoreRange.scorePositionBand(rawPosition.below, rawPosition.tied, rawPosition.above, participants) : null;
+    return frequencyObservation(observations, 1, partial, Boolean(range), positionBand);
   }
   function refreshAmcHistoricalScoreCounts() {
     const context = lastOverviewContext;
     const library = window.GFIELDAMCHistoricalScoreCounts;
     const complete = context?.programId !== "aime" && context?.result.complete && context.result.scoreEstimate;
-    const ref = complete && (library?.referenceFor(context.programId, context.year, context.form)
+    let ref = complete && (library?.referenceFor(context.programId, context.year, context.form)
       || library?.chartRangeFor(context.programId, context.year, context.form));
+    let overallFallback = null;
+    if (!ref && context?.programId === "amc8" && complete) {
+      overallFallback = window.GFIELDAMC8OverallCohortReference?.referenceFor(context.year, context.result.scoreEstimate.points);
+      if (Array.isArray(overallFallback?.scoreCounts)) {
+        const countTotal = overallFallback.scoreCounts.reduce((sum, count) => sum + count, 0);
+        ref = { counts: overallFallback.scoreCounts, minimum: 0, scoreStep: 1,
+          participants: countTotal === overallFallback.distributionParticipants ? overallFallback.distributionParticipants : null, sourceUrl: overallFallback.sourceUrl };
+      }
+    }
     const panel = $("amc-historical-score-counts");
     const rows = $("amc-historical-counts-rows");
     panel.hidden = !ref;
     if (!ref) {
       panel.open = false;
       rows.replaceChildren();
-      return;
+      return null;
     }
     const locale = window.GFIELDContentI18n?.current() || "ko";
     const format = new Intl.NumberFormat(locale);
@@ -2292,18 +2405,19 @@
         full: n => `MAA 점수표 표본 ${n}명`, partial: minimum => `MAA 보존본은 ${minimum}점부터 확인할 수 있어요.`,
         position: (below, tied, above) => `내 점수보다 낮은 점수 ${below}명 · 같은 점수 ${tied}명 · 높은 점수 ${above}명`,
         above: (count, ties) => `내 점수보다 높은 점수 ${count}명 · 같은 점수 ${ties}명`,
-        unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요." },
+        unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요.", overallTable: n => `${n}명` , tableSource: "점수표 출처" },
       en: { title: "Number of contestants by score", score: "Score", people: "Contestants", source: "Archived MAA report ↗",
         full: n => `${n} contestants in this MAA table`, partial: minimum => `Archived MAA table covers scores from ${minimum} upward.`,
         position: (below, tied, above) => `${below} below your score · ${tied} at your score · ${above} above your score`,
         above: (count, ties) => `${count} above your score · ${ties} at your score`,
-        unavailable: "Your score is outside the available range." },
+        unavailable: "Your score is outside the available range.", overallTable: n => `${n} contestants`, tableSource: "Score table source" },
       "zh-Hans": { title: "各分数的参赛人数", score: "分数", people: "参赛人数", source: "美国数学协会存档 ↗",
         full: n => `这份美国数学协会表格涵盖 ${n} 名参赛者`, partial: minimum => `存档表格收录 ${minimum} 分及以上的数据。`,
         position: (below, tied, above) => `${below} 人低于你的分数 · ${tied} 人与你同分 · ${above} 人高于你的分数`,
         above: (count, ties) => `${count} 人的分数高于你的分数 · ${ties} 人与你同分`,
-        unavailable: "存档表格未收录你的分数。" },
+        unavailable: "存档表格未收录你的分数。", overallTable: n => `${n} 人`, tableSource: "成绩表出处" },
     };
+
     const language = locale === "en-SG" ? "en" : locale;
     const copy = labels[language] || labels.ko;
     const rangeCopy = countRangeCopy[language] || countRangeCopy.ko;
@@ -2314,7 +2428,9 @@
     const renderRange = value => formatCountRange(format, value);
     const chartGaps = ref.plottedScores?.includes(null) ? rangeCopy.gaps : "";
     const describeChartScope = ref.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
-    const description = isChartRange ? describeChartScope(renderNumber(ref.participants)) + chartGaps
+    const description = overallFallback
+      ? `${overallPopulationLabel(overallFallback.population, language)} · ${copy.overallTable(renderNumber(ref.participants))}`
+      : isChartRange ? describeChartScope(renderNumber(ref.participants)) + chartGaps
       : ref.participants === null ? copy.partial(renderNumber(ref.minimum)) : copy.full(renderNumber(ref.participants));
     setText("amc-historical-counts-title", isChartRange ? rangeCopy.title : copy.title);
     setText("amc-historical-counts-score", copy.score);
@@ -2326,11 +2442,16 @@
       : copy.position(renderNumber(position.below), renderNumber(position.tied), renderNumber(position.above)));
     const link = $("amc-historical-counts-source");
     link.href = ref.sourceUrl;
-    link.textContent = isChartRange ? rangeCopy.source : copy.source;
+    link.textContent = overallFallback ? copy.tableSource : isChartRange ? rangeCopy.source : copy.source;
     const entries = [];
+    const observations = [];
+    const step = ref.scoreStep ?? (context.programId === "amc8" ? 1 : library.step);
     (ref.countRanges || ref.counts).forEach(function (count, index) {
-      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * (ref.scoreStep || library.step);
+      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * step;
       if (score === null) return;
+      const low = isChartRange ? count[0] : count;
+      const high = isChartRange ? count[1] : count;
+      observations.push({ score: score, low: low, high: high });
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
       const scoreCell = document.createElement("th");
@@ -2342,12 +2463,21 @@
       entries.push(row);
     });
     rows.replaceChildren(...entries);
+    const partial = Boolean(ref.minimum > 0 || ref.plottedScores?.includes(null));
+    const participants = ref.participants ?? (ref.counts && ref.minimum === 0 ? ref.counts.reduce((sum, value) => sum + value, 0) : null);
+    const identified = isChartRange ? library.chartCoverageForPosition(ref, points) : !partial;
+    const totalLow = isChartRange ? ref.countRanges.reduce((sum, item) => sum + item[0], 0) : participants;
+    const totalHigh = isChartRange ? ref.countRanges.reduce((sum, item) => sum + item[1], 0) : participants;
+    const cohortMatches = Number.isInteger(participants) && totalLow <= participants && totalHigh >= participants;
+    const positionBand = identified && cohortMatches && position
+      ? window.GFIELDPaperScoreRange.scorePositionBand(position.below, position.tied, position.above, participants) : null;
+    return frequencyObservation(observations, step, partial, isChartRange, positionBand);
   }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;
     refreshAimeArchivedSummary();
-    refreshAimeScoreCounts();
-    refreshAmcHistoricalScoreCounts();
+    const aimeFrequency = refreshAimeScoreCounts();
+    const amcFrequency = refreshAmcHistoricalScoreCounts();
     const range = window.GFIELDPaperScoreRange;
     const context = lastOverviewContext;
     const format = paperLibrary && paperLibrary.formatFor(context.programId, context.year, context.form);
@@ -2368,7 +2498,8 @@
     const forecast = range.forecast(attempts, { programId: context.programId, grade: grade, max: current?.max || format?.scoring?.max,
       scoringKey, adjusted, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
-    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank }));
+    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast, adjustedScore: adjusted, examDate, kangarooRank,
+      frequency: context.programId === "aime" ? aimeFrequency : amcFrequency, locale: window.GFIELDContentI18n?.current() || "ko" }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
       edition: edition || undefined }, domains: context.result.domains,
       reviewQuestions: kangaroo ? savedKangarooReviewQuestions(paper) : null,
@@ -2419,6 +2550,45 @@
     reviewQuestions.blank.sort(function (a, b) { return a - b; });
     return reviewQuestions.wrong.length || reviewQuestions.blank.length ? reviewQuestions : null;
   }
+  function rememberAutoGrade(graded, format) {
+    lastAutoGradeSummary = graded;
+    lastAutoGradeScope = { program: format.id, year: Number($("archive-year").value || params.get("year")), form: $("archive-form").value || params.get("form") || "" };
+  }
+  function savedAuthoredReviewQuestions(format) {
+    const program = format?.id;
+    if (!["amc8", "amc10", "amc12", "aime"].includes(program) || !lastDiagnostic?.complete
+      || !lastAutoGradeSummary || lastAutoGradeSummary.adjusted || !lastAutoGradeScope) return null;
+    const year = Number($("archive-year").value || params.get("year"));
+    const form = $("archive-form").value || params.get("form") || "";
+    const voidedCount = Number(lastAutoGradeSummary.voidedCount || 0);
+    if (lastAutoGradeScope.program !== program || lastAutoGradeScope.year !== year || lastAutoGradeScope.form !== form
+      || !lastDiagnostic.scoreEstimate
+      || lastAutoGradeSummary.itemCount + voidedCount !== lastDiagnostic.itemCount
+      || voidedCount !== Number(lastDiagnostic.voidedCount || 0)
+      || voidedCount !== (program === "amc12" && year === 2025 && form === "A" ? 1 : 0)
+      || lastAutoGradeSummary.correctCount !== lastDiagnostic.counts.correct
+      || lastAutoGradeSummary.wrongCount !== lastDiagnostic.counts.wrong
+      || lastAutoGradeSummary.blankCount !== lastDiagnostic.counts.blank || lastDiagnostic.counts.unmarked !== 0) return null;
+    const keyForm = answerKeyReference?.formFor(program, year, form);
+    const authored = window.GFIELDAMCStudyPapers?.paperFor(program, year, form);
+    if (!keyForm || !authored?.available || keyForm.itemCount !== lastDiagnostic.itemCount) return null;
+    let keyedVoids = 0;
+    for (let number = 1; number <= keyForm.itemCount; number += 1) {
+      const answer = answerKeyReference.answerFor(program, year, form, number);
+      if (!answer) return null;
+      if (answer.voided) keyedVoids += 1;
+    }
+    if (keyedVoids !== voidedCount || lastDiagnostic.reviewItems.some(function (item) {
+      return answerKeyReference.answerFor(program, year, form, item.number)?.voided === true;
+    })) return null;
+    const result = { wrong: [], blank: [] };
+    lastDiagnostic.reviewItems.forEach(function (item) {
+      if (item.status === "wrong") result.wrong.push(item.number);
+      else if (item.status === "blank") result.blank.push(item.number);
+    });
+    result.wrong.sort((a, b) => a - b); result.blank.sort((a, b) => a - b);
+    return result.wrong.length || result.blank.length ? result : null;
+  }
   const kangarooQuestionsSaved = "이 기기에 결과와 복습할 문항 번호를 저장했어요.";
   if (window.GFIELDContentTranslations) {
     window.GFIELDContentTranslations[kangarooQuestionsSaved] = [
@@ -2428,13 +2598,14 @@
   }
   document.addEventListener("gfield:paper-answers-restored", function () { syncChoiceButtons(); updateProgress(); });
   $("review-exam-date").addEventListener("change", function () { if (!document.querySelector(".review-report").hidden) refreshScoreOverview(); });
-  $("review-grade").addEventListener("change", function (event) {
-    grade = Number(event.target.value);
+  function changeReviewGrade(nextGrade) {
+    grade = Number(nextGrade);
     if (["sasmo", "kangaroo"].includes(programId)) { renderSettings(); renderMarks(); return; }
     if (window.GFIELDPaperBookReader) window.GFIELDPaperBookReader.setGradeContext(grade);
     updateUrl(); renderSavedDiagnosticHistory();
     if (lastDiagnostic) renderResult(lastDiagnostic, lastAutoGradeSummary);
-  });
+  }
+  $("review-grade").addEventListener("change", function (event) { changeReviewGrade(event.target.value); });
   $("kangaroo-key-open").addEventListener("click", function () { $("kangaroo-key-file").click(); });
   $("kangaroo-key-file").addEventListener("change", async function (event) {
     const file = event.target.files[0];
@@ -2461,20 +2632,10 @@
     if (selectedFormat()?.id === "kangaroo") renderKangarooKeyControls();
   });
   $("kangaroo-mode").addEventListener("click", function () {
-    const answers = kangarooManual ? kangarooDraftAnswers : readMarks().map(mark => mark.answer);
     kangarooManual = !kangarooManual;
     renderKangarooKeyControls();
     renderMarks();
-    if (kangarooManual) {
-      kangarooDraftAnswers = answers;
-    } else if (answers) {
-      Array.from($("paper-mark-list").children).forEach((row, index) => {
-        const input = row.querySelector('[data-field="answer"]');
-        if (input) input.value = answers[index] || "";
-      });
-      syncChoiceButtons();
-      updateProgress();
-    }
+    updateReviewSourceNote(selectedFormat());
     $("kangaroo-mode").focus({ preventScroll: true });
   });
   $("kangaroo-years").addEventListener("click", function (event) {
@@ -2487,7 +2648,13 @@
   });
   $("review-program").addEventListener("change", function (event) { programId = event.target.value; $("review-paper-label").value = ""; $("review-paper-label").dataset.archiveDefault = ""; renderSettings(); renderMarks(); });
   $("review-paper-label").addEventListener("input", function () { resetReport("내용이 바뀌었어요"); });
-  $("clear-marks").addEventListener("click", function () { renderMarks(); $("review-paper-label").value = ""; });
+  $("clear-marks").addEventListener("click", function () {
+    if (selectedFormat()?.id === "kangaroo") {
+      const key = kangarooDraftIdentity(selectedKangarooPaper());
+      if (key) { kangarooDraftCache.delete(key); try { sessionStorage.removeItem(kangarooDraftStorageKey(key)); } catch (_error) {} }
+    }
+    renderMarks(); $("review-paper-label").value = "";
+  });
   $("paper-review-form").addEventListener("submit", function (event) {
     event.preventDefault();
     const format = selectedFormat();
@@ -2501,14 +2668,14 @@
         else $("kangaroo-grading-summary").focus();
         return;
       }
-      lastAutoGradeSummary = graded;
+      rememberAutoGrade(graded, format);
     }
     const originalExam = window.GFIELDOriginalPaperExam;
     const submittedOriginal = Boolean(originalExam && originalExam.isRunning());
     if (submittedOriginal) {
       const graded = applyPublicAnswerKey(format, { allowBlank: true });
       if (!graded) { showAlert("paper-error", "선택한 회차의 정답표를 확인할 수 없습니다."); return; }
-      lastAutoGradeSummary = graded; originalExam.finish();
+      rememberAutoGrade(graded, format); originalExam.finish();
     }
     const paperFormat = selectedPaperFormat(format);
     const result = analyzer.analyze(readMarks(), paperFormat ? paperFormat.itemCount : format.itemCount, format.id, paperFormat);
@@ -2524,7 +2691,7 @@
       $("answer-key-action-status").textContent = "먼저 답을 하나 이상 입력하고, 선택한 연도·시험형의 공개 정답표가 있는지 확인하세요.";
       return;
     }
-    lastAutoGradeSummary = result;
+    rememberAutoGrade(result, format);
     $("answer-key-action-status").textContent = `LIVE 답안 대조 완료 · 정답 ${result.correctCount} · 오답 ${result.wrongCount} · 미응답 ${result.blankCount}. 아래 ‘결과 보기’를 누르면 영역별 진단이 나옵니다.`;
     clearAlert("paper-error");
     resetReport("답안을 대조했어요");
@@ -2535,7 +2702,7 @@
     const kangarooPaper = format.id === "kangaroo" ? selectedKangarooPaper() : null;
     const examDate = $("review-exam-date").value || (kangarooPaper ? localToday() : "");
     if (!examDate) { $("review-extra-options").open = true; $("diagnostic-save-status").textContent = "풀이 날짜를 입력한 뒤 저장해 주세요."; $("review-exam-date").focus(); return; }
-    const reviewQuestions = savedKangarooReviewQuestions(kangarooPaper);
+    const reviewQuestions = format.id === "kangaroo" ? savedKangarooReviewQuestions(kangarooPaper) : savedAuthoredReviewQuestions(format);
     const record = localRecords.storage.saveCompetitionDiagnostic({
       schemaVersion: "gfield-competition-diagnostic-v1", id: makeHistoryId(), programId: format.id, programTitle: format.title,
       grade: grade, paperLabel: kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim(), examDate: examDate,
