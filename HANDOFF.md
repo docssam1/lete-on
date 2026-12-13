@@ -1,3 +1,10 @@
+### 2026-12-13 · 2027 AIME 참가 조건과 교과 로드맵 번역 검수
+
+- 보딩 수학 8·10학년 로드맵의 영어·싱가포르 중국어를 바로잡았다. 미국·캐나다의 2027 AIME에서 AMC 성적으로 참가할 경우 만 13세 이상과 AMC 10 100점 이상 또는 AMC 12 85점 이상 요건을 함께 충족해야 한다. USAMTS처럼 별도 경로가 있어 점수 조건은 AMC 경로에 한정해 표기했다. 9학년을 비롯한 중·고등 교과 안내에서는 선수 개념과 수강 과목을 정확한 교육 용어로 고쳤다. 전체 18개 번역 항목을 수정했다. [MAA 자격 규정 3–4쪽](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf#page=3) · [USAMTS 자격 안내](https://usamts.org/about/prizes/) · [8학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=8#grade-map)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 작성했다. UX Writing 스킬을 적용했으며 Codex가 MAA 안내와 대조하고 추가 자격 규정 안내를 확인했다. 로드맵 검사 51건과 경시 채점·출처·분포·복습 검사 132건이 통과했다. AMC 경로를 명시한 뒤 로드맵 51건을 다시 실행해 전부 통과했다.
+- Gonit의 영어 PDF 네 개를 기존 LIVE 재조판과 각각 SHA-256으로 대조했다. 네 파일이 모두 일치했다. 기존 보관본은 보존했고 새 중복 4개를 정리했다. 대만 주관처의 2026년 12월 4일 안내는 개인 성적 조회와 성적표 발송 안내다. 현재 공개 MAA 점수 분포 화면의 최신 선택지는 2025/26학년도다. MAA 규정집의 2026년 AMC 성적 확정 예정은 12월 중순이다. 회차별 인원 미확보 9건과 영어 시행 책자 4회차 11문항은 계속 남아 있다. 외장 `.scratch/boarding-four-booklets-20261213`에 대조 근거가 있다. [Gonit](https://gonit.app/amc-past-papers/) · [99CEF 성적 안내](https://www.99cef.org.tw/16438/) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 메인 `e55d1c157`을 배포했다. 운영 공개 파일 3개의 SHA-256이 일치했고, 8·9·10학년과 세 언어를 320px 세로·740px 가로·1280px 화면에서 확인했다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/49102120541)
+
 ### 2026-12-13 · Grade 7 확률 모델과 모의실험
 
 - 보딩 로드맵 ‘자료·통계·확률’에서 확률의 크기, 상대도수와 예상 횟수, 자료에 따른 확률 모델, 복합사건 모의실험을 연다. 7.SP.C.5·6·7b·8c 기준별 연습 2문항과 재확인 1문항을 각각 제공한다. 기존 ‘확률과 결과의 목록’은 .7a·.8a–b와 자체 모의고사 복습을 이어 간다. 두 교재를 서로 오갈 수 있고, ‘내 공부’에서 경시 자료와 함께 순서를 바꿀 수 있다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [확률 워크북](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.C.models&locale=ko) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
