@@ -1,3 +1,9 @@
+### 2026-12-13 · Grade 7 복습 계획에서 같은 모의고사 결과로 돌아가기
+
+- 공개 7.NS.A 유리수 연산과 7.RP.A 비례 관계의 결과에서 주제별 복습 계획을 열고 ‘이 모의고사 결과로 돌아가기’를 누르면 같은 응시가 열린다. 모두 맞혀 일반 계획으로 이동한 경우와 기존 7.SP.C 확률에도 같은 경로가 있다. 현재 탭에 저장된 제출 결과만 연결하며, 학생·교사용 전환 및 ‘내 공부’에서 진입한 학년을 유지한다. 계획 주소에는 답안과 점수를 넣지 않는다. [유리수 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html?locale=ko) · [비례 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬을 적용하고, 반복된 링크 생성과 중복된 확률 복귀 처리를 정리했다. 다른 탭·단원, 응시 중인 기록과 손상된 기록에서는 버튼을 숨긴다. 결과→관련 연습→결과→복습 계획→결과에서 답안과 점수, 유사문제 완료를 세 언어로 확인했다. 정식 진단 공개 조건은 기존 절차를 따른다.
+- 메인 `f3642518d`에서 배포한 공개 파일 7개의 SHA-256을 대조했다. 회귀 검사 66건, 복습 계획 최종 재검사 8건 및 운영 검사 3건을 통과했다. 운영에서 확률 계획의 주제가 그려지기 전에 검사하던 대기를 바로잡았다. 외장 `.scratch/boarding-grade7-review-return-20261213`에 검수 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49112214396)
+
 ### 2026-12-13 · 내 공부의 오답노트 완료 표시와 다음 공부
 
 - AMC 8·10·12와 AIME 오답노트 문항의 해당 유사문제를 맞히면 ‘내 공부’의 현재 항목, 순서 목록과 오답노트 목록에 완료가 표시된다. 다른 탭에서 정답을 제출해도 선택과 초점을 유지하며 반영한다. ‘다음 공부’의 제목을 눌러 항목을 고른다. 완료한 오답 다음에 남은 항목이 있으면 그 항목을 표시하며, 직접 정한 교과·경시 순서는 유지한다. [7학년 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7&locale=ko#my-study)

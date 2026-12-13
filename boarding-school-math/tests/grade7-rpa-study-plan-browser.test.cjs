@@ -256,6 +256,7 @@ test("probability review suggests distinct topics and opens the matching concept
     assert.equal(route.searchParams.get("locale"), "zh-Hans");
     assert.equal(route.searchParams.get("goal"), "school-g7-spc");
     await links.first().click();
+    await page.locator('input[name="priority-g7"][value="compound-event-outcomes"]:checked').waitFor();
     assert.equal(await page.locator('input[name="priority-g7"]:checked').inputValue(), "compound-event-outcomes");
     await page.locator("#study-days").selectOption("5");
     await page.locator("#minutes-per-day").selectOption("60");
