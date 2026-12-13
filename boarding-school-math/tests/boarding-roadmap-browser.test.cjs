@@ -1242,3 +1242,42 @@ test("Grade 7 roadmap opens original AMC 10 concept practice with topic filters 
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test("the roadmap preserves prerequisite terminology and both AIME eligibility conditions in three languages", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    const cases = [
+      [8, /단계 3, 준비되면 심화 보기/],
+      [9, /단계 1, 빈 곳 메우기 보기/],
+      [10, /단계 3, 필요한 실전 연습 보기/]
+    ];
+    for (const [grade, button] of cases) {
+      await page.goto(`${url}?grade=${grade}&locale=ko#grade-map`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: button }).click();
+      await page.locator("#stage-external-resources summary").click();
+      const note = page.locator("#stage-external-resource-note");
+      const original = await note.innerText();
+      const expected = grade === 9 ? {
+        zh: /先修概念/u,
+        en: /prerequisite concepts/u
+      } : {
+        zh: /年满\s*13\s*岁.*(?:并且|并|且).*AMC 10.*100.*或.*AMC 12.*85/u,
+        en: /(?:at least 13|13 or older)\s+and\b.*\b100\b.*\bAMC 10\b.*\bor\b.*\b85\b.*\bAMC 12\b/iu
+      };
+      await page.locator("#study-locale").selectOption("zh-Hans");
+      await page.waitForFunction(() => document.documentElement.lang === "zh-Hans");
+      assert.match(await note.innerText(), expected.zh);
+      assert.doesNotMatch(await note.innerText(), /[가-힣]|玩家|球员|运动员|年满\s*13\s*岁\s*或/u);
+      await page.locator("#study-locale").selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      assert.match(await note.innerText(), expected.en);
+      assert.doesNotMatch(await note.innerText(), /player concepts|athlete concepts|[가-힣]/iu);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.locator("#study-locale").selectOption("ko");
+      await page.waitForFunction(() => document.documentElement.lang === "ko");
+      assert.equal(await note.innerText(), original);
+    }
+  } finally {
+    await page.close();
+  }
+});

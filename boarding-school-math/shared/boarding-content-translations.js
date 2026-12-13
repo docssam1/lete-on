@@ -4935,8 +4935,8 @@ window.GFIELDContentTranslations = {
     "7.NS.A·7.RP.A练习册可以打开练习。个人诊断正在单独审查。"
   ],
   "9학년은 학교마다 수강 과목과 순서가 달라요. 실제 과목을 선생님과 확인해 주세요.": [
-    "9 The subjects and order of classes vary depending on the school. Please check the actual subject with your teacher.",
-    "9 科目和上课顺序因学校而异。请与您的老师核实实际科目。"
+    "In Grade 9, courses and their sequence vary by school. Please check which course you are taking with your teacher.",
+    "九年级的课程及修读顺序因学校而异。请与老师确认自己实际修读的课程。"
   ],
   "__GFIELD_0__학년은 학교별 과목과 선수 조건을 확인한 뒤 이 학습 예시를 조정해 주세요.": [
     "For grades __GFIELD_0__, please check the subjects and prerequisites for each school and adjust this study example.",
@@ -15263,12 +15263,12 @@ window.GFIELDContentTranslations = {
     "大学理事会蓝皮书实践"
   ],
   "지필드 Algebra 2 개념 복습 · 현재 과목일 때 선택": [
-    "Gfield Algebra 2 concept review · Select when current subject",
-    "Gfield 代数 2 概念复习·选择当前科目"
+    "Gfield Algebra 2 concept review · Select when this is your current course",
+    "Gfield 代数 2 概念复习·当前修读此课程时选择"
   ],
   "지필드 Geometry 개념 연결 · 현재 과목일 때 선택": [
-    "Connection to GFIELD Geometry concept · Select when it is the current subject",
-    "与 GFIELD几何概念的连接 · 当它是当前主题时选择"
+    "Connect concepts with GFIELD Geometry · Select when this is your current course",
+    "衔接 GFIELD 几何概念·当前修读此课程时选择"
   ],
   "지필드 Algebra 2 개념 복습 · 필요한 단원 선택": [
     "Review of Gfield Algebra 2 concepts · Select necessary units",
@@ -15299,20 +15299,20 @@ window.GFIELDContentTranslations = {
     "检查大学/职业条件"
   ],
   "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. 다른 연도·지역은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the test are different. The 2027 AIME in the United States and Canada applies eligibility criteria such as being 13 years of age or older and AMC 10 100 points or AMC 12 85 points. For other years and regions, please check the MAA information.",
-    "学习 AIME 类型的问题和实际参加考试是不同的。美国和加拿大的2027年AIME适用资格标准，例如年满13岁或AMC 10 100分或AMC 12 85分。其他年份和地区请查看MAA信息。"
+    "Studying AIME-type questions and actually taking the test are different. For the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for the full eligibility rules and for other years or regions.",
+    "学习 AIME 类型题目与实际参加考试是两回事。参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求及其他年份或地区的规定，请查看 MAA 指引。"
   ],
   "9학년은 학교마다 수강 과목과 순서가 달라요. 현재 과목과 선수 개념에 맞는 자료를 골라 보세요.": [
-    "9 The subjects and order of classes vary depending on the school. Choose materials that fit the current subject and player concepts.",
-    "9 科目和上课顺序因学校而异。选择适合当前主题和玩家概念的材料。"
+    "In Grade 9, courses and their sequence vary by school. Choose materials that fit the course you are taking and the prerequisite concepts you need.",
+    "九年级的课程及修读顺序因学校而异。请根据当前修读的课程和所需的先修概念选择学习资料。"
   ],
   "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the exam are different. The 2027 AIME in the United States and Canada applies eligibility criteria such as being 13 years of age or older and AMC 10 100 points or AMC 12 85 points. Please check the MAA information for year/region regulations different from USAJMO/USAMO selection.",
-    "学习 AIME 类型的问题和实际参加考试是不同的。美国和加拿大的2027年AIME适用资格标准，例如年满13岁或AMC 10 100分或AMC 12 85分。请检查与 USAJMO/USAMO 选择不同的年份/地区规定的 MAA 信息。"
+    "Studying AIME-type questions and actually taking the exam are different. For the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for full eligibility rules, including USAJMO and USAMO selection.",
+    "学习 AIME 类型题目与实际参加考试是两回事。参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求和 USAJMO、USAMO 选拔规定，请查看 MAA 指引。"
   ],
   "11학년은 학교마다 과목 순서가 달라요. 수강 과목과 선수 개념을 먼저 확인한 뒤 선택 자료를 골라요.": [
-    "In 11th grade, the order of subjects varies depending on the school. Check the course subjects and prerequisite concepts first, then select the optional materials.",
-    "在 11 年级，科目顺序因学校而异。首先检查课程主题和先决条件概念，然后选择可选材料。"
+    "In Grade 11, course sequences vary by school. First check your current courses and prerequisite concepts, then choose the materials you need.",
+    "十一年级的课程顺序因学校而异。请先确认当前修读的课程和先修概念，再选择所需的学习资料。"
   ],
   "12학년은 이수 과목·졸업 요건·진로에 맞춰 필요한 자료만 선택해요.": [
     "Grade 12 students select only the materials they need based on their subjects, graduation requirements, and career path.",
@@ -15643,20 +15643,20 @@ window.GFIELDContentTranslations = {
     "按学校科目顺序连接"
   ],
   "11학년의 수학 과목은 학교와 학생의 이수 경로에 따라 달라요. 현재 과목과 선수 개념을 확인한 뒤 함수·모델링·자료·증명을 필요한 범위에서 연결해요.": [
-    "Mathematics subjects in 11th grade vary depending on the school and student’s path to completion. After checking the current subject and prerequisite concepts, we connect functions, modeling, data, and proof to the necessary extent.",
-    "11 年级的数学科目因学校和学生的完成路径而异。在检查了当前主题和先决条件概念后，我们将函数、建模、数据和证明连接到必要的程度。"
+    "The mathematics courses taken in Grade 11 vary by school and by each student’s completed coursework. After checking the current course and prerequisite concepts, connect functions, modeling, data, and proof as needed.",
+    "十一年级所修的数学课程因学校及学生已完成的课程而异。确认当前课程和先修概念后，再按需衔接函数、建模、数据与证明。"
   ],
   "현재 수강 과목 확인 → 함수·모델·자료 연결 → 선택 심화": [
     "Check currently enrolled courses → Connect functions, models, and data → Advanced selection",
     "查看当前注册的课程 → 连接函数、模型和数据 → 高级选择"
   ],
   "과목과 선수 개념 확인": [
-    "Check subjects and player concepts",
-    "检查主题和玩家概念"
+    "Check courses and prerequisite concepts",
+    "确认课程与先修概念"
   ],
   "지필드 모의고사 결과로 현재 과목의 핵심 개념과 선수 내용을 살펴봐요.": [
-    "Let’s take a look at the core concepts and content of the current subject with the results of the GFIELD mock test.",
-    "我们通过G场模拟测试的结果来了解一下当前科目的核心概念和内容。"
+    "Use the GFIELD mock-test results to review the core concepts and prerequisite knowledge for the current course.",
+    "根据 GFIELD 模拟测试结果，复习当前课程的核心概念和先修知识。"
   ],
   "표현을 오가며 설명": [
     "Explanation by going back and forth between expressions",
@@ -15699,8 +15699,8 @@ window.GFIELDContentTranslations = {
     "当前课程概念总结"
   ],
   "지필드 모의고사 결과로 이미 익힌 내용과 더 살펴볼 선수 개념을 정리해요.": [
-    "Based on the results of the GFIELD mock test, we will summarize what you have already learned and what player concepts you will explore further.",
-    "根据GFIELD模拟测试的结果，我们将总结您已经学到的内容以及您将进一步探索的球员概念。"
+    "Based on the GFIELD mock-test results, we will summarize what you have already learned and which prerequisite concepts to review further.",
+    "根据 GFIELD 模拟测试结果，整理已经学过的内容以及还需要进一步复习的先修概念。"
   ],
   "실제 문제에 적용": [
     "Apply to real-world problems",
@@ -15979,8 +15979,8 @@ window.GFIELDContentTranslations = {
     "从代数和几何到 AIME 和 SAT 选择"
   ],
   "가속 학습 예시예요. 학교 Geometry는 정규 진도에서 이어가고, 고급 대수 주제는 선수 개념과 준비도에 맞춰 선택 심화해요. 과목 선행이나 AIME 진출을 보장하지 않아요.": [
-    "This is an example of accelerated learning. School Geometry continues at a regular pace, and advanced algebra topics are selected and advanced according to player concepts and readiness. It does not guarantee that you will advance in the subject or advance to AIME.",
-    "这是加速学习的一个例子。学校几何继续按常规节奏进行，高级代数主题根据玩家的概念和准备情况进行选择和推进。它不保证您将在该科目中取得进步或进入 AIME。"
+    "This is an example of accelerated learning. School Geometry continues at a regular pace, while advanced algebra topics are selected and paced according to prerequisite concepts and readiness. It does not guarantee advancement in a school course or qualification for AIME.",
+    "这是加速学习的一个示例。学校几何课程仍按常规进度进行；高级代数内容则根据先修概念和准备情况选择并安排进度。这不保证学生能在学校课程中超前学习，也不保证取得 AIME 参赛资格。"
   ],
   "대수 개념과 문제 해결": [
     "Algebra Concepts and Problem Solving",
@@ -16035,12 +16035,12 @@ window.GFIELDContentTranslations = {
     "代数2·检查几何并使用初级微积分"
   ],
   "9학년의 과목 구성과 순서는 학교마다 달라요. 실제 수강 과목과 선수 개념을 확인한 뒤 필요한 연결을 골라요.": [
-    "9 The composition and order of subjects for each grade varies from school to school. After checking the actual course subjects and prerequisite concepts, select the necessary connection.",
-    "9 每个年级的科目构成和顺序因学校而异。检查实际课程主题和先决条件概念后，选择必要的连接。"
+    "In Grade 9, course offerings and sequence vary by school. Check the courses you are actually taking and their prerequisite concepts, then choose the connections you need.",
+    "九年级的课程设置和修读顺序因学校而异。请先确认实际修读的课程及其先修概念，再选择所需的衔接内容。"
   ],
   "현재 과목과 핵심 개념 확인": [
-    "Check current subjects and key concepts",
-    "检查当前主题和关键概念"
+    "Check current courses and key concepts",
+    "确认当前课程和核心概念"
   ],
   "함수·다항식·방정식 중 현재 수업에서 다루는 내용을 확인하고 필요한 부분을 보완해요.": [
     "Check the content covered in the current class among functions, polynomials, and equations and supplement the necessary parts.",
@@ -16079,12 +16079,12 @@ window.GFIELDContentTranslations = {
     "检查您对下一科目的准备情况"
   ],
   "함수·삼각비의 기초를 살펴보고 다음 과목의 선수 개념을 교사와 확인해요.": [
-    "Let's look at the basics of functions and trigonometric ratios and check the prerequisite concepts for the next subject with the teacher.",
-    "让我们看一下函数和三角比的基础知识，并与老师一起检查下一科目的必备概念。"
+    "Review the basics of functions and trigonometric ratios, then ask your teacher about prerequisite concepts for the next course.",
+    "复习函数和三角比的基础知识，再向老师确认下一门课程的先修概念。"
   ],
   "학교 과목 계획 · 선수 개념 복습": [
-    "School subject planning and player concept review",
-    "学校科目规划和球员概念审查"
+    "School course planning and prerequisite concept review",
+    "学校课程规划与先修概念复习"
   ],
   "Pre-Calculus에서 증명·시험 선택까지": [
     "From Pre-Calculus to certification and exam selection",
@@ -16155,8 +16155,8 @@ window.GFIELDContentTranslations = {
     "检查当前概念和下一主题"
   ],
   "지필드 모의고사 결과로 필요한 선수 개념을 살펴보고, 학교 과목 안내에서 다음 선택지를 확인해요.": [
-    "Take a look at the necessary athlete concepts based on the Gfield mock test results, and check the following options in the school subject guide.",
-    "根据 Gfield 模拟测试结果查看必要的运动员概念，并检查学校科目指南中的以下选项。"
+    "Review the prerequisite concepts indicated by the GFIELD mock-test results, then check the next course options in your school’s course guide.",
+    "根据 GFIELD 模拟测试结果复习所需的先修概念，再查看学校课程指南中的后续课程选项。"
   ],
   "학교 course catalog · 지필드 모의고사 · 현재 수업 자료": [
     "School course catalog · Gfield mock test · Current class materials",
@@ -16167,8 +16167,8 @@ window.GFIELDContentTranslations = {
     "函数/表达式连接"
   ],
   "현재 과목의 함수를 식·그래프·표로 나타내고 표현 사이의 관계를 설명해요.": [
-    "Express the function of the current subject in equations, graphs, and tables and explain the relationships between expressions.",
-    "用方程、图表和表格表达当前主题的功能，并解释表达式之间的关系。"
+    "Represent the functions studied in your current course with equations, graphs, and tables, and explain how the representations are related.",
+    "用方程、图像和表格表示当前课程学习的函数，并说明这些表示方式之间的联系。"
   ],
   "현재 과목 교재 · 함수와 그래프 복습": [
     "Current subject textbook · Review of functions and graphs",
