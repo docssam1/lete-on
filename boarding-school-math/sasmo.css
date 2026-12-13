@@ -189,6 +189,7 @@ h1 span { color: var(--blue); }
 }
 
 .past-papers-section { padding: clamp(66px, 7vw, 92px) 0; border-block: 1px solid var(--academy-rule); background: #f8f4ea; }
+#past-papers-heading:lang(ko) { word-break: keep-all; }
 .archive-toolbar {
   padding: 18px;
   display: grid;
@@ -235,10 +236,15 @@ h1 span { color: var(--blue); }
 .archive-source-note strong { font-size: .8rem; }
 .archive-source-note p { margin: 0; color: var(--academy-muted); font-size: .7rem; line-height: 1.6; }
 .archive-source-note a { min-height: 44px; display: inline-flex; align-items: center; font-size: .68rem; font-weight: 850; }
-.archive-grade6-links { margin: 0 0 8px; }
+.archive-grade6-links { margin: 0 0 8px; padding: 10px 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; border: 1px solid var(--academy-rule); background: #fff; }
 .archive-grade6-links[hidden] { display: none; }
-#archive-grade6-actions { min-height: 44px; padding: 9px 12px; display: inline-flex; align-items: center; border: 1px solid var(--academy-rule); color: var(--academy-ink); background: #f5f6f8; font-size: .75rem; font-weight: 800; text-decoration: none; }
-#archive-grade6-actions:hover { text-decoration: underline; }
+#archive-grade6-heading { flex: 0 0 auto; font-size: .76rem; font-weight: 900; }
+#archive-grade6-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#archive-grade6-actions a { min-width: 68px; min-height: 44px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--academy-rule); color: var(--academy-ink); background: #f5f6f8; font-size: .75rem; font-weight: 800; text-decoration: none; }
+#archive-grade6-actions a:hover { text-decoration: underline; }
+.archive-route-notice { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid #2456c4; color: #34445d; background: #eaf0ff; font-size: .76rem; }
+.archive-route-notice[hidden] { display: none; }
+.archive-scoring-status { align-self: center; color: var(--academy-muted); font-size: .72rem; font-weight: 750; }
 
 .page-sasmo .control-section,
 .page-sasmo .journey-section,

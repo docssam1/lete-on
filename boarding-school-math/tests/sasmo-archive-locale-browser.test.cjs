@@ -1,10 +1,12 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const test = require("node:test");
 const { chromium } = require("playwright");
+const scoringCatalog = require("../competition/sasmo-mock-catalog.js");
 
 const root = path.resolve(__dirname, "..");
 let server;
@@ -21,10 +23,16 @@ function contentType(file) {
 test.before(async function () {
   server = http.createServer(function (request, response) {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const file = path.resolve(root, `.${pathname.replace(/^\/boarding-school-math/u, "")}`);
-    if (!file.startsWith(root) || !require("node:fs").existsSync(file)) { response.writeHead(404); response.end(); return; }
+    const pdfjsPath = "/reading-world/vendor/pdfjs/pdf.min.js";
+    const file = pathname === pdfjsPath
+      ? path.resolve(root, "../reading-world/vendor/pdfjs/pdf.min.js")
+      : pathname.startsWith("/boarding-school-math/")
+        ? path.resolve(root, `.${pathname.replace(/^\/boarding-school-math/u, "")}`)
+        : null;
+    const allowedRoot = pathname === pdfjsPath ? path.resolve(root, "../reading-world") : root;
+    if (!file || !file.startsWith(allowedRoot + path.sep) || !fs.existsSync(file)) { response.writeHead(404); response.end(); return; }
     response.writeHead(200, { "content-type": contentType(file) });
-    require("node:fs").createReadStream(file).pipe(response);
+    fs.createReadStream(file).pipe(response);
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${server.address().port}/boarding-school-math/`;
@@ -71,15 +79,25 @@ test("SASMO archive localizes dynamic rows and preserves query, filter, hash, an
 
     await page.locator("#archive-grade-filter").selectOption("6");
     assert.equal(await page.locator("#archive-grade6-links").isVisible(), true);
-    const archiveActions = await page.locator("#archive-grade6-actions").evaluateAll(links => links.map(link => ({ text: link.textContent, url: link.href })));
-    assert.equal(archiveActions.length, 1);
-    assert.equal(archiveActions[0].text, "六年级真题批改与讲解（2019、2020、2023）");
-    const actionUrl = new URL(archiveActions[0].url);
-    assert.equal(actionUrl.pathname.endsWith("/sasmo-real-paper.html"), true);
-    assert.equal(actionUrl.searchParams.get("locale"), "zh-Hans");
-    assert.equal(actionUrl.searchParams.get("study"), "1");
-    assert.equal(actionUrl.searchParams.get("studyGrade"), "7");
-    assert.equal(await page.locator("#archive-grade6-actions").evaluate(el => getComputedStyle(el).minHeight), "44px");
+    const archiveActions = await page.locator("#archive-grade6-actions a").evaluateAll(links => links.map(link => ({ text: link.textContent, label: link.getAttribute("aria-label"), url: link.href, minHeight: getComputedStyle(link).minHeight })));
+    assert.deepEqual(archiveActions.map(link => Number(link.text)), scoringCatalog.availableFor("G6").map(form => form.year));
+    assert.deepEqual(archiveActions.map(link => Number(new URL(link.url).searchParams.get("year"))), scoringCatalog.availableFor("G6").map(form => form.year));
+    for (const action of archiveActions) {
+      const actionUrl = new URL(action.url);
+      assert.equal(actionUrl.pathname.endsWith("/sasmo-real-paper.html"), true);
+      assert.equal(actionUrl.searchParams.get("audience"), "student");
+      assert.equal(actionUrl.searchParams.get("locale"), "zh-Hans");
+      assert.equal(actionUrl.searchParams.get("study"), "1");
+      assert.equal(actionUrl.searchParams.get("studyGrade"), "7");
+      assert.match(action.label, /scoring|批改/u);
+      assert.equal(action.minHeight, "44px");
+    }
+    assert.equal(await page.locator("#archive-grade6-heading").innerText(), "六年级批改与讲解");
+    for (const year of [2021, 2022, 2024, 2025, 2026]) {
+      const yearCard = page.locator(`.archive-year-card[data-archive-year="${year}"]`);
+      assert.equal(await yearCard.locator(".archive-scoring-status").innerText(), "批改准备中");
+      assert.ok(await yearCard.locator(".archive-file-link").count() > 0, `${year} must retain its public paper action`);
+    }
     assert.equal(await page.locator('.archive-record-row .archive-record-label:has-text("巴西版")').count(), 3);
     assert.equal(await page.locator('.archive-file-link[aria-label*="巴西版 · 英语·葡萄牙语"]').count(), 3);
     const localizedRows = await page.locator(".archive-record-row").allTextContents();
@@ -88,7 +106,68 @@ test("SASMO archive localizes dynamic rows and preserves query, filter, hash, an
     assert.equal(await page.locator('.archive-file-link[aria-label*="브라질판 · 영어·포르투갈어"]').count(), 3);
     await page.locator("#archive-grade-filter").selectOption("4");
     assert.equal(await page.locator("#archive-grade6-links").isHidden(), true);
+    assert.equal(await page.locator("#archive-route-notice").isHidden(), true);
     assert.deepEqual(pageErrors, []);
+  } finally { await context.close(); }
+});
+
+test("exact-year route links supported years and redirects unsupported or malformed public requests", async function () {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    let pdfScriptBlocked = false;
+    await page.route(url => url.pathname === "/reading-world/vendor/pdfjs/pdf.min.js", route => {
+      pdfScriptBlocked = true;
+      return route.abort();
+    }, { times: 1 });
+    await page.goto(`${base}sasmo-real-paper.html?year=2027&locale=en-SG&audience=student&study=1&studyGrade=7`, { waitUntil: "domcontentloaded" });
+    await page.waitForURL(url => url.pathname.endsWith("/sasmo.html"));
+    assert.equal(pdfScriptBlocked, true);
+    const pdfFailureRedirect = new URL(page.url());
+    assert.equal(pdfFailureRedirect.searchParams.get("grade"), "6");
+    assert.equal(pdfFailureRedirect.searchParams.get("year"), "2027");
+    assert.equal(pdfFailureRedirect.searchParams.get("study"), "1");
+    assert.equal(pdfFailureRedirect.searchParams.get("studyGrade"), "7");
+    await page.locator('#archive-year-list[data-ready="true"]').waitFor();
+    assert.equal(await page.locator("#archive-grade-filter").inputValue(), "6", "unsupported exact years must retain Grade 6 archive context");
+
+    for (const year of scoringCatalog.availableFor("G6").map(form => form.year)) {
+      await page.goto(`${base}sasmo-real-paper.html?year=${year}&locale=en-SG&audience=student`, { waitUntil: "domcontentloaded" });
+      assert.equal(new URL(page.url()).pathname.endsWith("/sasmo-real-paper.html"), true);
+      assert.equal(new URL(page.url()).searchParams.get("year"), String(year));
+      await page.locator("#selected-round").getByText(`${year} · Grade 6`, { exact: true }).waitFor();
+    }
+    for (const requested of ["year=20x", "year=2020&year=2021"]) {
+      await page.goto(`${base}sasmo-real-paper.html?${requested}&locale=en-SG&audience=student&study=1&studyGrade=7`, { waitUntil: "domcontentloaded" });
+      await page.waitForURL(url => url.pathname.endsWith("/sasmo.html"));
+      const redirected = new URL(page.url());
+      assert.equal(redirected.pathname.endsWith("/sasmo.html"), true);
+      assert.equal(redirected.searchParams.get("grade"), "6");
+      assert.equal(redirected.searchParams.getAll("year").length, 1);
+      assert.equal(redirected.searchParams.get("year"), "invalid");
+      assert.equal(redirected.searchParams.get("locale"), "en");
+      assert.equal(redirected.searchParams.get("study"), "1");
+      assert.equal(redirected.searchParams.get("studyGrade"), "7");
+      assert.equal(redirected.hash, "#past-papers");
+      await page.locator('#archive-year-list[data-ready="true"]').waitFor();
+      assert.equal(await page.locator("#archive-grade-filter").inputValue(), "6");
+      assert.equal(await page.locator("#archive-route-notice").isVisible(), true);
+      assert.match(await page.locator("#archive-route-notice").innerText(), /year|연도/u);
+      assert.equal(await page.locator("#answer-sheet").count(), 0);
+    }
+    await page.goto(`${base}sasmo-real-paper.html?year=2027&locale=en-SG&audience=student&study=1&studyGrade=7`, { waitUntil: "domcontentloaded" });
+    await page.waitForURL(url => url.pathname.endsWith("/sasmo.html"));
+    await page.locator('#archive-year-list[data-ready="true"]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("year"), "2027");
+    assert.match(await page.locator("#archive-route-notice").innerText(), /Grade 6.*2027/u);
+    await page.goto(`${base}sasmo-real-paper.html?year=2022&locale=zh-Hans&audience=student`, { waitUntil: "networkidle" });
+    await page.waitForURL(url => url.pathname.endsWith("/sasmo.html"));
+    assert.equal(new URL(page.url()).pathname.endsWith("/sasmo.html"), true);
+    assert.equal(await page.locator("#archive-route-notice").isHidden(), true);
+    assert.ok(await page.locator('.archive-year-card[data-archive-year="2022"] .archive-file-link').count() > 0);
+    assert.ok(await page.locator(".archive-scoring-status").count() > 0);
+    const cardTop = await page.locator('.archive-year-card[data-archive-year="2022"]').evaluate(element => Math.round(element.getBoundingClientRect().top));
+    assert.ok(cardTop >= -2 && cardTop < await page.evaluate(() => window.innerHeight));
   } finally { await context.close(); }
 });
 

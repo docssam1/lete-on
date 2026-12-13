@@ -6,7 +6,7 @@
   <meta name="description" content="GFIELD SASMO 준비 프로그램: 학생의 풀이를 영역별로 분석하고 교사의 다음 수업과 맞춤 연습으로 연결하는 학습 프로그램">
   <title>GFIELD SASMO 준비 프로그램</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./sasmo.css?v=20261003-1">
+  <link rel="stylesheet" href="./sasmo.css?v=20261213-5">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./sasmo-showcase.css?v=20260918-1">
 </head>
@@ -279,7 +279,11 @@
           <select id="archive-grade-filter" aria-describedby="archive-summary"></select>
           <p id="archive-summary" aria-live="polite">기출 목록을 불러오는 중입니다.</p>
         </div>
-        <div class="archive-grade6-links" id="archive-grade6-links" hidden><a id="archive-grade6-actions" href="./sasmo-real-paper.html?audience=student">2019·2020·2023 6학년 채점·해설</a></div>
+        <div class="archive-grade6-links" id="archive-grade6-links" hidden>
+          <strong id="archive-grade6-heading"></strong>
+          <div id="archive-grade6-actions" role="group" aria-labelledby="archive-grade6-heading"></div>
+        </div>
+        <p class="archive-route-notice" id="archive-route-notice" role="status" hidden></p>
         <div class="archive-key" id="archive-key" aria-label="자료 버튼 안내">
           <span><b>문제</b> 문제지</span>
           <span><b>정답</b> 답만 수록</span>
@@ -350,6 +354,7 @@
   <script src="./competition/sasmo-program-architecture.js"></script>
   <script src="./competition/sasmo-diagnostic-foundation.js"></script>
   <script src="./competition/sasmo-source-inventory.js"></script>
-  <script src="./sasmo.js?v=20261213-4"></script>
+  <script src="./competition/sasmo-mock-catalog.js?v=20261212-11"></script>
+  <script src="./sasmo.js?v=20261213-5"></script>
 </body>
 </html>

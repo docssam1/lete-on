@@ -1,12 +1,47 @@
 (function () {
   "use strict";
 
-  const session = window.GFIELDSASMOLocalPaperSession;
   const catalog = window.GFIELDSASMOMockCatalog;
+  if (!catalog) throw new Error("SASMO mock catalog did not load");
+  const pageParameters = new URLSearchParams(window.location.search);
+  const pageAudience = pageParameters.get("audience") === "teacher" ? "teacher" : "student";
+  const runtimeToken = pageParameters.get("runtime") === "local-private" ? pageParameters.get("token") : null;
+  const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]).has(window.location.hostname);
+  const privateRuntime = loopback && /^[A-Za-z0-9_-]{32}$/u.test(runtimeToken || "")
+    ? Object.freeze({ baseUrl: new URL(`/__gfield_private/${runtimeToken}/`, window.location.origin), audience: pageAudience, token: runtimeToken })
+    : null;
+  const requestedYears = pageParameters.getAll("year");
+  const explicitYear = requestedYears.length === 1 ? requestedYears[0] : null;
+  const isExactYear = typeof explicitYear === "string" && /^\d{4}$/u.test(explicitYear);
+  const requestedLocales = pageParameters.getAll("locale");
+  const routeLocaleValue = requestedLocales.length === 1 ? requestedLocales[0] : null;
+  const routeLocale = routeLocaleValue === "en-SG" ? "en"
+    : ["ko", "en", "zh-Hans"].includes(routeLocaleValue) ? routeLocaleValue
+      : ["ko", "en", "zh-Hans"].includes(window.GFIELDContentI18n?.current?.()) ? window.GFIELDContentI18n.current() : "ko";
+  const forms = catalog.availableFor("G6");
+  const explicitForm = isExactYear ? forms.find(row => String(row.year) === explicitYear) || null : null;
+  if (!privateRuntime && requestedYears.length && (!isExactYear || !explicitForm)) {
+    const destination = new URL("./sasmo.html", window.location.href);
+    destination.searchParams.set("grade", "6");
+    destination.searchParams.set("year", isExactYear ? explicitYear : "invalid");
+    destination.searchParams.set("locale", routeLocale);
+    const studyValues = pageParameters.getAll("study");
+    if (studyValues.length === 1 && studyValues[0] === "1") {
+      destination.searchParams.set("study", "1");
+      const studyGrades = pageParameters.getAll("studyGrade");
+      const requestedStudyGrade = studyGrades.length === 1 ? studyGrades[0] : null;
+      if (/^(?:[3-9]|1[0-2])$/u.test(requestedStudyGrade || "")) destination.searchParams.set("studyGrade", requestedStudyGrade);
+    }
+    window.location.replace(destination.pathname + destination.search + "#past-papers");
+    return;
+  }
+
+  const session = window.GFIELDSASMOLocalPaperSession;
   const readiness = window.GFIELDSASMOMockReadiness;
   const localRecord = window.GFIELDLocalLearningRecord;
   const pdfjs = window.pdfjsLib;
-  if (!session || !catalog || !readiness || !localRecord || !pdfjs) throw new Error("SASMO local diagnostic dependencies did not load");
+  if (!session || !readiness || !localRecord || !pdfjs) throw new Error("SASMO local diagnostic dependencies did not load");
+  const form = (!privateRuntime && explicitForm) || catalog.getForm(session.FORM_ID);
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("../reading-world/vendor/pdfjs/pdf.worker.min.js", window.location.href).href;
 
   const axisLabels = Object.freeze({
@@ -38,15 +73,6 @@
   const paperHistory = document.getElementById("paper-history");
   const paperHistoryRecords = document.getElementById("paper-history-records");
 
-  const pageParameters = new URLSearchParams(window.location.search);
-  const pageAudience = pageParameters.get("audience") === "teacher" ? "teacher" : "student";
-  const runtimeToken = pageParameters.get("runtime") === "local-private" ? pageParameters.get("token") : null;
-  const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]).has(window.location.hostname);
-  const privateRuntime = loopback && /^[A-Za-z0-9_-]{32}$/u.test(runtimeToken || "")
-    ? Object.freeze({ baseUrl: new URL(`/__gfield_private/${runtimeToken}/`, window.location.origin), audience: pageAudience, token: runtimeToken })
-    : null;
-  const forms = catalog.availableFor("G6");
-  const form = (!privateRuntime && forms.find(row => String(row.year) === pageParameters.get("year"))) || catalog.getForm(session.FORM_ID);
   const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const historicalPaper = form.year === 2019;
   const round = catalog.roundInfo(form.year);
