@@ -121,21 +121,24 @@ test("Grade 7 unit mocks restore answers and honour the chosen time limit", asyn
       await choice.click();
       const attempt = new URL(page.url()).searchParams.get("mockAttempt");
       assert.ok(attempt);
+      const deadline = await page.evaluate(id => JSON.parse(sessionStorage.getItem(`gfield:unit-mock:v1:${id}`)).deadline, lesson.id);
+      if (timed) assert.ok(Number.isSafeInteger(deadline));
+      else assert.equal(deadline, null);
       const timer = page.locator("#mock-timer");
       assert.equal(await timer.isVisible(), timed);
-      await page.clock.setSystemTime(clock.getTime() + (timed ? 601000 : 3600000));
+      await page.clock.setSystemTime(timed ? deadline - 1799000 : clock.getTime() + 3600000);
       await page.reload();
       assert.equal(await choice.getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator("#mock-results").isVisible(), false);
       assert.equal(await page.evaluate(() => document.activeElement.id), `mock-prompt-${lesson.items[1].id}`);
-      if (timed) assert.match(await timer.innerText(), /^(?:29:5[6-9]|30:0[0-2])$/u);
+      if (timed) assert.match(await timer.innerText(), /^29:5[6-9]$/u);
       else assert.equal(await timer.isVisible(), false);
       await page.goto(plain.href);
       assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attempt);
       assert.equal(await choice.getAttribute("aria-pressed"), "true");
 
       if (timed) {
-        await page.clock.setSystemTime(clock.getTime() + 2401000);
+        await page.clock.setSystemTime(deadline + 1000);
         await page.reload();
       } else await page.locator("#mock-submit").click();
       assert.equal(await page.locator("#mock-results-score strong").textContent(), "1 / 14");
