@@ -183,10 +183,10 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     const book = solutionBook(2019, form);
     assert.equal(book.examSha256, practice.editionFor(2019, form).hash, form);
     assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
-    assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
+    assert.deepEqual(book.questions.flatMap((item, index) => !item || item.editionNote ? [index + 1] : []), exclusions, form);
     assert.deepEqual(book.questions.flatMap((item, index) => item?.choicesReordered ? [index + 1] : []), reordered2019[form] ?? [], form);
     for (const [index, item] of book.questions.entries()) {
-      if (!item) continue;
+      if (!item || item.editionNote) continue;
       const url = new URL(item.url);
       assert.equal(url.protocol, "https:", form);
       assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, form);
@@ -209,7 +209,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     const book = solutionBook(2026, form);
     assert.equal(book.examSha256, practice.editionFor(2026, form).hash, form);
     assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
-    assert.deepEqual(book.questions.flatMap((item, index) => item === null ? [index + 1] : []), exclusions, form);
+    assert.deepEqual(book.questions.flatMap((item, index) => !item || item.editionNote ? [index + 1] : []), exclusions, form);
     assert.deepEqual(book.questions.flatMap((item, index) => item?.choicesReordered ? [index + 1] : []), reordered2026[form] ?? [], form);
     for (const item of book.questions.filter(Boolean)) {
       const url = new URL(item.url);
@@ -231,6 +231,18 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     page: 1,
     choicesReordered: false
   });
+
+  const editionNotes = [
+    [2019, "3-4", 4, "https://www.mathkang.org/pdf/kangourou2019e4corr.pdf", "fr", 2, "fourCakeCuts"],
+    [2019, "9-10", 12, "https://www.mathkang.org/pdf/kangourou2019j5corr.pdf", "fr", 2, "printedDenominator"],
+    [2019, "9-10", 21, "https://www.kangarooksa.org/media/taxdwoks/_الحلول-الكاملة-لكانجارو-7-8-2021.pdf", "ar", 24, "mawhiba2021Choices"],
+    [2026, "9-10", 3, "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-J-2026-rjesenja.pdf", "hr", 1, "allPlums"],
+    [2026, "9-10", 4, "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-J-2026-rjesenja.pdf", "hr", 1, "includes2026"]
+  ];
+  for (const [year, form, question, url, language, page, editionNote] of editionNotes) {
+    assert.deepEqual(solutionBook(year, form).questions[question - 1],
+      { url: new URL(url).href, language, page, choicesReordered: false, editionNote });
+  }
 
   const alternate2023 = {
     "3-4:9": { hostname: "matematika.hr", language: "hr", page: 3 },

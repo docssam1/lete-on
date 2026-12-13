@@ -1,5 +1,9 @@
 // Supplemental public worked-solution references. Pages are physical PDF pages.
 const SOURCE_DOCS = Object.freeze({
+  "mawhiba-2021-g78-worked": {
+    "url": "https://www.kangarooksa.org/media/taxdwoks/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2021.pdf",
+    "language": "ar"
+  },
   "austria-junior-2019-solutions.pdf": {
     "url": "https://www.kaenguru.at/files/problems/2019_Junior_Loesungen.pdf",
     "language": "de"
@@ -300,7 +304,7 @@ const EDITION_BOOKS = Object.freeze({
           "page": 1,
           "choicesReordered": true
         },
-        null,
+        { "source": "france-e4-2019-solutions.pdf", "page": 2, "editionNote": "fourCakeCuts" },
         {
           "source": "norway-ecolier-2019-solutions.pdf",
           "page": 3
@@ -668,7 +672,7 @@ const EDITION_BOOKS = Object.freeze({
           "source": "ukmt-pink-2019-solutions.pdf",
           "page": 2
         },
-        null,
+        { "source": "france-j5-2019-solutions.pdf", "page": 2, "editionNote": "printedDenominator" },
         {
           "source": "croatia-J-2019-solutions.pdf",
           "page": 3
@@ -695,7 +699,7 @@ const EDITION_BOOKS = Object.freeze({
           "source": "croatia-J-2019-solutions.pdf",
           "page": 5
         },
-        null,
+        { "source": "mawhiba-2021-g78-worked", "page": 24, "editionNote": "mawhiba2021Choices" },
         {
           "source": "croatia-J-2019-solutions.pdf",
           "page": 5
@@ -1962,8 +1966,8 @@ const EDITION_BOOKS = Object.freeze({
       "questions": [
         { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
         { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
-        null,
-        null,
+        { "source": "croatia-J-2026-solutions.pdf", "page": 1, "editionNote": "allPlums" },
+        { "source": "croatia-J-2026-solutions.pdf", "page": 1, "editionNote": "includes2026" },
         { "source": "austria-junior-2026-solutions.pdf", "page": 1 },
         { "source": "croatia-J-2026-solutions.pdf", "page": 1 },
         { "source": "ukmt-pink-2026-solutions.pdf", "page": 3 },
@@ -2048,7 +2052,9 @@ export function solutionBook(year, form) {
         page: reference.page,
         choicesReordered: Boolean(reference.choicesReordered),
         ...(reference.choiceLabelsDiffer === true ? { choiceLabelsDiffer: true } : {}),
-        ...(reference.choicesDiffer === true ? { choicesDiffer: true } : {})
+        ...(reference.choicesDiffer === true ? { choicesDiffer: true } : {}),
+        ...(typeof reference.editionNote === "string" && reference.editionNote.length > 0
+          ? { editionNote: reference.editionNote } : {})
       };
     })
   };

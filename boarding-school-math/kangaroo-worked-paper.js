@@ -145,6 +145,13 @@ const KANGAROO_SOLUTION_CHOICES_DIFFER = {
   en: { prefix: "Solution from another edition", suffix: " · some choices differ" },
   "zh-Hans": { prefix: "其他版本解答", suffix: " · 部分选项不同" }
 };
+const KANGAROO_SOLUTION_EDITION_NOTES = Object.freeze({
+  fourCakeCuts: { ko: "네 번 자르는 조건을 밝혀요", en: "specifies four cuts", "zh-Hans": "明确切四次" },
+  printedDenominator: { ko: "키프로스판 C의 분모에 오자가 있어요", en: "Cyprus option C has a misprinted denominator", "zh-Hans": "塞浦路斯版C选项的分母有误" },
+  mawhiba2021Choices: { ko: "2021년판은 선택지가 일부 달라요", en: "2021 edition has some different choices", "zh-Hans": "2021年版的部分选项不同" },
+  allPlums: { ko: "자두 19개를 모두 먹은 경우예요", en: "assumes all 19 plums were eaten", "zh-Hans": "假设19个李子全部吃完" },
+  includes2026: { ko: "2026년을 포함해 세어요", en: "counts 2026 as well", "zh-Hans": "把2026年也计入" }
+});
 const OFFICIAL_SOLUTION_NEW_TAB = { ko: "새 탭에서 열기", en: "opens in a new tab", "zh-Hans": "在新标签页打开" };
 function solutionLocale(value) {
   return value === "en-SG" ? "en" : value === "zh-Hans-SG" ? "zh-Hans" : value;
@@ -432,7 +439,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=10");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=11");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {
@@ -500,14 +507,15 @@ async function getBoard() {
             && !exam.officialKey?.voidedQuestions?.includes(currentQuestion)) {
             const displayLocale = solutionLocale(boardLocale);
             const language = sourceReference.language;
-            const label = sourceReference.choicesDiffer
+            const editionNote = KANGAROO_SOLUTION_EDITION_NOTES[sourceReference.editionNote]?.[displayLocale] || "";
+            const label = sourceReference.choicesDiffer || editionNote
               ? `${KANGAROO_SOLUTION_CHOICES_DIFFER[displayLocale].prefix} (${KANGAROO_SOLUTION_SOURCE_LANGUAGES[language][displayLocale]})`
               : language === "ar" ? MAWHIBA_SOLUTION_LABELS[displayLocale].text
                 : `${KANGAROO_SOLUTION_PREFIX[displayLocale]} (${KANGAROO_SOLUTION_SOURCE_LANGUAGES[language][displayLocale]})`;
             const text = label
               + (sourceReference.choicesReordered ? KANGAROO_SOLUTION_REORDERED_NOTE[displayLocale] : "")
               + (sourceReference.choiceLabelsDiffer ? KANGAROO_SOLUTION_CHOICE_LABELS_DIFFER_NOTE[displayLocale] : "")
-              + (sourceReference.choicesDiffer ? KANGAROO_SOLUTION_CHOICES_DIFFER[displayLocale].suffix : "");
+              + (editionNote ? ` · ${editionNote}` : sourceReference.choicesDiffer ? KANGAROO_SOLUTION_CHOICES_DIFFER[displayLocale].suffix : "");
             const destination = new URL(sourceReference.url);
             if (Number.isInteger(sourceReference.page)) destination.hash = `page=${sourceReference.page}`;
             else destination.hash = "";
