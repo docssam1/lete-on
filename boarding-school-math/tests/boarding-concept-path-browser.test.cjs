@@ -678,3 +678,40 @@ test("contest return keeps group and older papers at the paper and rejects inval
     await context.close();
   }
 });
+
+test("Spring 2021 AMC review opens repeated-trial and modelling lessons for the correct papers", async () => {
+  const target = process.env.GFIELD_CONTEST_RETURN_QA_BASE || base;
+  const context = await browser.newContext({ viewport: { width: 740, height: 430 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  context.setDefaultTimeout(18000);
+  if (target === base) await context.route("https://**/*", route => route.abort());
+  try {
+    const cases = [
+      ["amc10", 9, 18, "ko", "recursive-probability", "unit-workbook.html", "", /반복 시행/],
+      ["amc10", 9, 19, "en", "mean-change-equations", "algebra1-workbook.html", "#lesson-systems-inequalities-4", /Model changes in a mean/],
+      ["amc12", 10, 12, "zh-Hans", "mean-change-equations", "algebra1-workbook.html", "#lesson-systems-inequalities-4", /用方程表示平均数的变化/]
+    ];
+    for (const [program, grade, question, locale, node, file, anchor, label] of cases) {
+      const params = new URLSearchParams({ grade, program, year: 2021, form: "B", locale });
+      await page.goto(target + "/competition-paper-review.html?" + params, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-question="' + question + '"][data-field="status"]').selectOption("wrong");
+      await page.locator(".review-form-actions button[type=submit]").click();
+      const course = page.locator('[data-review-question="' + question + '"] [data-review-course="' + node + '"]');
+      await course.waitFor();
+      assert.match(await course.textContent(), label);
+      const url = new URL(await course.getAttribute("href"), page.url());
+      assert.ok(url.pathname.endsWith("/" + file));
+      assert.equal(url.hash, anchor);
+      assert.equal(url.searchParams.get("sourceQuestions"), String(question));
+      assert.equal(url.searchParams.get("sourceForm"), "B");
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), course.click()]);
+      await workbook.locator("#study-return-link").click();
+      await workbook.locator('[data-concept-node="' + node + '"][aria-pressed="true"]').waitFor();
+      const board = workbook.locator(".concept-path-source a");
+      assert.equal(new URL(await board.getAttribute("href"), workbook.url()).hash, "#" + program + "-2021B-q" + question);
+      await board.click();
+      await workbook.locator('#paper-tutor[open] [data-number="' + question + '"][aria-current="true"]').waitFor({ state: "attached" });
+      await workbook.close();
+    }
+  } finally { await context.close(); }
+});
