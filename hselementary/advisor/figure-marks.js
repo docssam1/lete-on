@@ -184,14 +184,40 @@
   }
 
   /* ---- 지문 아래 글 표시 ---- */
-  /* 쌓은 분수(.math-fraction)는 분자·분모 글이 붙어 읽히므로 「분자/분모」로 바꿔 읽는다 */
+  /* 분수 마크업은 자식 분자·분모를 나누어 읽는다. 문제은행에는 .math-fraction 외에
+     .source62-deep-fraction처럼 top/bottom 이름을 쓰는 HTML 분수도 있다. */
   function plainOf(root) {
     const c = root.cloneNode(true);
-    const frac = f => `${f.children[0] ? f.children[0].textContent : ''}/${f.children[1] ? f.children[1].textContent : ''}`;
-    c.querySelectorAll('.math-mixed-number').forEach(m => { const f = m.querySelector('.math-fraction'); m.replaceWith(`${m.firstElementChild ? m.firstElementChild.textContent : ''} ${f ? frac(f) : ''}`); });
-    c.querySelectorAll('.math-fraction').forEach(f => f.replaceWith(frac(f)));
     c.querySelectorAll('.math-unit sup').forEach(u => { u.textContent = u.textContent === '3' ? '³' : u.textContent === '2' ? '²' : u.textContent; });
-    return c.textContent;
+    const className = node => node.getAttribute('class') || '';
+    const isMixed = node => /(?:^|[-_])mixed[-_]?number(?:$|[-_])/iu.test(className(node));
+    const isFraction = node => /fraction|frac/iu.test(className(node));
+    const fractionParts = node => {
+      const children = [...node.children];
+      const top = children.find(child => /(?:^|[-_])(?:numerator|numer|top)(?:$|[-_])/iu.test(className(child)));
+      const bottom = children.find(child => /(?:^|[-_])(?:denominator|denom|bottom)(?:$|[-_])/iu.test(className(child)));
+      if (top && bottom) return [top, bottom];
+      if (isFraction(node) && !/(?:__|[-_])(?:top|bottom|numerator|numer|denominator|denom)(?:$|[-_])/iu.test(className(node)) && children.length >= 2) return [children[0], children[1]];
+      return null;
+    };
+    const read = node => {
+      if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      const children = [...node.children];
+      if (isMixed(node)) {
+        const fraction = children.find(child => fractionParts(child) || isFraction(child));
+        const whole = children.find(child => child !== fraction);
+        if (fraction) return `${whole ? read(whole) : ''} ${read(fraction)}`.trim();
+      }
+      const parts = fractionParts(node);
+      if (parts) {
+        const top = read(parts[0]), bottom = read(parts[1]);
+        const group = text => /[+\\-×÷]/u.test(text) || text.includes('/') ? `(${text})` : text;
+        return `${group(top)}/${group(bottom)}`;
+      }
+      return [...node.childNodes].map(read).join('');
+    };
+    return read(c);
   }
   function promptText(prompt) {
     const c = prompt.cloneNode(true);
