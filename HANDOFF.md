@@ -1,3 +1,11 @@
+### 2026-12-13 · Grade 7 기하 워크북과 매쓰 캥거루 2019 해설
+
+- Grade 7 로드맵 ‘기하·혼합 문제’에 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피를 추가했다. 두 교재에서 각각 개념 세 차시, 연습 9문항, 재확인 3문항을 연다. 월별 계획·학년 비교·개념 지도에서도 열 수 있다. ‘내 공부’에서 2023 AMC 8과 함께 담아 순서를 바꾸고, 연습을 끝내면 완료와 재확인이 켜진다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 기하 기준](https://www.thecorestandards.org/Math/Content/7/G/)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 교재와 연결을 구현했다. Codex가 세 언어의 24문항과 선지를 검산했다. 수식이 태그로 찍히는 문제를 고쳐 분수를 본문 높이에 맞춰 표시했다. 사각뿔 모서리와 각을 이루는 반직선이 잘리지 않도록 수정하고, 실제 각도 및 도형의 치수를 확인했다. 한국어·영어·싱가포르 중국어, 320px 세로·740px 가로·1280px 화면에서 확인했다. A4 원본 교재와 재확인지의 학생용·교사용 24종 138쪽을 검사했다. [7.G.A 교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.G.A&locale=ko) · [7.G.B 교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.G.B&locale=ko)
+- 매쓰 캥거루 2019년 키프로스판 7–8학년 16번은 리투아니아 주최 측 Kadetas 16번과 연산 정의, 선택지 순서, 정답 E가 모두 일치한다. 해설집 13쪽이 다섯 선택지의 계산 과정을 제공한다. 세 언어의 판서 마지막에서 공식 해설을 열고, 앞 단계로 이동하면 링크가 숨겨지며, 유사문제 풀이에서 돌아와도 같은 문제와 단계가 남는다. 추가 대응 공식 해설이 필요한 키프로스판 2019 문항은 7개다. [키프로스 시험지 4쪽](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-7-8.pdf#page=4) · [리투아니아 영어 시행지 2쪽](https://kengura.lt/uzduotys/2019/cadet_en.pdf#page=2) · [리투아니아 공식 해설 13쪽](https://kengura.lt/uzduotys/2019/spC.pdf#page=13)
+- Grade 7의 다음 교과 범위는 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교다. 현재 확률 교재 7.SP.C와 이어지는 단원이다. 외장 `.scratch/boarding-grade7-geometry-20261213`에 검산·인쇄·판본 대조 근거와 다음 통계 단원 설계 `next-grade7-statistics.md`가 있다. [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 기존 회귀 검사 219건과 새 기하 검사 1건이 통과했다. 메인 `8e5ae6d2d`의 공개 파일 15개가 운영의 SHA-256과 일치했다. 운영에서 학습 순서 변경, 세 언어 교재·판서와 인쇄 24종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49098006581)
+
 ### 2026-12-13 · Grade 7 식·방정식 단원 모의고사
 
 - 7.EE.A 식과 상황 표현, 7.EE.B 방정식과 부등식의 자체 모의고사를 각 8문항으로 추가했다. 보딩 로드맵 ‘식·방정식’, 학년 비교와 ‘내 공부’에서 바로 연다. 제한 시간 20분은 선택이며, 같은 탭에서 답안과 시간이 복원된다. 성적 요약은 문항 응답과 기준별 정답 수를 보여 준다. [7.EE.A 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-a-mock-exam.html?locale=ko) · [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko)
