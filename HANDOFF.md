@@ -1,3 +1,10 @@
+### 2026-12-13 · Grade 7 유리수 학습 계획과 주제별 워크북
+
+- 보딩의 ‘학습 계획’에서 Grade 7 유리수 계획을 한국어·영어·싱가포르 중국어로 연다. 주제, 목표일, 학습일, 하루 학습 시간을 고른 뒤 계획을 본다. 언어를 바꿔도 방금 입력한 선택과 이미 적용한 계획이 각각 유지된다. 공개 단원 모의고사와 단원별 개인 진단 준비 상태를 함께 확인할 수 있다. [Grade 7 학습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-nsa&locale=ko)
+- 유리수의 덧셈과 뺄셈, 곱셈과 나눗셈, 분수와 소수, 활용 문제를 기존 7.NS.A 워크북의 해당 기준으로 바로 연다. 학생은 해당 개념이나 첫 연습부터 보고, 교사는 같은 주제의 지도서와 재확인 자료를 본다. 기준과 선택지를 실제 워크북 문항과 대조했다. [캘리포니아 교육부 Grade 7 기준](https://www2.cde.ca.gov/cacs/math?dl=0&maxgrade=7&mingrade=7&order=0&page=0&perpage=100)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing·교수설계·PDF 스킬로 세 언어의 학습 계획과 주제 연결, 키보드 언어 전환, 학년별 목록 진입, 교사용 재확인, 320px 세로와 모바일 가로, 데스크톱 및 A4를 검수했다. 인쇄본은 세 언어 모두 A4 2쪽이며 계획과 진단 준비 상태가 함께 나온다. Mac 로컬 파일에서 중국어 분수·소수 워크북 4문항도 열었다. 외장 `.scratch/grade7-plan-trilingual-20261213`에 브라우저 및 PDF 검수와 배포 로그를 보관한다.
+- 메인 `8ff856c90` 배포 후 운영 파일 8개의 SHA-256을 대조했다. 회귀 검사 86건을 통과했고 운영에서 세 언어와 네 주제의 워크북, 학년 이동, A4 인쇄를 다시 확인했다. Grade 7 정식 진단은 독립 교사 2인 승인과 실제 접근성 검수, 인증 응시·채점 및 학생 파일럿이 남았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49075552047)
+
 ### 2026-12-13 · 지필드 SAT Math 기초 연습 세 언어 전환
 
 - Grade 6–10 보딩 로드맵에서 지필드 자체 SAT Math 기초 연습 20문항을 한국어·영어·싱가포르 중국어로 연다. 문항, 보기, 힌트, 풀이 단계와 이어서 생각할 질문을 함께 전환한다. 언어와 주제를 바꾸어도 이 화면에서 고른 답, 정답 확인 개수, 펼쳐 둔 풀이를 유지한다. 다시 시작하면 기록을 비운다. [Grade 7 기초 연습](https://lete-on.gfieldacademy.net/boarding-school-math/sat-foundation-practice.html?grade=7&locale=ko)
