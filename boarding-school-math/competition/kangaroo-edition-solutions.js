@@ -80,6 +80,10 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://ukmt.org.uk/wp-content/uploads/2023/08/pink-2019-s.pdf",
     "language": "en"
   },
+  "lithuania-kadetas-2019-worked": {
+    "url": "https://kengura.lt/uzduotys/2019/spC.pdf",
+    "language": "lt"
+  },
   "austria-benjamin-2025-solutions.pdf": {
     "url": "https://www.kaenguru.at/files/problems/2025_Benjamin_Loesungen.pdf",
     "language": "de"
@@ -569,7 +573,10 @@ const EDITION_BOOKS = Object.freeze({
           "source": "croatia-C-2019-solutions.pdf",
           "page": 4
         },
-        null,
+        {
+          "source": "lithuania-kadetas-2019-worked",
+          "page": 13
+        },
         {
           "source": "croatia-C-2019-solutions.pdf",
           "page": 4

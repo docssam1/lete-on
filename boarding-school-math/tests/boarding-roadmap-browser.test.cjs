@@ -534,7 +534,9 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
     "./grade7-ee-a-mock-exam.html?locale=ko",
-    "./grade7-ee-b-mock-exam.html?locale=ko"
+    "./grade7-ee-b-mock-exam.html?locale=ko",
+    "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -558,7 +560,13 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   assert.equal(await page.locator("#grade-practice-links a").count(), 3);
   assert.equal(await page.locator("#grade-practice-more").isHidden(), false);
   await page.locator("#grade-practice-more summary").click();
-  assert.deepEqual(await page.locator("#grade-practice-more-links a").allInnerTexts(), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
+  const additionalLinks = page.locator("#grade-practice-more-links a");
+  assert.deepEqual(await additionalLinks.evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get("cluster"))),
+    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B"]);
+  const additionalLabels = await additionalLinks.allInnerTexts();
+  assert.deepEqual(additionalLabels.slice(0, 2), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
+  assert.match(additionalLabels[2], /축척.*삼각형.*단면.*9문항/);
+  assert.match(additionalLabels[3], /원·각·넓이와 부피.*9문항/);
   await page.locator("#grade-practice-links a").first().click();
   await page.waitForURL(/unit-workbook\.html\?cluster=7.NS.A/);
   assert.match(await page.locator("body").innerText(), /단원 워크북/);
@@ -915,7 +923,11 @@ test("roadmap checkpoints open their matching course references", async function
         "./grade7-ee-b-mock-exam.html?locale=ko"
       ]
     },
-    { stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, titles: ["지필드 Geometry 원본 수업·A4 교재"], urls: ["./geometry-workbook.html"] }
+    {
+      stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, open: true,
+      titles: ["지필드 7.G.A 축척·삼각형·단면 · 워크북", "지필드 7.G.B 원·각·넓이와 부피 · 워크북", "지필드 Geometry 원본 수업·A4 교재"],
+      urls: ["./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4", "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4", "./geometry-workbook.html"]
+    }
   ];
   for (const item of cases) {
     await page.getByRole("button", { name: item.name }).click();
@@ -934,7 +946,7 @@ test("roadmap checkpoints open their matching course references", async function
     assert.deepEqual(labels, item.titles.map(function () { return null; }));
     assert.ok(await disclosure.locator("ul a").evaluateAll(function (nodes) { return nodes.every(function (node) { return parseFloat(getComputedStyle(node).minHeight) >= 44; }); }));
     if (item.name.toString().includes("식·방정식")) assert.match(await page.locator("#stage-copy").innerText(), /방정식·부등식/);
-    if (item.name.toString().includes("기하·혼합")) assert.match(await page.locator("#stage-copy").innerText(), /닮음·각·삼각형·원·넓이·부피/);
+    if (item.name.toString().includes("기하·혼합")) assert.match(await page.locator("#stage-copy").innerText(), /축척·삼각형·단면과 원·각·넓이·부피/);
     assert.equal(await page.locator("#grade7-no-resource").isVisible(), false);
     assert.equal(await disclosure.locator("ul").isVisible(), true);
     assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [390, 390]);

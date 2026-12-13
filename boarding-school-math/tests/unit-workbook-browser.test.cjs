@@ -699,3 +699,33 @@ test("a failed workbook request can be retried without changing its study link",
     await page.close();
   }
 });
+
+test("Grade 7 geometry prints complete cross-sections, angle diagrams and inline fractions", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.goto(`${baseUrl}?cluster=7.G.A&locale=ko&audience=student&paper=A4`);
+    const pyramid = page.locator('[data-item-id="g7ga-08"] .problem-visual svg');
+    await pyramid.waitFor();
+    assert.equal(await pyramid.locator("line").count(), 8);
+
+    await page.goto(`${baseUrl}?cluster=7.G.B&locale=en&audience=teacher&paper=A4`);
+    const linearPair = page.locator('[data-item-id="g7gb-06"] .problem-visual svg');
+    await linearPair.waitFor();
+    assert.equal(await linearPair.locator("path[data-angle]").count(), 2);
+    assert.equal(await linearPair.locator("line").evaluateAll(rays => rays.every(ray => {
+      const { x, y, width, height } = ray.ownerSVGElement.viewBox.baseVal;
+      return ["x1", "x2"].every(key => +ray.getAttribute(key) > x && +ray.getAttribute(key) < x + width)
+        && ["y1", "y2"].every(key => +ray.getAttribute(key) > y && +ray.getAttribute(key) < y + height);
+    })), true);
+    assert.equal(await page.locator('[data-item-id="g7gb-09"] .teacher-key math mfrac').count(), 1);
+    assert.doesNotMatch(await page.locator(".book-problem").allInnerTexts().then(values => values.join(" ")), /<\/?(?:math|mfrac|mn|mi)\b/);
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const clipped = await page.locator(".book-page").evaluateAll(sheets => sheets.filter(sheet =>
+      sheet.scrollHeight > sheet.clientHeight + 2 || sheet.scrollWidth > sheet.clientWidth + 2
+    ).map(sheet => sheet.dataset.pageNumber));
+    assert.deepEqual(clipped, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -59,6 +59,15 @@
     ]),
     "7.EE.B": Object.freeze([
       Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEBUnitWorkbook" })
+    ]),
+    "7.G.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "./learning/grade7-g-a-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GAUnitWorkbook" })
+    ]),
+    "7.G.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261215-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
+      Object.freeze({ src: "../hselementary/question-bank/figure-kit.js?v=20261207-1", global: "HSE_FIGURE_KIT" }),
+      Object.freeze({ src: "./learning/grade7-g-b-unit-workbook.js?v=20261215-1", global: "GFIELDGrade7GBUnitWorkbook" })
     ])
   });
   const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });
