@@ -616,4 +616,82 @@
       answerStep: { ops: [...sh('view-front', fv), ...sh('view-back', bv), ...sh('view-left', lv), ...sh('view-right', rv)], hl: ['모양을 그려라'] }
     };
   };
+
+  /* ---------- 3차(새 판정 규칙): 확인학습 2·4·6·44, 예제 1-2 ---------- */
+  const sideBoard = (id, needle, ansNeedle, h, rows, plan) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), top = svg && gridCells(svg, 'top');
+    if (!svg || !top?.length || !hasText(prompt, needle) || !String(question?.answer).includes(ansNeedle)) return null;
+    const at = (r, c) => top.find(x => x.r === r && x.c === c)?.box;
+    const note = (r, c, s, col = B) => { const b = at(r, c); return b && hand(b.cx, b.cy + 5, s, col, 13); };
+    const sideH = sideView(h);
+    const sideOps = shadeCells(svg, 'side', bottomCells(sideH, rows));
+    const steps = plan.map(([msg, line, cells]) => st(msg, line, clean(cells.map(([r, c, s, col]) => note(r, c, s, col))), [], ''));
+    const rowBoxes = sideH.map((v, i) => { const r = rows - 1 - i; if (!v) return null; return at(r, h[r].indexOf(v)); });
+    steps.push(st('오른쪽 옆에서는 왼쪽이 앞쪽이에요. 가로줄마다 가장 높은 수를 찾아요.', `옆에서 보이는 높이 = 앞쪽부터 ${sideH.join(', ')}개`, clean(rowBoxes.map(b => b && oval(b, B))), [], ''));
+    steps.push(st('빈 옆 모눈에 옆에서 본 모양을 그려요.', `옆에서 본 모양 = 왼쪽부터 ${sideH.join(', ')}칸 높이`, sideOps, [], ''));
+    return { given: ['위에서 본 모양과 앞에서 본 모양', '옆에서 본 모양을 그릴 빈 모눈'], ask: '오른쪽 옆에서 본 모양', steps, answerStep: { ops: sideOps, hl: [] }, answerInPrompt: true, boardAnswer: '옆에서 본 모양을 빈 모눈에 직접 그리기' };
+  };
+  ORIG['6-2s-u3-practice-2-original'] = sideBoard('p2', '10개로 만든 모양', '1칸·3칸·2칸', [[0, 2, 1], [3, 2, 1], [0, 0, 1]], 3, [
+    ['앞에서 본 높이가 1인 셋째 세로줄은 세 칸 모두 1개씩이에요.', '셋째 줄 = 1+1+1 = 3개', [[0, 2, 1], [1, 2, 1], [2, 2, 1]]],
+    ['첫째 세로줄은 한 칸이고 높이가 3이에요.', '첫째 줄 = 3개', [[1, 0, 3, R]]],
+    ['남은 쌓기나무는 둘째 세로줄 두 칸에 놓이고, 높이가 2이므로 2개씩이에요.', '둘째 줄 = 10−3−3 = 4개 = 2+2', [[0, 1, 2, G], [1, 1, 2, G]]]
+  ]);
+  ORIG['6-2s-u3-practice-4-original'] = sideBoard('p4', '위, 앞에서 본 모양을 그려 놓은', '1칸·2칸·3칸', [[3, 1, 0], [0, 1, 2], [0, 1, 0]], 3, [
+    ['앞에서 본 높이가 1인 둘째 세로줄은 세 칸 모두 1개씩이에요.', '둘째 줄 = 1+1+1 = 3개', [[0, 1, 1], [1, 1, 1], [2, 1, 1]]],
+    ['첫째 줄 한 칸은 높이 3, 셋째 줄 한 칸은 높이 2예요.', '첫째 줄 = 3개 · 셋째 줄 = 2개', [[0, 0, 3, R], [1, 2, 2, R]]]
+  ]);
+  ORIG['6-2s-u3-t3'] = sideBoard('e1-ex2', '쌓기나무 11개로 쌓은 모양', '1칸·3칸·3칸·0칸', [[0, 0, 0, 0], [0, 1, 3, 2], [0, 1, 3, 0], [0, 1, 0, 0]], 4, [
+    ['앞에서 본 높이가 1인 첫째 세로줄은 세 칸 모두 1개씩이에요.', '첫째 줄 = 1×3 = 3개', [[1, 1, 1], [2, 1, 1], [3, 1, 1]]],
+    ['셋째 세로줄은 한 칸이고 높이가 2예요.', '셋째 줄 = 2개', [[1, 3, 2, R]]],
+    ['남은 쌓기나무는 둘째 세로줄 두 칸에 놓여요. 높이가 3이므로 3개씩이에요.', '둘째 줄 = 11−3−2 = 6개 = 3+3', [[1, 2, 3, G], [2, 2, 3, G]]]
+  ]);
+  ORIG['6-2s-u3-practice-6-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p6'), top = svg && gridCells(svg, 'top');
+    if (!svg || top?.length !== 3 || !hasText(prompt, '앞에서 본 모양이 될 수 있는 그림') || compact(question?.answer) !== '19가지') return null;
+    const cap = (s, col) => top.map(c => hand(c.box.cx, c.box.cy + 5, s, col, 12));
+    return {
+      given: ['위에서 본 모양: 가로 한 줄 3칸', '옆에서 본 모양: 높이 3칸'],
+      ask: '앞에서 본 모양이 될 수 있는 그림의 수',
+      steps: [
+        st('앞에서 본 모양은 세로줄이 3개이고, 줄마다 높이는 1, 2, 3 중 하나예요.', '줄마다 높이 3가지 = 3×3×3 = 27가지', cap('1~3', B), [], ''),
+        st('옆에서 본 높이가 3이므로 높이 3인 줄이 적어도 하나는 있어야 해요. 높이 3이 하나도 없는 경우를 세요.', '높이 3이 없는 경우 = 2×2×2 = 8가지', cap('1~2', R), [], ''),
+        st('전체에서 될 수 없는 경우를 빼요.', '앞에서 본 모양 = 27−8 = 19가지', [], ['몇 가지인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 가지인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-44-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p44'), iso = isoOf(svg, 'p44');
+    if (!iso || !hasText(prompt, '바닥에 있는', '두 면에 색이 칠해진') || compact(question?.answer) !== '2개') return null;
+    const hs = [5, 4, 3, 2, 1];
+    const mark = (pred, s, col) => hs.flatMap((hh, c) => Array.from({ length: hh }, (_, z) => pred(c, z, hh) ? (() => { const [x, y] = iso.v(c + .5, 0, z + .5); return hand(x, y + 5, s, col, 13); })() : null)).filter(Boolean);
+    const three = (c, z) => c === 0 && z <= 3, two = (c, z, hh) => c >= 1 && z < hh - 1;
+    const tops = hs.map((hh, c) => { const [x, y] = iso.top(0, c, hh); return hand(x, y + 4, hh, B, 12); });
+    return {
+      given: ['5, 4, 3, 2, 1개로 한 줄 계단 모양', '바닥에 닿은 면은 칠하지 않음'],
+      ask: '세 면과 두 면이 색칠된 쌓기나무 수의 차',
+      steps: [
+        st('줄마다 쌓기나무가 몇 개인지 세요. 앞·뒤 면은 모든 쌓기나무가 칠해져요.', '줄별 쌓기나무 = 5, 4, 3, 2, 1개', tops, [], ''),
+        st('첫째 줄에서 맨 위를 뺀 4개는 왼쪽 옆면이 더해져서 세 면이 칠해져요.', '세 면 칠한 것 = 첫째 줄 아래 4개 = 4개', mark(three, 3, R), [], ''),
+        st('둘째·셋째·넷째 줄에서 맨 위를 뺀 쌓기나무는 앞·뒤 면만 칠해져요.', '두 면 칠한 것 = 3+2+1 = 6개', mark(two, 2, G), [], ''),
+        st('두 면과 세 면이 칠해진 쌓기나무 수의 차를 구해요.', '차 = 6−4 = 2개', [], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-40-original'] = ({ question, prompt }) => {
+    if (!hasText(prompt, '한 모서리가 12cm인 정육면체', '가로로 2cm') || compact(question?.answer) !== '20개') return null;
+    return {
+      given: ['한 모서리 12cm인 정육면체의 겉면을 색칠', '가로 2cm · 세로 3cm · 높이 4cm씩 자름'],
+      ask: '색칠되지 않은 것과 한 면만 색칠된 것의 개수의 차',
+      steps: [
+        st('각 방향으로 몇 개씩 잘리는지 구해요.', '가로 12÷2 = 6개 · 세로 12÷3 = 4개 · 높이 12÷4 = 3개', [], [], ''),
+        st('어느 면도 색칠되지 않은 것은 겉에 닿지 않는 안쪽 부분이에요.', '색칠 안 된 것 = (6−2)×(4−2)×(3−2) = 8개', [], [], ''),
+        st('한 면만 색칠된 것은 각 면의 가장자리를 뺀 안쪽 칸이에요.', '한 면만 칠한 것 = 4×2+8×2+2×2 = 28개', [], [], ''),
+        st('두 개수의 차를 구해요.', '차 = 28−8 = 20개', [], ['차를 구하여라'], '')
+      ],
+      answerStep: { ops: [], hl: ['차를 구하여라'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-40-original'].textOnly = true;
 })(window);

@@ -44,7 +44,13 @@
     ["6-2s-u3-e1-exploration", reasonDeepDraw],
     ["6-2s-u3-e4-exploration", reasonDeep],
     ["6-2s-u3-e4-example-1", reasonDeep],
-    ["6-2s-u3-e4-example-3", reasonDeep]
+    ["6-2s-u3-e4-example-3", reasonDeep],
+    ["6-2s-u3-practice-2-original", reasonSelf],
+    ["6-2s-u3-practice-4-original", reasonSelf],
+    ["6-2s-u3-practice-6-original", reasonSelf],
+    ["6-2s-u3-practice-40-original", reasonSelf],
+    ["6-2s-u3-practice-44-original", "2026-12-14 실력 원본의 계단 그림을 확대해 칸 수를 읽고 코드로 독립 계산했으며, 책의 최종 상자 답과 일치해 원문 고정으로 활성화했습니다(필기 중간 줄은 번져 읽기 어려워 최종 상자 답 기준). 공식 출판사 답안지는 미확인."],
+    ["6-2s-u3-e1-example-2", "2026-12-14 실력 원본을 확대해 위·앞에서 본 모양의 칸 수를 읽고 독립 계산했으며, 책의 옆 모양 필기는 한 칸 밀려 그려진 것으로 확인되어 독립 계산을 따라 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인."]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,
