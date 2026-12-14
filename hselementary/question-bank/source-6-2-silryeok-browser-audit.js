@@ -42,7 +42,7 @@ withServer(async base => {
       const exactType = types.find(type => type.sourceItemId === "6-2s-u1-e1-example-1");
       const exactOriginal = HSE_GENERATORS.textbookOriginal?.(exactType);
       const allReviewItems = [...(HSE_SILRYEOK_BATCH1?.items || []), ...(HSE_SILRYEOK_BATCH2?.items || []), ...(HSE_SILRYEOK_BATCH3?.items || []), ...(HSE_SILRYEOK_BATCH4?.items || []), ...(HSE_SILRYEOK_BATCH5?.items || []), ...(HSE_SILRYEOK_BATCH6?.items || []), ...(HSE_SILRYEOK_BATCH7?.items || []), ...(HSE_SILRYEOK_BATCH8?.items || []), ...(HSE_SILRYEOK_BATCH9?.items || []), ...(HSE_SILRYEOK_BATCH10?.items || []), ...(HSE_SILRYEOK_BATCH11?.items || []), ...(HSE_SILRYEOK_BATCH12?.items || []), ...(HSE_SILRYEOK_BATCH13?.items || []), ...(HSE_SILRYEOK_BATCH14?.items || []), ...(HSE_SILRYEOK_BATCH15?.items || []), ...(HSE_SILRYEOK_BATCH16?.items || []), ...(HSE_SILRYEOK_BATCH17?.items || []), ...(HSE_SILRYEOK_BATCH18?.items || []), ...(HSE_SILRYEOK_BATCH19?.items || []), ...(HSE_SILRYEOK_BATCH20?.items || []), ...(HSE_SILRYEOK_BATCH21?.items || []), ...(HSE_SILRYEOK_BATCH22?.items || [])];
-      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || []), ...(HSE_SILRYEOK_BATCH31?.items || []), ...(HSE_SILRYEOK_BATCH32?.items || []), ...(HSE_SILRYEOK_BATCH33?.items || []), ...(HSE_SILRYEOK_BATCH34?.items || []), ...(HSE_SILRYEOK_BATCH35?.items || []), ...(HSE_SILRYEOK_BATCH36?.items || []), ...(HSE_SILRYEOK_BATCH37?.items || []), ...(HSE_SILRYEOK_BATCH38?.items || []), ...(HSE_SILRYEOK_BATCH39?.items || [])].map(item => [item.sourceItemId, item])).values()];
+      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || []), ...(HSE_SILRYEOK_BATCH31?.items || []), ...(HSE_SILRYEOK_BATCH32?.items || []), ...(HSE_SILRYEOK_BATCH33?.items || []), ...(HSE_SILRYEOK_BATCH34?.items || []), ...(HSE_SILRYEOK_BATCH35?.items || []), ...(HSE_SILRYEOK_BATCH36?.items || []), ...(HSE_SILRYEOK_BATCH37?.items || []), ...(HSE_SILRYEOK_BATCH38?.items || []), ...(HSE_SILRYEOK_BATCH39?.items || []), ...(HSE_SILRYEOK_SONNET_U3?.items || [])].map(item => [item.sourceItemId, item])).values()];
       const batch14Reviews = HSE_SILRYEOK_BATCH14?.items || [];
       const batch14Released = batch14Reviews.filter(item => item.verified);
       const batch14ReadyCount = batch14Released.filter(review => {
@@ -223,8 +223,7 @@ withServer(async base => {
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
       }
-      for (const review of HSE_SILRYEOK_SONNET_U12?.items || []) {
-      for (const review of HSE_SILRYEOK_SONNET_U4?.items || []) {
+      for (const review of [...(HSE_SILRYEOK_SONNET_U12?.items || []), ...(HSE_SILRYEOK_SONNET_U4?.items || [])]) {
         const index = reviewItems.findIndex(item => item.sourceItemId === review.sourceItemId);
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
@@ -752,6 +751,7 @@ withServer(async base => {
       const held = reviews.filter(review => review.sourceReadable === false);
       return { total: reviews.length, held: held.length, allLocked: held.every(review => {
           if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
           && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -789,6 +789,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.resultContract === "table");
         }),
         allHeldLocked: held.every(review => {
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -806,6 +807,7 @@ withServer(async base => {
         held: held.length,
         allLocked: held.every(review => {
           if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -823,6 +825,7 @@ withServer(async base => {
         held: held.length,
         allLocked: held.every(review => {
           if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);

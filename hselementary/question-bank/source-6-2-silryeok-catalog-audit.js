@@ -57,6 +57,7 @@ require("./source-6-2-silryeok-review-batch37.js");
 require("./source-6-2-silryeok-review-batch38.js");
 require("./source-6-2-silryeok-review-batch39.js");
 require("./source-6-2-silryeok-review-batch40.js");
+require("./source-6-2-silryeok-review-sonnet-u3.js");
 require("./source-6-2-silryeok-originals.js");
 require("./source-6-2-silryeok-originals-batch1.js");
 require("./source-6-2-silryeok-originals-batch2.js");
@@ -132,6 +133,7 @@ const reviewBatch38 = window.HSE_SILRYEOK_BATCH38;
 const reviewBatch39 = window.HSE_SILRYEOK_BATCH39;
 const reviewBatch40 = window.HSE_SILRYEOK_BATCH40;
 const reviewSonnetU12 = window.HSE_SILRYEOK_SONNET_U12;
+const reviewSonnetU3 = window.HSE_SILRYEOK_SONNET_U3;
 for (const review of reviewBatch.items) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
@@ -812,7 +814,7 @@ for (const review of reviewBatch40.items) {
   });
 }
 Object.assign(ledger.integrity, reviewBatch40.integrityPatch);
-for (const review of reviewSonnetU12.items) {
+for (const review of [...(reviewSonnetU12.items), ...(reviewSonnetU3.items)]) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
   Object.assign(item, {
@@ -829,6 +831,7 @@ for (const review of reviewSonnetU12.items) {
   });
 }
 Object.assign(ledger.integrity, reviewSonnetU12.integrityPatch);
+Object.assign(ledger.integrity, reviewSonnetU3.integrityPatch);
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
 assert(semester, "6-2 semester exists");
 const units = semester.units.filter(unit => unit.book === "silryeok").sort((a, b) => a.number - b.number);
@@ -1033,7 +1036,7 @@ assert.equal(new Set(ids).size, ids.length, "unique runtime type ids");
 assert.equal(new Set(sourceIds).size, sourceIds.length, "unique source item ids");
 assert.equal(ledger.integrity.totalItems, 934);
 assert.equal(ledger.items.length, 934);
-assert.equal(ledger.integrity.itemsDirectlyCompared, 339, "representative and thirty-nine batches' unique direct comparisons are recorded");
+assert.equal(ledger.integrity.itemsDirectlyCompared, 355, "representative and thirty-nine batches' unique direct comparisons are recorded");
 assert.equal(ledger.integrity.itemsWithSourceMismatch, 0, "the exact source-original display resolves the observed prompt mismatch");
 assert.equal(ledger.items.filter(item => item.sourceVerified).length, 204, "verified copy and fixed originals are independently checked");
 assert.equal(ledger.integrity.independentlyCalculatedItems, 256);
@@ -1083,11 +1086,12 @@ for (const review of reviewBatch38.items) latestReviews.set(review.sourceItemId,
 for (const review of reviewBatch39.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch40.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewSonnetU12.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewSonnetU3.items) latestReviews.set(review.sourceItemId, review);
 assert.equal(reviewBatch3.items.length, 25, "third review batch contains 25 entries");
 assert.equal(reviewBatch6.items.length, 25, "sixth review batch contains 25 top locked entries");
 assert.equal(reviewBatch6.items.filter(review => review.verified).length, 1, "sixth review batch releases one verified original");
 assert.equal(reviewBatch6.items.filter(review => review.sourceReadable === false).length, 4, "sixth review batch leaves four obscured originals untranscribed and locked");
-assert.equal(latestReviews.size, 339, "forty batches contain 339 unique reviewed source items");
+assert.equal(latestReviews.size, 355, "forty batches contain 339 unique reviewed source items");
 assert.equal(reviewBatch7.items.length, 25, "seventh review batch contains 25 top locked entries");
 assert.equal(reviewBatch7.items.filter(review => review.verified).length, 1, "seventh review batch releases one verified original");
 assert.equal(reviewBatch7.items.filter(review => review.sourceReadable === false).length, 4, "seventh review batch retains four obscured originals as unreadable");
