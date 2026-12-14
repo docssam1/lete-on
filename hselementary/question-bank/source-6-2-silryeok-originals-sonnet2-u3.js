@@ -520,6 +520,165 @@
       + P("쌓기나무마다 바닥에 닿는 면 또는 맨 위의 면, 그리고 이웃한 쌓기나무에 가려지지 않은 옆면의 수를 세면 색칠된 면의 수가 나온다.")
       + P(`0면 ${f[0]}개, 1면 ${f[1]}개, 2면 ${f[2]}개, 3면 ${f[3]}개, 4면 ${f[4]}개, 5면 ${f[5]}개이다.`));
 
+
+  /* ===== 본책(개념탐구·예제) 2차 해제: 평면으로 자른 쌓기나무, 구멍 뚫기, 네 방향에서 본 모양 ===== */
+  const cutCells = (dims, P3) => {
+    const [a, b, c] = P3, sub = (u, v) => u.map((x, i) => x - v[i]);
+    const u = sub(b, a), v = sub(c, a), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const f = p => n[0] * (p[0] - a[0]) + n[1] * (p[1] - a[1]) + n[2] * (p[2] - a[2]);
+    const cells = [];
+    for (let x = 0; x < dims[0]; x += 1) for (let y = 0; y < dims[1]; y += 1) for (let z = 0; z < dims[2]; z += 1) {
+      let mn = Infinity, mx = -Infinity;
+      for (const dx of [0, 1]) for (const dy of [0, 1]) for (const dz of [0, 1]) { const val = f([x + dx, y + dy, z + dz]); mn = Math.min(mn, val); mx = Math.max(mx, val); }
+      if (mn < 0 && mx > 0) cells.push([x, y, z]);
+    }
+    return { cells, n, a };
+  };
+  // 비스듬히 본 직육면체(앞면 a×h, 윗면 a×b, 오른쪽 면 b×h). 점 (x,y,z): x 오른쪽, y 뒤쪽, z 위쪽.
+  const oblique = (ox, oy, s, dx, dy) => (x, y, z) => [ox + s * x + dx * y, oy - s * z - dy * y];
+  const poly = (pts, fill, extra = "") => `<polygon points="${pts.map(q => q.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="1.6"${extra}/>`;
+  const seg = (p, q, dash = false, w = 2) => `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="${INK}" stroke-width="${w}"${dash ? ' stroke-dasharray="5 4"' : ""} fill="none"/>`;
+  function obliqueBox(P3d, a, b, h, tag) {
+    let s = poly([P3d(0, 0, h), P3d(a, 0, h), P3d(a, b, h), P3d(0, b, h)], "#fff") + poly([P3d(a, 0, 0), P3d(a, b, 0), P3d(a, b, h), P3d(a, 0, h)], "#e6e6e6") + poly([P3d(0, 0, 0), P3d(a, 0, 0), P3d(a, 0, h), P3d(0, 0, h)], "#fff");
+    const thin = (p, q) => `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="#555" stroke-width="1" fill="none"/>`;
+    for (let i = 1; i < a; i += 1) s += thin(P3d(i, 0, 0), P3d(i, 0, h)) + thin(P3d(i, 0, h), P3d(i, b, h));
+    for (let k = 1; k < h; k += 1) s += thin(P3d(0, 0, k), P3d(a, 0, k)) + thin(P3d(a, 0, k), P3d(a, b, k));
+    for (let j = 1; j < b; j += 1) s += thin(P3d(0, j, h), P3d(a, j, h)) + thin(P3d(a, j, 0), P3d(a, j, h));
+    return s;
+  }
+  const dot = (tag, p, label, lx, ly) => `<circle data-pt="${tag}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="${INK}"/>` + text(p[0] + lx, p[1] + ly, label, 16);
+  const circled = n => "①②③④⑤⑥⑦⑧⑨"[n - 1];
+
+  // 개념탐구 4: 쌓기나무 8개 정육면체를 삼각형 평면으로 자른 예와, 3×2×2 직육면체에서 A·B·C 를 지나는 평면.
+  (function () {
+    const small = cutCells([2, 2, 2], [[0, 0, 2], [2, 2, 2], [2, 0, 0]]), big = cutCells([3, 2, 2], [[0, 0, 2], [3, 2, 2], [3, 0, 0]]);
+    const perLayer = (r, d) => Array.from({ length: d }, (_, k) => r.cells.filter(c => c[2] === k).length);
+    if (small.cells.length !== 4 || perLayer(small, 2).join() !== "1,3" || big.cells.length !== 7 || perLayer(big, 2).join() !== "2,5") throw new Error("3단원 개념탐구 4 계산 불일치");
+    // 작은 그림(예시)
+    const ps = oblique(20, 130, 40, 20, 16);
+    const exCube = obliqueBox(ps, 2, 2, 2, "ex") + seg(ps(0, 0, 2), ps(2, 2, 2), false, 2.4) + seg(ps(0, 0, 2), ps(2, 0, 0), false, 2.4) + seg(ps(2, 2, 2), ps(2, 0, 0), false, 2.4);
+    // 층별 위에서 본 모양: 해당 층의 아래·위 경계에서 평면이 지나는 선을 그린다.
+    const traceLines = (res, layer, ox, oy, cell, dimX, dimY) => {
+      const { n, a } = res; let out = "";
+      for (const z of [layer, layer + 1]) {
+        const pts = [], kk = n[0] * (0 - a[0]) + n[2] * (z - a[2]);
+        // n0*(x-a0)+n1*(y-a1)+n2*(z-a2)=0 → y = a1 - (n0*(x-a0)+n2*(z-a2))/n1
+        const yAt = x => a[1] - (n[0] * (x - a[0]) + n[2] * (z - a[2])) / n[1];
+        for (const x of [0, dimX]) { const y = yAt(x); if (y >= -1e-9 && y <= dimY + 1e-9) pts.push([x, y]); }
+        for (const y of [0, dimY]) { const x = a[0] + (-n[1] * (y - a[1]) - n[2] * (z - a[2])) / n[0]; if (x >= -1e-9 && x <= dimX + 1e-9) pts.push([x, y]); }
+        const uniq = pts.filter((q, i) => pts.findIndex(r => Math.abs(r[0] - q[0]) < 1e-6 && Math.abs(r[1] - q[1]) < 1e-6) === i);
+        if (uniq.length >= 2) out += seg([ox + uniq[0][0] * cell, oy + (dimY - uniq[0][1]) * cell], [ox + uniq[1][0] * cell, oy + (dimY - uniq[1][1]) * cell], false, 1.8);
+      }
+      return out;
+    };
+    const layerPanel = (res, layer, ox, oy, mark) => {
+      let g = "";
+      for (let x = 0; x < 2; x += 1) for (let y = 0; y < 2; y += 1) g += `<rect x="${ox + x * 40}" y="${oy + (1 - y) * 40}" width="40" height="40" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`;
+      g += traceLines(res, layer, ox, oy, 40, 2, 2);
+      let k = mark;
+      res.cells.filter(c => c[2] === layer).forEach(c => { g += text(ox + c[0] * 40 + 20, oy + (1 - c[1]) * 40 + 26, circled(k), 15); k += 1; });
+      return g;
+    };
+    const pb = oblique(360, 200, 56, 28, 22);
+    const bigBox = obliqueBox(pb, 3, 2, 2, "big") + seg(pb(0, 0, 2), pb(3, 2, 2), false, 2.4) + seg(pb(0, 0, 2), pb(3, 0, 0), false, 2.4) + seg(pb(3, 2, 2), pb(3, 0, 0), false, 2.4)
+      + dot("A", pb(3, 2, 2), "A", 8, -6) + dot("B", pb(0, 0, 2), "B", -16, -2) + dot("C", pb(3, 0, 0), "C", 4, 20);
+    const body = exCube
+      + text(235, 30, "2층 단면 → 위에서 본 모습", 13) + layerPanel(small, 1, 195, 40, 1) + text(265, 158, "1층 단면 → 위에서 본 모습", 13) + layerPanel(small, 0, 225, 165, 4);
+    entries["6-2s-u3-e4-exploration"] = {
+      prompt: P("다음은 쌓기나무 8개로 만든 정육면체를 삼각형을 포함한 평면으로 자를 때, 잘린 쌓기나무의 개수를 나타낸 그림이다. 이와 같은 방법으로 오른쪽 그림에서 A, B, C 세 점을 통과하는 평면으로 잘랐을 때 잘린 쌓기나무는 몇 개인가?")
+        + svg("0 0 640 290", "쌓기나무 8개 정육면체를 삼각형 평면으로 자른 예와, 가로 3·세로 2·높이 2인 쌓기나무 직육면체의 세 점 A, B, C", `<g data-iso="e4x-ex">${body}</g><g data-iso="e4x-big">${bigBox}</g><g data-geo="360,200,56,28,22"></g>`, 640, "e4-exploration"),
+      answer: "7개",
+      solution: P("직육면체는 가로 3개, 세로 2개, 높이 2개이다. 점 B는 앞면 왼쪽 위, 점 C는 앞면 오른쪽 아래, 점 A는 뒤쪽 오른쪽 위 꼭짓점이다.")
+        + P("2층에서 잘린 쌓기나무는 5개이고, 1층에서 잘린 쌓기나무는 2개이다. 따라서 잘린 쌓기나무는 모두 5+2 = 7개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 예제 4-1: 4×4×4 정육면체를 가·나·다·라 를 지나는 평면으로 자른다.
+  (function () {
+    const r = cutCells([4, 4, 4], [[0, 1, 0], [4, 1, 0], [0, 4, 4]]);
+    if (r.cells.length !== 24) throw new Error("3단원 예제 4-1 계산 불일치");
+    const ox = 330, oy = 30, s = 34, I = (u, v, w) => [ox + s * (u - v), oy + (s / 2) * (u + v) + w * s * 1.25];
+    let g = poly([I(0, 0, 0), I(4, 0, 0), I(4, 4, 0), I(0, 4, 0)], "#fff") + poly([I(0, 4, 0), I(4, 4, 0), I(4, 4, 4), I(0, 4, 4)], "#eee") + poly([I(4, 0, 0), I(4, 4, 0), I(4, 4, 4), I(4, 0, 4)], "#d8d8d8");
+    const thin = (p, q) => `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="#555" stroke-width="1" fill="none"/>`;
+    for (let i = 1; i < 4; i += 1) g += thin(I(i, 0, 0), I(i, 4, 0)) + thin(I(0, i, 0), I(4, i, 0)) + thin(I(i, 4, 0), I(i, 4, 4)) + thin(I(0, 4, i), I(4, 4, i)) + thin(I(4, i, 0), I(4, i, 4)) + thin(I(4, 0, i), I(4, 4, i));
+    g += seg(I(0, 1, 0), I(4, 1, 0), false, 2.4) + seg(I(0, 1, 0), I(0, 4, 4), true, 2.2) + seg(I(4, 1, 0), I(4, 4, 4), true, 2.2) + seg(I(0, 4, 4), I(4, 4, 4), true, 2.2)
+      + dot("ga", I(0, 1, 0), "가", -22, -4) + dot("na", I(4, 1, 0), "나", 8, 6) + dot("da", I(0, 4, 4), "다", -26, 6) + dot("ra", I(4, 4, 4), "라", 4, 22) + `<g data-geo="330,30,34"></g>`;
+    entries["6-2s-u3-e4-example-1"] = {
+      prompt: P("오른쪽 그림과 같이 크기가 같은 정육면체 모양의 쌓기나무를 쌓아 입체도형을 만들었다. 작은 정육면체의 꼭짓점 가, 나, 다, 라 네 곳을 지나는 평면으로 잘랐을 때, 잘려진 쌓기나무는 모두 몇 개인가?")
+        + svg("0 0 640 372", "한 모서리에 쌓기나무 4개씩 쌓은 정육면체와 네 꼭짓점 가, 나, 다, 라", g, 640, "e4-example-1"),
+      answer: "24개",
+      solution: P("쌓기나무는 한 모서리에 4개씩 쌓았다. 가와 나는 윗면에서 같은 쪽 끝으로부터 한 칸 떨어진 변 위에 있고, 다와 라는 아랫면 모서리의 끝에 있다.")
+        + P("자른 면은 왼쪽에서 오른쪽까지 모양이 같으므로 한 줄에서 잘린 쌓기나무를 센다. 한 줄에서 잘린 쌓기나무는 6개이고 줄이 4개이므로 6×4 = 24개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 예제 4-3: 5×5×5 정육면체의 색칠한 부분을 반대편까지 모두 뺄 때 남는 쌓기나무.
+  (function () {
+    const front = [[1, 3], [2, 2], [3, 1]];            // [x, z]  (앞면 칸의 위치)
+    const right = [[2, 3], [2, 2], [1, 1], [3, 1]];    // [y(앞→뒤), z]
+    const top = [[2, 1], [1, 2], [2, 2], [3, 2]];      // [x, y(앞→뒤)]
+    const rem = new Set();
+    front.forEach(([x, z]) => { for (let y = 0; y < 5; y += 1) rem.add([x, y, z].join()); });
+    right.forEach(([y, z]) => { for (let x = 0; x < 5; x += 1) rem.add([x, y, z].join()); });
+    top.forEach(([x, y]) => { for (let z = 0; z < 5; z += 1) rem.add([x, y, z].join()); });
+    if (rem.size !== 42 || 125 - rem.size !== 83) throw new Error("3단원 예제 4-3 계산 불일치");
+    const s = 40, P3d = oblique(30, 250, s, 20, 16), dark = "#444";
+    let g = "";
+    const cellFace = (pts, fill, extra) => poly(pts, fill, extra);
+    for (let x = 0; x < 5; x += 1) for (let y = 0; y < 5; y += 1) {
+      const d = top.some(t => t[0] === x && t[1] === y);
+      g += cellFace([P3d(x, y, 5), P3d(x + 1, y, 5), P3d(x + 1, y + 1, 5), P3d(x, y + 1, 5)], d ? dark : "#fff", d ? ` data-dark="top-${x}-${y}"` : "");
+    }
+    for (let y = 0; y < 5; y += 1) for (let z = 0; z < 5; z += 1) {
+      const d = right.some(t => t[0] === y && t[1] === z);
+      g += cellFace([P3d(5, y, z), P3d(5, y + 1, z), P3d(5, y + 1, z + 1), P3d(5, y, z + 1)], d ? dark : "#d8d8d8", d ? ` data-dark="right-${y}-${z}"` : "");
+    }
+    for (let x = 0; x < 5; x += 1) for (let z = 0; z < 5; z += 1) {
+      const d = front.some(t => t[0] === x && t[1] === z);
+      g += cellFace([P3d(x, 0, z), P3d(x + 1, 0, z), P3d(x + 1, 0, z + 1), P3d(x, 0, z + 1)], d ? dark : "#fff", d ? ` data-dark="front-${x}-${z}"` : "");
+    }
+    const centers = [...front.map(([x, z]) => ["front", x, z, P3d(x + .5, 0, z + .5)]), ...right.map(([y, z]) => ["right", y, z, P3d(5, y + .5, z + .5)]), ...top.map(([x, y]) => ["top", x, y, P3d(x + .5, y + .5, 5)])];
+    g += centers.map(([f, a1, b1, q]) => `<circle data-ctr="${f}-${a1}-${b1}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1" fill="none"/>`).join("");
+    g += `<g data-cubeinfo="5x5x5"></g>`;
+    entries["6-2s-u3-e4-example-3"] = {
+      prompt: P("오른쪽 그림과 같이 크기가 같은 정육면체 모양의 쌓기나무를 쌓아서 큰 정육면체를 만들었다. 색칠한 부분의 쌓기나무를 반대편 끝까지 모두 뺀다면 남아 있는 쌓기나무는 모두 몇 개인가?")
+        + svg("0 0 420 300", "한 모서리에 쌓기나무 5개씩 쌓은 정육면체와 앞면·오른쪽 면·윗면의 색칠한 부분", g, 420, "e4-example-3"),
+      answer: "83개",
+      solution: P("쌓기나무는 한 모서리에 5개씩이므로 모두 5×5×5 = 125개이다.")
+        + P("색칠한 부분을 반대편까지 뺀 쌓기나무는 아래층부터 4개, 15개, 9개, 10개, 4개로 모두 42개이다. 따라서 남아 있는 쌓기나무는 125−42 = 83개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 개념탐구 1: 위에서 본 모양(수)에서 앞쪽·뒤쪽·왼쪽·오른쪽에서 본 모양을 그린다.
+  (function () {
+    const h = Array.from({ length: 6 }, () => Array(6).fill(0));
+    [[1, 2, 1], [2, 1, 2], [2, 2, 3], [2, 3, 4], [2, 4, 1], [3, 0, 1], [3, 1, 1], [3, 2, 2], [3, 3, 2], [4, 3, 1]].forEach(([r, c, v]) => { h[r][c] = v; });
+    const trim = a => { let i = 0, j = a.length; while (i < j && a[i] === 0) i += 1; while (j > i && a[j - 1] === 0) j -= 1; return a.slice(i, j); };
+    const frontV = trim(frontView(h)), backV = [...frontV].reverse();
+    const rightV = trim(sideView(h)), leftV = [...rightV].reverse();
+    if (frontV.join() !== "1,2,3,4,1" || backV.join() !== "1,4,3,2,1" || leftV.join() !== "1,4,2,1" || rightV.join() !== "1,2,4,1") throw new Error("3단원 개념탐구 1 계산 불일치");
+    const cells = [];
+    h.forEach((row, r) => row.forEach((v, c) => { if (v) cells.push([r, c, v]); }));
+    const fills = v => bottomFills(v, 5);
+    const body = answered => topShape("top", 60, 40, cells, 28, "#d9d9d9") + text(144, 30, "뒤쪽", 14) + text(144, 232, "앞쪽", 14) + text(30, 132, "왼쪽", 13) + text(262, 132, "오른쪽", 13)
+      + grid("view-front", 300, 30, 6, 5, 24, answered ? fills(frontV) : []) + text(372, 175, "앞쪽", 14)
+      + grid("view-back", 480, 30, 6, 5, 24, answered ? fills(backV) : []) + text(552, 175, "뒤쪽", 14)
+      + grid("view-left", 300, 205, 6, 5, 24, answered ? fills(leftV) : []) + text(372, 350, "왼쪽", 14)
+      + grid("view-right", 480, 205, 6, 5, 24, answered ? fills(rightV) : []) + text(552, 350, "오른쪽", 14);
+    entries["6-2s-u3-e1-exploration"] = {
+      prompt: P("오른쪽 그림은 쌓기나무로 만든 입체도형을 위에서 본 모양을 그린 후, 그 위에 쌓은 쌓기나무의 개수를 적은 것이다. 이 입체도형을 각각 앞쪽, 뒤쪽, 왼쪽, 오른쪽에서 보았을 때의 모양을 그려라.")
+        + svg("0 0 640 365", "위에서 본 모양과 앞쪽·뒤쪽·왼쪽·오른쪽에서 본 모양을 그릴 빈 모눈", body(false), 640, "e1-exploration"),
+      answer: "앞쪽 1·2·3·4·1칸, 뒤쪽 1·4·3·2·1칸, 왼쪽 1·4·2·1칸, 오른쪽 1·2·4·1칸 높이",
+      answerVisual: svg("0 0 640 365", "앞쪽·뒤쪽·왼쪽·오른쪽에서 본 모양", body(true), 640),
+      solution: P("앞쪽에서는 세로줄마다 가장 높은 쌓기나무만 보이므로 왼쪽부터 1, 2, 3, 4, 1개이다. 뒤쪽에서 보면 좌우가 바뀌어 1, 4, 3, 2, 1개이다.")
+        + P("오른쪽에서는 앞쪽 가로줄부터 가장 높은 수를 읽으면 1, 2, 4, 1개이고, 왼쪽에서는 뒤쪽 가로줄부터 읽어 1, 4, 2, 1개이다."),
+      contract: "multi-view-drawing"
+    };
+  })();
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;
