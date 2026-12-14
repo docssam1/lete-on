@@ -125,11 +125,12 @@
     { sourceItemId: "6-2s-u2-practice-29-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 그림은 원본과 나란히 대조(compare). 안쪽 직사각형 속 가는 선과 굵은 가위표는 필기로 보고 그리지 않음." },
     { sourceItemId: "6-2s-u2-practice-34-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 그림의 직사각형 위 3.2 표시와 곱셈 필기는 필기로 보고 그리지 않음." },
     { sourceItemId: "6-2s-u2-practice-35-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 그림 위 15.4cm 표시 옆의 필기 덧표시는 그리지 않음." },
-    { sourceItemId: "6-2s-u2-practice-36-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 넓이 수 일부가 동그라미에 가렸으나 필기 계산줄과 정수 결과로 확정함." }
+    { sourceItemId: "6-2s-u2-practice-36-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 넓이 수 일부가 동그라미에 가렸으나 필기 계산줄과 정수 결과로 확정함." },
+    { sourceItemId: "6-2s-u2-practice-117-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 그림은 원본과 나란히 대조(compare). 점 ㄷ의 글자는 그림에서 가려 문장의 선분 ㅁㄷ을 따라 큰 직사각형의 오른쪽 아래 꼭짓점에 붙임. 세 변 1.8·2.4·3으로 직각삼각형 관계도 확인." }
   ];
   const integrityPatch = {};
   function apply() {
-    if (items.length !== 114 || new Set(items.map(item => item.sourceItemId)).size !== 114) throw new Error("Sonnet2 U2 검수 묶음은 94개 문항이어야 합니다.");
+    if (items.length !== 115 || new Set(items.map(item => item.sourceItemId)).size !== 115) throw new Error("Sonnet2 U2 검수 묶음은 94개 문항이어야 합니다.");
     for (const item of items) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
     const semester = root.HSE_CURRICULUM?.semesters.find(item => item.id === "6-2");
     if (!semester) throw new Error("6-2 실력 Sonnet2 U2 검수는 6-2 교육과정 뒤에 불러와야 합니다.");
