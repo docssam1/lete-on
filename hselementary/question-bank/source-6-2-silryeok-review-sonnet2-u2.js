@@ -116,11 +116,16 @@
     { sourceItemId: "6-2s-u2-practice-82-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "ordered-pair", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 소문항 두 값의 답을 책의 상자 답으로 확인." },
     { sourceItemId: "6-2s-u2-practice-88-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "ordered-pair", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 소문항 두 값의 답을 책의 상자 답으로 확인." },
     { sourceItemId: "6-2s-u2-practice-98-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 「25%」의 % 기호는 펜 선에 가렸으나 필기 식(25/100)으로 확정. 필기 상자 답과 독립 계산 일치." },
-    { sourceItemId: "6-2s-u2-practice-102-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 책의 필기 상자 답은 독립 계산과 일치. 필기 계산줄은 중간 수(3600, 21510 등)가 틀린 필기 실수." }
+    { sourceItemId: "6-2s-u2-practice-102-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 책의 필기 상자 답은 독립 계산과 일치. 필기 계산줄은 중간 수(3600, 21510 등)가 틀린 필기 실수." },
+    { sourceItemId: "6-2s-u2-e3-example-1", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "mismatch", contract: "single-value", reason: releasedReason + " 지문의 요구 단위(m)를 원본 확대로 다시 확인. 책의 필기 답은 km 단위로 쓰여 요구 단위와 맞지 않아, 필기의 단위 환산 누락으로 보고 독립 계산을 답으로 함. 같은 문제는 심화판·경시판에서 찾지 못함." },
+    { sourceItemId: "6-2s-u2-e3-example-2", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "unclear", contract: "single-value", reason: releasedReason + " 책의 필기는 범위까지만 있고 최종 답이 없어 직접 풀었음: 범위 계산과 0부터 9까지 전부 대입하는 두 방법의 결과가 같음. 지문 속 식은 인쇄된 작은 글씨로 확인. 같은 문제는 심화판·경시판에서 찾지 못함." },
+    { sourceItemId: "6-2s-u2-e4-example-1", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "mismatch", contract: "multi-part", reason: releasedReason + " 같은 문제가 심화판 4-1에 있고(지문 같음) 심화판 필기 셋 모두 독립 계산과 일치. 실력 필기의 셋째 줄은 몫을 소수 첫째 자리까지 구해 「자연수 부분까지」 조건과 달라 필기 실수로 판단." },
+    { sourceItemId: "6-2s-u2-e4-example-3", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "mismatch", contract: "single-value", reason: releasedReason + " 지문(나누는 수·몫)을 원본 확대로 다시 확인. 책의 필기는 상자 답만 있고 계산줄이 없으며, 그 상자 값을 어떤 읽기로 바꿔도 조건에 맞지 않음(나머지가 나누는 수보다 커짐). 필기의 나머지 상한 실수로 보고 독립 계산을 답으로 함. 같은 문제는 심화판에서 찾지 못함." },
+    { sourceItemId: "6-2s-u2-e6-example-3", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "unclear", contract: "single-value", reason: releasedReason + " 책의 필기는 식 세우기까지만 있고 최종 답이 없어 직접 풀었음: 식 풀이와 대입 확인(0.1cm 간격 전수 계산)의 결과가 같음. 같은 문제는 심화판·경시판에서 찾지 못함." }
   ];
   const integrityPatch = {};
   function apply() {
-    if (items.length !== 105 || new Set(items.map(item => item.sourceItemId)).size !== 105) throw new Error("Sonnet2 U2 검수 묶음은 94개 문항이어야 합니다.");
+    if (items.length !== 110 || new Set(items.map(item => item.sourceItemId)).size !== 110) throw new Error("Sonnet2 U2 검수 묶음은 94개 문항이어야 합니다.");
     for (const item of items) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
     const semester = root.HSE_CURRICULUM?.semesters.find(item => item.id === "6-2");
     if (!semester) throw new Error("6-2 실력 Sonnet2 U2 검수는 6-2 교육과정 뒤에 불러와야 합니다.");

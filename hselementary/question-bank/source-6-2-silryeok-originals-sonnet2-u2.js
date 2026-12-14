@@ -640,6 +640,36 @@
       answer: "990명",
       solution: "<p>(□×0.6−90)+(□×0.3+270) = □<br>□×0.9+180 = □, □×0.1 = 180, 전체 학생 수 = 1800명<br>남학생 = 1800×0.6−90 = 990명</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u2-e3-example-1": {
+      prompt: base("6-2s-u2-e3-example-1"),
+      answer: "19179.5m",
+      solution: "<p>2시간 12분 = 2.2시간, 42.195km = 42195m<br>1시간에 달린 거리 = 42195 ÷ 2.2 = 19179.54…m<br>반올림하여 소수 첫째 자리까지 나타내면 19179.5m이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e3-example-2": {
+      prompt: base("6-2s-u2-e3-example-2"),
+      answer: "7개",
+      solution: "<p>몫을 반올림하여 소수 둘째 자리까지 5.17이면 몫은 5.165 이상 5.175 미만이다.<br>나누어지는 수는 7.4 × 5.165 = 38.221 이상, 7.4 × 5.175 = 38.295 미만이다.<br>38.2□5가 이 범위에 들려면 □ = 2, 3, 4, 5, 6, 7, 8이므로 모두 7개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e4-example-1": {
+      prompt: base("6-2s-u2-e4-example-1"),
+      answer: "566 … 6, 56 … 4.5, 5 … 4.35",
+      solution: "<p>3685 ÷ 6.5 = 566 … 6 (6.5 × 566 = 3679)<br>368.5 ÷ 6.5 = 56 … 4.5 (6.5 × 56 = 364)<br>36.85 ÷ 6.5 = 5 … 4.35 (6.5 × 5 = 32.5)</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u2-e4-example-3": {
+      prompt: base("6-2s-u2-e4-example-3"),
+      answer: "61.1",
+      solution: "<p>나누는 수 3.6, 몫 16이므로 3.6 × 16 = 57.6이다.<br>나머지는 나누는 수 3.6보다 작은 소수 한 자리 수이므로 가장 큰 나머지는 3.5이다.<br>어떤 수 중 가장 큰 수 = 57.6 + 3.5 = 61.1</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e6-example-3": {
+      prompt: base("6-2s-u2-e6-example-3"),
+      answer: "6cm",
+      solution: "<p>처음 한 변을 □cm라 하면 새 직사각형은 (□+2.5) × (□+3.4)이다.<br>(□+2.5)×(□+3.4) − □×□ = □×5.9 + 8.5 = 43.9<br>□ × 5.9 = 35.4, □ = 6cm이다. (확인: 8.5 × 9.4 − 36 = 43.9)</p>",
+      resultContract: "single-value"
     }
   });
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
