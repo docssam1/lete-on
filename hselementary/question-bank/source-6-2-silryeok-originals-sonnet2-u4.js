@@ -69,6 +69,12 @@
       solution: "<p>두 도형의 높이는 평행한 두 직선 사이의 거리로 같다. 이를 □라 하면 평행사변형의 넓이는 8×□이고 사다리꼴의 넓이는 (7+12)×□÷2이다. 따라서 8×□:19×□÷2=8:19÷2=16:19이다.</p>",
       resultContract: "single-value"
     },
+    "6-2s-u4-practice-12-original": {
+      prompt: "<p>다음 그림에서 평행사변형 ㄱㄴㄷㄹ을 두 부분으로 나누었다. ㉮와 ㉯의 넓이의 비가 7:3일 때, 선분 ㄱㅁ과 선분 ㅁㄹ의 길이의 비를 간단한 자연수의 비로 나타내어라.</p><svg viewBox=\"0 0 260 140\" role=\"img\" aria-label=\"평행사변형 ㄱㄴㄷㄹ의 변 ㄱㄹ 위의 점 ㅁ과 꼭짓점 ㄷ을 이은 선분으로 사다리꼴 ㉮와 삼각형 ㉯로 나눈 그림\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:250px;height:auto;display:block;margin:8px auto;font-family:inherit\"><polygon points=\"70,24 236,24 206,114 41,114\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"24\" x2=\"206\" y2=\"114\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"60\" y=\"19\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄱ</text><text x=\"137\" y=\"17\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㅁ</text><text x=\"238\" y=\"19\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄹ</text><text x=\"26\" y=\"126\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄴ</text><text x=\"209\" y=\"129\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄷ</text><text x=\"88\" y=\"74\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉮</text><text x=\"176\" y=\"54\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉯</text></svg>",
+      answer: "2:3",
+      solution: "<p>선분 ㄱㅁ을 □, 선분 ㅁㄹ을 △라 하면 선분 ㄴㄷ=선분 ㄱㄹ=□+△이다. 높이를 같은 길이로 놓으면 ㉮=(□+□+△)×높이÷2, ㉯=△×높이÷2이다. ㉮:㉯=7:3이므로 (□+□+△)×3=△×7이다. □×6+△×3=△×7이므로 □×6=△×4, □:△=4:6=2:3이다.</p>",
+      resultContract: "single-value"
+    },
     "6-2s-u4-practice-13-original": {
       prompt: "<p>같은 일을 하는 데 윤주는 7일, 명구는 5일이 걸렸다. 윤주와 명구가 하루에 하는 일의 양의 비를 간단한 자연수의 비로 나타내어라.</p>",
       answer: "5:7",
@@ -81,11 +87,23 @@
       solution: "<p>5월의 가격을 1이라 하면 6월은 1×1.1=1.1, 7월은 1.1×1.1=1.21이다. 5월:7월=1:1.21=100:121이다.</p>",
       resultContract: "single-value"
     },
+    "6-2s-u4-practice-15-original": {
+      prompt: "<p>준석이의 나이와 아버지의 나이의 비는 2:7이고, 나이 차는 30살이다. 올해부터 6년 후 준석이의 나이와 아버지의 나이의 비를 간단한 자연수의 비로 나타내어라.</p>",
+      answer: "3:8",
+      solution: "<p>나이 차 30살은 7-2=5칸이므로 한 칸은 6살이다. 올해 준석이는 12살, 아버지는 42살이다. 6년 후에는 준석이가 18살, 아버지가 48살이므로 18:48=3:8이다.</p>",
+      resultContract: "single-value"
+    },
     "6-2s-u4-practice-16-original": {
       prompt: "<p>어느 장난감 뽑기 기계는 9개의 장난감을 뽑았을 때 6개의 레어템이 나온다고 한다. 이와 같은 비율로 레어템이 나온다고 할 때, 100개의 레어템을 얻기 위해서는 몇 개의 장난감을 뽑아야 하겠는가?</p>",
       answer: "150개",
       solution: "<p>장난감 수와 레어템 수의 비가 9:6이므로 9:6=□:100이다. 6×□=9×100=900이므로 □=150이다.</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u4-practice-17-original": {
+      prompt: "<p>다음 비례식에서 □ 안에 알맞은 수를 구하여라.</p><p>(1) 7 : □ = 11.2 : 16</p><p>(2) <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span> : <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 2\"><span>2</span><span>7</span></span> = <span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 3분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span> : □</p><p>(3) 7.2 : 5.54 + □ = 28.8 : 36</p><p>(4) <span class=\"math-fraction\" role=\"img\" aria-label=\"20분의 7\"><span>7</span><span>20</span></span> : <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span> = 28 : □ − 3</p><p>(5) □ − 2 : 11 = 3 : 2</p><p>(6) <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 5\"><span>5</span><span>7</span></span> : 0.125 = 320 : 50 + □</p>",
+      answer: "(1) 10, (2) 2, (3) 3.46, (4) 23, (5) 18.5, (6) 6",
+      solution: "<p>(1) 11.2×□=7×16=112이므로 □=10이다. (2) <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 2\"><span>2</span><span>7</span></span>=7:6이므로 <span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 3분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>에서 □=<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>×6÷7=2이다. (3) 28.8:36=4:5이므로 7.2:9이다. 5.54+□=9에서 □=3.46이다. (4) <span class=\"math-fraction\" role=\"img\" aria-label=\"20분의 7\"><span>7</span><span>20</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=7:5이므로 28:20이다. □-3=20에서 □=23이다. (5) 3:2에서 □-2:11=16.5:11이므로 □-2=16.5, □=18.5이다. (6) <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 5\"><span>5</span><span>7</span></span>:0.125=<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 40\"><span>40</span><span>7</span></span>이므로 320:56이다. 50+□=56에서 □=6이다.</p>",
+      resultContract: "multi-part"
     },
     "6-2s-u4-practice-18-original": {
       prompt: "<p>다음 비례식에서 □에 알맞은 수를 구하여라.</p><p>(1) 5×□+20 : 3×□+30 = 3 : 2</p><p>(2) 3×□+12 : □+1 = 9 : 2</p><p>(3) 8×□−7 : 5×□−3 = 3 : 2</p><p>(4) 7×□+14 : 5×□−10 = 9 : 5</p><p>(5) 5×□+6 : 4×□−9 = 3 : 2</p>",
@@ -195,6 +213,18 @@
       solution: "<p>가로의 비 4:3, 세로의 비 2:3이므로 넓이의 비는 (4×2):(3×3)=8:9이다. ㉮의 넓이 120cm²가 8이므로 1은 15cm²이고, ㉯의 넓이는 15×9=135cm²이다.</p>",
       resultContract: "single-value"
     },
+    "6-2s-u4-practice-37-original": {
+      prompt: "<p>직선 가와 직선 나는 서로 평행하다. 직사각형 ㉮와 삼각형 ㉯의 넓이의 비는 3:4이고 삼각형 ㉯와 사다리꼴 ㉰의 넓이의 비는 2:3이다. 사다리꼴 ㉰의 아랫변이 22cm일 때 윗변은 몇 cm인가?</p><svg viewBox=\"0 0 320 112\" role=\"img\" aria-label=\"서로 평행한 직선 가와 나 사이에 직사각형 ㉮, 삼각형 ㉯, 사다리꼴 ㉰가 놓인 그림. 직사각형의 밑변은 6cm, 사다리꼴의 아랫변은 22cm\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;height:auto;display:block;margin:8px auto;font-family:inherit\"><line x1=\"18\" y1=\"20\" x2=\"305\" y2=\"20\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"18\" y1=\"90\" x2=\"305\" y2=\"90\" stroke=\"#222\" stroke-width=\"1.5\"/><rect x=\"42\" y=\"20\" width=\"29\" height=\"70\" fill=\"#d4d4d4\" stroke=\"#222\" stroke-width=\"1.5\"/><polygon points=\"123,20 85,90 161,90\" fill=\"#d4d4d4\" stroke=\"#222\" stroke-width=\"1.5\"/><polygon points=\"176,20 186,20 281,90 176,90\" fill=\"#d4d4d4\" stroke=\"#222\" stroke-width=\"1.5\"/><path d=\"M42 94Q56 104 71 94\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\"/><path d=\"M176 94Q228 108 281 94\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\"/><text x=\"5\" y=\"24\" font-size=\"11\" fill=\"#222\" stroke=\"none\">가</text><text x=\"5\" y=\"94\" font-size=\"11\" fill=\"#222\" stroke=\"none\">나</text><text x=\"40\" y=\"109\" font-size=\"10\" fill=\"#222\" stroke=\"none\">6 cm</text><text x=\"208\" y=\"110\" font-size=\"10\" fill=\"#222\" stroke=\"none\">22 cm</text><text x=\"50\" y=\"58\" font-size=\"11\" fill=\"#222\" stroke=\"none\">㉮</text><text x=\"116\" y=\"76\" font-size=\"11\" fill=\"#222\" stroke=\"none\">㉯</text><text x=\"190\" y=\"70\" font-size=\"11\" fill=\"#222\" stroke=\"none\">㉰</text></svg>",
+      answer: "2cm",
+      solution: "<p>두 직선 사이의 거리를 □라 하면 직사각형 ㉮의 넓이는 6×□이다. ㉮:㉯=3:4이므로 ㉯=6×□÷3×4=8×□이고, ㉯:㉰=2:3이므로 ㉰=8×□÷2×3=12×□이다. 사다리꼴 ㉰의 넓이는 (윗변+22)×□÷2=12×□이므로 윗변+22=24, 윗변은 24-22=2cm이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-38-original": {
+      prompt: "<p>오른쪽 그림에서 ㉠과 ㉡의 길이의 비는 2:11이고, ㉢의 길이는 ㉡의 길이의 <span class=\"math-fraction\" role=\"img\" aria-label=\"55분의 18\"><span>18</span><span>55</span></span>이다. ㉢의 길이가 9cm일 때 ㉠과 ㉡의 길이의 합은 몇 cm인지 소수로 나타내어라.</p><svg viewBox=\"0 0 240 252\" role=\"img\" aria-label=\"항아리 그림. 입구의 너비를 ㉠, 항아리의 높이를 ㉡, 바닥의 너비를 ㉢이라 표시했다\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:230px;height:auto;display:block;margin:8px auto;font-family:inherit\"><path d=\"M92 40L128 40L128 52C150 56 160 72 158 95C156 130 140 175 134 200L134 208L86 208L86 200C80 175 64 130 62 95C60 72 70 56 92 52Z\" fill=\"#2a2a2a\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"92\" y1=\"30\" x2=\"128\" y2=\"30\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"92\" y1=\"25\" x2=\"92\" y2=\"35\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"128\" y1=\"25\" x2=\"128\" y2=\"35\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"196\" y1=\"40\" x2=\"196\" y2=\"208\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"40\" x2=\"202\" y2=\"40\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"208\" x2=\"202\" y2=\"208\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"86\" y1=\"222\" x2=\"134\" y2=\"222\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"86\" y1=\"217\" x2=\"86\" y2=\"227\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"134\" y1=\"217\" x2=\"134\" y2=\"227\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"104\" y=\"20\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉠</text><text x=\"206\" y=\"128\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉡</text><text x=\"104\" y=\"244\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉢</text></svg>",
+      answer: "32.5cm",
+      solution: "<p>㉡×<span class=\"math-fraction\" role=\"img\" aria-label=\"55분의 18\"><span>18</span><span>55</span></span>=9이므로 ㉡=9÷<span class=\"math-fraction\" role=\"img\" aria-label=\"55분의 18\"><span>18</span><span>55</span></span>=9×<span class=\"math-fraction\" role=\"img\" aria-label=\"18분의 55\"><span>55</span><span>18</span></span>=27.5cm이다. ㉠:㉡=2:11이므로 ㉠=27.5÷11×2=5cm이다. ㉠과 ㉡의 합은 5+27.5=32.5cm이다.</p>",
+      resultContract: "single-value"
+    },
     "6-2s-u4-practice-39-original": {
       prompt: "<p>올해 민지의 나이는 12살이고, 아버지의 나이는 38살이다. 민지와 아버지 나이의 비율이 <span class=\"math-fraction\" role=\"img\" aria-label=\"21분의 8\"><span>8</span><span>21</span></span>이 되는 가장 가까운 해는 몇 년 후인가?</p>",
       answer: "4년 후",
@@ -213,10 +243,22 @@
       solution: "<p>공깃돌은 모두 21+19=40개이고 주고받아도 합은 변하지 않는다. 5:3에서 수정이는 40÷8×5=25개이다. 수정이가 처음 21개였으므로 25−21=4개를 받았다.</p>",
       resultContract: "single-value"
     },
+    "6-2s-u4-practice-42-original": {
+      prompt: "<p>연속하는 5개의 3의 배수 중에서 가장 작은 수와 가장 큰 수의 비가 9 : 10일 때, 가장 작은 수를 구하여라.</p>",
+      answer: "108",
+      solution: "<p>연속하는 3의 배수 5개는 3씩 커지므로 가장 큰 수는 가장 작은 수보다 3×4=12 크다. 가장 작은 수를 □라 하면 □:(□+12)=9:10이므로 □×10=(□+12)×9, □×10=□×9+108이다. 따라서 □=108이다. (108, 111, 114, 117, 120)</p>",
+      resultContract: "single-value"
+    },
     "6-2s-u4-practice-43-original": {
       prompt: "<p>가로와 세로의 길이의 비가 4:7인 직사각형이 있다. 가로와 세로의 길이를 각각 8cm, 5cm씩 늘려 새로운 직사각형을 만들었더니 가로와 세로의 길이의 비가 4:5인 직사각형이 되었다. 처음 직사각형의 넓이는 몇 cm<sup>2</sup>인가?</p>",
       answer: "175cm²",
       solution: "<p>처음 가로를 4×□, 세로를 7×□라 하면 (4×□+8):(7×□+5)=4:5이다. (4×□+8)×5=(7×□+5)×4에서 20×□+40=28×□+20이므로 8×□=20, □=2.5이다. 가로는 10cm, 세로는 17.5cm이므로 넓이는 10×17.5=175cm²이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-44-original": {
+      prompt: "<p>작년에 정수네 밭에서 수확한 콩과 옥수수 양의 비는 5:3이었다. 올해는 작년보다 옥수수는 120kg 더 수확하였고 콩은 25kg 더 수확하였다. 올해 정수네 밭에서 수확한 옥수수와 콩의 양의 비가 6:5일 때, 작년에 수확한 옥수수는 몇 kg인가?</p>",
+      answer: "90kg",
+      solution: "<p>작년 콩을 5×□, 옥수수를 3×□라 하면 올해 옥수수는 3×□+120, 콩은 5×□+25이다. 올해 옥수수:콩=6:5이므로 (3×□+120)×5=(5×□+25)×6이다. 15×□+600=30×□+150에서 15×□=450, □=30이다. 작년 옥수수는 3×30=90kg이다.</p>",
       resultContract: "single-value"
     },
     "6-2s-u4-practice-45-original": {
@@ -297,6 +339,12 @@
       solution: "<p>(1) 가:다=3:12, 나:다=8:12이므로 가:나:다=3:8:12이다. (2) 나를 5와 4의 최소공배수 20으로 맞추면 가:나=24:20, 나:다=20:35이므로 24:20:35이다. (3) 다를 5와 4의 최소공배수 20으로 맞추면 가:다=12:20, 나:다=25:20이므로 12:25:20이다. (4) 가:나=2.5:3=5:6=45:54, 가:다=<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>=9:10=45:50이므로 45:54:50이다.</p>",
       resultContract: "multi-part"
     },
+    "6-2s-u4-practice-60-original": {
+      prompt: "<p>다음을 보고 ㉮:㉯:㉰를 간단한 자연수의 연비로 나타내어라.</p><div style=\"text-align:center\">㉮×5=㉯×3, ㉯×8=㉰×7</div>",
+      answer: "21:35:40",
+      solution: "<p>㉮×5=㉯×3이므로 ㉮:㉯=3:5이고, ㉯×8=㉰×7이므로 ㉯:㉰=7:8이다. ㉯를 5와 7의 최소공배수 35로 맞추면 ㉮:㉯=21:35, ㉯:㉰=35:40이다. 따라서 ㉮:㉯:㉰=21:35:40이다.</p>",
+      resultContract: "ordered-list"
+    },
     "6-2s-u4-practice-61-original": {
       prompt: "<p>다음을 보고 ㉮ : ㉯ : ㉰를 간단한 자연수의 연비로 나타내어라.</p><div style=\"text-align:center\">㉮ × <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span> = ㉯ × <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>,　㉯ × <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span> = ㉰ × <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></div>",
       answer: "8:10:15",
@@ -308,6 +356,12 @@
       answer: "35:42:48",
       solution: "<p>호두:땅콩=<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>:1=5:6이고, 땅콩:아몬드=0.875:1=<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 7\"><span>7</span><span>8</span></span>:1=7:8이다. 땅콩을 6과 7의 최소공배수 42로 맞추면 호두:땅콩=35:42, 땅콩:아몬드=42:48이므로 호두:땅콩:아몬드=35:42:48이다.</p>",
       resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-63-original": {
+      prompt: "<p>가 : 나 = 40 : □, 나 : 다 = 28 : △일 때, 가 : 나 : 다 = 32 : 12 : 15이다. □ + △의 값을 구하여라.</p>",
+      answer: "50",
+      solution: "<p>가:나=32:12=40:□이므로 32×□=40×12, □=15이다. 나:다=12:15=28:△이므로 12×△=28×15, △=35이다. □+△=15+35=50이다.</p>",
+      resultContract: "single-value"
     },
     "6-2s-u4-practice-64-original": {
       prompt: "<p><span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 3분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span> × ㉠ = 2 × ㉡ = 0.75 × ㉢이라 할 때 ㉠ : ㉡ : ㉢을 간단한 자연수의 연비로 나타내어라.</p>",
@@ -513,6 +567,12 @@
       solution: "<p>선분 ㄱㄴ을 24칸으로 놓는다. ㄱㄷ:ㄷㄴ=7:5=14:10이므로 ㄱㄷ은 14칸이고, ㄱㄹ:ㄹㄴ=5:3=15:9이므로 ㄱㄹ은 15칸이다. 따라서 ㄷㄹ는 15-14=1칸이고 이것이 2cm이다. 선분 ㄱㄴ은 24칸이므로 24×2=48cm이다.</p>",
       resultContract: "single-value"
     },
+    "6-2s-u4-practice-98-original": {
+      prompt: "<p>오른쪽 평행사변형에서 가와 나의 넓이의 비는 3:4이다. ㉠의 길이를 구하여라.</p><svg viewBox=\"0 0 260 165\" role=\"img\" aria-label=\"평행사변형을 선분으로 사다리꼴 가와 나로 나눈 그림. 윗변은 21cm이고 오른쪽 부분의 윗변은 16cm. 가의 아랫변을 ㉠이라 표시했다\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:250px;height:auto;display:block;margin:8px auto;font-family:inherit\"><polygon points=\"100,30 226,30 176,120 50,120\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"130\" y1=\"30\" x2=\"121\" y2=\"120\" stroke=\"#222\" stroke-width=\"1.5\"/><path d=\"M100 26Q163 8 226 26\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\"/><path d=\"M50 124Q85 140 121 124\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\"/><text x=\"146\" y=\"16\" font-size=\"11\" fill=\"#222\" stroke=\"none\">21 cm</text><text x=\"160\" y=\"52\" font-size=\"10\" fill=\"#222\" stroke=\"none\">16 cm</text><text x=\"80\" y=\"86\" font-size=\"13\" fill=\"#222\" stroke=\"none\">가</text><text x=\"160\" y=\"90\" font-size=\"13\" fill=\"#222\" stroke=\"none\">나</text><text x=\"78\" y=\"155\" font-size=\"13\" fill=\"#222\" stroke=\"none\">㉠</text></svg>",
+      answer: "13cm",
+      solution: "<p>평행사변형의 윗변 21cm, 아랫변 21cm이다. 나의 윗변이 16cm이므로 가의 윗변은 21-16=5cm이고, 가의 아랫변이 ㉠이므로 나의 아랫변은 21-㉠이다. 높이가 같으므로 넓이의 비는 (윗변+아랫변)의 비와 같다. (5+㉠):(16+21-㉠)=3:4이므로 (5+㉠)×4=(37-㉠)×3, 20+㉠×4=111-㉠×3, ㉠×7=91, ㉠=13cm이다.</p>",
+      resultContract: "single-value"
+    },
     "6-2s-u4-practice-99-original": {
       prompt: "<p>다음 직사각형에서 선분 ㄱㅁ과 선분 ㅁㄹ의 길이의 비가 <span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 2분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span> : <span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 3분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span>일 때, 사다리꼴 가와 나의 넓이를 간단한 자연수의 비로 나타내어라.</p><svg viewBox=\"0 0 260 160\" role=\"img\" aria-label=\"직사각형 ㄱㄹㄷㄴ의 윗변 위의 점 ㅁ과 아랫변 위의 점 ㅂ을 이은 선분으로 사다리꼴 가와 나로 나눈 그림. ㄴㅂ은 9cm, ㅂㄷ은 5cm\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:260px;height:auto;display:block;margin:8px auto;font-family:inherit\"><rect x=\"40\" y=\"30\" width=\"180\" height=\"80\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.5\"/><polygon points=\"117,30 220,30 220,110 156,110\" fill=\"#d0d0d0\" stroke=\"#222\" stroke-width=\"1.5\"/><path d=\"M40 115Q98 126 156 115\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\" stroke-dasharray=\"1 3\"/><path d=\"M158 115Q189 126 220 115\" stroke=\"#222\" stroke-width=\"1\" stroke-dasharray=\"3 3\" fill=\"none\" stroke-dasharray=\"1 3\"/><text x=\"28\" y=\"26\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄱ</text><text x=\"113\" y=\"25\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㅁ</text><text x=\"222\" y=\"26\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄹ</text><text x=\"26\" y=\"122\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄴ</text><text x=\"153\" y=\"129\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㅂ</text><text x=\"224\" y=\"122\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄷ</text><text x=\"78\" y=\"76\" font-size=\"13\" fill=\"#222\" stroke=\"none\">가</text><text x=\"176\" y=\"76\" font-size=\"13\" fill=\"#222\" stroke=\"none\">나</text><text x=\"82\" y=\"139\" font-size=\"11\" fill=\"#222\" stroke=\"none\">9 cm</text><text x=\"172\" y=\"139\" font-size=\"11\" fill=\"#222\" stroke=\"none\">5 cm</text></svg>",
       answer: "15:13",
@@ -656,6 +716,72 @@
       answer: "15:10:18",
       solution: "<p>가의 들이를 □, 나의 들이를 △라 하면 가의 물은 □×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>, 나의 물은 △×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>이고 비가 5:4이다. □×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>×4=△×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>×5에서 □×2=△×3이므로 가:나=3:2=30:20이다. 이때 가의 물은 15, 나의 물은 12이므로 물의 합은 27이다. 다의 들이의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>가 27이므로 다는 27÷<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>=36이다. 따라서 가:나:다=30:20:36=15:10:18이다.</p>",
       resultContract: "ordered-list"
+    },
+    "6-2s-u4-e2-example-3": {
+      prompt: "<p>은수는 가지고 있던 철사의 <span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 5\"><span>5</span><span>8</span></span>를 사용하고, 석재는 가지고 있던 철사의 <span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 7\"><span>7</span><span>12</span></span>을 사용하였더니 은수와 석재에게 남은 철사의 비가 5:7이었다. 은수와 석재가 처음에 가지고 있던 철사의 비를 간단한 자연수의 비로 나타내어라.</p>",
+      answer: "50:63",
+      solution: "<p>은수에게 남은 철사는 은수×<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 3\"><span>3</span><span>8</span></span>, 석재에게 남은 철사는 석재×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 5\"><span>5</span><span>12</span></span>이다. 남은 철사의 비가 5:7이므로 은수×<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 3\"><span>3</span><span>8</span></span>×7=석재×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 5\"><span>5</span><span>12</span></span>×5이다. 은수×<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 21\"><span>21</span><span>8</span></span>=석재×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 25\"><span>25</span><span>12</span></span>이므로 은수:석재=<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 25\"><span>25</span><span>12</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 21\"><span>21</span><span>8</span></span>이다. 24를 곱하면 50:63이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e3-example-1": {
+      prompt: "<p>갑, 을, 병 세 명이 500m 달리기를 한다. 갑이 결승점을 지날 때 을은 450m 지점을 지나고 병은 480m 지점을 지났다. 을과 병이 일정한 빠르기로 계속 달린다면 병이 결승점을 지날 때 을은 몇 m 지점을 지나겠는가?</p>",
+      answer: "468 3/4m",
+      solution: "<p>갑이 결승점을 지날 때 을은 450m, 병은 480m를 달렸으므로 같은 시간에 달린 거리의 비 을:병=450:480=15:16이다. 빠르기가 일정하므로 병이 500m를 달릴 때 을이 달린 거리를 □라 하면 □:500=15:16이다. □=500×15÷16=<span class=\"math-mixed-number\" role=\"img\" aria-label=\"468와 4분의 3\"><span>468</span><span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span></span>m이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e3-example-2": {
+      prompt: "<p>1시간에 3분씩 빨리 가는 시계가 있다. 이 시계는 오후 ( )시 ( )분에 1시 30분을 가리키고 있었고, 그날 오후 5시에 정확한 시각을 가리키고 있었다. ( ) 안을 알맞게 채우시오.</p>",
+      answer: "오후 1시 40분",
+      solution: "<p>정확한 시각이 오후 5시일 때 시계도 5시이므로, 시계가 1시 30분을 가리킨 때부터 5시까지 시계는 3시간 30분=210분 갔다. 이 시계는 실제 60분에 63분이 가므로 실제로는 210×60÷63=200분=3시간 20분이 걸렸다. 따라서 그때의 실제 시각은 오후 5시 3시간 20분 전인 오후 1시 40분이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e5-exploration": {
+      prompt: "<p>(1) 갑과 을이 합하여 1200만 원을 투자하여 150만 원의 이익금을 얻었다. 이익금을 투자한 금액의 비로 비례배분 할 때, 갑이 받은 이익금이 90만 원이라면, 을이 투자한 금액은 얼마인가?</p><p>(2) 언니와 나, 동생이 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 3\"><span>3</span><span>8</span></span>의 연비로 돈을 내서 아버지 선물을 사기로 하였다. 언니가 낸 돈이 15000원일 때, 세 사람이 낸 돈의 합은 얼마인가?</p>",
+      answer: "(1) 480만 원, (2) 32500원",
+      solution: "<p>(1) 이익금은 투자한 금액의 비로 나누므로 갑의 투자금은 1200만 원의 90÷150=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>이다. 갑의 투자금은 1200×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>=720만 원이고, 을의 투자금은 1200-720=480만 원이다. (2) <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 3\"><span>3</span><span>8</span></span>에 8을 곱하면 6:4:3이다. 언니의 6칸이 15000원이므로 한 칸은 2500원이고, 세 사람이 낸 돈의 합은 2500×(6+4+3)=32500원이다.</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u4-e5-example-2": {
+      prompt: "<p>다음 수직선에서 선분 ㄱㄴ을 2:3으로 나눈 점이 점 ㄷ, 선분 ㄱㄴ을 3:7로 나눈 점이 점 ㄹ이다. 선분 ㄹㄷ의 길이가 4cm라면 선분 ㄱㄴ의 길이는 몇 cm인가?</p><svg viewBox=\"0 0 300 80\" role=\"img\" aria-label=\"선분 ㄱㄴ 위에 점 ㄹ과 점 ㄷ이 차례로 놓인 수직선\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:300px;height:auto;display:block;margin:8px auto;font-family:inherit\"><line x1=\"20\" y1=\"40\" x2=\"280\" y2=\"40\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"34\" x2=\"20\" y2=\"46\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"280\" y1=\"34\" x2=\"280\" y2=\"46\" stroke=\"#222\" stroke-width=\"1.5\"/><circle cx=\"98\" cy=\"40\" r=\"2.5\" fill=\"#222\"/><circle cx=\"124\" cy=\"40\" r=\"2.5\" fill=\"#222\"/><text x=\"14\" y=\"62\" font-size=\"12\" fill=\"#222\" stroke=\"none\">ㄱ</text><text x=\"276\" y=\"62\" font-size=\"12\" fill=\"#222\" stroke=\"none\">ㄴ</text><text x=\"93\" y=\"62\" font-size=\"12\" fill=\"#222\" stroke=\"none\">ㄹ</text><text x=\"119\" y=\"62\" font-size=\"12\" fill=\"#222\" stroke=\"none\">ㄷ</text></svg>",
+      answer: "40cm",
+      solution: "<p>선분 ㄱㄷ은 선분 ㄱㄴ의 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 2\"><span>2</span><span>5</span></span>, 선분 ㄱㄹ은 선분 ㄱㄴ의 <span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 3\"><span>3</span><span>10</span></span>이다. 선분 ㄹㄷ=ㄱㄷ-ㄱㄹ=ㄱㄴ×(<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 2\"><span>2</span><span>5</span></span>-<span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 3\"><span>3</span><span>10</span></span>)=ㄱㄴ×<span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 1\"><span>1</span><span>10</span></span>이고 이것이 4cm이므로 ㄱㄴ=4÷<span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 1\"><span>1</span><span>10</span></span>=40cm이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e5-example-4": {
+      prompt: "<p>오른쪽 그림에서 넓이가 54cm²인 사다리꼴 ㄱㄴㄷㄹ을 세 부분으로 나누었다. 선분 ㄴㅁ과 선분 ㅁㄹ의 길이의 비는 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 1\"><span>1</span><span>7</span></span>이고, 선분 ㄱㄹ과 선분 ㄴㄷ의 길이의 비는 2:2.5일 때, 삼각형 ㉮의 넓이를 구하여라.</p><svg viewBox=\"0 0 300 150\" role=\"img\" aria-label=\"넓이가 54cm²인 사다리꼴 ㄱㄴㄷㄹ을 선분 ㄴㄹ과 선분 ㄱㅁ으로 세 부분 ㉮, ㉯, ㉰로 나눈 그림. 점 ㅁ은 선분 ㄴㄹ 위에 있다\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;height:auto;display:block;margin:8px auto;font-family:inherit\"><polygon points=\"36,40 208,40 260,112 40,112\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"112\" x2=\"208\" y2=\"40\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"40\" x2=\"138\" y2=\"70\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"24\" y=\"38\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄱ</text><text x=\"212\" y=\"36\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄹ</text><text x=\"24\" y=\"126\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄴ</text><text x=\"264\" y=\"126\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㄷ</text><text x=\"135\" y=\"86\" font-size=\"11\" fill=\"#222\" stroke=\"none\">ㅁ</text><text x=\"66\" y=\"82\" font-size=\"12\" fill=\"#222\" stroke=\"none\">㉮</text><text x=\"119\" y=\"56\" font-size=\"12\" fill=\"#222\" stroke=\"none\">㉯</text><text x=\"176\" y=\"98\" font-size=\"12\" fill=\"#222\" stroke=\"none\">㉰</text></svg>",
+      answer: "14cm²",
+      solution: "<p>선분 ㄱㄹ:선분 ㄴㄷ=2:2.5=4:5이다. 높이를 □라 하면 사다리꼴의 넓이는 (4+5)×□÷2=54에서 □=12이고, 삼각형 ㄱㄴㄹ의 넓이는 4×12÷2=24cm²이다. ㄴㅁ:ㅁㄹ=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 1\"><span>1</span><span>7</span></span>=7:5이고 삼각형 ㉮와 ㉯는 높이가 같으므로 넓이의 비도 7:5이다. ㉮=24×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 7\"><span>7</span><span>12</span></span>=14cm²이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e6-exploration": {
+      prompt: "<p>현수, 병민, 성훈이가 4:7:5의 연비로 구슬을 가지고 있었다. 세 사람이 구슬치기를 한 후 구슬의 수를 연비로 나타내었더니 6:7:8이 되었다. 현수가 딴 구슬이 12개라면, 세 사람이 가지고 있는 구슬은 모두 몇 개인가?</p>",
+      answer: "336개",
+      solution: "<p>구슬치기를 해도 구슬의 전체 수는 같다. 현수가 처음 가진 구슬은 전체의 4÷16=<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>, 구슬치기 후에는 전체의 6÷21=<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 2\"><span>2</span><span>7</span></span>이다. 현수가 딴 구슬은 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 2\"><span>2</span><span>7</span></span>-<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"28분의 1\"><span>1</span><span>28</span></span>이고 이것이 12개이므로 전체는 12×28=336개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e6-example-1": {
+      prompt: "<p>신제품을 개발하는 데 ㉮ 회사는 3500만 원, ㉯ 회사는 ㉮ 회사가 투자한 금액의 <span class=\"math-mixed-number\" role=\"img\" aria-label=\"1와 5분의 1\"><span>1</span><span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span></span>배를 투자하였다. 신제품을 개발하여 얻은 이익금을 투자한 금액의 비로 나누어 각 회사의 투자금과 함께 돌려받기로 하였다. 전체 이익금이 8800만 원일 때 ㉮ 회사가 돌려받을 금액은 얼마인지 구하여라.</p>",
+      answer: "7500만 원",
+      solution: "<p>㉯ 회사의 투자금은 3500×<span class=\"math-mixed-number\" role=\"img\" aria-label=\"1와 5분의 1\"><span>1</span><span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span></span>=4200만 원이다. 투자금의 비는 ㉮:㉯=3500:4200=5:6이므로 ㉮ 회사의 이익금은 8800×<span class=\"math-fraction\" role=\"img\" aria-label=\"11분의 5\"><span>5</span><span>11</span></span>=4000만 원이다. ㉮ 회사가 돌려받을 금액은 투자금과 이익금의 합인 3500+4000=7500만 원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e6-example-3": {
+      prompt: "<p>한자능력검정시험을 본 남학생 수와 여학생 수의 비는 4:3이고 합격자는 모두 96명으로 합격한 남학생 수와 여학생 수의 비는 5:7이다. 합격하지 못한 남학생 수와 여학생 수의 비가 2:1일 때, 한자능력검정시험을 본 학생은 모두 몇 명인가?</p>",
+      answer: "252명",
+      solution: "<p>합격자 96명을 5:7로 나누면 합격한 남학생은 96×5÷12=40명, 여학생은 96×7÷12=56명이다. 시험을 본 남학생을 4×□명, 여학생을 3×□명이라 하면 합격하지 못한 남학생은 4×□-40명, 여학생은 3×□-56명이다. 비가 2:1이므로 4×□-40=(3×□-56)×2, 4×□-40=6×□-112, 2×□=72, □=36이다. 시험을 본 학생은 (4+3)×36=252명이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e6-example-4": {
+      prompt: "<p>서윤, 은미, 예진 세 사람이 가격이 같은 물건을 사고 나니 세 사람에게 남은 돈은 처음 가지고 있던 돈의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>, <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>, <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 4\"><span>4</span><span>7</span></span>가 되었다. 처음에 세 사람이 가진 돈의 합이 28000원이었다면 서윤, 은미, 예진이가 처음에 갖고 있던 돈은 각각 얼마인가?</p>",
+      answer: "서윤 12000원, 은미 9000원, 예진 7000원",
+      solution: "<p>물건의 값을 □원이라 하면 서윤이는 처음 돈의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>, 은미는 <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span>, 예진이는 <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 3\"><span>3</span><span>7</span></span>을 썼으므로 서윤의 처음 돈은 □×4, 은미는 □×3, 예진이는 □×<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>이다. 세 사람의 합은 □×(4+3+<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>)=□×<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 28\"><span>28</span><span>3</span></span>=28000이므로 □=3000원이다. 서윤은 3000×4=12000원, 은미는 3000×3=9000원, 예진이는 3000×<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>=7000원이다.</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u4-e6-mission-3": {
+      prompt: "<p>어느 회사의 신입사원 지원자의 남녀의 비는 3:2, 합격자의 남녀의 비는 5:2, 불합격자의 남녀의 비는 1:1, 합격자의 수는 140명이었다. 지원자의 수를 구하여라.</p>",
+      answer: "300명",
+      solution: "<p>합격자 140명을 5:2로 나누면 합격한 남자는 100명, 여자는 40명이다. 지원자의 남자를 3×□명, 여자를 2×□명이라 하면 불합격한 남자는 3×□-100명, 여자는 2×□-40명이고 비가 1:1이므로 같다. 3×□-100=2×□-40에서 □=60이다. 지원자는 (3+2)×60=300명이다.</p>",
+      resultContract: "single-value"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
