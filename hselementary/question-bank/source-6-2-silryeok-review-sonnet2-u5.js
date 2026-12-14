@@ -13,6 +13,7 @@
   const id = n => `6-2s-u5-practice-${n}-original`;
   const releasedReason = "원문 PDF의 문장·수·단위·그림·답 형식을 대조하고 독립 계산과 책의 필기 답이 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const open = (n, contract, note) => ({ sourceItemId: id(n), candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract, reason: releasedReason + (note || ""), transcriptionFixed: false });
+  const openB = (sid, contract, note) => ({ sourceItemId: sid, candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract, reason: releasedReason + (note || ""), transcriptionFixed: false });
   const hold = (n, readable, independent, handwriting, contract, reason) => ({ sourceItemId: id(n), candidateTypeId: null, sourceReadable: readable, verified: false, independent, handwriting, contract, reason: "확인 필요: " + reason + tag });
 
   const items = [
@@ -115,6 +116,17 @@
     open(97, "single-value", " 필기 답 상자가 독립 계산과 일치. 인쇄 점무늬·빗금만 색칠로 읽음. 경시판에는 같은 문제 없음."),
     open(98, "single-value", " 필기 답 상자가 독립 계산과 일치. 인쇄 점무늬·빗금만 색칠로 읽음. 경시판에는 같은 문제 없음."),
     open(99, "single-value", " 필기 답 상자가 독립 계산과 일치. 인쇄 점무늬·빗금만 색칠로 읽음. 경시판에는 같은 문제 없음."),
+
+    // ---- 본책 잠금 재검수 (2026-12-14 7차) ----
+    openB("6-2s-u5-e1-example-3", "multi-part", " 필기의 가 답과 나 답은 서로 달랐고, 가 줄이 곧은 부분 없이 원주만 세 번 더한 계산임을 확인해 독립 계산으로 확정함. 심화판 예제 1-3은 다른 문제."),
+    openB("6-2s-u5-e2-exploration", "multi-part", " 필기 답 상자 두 개와 독립 계산이 일치. 심화판 개념탐구 2는 다른 문제."),
+    openB("6-2s-u5-e2-example-2", "single-value", " 책에 필기 답이 없어 서로 다른 두 풀이로 독립 계산해 확인함. 그림은 정사각형 안쪽 사분원이 비어 있는 것을 확대해 확인."),
+    openB("6-2s-u5-e2-example-3", "single-value", " 책에 필기 답이 없어 서로 다른 두 풀이(원 하나씩 / 정사각형의 4분의 3)로 독립 계산해 확인함."),
+    openB("6-2s-u5-e2-example-4", "single-value", " 책에 필기 답이 없어 서로 다른 두 풀이로 독립 계산해 확인함. 그림의 반지름 표시 선이 안쪽 원까지임을 확대해 확인."),
+    openB("6-2s-u5-e3-example-3", "single-value", " 필기 답이 독립 계산과 달랐으나 곧은 부분 길이 표시를 확대해 확인했고, 필기의 마지막 줄에서 고리 모양의 넓이를 계산한 부분의 실수를 짚어 독립 계산으로 확정함."),
+    openB("6-2s-u5-e4-mission-2", "single-value", " 필기 답 상자와 필기의 분해 계산 줄이 독립 계산과 일치(필기에서 동그라미 친 중간값은 한 단계 값)."),
+    openB("6-2s-u5-e5-example-3", "single-value", " 책에 필기 답이 없어 서로 다른 두 풀이로 독립 계산해 확인함. 울타리의 줄 묶는 귀퉁이는 어느 귀퉁이여도 같은 값임."),
+    openB("6-2s-u5-e6-example-2", "single-value", " 책에 필기 답이 없어 서로 다른 두 풀이(넓이 같음 / 수치 대조)로 독립 계산해 확인함. 사분원의 중심이 ㄴ임을 호가 ㄷ에서 변에 접하는 모양으로 확인.")
   ];
 
   function apply() {
