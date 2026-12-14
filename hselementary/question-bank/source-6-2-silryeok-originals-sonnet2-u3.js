@@ -775,6 +775,120 @@
     };
   })();
 
+
+  /* ===== 2026-12-14 4차: 그림 다시 판독(규칙: 지문 조건 + 인쇄 그림으로 구조가 하나로 정해지는 문항) ===== */
+  // 임의 좌표(소수 가능)의 쌓기나무 목록을 등각으로 그린다. 좌표: x 오른쪽 아래, y 뒤쪽(오른쪽 위), z 위. data-iso 는 isoStack 과 같은 규약.
+  function isoFree(cubes, size, ox, oy, tag, R, C, maxH, board) {
+    const hh = Math.sqrt(3) * size / 2, d = size / 2, baseY = oy + R * d + maxH * size;
+    const v = (x, y, z) => `${(ox + (x + y) * hh).toFixed(1)},${(baseY + (x - y) * d - z * size).toFixed(1)}`;
+    const face = pts => pts.map(p => v(...p)).join(" ");
+    const sorted = cubes.slice().sort((a, b) => a.z - b.z || b.y - a.y || a.x - b.x);
+    let body = board ? `<polygon points="${face(board)}" fill="#f4f4f4" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` : "";
+    body += sorted.map(({ x, y, z }) => `<g data-cube="true" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round">`
+      + `<polygon points="${face([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]])}" fill="#fff"/>`
+      + `<polygon points="${face([[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1]])}" fill="#d4d4d4"/>`
+      + `<polygon points="${face([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]])}" fill="#ececec"/></g>`).join("");
+    return { svg: `<g data-iso="${tag}" data-rows="${R}" data-cols="${C}" data-size="${size}" data-ox="${ox}" data-base="${baseY.toFixed(2)}" data-cube-count="${cubes.length}">${body}</g>`, width: (R + C) * hh, height: R * d + C * d + maxH * size, count: cubes.length };
+  }
+  const stairH = n => Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => Math.max(0, n - r - c)));
+  // 모서리를 위로 둔 계단(위층부터 1, 3, 6, 10, …개). 높이 N-(x+y). 책 그림은 위쪽 몇 층만 그린 것이다.
+  const stairFaces = (n, bottom) => paintFaces(stairH(n), bottom);
+
+  // 확인학습 53번: 가운데 맞춤 피라미드(1×1, 2×2, 3×3, …) 5층에서 한 면도 칠해지지 않은 쌓기나무
+  (function () {
+    const layers = k => Array.from({ length: k * k }, (_, i) => ({ x: (3 - k) / 2 + (i % k), y: (3 - k) / 2 + Math.floor(i / k), z: 3 - k }));
+    const cubes = [1, 2, 3].flatMap(layers);
+    const iso = isoFree(cubes, 40, 44, 24, "p53", 3, 3, 3, [[-0.55, -0.55, 0], [3.55, -0.55, 0], [3.55, 3.55, 0], [-0.55, 3.55, 0]]);
+    let n0 = 0;
+    for (let k = 1; k <= 5; k += 1) n0 += Math.max(0, k - 2) ** 2;
+    if (n0 !== 14 || iso.count !== 14) throw new Error("확인학습 53번 계산 불일치");
+    const vb = `0 0 ${Math.ceil(iso.width + 90)} ${Math.ceil(iso.height + 80)}`;
+    entries["6-2s-u3-practice-53-original"] = {
+      prompt: P("오른쪽 그림과 같은 방법으로 판 위에 정육면체 모양의 쌓기나무를 5층까지 쌓은 후 판에 닿는 부분을 제외한 모든 겉면에 파란색 페인트를 칠하였다. 한 면도 파란색 페인트가 칠해지지 않은 쌓기나무는 몇 개인가?")
+        + svg(vb, "판 위에 쌓기나무를 위에서부터 1개, 2×2개, 3×3개로 가운데를 맞추어 쌓은 모양", iso.svg, 340, "p53"),
+      answer: "14개",
+      solution: P("위층부터 1×1, 2×2, 3×3, 4×4, 5×5개로 각 층은 아래층의 가운데에 놓인다.")
+        + P("한 면도 칠해지지 않으려면 위·아래·옆이 모두 다른 쌓기나무나 판에 닿아 있어야 한다. 각 층의 가장자리 쌓기나무는 옆면이 드러나므로, 가장자리를 뺀 안쪽 쌓기나무만 해당한다.")
+        + P("각 층의 안쪽은 1층(1×1)과 2층(2×2)은 0개, 3층 1×1 = 1개, 4층 2×2 = 4개, 5층 3×3 = 9개이다. 따라서 1+4+9 = 14개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 54번: 모서리를 위로 둔 계단 10층, 한 면 3mL, 바닥면 제외 → 0.825L
+  (function () {
+    const f10 = stairFaces(10, false), total10 = f10.faces.length, painted = f10.faces.reduce((a, b) => a + b.n, 0);
+    if (total10 !== 220 || painted !== 275) throw new Error("확인학습 54번 계산 불일치");
+    const h = stairH(4), iso = isoStack(h, 36, 24, 20, "p54");
+    if (iso.count !== 20) throw new Error("확인학습 54번 그림 쌓기나무 수 불일치");
+    entries["6-2s-u3-practice-54-original"] = {
+      prompt: P("오른쪽 그림과 같은 방법으로 쌓기나무를 10층까지 쌓은 후 모든 겉면에 페인트를 칠하였다. 쌓기나무의 한 면을 칠하는데 3mL의 페인트가 사용된다면 페인트는 모두 몇 L 필요한가? (단, 바닥에 닿은 면은 칠하지 않는다.)")
+        + svg(`0 0 ${Math.ceil(iso.width + 60)} ${Math.ceil(iso.height + 40)}`, "쌓기나무를 위에서부터 1개, 3개, 6개, 10개로 계단 모양으로 쌓은 그림", iso.svg, 320, "p54"),
+      answer: "0.825L",
+      solution: P("층마다 쌓기나무는 위에서부터 1, 3, 6, 10, …개이고, 위에서 내려다보면 계단의 칸이 10층까지 1+2+3+…+10 = 55칸이다.")
+        + P("비스듬한 계단 겉면은 위·앞·옆에서 보이는 면이 각각 55개이고, 뒤쪽 세로 벽 두 개의 겉면이 각각 55개이다. 바닥에 닿는 면은 칠하지 않으므로 칠하는 면은 모두 55×5 = 275개이다.")
+        + P("페인트는 275×3 = 825mL 필요하고, 825mL = 0.825L이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 41번: 56개(=1+3+6+10+15+21) 계단, 바닥면 포함 모든 겉면 → 3면 칠해진 쌓기나무
+  (function () {
+    const h = stairH(6), pf = paintFaces(h, true);
+    if (pf.faces.length !== 56 || pf.freq[3] !== 7) throw new Error("확인학습 41번 계산 불일치");
+    const iso = isoStack(h, 30, 24, 20, "p41");
+    entries["6-2s-u3-practice-41-original"] = {
+      prompt: P("오른쪽 그림과 같이 56개의 쌓기나무를 쌓고 모든 겉면에 페인트를 칠한 후 쌓기나무를 떼어 놓았을 때, 3개의 면에 페인트가 칠해진 쌓기나무는 모두 몇 개인가?")
+        + svg(`0 0 ${Math.ceil(iso.width + 60)} ${Math.ceil(iso.height + 40)}`, "쌓기나무 56개를 위에서부터 1개, 3개, 6개, …로 6층 계단 모양으로 쌓은 그림", iso.svg, 340, "p41"),
+      answer: "7개",
+      solution: P("위층부터 1, 3, 6, 10, 15, 21개로 6층이면 모두 56개이다. 바닥면도 칠한다.")
+        + P("비스듬한 계단 겉면의 쌓기나무는 위·앞·옆 세 면이 칠해지지만, 뒤쪽 벽에 닿은 것은 한 면이 더 칠해지고 바닥에 닿은 것도 한 면이 더 칠해진다. 뒤쪽 벽에도 바닥에도 닿지 않은 계단 겉면의 쌓기나무는 6개이다.")
+        + P("맨 아래 뒤쪽 모서리의 쌓기나무는 바닥과 뒤쪽 벽 두 면으로 세 면이 칠해진다. 따라서 6+1 = 7개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 30번: 8층 계단에서 위·앞·옆 어느 방향에서도 보이지 않는 쌓기나무
+  (function () {
+    const n = 8, h = stairH(n), all = total(h);
+    const visible = new Set();
+    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) for (let z = 0; z < h[r][c]; z += 1) {
+      const dist = r + c + z; if (dist === n - 1) visible.add(`${r},${c},${z}`);
+    }
+    if (all !== 120 || visible.size !== 36 || all - visible.size !== 84) throw new Error("확인학습 30번 계산 불일치");
+    const iso = isoStack(stairH(4), 30, 20, 20, "p30");
+    const size = 30, d = size / 2, hh = Math.sqrt(3) * size / 2, baseY = 20 + 4 * d + 4 * size;
+    const labels = [[8, 3, 0], [7, 2, 1], [6, 1, 2], [5, 0, 3]].map(([k, z, c]) => {
+      // 그 층의 오른쪽 끝 쌓기나무(열 c, 맨 뒤 줄이 아닌 r=0 기준 열)의 오른쪽 면 가운데에서 선을 긋는다.
+      const x = 20 + (c + 1 + 3.5) * hh, y = baseY + (c + 1 - 3.5) * d - (z + 0.5) * size;
+      const x2 = 20 + 8 * hh + 22;
+      return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}H${x2.toFixed(1)}" stroke="${INK}" stroke-width="1.2" fill="none"/>` + text(x2 + 22, y + 5, `${k}층`, 15);
+    }).join("");
+    const labW = Math.ceil(20 + 8 * hh + 22 + 50);
+    entries["6-2s-u3-practice-30-original"] = {
+      prompt: P("오른쪽 그림과 같은 규칙으로 쌓기나무를 8층까지 쌓았다. 위, 앞, 옆의 세 방향에서 보았을 때 어느 방향에서도 보이지 않는 쌓기나무는 모두 몇 개인지 구해 보아라.")
+        + svg(`0 0 ${labW} ${Math.ceil(iso.height + 40)}`, "쌓기나무를 위에서부터 1개, 3개, 6개, 10개로 계단 모양으로 쌓은 그림(8층, 7층, 6층, 5층)", iso.svg + labels, 380, "p30"),
+      answer: "84개",
+      solution: P("층마다 쌓기나무는 위에서부터 1, 3, 6, 10, 15, 21, 28, 36개이므로 8층이면 모두 120개이다.")
+        + P("위, 앞, 옆에서 보이는 쌓기나무는 비스듬한 계단 겉면에 있는 쌓기나무로, 세 방향에서 똑같이 1+2+3+…+8 = 36개이다.")
+        + P("어느 방향에서도 보이지 않는 쌓기나무는 120−36 = 84개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 39번: 5×5×5 정육면체 겉면 칠 → 두 면이 칠해진 쌓기나무
+  (function () {
+    const pc = paintCounts(5, 5, 5);
+    if (pc.two !== 36) throw new Error("확인학습 39번 계산 불일치");
+    entries["6-2s-u3-practice-39-original"] = {
+      prompt: P("오른쪽과 같은 정육면체 모양의 모든 겉면에 페인트를 칠한 후 쌓기나무를 떼어 놓았을 때, 2개의 면에 페인트가 칠해진 쌓기나무는 모두 몇 개인가?")
+        + svg("0 0 260 210", "한 모서리에 쌓기나무 5개씩 쌓은 정육면체", gridCube(5, 5, 5, 20, 20, 6, "g39"), 260, "p39"),
+      answer: "36개",
+      solution: P("한 모서리에 쌓기나무가 5개씩이다. 두 면이 칠해진 쌓기나무는 모서리에서 양 끝의 꼭짓점 쌓기나무를 뺀 가운데 쌓기나무이다.")
+        + P("한 모서리에 5−2 = 3개씩이고 정육면체의 모서리는 12개이므로 3×12 = 36개이다."),
+      contract: "single-value"
+    };
+  })();
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;

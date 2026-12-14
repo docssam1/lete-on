@@ -694,4 +694,107 @@
     };
   };
   ORIG['6-2s-u3-practice-40-original'].textOnly = true;
+
+  /* ---------- 4차(그림 다시 판독): 확인학습 30·39·41·53·54 ---------- */
+  const stairH = n => Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => Math.max(0, n - r - c)));
+  const stairPaint = (h, bottom) => {
+    const R2 = h.length, C2 = h[0].length, at = (r, c) => (r >= 0 && r < R2 && c >= 0 && c < C2 ? h[r][c] : 0), out = [];
+    for (let r = 0; r < R2; r += 1) for (let c = 0; c < C2; c += 1) for (let z = 1; z <= h[r][c]; z += 1) {
+      let n = (z === h[r][c] ? 1 : 0) + (bottom && z === 1 ? 1 : 0);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { if (at(r + dr, c + dc) < z) n += 1; });
+      out.push({ r, c, z, n });
+    }
+    return out;
+  };
+  // 계단 그림의 줄(위에서 k번째 줄 = r+c = k-1) 왼쪽에 칸 수를 쓴다.
+  const rowCounts = (iso, n, col, size = 13) => Array.from({ length: n }, (_, k) => {
+    const [x, y] = iso.top(k, 0, n - k);
+    return hand(x - 50, y + 6, k + 1, col, 16);
+  });
+  ORIG['6-2s-u3-practice-53-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p53'), iso = isoOf(svg, 'p53');
+    if (!iso || !hasText(prompt, '5층까지', '한 면도 파란색') || compact(question?.answer) !== '14개') return null;
+    const side = [1, 2, 3].map(k => { const [x, y] = iso.v((3 + k) / 2 + .1, 1.5, 3 - k + .5); return hand(x + 12, y + 6, `${k}×${k}`, B, 12); });
+    return {
+      given: ['판 위에 1×1, 2×2, 3×3, … 모양으로 가운데를 맞추어 5층까지 쌓음', '판에 닿는 부분을 뺀 모든 겉면에 페인트를 칠함'],
+      ask: '한 면도 칠해지지 않은 쌓기나무의 수',
+      steps: [
+        st('위층부터 한 변의 쌓기나무 수가 1개씩 늘어나요. 그림에 한 층씩 써 봐요.', '층별 크기 = 1×1, 2×2, 3×3, 4×4, 5×5', side, [], ''),
+        st('가장자리 쌓기나무는 옆면이 드러나 칠해져요. 안쪽 쌓기나무만 한 면도 안 칠해져요.', '안 칠해진 것 = 각 층의 안쪽 (한 변−2)×(한 변−2)', [], [], ''),
+        st('1층과 2층에는 안쪽 쌓기나무가 없어요. 3층부터 구해요.', '1·2층 안쪽 = 0개 · 3층 안쪽 = 1×1 = 1개', [], [], ''),
+        st('4층과 5층의 안쪽도 구해요.', '4층 안쪽 = 2×2 = 4개 · 5층 안쪽 = 3×3 = 9개', [], [], ''),
+        st('층별 개수를 더해요.', '한 면도 안 칠해진 것 = 1+4+9 = 14개', [], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-54-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p54'), iso = isoOf(svg, 'p54');
+    if (!iso || !hasText(prompt, '10층까지', '3mL') || compact(question?.answer) !== '0.825L') return null;
+    return {
+      given: ['쌓기나무를 위에서부터 1, 3, 6, 10, …개씩 10층까지 쌓음', '한 면을 칠하는 데 3mL · 바닥에 닿은 면은 칠하지 않음'],
+      ask: '필요한 페인트의 양(L)',
+      steps: [
+        st('위에서 내려다본 칸을 줄마다 세어요. 그림의 한 줄마다 1칸씩 늘어요.', '위에서 보이는 칸 = 1+2+3+…+10 = 55칸', rowCounts(iso, 4, B), [], ''),
+        st('비스듬한 계단 겉면은 위·앞·옆 세 방향의 면이 모두 55개씩이에요.', '계단 겉면 = 55×3 = 165개', [], [], ''),
+        st('뒤쪽의 세로 벽 두 개에도 55개씩 있어요.', '뒤쪽 벽 = 55×2 = 110개', [], [], ''),
+        st('칠하는 면의 수를 더해요.', '칠하는 면 = 165+110 = 275개', [], [], ''),
+        st('한 면에 3mL가 들어요.', '페인트 = 275×3 = 825mL', [], [], ''),
+        st('1L는 1000mL예요.', '825mL = 0.825L', [], ['몇 L 필요한가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 L 필요한가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-41-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p41'), iso = isoOf(svg, 'p41');
+    if (!iso || !hasText(prompt, '56개의 쌓기나무', '3개의 면') || compact(question?.answer) !== '7개') return null;
+    const h = stairH(6), list = stairPaint(h, true), three = list.filter(x => x.n === 3 && x.z === h[x.r][x.c]);
+    const marks = three.map(x => { const [px, py] = iso.top(x.r, x.c, x.z); return hand(px, py + 5, 3, R, 12); });
+    if (list.length !== 56 || list.filter(x => x.n === 3).length !== 7 || three.length !== 6) return null;
+    return {
+      given: ['쌓기나무 56개를 위에서부터 1, 3, 6, 10, 15, 21개로 6층 계단 모양으로 쌓음', '바닥면을 포함한 모든 겉면에 페인트를 칠함'],
+      ask: '3개의 면에 페인트가 칠해진 쌓기나무의 수',
+      steps: [
+        st('계단 겉면의 쌓기나무는 위·앞·옆 세 면이 칠해져요. 뒤쪽 벽이나 바닥에 닿은 것은 면이 더 칠해져요.', '벽·바닥에 닿은 쌓기나무 = 4면 이상', [], [], ''),
+        st('뒤쪽 벽에도 바닥에도 닿지 않은 계단 겉면 쌓기나무에 3을 써요.', '계단 겉면 안쪽 = 3면 칠해진 것 6개', marks, [], ''),
+        st('맨 아래 뒤쪽 모서리의 쌓기나무는 바닥 면과 뒤쪽 벽 두 면이 칠해져요.', '맨 아래 뒤쪽 모서리 = 3면 칠해진 것 1개', [], [], ''),
+        st('두 경우를 더해요.', '3면 칠해진 것 = 6+1 = 7개', [], ['모두 몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['모두 몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-30-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p30'), iso = isoOf(svg, 'p30');
+    if (!iso || !hasText(prompt, '8층까지', '어느 방향에서도') || compact(question?.answer) !== '84개') return null;
+    return {
+      given: ['쌓기나무를 위에서부터 1, 3, 6, 10, …개씩 8층까지 쌓음', '위·앞·옆 세 방향에서 보이지 않는 쌓기나무'],
+      ask: '어느 방향에서도 보이지 않는 쌓기나무의 수',
+      steps: [
+        st('층마다 쌓기나무의 수를 구해 모두 더해요.', '전체 쌓기나무 = 1+3+6+10+15+21+28+36 = 120개', [], [], ''),
+        st('위에서 보이는 것은 줄마다 맨 위 쌓기나무예요. 줄마다 한 칸씩 늘어요.', '위에서 보이는 것 = 1+2+3+…+8 = 36개', rowCounts(iso, 4, B), [], ''),
+        st('앞에서 보이는 것과 옆에서 보이는 것도 이 비스듬한 계단 겉면의 쌓기나무예요.', '앞·옆에서 보이는 것 = 위에서 보이는 36개와 같음', [], [], ''),
+        st('전체에서 보이는 것을 빼요.', '보이지 않는 것 = 120−36 = 84개', [], ['몇 개인지 구해'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인지 구해'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-39-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p39'), cube = gridCubeOf(svg, 'g39');
+    if (!cube || cube.a !== 5 || cube.b !== 5 || cube.c !== 5 || !hasText(prompt, '2개의 면에') || compact(question?.answer) !== '36개') return null;
+    const { a, b, c } = cube;
+    const e1 = [[[1, 0, c], [a - 1, 0, c]], [[1, 0, 0], [a - 1, 0, 0]], [[1, b, c], [a - 1, b, c]]].map(([p, q]) => seg(cube, p, q, R));
+    const e2 = [[[0, 0, 1], [0, 0, c - 1]], [[a, 0, 1], [a, 0, c - 1]], [[a, b, 1], [a, b, c - 1]]].map(([p, q]) => seg(cube, p, q, B));
+    const e3 = [[[0, 1, c], [0, b - 1, c]], [[a, 1, c], [a, b - 1, c]], [[a, 1, 0], [a, b - 1, 0]]].map(([p, q]) => seg(cube, p, q, G));
+    const edge = [seg(cube, [0, 0, c], [a, 0, c], R, 4.5), faceLabel(cube, [a / 2, 0, c + .45], '5개', R, 14)];
+    return {
+      given: ['한 모서리에 쌓기나무 5개인 정육면체', '모든 겉면을 칠한 뒤 떼어 놓음'],
+      ask: '2개의 면에 페인트가 칠해진 쌓기나무의 수',
+      steps: [
+        st('한 모서리에 쌓기나무가 몇 개인지 세요.', '한 모서리 = 5개', edge, [], ''),
+        st('두 면이 칠해진 것은 모서리에서 양 끝 꼭짓점의 쌓기나무를 뺀 가운데 것이에요.', '한 모서리의 가운데 = 5−2 = 3개', [...e1, ...e2, ...e3], [], ''),
+        st('정육면체의 모서리는 12개예요.', '두 면 칠해진 것 = 3×12 = 36개', [], ['모두 몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['모두 몇 개인가'] }
+    };
+  };
 })(window);

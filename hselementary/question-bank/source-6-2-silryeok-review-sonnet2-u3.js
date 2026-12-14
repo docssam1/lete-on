@@ -16,6 +16,7 @@
   const reasonIso = "2026-12-14 실력 원본의 입체 그림을 확대해 쌓기나무 위치·층수·보이는 면을 다시 읽고 코드로 전수 계산했으며, 책의 필기 답(필기 모눈·표·계산)과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const reasonDeep = "2026-12-14 실력 원본을 확대해 지문·그림을 다시 읽고 코드로 독립 계산했으며, 지문·그림이 같은 심화 교재 같은 문제의 필기 답과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const reasonDeepDraw = "2026-12-14 실력 원본을 확대해 지문·그림을 다시 읽고 코드로 독립 계산했으며, 지문·그림이 같은 심화 교재 같은 문제의 그림 필기와 실력의 그림 필기가 모두 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
+  const reasonFig = "2026-12-14 실력 원본의 그림을 대비를 높여 다시 확대해 읽고, 지문 조건(같은 규칙·층 수)과 그림으로 쌓기나무 구조가 하나로 정해짐을 확인한 뒤 독립 계산해, 책의 필기 답과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const rows = [
     ["6-2s-u3-practice-3-original", reasonSelf],
     ["6-2s-u3-practice-8-original", reasonKey],
@@ -50,7 +51,12 @@
     ["6-2s-u3-practice-6-original", reasonSelf],
     ["6-2s-u3-practice-40-original", reasonSelf],
     ["6-2s-u3-practice-44-original", "2026-12-14 실력 원본의 계단 그림을 확대해 칸 수를 읽고 코드로 독립 계산했으며, 책의 최종 상자 답과 일치해 원문 고정으로 활성화했습니다(필기 중간 줄은 번져 읽기 어려워 최종 상자 답 기준). 공식 출판사 답안지는 미확인."],
-    ["6-2s-u3-e1-example-2", "2026-12-14 실력 원본을 확대해 위·앞에서 본 모양의 칸 수를 읽고 독립 계산했으며, 책의 옆 모양 필기는 한 칸 밀려 그려진 것으로 확인되어 독립 계산을 따라 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인."]
+    ["6-2s-u3-e1-example-2", "2026-12-14 실력 원본을 확대해 위·앞에서 본 모양의 칸 수를 읽고 독립 계산했으며, 책의 옆 모양 필기는 한 칸 밀려 그려진 것으로 확인되어 독립 계산을 따라 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인."],
+    ["6-2s-u3-practice-53-original", reasonFig],
+    ["6-2s-u3-practice-54-original", reasonFig],
+    ["6-2s-u3-practice-41-original", reasonFig],
+    ["6-2s-u3-practice-30-original", reasonFig],
+    ["6-2s-u3-practice-39-original", reasonFig]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,
