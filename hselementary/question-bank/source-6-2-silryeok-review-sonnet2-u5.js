@@ -1,0 +1,77 @@
+// 2026-12-14 (Sonnet 2차): 6-2 실력 5단원 확인학습 재검수. 원본(실력 필기본)을 확대해 다시 읽고 독립 계산과 필기 답이 모두 맞는 문항만 연다.
+// 원문(HSE_SILRYEOK_SONNET2_U5_ORIGINALS)은 source-6-2-silryeok-originals-sonnet2-u5.js 가 싣는다. 기존 review-batch·sonnet 묶음보다 뒤에 실려 앞의 판정을 덮어쓴다.
+(function (root, factory) {
+  "use strict";
+  const api = factory(root);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.HSE_SILRYEOK_SONNET2_U5 = api;
+  api.apply();
+})(typeof window !== "undefined" ? window : globalThis, function (root) {
+  "use strict";
+
+  const tag = " (6-2 실력 5단원 확인학습 재검수 2026-12-14)";
+  const id = n => `6-2s-u5-practice-${n}-original`;
+  const releasedReason = "원문 PDF의 문장·수·단위·그림·답 형식을 대조하고 독립 계산과 책의 필기 답이 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
+  const open = (n, contract, note) => ({ sourceItemId: id(n), candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract, reason: releasedReason + (note || ""), transcriptionFixed: false });
+  const hold = (n, readable, independent, handwriting, contract, reason) => ({ sourceItemId: id(n), candidateTypeId: null, sourceReadable: readable, verified: false, independent, handwriting, contract, reason: "확인 필요: " + reason + tag });
+
+  const items = [
+    open(2, "ordered-list", " 필기 답 상자와 계산 줄이 같은 순서를 가리킴."),
+    open(3, "single-value"),
+    open(6, "single-value", " 경시판에는 같은 문제가 없어 실력 원본의 필기 답과 계산 줄로 확인함."),
+    hold(7, false, true, "unclear", null, "문장 맨 앞 수의 첫 자리가 필기 동그라미에 가려 인쇄 문장을 확정하지 못했습니다."),
+    open(9, "single-value", " 경시판 123쪽 13번이 같은 문제이고 그쪽 필기 답도 일치함."),
+    open(10, "single-value"),
+    hold(23, true, true, "mismatch", null, "책의 필기 계산 줄과 필기 답 상자가 서로 달라 최종 답을 확정하지 못했습니다."),
+    open(35, "single-value"),
+    open(37, "single-value", " 필기 답 상자의 단위는 잘려 있어 문제의 단위를 따름."),
+    open(44, "single-value"),
+    open(48, "single-value", " 필기로 쓴 40, 10, 5는 옮기지 않음."),
+    open(52, "single-value"),
+    open(53, "single-value", " 필기 대각선과 표시는 옮기지 않음."),
+    open(55, "single-value", " 필기로 쓴 14는 옮기지 않음.")
+  ];
+
+  function apply() {
+    const originals = root.HSE_SILRYEOK_SONNET2_U5_ORIGINALS || {};
+    for (const item of items.filter(entry => entry.verified)) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
+    const semester = root.HSE_CURRICULUM?.semesters.find(entry => entry.id === "6-2");
+    if (!semester) throw new Error("6-2 실력 Sonnet2 U5 검수는 6-2 교육과정 뒤에 불러와야 합니다.");
+    const types = semester.units.flatMap(unit => unit.subunits || []).flatMap(group => group.types || []);
+    root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
+    for (const review of items) {
+      const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+      if (!type || !type.reviewLocked || type.copyOfTypeId) throw new Error(`Sonnet2 U5 잠금 상태 오류: ${review.sourceItemId}`);
+      if (review.verified) {
+        root.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId] = {
+          ...originals[review.sourceItemId], sourceItemId: review.sourceItemId, sourceStructurePreserved: true, sourceExact: true,
+          independentAnswerCalculated: true, handwrittenAnswerMatches: true, publisherAnswerVerified: false, officialAnswerVerified: false, automaticGrading: false
+        };
+      } else if (root.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId]) {
+        root.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId] = { ...root.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId], answer: "", solution: "" };
+      }
+      type.copyCandidateTypeId = null;
+      type.copyOfTypeId = null;
+      type.copyRelation = null;
+      type.candidateMatchesSource = false;
+      type.fixedOriginalRegistered = review.verified ? true : Boolean(type.fixedOriginalRegistered);
+      type.fixedOriginalVerified = review.verified;
+      type.fixedOriginalOnly = review.verified;
+      type.sourceVerified = review.verified;
+      type.reviewLocked = !review.verified;
+      type.reviewReason = review.reason;
+      type.generationMode = review.verified ? "fixed-textbook-original" : "review-locked";
+      type.verifiedVariantCount = review.verified ? 1 : 0;
+      type.verifiedVariantTarget = review.verified ? 1 : 0;
+      type.resultContract = review.contract;
+      type.independentAnswerCalculated = review.independent;
+      type.handwrittenAnswerMatches = review.handwriting === "match";
+      type.answerVisualRequired = false;
+      type.answerVisualStatus = review.verified ? "" : "locked";
+    }
+    return api;
+  }
+
+  const api = { items, apply };
+  return api;
+});
