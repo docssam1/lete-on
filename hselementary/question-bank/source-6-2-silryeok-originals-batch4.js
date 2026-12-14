@@ -110,7 +110,7 @@
       resultContract: "single-value"
     },
     [sourceId(6)]: {
-      prompt: P(`㉠★㉡=(㉠−㉡)÷㉡라고 할 때 다음을 계산하여라.`) + `<div style="text-align:center">${F(14, 9)}★${F(1, 3)}</div>`,
+      prompt: P(`㉮★㉯=(㉮−㉯)÷㉯라고 할 때 다음을 계산하여라.`) + `<div style="text-align:center">${F(14, 9)}★${F(1, 3)}</div>`,
       answer: "3 2/3",
       solution: P(`(${F(14, 9)}−${F(1, 3)})÷${F(1, 3)}=${F(11, 9)}÷${F(1, 3)}=${F(11, 3)}=3 2/3이다.`),
       resultContract: "single-value"
