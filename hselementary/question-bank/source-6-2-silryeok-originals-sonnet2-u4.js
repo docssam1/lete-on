@@ -488,6 +488,30 @@
       answer: "장미 12송이, 튤립 18송이, 국화 24송이",
       solution: "<p>(나)를 24로 맞추면 (가):(나)=5:4=30:24, (나):(다)=3:4=24:32이므로 (가):(나):(다)=30:24:32이다. (나)와 (다)의 합 24+32=56이 56송이이므로 비의 1은 1송이이다. (가)는 30송이, (나)는 24송이이고 (라)는 30+24=54송이이다. (라)의 연비 1:<span class=\"math-mixed-number\" role=\"img\" aria-label=\"1와 2분의 1\"><span>1</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>:2=2:3:4이므로 장미 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 2\"><span>2</span><span>9</span></span>=12송이, 튤립 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 3\"><span>3</span><span>9</span></span>=18송이, 국화 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 4\"><span>4</span><span>9</span></span>=24송이이다.</p>",
       resultContract: "multi-part"
+    },
+    "6-2s-u4-e1-example-4": {
+      prompt: "<p>오른쪽 그림은 합동인 직사각형 4개를 겹치지 않게 붙여 만든 정사각형이다. 직사각형 한 개의 넓이는 405cm²이고, 직사각형으로 둘러싸인 부분(색칠되지 않은 부분)의 넓이는 144cm²이다. 세로가 가로보다 길 때, 가로와 세로의 길이의 비를 간단한 자연수의 비로 나타내어라.</p><svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"합동인 직사각형 4개를 겹치지 않게 붙여 만든 큰 정사각형. 가운데에 색칠되지 않은 작은 정사각형이 있다.\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:170px;height:auto;display:block;margin:8px auto;font-family:inherit\"><rect x=\"16\" y=\"16\" width=\"108\" height=\"60\" fill=\"#c8c8c8\" stroke=\"#222\" stroke-width=\"1.5\"/><rect x=\"124\" y=\"16\" width=\"60\" height=\"108\" fill=\"#c8c8c8\" stroke=\"#222\" stroke-width=\"1.5\"/><rect x=\"76\" y=\"124\" width=\"108\" height=\"60\" fill=\"#c8c8c8\" stroke=\"#222\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"76\" width=\"60\" height=\"108\" fill=\"#c8c8c8\" stroke=\"#222\" stroke-width=\"1.5\"/><rect x=\"76\" y=\"76\" width=\"48\" height=\"48\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.5\"/></svg>",
+      answer: "5:9",
+      solution: "<p>큰 정사각형의 넓이는 405×4+144=1764cm²이고 1764=42×42이므로 한 변은 42cm이다. 직사각형의 가로를 □, 세로를 △라 하면 □+△=42이다. 가운데 정사각형의 넓이가 144cm²이므로 한 변은 12cm이고 △-□=12이다. 따라서 △=(42+12)÷2=27cm, □=42-27=15cm이다. 가로:세로=15:27=5:9이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e2-example-4": {
+      prompt: "<p>크기가 다른 병 ㉮와 ㉯가 있다. 병 ㉮에는 주스가 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>만큼, 병 ㉯에는 주스가 전체의 40%만큼 들어있다. 이 두 개의 병에서 같은 양의 주스를 마셨더니 병 ㉮에는 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 1\"><span>1</span><span>6</span></span>, ㉯에는 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>만큼 남았다. 병 ㉮와 병 ㉯의 들이의 비를 간단한 자연수의 비로 나타내어라.</p>",
+      answer: "2:5",
+      solution: "<p>㉮에서 마신 주스는 ㉮ 들이의 <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>-<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 1\"><span>1</span><span>6</span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>이다. ㉯에서 마신 주스는 ㉯ 들이의 40%-<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 2\"><span>2</span><span>5</span></span>-<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>이다. 마신 양이 같으므로 ㉮×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>=㉯×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>이다. 따라서 ㉮:㉯=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>=2:5이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e4-exploration": {
+      prompt: "<p>세 자연수 ㉮, ㉯, ㉰가 있다. ㉮ : ㉯ = 7 : <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>, ㉰ : ㉮ = 0.9 : <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>이고, 세 수의 최소공배수는 1260이다. 세 자연수 ㉮, ㉯, ㉰의 합을 구하여라.</p>",
+      answer: "404",
+      solution: "<p>㉮:㉯=7:<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>=35:3이다. ㉰:㉮=0.9:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>=9:5=63:35이다. 따라서 ㉮:㉯:㉰=35:3:63이다. 세 수를 35×□, 3×□, 63×□라 하면 35, 3, 63의 최소공배수가 315이므로 최소공배수는 315×□=1260이고 □=4이다. 세 수는 140, 12, 252이므로 합은 404이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e4-example-3": {
+      prompt: "<p>가, 나, 다 세 개의 물병이 있다. 가에는 물이 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>만큼 들어있고 나에는 전체의 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>만큼 들어있다. 또한, 가와 나에 들어있는 물의 양의 비는 5:4이고, 두 병의 물을 비어있는 물통 다에 부으면 다에는 물이 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>만큼 채워진다. 가, 나, 다 세 물병의 들이를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "15:10:18",
+      solution: "<p>가의 들이를 □, 나의 들이를 △라 하면 가의 물은 □×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>, 나의 물은 △×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>이고 비가 5:4이다. □×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>×4=△×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 3\"><span>3</span><span>5</span></span>×5에서 □×2=△×3이므로 가:나=3:2=30:20이다. 이때 가의 물은 15, 나의 물은 12이므로 물의 합은 27이다. 다의 들이의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>가 27이므로 다는 27÷<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>=36이다. 따라서 가:나:다=30:20:36=15:10:18이다.</p>",
+      resultContract: "ordered-list"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
