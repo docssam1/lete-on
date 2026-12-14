@@ -194,6 +194,120 @@
       answer: "135cm²",
       solution: "<p>가로의 비 4:3, 세로의 비 2:3이므로 넓이의 비는 (4×2):(3×3)=8:9이다. ㉮의 넓이 120cm²가 8이므로 1은 15cm²이고, ㉯의 넓이는 15×9=135cm²이다.</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u4-practice-39-original": {
+      prompt: "<p>올해 민지의 나이는 12살이고, 아버지의 나이는 38살이다. 민지와 아버지 나이의 비율이 <span class=\"math-fraction\" role=\"img\" aria-label=\"21분의 8\"><span>8</span><span>21</span></span>이 되는 가장 가까운 해는 몇 년 후인가?</p>",
+      answer: "4년 후",
+      solution: "<p>두 사람의 나이의 차는 해마다 변하지 않고 38−12=26살이다. 비율이 <span class=\"math-fraction\" role=\"img\" aria-label=\"21분의 8\"><span>8</span><span>21</span></span>이면 민지:아버지=8:21이고 차는 21−8=13이므로 한 칸은 26÷13=2살이다. 그때 민지는 8×2=16살이므로 16−12=4년 후이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-40-original": {
+      prompt: "<p>어느 날 정오에 키가 175cm인 사람의 그림자의 길이를 재어 보았더니 84cm이었다. 같은 시각에 잰 그림자의 길이가 150cm인 전봇대의 높이는 몇 cm인가?</p>",
+      answer: "312.5cm",
+      solution: "<p>같은 시각에는 물체의 높이와 그림자의 길이의 비가 같다. 175:84=□:150이므로 84×□=175×150=26250이고 □=312.5이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-41-original": {
+      prompt: "<p>문구점에서 산 공깃돌을 수정이는 21개, 은희는 19개씩 나누어 가졌다. 은희가 가지고 있는 공깃돌 몇 개를 수정이에게 주었더니 수정이와 은희의 공깃돌 수의 비가 5:3이 되었다. 은희가 수정이에게 준 공깃돌은 몇 개인가?</p>",
+      answer: "4개",
+      solution: "<p>공깃돌은 모두 21+19=40개이고 주고받아도 합은 변하지 않는다. 5:3에서 수정이는 40÷8×5=25개이다. 수정이가 처음 21개였으므로 25−21=4개를 받았다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-43-original": {
+      prompt: "<p>가로와 세로의 길이의 비가 4:7인 직사각형이 있다. 가로와 세로의 길이를 각각 8cm, 5cm씩 늘려 새로운 직사각형을 만들었더니 가로와 세로의 길이의 비가 4:5인 직사각형이 되었다. 처음 직사각형의 넓이는 몇 cm<sup>2</sup>인가?</p>",
+      answer: "175cm²",
+      solution: "<p>처음 가로를 4×□, 세로를 7×□라 하면 (4×□+8):(7×□+5)=4:5이다. (4×□+8)×5=(7×□+5)×4에서 20×□+40=28×□+20이므로 8×□=20, □=2.5이다. 가로는 10cm, 세로는 17.5cm이므로 넓이는 10×17.5=175cm²이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-45-original": {
+      prompt: "<p>재호네 학교 6학년 남학생과 여학생 수의 비가 6:5였는데 여름방학 때 10명의 여학생이 전학 가서 남학생과 여학생 수의 비는 4:3이 되었다. 여름방학 전 6학년 전체 학생 수는 모두 몇 명이었는가?</p>",
+      answer: "220명",
+      solution: "<p>남학생 수는 변하지 않는다. 6:5=120:100이고 4:3=120:90이므로 여학생 10명이 줄어 100이 90이 되었다. 10명이 10칸이므로 한 칸은 1명이고, 전학 가기 전 전체는 (120+100)×1=220명이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-46-original": {
+      prompt: "<p>효민이와 언니가 가지고 있는 용돈의 비는 5:8이다. 어머니께서 효민이에게 1400원을 주셔서 효민이와 언니가 가지고 있는 용돈의 비가 3:4가 되었다면, 효민이가 처음에 가지고 있던 용돈은 얼마인가?</p>",
+      answer: "7000원",
+      solution: "<p>처음 효민이를 5×□, 언니를 8×□라 하면 (5×□+1400):(8×□)=3:4이다. (5×□+1400)×4=8×□×3에서 20×□+5600=24×□이므로 4×□=5600, □=1400이다. 효민이가 처음 가지고 있던 용돈은 5×1400=7000원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-47-original": {
+      prompt: "<p>윤건이가 가진 구슬과 딱지의 개수의 비는 6:5이다. 친구인 승준이가 구슬 9개를 윤건이에게 주고 딱지 9장을 받아갔더니 윤건이가 가진 구슬과 딱지의 개수의 비는 3:2가 되었다. 처음에 윤건이가 가지고 있던 구슬의 개수를 구하여라.</p>",
+      answer: "90개",
+      solution: "<p>처음 구슬을 6×□, 딱지를 5×□라 하면 (6×□+9):(5×□−9)=3:2이다. (6×□+9)×2=(5×□−9)×3에서 12×□+18=15×□−27이므로 3×□=45, □=15이다. 처음 구슬은 6×15=90개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-48-original": {
+      prompt: "<p>미진이네 과수원에 사과나무는 2700그루이고, 사과나무와 배나무의 수의 비는 3:5이다. 과수원의 규모를 줄이기 위해 사과나무와 배나무를 똑같은 수만큼 베었더니 사과나무와 배나무의 수의 비는 1:2가 되었다. 베어내고 남은 배나무는 몇 그루인가?</p>",
+      answer: "3600그루",
+      solution: "<p>사과나무가 2700그루이고 3:5이므로 배나무는 2700÷3×5=4500그루이다. 베어낸 수를 □라 하면 (2700−□):(4500−□)=1:2이므로 (2700−□)×2=4500−□이다. 5400−2×□=4500−□에서 □=900이다. 남은 배나무는 4500−900=3600그루이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-49-original": {
+      prompt: "<p>처음에 수아와 민준이가 가진 우표 수의 비는 7:3이다. 수아가 우표 6장을 민준이에게 주었더니 수아와 민준이가 가진 우표 수의 비는 3:2가 되었다. 처음에 수아가 가진 우표는 몇 장인가?</p>",
+      answer: "42장",
+      solution: "<p>처음 수아를 7×□, 민준이를 3×□라 하면 (7×□−6):(3×□+6)=3:2이다. (7×□−6)×2=(3×□+6)×3에서 14×□−12=9×□+18이므로 5×□=30, □=6이다. 처음 수아의 우표는 7×6=42장이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-50-original": {
+      prompt: "<p>가, 나 2개의 물통에 3:1의 비로 물이 들어있다. 가에서 물 250cm<sup>3</sup>를 나로 옮겼더니 물의 비가 5:3이 되었다. 처음에 가에 들어있던 물은 몇 cm<sup>3</sup>이었는가?</p>",
+      answer: "1500cm³",
+      solution: "<p>처음 가의 물을 3×□, 나의 물을 □라 하면 (3×□−250):(□+250)=5:3이다. (3×□−250)×3=(□+250)×5에서 9×□−750=5×□+1250이므로 4×□=2000, □=500이다. 처음 가의 물은 3×500=1500cm³이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-51-original": {
+      prompt: "<p>가로와 세로의 비가 3:5인 직사각형이 있다. 이 직사각형의 가로와 세로를 각각 같은 길이만큼 늘렸더니 가로와 세로의 비가 7:9가 되었고, 넓이는 252cm<sup>2</sup>가 되었다. 처음 직사각형 가로의 길이는 몇 cm인가?</p>",
+      answer: "6cm",
+      solution: "<p>늘린 뒤 가로를 7×□, 세로를 9×□라 하면 넓이는 63×□×□=252이므로 □×□=4, □=2이다. 늘린 뒤 가로는 14cm, 세로는 18cm이다. 늘린 길이를 ○라 하면 (14−○):(18−○)=3:5이므로 (14−○)×5=(18−○)×3에서 70−5×○=54−3×○, ○=8이다. 처음 가로는 14−8=6cm이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-52-original": {
+      prompt: "<p>수학 경시 대회에 참가할 학생을 선발하는 시험에 남학생이 여학생보다 240명 더 많이 응시하였다. 응시한 학생 중 남학생의 90%, 여학생의 96%가 불합격하여 합격한 남학생과 여학생 수의 비는 4:1이 되었다. 합격한 학생은 모두 몇 명인가?</p>",
+      answer: "80명",
+      solution: "<p>여학생 응시자를 □명이라 하면 남학생 응시자는 (□+240)명이다. 합격한 남학생은 (□+240)×0.1명, 합격한 여학생은 □×0.04명이고 비가 4:1이므로 (□+240)×0.1:□×0.04=4:1이다. (□+240)×0.1=□×0.16에서 □=400이다. 합격한 여학생은 16명, 남학생은 64명이므로 모두 80명이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-53-original": {
+      prompt: "<p>수학 문제집에서 민수와 정희가 푼 문제 수의 비는 6:5이다. 민수와 정희가 푼 문제 중에서 맞힌 문제 수의 비는 2:1이며 틀린 문제 수의 비는 2:3이다. 민수가 맞힌 문제가 40개라면 민수가 푼 문제는 모두 몇 개인가?</p>",
+      answer: "60개",
+      solution: "<p>민수가 맞힌 문제가 40개이고 비가 2:1이므로 정희가 맞힌 문제는 20개이다. 틀린 문제를 민수 2×□, 정희 3×□라 하면 (40+2×□):(20+3×□)=6:5이다. (40+2×□)×5=(20+3×□)×6에서 200+10×□=120+18×□이므로 □=10이다. 민수가 틀린 문제는 20개이므로 푼 문제는 40+20=60개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-55-original": {
+      prompt: "<p>오늘 오후 1시에 맞추어 놓은 시계가 오늘 오후 10시에 45초가 빨라졌다. 내일 오후 8시에 이 시계가 가리키는 시각은 오후 몇 시 몇 분 몇 초이겠는가?</p>",
+      answer: "오후 8시 2분 35초",
+      solution: "<p>오후 1시부터 오후 10시까지 9시간에 45초가 빨라졌으므로 1시간에 5초씩 빨라진다. 오늘 오후 1시부터 내일 오후 8시까지는 31시간이므로 31×5=155초, 즉 2분 35초가 빨라진다. 따라서 이 시계는 오후 8시 2분 35초를 가리킨다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-56-original": {
+      prompt: "<p>한 시간에 8초씩 빨라지는 시계가 있다. 오늘 오후 1시에 이 시계를 정확한 시각으로 맞추어 놓았다. 정확한 시계가 오후 1시를 가리킬 때, 이 시계가 오후 1시 48분을 가리키는 것은 오늘로부터 며칠 후인가?</p>",
+      answer: "15일 후",
+      solution: "<p>1시간에 8초씩 빨라지므로 48분은 48×60=2880초이다. 2880초가 빨라지려면 2880÷8=360시간이 걸린다. 360시간은 360÷24=15일이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-58-original": {
+      prompt: "<p>상자에 들어있는 빨간 구슬과 파란 구슬의 수의 비는 3:2이고, 두 종류 구슬의 수의 합이 800개이다. 이 상자에서 파란 구슬을 더 넣었더니 빨간 구슬과 파란 구슬의 수의 비가 거꾸로 되었다. 더 넣은 파란 구슬은 몇 개인가?</p>",
+      answer: "400개",
+      solution: "<p>빨간 구슬은 800÷5×3=480개, 파란 구슬은 800÷5×2=320개이다. 파란 구슬을 □개 더 넣어 비가 거꾸로 되면 빨간 구슬:파란 구슬=2:3이다. 480:(320+□)=2:3에서 480×3=(320+□)×2, 1440=640+□×2, □=400이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-59-original": {
+      prompt: "<p>다음에서 가:나:다를 구하여라.</p><p>(1) 가 : 다 = 1 : 4, 나 : 다 = 2 : 3</p><p>(2) 가 : 나 = 6 : 5, 나 : 다 = 4 : 7</p><p>(3) 가 : 다 = 3 : 5, 나 : 다 = 5 : 4</p><p>(4) 가 : 나 = 2.5 : 3, 가 : 다 = <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span> : <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span></p>",
+      answer: "(1) 3:8:12, (2) 24:20:35, (3) 12:25:20, (4) 45:54:50",
+      solution: "<p>(1) 가:다=3:12, 나:다=8:12이므로 가:나:다=3:8:12이다. (2) 나를 5와 4의 최소공배수 20으로 맞추면 가:나=24:20, 나:다=20:35이므로 24:20:35이다. (3) 다를 5와 4의 최소공배수 20으로 맞추면 가:다=12:20, 나:다=25:20이므로 12:25:20이다. (4) 가:나=2.5:3=5:6=45:54, 가:다=<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>=9:10=45:50이므로 45:54:50이다.</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u4-practice-61-original": {
+      prompt: "<p>다음을 보고 ㉮ : ㉯ : ㉰를 간단한 자연수의 연비로 나타내어라.</p><div style=\"text-align:center\">㉮ × <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span> = ㉯ × <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>,　㉯ × <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span> = ㉰ × <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></div>",
+      answer: "8:10:15",
+      solution: "<p>㉮×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=㉯×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>이므로 ㉮:㉯=<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=4:5이다. ㉯×<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>=㉰×<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span>이므로 ㉯:㉰=<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>=2:3이다. ㉯를 5와 2의 최소공배수 10으로 맞추면 ㉮:㉯=8:10, ㉯:㉰=10:15이므로 ㉮:㉯:㉰=8:10:15이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-62-original": {
+      prompt: "<p>민정이는 호두, 땅콩, 아몬드를 샀다. 호두값은 땅콩값의 <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>, 땅콩값은 아몬드값의 0.875이다. 호두, 땅콩, 아몬드값을 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "35:42:48",
+      solution: "<p>호두:땅콩=<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>:1=5:6이고, 땅콩:아몬드=0.875:1=<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 7\"><span>7</span><span>8</span></span>:1=7:8이다. 땅콩을 6과 7의 최소공배수 42로 맞추면 호두:땅콩=35:42, 땅콩:아몬드=42:48이므로 호두:땅콩:아몬드=35:42:48이다.</p>",
+      resultContract: "ordered-list"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
