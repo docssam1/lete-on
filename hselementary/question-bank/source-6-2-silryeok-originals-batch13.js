@@ -12,7 +12,7 @@
       <path d="M26 88H394" fill="none" stroke="#111" stroke-width="1.4"/>
       <path d="M24 178 Q58 174 92 178 Q155 188 214 194 T330 205 T396 198" fill="none" stroke="#111" stroke-width="1.4"/>
       <path d="M24 182l-8 10m25-12l-8 10m26-9l-8 10m27-9l-8 10m28-8l-8 10m28-7l-8 10m29-6l-8 10m29-5l-8 10m29-4l-8 10m29-3l-8 10m28-2l-8 10m28-1l-8 10m27 0l-8 10m27-1l-8 10m27-2l-8 10m27-3l-8 10" fill="none" stroke="#111" stroke-width="1"/>
-      <path d="M92 28V178M276 50V200" fill="none" stroke="#111" stroke-width="2"/>
+      <path d="M89 28H95V178H89ZM273 50H279V200H273Z" fill="#fff" stroke="#111" stroke-width="1.4"/>
       <text x="82" y="26" fill="#111" font-family="inherit" font-size="16">A</text>
       <text x="267" y="48" fill="#111" font-family="inherit" font-size="16">B</text>
       <path d="M45 50H340M122 28 Q136 39 122 50" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="2 3"/>
