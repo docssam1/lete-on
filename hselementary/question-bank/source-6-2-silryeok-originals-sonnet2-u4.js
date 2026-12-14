@@ -308,6 +308,120 @@
       answer: "35:42:48",
       solution: "<p>호두:땅콩=<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>:1=5:6이고, 땅콩:아몬드=0.875:1=<span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 7\"><span>7</span><span>8</span></span>:1=7:8이다. 땅콩을 6과 7의 최소공배수 42로 맞추면 호두:땅콩=35:42, 땅콩:아몬드=42:48이므로 호두:땅콩:아몬드=35:42:48이다.</p>",
       resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-64-original": {
+      prompt: "<p><span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 3분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span> × ㉠ = 2 × ㉡ = 0.75 × ㉢이라 할 때 ㉠ : ㉡ : ㉢을 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "18:21:56",
+      solution: "<p>곱이 모두 같으면 ㉠:㉡:㉢은 곱한 수의 역수의 비이다. <span class=\"math-mixed-number\" role=\"img\" aria-label=\"2와 3분의 1\"><span>2</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 7\"><span>7</span><span>3</span></span>, 0.75=<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 3\"><span>3</span><span>4</span></span>이므로 ㉠:㉡:㉢=<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 3\"><span>3</span><span>7</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 4\"><span>4</span><span>3</span></span>이다. 통분하면 <span class=\"math-fraction\" role=\"img\" aria-label=\"42분의 18\"><span>18</span><span>42</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"42분의 21\"><span>21</span><span>42</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"42분의 56\"><span>56</span><span>42</span></span>이므로 18:21:56이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-66-original": {
+      prompt: "<p>다음 조건을 모두 만족하는 서로 다른 세 자연수 ㉠, ㉡, ㉢이 있다. ㉠+㉡+㉢의 값을 구하여라.</p><div style=\"text-align:center\">㉠ : ㉢ = 5 : 2,　㉡ : ㉢ = 3 : 1</div><div style=\"text-align:center\">(㉠, ㉡, ㉢의 최소공배수) = 120</div>",
+      answer: "52",
+      solution: "<p>㉡:㉢=3:1=6:2이므로 ㉠:㉡:㉢=5:6:2이다. 세 수를 5×□, 6×□, 2×□라 하면 5, 6, 2의 최소공배수가 30이므로 최소공배수는 30×□=120이고 □=4이다. 세 수는 20, 24, 8이므로 ㉠+㉡+㉢=52이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-67-original": {
+      prompt: "<p>세 수 ㉠, ㉡, ㉢이 있다. ㉠의 <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>는 ㉡의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>과 같고, ㉢은 ㉡의 25%와 같다. 세 수의 최소공배수가 384일 때, ㉠+㉡+㉢의 값을 구하여라.</p>",
+      answer: "208",
+      solution: "<p>㉠×<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>=㉡×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>이므로 ㉠:㉡=<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 2\"><span>2</span><span>3</span></span>=3:8이다. ㉢=㉡×25%=㉡×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>이므로 ㉡:㉢=4:1=8:2이다. 따라서 ㉠:㉡:㉢=3:8:2이다. 3, 8, 2의 최소공배수는 24이므로 세 수를 3×□, 8×□, 2×□라 하면 24×□=384, □=16이다. 세 수는 48, 128, 32이므로 합은 208이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-68-original": {
+      prompt: "<p>망고의 무게에 대한 배의 무게의 비율은 <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>이고, 배의 무게와 사과의 무게의 비율은 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 5\"><span>5</span><span>4</span></span>이다. 배, 망고, 사과의 무게를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "5:10:4",
+      solution: "<p>배:망고=1:2이다. 배의 무게와 사과의 무게의 비율이 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 5\"><span>5</span><span>4</span></span>이므로 배:사과=5:4이다. 배를 1과 5의 최소공배수 5로 맞추면 배:망고=5:10, 배:사과=5:4이므로 배:망고:사과=5:10:4이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-69-original": {
+      prompt: "<p>길이가 <span class=\"math-mixed-number\" role=\"img\" aria-label=\"123와 37분의 5\"><span>123</span><span class=\"math-fraction\" role=\"img\" aria-label=\"37분의 5\"><span>5</span><span>37</span></span></span>cm인 철사를 삼등분하여 정삼각형, 정사각형, 정오각형을 만들었다. 만들어진 세 도형의 한 변의 길이의 비를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "20:15:12",
+      solution: "<p>철사를 삼등분하면 각 도형의 둘레는 같다. 정삼각형, 정사각형, 정오각형의 한 변은 둘레를 각각 3, 4, 5로 나눈 길이이므로 한 변의 길이의 비는 <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>이다. 통분하면 <span class=\"math-fraction\" role=\"img\" aria-label=\"60분의 20\"><span>20</span><span>60</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"60분의 15\"><span>15</span><span>60</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"60분의 12\"><span>12</span><span>60</span></span>이므로 20:15:12이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-70-original": {
+      prompt: "<p>수진, 창렬, 은아가 원 모양의 호수 둘레를 일정한 빠르기로 걷고 있다. 호수를 한 바퀴 도는 데 수진이는 24분, 창렬이는 15분, 은아는 30분이 걸린다고 한다. 수진, 창렬, 은아가 걷는 빠르기를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "5:8:4",
+      solution: "<p>호수 한 바퀴를 1이라 하면 1분에 걷는 거리는 수진이 <span class=\"math-fraction\" role=\"img\" aria-label=\"24분의 1\"><span>1</span><span>24</span></span>, 창렬이 <span class=\"math-fraction\" role=\"img\" aria-label=\"15분의 1\"><span>1</span><span>15</span></span>, 은아 <span class=\"math-fraction\" role=\"img\" aria-label=\"30분의 1\"><span>1</span><span>30</span></span>이다. <span class=\"math-fraction\" role=\"img\" aria-label=\"24분의 1\"><span>1</span><span>24</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"15분의 1\"><span>1</span><span>15</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"30분의 1\"><span>1</span><span>30</span></span>을 120으로 통분하면 <span class=\"math-fraction\" role=\"img\" aria-label=\"120분의 5\"><span>5</span><span>120</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"120분의 8\"><span>8</span><span>120</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"120분의 4\"><span>4</span><span>120</span></span>이므로 5:8:4이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-72-original": {
+      prompt: "<p>올해 아버지, 원호, 동생의 나이는 각각 43살, 13살, 8살이다. 아버지와 원호의 나이의 비가 8:5가 되는 해의 세 사람 나이를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "16:10:9",
+      solution: "<p>두 사람의 나이 차는 해마다 같고 43-13=30이다. 비가 8:5일 때 비의 차 3이 30이므로 비의 1이 10이다. 그때 아버지는 80살, 원호는 50살이다. 올해보다 37년 뒤이므로 동생은 8+37=45살이다. 80:50:45=16:10:9이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-73-original": {
+      prompt: "<p>오렌지, 키위, 참외, 수박의 수의 비는 3:5:2:6이다. 이 과일 중 가장 많은 것과 가장 적은 것의 차가 8개일 때, 과일은 모두 몇 개인가?</p>",
+      answer: "32개",
+      solution: "<p>가장 많은 것은 수박(6), 가장 적은 것은 참외(2)이므로 비의 차는 6-2=4이고, 이것이 8개이다. 비의 1은 8÷4=2개이다. 비의 합은 3+5+2+6=16이므로 과일은 모두 16×2=32개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-74-original": {
+      prompt: "<p>세 명의 목수가 각자 똑같은 의자를 여러 개 만들려고 한다. 1번 목수는 의자 7개를 만드는 데 10시간이 걸렸고, 2번 목수는 의자 3개를 만드는 데 6시간이 걸렸고, 3번 목수는 의자 5개를 만드는 데 8시간이 걸렸다. 1, 2, 3번 목수가 같은 시간 동안 만드는 의자 개수를 간단한 자연수의 연비로 나타내어라.</p>",
+      answer: "28:20:25",
+      solution: "<p>1시간 동안 만드는 의자는 1번 <span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 7\"><span>7</span><span>10</span></span>개, 2번 <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 3\"><span>3</span><span>6</span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>개, 3번 <span class=\"math-fraction\" role=\"img\" aria-label=\"8분의 5\"><span>5</span><span>8</span></span>개이다. 40으로 통분하면 <span class=\"math-fraction\" role=\"img\" aria-label=\"40분의 28\"><span>28</span><span>40</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"40분의 20\"><span>20</span><span>40</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"40분의 25\"><span>25</span><span>40</span></span>이므로 28:20:25이다.</p>",
+      resultContract: "ordered-list"
+    },
+    "6-2s-u4-practice-75-original": {
+      prompt: "<p>세빈이와 유진이의 줄넘기 횟수의 비는 8:5이고, 세빈이와 민지의 줄넘기 횟수의 비는 3:1이다. 세빈이와 민지의 줄넘기 횟수의 차가 48일 때, 유진이의 줄넘기 횟수를 구하여라.</p>",
+      answer: "45회",
+      solution: "<p>세빈:유진=8:5, 세빈:민지=3:1=8:(8/3)이므로 세빈을 24로 맞추면 세빈:유진=24:15, 세빈:민지=24:8이다. 세빈:유진:민지=24:15:8이다. 세빈과 민지의 비의 차는 24-8=16이고 이것이 48이므로 비의 1은 3이다. 유진이는 15×3=45회이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-76-original": {
+      prompt: "<p>민석, 홍기, 연준이가 한 달 동안 읽은 책의 권수의 연비는 <span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span> : <span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 4\"><span>4</span><span>3</span></span> : <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>이다. 민석이와 홍기가 읽은 책이 33권일 때, 연준이가 읽은 책은 몇 권인가?</p>",
+      answer: "15권",
+      solution: "<p><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 4\"><span>4</span><span>3</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>을 6으로 통분하면 <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 3\"><span>3</span><span>6</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 8\"><span>8</span><span>6</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>이므로 3:8:5이다. 민석이와 홍기의 비의 합은 3+8=11이고 33권이므로 비의 1은 3권이다. 연준이는 5×3=15권이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-83-original": {
+      prompt: "<p>어느 날 낮과 밤의 길이의 비가 4.9 : <span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 2분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>이라면 낮의 길이는 밤의 길이보다 몇 시간 더 긴가?</p>",
+      answer: "4시간",
+      solution: "<p>4.9:<span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 2분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>=<span class=\"math-fraction\" role=\"img\" aria-label=\"10분의 49\"><span>49</span><span>10</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 7\"><span>7</span><span>2</span></span>=49:35=7:5이다. 하루는 24시간이므로 낮은 24×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 7\"><span>7</span><span>12</span></span>=14시간, 밤은 24×<span class=\"math-fraction\" role=\"img\" aria-label=\"12분의 5\"><span>5</span><span>12</span></span>=10시간이다. 낮은 밤보다 14-10=4시간 더 길다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-84-original": {
+      prompt: "<p>미진, 유리, 지호 세 사람이 예금한 금액의 합계는 94만 원이다. 미진이와 유리가 예금한 금액의 비는 4:5이고 유리와 지호가 예금한 금액의 비는 3:4이다. 지호가 예금한 금액은 얼마인가?</p>",
+      answer: "40만 원",
+      solution: "<p>미진:유리=4:5=12:15, 유리:지호=3:4=15:20이므로 미진:유리:지호=12:15:20이다. 비의 합은 47이고 94만 원이므로 비의 1은 2만 원이다. 지호는 20×2=40만 원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-85-original": {
+      prompt: "<p>찬우네 학교의 5학년 학생 수는 270명이고 남학생과 여학생 수의 비는 5:4이다. 남학생은 6% 줄고, 여학생이 5% 늘어나면 5학년 학생은 모두 몇 명이 되는가?</p>",
+      answer: "267명",
+      solution: "<p>남학생은 270×5/9=150명, 여학생은 270×4/9=120명이다. 남학생은 6% 줄어 150×0.94=141명, 여학생은 5% 늘어 120×1.05=126명이다. 따라서 모두 141+126=267명이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-86-original": {
+      prompt: "<p>승준이와 대성이는 각각 딱지를 60장씩 가지고 있다. 승준이가 대성이에게 딱지를 몇 장 주었더니 승준이와 대성이가 가진 딱지의 수의 비가 7:17이 되었다. 승준이가 대성이에게 딱지를 몇 장 주었는가?</p>",
+      answer: "25장",
+      solution: "<p>딱지를 주고받아도 두 사람의 합은 60+60=120장으로 같다. 승준이의 딱지는 120×7/24=35장이다. 승준이는 60-35=25장을 주었다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-87-original": {
+      prompt: "<p>빨간색 페인트와 파란색 페인트를 5:7로 섞어서 보라색 페인트를 만들고, 파란색 페인트와 노란색 페인트를 9:8로 섞어서 초록색 페인트를 만들었다. 만든 보라색 페인트와 초록색 페인트가 각각 540g, 510g일 때 어느 색 페인트를 만드는 데 사용된 파란색 페인트가 몇 g 더 많은가?</p>",
+      answer: "보라색 페인트, 45g",
+      solution: "<p>보라색 페인트 540g에 쓰인 파란색은 540×7/12=315g이다. 초록색 페인트 510g에 쓰인 파란색은 510×9/17=270g이다. 315-270=45이므로 보라색 페인트를 만드는 데 쓰인 파란색 페인트가 45g 더 많다.</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u4-practice-88-original": {
+      prompt: "<p>갑, 을, 병 세 사람이 180만 원, 120만 원, 90만 원을 투자하여 이익금을 얻었다. 이익금을 투자한 금액의 연비로 비례배분하여 나누어 가졌더니 갑은 120만 원을 받았다. 세 사람이 투자하여 얻은 이익금은 얼마인가?</p>",
+      answer: "260만 원",
+      solution: "<p>투자한 금액의 연비는 180:120:90=6:4:3이다. 비의 합은 13이다. 갑은 6/13을 받아 120만 원이므로 이익금은 120÷6×13=260만 원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-92-original": {
+      prompt: "<p>둘레의 길이의 합이 225cm인 직각삼각형의 세 변 길이의 비가 5:12:13이다. 이 직각삼각형의 넓이를 구하여라.</p>",
+      answer: "1687.5cm²",
+      solution: "<p>세 변 길이의 합이 225cm이고 비의 합이 5+12+13=30이므로 비의 1은 225÷30=7.5cm이다. 세 변은 37.5cm, 90cm, 97.5cm이다. 가장 긴 변이 빗변이므로 밑변과 높이는 37.5cm, 90cm이다. 넓이는 37.5×90÷2=1687.5cm²이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-93-original": {
+      prompt: "<p>가, 나, 다로 나누어진 땅이 있다. 가의 넓이는 전체의 30%이고 나와 다의 넓이의 비는 3:5이다. 땅 전체의 넓이가 5600m²일 때, 나의 넓이는 몇 m²인가?</p>",
+      answer: "1470m²",
+      solution: "<p>가의 넓이는 5600×30/100=1680m²이다. 나와 다의 넓이의 합은 5600-1680=3920m²이다. 나의 넓이는 3920×3/8=1470m²이다.</p>",
+      resultContract: "single-value"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
