@@ -16,6 +16,7 @@ boardFiles.add("/boards-o-62s-u3.js");
 boardFiles.add("/boards-o-62s-u4.js");
 boardFiles.add("/boards-o-62s-u5.js");
 boardFiles.add("/boards-o-62s-u6-b.js");
+boardFiles.add("/boards-o-62s-u3-s.js");
 boardFiles.add("/boards-o-62s-u1-b.js");
 boardFiles.add("/boards-o-draw-u4.js");
 boardFiles.add("/boards-o-draw-u2.js");

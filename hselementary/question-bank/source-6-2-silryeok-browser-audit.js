@@ -42,7 +42,7 @@ withServer(async base => {
       const exactType = types.find(type => type.sourceItemId === "6-2s-u1-e1-example-1");
       const exactOriginal = HSE_GENERATORS.textbookOriginal?.(exactType);
       const allReviewItems = [...(HSE_SILRYEOK_BATCH1?.items || []), ...(HSE_SILRYEOK_BATCH2?.items || []), ...(HSE_SILRYEOK_BATCH3?.items || []), ...(HSE_SILRYEOK_BATCH4?.items || []), ...(HSE_SILRYEOK_BATCH5?.items || []), ...(HSE_SILRYEOK_BATCH6?.items || []), ...(HSE_SILRYEOK_BATCH7?.items || []), ...(HSE_SILRYEOK_BATCH8?.items || []), ...(HSE_SILRYEOK_BATCH9?.items || []), ...(HSE_SILRYEOK_BATCH10?.items || []), ...(HSE_SILRYEOK_BATCH11?.items || []), ...(HSE_SILRYEOK_BATCH12?.items || []), ...(HSE_SILRYEOK_BATCH13?.items || []), ...(HSE_SILRYEOK_BATCH14?.items || []), ...(HSE_SILRYEOK_BATCH15?.items || []), ...(HSE_SILRYEOK_BATCH16?.items || []), ...(HSE_SILRYEOK_BATCH17?.items || []), ...(HSE_SILRYEOK_BATCH18?.items || []), ...(HSE_SILRYEOK_BATCH19?.items || []), ...(HSE_SILRYEOK_BATCH20?.items || []), ...(HSE_SILRYEOK_BATCH21?.items || []), ...(HSE_SILRYEOK_BATCH22?.items || [])];
-      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || []), ...(HSE_SILRYEOK_BATCH31?.items || []), ...(HSE_SILRYEOK_BATCH32?.items || []), ...(HSE_SILRYEOK_BATCH33?.items || []), ...(HSE_SILRYEOK_BATCH34?.items || []), ...(HSE_SILRYEOK_BATCH35?.items || []), ...(HSE_SILRYEOK_BATCH36?.items || []), ...(HSE_SILRYEOK_BATCH37?.items || []), ...(HSE_SILRYEOK_BATCH38?.items || []), ...(HSE_SILRYEOK_BATCH39?.items || [])].map(item => [item.sourceItemId, item])).values()];
+      const reviewItems = [...new Map([...allReviewItems, ...(HSE_SILRYEOK_BATCH23?.items || []), ...(HSE_SILRYEOK_BATCH24?.items || []), ...(HSE_SILRYEOK_BATCH25?.items || []), ...(HSE_SILRYEOK_BATCH26?.items || []), ...(HSE_SILRYEOK_BATCH27?.items || []), ...(HSE_SILRYEOK_BATCH28?.items || []), ...(HSE_SILRYEOK_BATCH29?.items || []), ...(HSE_SILRYEOK_BATCH30?.items || []), ...(HSE_SILRYEOK_BATCH31?.items || []), ...(HSE_SILRYEOK_BATCH32?.items || []), ...(HSE_SILRYEOK_BATCH33?.items || []), ...(HSE_SILRYEOK_BATCH34?.items || []), ...(HSE_SILRYEOK_BATCH35?.items || []), ...(HSE_SILRYEOK_BATCH36?.items || []), ...(HSE_SILRYEOK_BATCH37?.items || []), ...(HSE_SILRYEOK_BATCH38?.items || []), ...(HSE_SILRYEOK_BATCH39?.items || []), ...(HSE_SILRYEOK_SONNET_U3?.items || [])].map(item => [item.sourceItemId, item])).values()];
       const batch14Reviews = HSE_SILRYEOK_BATCH14?.items || [];
       const batch14Released = batch14Reviews.filter(item => item.verified);
       const batch14ReadyCount = batch14Released.filter(review => {
@@ -376,13 +376,13 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 180, "checked Unit 6 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingMainCount, 166, "checked Unit 6 originals are released while unresolved main items remain locked");
     assert.equal(model.pendingPracticeCount, 551, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
     assert.equal(model.locked.length, 13, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
     assert.equal(model.fixedOriginals, 52, "the 1st-unit copy mismatch items use only checked fixed originals");
-    assert.equal(model.batchReviewCount, 339, "thirty-nine review batches' unique entries");
+    assert.equal(model.batchReviewCount, 355, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
     assert.equal(model.batch4ReviewCount, 25, "fourth review batch entries");
@@ -470,7 +470,7 @@ withServer(async base => {
     assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
     assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
     assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
-    assert.equal(model.batchPromptCount, 248, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.batchPromptCount, 262, "readable reviewed originals have exact registered prompts");
     assert.equal(model.lockedBatchWithAnswer, 0, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
@@ -743,6 +743,7 @@ withServer(async base => {
       const reviews = HSE_SILRYEOK_BATCH21?.items || [];
       const held = reviews.filter(review => review.sourceReadable === false);
       return { total: reviews.length, held: held.length, allLocked: held.every(review => {
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
           && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -780,6 +781,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.resultContract === "table");
         }),
         allHeldLocked: held.every(review => {
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -796,6 +798,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -812,6 +815,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
+        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
