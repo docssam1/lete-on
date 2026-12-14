@@ -49,10 +49,10 @@
     ${D("M80 52Q50 110 80 170")}${T(14, 116, "20cm", 14)}`, 280);
 
   /* 12번: 통조림 4개 */
-  const cans4 = svg("0 0 260 230", "밑면의 반지름이 6cm 높이가 10cm인 통조림 네 개를 2개씩 두 줄로 붙여 놓은 모양", `
-    <path d="M40 70V190Q40 206 60 206H200Q220 206 220 190V70Z" fill="#9a9a9a" stroke="#222" stroke-width="2"/>
-    <g fill="#d6d6d6" stroke="#222" stroke-width="2"><ellipse cx="85" cy="68" rx="42" ry="14"/><ellipse cx="175" cy="68" rx="42" ry="14"/><ellipse cx="85" cy="98" rx="42" ry="14"/><ellipse cx="175" cy="98" rx="42" ry="14"/></g>
-    <g fill="#bdbdbd" stroke="#222" stroke-width="1.4"><ellipse cx="85" cy="68" rx="33" ry="9"/><ellipse cx="175" cy="68" rx="33" ry="9"/><ellipse cx="85" cy="98" rx="33" ry="9"/><ellipse cx="175" cy="98" rx="33" ry="9"/></g>`, 260);
+  const cans4 = svg("0 0 260 256", "밑면의 반지름이 6cm 높이가 10cm인 통조림 네 개를 2개씩 두 줄로 붙여 놓은 모양", `
+    <path d="M20 58V224Q20 246 44 246H216Q240 246 240 224V58Z" fill="#6a6a6a" stroke="#222" stroke-width="2.8"/>
+    <g fill="#d2d2d2" stroke="#222" stroke-width="2.8"><ellipse cx="74" cy="58" rx="54" ry="26"/><ellipse cx="186" cy="58" rx="54" ry="26"/><ellipse cx="74" cy="102" rx="54" ry="26"/><ellipse cx="186" cy="102" rx="54" ry="26"/></g>
+    <g fill="#b4b4b4" stroke="#222" stroke-width="2"><ellipse cx="74" cy="58" rx="42" ry="18"/><ellipse cx="186" cy="58" rx="42" ry="18"/><ellipse cx="74" cy="102" rx="42" ry="18"/><ellipse cx="186" cy="102" rx="42" ry="18"/></g>`, 260);
 
   /* 16번: 철사 뼈대 */
   const wire6 = svg("0 0 260 220", "철사로 만든 원기둥 모양, 위아래 두 원과 여섯 개의 세로 철사", `
@@ -94,6 +94,71 @@
     <rect x="76" y="90" width="118" height="22" fill="#d8d8d8" stroke="none"/>${T(135, 106, "25.12cm", 13, "middle")}
     ${D("M250 70Q274 102 250 134")}${T(256, 108, "9cm", 14)}
     ${circ(150, 170, 28, "#555")}`, 300);
+
+
+  /* 확인학습 6번: 원기둥의 전개도 고르기 (다섯 가지 전개도) */
+  const ng = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#9a9a9a" stroke="#222" stroke-width="2"/>`;
+  const nr = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#777" stroke="#222" stroke-width="2"/>`;
+  const nets6 = svg("0 -10 420 420", "원기둥의 전개도가 맞는지 고르는 다섯 가지 그림", `
+    ${T(4, 22, "①", 16)}${nr(34, 38, 150, 48)}${ng(166, 17, 21)}${ng(52, 106, 20)}
+    ${T(214, 22, "②", 16)}${nr(244, 38, 150, 56)}${ng(270, 18, 20)}${ng(372, 18, 20)}
+    ${T(4, 152, "③", 16)}${ng(62, 168, 20)}${nr(34, 188, 150, 56)}${ng(62, 264, 20)}
+    ${T(214, 152, "④", 16)}${ng(260, 173, 15)}${nr(244, 188, 150, 56)}${ng(372, 270, 26)}
+    ${T(4, 300, "⑤", 16)}${ng(80, 318, 18)}<path d="M40 336H150L172 372H20Z" fill="#777" stroke="#222" stroke-width="2"/>${ng(150, 392, 18)}`, 420);
+
+  /* 확인학습 23번: 원뿔 세 개를 겹쳐 놓고 앞에서 본 모양 */
+  const cones23 = svg("0 0 300 200", "크기가 같은 원뿔 가, 나, 다를 겹쳐 놓고 앞에서 본 모양, 전체 길이 ㉠", `
+    <g fill="#9a9a9a" fill-opacity="0.55" stroke="#222" stroke-width="2"><path d="M40 150L150 150L95 22Z"/><path d="M95 150L205 150L150 22Z"/><path d="M150 150L260 150L205 22Z"/></g>
+    ${S("M40 150H260", 2.4)}${T(95, 14, "가", 15, "middle")}${T(150, 14, "나", 15, "middle")}${T(205, 14, "다", 15, "middle")}
+    ${S("M40 172H128M172 172H260", 1.6)}${S("M40 166V178M260 166V178", 1.6)}<circle cx="150" cy="172" r="9" fill="#fff" stroke="#222" stroke-width="1.6"/>${T(150, 177, "㉠", 12, "middle")}`, 300);
+
+  /* 확인학습 24번: 철사 뼈대 원뿔 */
+  const wire24 = svg("0 0 260 220", "철사로 만든 원뿔 모양, 꼭짓점 ㄱ에서 밑면의 다섯 점까지 모선", `
+    <ellipse cx="130" cy="160" rx="80" ry="24" fill="none" stroke="#222" stroke-width="2"/>
+    ${S("M130 22L50 160M130 22L100 138M130 22L130 184M130 22L160 138M130 22L210 160", 2)}
+    ${T(130, 14, "ㄱ", 14, "middle")}${T(32, 166, "ㄴ", 14)}${T(216, 166, "ㄹ", 14)}${T(130, 206, "ㄷ", 14, "middle")}${T(90, 158, "ㅂ", 13)}${T(150, 158, "ㅁ", 13)}`, 260);
+
+  /* 확인학습 34번: 돌리기 전의 평면도형과 만들어진 입체도형 */
+  const rot34 = svg("0 0 430 260", "왼쪽은 직선을 축으로 도는 평면도형, 오른쪽은 반구가 올라간 원기둥 모양의 입체도형, 반지름 2cm 높이 3cm", `
+    <path d="M100 225H30V120A70 70 0 0 1 100 50Z" fill="#f4f4f4" stroke="#222" stroke-width="2"/>
+    ${S("M100 18V240", 2)}<ellipse cx="100" cy="14" rx="13" ry="5" fill="none" stroke="#222" stroke-width="1.6"/>${S("M110 17l5-4M110 17l5 5", 1.6)}
+    <path d="M168 142h28M190 134l8 8-8 8" fill="none" stroke="#222" stroke-width="2"/>
+    <path d="M220 120A70 70 0 0 1 360 120V225A70 18 0 0 1 220 225Z" fill="#cfcfcf" stroke="#222" stroke-width="2"/>
+    <path d="M290 50A70 70 0 0 1 360 120V225A70 18 0 0 1 290 243Z" fill="#6f6f6f" stroke="none"/>
+    <path d="M220 120A70 70 0 0 1 360 120V225A70 18 0 0 1 220 225Z" fill="none" stroke="#222" stroke-width="2"/>
+    <path d="M220 120A70 18 0 0 0 360 120" fill="none" stroke="#222" stroke-width="1.6"/>${D("M220 225A70 18 0 0 1 360 225", 1.4)}
+    ${S("M290 40V243", 1.8)}${S("M338 62L352 56", 1.4)}${T(354, 58, "2cm", 14)}
+    ${D("M366 122Q384 172 366 224", 1.4)}${T(388, 178, "3cm", 14)}`, 430);
+
+  /* 확인학습 37번: 평면도형 ㉮, ㉯를 돌려 만든 입체도형 */
+  const solids37 = svg("0 0 540 230", "평면도형 ㉮는 밑변 6cm 높이 6cm인 직각삼각형, ㉯는 축에서 2cm 떨어진 사다리꼴로 각각 직선을 축으로 돌려 만든 입체도형", `
+    ${T(10, 26, "㉮", 16)}${T(270, 26, "㉯", 16)}
+    <path d="M110 30L20 160A90 22 0 0 0 200 160Z" fill="#ececec" stroke="#222" stroke-width="2"/>${D("M20 160A90 22 0 0 1 200 160", 1.4)}
+    <path d="M110 30L20 160H110Z" fill="#444" stroke="#222" stroke-width="2"/>
+    ${S("M110 8V196", 1.8)}<ellipse cx="110" cy="6" rx="12" ry="4" fill="none" stroke="#222" stroke-width="1.5"/>
+    ${T(116, 104, "6cm", 13)}${T(50, 204, "6cm", 13)}
+    <path d="M315 95L270 170A120 26 0 0 0 510 170L465 95Z" fill="#ececec" stroke="#222" stroke-width="2"/>
+    <ellipse cx="390" cy="95" rx="75" ry="16" fill="#e0e0e0" stroke="#222" stroke-width="1.6"/>${D("M270 170A120 26 0 0 1 510 170", 1.4)}
+    <path d="M345 95H360V170H270Z" fill="#444" stroke="#222" stroke-width="2"/>
+    ${S("M390 62V206", 1.8)}<ellipse cx="390" cy="60" rx="12" ry="4" fill="none" stroke="#222" stroke-width="1.5"/>
+    ${T(322, 74, "3cm", 12)}${T(366, 136, "5cm", 13)}${T(292, 206, "6cm", 12)}${T(358, 206, "2cm", 12)}`, 540);
+
+  /* 확인학습 38번: 회전체(밑면이 큰 원뿔대) */
+  const frustum38 = svg("0 0 380 230", "원뿔대 모양의 회전체, 위의 지름 10cm 아래의 지름 24cm 높이 10cm", `
+    <defs><pattern id="u6h38" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#222" stroke-width="1"/></pattern></defs>
+    <path d="M128 60L40 175A150 28 0 0 0 340 175L252 60Z" fill="#6c6c6c" stroke="#222" stroke-width="2"/>
+    <ellipse cx="190" cy="60" rx="62" ry="12" fill="#bdbdbd" stroke="#222" stroke-width="1.6"/>
+    <path d="M128 60H190V175H40Z" fill="url(#u6h38)" stroke="#222" stroke-width="1.6"/>
+    ${D("M190 60V175", 1.6)}${D("M40 175A150 28 0 0 1 340 175", 1.4)}
+    ${S("M200 56Q230 34 262 38", 1.4)}${T(266, 42, "10cm", 14)}${T(198, 122, "10cm", 13)}${T(128, 196, "24cm", 14)}`, 380);
+
+  /* 확인학습 45번: 원뿔의 단면 그리기 */
+  const cone45 = svg("0 0 440 230", "아래가 뾰족한 원뿔, 위의 지름 10cm 모선 13cm 높이 12cm와 단면을 그릴 빈 상자", `
+    <path d="M55 60L110 196L165 60Z" fill="#8a8a8a" stroke="#222" stroke-width="2"/>
+    <ellipse cx="110" cy="60" rx="55" ry="14" fill="#c4c4c4" stroke="#222" stroke-width="2"/>
+    ${S("M110 24V214", 1.8)}${S("M116 30L136 26", 1.4)}${T(138, 26, "10cm", 14)}${T(20, 140, "13cm", 14)}${T(134, 172, "12cm", 14)}
+    <path d="M200 120h26M218 112l8 8-8 8" fill="none" stroke="#222" stroke-width="2"/>
+    <rect x="250" y="30" width="170" height="170" rx="14" fill="none" stroke="#222" stroke-width="2"/>`, 440);
 
   const F = (n, d) => `<span class="math-fraction" role="img" aria-label="${d}분의 ${n}"><span>${n}</span><span>${d}</span></span>`;
 
@@ -180,6 +245,43 @@
       prompt: P("다음 원기둥의 전개도로 만들 수 있는 원기둥의 겉넓이를 구하여라. (원주율: 3.14)") + net57,
       answer: "326.56cm²",
       solution: P("직사각형의 가로 25.12cm는 밑면의 둘레이므로 반지름은 25.12÷3.14÷2=4cm이다. 두 밑면의 넓이의 합은 4×4×3.14×2=100.48cm²이고 옆면의 넓이는 25.12×9=226.08cm²이다. 겉넓이는 100.48+226.08=326.56cm²이다.")
+    }
+    ,"6-2s-u6-practice-6-original": {
+      prompt: P("다음 중 원기둥의 전개도를 모두 골라라.") + nets6,
+      answer: "①, ③",
+      contract: "multiple-select",
+      solution: P("원기둥의 전개도는 직사각형 모양의 옆면 위쪽과 아래쪽에 크기가 같은 원이 하나씩 붙은 모양이다. ①과 ③이 이 모양이다. ②는 두 원이 모두 위쪽에 있고, ④는 두 원의 크기가 다르며, ⑤는 옆면이 직사각형이 아니므로 원기둥의 전개도가 아니다.")
+    },
+    "6-2s-u6-practice-23-original": {
+      prompt: P("모양과 크기가 같은 원뿔 가, 나, 다를 겹쳐 놓고 앞에서 본 모양이다. 원뿔의 밑면의 지름이 10cm일 때, ㉠의 길이는 몇 cm인가?") + cones23,
+      answer: "20cm",
+      solution: P("가의 밑면의 지름이 10cm이고, 나와 다는 앞의 원뿔보다 밑면의 지름의 반인 5cm씩 오른쪽으로 더 나가 있다. ㉠의 길이는 10+5+5=20cm이다.")
+    },
+    "6-2s-u6-practice-24-original": {
+      prompt: P("길이가 387cm인 철사를 모두 사용하여 다음과 같은 원뿔 모양을 만들었다. 밑면의 둘레가 157cm일 때, 선분 ㄱㄷ의 길이는 몇 cm인가? (단, 철사를 이은 부분의 길이는 생각하지 않는다.)") + wire24,
+      answer: "46cm",
+      solution: P("밑면의 둘레에 쓴 철사가 157cm이므로 모선에 쓴 철사는 387−157=230cm이다. 모선은 5개이고 길이가 모두 같으므로 선분 ㄱㄷ의 길이는 230÷5=46cm이다.")
+    },
+    "6-2s-u6-practice-34-original": {
+      prompt: P("왼쪽 평면도형을 한 변을 기준으로 한 바퀴 돌려 오른쪽과 같은 입체도형을 만들었다. 돌리기 전의 평면도형의 넓이를 구하여라. (원주율: 3)") + rot34,
+      answer: "9cm²",
+      solution: P("입체도형의 반지름이 2cm이고 원기둥 부분의 높이가 3cm이므로 돌리기 전의 평면도형은 가로 2cm, 세로 3cm인 직사각형과 반지름 2cm인 원의 4분의 1을 합친 도형이다. 직사각형의 넓이는 2×3=6cm²이고 원의 4분의 1의 넓이는 2×2×3÷4=3cm²이므로 넓이는 6+3=9cm²이다.")
+    },
+    "6-2s-u6-practice-37-original": {
+      prompt: P("평면도형 ㉮, ㉯를 한 직선을 기준으로 돌려 만든 입체도형을 각각 앞에서 본 모양의 넓이의 차를 구하여라.") + solids37,
+      answer: "29cm²",
+      solution: P("㉮를 돌려 만든 입체도형을 앞에서 보면 밑변이 6×2=12cm, 높이가 6cm인 삼각형이므로 넓이는 12×6÷2=36cm²이다. ㉯를 돌려 만든 입체도형을 앞에서 보면 윗변이 (2+3)×2=10cm, 아랫변이 (2+6)×2=16cm, 높이가 5cm인 사다리꼴이므로 넓이는 (10+16)×5÷2=65cm²이다. 두 넓이의 차는 65−36=29cm²이다.")
+    },
+    "6-2s-u6-practice-38-original": {
+      prompt: P("어떤 평면도형을 한 직선을 축으로 하여 한 번 돌려서 다음과 같은 회전체를 얻었다. 돌리기 전의 평면도형의 넓이가 가장 작을 때, 돌리기 전의 평면도형의 넓이는 몇 cm²인가?") + frustum38,
+      answer: "85cm²",
+      solution: P("넓이가 가장 작은 평면도형은 회전체를 회전축을 품은 평면으로 자른 단면의 절반이다. 윗변이 10÷2=5cm, 아랫변이 24÷2=12cm, 높이가 10cm인 사다리꼴이므로 넓이는 (5+12)×10÷2=85cm²이다.")
+    },
+    "6-2s-u6-practice-45-original": {
+      prompt: P("회전체를 회전축을 품은 평면으로 자른 단면을 그리고, 그 단면의 둘레를 구하여라.") + cone45,
+      answer: "36cm",
+      contract: "diagram",
+      solution: P("회전축을 품은 평면으로 자른 단면은 밑변이 10cm이고 나머지 두 변이 모선 13cm인 이등변삼각형이다. 단면의 둘레는 10+13+13=36cm이다.")
     }
   };
 
