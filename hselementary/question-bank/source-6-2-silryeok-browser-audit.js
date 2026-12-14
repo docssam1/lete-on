@@ -223,6 +223,11 @@ withServer(async base => {
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
       }
+      for (const review of HSE_SILRYEOK_SONNET_U12?.items || []) {
+        const index = reviewItems.findIndex(item => item.sourceItemId === review.sourceItemId);
+        if (index >= 0) reviewItems[index] = review;
+        else reviewItems.push(review);
+      }
       const batchPromptCount = reviewItems.filter(item => HSE_TEXTBOOK_ORIGINALS?.[item.sourceItemId]?.sourceExact === true && HSE_TEXTBOOK_ORIGINALS[item.sourceItemId].prompt).length;
       const lockedBatchWithAnswer = reviewItems.filter(item => !item.verified && HSE_TEXTBOOK_ORIGINALS?.[item.sourceItemId]?.answer).length;
       const exactOriginalReady = Boolean(exactOriginal?.sourceExact === true
@@ -376,12 +381,12 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 180, "checked Unit 6 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingMainCount, 170, "checked Unit 6 originals are released while unresolved main items remain locked");
     assert.equal(model.pendingPracticeCount, 551, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
-    assert.equal(model.locked.length, 13, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
+    assert.equal(model.locked.length, 9, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
-    assert.equal(model.fixedOriginals, 52, "the 1st-unit copy mismatch items use only checked fixed originals");
+    assert.equal(model.fixedOriginals, 56, "the 1st-unit copy mismatch items use only checked fixed originals");
     assert.equal(model.batchReviewCount, 339, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
@@ -470,7 +475,7 @@ withServer(async base => {
     assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
     assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
     assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
-    assert.equal(model.batchPromptCount, 248, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.batchPromptCount, 252, "readable reviewed originals have exact registered prompts");
     assert.equal(model.lockedBatchWithAnswer, 0, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
@@ -671,11 +676,12 @@ withServer(async base => {
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
       return ["6-2s-u2-e1-example-2", "6-2s-u2-e1-example-4", "6-2s-u2-e1-mission-1", "6-2s-u2-e1-mission-3", "6-2s-u2-e1-mission-4", "6-2s-u2-e1-mission-5", "6-2s-u2-e1-mission-6", "6-2s-u2-e2-mission-6", "6-2s-u2-e3-example-1", "6-2s-u2-e3-example-2", "6-2s-u2-e3-example-3", "6-2s-u2-e3-example-4", "6-2s-u2-e3-mission-1", "6-2s-u2-e3-mission-5", "6-2s-u2-e3-mission-6", "6-2s-u2-e4-example-1", "6-2s-u2-e4-example-3", "6-2s-u2-e6-example-1", "6-2s-u2-e6-example-2", "6-2s-u2-e6-example-3", "6-2s-u2-e6-example-4"].map(sourceItemId => {
         const type = types.find(item => item.sourceItemId === sourceItemId);
+        if (HSE_SILRYEOK_SONNET_U12.items.find(review => review.sourceItemId === sourceItemId)?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly);
         return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
       });
     });
     assert.equal(batch16Locked.length, 21);
-    assert(batch16Locked.every(Boolean), "all 21 previously unresolved Unit 2 items remain locked");
+    assert(batch16Locked.every(Boolean), "the 21 previously unresolved Unit 2 items are either released by the 1-2 unit recheck or remain locked");
     const batch17Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
@@ -708,6 +714,7 @@ withServer(async base => {
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
       const reviews = HSE_SILRYEOK_BATCH20?.items || [];
       return reviews.length === 25 && reviews.every(review => {
+        if (HSE_SILRYEOK_SONNET_U12.items.some(item => item.sourceItemId === review.sourceItemId)) return true;
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
         return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1409,6 +1416,30 @@ withServer(async base => {
       };
     });
     assert.deepEqual(batch40State, { total: 25, released: 0, held: 25, unreadable: 21, sameOrder: true, ordered: true, releasedReady: true, heldLockedWithoutAnswers: true, mismatchCount: 3 }, "batch 40 rechecks exactly the top 25 still-locked Unit 6 items without exposing unresolved answers");
+    const sonnetU12State = await page.evaluate(() => {
+      const reviews = HSE_SILRYEOK_SONNET_U12?.items || [];
+      const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
+      const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
+      const released = reviews.filter(review => review.verified);
+      const held = reviews.filter(review => !review.verified);
+      return {
+        total: reviews.length,
+        released: released.length,
+        held: held.length,
+        releasedReady: released.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_GENERATORS.textbookOriginal?.(type);
+          return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
+        }),
+        heldLockedWithoutAnswers: held.every(review => {
+          const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
+          const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
+          return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
+            && original?.sourceExact === true && original.answer === "");
+        })
+      };
+    });
+    assert.deepEqual(sonnetU12State, { total: 34, released: 14, held: 20, releasedReady: true, heldLockedWithoutAnswers: true }, "Unit 1-2 locked main items were rechecked: 14 released with exact originals, 20 held without answers");
     assert.deepEqual(errors, []);
     console.log(`6-2 실력 브라우저 감사 통과: 본문 ${model.dataCount}개(검증 복사 ${model.copied} · 고정 원문 ${model.fixedOriginals} · 1단원 잠금 ${model.locked.length} · 2–6단원 잠금 ${model.pendingMainCount}) · 확인학습 색인 ${model.practiceCount}개(잠금 ${model.pendingPracticeCount}) · 검수 원문 ${model.batchReviewCount}개 · 묶음 40 활성 ${batch40State.released} · 잠금 ${batch40State.held}`);
   } finally { await browser.close(); }
