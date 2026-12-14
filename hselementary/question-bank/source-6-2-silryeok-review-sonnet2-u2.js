@@ -1,4 +1,4 @@
-// 2026-12-14 (Sonnet): 6-2 실력 2단원 잠긴 확인학습 재검수(2차). 원본 필기와 독립 계산이 일치한 80문항을 연다. 나머지 잠긴 문항은 건드리지 않는다.
+// 2026-12-14 (Sonnet): 6-2 실력 2단원 잠긴 확인학습 재검수(2차). 원본 필기와 독립 계산이 일치한 89문항을 연다. 나머지 잠긴 문항은 건드리지 않는다.
 // 원문 파일(source-6-2-silryeok-originals-sonnet2-u2.js)을 먼저 싣고, 기존 review-batch·originals·review-sonnet 파일보다 뒤에 싣는다.
 (function (root, factory) {
   "use strict";
@@ -91,11 +91,20 @@
     { sourceItemId: "6-2s-u2-practice-110-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 가려진 소수는 필기 식과 정수로 떨어지는 답으로 확정함." },
     { sourceItemId: "6-2s-u2-practice-111-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 필기 동그라미·밑줄에 가린 글자는 필기 계산줄과 상자 답이 같은 값에 닿아 확정함." },
     { sourceItemId: "6-2s-u2-practice-113-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 지문의 B 수도 물의 양(셋째 자리)이 동그라미에 가렸으나 필기 계산줄과 상자 답이 일치함." },
-    { sourceItemId: "6-2s-u2-practice-114-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 단위 일부가 동그라미에 가렸으나 필기 계산줄과 상자 답이 일치함." }
+    { sourceItemId: "6-2s-u2-practice-114-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 단위 일부가 동그라미에 가렸으나 필기 계산줄과 상자 답이 일치함." },
+    { sourceItemId: "6-2s-u2-practice-14-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 경시판의 같은 문제에서도 필기가 일치함. 지문 속 나눗셈 모양은 인쇄가 필기에 가렸으나 경시 PDF의 같은 문제(수 카드·모양·묻는 것 모두 같음)로 확인함." },
+    { sourceItemId: "6-2s-u2-practice-115-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 책에 필기 답이 둘(하나는 지워짐) 있으나 지우지 않은 쪽이 독립 계산과 같음." },
+    { sourceItemId: "6-2s-u2-practice-116-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "date-time", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 계산이 나누어떨어지는 값이며 필기 시각과 같음." },
+    { sourceItemId: "6-2s-u2-practice-118-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 첫 문장 앞부분이 동그라미에 일부 가렸으나 필기 계산줄과 상자 답이 같고 계산이 나누어떨어짐." },
+    { sourceItemId: "6-2s-u2-practice-119-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 그림의 23cm·27cm를 이용한 확인: C의 깊이가 143+27=170cm로 막대 길이의 85%와 맞음. 그림은 원본과 나란히 대조함." },
+    { sourceItemId: "6-2s-u2-practice-8-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 삼각형 밑변 수치는 그림의 인쇄 7.5cm와 필기 계산줄이 같고 나누어떨어짐." },
+    { sourceItemId: "6-2s-u2-practice-40-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 문제의 시계 그림은 인쇄본이 아니라 필기로 그린 스케치라 지문만 등록함. 숫자 일부가 동그라미에 가렸으나 나누어떨어지는 값과 필기 상자 답이 같음." },
+    { sourceItemId: "6-2s-u2-practice-62-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 창고 그림은 인쇄본이 아니라 필기 스케치라 지문만 등록함. 두께 글자 일부가 동그라미에 가렸으나 문맥으로 확정." },
+    { sourceItemId: "6-2s-u2-practice-99-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 문제의 직사각형 스케치는 필기라 지문만 등록함." }
   ];
   const integrityPatch = {};
   function apply() {
-    if (items.length !== 80 || new Set(items.map(item => item.sourceItemId)).size !== 80) throw new Error("Sonnet2 U2 검수 묶음은 80개 문항이어야 합니다.");
+    if (items.length !== 89 || new Set(items.map(item => item.sourceItemId)).size !== 89) throw new Error("Sonnet2 U2 검수 묶음은 89개 문항이어야 합니다.");
     for (const item of items) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
     const semester = root.HSE_CURRICULUM?.semesters.find(item => item.id === "6-2");
     if (!semester) throw new Error("6-2 실력 Sonnet2 U2 검수는 6-2 교육과정 뒤에 불러와야 합니다.");

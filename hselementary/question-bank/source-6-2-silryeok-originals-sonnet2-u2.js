@@ -482,6 +482,60 @@
       answer: "1.1배",
       solution: "<p>세 쌍의 합 = 297.2, 295, 283.2<br>세 막대의 합 = (297.2+295+283.2)÷2 = 437.7cm<br>가장 긴 막대 = 437.7−283.2 = 154.5cm<br>가장 짧은 막대 = 437.7−297.2 = 140.5cm<br>154.5÷140.5 = 1.099…, 반올림 = 1.1배</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u2-practice-14-original": {
+      prompt: "<p>수 카드 8, 1, 4, 5, 7을 한 번씩 모두 사용하여 다음과 같은 나눗셈을 만들려고 한다. 몫이 가장 작을 때의 몫을 구하여라.</p><p><span style=\"display:inline-block;font-size:1.15em;margin:4px 0\">□.□□)<span style=\"border-top:1.5px solid currentColor;padding:0 3px\">0.□□</span></span></p>",
+      answer: "0.016",
+      solution: "<p>나누는 수 □.□□ = 8.75 (카드 8, 7, 5)<br>나누어지는 수 0.□□ = 0.14<br>몫 = 0.14÷8.75 = 14÷875 = 0.016</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-115-original": {
+      prompt: "<p>선주와 민준이의 몸무게의 합은 95.6kg, 민준이와 진형이의 몸무게의 합은 84.8kg, 진형이와 선주의 몸무게의 합은 75.4kg이다. 민준이의 몸무게는 선주의 몸무게의 약 몇 배인지 반올림하여 소수 둘째 자리까지 나타내어라.</p>",
+      answer: "1.22배",
+      solution: "<p>95.6+84.8+75.4 = 255.8, 세 사람의 합 = 255.8÷2 = 127.9kg<br>민준 = 127.9−75.4 = 52.5kg<br>선주 = 127.9−84.8 = 43.1kg<br>52.5÷43.1 = 1.218…, 반올림 = 1.22배</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-116-original": {
+      prompt: "<p>조한이네 집과 영철이네 집 사이의 거리는 18km이다. 오전 10시 정각에 조한이가 영철이네 집 쪽으로 10분에 1.2km의 빠르기로 걸어가고, 영철이는 조한이가 출발한 지 20분 뒤에 10분에 0.75km의 빠르기로 조한이네 집 쪽으로 쉬지 않고 걸었다면 두 사람이 만나게 되는 시각은 오전 몇 시 몇 분인가?</p>",
+      answer: "오전 11시 40분",
+      solution: "<p>조한 = 1.2÷10 = 0.12km, 영철 = 0.75÷10 = 0.075km<br>20분 동안 간 거리 = 0.12×20 = 2.4km, 남은 거리 = 18−2.4 = 15.6km<br>1분에 가까워지는 거리 = 0.12+0.075 = 0.195km<br>만날 때까지 = 15.6÷0.195 = 80분<br>20+80 = 100분 = 1시간 40분, 만나는 시각 = 오전 11시 40분</p>",
+      resultContract: "date-time"
+    },
+    "6-2s-u2-practice-118-original": {
+      prompt: "<p>다음은 소희네 집에 있는 나무들의 높이에 대한 설명이다. 은행나무의 높이는 몇 m인가?</p><p>• 소희네 집에 있는 나무들 중 소나무, 감나무, 벚나무, 은행나무의 높이의 합은 9.91m이다.<br>• 소나무의 높이는 감나무의 높이의 2.4배이다.<br>• 감나무의 높이는 벚나무의 높이의 1.6배보다 0.14m 더 높다.<br>• 소나무의 높이는 3.6m이다.</p>",
+      answer: "3.96m",
+      solution: "<p>감나무 = 3.6÷2.4 = 1.5m<br>벚나무×1.6 = 1.5−0.14 = 1.36m, 벚나무 = 1.36÷1.6 = 0.85m<br>세 나무의 합 = 3.6+1.5+0.85 = 5.95m<br>은행나무 = 9.91−5.95 = 3.96m</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-119-original": {
+      prompt: "<p>그림과 같이 길이가 같은 3개의 막대로 A, B, C 세 곳에서 연못의 깊이를 재었다. C에서는 막대의 85%가, A에서는 막대의 60%가 물 속에 잠겼고, A와 C에서 수면 위로 나온 막대의 길이의 차는 50cm였다. B에서의 연못의 깊이는 몇 cm인가?</p><p><svg viewBox=\"0 0 420 250\" role=\"img\" aria-label=\"길이가 같은 막대 세 개를 연못 A, B, C 세 곳에 세운 그림\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:420px;height:auto;display:block;margin:10px auto\">\n      <path d=\"M30 110H395\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.4\"/>\n      <path d=\"M22 176 Q60 174 100 182 L120 184 Q160 190 198 196 L222 198 Q270 204 296 212 L330 214 L398 214\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.4\"/>\n      <path d=\"M22 238H398\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <rect x=\"104\" y=\"62\" width=\"12\" height=\"120\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\"/>\n      <rect x=\"204\" y=\"76\" width=\"12\" height=\"120\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\"/>\n      <rect x=\"304\" y=\"92\" width=\"12\" height=\"120\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\"/>\n      <text x=\"104\" y=\"54\" fill=\"#111\" font-family=\"inherit\" font-size=\"15\">A</text>\n      <text x=\"204\" y=\"68\" fill=\"#111\" font-family=\"inherit\" font-size=\"15\">B</text>\n      <text x=\"304\" y=\"84\" fill=\"#111\" font-family=\"inherit\" font-size=\"15\">C</text>\n      <path d=\"M116 76H204M216 92H304\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"2 3\"/>\n      <text x=\"120\" y=\"72\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\">23 cm</text>\n      <text x=\"222\" y=\"88\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\">27 cm</text>\n      <path d=\"M124 110 Q142 146 118 182M324 110 Q346 160 320 212\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"2 3\"/>\n      <text x=\"128\" y=\"150\" fill=\"#111\" font-family=\"inherit\" font-size=\"14\">60 %</text>\n      <text x=\"338\" y=\"166\" fill=\"#111\" font-family=\"inherit\" font-size=\"14\">85 %</text>\n      <path d=\"M52 128h10 M70 148h8 M150 124h9 M170 150h10 M232 128h9 M250 152h10 M270 176h9 M356 128h9 M368 190h10 M60 162h9\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n    </svg></p>",
+      answer: "143cm",
+      solution: "<p>A에서 나온 부분 = 막대의 100−60 = 40%, C에서 나온 부분 = 막대의 100−85 = 15%, 차 = 막대의 25% = 50cm<br>막대 = 50÷0.25 = 200cm<br>A의 깊이 = 200×0.6 = 120cm<br>B의 깊이 = 120+23 = 143cm</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-8-original": {
+      prompt: "<p>다음 직사각형과 삼각형의 넓이가 같다. 삼각형의 밑변의 길이가 7.5cm일 때, 삼각형의 밑변의 길이는 높이보다 몇 cm 더 긴지 구하여라.</p><p><svg viewBox=\"0 0 300 160\" role=\"img\" aria-label=\"직사각형(세로 4.6cm, 가로 6cm)과 삼각형(밑변 7.5cm)\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:300px;height:auto;display:block;margin:10px auto\">\n      <rect x=\"15\" y=\"50\" width=\"78\" height=\"60\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\"/>\n      <path d=\"M93 52 Q104 80 93 108\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/>\n      <text x=\"104\" y=\"84\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\">4.6cm</text>\n      <path d=\"M17 112 Q54 124 91 112\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/>\n      <text x=\"40\" y=\"134\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\">6cm</text>\n      <path d=\"M199 14L175 110H272Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\n      <path d=\"M177 112 Q224 126 270 112\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/>\n      <text x=\"205\" y=\"134\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\">7.5cm</text>\n    </svg></p>",
+      answer: "0.14cm",
+      solution: "<p>직사각형 = 4.6×6 = 27.6cm²<br>밑변×높이 = 27.6×2 = 55.2<br>높이 = 55.2÷7.5 = 7.36cm<br>밑변−높이 = 7.5−7.36 = 0.14cm</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-40-original": {
+      prompt: "<p>시계가 12시 정각을 가리키고 있다. 앞으로 몇 분 후에 이 시계의 시침과 분침이 처음으로 143°를 이루겠는가?</p>",
+      answer: "26분 후",
+      solution: "<p>1분에 벌어지는 각 = 6−0.5 = 5.5°<br>143÷5.5 = 26분<br>분침 6°×26 = 156°, 시침 0.5°×26 = 13°, 156−13 = 143°</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-62-original": {
+      prompt: "<p>가로가 8.25m, 세로가 20.5m, 높이가 4.6m인 창고가 있다. 이 창고에 한 모서리의 길이가 1.24m인 정육면체 모양의 상자를 넣으려고 한다. 넣을 수 있는 상자는 모두 몇 개인가? 단, 상자의 두께는 생각하지 않는다.</p>",
+      answer: "288개",
+      solution: "<p>8.25÷1.24 = 6.6… → 6개<br>20.5÷1.24 = 16.5… → 16개<br>4.6÷1.24 = 3.7… → 3개<br>6×16×3 = 96×3 = 288개</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-99-original": {
+      prompt: "<p>어느 백화점의 상품권은 둘레가 44.2cm이고, 가로가 세로의 2.4배인 직사각형 모양이다. 이 백화점의 상품권의 넓이는 몇 cm²인지 구하여라.</p>",
+      answer: "101.4cm²",
+      solution: "<p>가로+세로 = 44.2÷2 = 22.1cm<br>□+□×2.4 = □×3.4 = 22.1, 세로 = 22.1÷3.4 = 6.5cm<br>가로 = 6.5×2.4 = 15.6cm<br>넓이 = 6.5×15.6 = 101.4cm²</p>",
+      resultContract: "single-value"
     }
   };
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
