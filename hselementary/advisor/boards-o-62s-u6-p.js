@@ -440,4 +440,24 @@
         step('두 직사각형을 회전축에 붙여 이으면 계단 모양이에요.', '평면도형 = 아래 큰 직사각형 + 위 작은 직사각형', d4)
       ], [...d1, ...d4], '빈 상자에 평면도형 직접 그리기');
   }
+
+  { /* 본책 예제 2-4: 전개도에서 두 점 A를 곧게 잇는다 */
+    const g1 = [path(oval(201, 96, 9, 9), G, 2.6), path(oval(469, 96, 9, 9), G, 2.6), path('M335 28L201 96M335 28L469 96', G, 2.2, '5 4')];
+    const g2 = [path('M201 96H469', R, 3.6)];
+    const answerOps = [...g1, ...g2];
+    ORIG['6-2s-u6-t16'] = ({ question, prompt }) => {
+      const svg = prompt?.querySelector('svg');
+      if (!svg || svg.getAttribute('viewBox') !== '0 0 500 240' ||
+          compact(question?.answer) !== compact('전개도에서 두 점 A를 곧게 이은 선분') ||
+          !compact(prompt.textContent).includes(compact('가장 짧은 곡선을 전개도에 나타내어라'))) return null;
+      return {
+        given: ['원뿔과 옆면의 전개도', '점 A에서 출발해 옆면을 한 바퀴 돌아 다시 A로 돌아오는 곡선'], ask: '가장 짧은 곡선을 전개도에 나타내기',
+        steps: [
+          step('옆면을 한 바퀴 돌면 전개도에서 한쪽 끝의 A에서 반대쪽 끝의 A까지 가요.', '출발점과 도착점 = 전개도의 두 점 A', g1),
+          step('평면에서 두 점 사이의 가장 짧은 길은 곧은 선분이에요. 두 점 A를 곧게 이어요.', '가장 짧은 곡선 = 두 점 A를 이은 선분', g2)
+        ],
+        answerStep: { ops: answerOps, hl: [] }, answerInPrompt: true, boardAnswer: '두 점 A를 곧게 잇기'
+      };
+    };
+  }
 })(window);
