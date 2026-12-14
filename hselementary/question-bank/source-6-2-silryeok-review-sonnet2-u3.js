@@ -16,7 +16,15 @@
   const rows = [
     ["6-2s-u3-practice-3-original", reasonSelf],
     ["6-2s-u3-practice-8-original", reasonKey],
-    ["6-2s-u3-practice-29-original", reasonSelf]
+    ["6-2s-u3-practice-29-original", reasonSelf],
+    ["6-2s-u3-practice-9-original", reasonSelf],
+    ["6-2s-u3-practice-10-original", reasonSelf],
+    ["6-2s-u3-practice-11-original", reasonSelf],
+    ["6-2s-u3-practice-12-original", reasonSelf],
+    ["6-2s-u3-practice-16-original", reasonSelf],
+    ["6-2s-u3-practice-20-original", reasonSelf],
+    ["6-2s-u3-practice-21-original", reasonSelf],
+    ["6-2s-u3-practice-22-original", reasonSelf]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,

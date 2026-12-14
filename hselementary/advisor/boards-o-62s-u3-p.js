@@ -114,4 +114,143 @@
       answerStep: { ops: [], hl: ['몇 개인지'] }
     };
   };
+
+  /* ---------- 확인학습 9~12번: 위에서 본 모양(수) -> 앞·옆에서 본 모양 ---------- */
+  const viewBoard = (id, no, needle, count, drawViews) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id);
+    if (!svg || !hasText(prompt, needle)) return null;
+    const steps = [], answerOps = [];
+    for (let i = 1; i <= count; i += 1) {
+      const top = gridCells(svg, `top${i}`);
+      if (!top.length) return null;
+      const R = Math.max(...top.map(c => c.r)) + 1, C = Math.max(...top.map(c => c.c)) + 1;
+      const h = Array.from({ length: R }, () => Array(C).fill(0));
+      top.forEach(cell => { h[cell.r][cell.c] = cell.v; });
+      const at = (r, c) => top.find(cell => cell.r === r && cell.c === c)?.box;
+      const pre = count > 1 ? `(${i}) ` : '';
+      for (const kind of drawViews[i - 1]) {
+        if (kind === 'front') {
+          const front = frontView(h);
+          const marks = front.map((v, c) => { for (let r = 0; r < R; r += 1) if (h[r][c] === v) return at(r, c); return null; });
+          const gr = Math.max(...gridCells(svg, `front${i}`).map(c => c.r)) + 1;
+          const ops = shadeCells(svg, `front${i}`, bottomCells(front, gr));
+          answerOps.push(...ops);
+          steps.push(st(`${pre}앞에서 보면 세로줄마다 가장 높은 칸만 보여요. 그 칸을 찾아 앞 모눈에 그려요.`, `${pre}앞에서 보이는 높이 = 왼쪽부터 ${front.join(', ')}개`, [...clean(marks.map(b => b && oval(b, G))), ...ops], [], ''));
+        } else {
+          const side = sideView(h);
+          const marks = side.map((v, k) => { const r = R - 1 - k; const c = h[r].indexOf(v); return at(r, c); });
+          const gr = Math.max(...gridCells(svg, `side${i}`).map(c => c.r)) + 1;
+          const ops = shadeCells(svg, `side${i}`, bottomCells(side, gr));
+          answerOps.push(...ops);
+          steps.push(st(`${pre}오른쪽 옆에서 보면 왼쪽이 앞쪽이에요. 가로줄마다 가장 높은 칸을 찾아 옆 모눈에 그려요.`, `${pre}옆에서 보이는 높이 = 앞쪽 줄부터 ${side.join(', ')}개`, [...clean(marks.map(b => b && oval(b, B))), ...ops], [], ''));
+        }
+      }
+    }
+    return {
+      given: ['위에서 본 모양과 각 칸의 쌓기나무 수', '그릴 빈 모눈'],
+      ask: drawViews.flat().includes('front') && drawViews.flat().includes('side') ? '앞에서 본 모양과 옆에서 본 모양' : (drawViews.flat().includes('front') ? '앞에서 본 모양' : '옆에서 본 모양'),
+      steps,
+      answerStep: { ops: answerOps, hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '빈 모눈에 직접 그리기'
+    };
+  };
+  ORIG['6-2s-u3-practice-9-original'] = viewBoard('p9', 9, '□ 안의 숫자는 그 곳에', 2, [['front', 'side'], ['front', 'side']]);
+  ORIG['6-2s-u3-practice-10-original'] = viewBoard('p10', 10, '앞에서 본 모양을 그려', 1, [['front']]);
+  ORIG['6-2s-u3-practice-11-original'] = viewBoard('p11', 11, '앞과 옆에서 본 모양을 각각', 1, [['front', 'side']]);
+  ORIG['6-2s-u3-practice-12-original'] = viewBoard('p12', 12, '옆에서 본 모양을 그려', 2, [['side'], ['side']]);
+
+  /* ---------- 확인학습 16번 ---------- */
+  ORIG['6-2s-u3-practice-16-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p16');
+    if (!svg || !hasText(prompt, '가장 적게', '각 칸에 쌓여')) return null;
+    const top = gridCells(svg, 'top'), side = gridCells(svg, 'side'), front = gridCells(svg, 'front');
+    if (top.length !== 4 || !side.length || !front.length) return null;
+    const at = (r, c) => top.find(cell => cell.r === r && cell.c === c)?.box;
+    const back = at(0, 0), f0 = at(1, 0), f1 = at(1, 1), f2 = at(1, 2);
+    const sideBox = (r, c) => side.find(cell => cell.r === r && cell.c === c)?.box;
+    const frontBox = (r, c) => front.find(cell => cell.r === r && cell.c === c)?.box;
+    if (!back || !f0 || !f1 || !f2) return null;
+    const put = (b, s, col) => hand(b.cx, b.cy + 6, s, col, 15);
+    return {
+      given: ['앞·옆(오른쪽)에서 본 모양', '위에서 본 모양의 빈 칸 4개'],
+      ask: '가장 적게 쌓을 때 각 칸의 쌓기나무 수',
+      steps: [
+        st('옆에서 보면 왼쪽이 앞쪽이에요. 오른쪽 세로줄이 뒤쪽 줄이고 3칸 높이예요. 뒤쪽 줄은 한 칸뿐이에요.', '뒤쪽 칸 = 옆에서 본 뒤쪽 높이 = 3개', clean([sideBox(0, 1) && oval(sideBox(0, 1), B), put(back, 3, B)]), [], ''),
+        st('앞에서 보면 가운데 세로줄은 1칸, 오른쪽 세로줄은 2칸 높이예요.', '앞쪽 줄 가운데 칸 = 1개 · 앞쪽 줄 오른쪽 칸 = 2개', clean([frontBox(2, 1) && oval(frontBox(2, 1), G), frontBox(1, 2) && oval(frontBox(1, 2), G), put(f1, 1, G), put(f2, 2, G)]), [], ''),
+        st('왼쪽 세로줄 3칸은 뒤쪽 칸이 이미 채웠어요. 앞쪽 줄 왼쪽 칸은 가장 적게 1개만 쌓아요.', '앞쪽 줄 왼쪽 칸 = 가장 적게 1개', clean([frontBox(0, 0) && oval(frontBox(0, 0), R), put(f0, 1, R)]), [], '')
+      ],
+      answerStep: { ops: [], hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '위에서 본 모양의 각 칸에 수를 써넣기'
+    };
+  };
+
+  /* ---------- 확인학습 20번 ---------- */
+  ORIG['6-2s-u3-practice-20-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p20');
+    if (!svg || compact(question?.answer) !== '10개' || !hasText(prompt, '똑같은 모양으로')) return null;
+    const top = gridCells(svg, 'top');
+    const at = (r, c) => cellBox(svg, 'top', r, c);
+    const need = [[0, 0, 1], [0, 1, 2], [1, 1, 3], [1, 2, 3], [2, 1, 1]];
+    if (need.some(([r, c]) => !at(r, c))) return null;
+    const note = (r, c, s, col) => { const b = at(r, c); return hand(b.cx, b.cy + 7, s, col, 18); };
+    const frontBox = c => cellBox(svg, 'front', 0, c), sideBox = r => cellBox(svg, 'side', 0, r);
+    return {
+      given: ['위에서 본 모양(5칸)', '앞에서 본 높이 1, 3, 3개', '옆에서 본 높이 앞쪽 줄부터 1, 3, 2개'],
+      ask: '똑같은 모양으로 쌓는 데 필요한 쌓기나무의 수',
+      steps: [
+        st('앞에서 본 높이가 세로줄마다 정해져 있어요. 첫째 줄은 1칸, 둘째·셋째 줄은 3칸 높이예요.', '앞에서 본 높이 = 왼쪽부터 1, 3, 3개', clean([1, 3, 3].map((v, c) => { const b = frontBox(c); return b && hand(b.cx, b.y - 7, v, G, 20); })), [], ''),
+        st('앞쪽 줄(맨 아래)은 한 칸이고 옆에서 1칸 높이예요. 가운데 줄은 3칸, 뒤쪽 줄은 2칸 높이예요.', '옆에서 본 높이 = 앞쪽 줄부터 1, 3, 2개', clean([1, 3, 2].map((v, k) => { const b = sideBox(k); return b && hand(b.cx, b.y - 7, v, B, 20); })), [], ''),
+        st('앞에서 본 높이와 옆에서 본 높이를 함께 맞춰 칸마다 쌓기나무 수를 정해요.', '뒤쪽 줄 = 1+2 = 3개 · 가운데 줄 = 3+3 = 6개 · 앞쪽 줄 = 1개', clean([note(0, 0, 1, R), note(0, 1, 2, R), note(1, 1, 3, R), note(1, 2, 3, R)]), [], ''),
+        st('모두 더해요.', '필요한 쌓기나무 = 3+6+1 = 10개', [], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인가'] }
+    };
+  };
+
+  /* ---------- 확인학습 21번 ---------- */
+  ORIG['6-2s-u3-practice-21-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p21');
+    if (!svg || compact(question?.answer) !== '6가지' || !hasText(prompt, '만들 수', '방법은 모두')) return null;
+    const at = (r, c) => cellBox(svg, 'top', r, c);
+    const cells = [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]];
+    if (cells.some(([r, c]) => !at(r, c))) return null;
+    const note = (r, c, s, col) => { const b = at(r, c); return hand(b.cx, b.cy + 6, s, col, 15); };
+    const rowNote = (r, s) => { const b = at(r, 2) || at(r, 0); return hand(b.x + b.w + 14, b.cy + 6, s, G, 17); };
+    const colNote = (c, s) => { const b = at(2, c); return hand(b.cx, b.y + b.h + 18, s, B, 17); };
+    return {
+      given: ['위에서 본 모양(7칸)', '앞에서 본 높이 2, 1, 3개', '옆에서 본 높이 앞쪽 줄부터 2, 3, 2개'],
+      ask: '쌓기나무를 쌓는 방법의 수',
+      steps: [
+        st('앞에서 본 높이는 세로줄마다, 옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요.', '세로줄의 가장 높은 수 = 2, 1, 3개 · 가로줄의 가장 높은 수 = 뒤쪽부터 2, 3, 2개', clean([colNote(0, 2), colNote(1, 1), colNote(2, 3), rowNote(0, 2), rowNote(1, 3), rowNote(2, 2)]), [], ''),
+        st('줄에 한 칸뿐이거나 높이가 1인 칸은 수가 정해져요.', '뒤쪽 칸 = 2개 · 가운데 세로줄 두 칸 = 1개씩 · 가운데 줄 오른쪽 칸 = 3개', clean([note(0, 0, 2, R), note(1, 1, 1, R), note(2, 1, 1, R), note(1, 2, 3, R)]), [], ''),
+        st('가운데 줄 왼쪽 칸은 1개 또는 2개예요.', '가운데 줄 왼쪽 칸 = 1개, 2개 → 2가지', clean([at(1, 0) && oval(at(1, 0), G)]), [], ''),
+        st('앞쪽 줄의 왼쪽·오른쪽 칸도 1개 또는 2개인데, 둘 다 1개이면 앞쪽 줄에서 2개가 보이지 않아요.', '앞쪽 줄 두 칸 = (1,2), (2,1), (2,2) → 3가지', clean([at(2, 0) && oval(at(2, 0), B), at(2, 2) && oval(at(2, 2), B)]), [], ''),
+        st('두 경우를 곱해요.', '쌓는 방법 = 2×3 = 6가지', [], ['몇 가지'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 가지'] }
+    };
+  };
+
+  /* ---------- 확인학습 22번 ---------- */
+  ORIG['6-2s-u3-practice-22-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p22');
+    if (!svg || compact(question?.answer) !== '4개' || !hasText(prompt, '가의 2층', '나의 3층')) return null;
+    const a = gridCells(svg, 'a'), b = gridCells(svg, 'b');
+    if (a.length !== 10 || b.length !== 9) return null;
+    const A = a.filter(cell => cell.v >= 2), Bc = b.filter(cell => cell.v >= 3);
+    if (A.length !== 8 || Bc.length !== 4) return null;
+    const box = cells => ({ x: Math.min(...cells.map(c => c.box.x)), y: Math.max(...cells.map(c => c.box.y + c.box.h)) + 22 });
+    return {
+      given: ['위에서 본 모양 가, 나', '각 칸의 수 = 그 칸에 쌓은 쌓기나무 수'],
+      ask: '가의 2층과 나의 3층의 쌓기나무 수의 차',
+      steps: [
+        st('2층에 쌓기나무가 있는 칸은 수가 2 이상인 칸이에요. 가에서 2 이상인 칸을 ○ 해요.', '가의 2층 = 2 이상인 칸 = 8개', [...clean(A.map(cell => oval(cell.box, G))), hand(box(a).x, box(a).y, '가의 2층 = 8개', G, 17)], [], ''),
+        st('3층에 쌓기나무가 있는 칸은 수가 3 이상인 칸이에요. 나에서 3 이상인 칸을 ○ 해요.', '나의 3층 = 3 이상인 칸 = 4개', [...clean(Bc.map(cell => oval(cell.box, B))), hand(box(b).x, box(b).y, '나의 3층 = 4개', B, 17)], [], ''),
+        st('두 수의 차를 구해요.', '두 층의 차 = 8−4 = 4개', [], ['차는 몇 개'], '')
+      ],
+      answerStep: { ops: [], hl: ['차는 몇 개'] }
+    };
+  };
 })(window);
