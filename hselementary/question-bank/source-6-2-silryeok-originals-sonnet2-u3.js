@@ -889,6 +889,385 @@
     };
   })();
 
+  /* ===== 6차(2026-12-15): 사용자가 원본을 직접 보고 정한 읽기·수치로 여는 확인학습 17문항 ===== */
+  // 칸 격자(위·앞·옆에서 본 모양 공용). filled: [r, c, v?]. dash 이면 빈 칸을 점선으로 그린다.
+  function cellGrid(name, x, y, cols, rows, cell, filled, opt = {}) {
+    const fill = opt.fill || "#fff", key = new Set(filled.map(([r, c]) => `${r},${c}`)), map = new Map(filled.map(([r, c, v]) => [`${r},${c}`, v]));
+    let s = "";
+    for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+      const on = key.has(`${r},${c}`), v = map.get(`${r},${c}`);
+      if (!on && !opt.dash) continue;
+      s += `<rect data-g="${name}" data-r="${r}" data-c="${c}"${on ? ' data-f="1"' : ""}${v != null ? ` data-v="${v}"` : ""} x="${x + c * cell}" y="${y + r * cell}" width="${cell}" height="${cell}" fill="${on ? fill : "#fff"}" stroke="${on ? INK : "#777"}" stroke-width="${on ? 1.8 : 1}"${on ? "" : ' stroke-dasharray="3 3"'}/>`;
+      if (on && v != null) s += text(x + c * cell + cell / 2, y + r * cell + cell / 2 + 7, v, Math.round(cell * 0.55));
+    }
+    return s;
+  }
+  const heightCells = (h, base = 0) => h.flatMap((row, r) => row.map((v, c) => (v > base ? [r, c, v] : null)).filter(Boolean));
+  const ringed = (x, y, s, tag = "", r = 12, size = 14) => `<circle${tag ? ` data-lab="${tag}"` : ""} cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>` + text(x, y + 5, s, size);
+  const roundBox = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="none" stroke="${INK}" stroke-width="1.8"/>`;
+  const grids3 = h => ({ front: frontView(h), side: sideView(h) });
+  const heightsGrid = (cells, rows, cols, values) => { const h = Array.from({ length: rows }, () => Array(cols).fill(0)); cells.forEach(([r, c], i) => { h[r][c] = values[i]; }); return h; };
+  // 위·앞·(오른쪽 옆)에서 본 모양에서 쌓기나무 개수의 가능한 값을 모두 구한다. 칸 값은 1..maxH.
+  function viewSolutions(topCells, rows, cols, front, side, maxH) {
+    const sols = [];
+    for (const combo of product(Array.from({ length: maxH }, (_, i) => i + 1), topCells.length)) {
+      const h = heightsGrid(topCells, rows, cols, combo);
+      if (frontView(h).join() === front.join() && sideView(h).join() === side.join()) sols.push({ h, n: total(h) });
+    }
+    return sols;
+  }
+  // 등각 입체 아래에 놓는 바닥 격자. cells: [x, y](x 오른쪽 아래, y 뒤), drops: 점선을 내릴 꼭짓점 [a, b].
+  function isoFloor(iso, size, gapZ, cells, drops, ox, baseY) {
+    const hh = Math.sqrt(3) * size / 2, d = size / 2, v = (a, b, z = 0) => [ox + (a + b) * hh, baseY + (a - b) * d - z * size];
+    const pts = ps => ps.map(p => v(p[0], p[1], -gapZ).map(n => n.toFixed(1)).join(",")).join(" ");
+    let s = "";
+    cells.forEach(([x, y]) => { s += `<polygon data-fl="1" points="${pts([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]])}" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`; });
+    drops.forEach(([a, b]) => { const [x0, y0] = v(a, b, 0), [x1, y1] = v(a, b, -gapZ); s += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}V${y1.toFixed(1)}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2 4" fill="none"/>`; });
+    return s;
+  }
+
+  // 확인학습 13번: 위에서 본 모양(칸 수는 학생 필기라 비움)과 앞·옆에서 본 모양이 되도록 쌓는 방법
+  (function () {
+    const topCells = [[0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2]], front = [2, 1, 3], side = [3, 2, 1];
+    const sols = viewSolutions(topCells, 3, 3, front, side, 3);
+    if (sols.length !== 2 || sols.some(s => s.h[0][1] !== 1 || s.h[1][0] !== 2 || s.h[2][2] !== 3 || s.h[1][1] !== 1)) throw new Error("확인학습 13번 계산 불일치");
+    const c = 34, body = cellGrid("top", 30, 24, 3, 3, c, topCells.map(([r, k]) => [r, k]))
+      + cellGrid("front", 190, 24, 3, 3, c, bottomFills(front, 3)) + cellGrid("side", 350, 24, 3, 3, c, bottomFills(side, 3))
+      + text(81, 150, "&lt;위&gt;", 14) + text(241, 150, "&lt;앞&gt;", 14) + text(401, 150, "&lt;옆&gt;", 14);
+    entries["6-2s-u3-practice-13-original"] = {
+      prompt: P("쌓기나무를 쌓아 만든 입체도형을 위, 앞, 오른쪽 옆에서 본 모양이 다음 그림과 같다. 이와 같이 되도록 쌓기나무를 쌓는 방법은 모두 몇 가지가 있는가?")
+        + svg("0 0 480 165", "위, 앞, 오른쪽 옆에서 본 모양", body, 480, "p13"),
+      answer: "2가지",
+      solution: P("앞에서 본 높이는 왼쪽부터 2, 1, 3개이고, 옆에서 본 높이는 앞쪽 줄부터 3, 2, 1개이다.")
+        + P("오른쪽 세로줄은 위에서 본 모양에서 한 칸뿐이므로 그 칸에 3개, 가운데 세로줄은 높이가 1개이므로 세 칸 모두 1개씩이다. 가운뎃줄의 높이가 2개이므로 그 줄의 왼쪽 칸이 2개이다.")
+        + P("맨 앞줄 왼쪽 칸은 왼쪽 세로줄의 높이가 2개이므로 1개 또는 2개가 가능하다. 따라서 쌓는 방법은 2가지이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 17번: 위에서 본 모양(수)을 보고 앞과 옆에서 본 모양이 같은 것
+  (function () {
+    const shapes = [
+      ["a", "㉮", [[0, 1, 3], [1, 0, 2], [1, 1, 3], [1, 2, 1], [2, 1, 2]]],
+      ["b", "㉯", [[0, 0, 1], [1, 0, 2], [1, 1, 2], [1, 2, 1], [2, 0, 2]]],
+      ["c", "㉰", [[0, 1, 1], [1, 0, 2], [1, 1, 2], [2, 0, 3], [2, 1, 3]]]
+    ];
+    const info = shapes.map(([k, lab, cells]) => { const h = heightsGrid(cells, 3, 3, cells.map(x => x[2])); return { k, lab, cells, ...grids3(h) }; });
+    const same = info.filter(s => s.front.join() === s.side.join());
+    if (same.length !== 1 || same[0].lab !== "㉯") throw new Error("확인학습 17번 계산 불일치");
+    const cs = 34, X = [50, 255, 460], Y = 52;
+    let body = "";
+    shapes.forEach(([k, lab, cells], i) => {
+      const x = X[i];
+      body += ringed(x - 24, 30, lab, `p17-${k}`, 12, 15) + `<rect x="${x + 24}" y="14" width="60" height="28" fill="#d9d9d9" stroke="${INK}" stroke-width="1.5"/>` + text(x + 54, 34, "위", 16)
+        + cellGrid(`t${k}`, x, Y + 8, 3, 3, cs, cells.map(([r, c, v]) => [r, c, v]), { fill: "#cfcfcf" })
+        + `<path d="M${x + 3 * cs + 30} ${Y + 8 + 1.5 * cs}H${x + 3 * cs + 8}M${x + 3 * cs + 15} ${Y + 8 + 1.5 * cs - 5}L${x + 3 * cs + 8} ${Y + 8 + 1.5 * cs}L${x + 3 * cs + 15} ${Y + 8 + 1.5 * cs + 5}" stroke="${INK}" stroke-width="1.5" fill="none"/>` + ringed(x + 3 * cs + 46, Y + 8 + 1.5 * cs, "옆", "", 13, 14)
+        + `<path d="M${x + 1.5 * cs} ${Y + 8 + 3 * cs + 36}V${Y + 8 + 3 * cs + 8}M${x + 1.5 * cs - 5} ${Y + 8 + 3 * cs + 15}L${x + 1.5 * cs} ${Y + 8 + 3 * cs + 8}L${x + 1.5 * cs + 5} ${Y + 8 + 3 * cs + 15}" stroke="${INK}" stroke-width="1.5" fill="none"/>` + ringed(x + 1.5 * cs, Y + 8 + 3 * cs + 50, "앞", "", 13, 14);
+    });
+    entries["6-2s-u3-practice-17-original"] = {
+      prompt: P("다음은 쌓기나무로 쌓은 모양을 보고 위에서 본 모양에 수를 쓴 것이다. 완성된 모양을 각각 앞과 옆에서 보았을 때 모양이 서로 같은 것의 기호를 써라.")
+        + svg("0 0 640 292", "위에서 본 모양에 쌓기나무의 수를 쓴 세 가지 모양 ㉮, ㉯, ㉰", body, 640, "p17"),
+      answer: "㉯",
+      solution: P(`㉮는 앞에서 보면 왼쪽부터 ${info[0].front.join("개, ")}개이고 옆에서 보면 앞쪽 줄부터 ${info[0].side.join("개, ")}개로 서로 다르다.`)
+        + P(`㉯는 앞에서 보면 왼쪽부터 ${info[1].front.join("개, ")}개이고 옆에서 보면 앞쪽 줄부터 ${info[1].side.join("개, ")}개로 서로 같다.`)
+        + P(`㉰는 앞에서 보면 왼쪽부터 ${info[2].front.filter(Boolean).join("개, ")}개이고 옆에서 보면 앞쪽 줄부터 ${info[2].side.join("개, ")}개로 서로 다르다. 따라서 모양이 서로 같은 것은 ㉯이다.`),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 19번: 쌓기나무 60개로 같은 모양을 몇 개 만들 수 있는지
+  (function () {
+    const h = [[0, 3, 2], [2, 2, 1], [0, 2, 0]]; // 행: 뒤→앞, 열: 왼쪽→오른쪽. 위에서 본 마름모의 칸 (i, j) = h[j][i]
+    const cells = []; h.forEach((row, r) => row.forEach((v, c) => { if (v) cells.push([c, r, v]); }));
+    if (total(h) !== 12 || cells.length !== 6 || 60 / total(h) !== 5) throw new Error("확인학습 19번 계산 불일치");
+    const iso = isoStack(h, 40, 24, 20, "p19"), q = 24, tx = 360, ty = 56;
+    const P2 = (i, j) => [tx + (i - j) * q, ty + (i + j) * q];
+    let dia = "";
+    for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) {
+      const on = h[j][i] > 0, pts = [P2(i, j), P2(i + 1, j), P2(i + 1, j + 1), P2(i, j + 1)].map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+      dia += `<polygon data-g="dia" data-i="${i}" data-j="${j}"${on ? ' data-f="1"' : ""} points="${pts}" fill="${on ? "#cfcfcf" : "#fff"}" stroke="${on ? INK : "#666"}" stroke-width="${on ? 1.8 : 1.2}"${on ? "" : ' stroke-dasharray="3 3"'} stroke-linejoin="round"/>`;
+    }
+    const body = iso.svg + roundBox(262, 16, 200, 250) + dia + text(362, 244, "위에서 본 모양", 17);
+    entries["6-2s-u3-practice-19-original"] = {
+      prompt: P("다음은 쌓기나무로 쌓은 모양과 위에서 본 모양이다. 쌓기나무 60개로 다음과 같은 모양을 모두 몇 개 만들 수 있는지 구해 보아라.")
+        + svg(`0 0 480 ${Math.ceil(Math.max(iso.height + 40, 280))}`, "쌓기나무로 쌓은 모양과 위에서 본 모양", body, 480, "p19"),
+      answer: "5개",
+      solution: P("위에서 본 모양에서 쌓기나무가 놓인 칸은 6칸이다. 칸마다 쌓인 쌓기나무는 3개, 2개, 2개, 2개, 1개, 2개이다.")
+        + P("한 모양을 만드는 데 쌓기나무가 3+2+2+2+1+2 = 12개 필요하다. 쌓기나무 60개로 만들 수 있는 모양은 60÷12 = 5개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 23번: 십자(+) 모양 계단, 어느 방향에서도 보이지 않는 쌓기나무
+  (function () {
+    const arms = k => 10 - k; // k층(아래부터 1)의 팔 길이 = 10-k
+    const has = new Set(); for (let k = 1; k <= 10; k += 1) { const L = arms(k); for (let t = -L; t <= L; t += 1) { has.add(`${t},0,${k}`); has.add(`0,${t},${k}`); } }
+    let hidden = 0; for (const key of has) { const [x, y, k] = key.split(",").map(Number); if ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1]].every(([a, b, c]) => has.has(`${x + a},${y + b},${k + c}`))) hidden += 1; }
+    if (hidden !== 9) throw new Error("확인학습 23번 계산 불일치");
+    if (has.size !== [1, 5, 9, 13, 17, 21, 25, 29, 33, 37].reduce((a, b) => a + b, 0)) throw new Error("확인학습 23번 개수 불일치");
+    const cubes = []; for (let z = 0; z < 3; z += 1) { const L = 2 - z; for (let t = -L; t <= L; t += 1) { cubes.push({ x: 2 + t, y: 2, z }); if (t !== 0) cubes.push({ x: 2, y: 2 + t, z }); } }
+    const size = 34, ox = 20, oy = 10, iso = isoFree(cubes, size, ox, oy, "p23", 5, 5, 3);
+    const hh = Math.sqrt(3) * size / 2, d = size / 2, baseY = oy + 5 * d + 3 * size, V = (x, y, z) => [ox + (x + y) * hh, baseY + (x - y) * d - z * size];
+    const x2 = ox + 9 * hh + 14;
+    const labels = [[10, 2, 0], [9, 1, 1], [8, 0, 2]].map(([n, z, arm]) => { const [x, y] = V(3 + (2 - z), 2.5, z + 0.5); return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}H${x2.toFixed(1)}" stroke="${INK}" stroke-width="1.3" fill="none"/>` + `<text data-lay="${n}" x="${(x2 + 22).toFixed(1)}" y="${(y + 5).toFixed(1)}" font-size="17" text-anchor="middle" fill="${INK}" font-family="inherit">${n}층</text>`; }).join("");
+    entries["6-2s-u3-practice-23-original"] = {
+      prompt: P("다음과 같은 규칙으로 쌓기나무를 10층까지 쌓았다. 어느 방향에서도 보이지 않는 쌓기나무는 모두 몇 개인지 구하여라. (단, 바닥에 닿는 면은 보이지 않는 면이다.)")
+        + svg(`0 0 ${Math.ceil(x2 + 130)} ${Math.ceil(iso.height + 30)}`, "쌓기나무를 십자(+) 모양으로 위층일수록 한 칸씩 줄여 쌓은 그림(10층, 9층, 8층)", iso.svg + labels, 520, "p23"),
+      answer: "9개",
+      solution: P("각 층은 가운데 쌓기나무 한 개에서 네 방향으로 팔이 뻗은 십자 모양이고, 한 층 올라갈 때마다 팔이 한 칸씩 짧아진다. 10층은 1개, 9층은 5개, 8층은 9개이다.")
+        + P("팔에 있는 쌓기나무는 양옆이 비어 있어 옆에서 보이고, 맨 위층은 위에서 보인다. 가운데 줄의 쌓기나무는 사방이 팔로 둘러싸이고 위에도 쌓기나무가 있어 보이지 않는다.")
+        + P("보이지 않는 쌓기나무는 1층부터 9층까지 가운데 쌓기나무 한 개씩이므로 모두 9개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 24번: 준서(위에서 본 모양)와 민아(층별 모양)의 2층 이상 쌓기나무
+  (function () {
+    const jun = [[0, 1, 2], [1, 0, 1], [1, 1, 2], [1, 2, 2], [2, 1, 2], [2, 2, 1]];
+    const mina = [[[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0]], [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1]], [[0, 0], [0, 1]]];
+    const junAbove = jun.reduce((a, c) => a + c[2], 0) - jun.length, minaAbove = mina[1].length + mina[2].length;
+    if (junAbove !== 4 || minaAbove !== 7 || mina[0].length !== 6) throw new Error("확인학습 24번 계산 불일치");
+    const cs = 30, y0 = 56;
+    let body = roundBox(14, 14, 196, 214) + `<rect x="72" y="22" width="60" height="26" fill="#d9d9d9" stroke="${INK}" stroke-width="1.5"/>` + text(102, 42, "위", 16)
+      + cellGrid("top", 32, y0 + 6, 3, 3, cs, jun.map(([r, c, v]) => [r, c, v]), { fill: "#cfcfcf" })
+      + `<path d="M${32 + 3 * cs + 30} ${y0 + 6 + 1.5 * cs}H${32 + 3 * cs + 8}M${32 + 3 * cs + 15} ${y0 + 6 + 1.5 * cs - 5}L${32 + 3 * cs + 8} ${y0 + 6 + 1.5 * cs}L${32 + 3 * cs + 15} ${y0 + 6 + 1.5 * cs + 5}" stroke="${INK}" stroke-width="1.5" fill="none"/>` + ringed(32 + 3 * cs + 46, y0 + 6 + 1.5 * cs, "옆", "", 13, 14)
+      + `<path d="M${32 + 1.5 * cs} ${y0 + 6 + 3 * cs + 40}V${y0 + 6 + 3 * cs + 8}M${32 + 1.5 * cs - 5} ${y0 + 6 + 3 * cs + 15}L${32 + 1.5 * cs} ${y0 + 6 + 3 * cs + 8}L${32 + 1.5 * cs + 5} ${y0 + 6 + 3 * cs + 15}" stroke="${INK}" stroke-width="1.5" fill="none"/>` + text(32 + 1.5 * cs, y0 + 6 + 3 * cs + 58, "앞", 15)
+      + text(112, 252, "준서", 16) + roundBox(234, 14, 388, 214) + text(428, 252, "민아", 16);
+    mina.forEach((cells, i) => {
+      const x = 256 + i * 124;
+      body += `<rect x="${x + 10}" y="22" width="56" height="24" fill="#d9d9d9" stroke="${INK}" stroke-width="1.4"/>` + text(x + 38, 40, `${i + 1}층`, 15)
+        + cellGrid(`l${i + 1}`, x, y0 + 6, 3, 3, cs, cells.map(([r, c]) => [r, c]), { fill: "#cfcfcf", dash: true })
+        + `<path d="M${x + 1.5 * cs} ${y0 + 6 + 3 * cs + 40}V${y0 + 6 + 3 * cs + 8}M${x + 1.5 * cs - 5} ${y0 + 6 + 3 * cs + 15}L${x + 1.5 * cs} ${y0 + 6 + 3 * cs + 8}L${x + 1.5 * cs + 5} ${y0 + 6 + 3 * cs + 15}" stroke="${INK}" stroke-width="1.5" fill="none"/>` + text(x + 1.5 * cs, y0 + 6 + 3 * cs + 58, "앞", 15);
+    });
+    entries["6-2s-u3-practice-24-original"] = {
+      prompt: P("준서와 민아는 각각 쌓기나무로 모양을 만들었다. 준서는 쌓은 모양을 위에서 본 모양에 수를 썼고, 민아는 쌓은 모양을 층별로 나타내었다. 2층 이상에 쌓인 쌓기나무는 누가 몇 개 더 많은지 구해 보아라.")
+        + svg("0 0 640 320", "준서가 위에서 본 모양에 수를 쓴 것과 민아가 층별로 나타낸 모양", body, 640, "p24"),
+      answer: "민아가 3개 더 많다",
+      solution: P("준서가 쌓은 쌓기나무는 모두 2+1+2+2+2+1 = 10개이고 1층에 놓인 쌓기나무는 놓인 칸 수인 6개이므로 2층 이상에는 10−6 = 4개가 있다.")
+        + P("민아는 2층에 5개, 3층에 2개이므로 2층 이상에 5+2 = 7개가 있다.")
+        + P("따라서 민아가 7−4 = 3개 더 많다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 25번: 위·앞·옆에서 본 모양에서 필요한 쌓기나무는 적어도 몇 개
+  (function () {
+    const topCells = [[0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2]], front = [4, 2, 3], side = [4, 3, 1];
+    const sols = viewSolutions(topCells, 3, 3, front, side, 4);
+    const best = Math.min(...sols.map(s => s.n));
+    if (best !== 14) throw new Error("확인학습 25번 계산 불일치");
+    const cs = 36, gy = 30, body = cellGrid("top", 40, gy + cs, 3, 3, cs, topCells, { fill: "#cfcfcf" }) + cellGrid("front", 210, gy, 3, 4, cs, bottomFills(front, 4), { fill: "#cfcfcf" }) + cellGrid("side", 380, gy, 3, 4, cs, bottomFills(side, 4), { fill: "#cfcfcf" })
+      + text(94, gy + 4 * cs + 24, "위", 16) + text(264, gy + 4 * cs + 24, "앞", 16) + text(434, gy + 4 * cs + 24, "옆(오른쪽)", 16);
+    entries["6-2s-u3-practice-25-original"] = {
+      prompt: P("위, 앞, 오른쪽 옆에서 본 모양이 다음과 같이 되도록 쌓기나무를 쌓으려고 한다. 이와 같은 모양을 만들기 위해 쌓기나무는 적어도 몇 개 필요한가?")
+        + svg("0 0 520 220", "위, 앞, 오른쪽 옆에서 본 모양", body, 520, "p25"),
+      answer: "14개",
+      solution: P("앞에서 본 높이는 왼쪽부터 4, 2, 3개이고, 옆에서 본 높이는 앞쪽 줄부터 4, 3, 1개이다.")
+        + P("맨 앞줄 오른쪽 칸은 3개, 맨 앞줄 왼쪽 칸은 4개(앞줄 높이 4개, 가운데 세로줄은 2개 이하)이다. 가운뎃줄 왼쪽 칸은 3개, 맨 뒷줄 칸은 1개이다.")
+        + P("가운데 세로줄은 높이가 2개이므로 그 줄의 칸 둘 중 한 칸은 2개, 나머지는 적게 1개를 쌓는다. 적어도 4+3+3+1+(2+1) = 14개가 필요하다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 26번: 3×2×4 직육면체에서 빼낸 쌓기나무
+  (function () {
+    const h = [[4, 2, 3], [2, 1, 0]]; // 행: 뒤→앞, 열: 왼쪽→오른쪽
+    if (3 * 2 * 4 !== 24 || total(h) !== 12) throw new Error("확인학습 26번 계산 불일치");
+    const left = gridCube(3, 2, 4, 30, 20, 30, "g26"), size = 30, ox = 270, oy = 24, iso = isoStack(h, size, ox, oy, "p26");
+    const hh = Math.sqrt(3) * size / 2, d = size / 2, baseY = oy + 2 * d + 4 * size;
+    const floorBase = baseY, gap = 1.8;
+    const floor = isoFloor(iso, size, gap, [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [2, 0], [2, 1], [3, 2]], ox, floorBase);
+    const body = left + `<path d="M205 150H236M227 143L236 150L227 157" stroke="${INK}" stroke-width="2" fill="none"/>` + iso.svg + floor;
+    entries["6-2s-u3-practice-26-original"] = {
+      prompt: P("아래 왼쪽 그림과 같은 직육면체 모양에서 쌓기나무 몇 개를 빼내었더니 오른쪽과 같은 모양이 되었다. 빼낸 쌓기나무는 몇 개인가?")
+        + svg(`0 0 ${Math.ceil(ox + 5 * hh + 24)} ${Math.ceil(floorBase + gap * size + 3 * d + 20)}`, "3×2×4 직육면체와 쌓기나무를 빼낸 오른쪽 모양", body, 560, "p26"),
+      answer: "12개",
+      solution: P("처음 직육면체는 가로 3개, 세로 2개, 높이 4개이므로 쌓기나무가 3×2×4 = 24개이다.")
+        + P("남은 모양은 위에서 본 칸마다 4개, 2개, 3개, 2개, 1개이므로 4+2+3+2+1 = 12개이다.")
+        + P("빼낸 쌓기나무는 24−12 = 12개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 27번: 위·앞·옆에서 본 모양(5×5 격자)과 똑같이 만드는 데 필요한 쌓기나무
+  (function () {
+    const topCells = [[1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [3, 0], [4, 0]], front = [2, 1, 1, 2, 0], side = [1, 2, 1, 2, 0];
+    const sols = viewSolutions(topCells, 5, 5, front, side, 2);
+    if (sols.length !== 1 || sols[0].n !== 9) throw new Error("확인학습 27번 계산 불일치");
+    const cs = 32, gy = 40, body = cellGrid("top", 30, gy, 5, 5, cs, topCells, { fill: "#cfcfcf", dash: true }) + cellGrid("front", 250, gy, 5, 5, cs, bottomFills(front, 5), { fill: "#cfcfcf", dash: true }) + cellGrid("side", 450, gy, 5, 5, cs, bottomFills(side, 5), { fill: "#cfcfcf", dash: true })
+      + ringed(110, 22, "위", "", 12, 14) + ringed(330, 22, "앞", "", 12, 14) + ringed(530, 22, "옆", "", 12, 14);
+    entries["6-2s-u3-practice-27-original"] = {
+      prompt: P("쌓기나무를 위, 앞, 오른쪽 옆에서 본 모양이다. 똑같은 모양을 만들기 위해 필요한 쌓기나무의 수를 구하여라.")
+        + svg("0 0 640 252", "위, 앞, 오른쪽 옆에서 본 모양", body, 640, "p27"),
+      answer: "9개",
+      solution: P("앞에서 본 높이는 왼쪽부터 2, 1, 1, 2개이고, 옆에서 본 높이는 앞쪽 줄부터 1, 2, 1, 2개이다.")
+        + P("위에서 본 모양의 줄마다 가장 높은 칸이 옆에서 본 높이가 되고 세로줄마다 가장 높은 칸이 앞에서 본 높이가 되도록 수를 정하면 앞쪽 줄부터 1 / 2 / 1, 1 / 1, 1, 2이다.")
+        + P("모두 1+2+1+1+1+1+2 = 9개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 28번: 위·앞·옆에서 본 모양에서 가장 많을 때와 가장 적을 때
+  (function () {
+    const topCells = [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], front = [3, 2, 3], side = [3, 3, 3];
+    const sols = viewSolutions(topCells, 3, 3, front, side, 3), mx = Math.max(...sols.map(s => s.n)), mn = Math.min(...sols.map(s => s.n));
+    if (mx !== 21 || mn !== 15) throw new Error("확인학습 28번 계산 불일치");
+    const cs = 38, gy = 30, body = cellGrid("top", 30, gy, 3, 3, cs, topCells, { fill: "#cfcfcf" }) + cellGrid("front", 220, gy, 3, 3, cs, bottomFills(front, 3), { fill: "#cfcfcf" }) + cellGrid("side", 410, gy, 3, 3, cs, bottomFills(side, 3), { fill: "#cfcfcf" })
+      + text(87, gy + 3 * cs + 26, "위", 16) + text(277, gy + 3 * cs + 26, "앞", 16) + text(467, gy + 3 * cs + 26, "옆", 16);
+    entries["6-2s-u3-practice-28-original"] = {
+      prompt: P("쌓기나무를 쌓은 모양을 위, 앞, 오른쪽 옆에서 본 모양이 다음과 같을 때, 사용된 쌓기나무의 개수가 가장 많을 때와 가장 적을 때의 개수를 각각 구하여라.")
+        + svg("0 0 560 200", "위, 앞, 오른쪽 옆에서 본 모양", body, 560, "p28"),
+      answer: "가장 많을 때 21개, 가장 적을 때 15개",
+      solution: P("앞에서 본 높이는 왼쪽부터 3, 2, 3개이고, 옆에서 본 높이는 앞쪽 줄부터 3, 3, 3개이다.")
+        + P("가장 많을 때는 칸마다 세로줄의 높이만큼 쌓는다. 왼쪽 세로줄 2칸에 3개씩, 가운데 세로줄 3칸에 2개씩, 오른쪽 세로줄 3칸에 3개씩이므로 6+6+9 = 21개이다.")
+        + P("가장 적을 때는 각 줄의 가장 높은 칸이 3개가 되도록 3개인 칸을 3칸, 가운데 세로줄에 2개인 칸을 1칸 놓고 나머지 4칸은 1개씩 쌓는다. 9+2+4 = 15개이다."),
+      contract: "ordered-pair"
+    };
+  })();
+
+  // 확인학습 32번: 규칙에 따라 정육면체에서 모서리 쪽 계단 모양을 뺀 쌓기나무
+  const craterH = n => Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => n - Math.min(c, r))); // r 0=뒤, c 0=왼쪽. 앞-오른쪽 모서리 쪽을 판다.
+  (function () {
+    if ([1, 2, 3, 4, 5].map(n => total(craterH(n))).join() !== "1,7,22,50,95") throw new Error("확인학습 32번 계산 불일치");
+    const size = 26, parts = [1, 2, 3].map(n => craterH(n)), dims = parts.map((h, i) => ({ h, iso: isoStack(h, size, 0, 0, `p32-${i}`) }));
+    const bottom = 30 + isoStack(craterH(4), size, 0, 0, "p32-t").height, xs = [20, 120, 260];
+    const figs = dims.map((o, i) => { const iso = isoStack(o.h, size, xs[i], bottom - o.iso.height, `p32-${["a", "b", "c"][i]}`); return iso; });
+    const names = ["첫째", "둘째", "셋째"], body = figs.map((f, i) => f.svg + text(xs[i] + dims[i].iso.width / 2, bottom + 26, names[i], 16)).join("") + text(400, bottom - 30, "……", 22);
+    entries["6-2s-u3-practice-32-original"] = {
+      prompt: P("다음과 같은 규칙으로 쌓기나무를 쌓으려고 한다. 규칙을 찾아보고 5번째 모양을 쌓는 데 필요한 쌓기나무는 모두 몇 개인가?")
+        + svg(`0 0 640 ${Math.ceil(bottom + 62)}`, "첫째 1개, 둘째, 셋째 모양으로 쌓기나무를 쌓은 규칙", body, 640, "p32"),
+      answer: "95개",
+      solution: P("첫째는 1개이다. 둘째는 한 모서리가 2개인 정육면체(2×2×2 = 8개)에서 모서리 쪽 1개를 뺀 모양이므로 8−1 = 7개이다.")
+        + P("셋째는 한 모서리가 3개인 정육면체(27개)에서 모서리 쪽 계단 모양 1+4 = 5개를 뺀 모양이므로 27−5 = 22개이다. 넷째는 64−(1+4+9) = 50개이다.")
+        + P("n번째 모양은 n×n×n 개에서 1, 1+4, 1+4+9, …처럼 제곱수를 차례로 더한 수를 뺀다. 5번째는 125−(1+4+9+16) = 125−30 = 95개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 33번: 위·앞·옆에서 본 모양(4×4)에서 사용된 쌓기나무 수
+  (function () {
+    const topCells = [[0, 2], [0, 3], [1, 2], [2, 0], [2, 1], [2, 2], [2, 3], [3, 1]], front = [1, 2, 4, 2], side = [1, 4, 3, 1];
+    const sols = viewSolutions(topCells, 4, 4, front, side, 4);
+    if (sols.length !== 1 || sols[0].n !== 15) throw new Error("확인학습 33번 계산 불일치");
+    const cs = 30, gy = 30, X = [34, 214, 394], body = [roundBox(14, 12, 160, 172), roundBox(194, 12, 160, 172), roundBox(374, 12, 160, 172)].join("")
+      + cellGrid("top", X[0] + 5, gy, 4, 4, cs, topCells) + cellGrid("front", X[1] + 5, gy, 4, 4, cs, bottomFills(front, 4)) + cellGrid("side", X[2] + 5, gy, 4, 4, cs, bottomFills(side, 4))
+      + text(X[0] + 65, 170, "위", 15) + text(X[1] + 65, 170, "앞", 15) + text(X[2] + 65, 170, "옆", 15);
+    entries["6-2s-u3-practice-33-original"] = {
+      prompt: P("쌓기나무로 쌓은 모양을 위, 앞, 오른쪽 옆에서 본 모양이다. 사용된 쌓기나무의 개수를 구하여라.")
+        + svg("0 0 550 196", "위, 앞, 오른쪽 옆에서 본 모양", body, 550, "p33"),
+      answer: "15개",
+      solution: P("앞에서 본 높이는 왼쪽부터 1, 2, 4, 2개이고, 옆에서 본 높이는 앞쪽 줄부터 1, 4, 3, 1개이다.")
+        + P("위에서 본 모양의 앞쪽 줄부터 세면 맨 앞줄은 1개, 둘째 줄은 1+2+4+2 = 9개, 셋째 줄은 3개, 맨 뒷줄은 1+1 = 2개이다.")
+        + P("모두 1+9+3+2 = 15개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 34번: 보이는 모양을 보고 필요한 쌓기나무가 가장 적은 경우와 가장 많은 경우
+  (function () {
+    const h = [[0, 3, 1], [0, 2, 0], [1, 2, 0]]; // 행: 뒤→앞, 열: 왼쪽→오른쪽
+    if (total(h) !== 9) throw new Error("확인학습 34번 계산 불일치");
+    const iso = isoStack(h, 34, 20, 20, "p34");
+    entries["6-2s-u3-practice-34-original"] = {
+      prompt: P("다음 모양을 만들려고 한다. 필요한 쌓기나무가 가장 적은 경우와 가장 많은 경우의 쌓기나무의 수를 차례로 구하여라.")
+        + svg(`0 0 ${Math.ceil(iso.width + 60)} ${Math.ceil(iso.height + 40)}`, "쌓기나무를 쌓은 모양", iso.svg, 360, "p34"),
+      answer: "가장 적은 경우 9개, 가장 많은 경우 13개",
+      solution: P("그림에서 보이는 쌓기나무를 줄마다 세면 1+2+2+3+1 = 9개이다. 가장 적은 경우는 보이는 쌓기나무만 쓰는 경우이므로 9개이다.")
+        + P("가장 많은 경우는 앞쪽 쌓기나무에 가려 보이지 않는 곳에도 쌓기나무를 놓는 경우이다. 왼쪽 뒤쪽 줄에 1개, 1개, 2개를 더 놓을 수 있으므로 9+4 = 13개이다."),
+      contract: "ordered-pair"
+    };
+  })();
+
+  // 확인학습 35번: 위·앞·옆에서 본 모양에서 가장 많이 쓸 때와 가장 적게 쓸 때의 합
+  (function () {
+    const topCells = [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [2, 0]], front = [3, 2, 1], side = [2, 2, 3];
+    const sols = viewSolutions(topCells, 3, 3, front, side, 3), mx = Math.max(...sols.map(s => s.n)), mn = Math.min(...sols.map(s => s.n));
+    if (mx !== 12 || mn !== 10) throw new Error("확인학습 35번 계산 불일치");
+    const cs = 38, gy = 30, body = cellGrid("top", 30, gy, 3, 3, cs, topCells, { fill: "#cfcfcf" }) + cellGrid("front", 210, gy, 3, 3, cs, bottomFills(front, 3), { fill: "#cfcfcf" }) + cellGrid("side", 390, gy, 3, 3, cs, bottomFills(side, 3), { fill: "#cfcfcf" })
+      + text(87, gy + 3 * cs + 26, "위", 16) + text(267, gy + 3 * cs + 26, "앞", 16) + text(447, gy + 3 * cs + 26, "옆(오른쪽)", 16);
+    entries["6-2s-u3-practice-35-original"] = {
+      prompt: P("위, 앞, 오른쪽 옆에서 본 모양이 다음과 같도록 쌓기나무를 쌓으려고 한다. 쌓기나무를 가장 많이 사용할 때와 가장 적게 사용할 때의 개수의 합을 구하여라.")
+        + svg("0 0 540 200", "위, 앞, 오른쪽 옆에서 본 모양", body, 540, "p35"),
+      answer: "22개",
+      solution: P("앞에서 본 높이는 왼쪽부터 3, 2, 1개이고, 옆에서 본 높이는 앞쪽 줄부터 2, 2, 3개이다.")
+        + P("가장 많이 쓸 때는 칸마다 앞에서 본 높이와 옆에서 본 높이 중 작은 수만큼 쌓는다. 3+2+2+2+1+2 = 12개이다.")
+        + P("가장 적게 쓸 때는 3개, 2개, 1개가 꼭 필요한 칸에 쌓고 나머지는 1개씩 쌓는다. 3+2+1+2+1+1 = 10개이다. 합은 12+10 = 22개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 38번: 쌓기나무를 모두 써서 만들 수 있는 가장 큰 정육면체와 남는 쌓기나무
+  (function () {
+    const h = [[0, 1, 1, 2], [1, 2, 2, 4], [1, 2, 3, 3], [2, 4, 5, 4]]; // 행: 뒤→앞(맨 아래 행이 왼쪽 앞줄), 열: 왼쪽→오른쪽
+    if (total(h) !== 37) throw new Error("확인학습 38번 계산 불일치");
+    const k = [1, 2, 3, 4, 5].filter(n => n ** 3 <= 37).pop();
+    if (k !== 3 || 37 - 27 !== 10) throw new Error("확인학습 38번 정육면체 계산 불일치");
+    const size = 24, ox = 30, oy = 20, iso = isoStack(h, size, ox, oy, "p38"), d = size / 2, baseY = oy + 4 * d + 5 * size;
+    const floor = isoFloor(iso, size, 1.6, Array.from({ length: 16 }, (_, i) => [i % 4, Math.floor(i / 4)]), [[0, 0], [4, 0], [4, 4]], ox, baseY);
+    entries["6-2s-u3-practice-38-original"] = {
+      prompt: P("오른쪽과 같은 입체도형에 쌓여 있는 쌓기나무를 사용하여 정육면체 모양을 만들려고 한다. 가장 큰 정육면체를 만들면 몇 개의 쌓기나무가 남는가?")
+        + svg(`0 0 ${Math.ceil(iso.width + 70)} ${Math.ceil(baseY + 1.6 * size + 4 * d + 14)}`, "바닥이 4×4 칸이고 칸마다 쌓기나무를 쌓은 입체도형", iso.svg + floor, 300, "p38"),
+      answer: "10개",
+      solution: P("칸마다 쌓인 쌓기나무를 줄마다 더하면 2+4+5+4 = 15개, 1+2+3+3 = 9개, 1+2+2+4 = 9개, 0+1+1+2 = 4개이므로 모두 15+9+9+4 = 37개이다.")
+        + P("한 모서리가 3개인 정육면체는 3×3×3 = 27개, 한 모서리가 4개인 정육면체는 4×4×4 = 64개가 필요하다. 37개로 만들 수 있는 가장 큰 정육면체는 27개를 쓴다.")
+        + P("남는 쌓기나무는 37−27 = 10개이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 42번: 위에서 본 모양(수)의 겉면(바닥면 포함)을 칠했을 때 색칠된 면의 수별 쌓기나무
+  (function () {
+    const h = [[4, 3, 1, 0], [3, 2, 2, 1], [0, 1, 2, 1], [0, 0, 0, 1]];
+    const { freq } = paintFaces(h, true);
+    if (freq.join() !== "0,2,7,4,6,2" || total(h) !== 21) throw new Error("확인학습 42번 계산 불일치");
+    const cs = 38, body = text(96, 18, "위", 16) + cellGrid("top", 24, 28, 4, 4, cs, heightCells(h), { fill: "#cfcfcf", dash: true }) + faceTable("table", 232, 68, 52, 40, null);
+    entries["6-2s-u3-practice-42-original"] = {
+      prompt: P("오른쪽은 쌓기나무로 쌓은 모양을 보고 위에서 본 모양에 수를 쓴 것이다. 이 쌓기나무 모양의 모든 겉면에 페인트를 칠했을 때, 색칠된 면의 수가 같은 쌓기나무들은 각각 몇 개인지 다음 표의 각 칸에 알맞은 수를 써 넣어라.")
+        + svg("0 0 560 200", "위에서 본 모양에 쌓기나무의 수를 쓴 그림과 색칠된 면의 수별 개수를 쓰는 표", body, 560, "p42"),
+      answer: freq.join(", "),
+      answerVisual: svg("0 0 560 200", "색칠된 면의 수별 쌓기나무의 개수", body.replace(faceTable("table", 232, 68, 52, 40, null), faceTable("table", 232, 68, 52, 40, freq)), 560),
+      solution: P("위에서 본 모양의 수는 그 칸에 쌓은 쌓기나무의 개수이므로 1층 11개, 2층 6개, 3층 3개, 4층 1개로 모두 21개이다. 바닥면도 칠한다.")
+        + P("쌓기나무마다 바닥에 닿는 면 또는 맨 위의 면, 그리고 이웃한 쌓기나무에 가려지지 않은 옆면의 수를 세어 색칠된 면의 수를 구한다.")
+        + P(`0면 ${freq[0]}개, 1면 ${freq[1]}개, 2면 ${freq[2]}개, 3면 ${freq[3]}개, 4면 ${freq[4]}개, 5면 ${freq[5]}개이다.`),
+      contract: "table"
+    };
+  })();
+
+  // 확인학습 51번: 1층과 나머지 층으로 나눌 때 페인트가 칠해져 있지 않은 면의 넓이
+  (function () {
+    const h = [[0, 0, 2], [1, 1, 2], [3, 2, 0], [3, 2, 0]]; // 행: 뒤→앞, 열: 왼쪽→오른쪽 (x 열, y 뒤쪽)
+    const upper = h.flat().filter(v => v >= 2).length;
+    if (upper !== 6 || total(h) !== 16 || h.flat().filter(Boolean).length !== 8) throw new Error("확인학습 51번 계산 불일치");
+    const size = 30, ox = 24, oy = 14, iso = isoStack(h, size, ox, oy, "p51"), hh = Math.sqrt(3) * size / 2, d = size / 2, R = 4, baseY = oy + R * d + 3 * size;
+    const V = (x, y, z) => [ox + (x + y) * hh, baseY + (x - y) * d - z * size];
+    // 굵은 선: 1층과 나머지 층 사이의 보이는 옆면 경계(2층 이상 기둥의 아랫면 둘레 중 드러난 변)
+    let thick = "";
+    const at = (x, y) => { const r = R - 1 - y; return r >= 0 && r < R && x >= 0 && x < 3 ? h[r][x] : 0; };
+    for (let y = 0; y < R; y += 1) for (let x = 0; x < 3; x += 1) if (at(x, y) >= 2) {
+      if (at(x, y - 1) < 2) thick += `M${V(x, y, 1).map(n => n.toFixed(1)).join(" ")}L${V(x + 1, y, 1).map(n => n.toFixed(1)).join(" ")}`;
+      if (at(x + 1, y) < 2) thick += `M${V(x + 1, y, 1).map(n => n.toFixed(1)).join(" ")}L${V(x + 1, y + 1, 1).map(n => n.toFixed(1)).join(" ")}`;
+    }
+    const gap = 1.7, floor = isoFloor(iso, size, gap, h.flatMap((row, r) => row.map((v, c) => (v ? [c, R - 1 - r] : null)).filter(Boolean)), [[0, 0], [2, 0], [2, 2], [3, 2], [3, 4]], ox, baseY);
+    const body = iso.svg + `<path data-thick="1" d="${thick}" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round"/>` + floor;
+    entries["6-2s-u3-practice-51-original"] = {
+      prompt: P("오른쪽은 한 모서리가 1cm인 정육면체 모양의 쌓기나무를 쌓아서 붙인 모양이다. 겉면에 모두 빨간색 페인트를 칠한 다음 굵은 선을 따라 1층과 나머지 층으로 나누었다. 이때 페인트가 칠해져 있지 않은 면의 넓이의 합은 몇 cm²인가?")
+        + svg(`0 0 ${Math.ceil(ox + 7 * hh + 110)} ${Math.ceil(baseY + gap * size + 4 * d + 16)}`, "쌓기나무를 쌓아 붙인 모양과 굵은 선, 바닥 격자", body, 400, "p51"),
+      answer: "12cm²",
+      solution: P("굵은 선을 따라 나누면 1층의 윗면 중 2층 이상이 놓여 있던 부분과 나머지 층의 아랫면 중 1층 위에 붙어 있던 부분에는 페인트가 칠해져 있지 않다.")
+        + P("2층 이상에 쌓기나무가 있는 칸은 6칸이므로 1층의 윗면은 6cm², 나머지 층의 아랫면도 6cm²이다.")
+        + P("페인트가 칠해져 있지 않은 면의 넓이의 합은 6+6 = 12cm²이다."),
+      contract: "single-value"
+    };
+  })();
+
+  // 확인학습 52번: 쌓기나무 14개, 바닥면을 포함한 모든 면에 칠한 뒤 색칠된 면의 수별 개수
+  paintTableItem(52, "p52", "다음 그림과 같이 쌓기나무 14개를 쌓은 후, 바닥면을 포함한 모든 면에 파란색을 칠하였다. 색칠된 면의 수가 같은 쌓기나무들의 개수를 조사하여 빈 칸에 알맞은 수를 써넣어라.",
+    [[2, 4, 3], [1, 2, 1], [0, 1, 0]], 30, 24, [0, 2, 1, 4, 5, 2], "쌓기나무 14개로 쌓은 모양과 색칠된 면의 수별 개수를 쓰는 표",
+    f => P("위에서 본 모양의 칸마다 쌓은 쌓기나무는 뒤쪽 줄이 2, 4, 3개, 가운뎃줄이 1, 2, 1개, 앞줄 가운데가 1개로 모두 14개이다.")
+      + P("쌓기나무마다 바닥에 닿는 면 또는 맨 위의 면, 그리고 이웃한 쌓기나무에 가려지지 않은 옆면의 수를 세면 색칠된 면의 수가 나온다.")
+      + P(`0면 ${f[0]}개, 1면 ${f[1]}개, 2면 ${f[2]}개, 3면 ${f[3]}개, 4면 ${f[4]}개, 5면 ${f[5]}개이다.`));
+
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;

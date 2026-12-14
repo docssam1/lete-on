@@ -797,4 +797,381 @@
       answerStep: { ops: [], hl: ['모두 몇 개인가'] }
     };
   };
+  /* ---------- 2026-12-15 6차: 사용자가 원본을 직접 보고 정한 읽기·수치로 여는 문항(13~52번 중 17문항) ---------- */
+  const fcells = (svg, name) => gridCells(svg, name).filter(cell => svg.querySelector(`rect[data-g="${name}"][data-r="${cell.r}"][data-c="${cell.c}"][data-f]`));
+  const gridCols = (svg, name, n) => Array.from({ length: n }, (_, c) => fcells(svg, name).filter(cell => cell.c === c).length);
+  const topYOf = (svg, name) => Math.min(...fcells(svg, name).map(cell => cell.box.y));
+  const heightsAbove = (svg, name, vals, col, size = 15) => vals.map((v, c) => {
+    const cell = fcells(svg, name).find(x => x.c === c);
+    return cell && v ? hand(cell.box.cx, topYOf(svg, name) - 6, v, col, size) : null;
+  }).filter(Boolean);
+  const put = (svg, name, r, c, s, col = R, size = 15, dx = 0, dy = 6) => { const b = cellBox(svg, name, r, c); return b ? hand(b.cx + dx, b.cy + dy, s, col, size) : null; };
+  const ovalAt = (svg, name, r, c, col = G) => { const b = cellBox(svg, name, r, c); return b ? oval(b, col) : null; };
+  const topHeights = (svg, name, rows, cols) => {
+    const h = Array.from({ length: rows }, () => Array(cols).fill(0));
+    fcells(svg, name).forEach(cell => { h[cell.r][cell.c] = cell.v == null ? 1 : cell.v; });
+    return h;
+  };
+  const sumText = list => `${list.join('+')} = ${list.reduce((a, b) => a + b, 0)}`;
+
+  // 13번
+  ORIG['6-2s-u3-practice-13-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p13');
+    if (!svg || !hasText(prompt, '쌓는 방법은 모두') || compact(question?.answer) !== '2가지') return null;
+    const front = gridCols(svg, 'front', 3), side = gridCols(svg, 'side', 3);
+    if (fcells(svg, 'top').length !== 6 || front.join() !== '2,1,3' || side.join() !== '3,2,1') return null;
+    const mk = (r, c, s) => put(svg, 'top', r, c, s, R, 17);
+    return {
+      given: ['위에서 본 모양(6칸)', '앞에서 본 높이 2, 1, 3개', '옆에서 본 높이 앞쪽 줄부터 3, 2, 1개'],
+      ask: '쌓기나무를 쌓는 방법의 수',
+      steps: [
+        st('앞에서 본 높이는 세로줄마다 가장 높은 칸의 수예요.', '앞에서 본 높이 = 왼쪽부터 2, 1, 3개', heightsAbove(svg, 'front', front, G, 16), [], ''),
+        st('옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요. 오른쪽 옆에서는 왼쪽이 앞쪽이에요.', '옆에서 본 높이 = 앞쪽 줄부터 3, 2, 1개', heightsAbove(svg, 'side', side, B, 16), [], ''),
+        st('오른쪽 세로줄은 한 칸뿐이라 앞에서 본 높이가 그 칸의 수예요. 가운데 세로줄은 높이가 1이라 세 칸 모두 1개씩이에요.', '오른쪽 세로줄 칸 = 3개 · 가운데 세로줄 세 칸 = 1개씩', clean([mk(2, 2, 3), mk(0, 1, 1), mk(1, 1, 1), mk(2, 1, 1)]), [], ''),
+        st('가운뎃줄은 옆에서 본 높이가 2예요. 가운데 세로줄 칸이 1이라 왼쪽 칸이 2개예요.', '가운뎃줄 왼쪽 칸 = 옆에서 본 높이 = 2개', clean([mk(1, 0, 2)]), [], ''),
+        st('맨 앞줄 왼쪽 칸은 1개여도 2개여도 앞과 옆에서 본 모양이 같아요.', '앞줄 왼쪽 칸 = 1개 또는 2개 → 2가지', clean([ovalAt(svg, 'top', 2, 0, G)]), ['몇 가지'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 가지'] }
+    };
+  };
+
+  // 17번
+  ORIG['6-2s-u3-practice-17-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p17');
+    if (!svg || !hasText(prompt, '서로 같은 것의 기호') || compact(question?.answer) !== compact('㉯')) return null;
+    const info = ['a', 'b', 'c'].map(k => { const h = topHeights(svg, `t${k}`, 3, 3); return { k, h, front: frontView(h), side: sideView(h) }; });
+    if (info.some(s => !s.h.flat().some(Boolean))) return null;
+    const same = info.map(s => s.front.join() === s.side.join());
+    if (same.join() !== 'false,true,false') return null;
+    const cols = [B, G, R], marks = ['㉮', '㉯', '㉰'];
+    const noteOf = (s, i) => { const b = cellBox(svg, `t${s.k}`, 1, 1); return [hand(b.cx, 262, `앞 ${s.front.filter(Boolean).join(' ')}`, cols[i], 13), hand(b.cx, 281, `옆 ${s.side.filter(Boolean).join(' ')}`, cols[i], 13)]; };
+    const lab = svg.querySelector('circle[data-lab="p17-b"]');
+    const ringLab = lab ? path(`M${num(lab, 'cx') - 17} ${num(lab, 'cy')}a17 17 0 1 0 34 0a17 17 0 1 0 -34 0`, G, 2.6) : null;
+    const steps = info.map((s, i) => st(`${marks[i]}의 앞에서 본 높이는 세로줄마다, 옆에서 본 높이는 가로줄마다 가장 높은 수예요. 오른쪽 옆에서는 앞쪽 줄부터 읽어요.`, `${marks[i]} 앞 = 왼쪽부터 ${s.front.filter(Boolean).join(', ')}개 · ${marks[i]} 옆 = 앞쪽 줄부터 ${s.side.filter(Boolean).join(', ')}개 → ${same[i] ? '같다' : '다르다'}`, noteOf(s, i), [], ''));
+    steps.push(st('앞에서 본 모양과 옆에서 본 모양이 같은 것을 찾아요.', '모양이 서로 같은 것 = ㉯', clean([ringLab]), ['서로 같은 것의 기호'], ''));
+    return { given: ['위에서 본 모양에 쌓기나무의 수를 쓴 ㉮, ㉯, ㉰'], ask: '앞과 옆에서 본 모양이 서로 같은 것', steps, answerStep: { ops: clean([ringLab]), hl: ['서로 같은 것의 기호'] } };
+  };
+
+  // 19번
+  ORIG['6-2s-u3-practice-19-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p19'), iso = isoOf(svg, 'p19');
+    if (!iso || !hasText(prompt, '쌓기나무 60개로') || compact(question?.answer) !== '5개') return null;
+    const h = [[0, 3, 2], [2, 2, 1], [0, 2, 0]];
+    if (Number(svg.querySelector('g[data-iso="p19"]').getAttribute('data-cube-count')) !== 12) return null;
+    const polys = [...svg.querySelectorAll('polygon[data-g="dia"][data-f]')];
+    if (polys.length !== 6) return null;
+    const center = poly => { const pts = poly.getAttribute('points').trim().split(/\s+/).map(p => p.split(',').map(Number)); return [pts.reduce((a, p) => a + p[0], 0) / 4, pts.reduce((a, p) => a + p[1], 0) / 4]; };
+    const diaNums = polys.map(poly => { const [x, y] = center(poly); return hand(x, y + 6, h[num(poly, 'data-j')][num(poly, 'data-i')], R, 15); });
+    const list = h.flat().filter(Boolean);
+    return {
+      given: ['쌓기나무로 쌓은 모양과 위에서 본 모양(6칸)', '쌓기나무 60개'],
+      ask: '같은 모양을 만들 수 있는 개수',
+      steps: [
+        st('그림을 보고 자리마다 쌓기나무가 몇 개 쌓였는지 맨 위 면에 써요.', `칸별 쌓기나무 = ${list.join(', ')}개`, numAt(iso, h, (r, c, k) => k, B, 14), [], ''),
+        st('위에서 본 모양의 6칸에도 같은 수를 써서 모두 더해요.', `한 모양의 쌓기나무 = ${sumText(list)}개`, diaNums, [], ''),
+        st('60개를 한 모양에 필요한 수로 나눠요.', '만들 수 있는 모양 = 60÷12 = 5개', [], ['몇 개 만들 수 있는지'], '')
+      ],
+      answerStep: { ops: diaNums, hl: ['몇 개 만들 수 있는지'] }
+    };
+  };
+
+  // 23번
+  ORIG['6-2s-u3-practice-23-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p23');
+    if (!svg || !hasText(prompt, '어느 방향에서도 보이지 않는') || compact(question?.answer) !== '9개') return null;
+    const lay = n => { const t = svg.querySelector(`text[data-lay="${n}"]`); return t ? [num(t, 'x'), num(t, 'y')] : null; };
+    const L = [10, 9, 8].map(lay);
+    if (L.some(x => !x)) return null;
+    const cnt = [1, 5, 9].map((v, i) => hand(L[i][0] + 54, L[i][1] + 4, `${v}개`, B, 14));
+    const mid = [hand(L[1][0] + 54, L[1][1] + 24, '가운데 1개', R, 12), hand(L[2][0] + 54, L[2][1] + 24, '가운데 1개', R, 12)];
+    const top = hand(L[0][0] + 54, L[0][1] + 24, '위에서 보임', G, 12);
+    return {
+      given: ['십자(+) 모양으로 한 층 올라갈 때마다 팔이 한 칸씩 짧아지게 10층까지 쌓음', '바닥에 닿는 면은 보이지 않는 면'],
+      ask: '어느 방향에서도 보이지 않는 쌓기나무의 수',
+      steps: [
+        st('층마다 쌓기나무가 몇 개인지 세요. 위층일수록 팔이 한 칸씩 짧아져요.', '층별 쌓기나무 = 10층 1개 · 9층 5개 · 8층 9개', cnt, [], ''),
+        st('팔에 있는 쌓기나무는 옆이 비어 있어 보여요. 가운데 쌓기나무는 위에 다른 쌓기나무가 있으면 사방이 막혀 보이지 않아요.', '9층·8층 보이지 않는 것 = 가운데 1개씩', [...cnt, ...mid, top], [], ''),
+        st('10층의 가운데는 맨 위라 위에서 보여요. 1층부터 9층까지 층마다 가운데 1개씩이에요.', '보이지 않는 쌓기나무 = 1층~9층 가운데 1개씩 = 9개', [], ['몇 개인지'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인지'] }
+    };
+  };
+
+  // 24번
+  ORIG['6-2s-u3-practice-24-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p24');
+    if (!svg || !hasText(prompt, '2층 이상에 쌓인', '누가 몇 개 더') || !compact(question?.answer).includes('3개')) return null;
+    const jun = topHeights(svg, 'top', 3, 3), l = [1, 2, 3].map(k => fcells(svg, `l${k}`).length);
+    if (total(jun) !== 10 || fcells(svg, 'top').length !== 6 || l.join() !== '6,5,2') return null;
+    function total(h) { return h.flat().reduce((a, b) => a + b, 0); }
+    const junNote = (s, col, k) => hand(112, 252 + 20 * k, s, col, 14);
+    const lx = k => cellBox(svg, `l${k}`, 0, 0).x;
+    const ones = fcells(svg, 'top').map(cell => ovalAt(svg, 'top', cell.r, cell.c, G));
+    return {
+      given: ['준서: 위에서 본 모양에 쌓기나무의 수', '민아: 쌓은 모양을 1층, 2층, 3층으로 나타냄'],
+      ask: '2층 이상에 쌓인 쌓기나무가 누가 몇 개 더 많은지',
+      steps: [
+        st('준서의 위에서 본 모양의 수를 모두 더해요.', `준서의 쌓기나무 = ${sumText(fcells(svg, 'top').map(c => c.v))}개`, [junNote('합 10개', B, 1)], [], ''),
+        st('1층에는 쌓기나무가 놓인 칸마다 1개씩이에요. 놓인 칸을 세요.', '준서의 1층 = 놓인 칸 6개', [junNote('합 10개', B, 1), junNote('1층 6개', B, 2), ...clean(ones)], [], ''),
+        st('전체에서 1층의 수를 빼요.', '준서의 2층 이상 = 10−6 = 4개', [junNote('합 10개', B, 1), junNote('1층 6개', B, 2), junNote('2층 이상 4개', R, 3)], [], ''),
+        st('민아의 2층과 3층에서 색칠된 칸을 세요.', '민아의 2층 이상 = 5+2 = 7개', [hand(lx(2) + 92, 40, '5개', G, 14), hand(lx(3) + 92, 40, '2개', G, 14)], [], ''),
+        st('두 수의 차를 구해요.', '더 많은 사람 = 민아 · 차 = 7−4 = 3개', [], ['몇 개 더 많은지'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개 더 많은지'] }
+    };
+  };
+
+  // 25번
+  ORIG['6-2s-u3-practice-25-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p25');
+    if (!svg || !hasText(prompt, '적어도 몇 개 필요') || compact(question?.answer) !== '14개') return null;
+    const front = gridCols(svg, 'front', 3), side = gridCols(svg, 'side', 3);
+    if (fcells(svg, 'top').length !== 6 || front.join() !== '4,2,3' || side.join() !== '4,3,1') return null;
+    const mk = (r, c, s, col = R) => put(svg, 'top', r, c, s, col, 17);
+    return {
+      given: ['위에서 본 모양(6칸)', '앞에서 본 높이 4, 2, 3개', '옆에서 본 높이 앞쪽 줄부터 4, 3, 1개'],
+      ask: '필요한 쌓기나무의 적어도 몇 개',
+      steps: [
+        st('앞에서 본 높이는 세로줄마다 가장 높은 칸의 수예요.', '앞에서 본 높이 = 왼쪽부터 4, 2, 3개', heightsAbove(svg, 'front', front, G, 16), [], ''),
+        st('옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요. 오른쪽 옆에서는 왼쪽이 앞쪽이에요.', '옆에서 본 높이 = 앞쪽 줄부터 4, 3, 1개', heightsAbove(svg, 'side', side, B, 16), [], ''),
+        st('줄에 한 칸뿐인 곳은 그 높이가 그 칸의 수예요.', '오른쪽 세로줄 칸 = 3개 · 뒤쪽 줄 칸 = 1개', clean([mk(2, 2, 3), mk(0, 1, 1)]), [], ''),
+        st('왼쪽 세로줄에 4가 있어야 하고, 앞줄에서 4가 보이려면 앞줄 왼쪽 칸이 4예요. 가운뎃줄에서 3이 보이려면 가운뎃줄 왼쪽 칸이 3이에요.', '앞줄 왼쪽 칸 = 4개 · 가운뎃줄 왼쪽 칸 = 3개', clean([mk(2, 0, 4), mk(1, 0, 3)]), [], ''),
+        st('가운데 세로줄에는 높이 2가 한 번 보이면 돼요. 나머지 칸은 가장 적게 1개만 쌓아요.', '가운데 세로줄 두 칸 = 2개 + 가장 적게 1개', clean([mk(1, 1, 2), mk(2, 1, 1)]), [], ''),
+        st('칸마다 쌓은 수를 모두 더해요.', `적어도 필요한 쌓기나무 = ${sumText([3, 1, 4, 3, 2, 1])}개`, [], ['적어도 몇 개'], '')
+      ],
+      answerStep: { ops: [], hl: ['적어도 몇 개'] }
+    };
+  };
+
+  // 26번
+  ORIG['6-2s-u3-practice-26-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p26'), cube = gridCubeOf(svg, 'g26'), iso = isoOf(svg, 'p26');
+    if (!cube || !iso || !hasText(prompt, '빼낸 쌓기나무는 몇 개') || compact(question?.answer) !== '12개') return null;
+    const h = [[4, 2, 3], [2, 1, 0]];
+    if (cube.a !== 3 || cube.b !== 2 || cube.c !== 4) return null;
+    const edge = [faceLabel(cube, [1.5, 0, -0.55], '3개', B, 15), faceLabel(cube, [3.45, 1, 0], '2개', G, 15), faceLabel(cube, [0.5, 0, 2], '4개', R, 15)];
+    const list = h.flat().filter(Boolean);
+    return {
+      given: ['가로 3개 · 세로 2개 · 높이 4개인 직육면체', '쌓기나무를 빼낸 오른쪽 모양'],
+      ask: '빼낸 쌓기나무의 수',
+      steps: [
+        st('처음 직육면체의 가로, 세로, 높이에 쌓기나무가 몇 개씩인지 세요.', '처음 쌓기나무 = 3×2×4 = 24개', edge, [], ''),
+        st('남은 모양에서 칸마다 쌓인 쌓기나무의 수를 맨 위 면에 써서 더해요.', `남은 쌓기나무 = ${sumText(list)}개`, numAt(iso, h, (r, c, k) => k, R, 14), [], ''),
+        st('처음 개수에서 남은 개수를 빼요.', '빼낸 쌓기나무 = 24−12 = 12개', [], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인가'] }
+    };
+  };
+
+  // 27번
+  ORIG['6-2s-u3-practice-27-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p27');
+    if (!svg || !hasText(prompt, '필요한 쌓기나무의 수') || compact(question?.answer) !== '9개') return null;
+    const front = gridCols(svg, 'front', 5), side = gridCols(svg, 'side', 5);
+    if (fcells(svg, 'top').length !== 7 || front.join() !== '2,1,1,2,0' || side.join() !== '1,2,1,2,0') return null;
+    const under = (name, vals, col) => vals.map((v, c) => { const b = cellBox(svg, name, 4, c); return b && v ? hand(b.cx, b.y + b.h + 17, v, col, 15) : null; }).filter(Boolean);
+    const mk = (r, c, s) => put(svg, 'top', r, c, s, R, 17);
+    return {
+      given: ['위에서 본 모양(7칸)', '앞에서 본 높이 2, 1, 1, 2개', '옆에서 본 높이 앞쪽 줄부터 1, 2, 1, 2개'],
+      ask: '필요한 쌓기나무의 수',
+      steps: [
+        st('앞에서 본 높이는 세로줄마다 가장 높은 칸의 수예요.', '앞에서 본 높이 = 왼쪽부터 2, 1, 1, 2개', clean(under('front', front, G)), [], ''),
+        st('옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요. 오른쪽 옆에서는 왼쪽이 앞쪽이에요.', '옆에서 본 높이 = 앞쪽 줄부터 1, 2, 1, 2개', clean(under('side', side, B)), [], ''),
+        st('줄에 한 칸뿐인 곳은 높이가 그 칸의 수예요.', '맨 앞 칸 = 1개 · 둘째 줄 칸 = 2개 · 맨 뒷줄 오른쪽 칸 = 2개 · 가운데 세로줄 맨 뒤 칸 = 1개', clean([mk(4, 0, 1), mk(3, 0, 2), mk(1, 3, 2), mk(1, 2, 1)]), [], ''),
+        st('남은 세 칸은 세로줄 높이가 1이거나 가로줄 높이가 1이라 1개씩이에요.', '남은 세 칸 = 1개씩', clean([mk(2, 0, 1), mk(2, 1, 1), mk(1, 1, 1)]), [], ''),
+        st('칸마다 쌓은 수를 모두 더해요.', `필요한 쌓기나무 = ${sumText([1, 2, 1, 1, 1, 1, 2])}개`, [], ['쌓기나무의 수'], '')
+      ],
+      answerStep: { ops: [], hl: ['쌓기나무의 수'] }
+    };
+  };
+
+  // 28번, 35번: 가장 많을 때와 가장 적을 때
+  const maxMinBoard = (id, needle, cells, front, side, maxAt, minAt, sumsWant, ans, askHl) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id);
+    if (!svg || !hasText(prompt, needle) || !compact(question?.answer).includes(ans)) return null;
+    if (fcells(svg, 'top').length !== cells || gridCols(svg, 'front', 3).join() !== front.join() || gridCols(svg, 'side', 3).join() !== side.join()) return null;
+    const small = (r, c, s, col, qx, qy) => { const b = cellBox(svg, 'top', r, c); return b ? hand(b.x + qx, b.y + qy, s, col, 13) : null; };
+    const maxOps = maxAt.map(([r, c, v]) => small(r, c, v, R, 11, 17)), minOps = minAt.map(([r, c, v]) => small(r, c, v, B, 27, 33));
+    const mx = maxAt.map(a => a[2]), mn = minAt.map(a => a[2]);
+    return {
+      given: ['위에서 본 모양', `앞에서 본 높이 ${front.join(', ')}개`, `옆에서 본 높이 앞쪽 줄부터 ${side.join(', ')}개`],
+      ask: askHl.ask,
+      steps: [
+        st('앞에서 본 높이는 세로줄마다 가장 높은 칸의 수예요.', `앞에서 본 높이 = 왼쪽부터 ${front.join(', ')}개`, heightsAbove(svg, 'front', front, G, 16), [], ''),
+        st('옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요. 오른쪽 옆에서는 왼쪽이 앞쪽이에요.', `옆에서 본 높이 = 앞쪽 줄부터 ${side.join(', ')}개`, heightsAbove(svg, 'side', side, B, 16), [], ''),
+        st('가장 많이 쌓으려면 칸마다 세로줄 높이와 가로줄 높이 중 작은 수만큼 쌓아요.', `가장 많을 때 = ${sumText(mx)}개`, clean(maxOps), [], ''),
+        st('가장 적게 쌓으려면 높이가 보이는 칸만 그 높이로 쌓고 나머지는 1개씩 쌓아요.', `가장 적을 때 = ${sumText(mn)}개`, clean(minOps), [], ''),
+        st(askHl.last, askHl.eq, [], [askHl.hl], '')
+      ],
+      answerStep: { ops: clean([...maxOps, ...minOps]), hl: [askHl.hl] }
+    };
+  };
+  ORIG['6-2s-u3-practice-28-original'] = maxMinBoard('p28', '가장 많을 때와 가장 적을 때', 8, [3, 2, 3], [3, 3, 3],
+    [[0, 0, 3], [0, 1, 2], [0, 2, 3], [1, 1, 2], [1, 2, 3], [2, 0, 3], [2, 1, 2], [2, 2, 3]],
+    [[0, 0, 3], [0, 1, 1], [0, 2, 1], [1, 1, 2], [1, 2, 3], [2, 0, 1], [2, 1, 1], [2, 2, 3]], null, '21개', { ask: '가장 많을 때와 가장 적을 때의 쌓기나무의 수', last: '두 경우를 정리해요.', eq: '가장 많을 때 = 21개 · 가장 적을 때 = 15개', hl: '각각 구하여라' });
+  ORIG['6-2s-u3-practice-35-original'] = maxMinBoard('p35', '가장 많이 사용할 때와 가장 적게', 6, [3, 2, 1], [2, 2, 3],
+    [[0, 0, 3], [0, 1, 2], [1, 0, 2], [1, 1, 2], [1, 2, 1], [2, 0, 2]],
+    [[0, 0, 3], [0, 1, 1], [1, 0, 1], [1, 1, 2], [1, 2, 1], [2, 0, 2]], null, '22개', { ask: '가장 많이 쓸 때와 가장 적게 쓸 때의 개수의 합', last: '두 수를 더해요.', eq: '개수의 합 = 12+10 = 22개', hl: '개수의 합' });
+
+  // 32번
+  ORIG['6-2s-u3-practice-32-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p32'), ia = isoOf(svg, 'p32-a'), ib = isoOf(svg, 'p32-b'), ic = isoOf(svg, 'p32-c');
+    if (!ia || !ib || !ic || !hasText(prompt, '5번째 모양을 쌓는 데') || compact(question?.answer) !== '95개') return null;
+    const bottom = ic.v(3, 0, 0)[1], d = ic.size / 2, hh = Math.sqrt(3) * ic.size / 2;
+    const lab = (iso, n, s, col, y) => hand(iso.v(n / 2, n / 2, 0)[0], bottom + y, s, col, 15);
+    // 넷째 모양: 한 모서리 4개 정육면체에서 앞쪽 모서리 쪽 계단을 뺀 모양(보이는 면만 그림)
+    const n4 = 4, H = Array.from({ length: n4 }, (_, r) => Array.from({ length: n4 }, (_, c) => n4 - Math.min(c, r)));
+    const ox4 = 440, base4 = ic.v(0, 0, 0)[1] - d;
+    const V = (x, y, z) => [ox4 + (x + y) * hh, base4 + (x - y) * d - z * ic.size];
+    const hAt = (x, y) => (x >= 0 && x < n4 && y >= 0 && y < n4 ? H[n4 - 1 - y][x] : 0);
+    const ptsOf = list => `M${list.map(p => V(...p).map(n => n.toFixed(1)).join(' ')).join('L')}Z`;
+    let tops = '', lefts = '', rights = '';
+    for (let x = 0; x < n4; x += 1) for (let y = 0; y < n4; y += 1) for (let z = 0; z < hAt(x, y); z += 1) {
+      if (z === hAt(x, y) - 1) tops += ptsOf([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]]);
+      if (hAt(x, y - 1) <= z) lefts += ptsOf([[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1]]);
+      if (hAt(x + 1, y) <= z) rights += ptsOf([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]]);
+    }
+    const fourth = [path(tops, G, 1.8, '', .08), path(lefts, G, 1.8, '', .18), path(rights, G, 1.8)];
+    const cx4 = V(n4 / 2, n4 / 2, 0)[0];
+    const total3 = 27 - 5, total2 = 8 - 1, total4 = 64 - 14, total5 = 125 - 30;
+    if (total3 !== 22 || total2 !== 7 || total4 !== 50 || total5 !== 95) return null;
+    return {
+      given: ['첫째~셋째 모양', '규칙: 정육면체에서 모서리 쪽 계단 모양을 뺌'],
+      ask: '5번째 모양의 쌓기나무 수',
+      steps: [
+        st('첫째 모양은 쌓기나무 한 개예요.', '첫째 쌓기나무 = 1개', [lab(ia, 1, '1개', B, 48)], [], ''),
+        st('둘째 모양은 한 모서리가 2개인 정육면체에서 모서리 쪽 1개를 뺀 모양이에요.', '둘째 쌓기나무 = 2×2×2−1 = 8−1 = 7개', [lab(ib, 2, '7개', B, 48)], [], ''),
+        st('셋째 모양은 한 모서리가 3개인 정육면체에서 계단 모양 1+4 = 5개를 뺀 모양이에요.', '셋째 쌓기나무 = 3×3×3−(1+4) = 27−5 = 22개', [lab(ib, 2, '7개', B, 48), lab(ic, 3, '22개', B, 48)], [], ''),
+        st('넷째 모양도 같은 방법으로 그려 봐요. 빼는 계단은 1+4+9 = 14개예요.', '넷째 쌓기나무 = 4×4×4−(1+4+9) = 64−14 = 50개', [lab(ib, 2, '7개', B, 48), lab(ic, 3, '22개', B, 48), ...fourth, hand(cx4, bottom + 26, '넷째', G, 15), hand(cx4, bottom + 48, '50개', G, 15)], [], ''),
+        st('빼는 수가 1, 1+4, 1+4+9, …처럼 제곱수를 차례로 더한 수예요.', '빼는 수 규칙 = 1, 1+4, 1+4+9, 1+4+9+16 → 5번째에서 30개', [], [], ''),
+        st('다섯째 모양은 한 모서리가 5개인 정육면체에서 30개를 빼요.', '다섯째 쌓기나무 = 5×5×5−30 = 125−30 = 95개', [], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: fourth, hl: ['몇 개인가'] }
+    };
+  };
+
+  // 33번
+  ORIG['6-2s-u3-practice-33-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p33');
+    if (!svg || !hasText(prompt, '사용된 쌓기나무의 개수') || compact(question?.answer) !== '15개') return null;
+    const front = gridCols(svg, 'front', 4), side = gridCols(svg, 'side', 4);
+    if (fcells(svg, 'top').length !== 8 || front.join() !== '1,2,4,2' || side.join() !== '1,4,3,1') return null;
+    const mk = (r, c, s) => put(svg, 'top', r, c, s, R, 15);
+    return {
+      given: ['위에서 본 모양(8칸)', '앞에서 본 높이 1, 2, 4, 2개', '옆에서 본 높이 앞쪽 줄부터 1, 4, 3, 1개'],
+      ask: '사용된 쌓기나무의 개수',
+      steps: [
+        st('앞에서 본 높이는 세로줄마다 가장 높은 칸의 수예요.', '앞에서 본 높이 = 왼쪽부터 1, 2, 4, 2개', heightsAbove(svg, 'front', front, G, 15), [], ''),
+        st('옆에서 본 높이는 가로줄마다 가장 높은 칸의 수예요. 오른쪽 옆에서는 왼쪽이 앞쪽이에요.', '옆에서 본 높이 = 앞쪽 줄부터 1, 4, 3, 1개', heightsAbove(svg, 'side', side, B, 15), [], ''),
+        st('맨 앞줄은 한 칸이고 옆에서 1이에요.', '첫째 줄(맨 앞) = 1개', clean([mk(3, 1, 1)]), [], ''),
+        st('둘째 줄은 네 칸이에요. 세로줄 높이를 따라 1, 2, 4, 2개이고 4가 옆에서 본 높이와 같아요.', '둘째 줄 = 1+2+4+2 = 9개', clean([mk(2, 0, 1), mk(2, 1, 2), mk(2, 2, 4), mk(2, 3, 2)]), [], ''),
+        st('셋째 줄은 한 칸이고 옆에서 3이에요.', '셋째 줄 = 3개', clean([mk(1, 2, 3)]), [], ''),
+        st('넷째 줄은 두 칸이고 옆에서 1이라 1개씩이에요.', '넷째 줄 = 1+1 = 2개', clean([mk(0, 2, 1), mk(0, 3, 1)]), [], ''),
+        st('줄마다 센 수를 모두 더해요.', '쌓기나무 = 1+9+3+2 = 15개', [], ['쌓기나무의 개수'], '')
+      ],
+      answerStep: { ops: [], hl: ['쌓기나무의 개수'] }
+    };
+  };
+
+  // 34번
+  ORIG['6-2s-u3-practice-34-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p34'), iso = isoOf(svg, 'p34');
+    if (!iso || !hasText(prompt, '가장 적은 경우와 가장 많은 경우') || !compact(question?.answer).includes('13개')) return null;
+    const h = [[0, 3, 1], [0, 2, 0], [1, 2, 0]];
+    if (Number(svg.querySelector('g[data-iso="p34"]').getAttribute('data-cube-count')) !== 9) return null;
+    const floor = (x, y, s) => { const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => iso.v(p[0], p[1], 0).map(n => n.toFixed(1)).join(' ')); const [cx, cy] = iso.v(x + .5, y + .5, 0); return [path(`M${q.join('L')}Z`, R, 1.8, '4 3'), hand(cx, cy + 5, s, R, 14)]; };
+    const hidden = [floor(0, 1, 1), floor(0, 2, 1), floor(0, 3, 2)].flat();
+    return {
+      given: ['쌓기나무로 쌓은 모양(보이는 쌓기나무 9개)'],
+      ask: '필요한 쌓기나무가 가장 적은 경우와 가장 많은 경우',
+      steps: [
+        st('보이는 쌓기나무를 자리마다 세어 맨 위 면에 써요.', `보이는 쌓기나무 = ${sumText([3, 1, 2, 1, 2])}개`, numAt(iso, h, (r, c, k) => k, B, 14), [], ''),
+        st('가장 적은 경우는 보이는 쌓기나무만 쓰는 경우예요.', '가장 적은 경우 = 보이는 것만 = 9개', numAt(iso, h, (r, c, k) => k, B, 14), [], ''),
+        st('가려서 보이지 않는 곳에 더 놓을 수 있는 쌓기나무를 점선 칸에 써요.', '더 놓을 수 있는 쌓기나무 = 1+1+2 = 4개', [...numAt(iso, h, (r, c, k) => k, B, 14), ...hidden], [], ''),
+        st('보이는 쌓기나무에 가려진 쌓기나무를 더해요.', '가장 많은 경우 = 9+4 = 13개', [], ['쌓기나무의 수'], '')
+      ],
+      answerStep: { ops: hidden, hl: ['쌓기나무의 수'] }
+    };
+  };
+
+  // 38번
+  ORIG['6-2s-u3-practice-38-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p38'), iso = isoOf(svg, 'p38');
+    if (!iso || !hasText(prompt, '몇 개의 쌓기나무가 남는가') || compact(question?.answer) !== '10개') return null;
+    const h = [[0, 1, 1, 2], [1, 2, 2, 4], [1, 2, 3, 3], [2, 4, 5, 4]];
+    if (Number(svg.querySelector('g[data-iso="p38"]').getAttribute('data-cube-count')) !== 37) return null;
+    const rows = h.slice().reverse().map(row => row.reduce((a, b) => a + b, 0));
+    return {
+      given: ['바닥이 4×4칸인 입체도형', '칸마다 쌓인 쌓기나무'],
+      ask: '가장 큰 정육면체를 만들고 남는 쌓기나무의 수',
+      steps: [
+        st('자리마다 쌓기나무가 몇 개인지 맨 위 면에 써요.', '칸별 쌓기나무 = 앞쪽 줄부터 (2, 4, 5, 4) (1, 2, 3, 3) (1, 2, 2, 4) (0, 1, 1, 2)개', numAt(iso, h, (r, c, k) => k, B, 12), [], ''),
+        st('줄마다 더한 수를 다시 모두 더해요.', `전체 쌓기나무 = ${rows.join('+')} = 37개`, numAt(iso, h, (r, c, k) => k, B, 12), [], ''),
+        st('한 모서리가 3개인 정육면체는 27개, 4개인 정육면체는 64개가 필요해요. 37개로 만들 수 있는 가장 큰 정육면체를 찾아요.', '가장 큰 정육면체 = 3×3×3 = 27개', [], [], ''),
+        st('전체에서 정육면체에 쓴 수를 빼요.', '남는 쌓기나무 = 37−27 = 10개', [], ['몇 개의 쌓기나무가 남는가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개의 쌓기나무가 남는가'] }
+    };
+  };
+
+  // 51번
+  ORIG['6-2s-u3-practice-51-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p51'), iso = isoOf(svg, 'p51');
+    if (!iso || !hasText(prompt, '페인트가 칠해져 있지 않은 면의 넓이') || compact(question?.answer) !== compact('12cm²')) return null;
+    const h = [[0, 0, 2], [1, 1, 2], [3, 2, 0], [3, 2, 0]], gap = 1.7;
+    if (svg.querySelectorAll('polygon[data-fl]').length !== 8) return null;
+    const floorPoly = (r, c) => { const x = c, y = iso.rows - 1 - r; return poly2([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => iso.v(p[0], p[1], -gap)), R, 2.4, .3); };
+    const upper = h.flatMap((row, r) => row.map((v, c) => (v >= 2 ? floorPoly(r, c) : null))).filter(Boolean);
+    if (upper.length !== 6) return null;
+    const x0 = iso.v(iso.cols + 4, 0, 0)[0] + 52;
+    const t1 = [hand(x0, 56, '1층 윗면', G, 13), hand(x0, 76, '6cm²', G, 15)], t2 = [hand(x0, 126, '위층 아랫면', B, 13), hand(x0, 146, '6cm²', B, 15)];
+    return {
+      given: ['쌓기나무를 쌓아 붙인 모양과 굵은 선', '겉면에 모두 페인트를 칠한 뒤 굵은 선을 따라 나눔'],
+      ask: '페인트가 칠해져 있지 않은 면의 넓이의 합',
+      steps: [
+        st('2층 이상에 쌓기나무가 있는 칸을 바닥 칸에서 세어요.', '2층 이상이 놓인 칸 = 6칸', upper, [], ''),
+        st('1층의 윗면 중 위층이 놓여 있던 부분에는 페인트가 칠해져 있지 않아요.', '1층에서 칠해져 있지 않은 윗면 = 6칸 = 6cm²', [...upper, ...t1], [], ''),
+        st('나눈 위층의 아랫면 중 1층에 붙어 있던 부분에도 페인트가 없어요.', '위층에서 칠해져 있지 않은 아랫면 = 6칸 = 6cm²', [...upper, ...t1, ...t2], [], ''),
+        st('두 넓이를 더해요.', '칠해져 있지 않은 면의 합 = 6+6 = 12cm²', [], ['몇 cm²인가'], '')
+      ],
+      answerStep: { ops: [...upper, ...t1, ...t2], hl: ['몇 cm²인가'] }
+    };
+  };
+
+  // 42번, 52번: 층별로 칸에 칠해진 면 수를 적는다
+  const layerTableBoard = (id, h, needle, freqWant, drawLayer) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id);
+    if (!svg || !hasText(prompt, needle) || compact(question?.answer) !== compact(freqWant.join(', '))) return null;
+    const list = faceCounts(h), freq = [0, 1, 2, 3, 4, 5].map(n => list.filter(x => x.n === n).length);
+    if (freq.join() !== freqWant.join()) return null;
+    const cells = [0, 1, 2, 3, 4, 5].map(i => { const node = svg.querySelector(`rect[data-g="table"][data-c="${i}"]`); if (!node) return null; const x = num(node, 'x'), y = num(node, 'y'), w = num(node, 'width'), hh = num(node, 'height'); return { x, y, w, h: hh, cx: x + w / 2, cy: y + hh / 2 }; });
+    if (cells.some(cell => !cell)) return null;
+    const maxZ = Math.max(...h.flat()), cols = [B, G, R, B];
+    const layerOps = Array.from({ length: maxZ }, (_, i) => drawLayer(svg, i + 1, list.filter(x => x.z === i + 1), cols[i % 4], cells[0]));
+    if (layerOps.some(ops => !ops)) return null;
+    const fill = freq.map((v, i) => hand(cells[i].cx, cells[i].cy + 6, v, R, 18));
+    const steps = [st('층마다 쌓기나무가 몇 개인지 세어요. 위에서 본 모양의 수는 그 칸에 쌓은 쌓기나무의 수예요.', `층별 쌓기나무 = ${Array.from({ length: maxZ }, (_, i) => list.filter(x => x.z === i + 1).length).join('+')} = ${list.length}개`, [], [], '')];
+    for (let k = 1; k <= maxZ; k += 1) {
+      const ls = list.filter(x => x.z === k);
+      steps.push(st(`${k}층 쌓기나무마다 바닥면 또는 윗면, 이웃이 없는 옆면을 세어 그 칸에 써요.`, `${k}층 칠해진 면 수 = ${ls.map(x => x.n).join(', ')}개`, layerOps[k - 1], [], ''));
+    }
+    steps.push(st('칠해진 면 수가 같은 것끼리 모아 표에 써넣어요.', `면 수별 쌓기나무 = ${freq.map((v, i) => (v ? `${i}면 ${v}개` : null)).filter(Boolean).join(' · ')}`, fill, [], ''));
+    return { given: ['쌓기나무로 쌓은 모양', '바닥면을 포함한 모든 면에 색칠'], ask: '색칠된 면의 수가 같은 쌓기나무의 개수', steps, answerStep: { ops: fill, hl: [] }, answerInPrompt: true, boardAnswer: '표의 빈 칸에 알맞은 수 써넣기' };
+  };
+  // 42번: 위에서 본 모양의 칸 모서리에 층별로 적는다.
+  const h42 = [[4, 3, 1, 0], [3, 2, 2, 1], [0, 1, 2, 1], [0, 0, 0, 1]];
+  ORIG['6-2s-u3-practice-42-original'] = layerTableBoard('p42', h42, '색칠된 면의 수가 같은', [0, 2, 7, 4, 6, 2], (svg, k, ls, col) => {
+    const q = [[8, 13], [30, 13], [8, 34], [30, 34]][k - 1];
+    const ops = ls.map(x => { const b = cellBox(svg, 'top', x.r, x.c); return b ? hand(b.x + q[0], b.y + q[1], x.n, col, 11) : null; });
+    return ops.some(o => !o) ? null : ops;
+  });
+  // 52번: 층마다 위에서 본 칸 모양을 그려 면 수를 적는다.
+  const h52 = [[2, 4, 3], [1, 2, 1], [0, 1, 0]];
+  ORIG['6-2s-u3-practice-52-original'] = layerTableBoard('p52', h52, '개수를 조사하여', [0, 2, 1, 4, 5, 2], (svg, k, ls, col, t0) => {
+    const X = t0.x + (k - 1) * 78, Y = t0.y - t0.h - 72, cs = 20;
+    const ops = [hand(X + 30, Y - 8, `${k}층`, col, 12)];
+    ls.forEach(x => { const px = X + x.c * cs, py = Y + x.r * cs; ops.push(path(`M${px} ${py}h${cs}v${cs}h${-cs}Z`, col, 1.8), hand(px + cs / 2, py + cs / 2 + 5, x.n, col, 12)); });
+    return ops;
+  });
+
 })(window);

@@ -17,6 +17,7 @@
   const reasonDeep = "2026-12-14 실력 원본을 확대해 지문·그림을 다시 읽고 코드로 독립 계산했으며, 지문·그림이 같은 심화 교재 같은 문제의 필기 답과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const reasonDeepDraw = "2026-12-14 실력 원본을 확대해 지문·그림을 다시 읽고 코드로 독립 계산했으며, 지문·그림이 같은 심화 교재 같은 문제의 그림 필기와 실력의 그림 필기가 모두 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const reasonFig = "2026-12-14 실력 원본의 그림을 대비를 높여 다시 확대해 읽고, 지문 조건(같은 규칙·층 수)과 그림으로 쌓기나무 구조가 하나로 정해짐을 확인한 뒤 독립 계산해, 책의 필기 답과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
+  const reasonUser = "2026-12-15 사용자가 실력 원본을 직접 보고 그림의 구조와 쌓기나무 수치를 읽어 결정했습니다(사용자 원본 판독 확인). 인쇄된 그림만 다시 그리고 학생이 덧쓴 필기·표시는 뺐으며, 판독이 어려운 칸은 사용자 지시 수치를 따랐습니다. 지문 조건과 그림으로 코드가 독립 계산해 일치함을 확인했습니다. 공식 출판사 답안지는 미확인."
   const rows = [
     ["6-2s-u3-practice-3-original", reasonSelf],
     ["6-2s-u3-practice-8-original", reasonKey],
@@ -56,7 +57,24 @@
     ["6-2s-u3-practice-54-original", reasonFig],
     ["6-2s-u3-practice-41-original", reasonFig],
     ["6-2s-u3-practice-30-original", reasonFig],
-    ["6-2s-u3-practice-39-original", reasonFig]
+    ["6-2s-u3-practice-39-original", reasonFig],
+    ["6-2s-u3-practice-13-original", reasonUser],
+    ["6-2s-u3-practice-17-original", reasonUser],
+    ["6-2s-u3-practice-19-original", reasonUser],
+    ["6-2s-u3-practice-23-original", reasonUser],
+    ["6-2s-u3-practice-24-original", reasonUser],
+    ["6-2s-u3-practice-25-original", reasonUser],
+    ["6-2s-u3-practice-26-original", reasonUser],
+    ["6-2s-u3-practice-27-original", reasonUser],
+    ["6-2s-u3-practice-28-original", reasonUser],
+    ["6-2s-u3-practice-32-original", reasonUser],
+    ["6-2s-u3-practice-33-original", reasonUser],
+    ["6-2s-u3-practice-34-original", reasonUser],
+    ["6-2s-u3-practice-35-original", reasonUser],
+    ["6-2s-u3-practice-38-original", reasonUser],
+    ["6-2s-u3-practice-42-original", reasonUser],
+    ["6-2s-u3-practice-51-original", reasonUser],
+    ["6-2s-u3-practice-52-original", reasonUser]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,
