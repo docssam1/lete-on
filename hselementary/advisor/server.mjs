@@ -23,6 +23,7 @@ boardFiles.add("/boards-o-62s-u6-s.js");
 boardFiles.add("/boards-o-62s-u1-b.js");
 boardFiles.add("/boards-o-62s-u1-s.js");
 boardFiles.add("/boards-o-62s-u2-s.js");
+boardFiles.add("/boards-o-62s-u1-p.js");
 boardFiles.add("/boards-o-draw-u4.js");
 boardFiles.add("/boards-o-draw-u2.js");
 boardFiles.add("/boards-o-draw-ilpum-u2.js");
