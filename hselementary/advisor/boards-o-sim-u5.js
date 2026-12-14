@@ -49,4 +49,16 @@
     add(3, [note('3점', '2문제', R, 30), note('3점', '6명', R, 48)]);
     return spec;
   };
+
+  const graphAnswers = {
+    '4-1-u5-t1-3': '막대그래프 다시 그리기',
+    '4-1-u5-t1-5': '마을별 막대그래프 완성',
+    '4-1-u5-t1-8': '계절별 막대그래프 완성'
+  };
+  Object.entries(graphAnswers).forEach(([id, boardAnswer]) => {
+    ORIG[id] = args => {
+      const spec = SPECS.fallback(id)(args);
+      return spec ? { ...spec, answerInPrompt: true, boardAnswer } : null;
+    };
+  });
 })(window);

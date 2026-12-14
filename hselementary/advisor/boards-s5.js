@@ -112,10 +112,14 @@
     if (!g.horizontal && lift && c[1] - 6 < g.top) c = [c[0], b.y + 11];
     return { k: 't', c, s, col, size };
   };
-  const barOps = (g, b, v) => [
-    { k: 'poly', pts: [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]], col: R, fill: .35 },
-    labelOf(g, b, barText(g, v), R)
-  ];
+  const barOps = (g, b, v) => {
+    const d = `M${b.x} ${b.y}L${b.x + b.w} ${b.y}L${b.x + b.w} ${b.y + b.h}L${b.x} ${b.y + b.h}Z`;
+    return [
+      { k: 'p', d, col: '#d0d0d0', fill: .9, w: 0 },
+      { k: 'p', d, col: R, w: 1.8 },
+      labelOf(g, b, barText(g, v), R)
+    ];
+  };
   const sameSlot = (g, a, b) => (g.horizontal ? Math.abs(a.y - b.y) < 2 && Math.abs(a.h - b.h) < 2 : Math.abs(a.x - b.x) < 2 && Math.abs(a.w - b.w) < 2);
   /* 항목 이름과 계열 번호로 빈 막대 자리를 잡는다 */
   function slot(g, key, s, v) {
@@ -225,7 +229,7 @@
     const text = (() => { const c = prompt.cloneNode(true); c.querySelectorAll('svg,.ad-question-marks').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); })();
 
     /* 1. 빈 막대·찢어진 막대 */
-    const extra = [];
+    const extra = [], tickAdds = [];
     const add = (svg, g, b, v) => { if (!extra.some(e => e.svg === svg && sameSlot(g, e.box, b))) extra.push({ svg, g, box: b, v }); };
     const solved = document.createElement('template'); solved.innerHTML = String(question.answerVisual || '') + String(question.solution || '');
     graphsOf(solved.content).forEach(a => {
@@ -235,7 +239,14 @@
       let g = a.tagged
         ? graphs.find(x => x.tagged && wide(x) === wide(a) && x.ticks.split(',').every(t => marks.includes(t)) && a.bars.some(b => x.bars.some(c => c.key === b.key && c.s === b.s && c.v === b.v)))
         : graphs.find(x => x.viewBox === a.viewBox && x.ticks === a.ticks && (!x.zero || Math.abs(a.zero.x - x.zero.x) < 2));
-      if (!g) { const svg = [...prompt.querySelectorAll('svg')].find(s => viewBoxOf(s) === a.viewBox && ticksOf(textsOf(s)) === a.ticks); if (svg) g = { svg, bars: [], horizontal: a.horizontal }; }
+      if (!g) {
+        const svg = [...prompt.querySelectorAll('svg')].find(s => {
+          if (viewBoxOf(s) !== a.viewBox) return false;
+          const existing = textsOf(s);
+          return ticksOf(existing) === a.ticks || (a.zero && existing.some(t => t.s === '0' && Math.abs(t.x - a.zero.x) < 2 && Math.abs(t.y - a.zero.y) < 2));
+        });
+        if (svg) g = { svg, bars: [], horizontal: a.horizontal };
+      }
       let dx = 0, dy = 0;
       const pair = g && a.tagged && a.bars.map(b => [b, g.bars.find(x => x.key === b.key && x.s === b.s && x.v === b.v)]).find(x => x[1]);
       if (pair) { dx = pair[1].x - pair[0].x; dy = g.horizontal ? pair[1].y - pair[0].y : pair[1].y + pair[1].h - pair[0].y - pair[0].h; }
@@ -248,6 +259,8 @@
         }
       }
       if (!g) return;
+      a.texts.filter(t => /^\d+$/u.test(t.s) && !g.texts?.some(x => x.s === t.s && Math.abs(x.x - (t.x + dx)) < 2 && Math.abs(x.y - (t.y + dy)) < 2))
+        .forEach(t => tickAdds.push({ svg: g.svg, x: t.x + dx, y: t.y + dy, text: t.s }));
       a.bars.map(b => ({ ...b, x: b.x + dx, y: b.y + dy })).filter(b => !g.bars.some(x => sameSlot(g, x, b) && Math.abs(g.horizontal ? x.w - b.w : x.h - b.h) < 1)).forEach(b => add(g.svg, dx || dy ? { ...a, width: g.width || a.width, top: a.top + dy } : a, b, b.v));
     });
     const sil = id.match(/^4-1s-u5-(t\d+)$/), high = id.match(/^4-1-u5-(t[\d-]+)$/), book = id.match(/^4-1i-u5-(.+)$/);
@@ -269,7 +282,7 @@
     graphs.forEach(g => g.bars.forEach(b => { if (!g.torn(b) && !extra.some(e => e.svg === g.svg && sameSlot(g, e.box, b))) seen.push({ g, b }); }));
     if (!seen.length && !extra.length) return null;
     const svgs = [...prompt.querySelectorAll('svg')];
-    const used = svgs.filter(s => seen.some(x => x.g.svg === s) || extra.some(e => e.svg === s));
+    const used = svgs.filter(s => seen.some(x => x.g.svg === s) || extra.some(e => e.svg === s) || tickAdds.some(e => e.svg === s));
     const ops = lines.map(() => []);
     const put = (i, svg, list) => ops[Math.max(0, Math.min(i, lines.length - 1))].push(...list.map(o => ({ ...o, on: used.indexOf(svg) })));
 
@@ -293,11 +306,12 @@
       if (u) counted.forEach(({ g, b }) => put(i, g.svg, [labelOf(g, b, `${b.v * u}${word}`, G, g.tagged ? 14 : 11)]));
     }
 
-    extra.forEach(e => { let i = lines.findIndex((x, k) => k > 0 && has([x], e.v)); if (i < 0) i = lines.length - 1; put(i, e.svg, barOps(e.g, e.box, e.v)); });
+    extra.forEach(e => { let i = id === '4-1i-u5-p71-mission-6' ? lines.length - 1 : lines.findIndex((x, k) => k > 0 && has([x], e.v)); if (i < 0) i = lines.length - 1; put(i, e.svg, barOps(e.g, e.box, e.v)); });
+    tickAdds.forEach(e => { const i = Math.max(0, lines.findIndex(x => /눈금/u.test(x))); put(i, e.svg, [{ k: 't', c: [e.x, e.y - 2], s: e.text, col: R, size: 6.5 }]); });
     used.forEach(s => s.setAttribute('data-board-target', ''));
 
     const asked = (text.match(/[^.?]*[?]|[^.]*(?:하여라|하세요|구하시오)\.?/gu) || []).pop() || '';
-    return { given: ['막대그래프의 눈금과 막대'], ask: asked.trim().slice(0, 40), steps: lines.map((say, i) => st(say, '', ops[i], [], '')), answerStep: { ops: [], hl: [] } };
+    return { given: ['막대그래프의 눈금과 막대'], ask: asked.trim().slice(0, 40), steps: lines.map((say, i) => st(say, '', ops[i], [], '')), answerStep: { ops: [], hl: [] }, ...(extra.length ? { answerInPrompt: true, boardAnswer: '' } : {}) };
   };
 
   /* 4-1 5단원(실력 4-1s, 일품 4-1i, 심화 4-1)의 막대그래프 문항 */

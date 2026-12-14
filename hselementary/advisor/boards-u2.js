@@ -440,6 +440,8 @@
   root.AdvisorBoards = {
     build(typeId, question, prompt, opts) {
       const id = String(typeId || '');
+      const originalSpec = (!(opts && opts.practice) && ORIG[id]) ? registered(id, question, prompt, opts) : null;
+      if (originalSpec) return originalSpec;
       if (PATTERN.has(id)) return patternStrip({ prompt, ans: parseInt((String(question.answer).match(/(\d+)\s*개?\s*$/u) || [])[1], 10) });
       if (id === '4-1s-u2-practice-7-original') return rayNumbers({ prompt, question });
       const sil = SIL[(id.match(/^4-1s-u2-(t\d+)$/) || [])[1]];

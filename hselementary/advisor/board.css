@@ -88,8 +88,8 @@
 .ad-work .ad-ch { opacity: 0; animation: ad-text-reveal .12s ease forwards; }
 .ad-work .ad-ch.is-static { opacity: 1; animation: none; }
 .ad-work .math-fraction { font-size: .8em; margin: 0 .1em; vertical-align: middle; }
-.ad-work-block.is-answer { margin-top: 10px; color: #c93428; font-size: 32px; }
-.ad-work-circle { padding: 2px 20px; border: 2.5px solid #d63a2f; border-radius: 50%; transform: rotate(-2deg); }
+.ad-work-block.is-answer { min-width: 0; margin-top: 10px; color: #c93428; font-size: 32px; }
+.ad-work-circle { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 2px 20px; border: 2.5px solid #d63a2f; border-radius: 50%; transform: rotate(-2deg); overflow-wrap: anywhere; white-space: normal; }
 .question-scroll .ad-arrow-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
 .ad-arrow-layer .ad-arrow { fill: none; stroke: #e06a52; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .6s ease-out .1s forwards; }
 .ad-arrow-layer .ad-arrow-head { fill: none; stroke: #e06a52; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: ad-text-reveal .2s ease .6s forwards; }
@@ -105,3 +105,61 @@
 .question-prompt .ad-question-marks .ad-opt-x { stroke: #d4452f; }
 .question-prompt .ad-question-marks .ad-opt.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .question-prompt .ad-question-marks .ad-opt { animation-duration: .01ms; animation-delay: 0ms !important; } }
+
+/* 원문 SVG의 전개도·겨냥도 표현: 질문은행 전용 CSS를 어드바이저 화면에서 유지한다. */
+.p52e31-question,.p52e31-solution,.p52e32-question,.p52e32-solution,.p52e33-question,.p52e33-solution,.p53m1-question,.p53m1-solution,.p53m2-question,.p53m2-solution { color:#191511; line-height:1.6; }
+.p52e31-question>p,.p52e31-solution>p,.p52e32-question>p,.p52e32-solution>p,.p52e33-question>p,.p52e33-solution>p,.p53m1-question>p,.p53m1-solution>p,.p53m2-question>p,.p53m2-solution>p { margin:0 0 .7em; }
+.p52e31-figures,.p52e32-figures,.p52e33-figures,.p53m1-figures,.p53m2-figures { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p52e31-cube,.p52e31-net,.p52e32-vessel,.p52e32-net,.p52e33-cube,.p52e33-net,.p53m1-cube,.p53m1-net,.p53m2-cube,.p53m2-net { display:block; width:100%; height:auto; }
+.p52e31-cube .cube-faces,.p52e31-net .net-squares { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p52e31-cube .cube-faces .shade,.p52e31-net .net-squares { fill:#eee; }
+.p52e31-cube .cube-edges,.p52e31-cube .cube-lines,.p52e31-net .net-lines,.p52e32-vessel .box,.p52e32-vessel .water-edge,.p52e32-net .folds,.p52e33-cube .cube-edges,.p52e33-cube .cube-lines,.p52e33-net .net-lines,.p53m1-cube .hidden,.p53m1-cube .loop,.p53m1-net .net-outline,.p53m1-net .net-folds,.p53m1-net .given-line,.p53m1-net .answer-lines { fill:none; stroke:#191511; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.p52e31-cube .cube-lines,.p52e31-net .net-lines { stroke-width:2.5; }
+.p52e31-cube .hidden,.p52e32-vessel .hidden,.p52e32-net .folds,.p52e33-cube .hidden,.p53m1-cube .hidden,.p53m1-net .net-folds { stroke-dasharray:4 3; }
+.p52e32-vessel .water,.p52e32-net .wet-areas { fill:#aaa; }
+.p52e32-net .net-squares { fill:#fff; stroke:none; }
+.p52e32-net .net-outline { fill:none; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p52e32-net .wet-areas { stroke:none; }
+.p52e33-cube .cube-lines,.p52e33-net .net-lines { stroke-width:2.6; }
+.p52e33-net .net-squares { fill:#fff; stroke:#191511; stroke-width:1.5; }
+.p53m1-cube .faces { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m1-cube .faces .side,.p53m1-net .net-squares { fill:#eee; }
+.p53m1-cube .loop,.p53m1-net .given-line,.p53m1-net .answer-lines { stroke-width:2.3; }
+.p53m1-net .net-squares { stroke:none; }
+.p52e31-net .net-labels text,.p52e31-cube .cube-labels text,.p52e32-net .labels text,.p52e32-vessel .labels text,.p52e33-net .net-labels text,.p52e33-cube .cube-labels text { fill:#191511; paint-order:stroke; stroke:#fff; stroke-width:2px; stroke-linejoin:round; }
+.p52e31-net .net-labels text,.p52e31-cube .cube-labels text,.p52e32-net .labels text,.p52e32-vessel .labels text,.p52e33-net .net-labels text,.p52e33-cube .cube-labels text { font-family:'Noto Serif KR',serif; font-size:19px; }
+.p53m1-net .net-labels text,.p53m1-cube .labels text { fill:#191511; font-family:'Noto Serif KR',serif; font-size:19px; paint-order:stroke; stroke:#fff; stroke-width:2px; stroke-linejoin:round; }
+.p53m2-figures figure { margin:0; min-width:0; }
+@media(max-width:480px) {
+  .p52e31-figures,.p52e32-figures,.p52e33-figures,.p53m1-figures,.p53m2-figures { grid-template-columns:1fr; max-width:245px; gap:3px; }
+  .p53m2-figures { max-width:240px; }
+}
+
+/* 5-2 심화 3단원 Mission 4–6 원문 그림 스타일. Advisor에는 문제은행의 문항별 CSS가
+   자동 연결되지 않으므로 원본의 회색 면, 실선, 점선을 이 화면에서 유지한다. */
+.p53m4-question,.p53m4-solution,.p53m5-question,.p53m5-solution,.p53m6-question,.p53m6-solution { color:#191511; line-height:1.6; }
+.p53m4-question>p,.p53m4-solution>p,.p53m5-question>p,.p53m5-solution>p,.p53m6-question>p,.p53m6-solution>p { margin:0 0 .7em; }
+.p53m4-figures { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p53m4-cube,.p53m4-net,.p53m5-cube,.p53m5-net,.p53m6-cube,.p53m6-net { display:block; width:100%; height:auto; }
+.p53m4-answer-figure { width:min(100%,260px); margin:2mm auto; }
+.p53m4-cube .faces,.p53m6-cube .faces { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m4-cube .front,.p53m4-net .net-squares { fill:#eee; }
+.p53m4-cube .right { fill:#ccc; }
+.p53m4-cube .hidden,.p53m4-cube .answer-lines,.p53m4-net .net-outline,.p53m4-net .net-folds,.p53m4-net .net-lines,
+.p53m6-cube .hidden,.p53m6-cube .bands,.p53m6-net .net-outline,.p53m6-net .net-folds,.p53m6-net .given-lines,.p53m6-net .answer-lines { fill:none; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m4-cube .answer-lines,.p53m4-net .net-lines,.p53m6-cube .bands,.p53m6-net .given-lines,.p53m6-net .answer-lines { stroke-width:2.3; }
+.p53m4-cube .hidden,.p53m4-net .net-folds,.p53m6-cube .hidden,.p53m6-net .net-folds { stroke-dasharray:4 3; }
+.p53m4-net .net-squares { fill:#eee; stroke:none; }
+.p53m6-net .net-squares { fill:#fff; stroke:none; }
+.p53m4-net .labels,.p53m4-cube .labels { fill:#191511; font:15px 'Noto Serif KR',serif; }
+.p53m5-cubes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:8px auto; gap:8px; }
+.p53m5-nets,.p53m5-answer-nets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:540px; margin:4px auto; gap:8px; }
+.p53m5-nets figure,.p53m5-answer-nets figure { display:flex; align-items:flex-start; margin:0; min-width:0; }
+.p53m5-nets figcaption,.p53m5-answer-nets figcaption { padding-top:8px; font-size:13px; }
+.p53m5-nets svg,.p53m5-answer-nets svg { min-width:0; }
+.p53m6-figures { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p53m6-figures figure { min-width:0; margin:0; }
+.p53m6-figures figcaption { margin:2px 0; text-align:center; font-size:12px; }
+@media(max-width:480px) {
+  .p53m4-figures,.p53m6-figures { grid-template-columns:1fr; max-width:255px; gap:3px; }
+}

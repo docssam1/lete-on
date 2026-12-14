@@ -14,6 +14,17 @@ boardFiles.add("/boards-o-62s-u2b.js");
 boardFiles.add("/boards-o-62s-u2c.js");
 boardFiles.add("/boards-o-62s-u3.js");
 boardFiles.add("/boards-o-62s-u4.js");
+boardFiles.add("/boards-o-draw-u4.js");
+boardFiles.add("/boards-o-draw-u2.js");
+boardFiles.add("/boards-o-draw-ilpum-u2.js");
+boardFiles.add("/boards-o-draw-ilpum-u4.js");
+boardFiles.add("/boards-o-draw-ilpum-u5.js");
+boardFiles.add("/boards-o-draw-ilpum-u6.js");
+boardFiles.add("/boards-o-draw-u1.js");
+boardFiles.add("/boards-o-draw-silryeok.js");
+boardFiles.add("/boards-o-draw-figref.js");
+boardFiles.add("/boards-o-draw-figref-batch.js");
+boardFiles.add("/boards-o-draw-figref-next.js");
 function json(res,status,value){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin"});res.end(JSON.stringify(value));}
 function loopback(value){try{const u=new URL(value);return u.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(u.hostname)}catch{return false}}
 function localRequest(req){const h=req.headers.host;if(!h||! /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/.test(h))return false;if(req.headers.origin){try{if(new URL(req.headers.origin).origin!==`http://${h}`)return false}catch{return false}}return true}

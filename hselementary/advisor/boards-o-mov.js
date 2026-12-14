@@ -229,10 +229,10 @@
     if (!sameAsAnswer(question, [last])) return null;
     const back = fc === 'fv' ? '위쪽' : '왼쪽';
     return spec('처음 도형을 돌린 모양', [`${f.word}으로 뒤집은 도형`, `${t.cw ? '시계' : '시계 반대'} 방향으로 ${t.deg}° 돌리기`], [
-      st(`뒤집은 도형을 다시 ${back}으로 뒤집으면 처음 도형이 돼요. 점 하나를 정해 따라가 볼게요.`, '', [dot(given, shown[0], B), axisOf(given, fc)], ['뒤집은 도형'], '뒤집기를 거꾸로 하면 처음 모양'),
-      st(`${bothWays(fc)} 서로 바뀐 처음 도형을 왼쪽 그림 위에 파란 선으로 그려요.`, '', dg(given, first, B, { dash: '7 4', fill: .08 }), ['처음 도형'], ''),
+      st(`뒤집은 도형을 다시 ${back}으로 뒤집으면 처음 도형이 돼요. 점 하나를 정해 따라가 볼게요.`, `뒤집은 도형 → ${back}으로 뒤집기 → 처음 도형`, [dot(given, shown[0], B), axisOf(given, fc)], ['뒤집은 도형'], '뒤집기를 거꾸로 하면 처음 모양'),
+      st(`${bothWays(fc)} 서로 바뀐 처음 도형을 왼쪽 그림 위에 파란 선으로 그려요.`, `${fc === 'fv' ? '처음 도형의 위쪽과 아래쪽을 서로 바꾸기' : '처음 도형의 왼쪽과 오른쪽을 서로 바꾸기'}`, dg(given, first, B, { dash: '7 4', fill: .08 }), ['처음 도형'], ''),
       st(`시계 반대 방향으로 ${t.cw ? 360 - t.deg : t.deg}° 돌리는 것은 시계 방향으로 ${t.cw ? t.deg : 360 - t.deg}° 돌리는 것과 같아요.`, t.cw ? '' : `360° − ${t.deg}° = ${360 - t.deg}°`, [dot(blank, last[0], R)], [`${t.deg}°`], '돌리기 한 바퀴는 360°'),
-      st('처음 도형의 위쪽 부분이 옮겨 간 곳을 생각하며 빈 모눈에 그리면 답이에요.', name(tc), dg(blank, last, R), [], '')
+      st('처음 도형의 위쪽 부분이 옮겨 간 곳을 생각하며 빈 모눈에 그리면 답이에요.', `처음 도형을 시계 방향으로 ${t.cw ? t.deg : 360 - t.deg}° 돌리기`, dg(blank, last, R), [], '')
     ]);
   };
   ORIG['4-1-u4-t1-6'] = ORIG['4-1s-u4-t6'] = hiddenThenTurn;
@@ -259,7 +259,7 @@
     const { cols: w, rows: h } = given, shown = given.polys[0], first = shapeOf(inverse(codeOf(wrong)), shown, w, h), last = shapeOf(codeOf(right), first, w, h);
     if (!sameAsAnswer(question, [last]) || polyKey(last) !== polyKey(shapeOf('r180', shown, w, h))) return null;
     return spec('바르게 움직인 도형', [`바르게: ${right.word}으로 뒤집기`, `잘못: ${wrong.word}으로 뒤집기`], [
-      st('잘못 움직인 도형을 다시 위쪽으로 뒤집으면 처음 도형이 돼요. 파란 선이 처음 도형이에요.', '', [axisOf(given, codeOf(wrong)), ...dg(given, first, B, { dash: '7 4', fill: .08 })], [`${wrong.word}으로 뒤집`], '뒤집기를 거꾸로 하면 처음 모양'),
+      st('잘못 움직인 도형을 다시 위쪽으로 뒤집으면 처음 도형이 돼요. 파란 선이 처음 도형이에요.', '아래쪽 뒤집기 → 위쪽 뒤집기 → 처음 도형', [axisOf(given, codeOf(wrong)), ...dg(given, first, B, { dash: '7 4', fill: .08 })], [`${wrong.word}으로 뒤집`], '뒤집기를 거꾸로 하면 처음 모양'),
       st('파란 처음 도형을 왼쪽으로 뒤집어 오른쪽 모눈에 그려요.', name(codeOf(right)), [axisOf(given, codeOf(right), G), ...dg(blank, last, R)], [`${right.word}으로 뒤집`], ''),
       st('위아래와 좌우를 한 번씩 뒤집었으니, 잘못 움직인 도형을 180° 돌린 모양과 같아요.', '위아래 뒤집기 + 좌우 뒤집기 = 180° 돌리기', [dot(given, shown[0], R), dot(blank, movePoint('r180', shown[0], w, h), R, blank.cw * .26), circle(blank.on, xy(blank, [w / 2, h / 2]), 4, R, { fill: 1 })], [], '')
     ]);
@@ -277,7 +277,7 @@
       st(`90°씩 4번 돌리면 처음 모양이에요. 그래서 ${t.n}번 돌리기는 ${t.n % 4}번, 곧 180° 돌리기와 같아요.`, `${t.n} ÷ 4 = ${Math.floor(t.n / 4)} … ${t.n % 4}`, [dot(given, shown[0], B), circle(given.on, xy(given, [w / 2, h / 2]), 4, B, { fill: 1 })], [`${t.n}번 돌린`], '90°씩 4번 = 360°'),
       st('180° 돌린 모양을 주어진 도형 위에 파란 선으로 그려요.', name(codeOf(t)), dg(given, mid, B, { dash: '7 4', fill: .08 }), [], ''),
       st(`같은 방향으로 2번 뒤집으면 처음 모양이라 ${f.n}번 뒤집기는 1번 뒤집기와 같아요.`, `${f.n} ÷ 2 = ${Math.floor(f.n / 2)} … ${f.n % 2}`, [axisOf(given, codeOf(f))], [`${f.n}번 뒤집은`], '뒤집기는 2번마다 처음 모양'),
-      st('파란 모양을 왼쪽으로 한 번 뒤집어 빈 모눈에 그려요. 처음 도형을 위아래로 뒤집은 모양이 돼요.', '', dg(blank, last, R), [], '')
+      st('파란 모양을 왼쪽으로 한 번 뒤집어 빈 모눈에 그려요. 처음 도형을 위아래로 뒤집은 모양이 돼요.', '처음 도형을 위아래로 뒤집은 모양', dg(blank, last, R), [], '')
     ]);
   };
 
@@ -289,10 +289,10 @@
     const { cols: w, rows: h } = given, shown = given.polys[0], [f, t] = moves, mid = shapeOf(inverse(codeOf(t)), shown, w, h), first = shapeOf(inverse(codeOf(f)), mid, w, h);
     if (!sameAsAnswer(question, [first]) || polyKey(first) !== polyKey(shapeOf('fv', shown, w, h))) return null;
     return spec('도형의 처음 모양', [`왼쪽으로 ${f.n}번 뒤집기`, `시계 방향으로 ${t.deg}° 돌리기`, '움직인 모양'], [
-      st('거꾸로 생각해요. 마지막에 한 돌리기부터 되돌려요.', '', [frame(given, B), dot(given, shown[0], B)], [`${t.deg}°`], '나중에 한 것부터 거꾸로'),
-      st(`주어진 모양을 시계 반대 방향으로 ${t.deg}° 돌린 모양을 파란 선으로 그려요.`, '', dg(given, mid, B, { dash: '7 4', fill: .08 }), [], ''),
+      st('거꾸로 생각해요. 마지막에 한 돌리기부터 되돌려요.', '나중 움직임부터 거꾸로 적용하기', [frame(given, B), dot(given, shown[0], B)], [`${t.deg}°`], '나중에 한 것부터 거꾸로'),
+      st(`주어진 모양을 시계 반대 방향으로 ${t.deg}° 돌린 모양을 파란 선으로 그려요.`, `시계 반대 방향으로 ${t.deg}° 돌리기`, dg(given, mid, B, { dash: '7 4', fill: .08 }), [], ''),
       st(`왼쪽으로 ${f.n}번 뒤집기는 1번 뒤집기와 같으니, 파란 모양을 오른쪽으로 한 번 뒤집어요.`, `${f.n} ÷ 2 = ${Math.floor(f.n / 2)} … ${f.n % 2}`, [axisOf(given, 'fh')], [`${f.n}번 뒤집은`], '뒤집기는 2번마다 처음 모양'),
-      st('왼쪽 모눈에 그린 이 모양이 처음 모양이에요. 주어진 모양을 위아래로 뒤집은 것과 같아요.', '', dg(blank, first, R), ['처음 모양'], '')
+      st('왼쪽 모눈에 그린 이 모양이 처음 모양이에요. 주어진 모양을 위아래로 뒤집은 것과 같아요.', '처음 모양 = 움직인 모양을 위아래로 뒤집기', dg(blank, first, R), ['처음 모양'], '')
     ]);
   };
 
@@ -695,7 +695,7 @@
       st('첫째 칸에서 둘째 칸은 180° 돌리기, 둘째 칸에서 셋째 칸은 위아래로 뒤집기예요.', '', [between2(0, '180°', B), between2(1, '위아래', G)], say(prompt, /규칙에 따라/), '이웃한 두 칸을 견주어 보기'),
       st('다음도 180° 돌리기, 위아래로 뒤집기예요. 다섯째 칸이 첫째 칸과 같으니 4칸마다 되풀이돼요.', '', [between2(2, '180°', B), between2(3, '위아래', G), frameAt(0, B), frameAt(4, B)], [], '4개마다 같은 모양'),
       st(`${n}번째는 4로 나눈 나머지를 보면 셋째 칸과 같아요.`, `${n} ÷ 4 = ${Math.floor(n / 4)} … ${n % 4}`, [frameAt(rest, R, 5), ...[0, 1, 2, 3].map(i => label(on, [bx(i).x + bx(i).w / 2, bx(i).y - 8], String(i + 1), i === rest ? R : 'ink', 12))], say(prompt, new RegExp(`${n}번째 칸`)), ''),
-      st('셋째 칸 모양, 곧 물을 오른쪽으로 뒤집은 모양을 그려요.', '', [...draw, label(on, [X + S / 2, Y + S + 13], `${n}번째`, R, 12)], say(prompt, /모양을 그/), '')
+      st('셋째 칸 모양, 곧 물을 오른쪽으로 뒤집은 모양을 그려요.', '마지막 칸에 올 글자 모양 직접 그리기', [...draw, label(on, [X + S / 2, Y + S + 13], `${n}번째`, R, 12)], say(prompt, /모양을 그/), '')
     ]);
   };
   ORIG['4-1-u4-t2-3'] = ORIG['4-1s-u4-t14'] = mulGlyph;

@@ -73,8 +73,11 @@
     const size = Math.round((o.size || 22) * HAND_SCALE * 10) / 10;
     const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + size * .3), 'text-anchor': 'middle', 'font-size': size, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
     t.textContent = o.s;
-    const flip = (g.ownerSVGElement?.style.transform || '').match(/scale\(\s*(-?1)\s*,\s*(-?1)\s*\)/);   // 뒤집거나 돌린 그림에서도 글자는 바로
-    if (flip) t.setAttribute('transform', `translate(${r1(o.c[0])} ${r1(o.c[1])}) scale(${flip[1]} ${flip[2]}) translate(${-r1(o.c[0])} ${-r1(o.c[1])})`);
+    if (o.transform) t.setAttribute('transform', o.transform);
+    else {
+      const flip = (g.ownerSVGElement?.style.transform || '').match(/scale\(\s*(-?1)\s*,\s*(-?1)\s*\)/);   // 뒤집거나 돌린 그림에서도 글자는 바로
+      if (flip) t.setAttribute('transform', `translate(${r1(o.c[0])} ${r1(o.c[1])}) scale(${flip[1]} ${flip[2]}) translate(${-r1(o.c[0])} ${-r1(o.c[1])})`);
+    }
     if (o.fresh) t.style.animationDelay = `${((o.i || 0) * GAP).toFixed(2)}s`;
     return t;
   }
@@ -112,7 +115,7 @@
         const e = mk('circle', { cx: r1(op.c[0]), cy: r1(op.c[1]), r: op.r || 12, fill: op.fill ? col : 'none', 'fill-opacity': op.fill || 0, stroke: op.w === 0 ? 'none' : col, 'stroke-width': op.w || 2.4, pathLength: 1, class: 'ad-pen' + cls }, g);
         e.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
       } else if (op.k === 't') {
-        text(g, { c: op.c, s: op.s, col, size: op.size, fresh, i });
+        text(g, { c: op.c, s: op.s, col, size: op.size, transform: op.transform, fresh, i });
       } else if (op.k === 'l') {
         const l = mk('path', { d: `M${r1(op.p[0])} ${r1(op.p[1])}L${r1(op.q[0])} ${r1(op.q[1])}`, stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', fill: 'none', pathLength: 1, class: 'ad-pen' + cls }, g);
         l.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
@@ -123,7 +126,7 @@
   function clearLayer(prompt) { prompt.querySelectorAll('.ad-layer').forEach(n => n.remove()); }
 
   /* 단계 0..index 까지의 판서를 그림에 얹는다. 지난 단계는 흐리게, 이번 단계는 펜으로 그리듯 */
-  function paintFigure(prompt, steps, index, fig) {
+  function paintFigure(prompt, steps, index, fig, finished = false) {
     clearLayer(prompt);
     const marked = [...prompt.querySelectorAll('svg[data-board-target]')];
     const targets = marked.length ? marked : [prompt.querySelector('svg')].filter(Boolean);
@@ -133,8 +136,9 @@
       steps.forEach((st, k) => {
         if (k > index || !st || !st.ops) return;
         const ops = st.ops.filter(op => (op.on || 0) === n); if (!ops.length) return;
-        const grp = mk('g', { class: k < index ? 'is-old' : 'is-now' }, g);
-        drawOps(grp, f, ops, k === index);
+        const cls = k < index ? 'is-old is-static' : (finished ? 'is-static' : 'is-now');
+        const grp = mk('g', { class: cls }, g);
+        drawOps(grp, f, ops, k === index && !finished);
       });
     });
   }

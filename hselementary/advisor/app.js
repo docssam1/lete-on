@@ -196,7 +196,10 @@
     $("questionPrompt").querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
     renderNote(); resetHints(practice);
     document.querySelector(".lesson-columns")?.classList.toggle("has-figure", Boolean($("questionPrompt").querySelector("svg")));
-    $("answerWrap").hidden = true; $("questionAnswer").innerHTML = richText(normalized(question.answer));
+    const answerText = String(question.answer || "").trim();
+    const visualPlaceholder = Boolean(question.answerVisual) && answerText === "그림 예시 참고";
+    const displayedAnswer = question.answerVisual ? answerText.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : answerText;
+    $("answerWrap").hidden = true; $("questionAnswer").innerHTML = visualPlaceholder ? "" : richText(normalized(displayedAnswer));
     if (question.answerVisual) {
       const diagram = document.createElement("div");
       diagram.className = "question-prompt";
@@ -296,7 +299,9 @@
   function paintSteps(steps, finalAnswer, label, spec) {
     solveStarted = true; syncNote();
     $("startLesson").hidden = Boolean(window.AdvisorBoard);
-    window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, spec, onFinish: () => { $("answerWrap").hidden = false; } });
+    const visualAnswer = currentQuestion?.answerVisual ? finalAnswer.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : finalAnswer;
+    const boardAnswer = spec?.boardAnswer ?? visualAnswer;
+    window.AdvisorBoard?.show?.({ steps, answer: boardAnswer, spec, onFinish: () => { $("answerWrap").hidden = Boolean(spec?.answerInPrompt); } });
     if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${richText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
     $("boardSurface").querySelector("#revealAnswer")?.addEventListener("click", () => { $("answerWrap").hidden = false; });
     $("boardStatus").textContent = currentQuestion.practiceIndex != null ? label.replace("문제은행", "연습 문제") : label; $("startLesson").textContent = "풀이 다시 보기 ↻";
