@@ -782,6 +782,30 @@
       answer: "300명",
       solution: "<p>합격자 140명을 5:2로 나누면 합격한 남자는 100명, 여자는 40명이다. 지원자의 남자를 3×□명, 여자를 2×□명이라 하면 불합격한 남자는 3×□-100명, 여자는 2×□-40명이고 비가 1:1이므로 같다. 3×□-100=2×□-40에서 □=60이다. 지원자는 (3+2)×60=300명이다.</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u4-practice-26-original": {
+      prompt: "<p>그림과 같이 가, 나, 다로 나누어진 땅이 있다. 가의 넓이는 전체의 40%이고, 나와 다의 넓이의 비는 1:2이다. 나의 넓이가 80m<sup>2</sup>일 때, 가의 넓이는 몇 m<sup>2</sup>인가?</p><svg viewBox=\"0 0 260 130\" role=\"img\" aria-label=\"직사각형 모양의 땅을 세로선으로 왼쪽 가와 오른쪽으로 나누고, 오른쪽을 가로선으로 위 나와 아래 다로 나눈 그림\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:260px;height:auto;display:block;margin:8px auto;font-family:inherit\"><rect x=\"30\" y=\"15\" width=\"200\" height=\"100\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"15\" x2=\"110\" y2=\"115\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"48.33\" x2=\"230\" y2=\"48.33\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"64\" y=\"70\" font-size=\"14\" fill=\"#222\" stroke=\"none\">가</text><text x=\"164\" y=\"37\" font-size=\"14\" fill=\"#222\" stroke=\"none\">나</text><text x=\"164\" y=\"87\" font-size=\"14\" fill=\"#222\" stroke=\"none\">다</text></svg>",
+      answer: "160m²",
+      solution: "<p>나:다=1:2이고 나의 넓이가 80m<sup>2</sup>이므로 다의 넓이는 80×2=160m<sup>2</sup>이다. 나와 다의 넓이의 합은 240m<sup>2</sup>이고, 이는 전체의 100−40=60%이다. 전체 땅의 넓이를 □m<sup>2</sup>라 하면 □×<span class=\"math-fraction\" role=\"img\" aria-label=\"100분의 60\"><span>60</span><span>100</span></span>=240이므로 □=400이다. 가는 전체의 40%이므로 400×<span class=\"math-fraction\" role=\"img\" aria-label=\"100분의 40\"><span>40</span><span>100</span></span>=160m<sup>2</sup>이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-54-original": {
+      prompt: "<p>연못에 길고 짧은 두 개의 막대를 세웠더니 수면 위로 나온 막대 길이의 비가 3:1이었다. 그런데 비가 온 뒤 이 길이의 비가 9:2로 바뀌었다. 비 온 뒤 짧은 막대의 수면 위로 나온 부분이 4cm라고 하면 비 온 뒤 연못 깊이는 몇 cm 늘어난 것인가?</p>",
+      answer: "3cm",
+      solution: "<p>연못의 깊이가 늘어난 만큼 두 막대가 수면 위로 나온 길이가 똑같이 줄어든다. 비 온 뒤 비가 9:2이고 짧은 막대가 4cm이므로 긴 막대는 4÷2×9=18cm이고, 두 막대의 길이의 차는 18−4=14cm이다. 두 막대의 길이의 차는 변하지 않으므로 처음 비 3:1에서 비의 차 2가 14cm이다. 1은 14÷2=7cm이므로 처음 짧은 막대는 7cm이다. 따라서 연못 깊이는 7−4=3cm 늘어났다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-57-original": {
+      prompt: "<p>하루에 96분씩 늦게 가는 시계가 있다. 이 시계는 오후 ㉠시 ㉡분에 3시 14분을 가리키고 있었고, 그날 오후 10시에 정확한 시각을 가리키고 있었다. ㉠×㉡의 값을 구하여라.</p>",
+      answer: "90",
+      solution: "<p>하루에 96분씩 늦게 가므로 1시간에 96÷24=4분씩 늦게 간다. 이 시계는 오후 10시에 정확하므로 그보다 이전에는 시계가 실제 시각보다 빨랐다. 시계가 3시 14분을 가리킨 때부터 오후 10시까지 시계는 6시간 46분=406분을 간다. 실제 60분에 시계는 56분 가므로 실제로 걸린 시간은 406×60÷56=435분=7시간 15분이다. 따라서 그때의 실제 시각은 오후 10시의 7시간 15분 전인 오후 2시 45분이다. ㉠=2, ㉡=45이므로 ㉠×㉡=90이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-e2-exploration": {
+      prompt: "<p>(1) 다음 비례식에서 □ 안에 알맞은 수를 구하여라.</p><p>① <span class=\"math-fraction\" role=\"img\" aria-label=\"24분의 7\"><span>7</span><span>24</span></span> : 0.25 = 14 : 2+□　　② 3×□+800 : 2×□+300 = 7 : 3</p><p>③ 7×□−36 : 4×□−15 = 2 : 5　　④ 5×□−8 : 3×□+7 = 4 : 3</p><p>(2) 원 ㉮와 원 ㉯가 오른쪽 그림과 같이 겹쳐져 있다. 겹쳐진 부분의 넓이는 ㉮의 <span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>이고, ㉯의 <span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 4\"><span>4</span><span>7</span></span>이다. ㉮와 ㉯의 넓이의 비를 간단한 자연수의 비로 나타내어라.</p><svg viewBox=\"0 0 165 110\" role=\"img\" aria-label=\"원 ㉮와 원 ㉯가 일부분이 겹쳐진 그림. 왼쪽 큰 원이 ㉮, 오른쪽 작은 원이 ㉯이고 겹쳐진 부분에 색칠\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:200px;height:auto;display:block;margin:8px auto;font-family:inherit\"><path d=\"M104.76 24.87A30.43 30.43 0 0 0 104.76 85.13A46 46 0 0 0 104.76 24.87Z\" fill=\"#c8c8c8\" stroke=\"none\"/><circle cx=\"70\" cy=\"55\" r=\"46\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><circle cx=\"108.98\" cy=\"55\" r=\"30.43\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"55\" r=\"7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><text x=\"45\" y=\"59\" font-size=\"10\" fill=\"#222\" stroke=\"none\">㉮</text><circle cx=\"128\" cy=\"55\" r=\"7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><text x=\"123\" y=\"59\" font-size=\"10\" fill=\"#222\" stroke=\"none\">㉯</text></svg>",
+      answer: "(1) ① 10, ② 60, ③ 5 5/9, ④ 17 1/3, (2) 16:7",
+      solution: "<p>(1) ① <span class=\"math-fraction\" role=\"img\" aria-label=\"24분의 7\"><span>7</span><span>24</span></span>:0.25=<span class=\"math-fraction\" role=\"img\" aria-label=\"24분의 7\"><span>7</span><span>24</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=7:6이므로 14:(2+□)=7:6이다. 14는 7의 2배이므로 2+□=6×2=12이고 □=10이다.</p><p>② 비례식의 성질에서 (3×□+800)×3=(2×□+300)×7이다. 9×□+2400=14×□+2100이므로 5×□=300이고 □=60이다.</p><p>③ (7×□−36)×5=(4×□−15)×2이다. 35×□−180=8×□−30이므로 27×□=150이고 □=<span class=\"math-mixed-number\" role=\"img\" aria-label=\"5와 9분의 5\"><span>5</span><span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 5\"><span>5</span><span>9</span></span></span>이다.</p><p>④ (5×□−8)×3=(3×□+7)×4이다. 15×□−24=12×□+28이므로 3×□=52이고 □=<span class=\"math-mixed-number\" role=\"img\" aria-label=\"17와 3분의 1\"><span>17</span><span class=\"math-fraction\" role=\"img\" aria-label=\"3분의 1\"><span>1</span><span>3</span></span></span>이다.</p><p>(2) ㉮×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=㉯×<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 4\"><span>4</span><span>7</span></span>이므로 ㉮:㉯=<span class=\"math-fraction\" role=\"img\" aria-label=\"7분의 4\"><span>4</span><span>7</span></span>:<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span>=16:7이다.</p>",
+      resultContract: "multi-part"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
