@@ -100,11 +100,16 @@
     { sourceItemId: "6-2s-u2-practice-8-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 삼각형 밑변 수치는 그림의 인쇄 7.5cm와 필기 계산줄이 같고 나누어떨어짐." },
     { sourceItemId: "6-2s-u2-practice-40-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 문제의 시계 그림은 인쇄본이 아니라 필기로 그린 스케치라 지문만 등록함. 숫자 일부가 동그라미에 가렸으나 나누어떨어지는 값과 필기 상자 답이 같음." },
     { sourceItemId: "6-2s-u2-practice-62-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 창고 그림은 인쇄본이 아니라 필기 스케치라 지문만 등록함. 두께 글자 일부가 동그라미에 가렸으나 문맥으로 확정." },
-    { sourceItemId: "6-2s-u2-practice-99-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 문제의 직사각형 스케치는 필기라 지문만 등록함." }
+    { sourceItemId: "6-2s-u2-practice-99-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 같은 문제는 경시판의 확인한 쪽에서 찾지 못해 실력 원본의 필기로만 확인. 문제의 직사각형 스케치는 필기라 지문만 등록함." },
+    { sourceItemId: "6-2s-u2-e3-example-3", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 심화판 같은 문제(3-3)와 경시판 같은 문제(3-3)의 필기 답과 독립 계산이 일치. 실력 지문의 「약」을 바로잡음." },
+    { sourceItemId: "6-2s-u2-e3-example-4", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 심화판 같은 문제(3-4)와 경시판 같은 문제(3-4)의 필기 답과 독립 계산이 일치." },
+    { sourceItemId: "6-2s-u2-e6-example-1", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 심화판 같은 문제(6-1)와 경시판 같은 문제(Mission 5)의 필기 답과 독립 계산이 일치. 실력 쪽 필기는 식 세우기 도중에 끝나 최종 답이 없음." },
+    { sourceItemId: "6-2s-u2-e6-example-2", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 심화판 같은 문제(6-2)와 경시판 같은 문제(6-1)의 필기 답과 독립 계산이 일치." },
+    { sourceItemId: "6-2s-u2-e6-example-4", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 심화판 같은 문제(6-3, 그림 포함)의 필기 답과 독립 계산이 일치. 실력 쪽은 필기 답 없음." }
   ];
   const integrityPatch = {};
   function apply() {
-    if (items.length !== 89 || new Set(items.map(item => item.sourceItemId)).size !== 89) throw new Error("Sonnet2 U2 검수 묶음은 89개 문항이어야 합니다.");
+    if (items.length !== 94 || new Set(items.map(item => item.sourceItemId)).size !== 94) throw new Error("Sonnet2 U2 검수 묶음은 94개 문항이어야 합니다.");
     for (const item of items) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
     const semester = root.HSE_CURRICULUM?.semesters.find(item => item.id === "6-2");
     if (!semester) throw new Error("6-2 실력 Sonnet2 U2 검수는 6-2 교육과정 뒤에 불러와야 합니다.");

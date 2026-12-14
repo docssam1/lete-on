@@ -538,5 +538,43 @@
       resultContract: "single-value"
     }
   };
+  // 본책(예제) 잠금 해제 문항: 지문은 기존 원문 등록분(HSE_TEXTBOOK_ORIGINALS)을 그대로 쓴다.
+  const base = id => {
+    const found = root.HSE_TEXTBOOK_ORIGINALS && root.HSE_TEXTBOOK_ORIGINALS[id];
+    if (!found || !found.prompt) throw new Error(`본책 원문 지문을 찾지 못했습니다: ${id}`);
+    return found.prompt;
+  };
+  Object.assign(originals, {
+    "6-2s-u2-e3-example-3": {
+      prompt: base("6-2s-u2-e3-example-3"),
+      answer: "3.18배",
+      solution: "<p>□가 같을 때 나누는 수가 작을수록 몫이 크다. 가장 큰 몫 = □ ÷ 1.76, 가장 작은 몫 = □ ÷ 5.6<br>(□ ÷ 1.76) ÷ (□ ÷ 5.6) = 5.6 ÷ 1.76 = 3.181…<br>반올림하여 소수 둘째 자리까지 나타내면 3.18배이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e3-example-4": {
+      prompt: base("6-2s-u2-e3-example-4"),
+      answer: "4.175kg",
+      solution: "<p>100.2 ÷ 4.22 = 23.7…이므로 봉지는 적어도 24개가 필요하다. (23개는 23 × 4.22 = 97.06kg만 담을 수 있다.)<br>한 봉지에 담을 쌀 = 100.2 ÷ 24 = 4.175kg</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e6-example-1": {
+      prompt: base("6-2s-u2-e6-example-1"),
+      answer: "16.8L",
+      solution: "<p>물통 들이를 1로 보면 채워지지 않은 부분은 1 − 0.2 = 0.8이다.<br>0.8의 5/8만큼 채우면 0.8 × 5/8 = 0.5가 채워지므로 채워진 부분은 0.2 + 0.5 = 0.7이다.<br>채워지지 않은 부분이 15%이면 채워진 부분은 85%이므로 2.52L는 전체의 0.85 − 0.7 = 0.15이다.<br>물통의 들이 = 2.52 ÷ 0.15 = 16.8L</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e6-example-2": {
+      prompt: base("6-2s-u2-e6-example-2"),
+      answer: "26℃",
+      solution: "<p>1초 동안 이동한 거리 = 1736.8 ÷ 5 = 347.36m<br>0℃일 때보다 더 이동한 거리 = 347.36 − 331.5 = 15.86m<br>오른 온도 = 15.86 ÷ 0.61 = 26℃이므로 기온은 26℃이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e6-example-4": {
+      prompt: base("6-2s-u2-e6-example-4"),
+      answer: "180cm",
+      solution: "<p>수면 위로 나온 부분은 A에서 막대의 1 − 0.6 = 0.4, B에서 막대의 1 − 0.75 = 0.25이다.<br>차 = 0.4 − 0.25 = 0.15가 45cm이므로 막대의 길이 = 45 ÷ 0.15 = 300cm<br>A 지점의 깊이 = 300 × 0.6 = 180cm</p>",
+      resultContract: "single-value"
+    }
+  });
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
 })(typeof window !== "undefined" ? window : globalThis);
