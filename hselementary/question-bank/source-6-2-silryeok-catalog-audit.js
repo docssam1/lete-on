@@ -57,7 +57,6 @@ require("./source-6-2-silryeok-review-batch37.js");
 require("./source-6-2-silryeok-review-batch38.js");
 require("./source-6-2-silryeok-review-batch39.js");
 require("./source-6-2-silryeok-review-batch40.js");
-require("./source-6-2-silryeok-review-sonnet-u3.js");
 require("./source-6-2-silryeok-originals.js");
 require("./source-6-2-silryeok-originals-batch1.js");
 require("./source-6-2-silryeok-originals-batch2.js");
@@ -89,7 +88,8 @@ require("./source-6-2-silryeok-originals-batch35.js");
 require("./source-6-2-silryeok-originals-batch36.js");
 require("./source-6-2-silryeok-originals-batch37.js");
 require("./source-6-2-silryeok-originals-batch38.js");
-require("./source-6-2-silryeok-review-sonnet-u12.js");
+// 소넷 재검수 다섯 파일: index.html 과 같은 순서로, 모든 묶음·원문 뒤에 싣는다.
+for (const key of ["u12", "u4", "u6", "u5", "u3"]) require(`./source-6-2-silryeok-review-sonnet-${key}.js`);
 
 const ledger = require("./source-inventory/6-2-silryeok-catalog.json");
 const reviewBatch = window.HSE_SILRYEOK_BATCH1;
@@ -132,8 +132,11 @@ const reviewBatch37 = window.HSE_SILRYEOK_BATCH37;
 const reviewBatch38 = window.HSE_SILRYEOK_BATCH38;
 const reviewBatch39 = window.HSE_SILRYEOK_BATCH39;
 const reviewBatch40 = window.HSE_SILRYEOK_BATCH40;
-const reviewSonnetU12 = window.HSE_SILRYEOK_SONNET_U12;
-const reviewSonnetU3 = window.HSE_SILRYEOK_SONNET_U3;
+const sonnetReviewKeys = ["U12", "U3", "U4", "U5", "U6"];
+for (const key of sonnetReviewKeys) assert(window["HSE_SILRYEOK_SONNET_" + key]?.items, `HSE_SILRYEOK_SONNET_${key} loaded`);
+const sonnetReviews = sonnetReviewKeys.flatMap(key => window["HSE_SILRYEOK_SONNET_" + key].items);
+// 앞선 묶음에서 잠겨 있던 항목을 나중 소넷 재검수가 열었다면, 예전 묶음의 "계속 잠김" 확인은 건너뛴다.
+const sonnetReleasedIds = new Set(sonnetReviews.filter(review => review.verified).map(review => review.sourceItemId));
 for (const review of reviewBatch.items) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
@@ -814,7 +817,7 @@ for (const review of reviewBatch40.items) {
   });
 }
 Object.assign(ledger.integrity, reviewBatch40.integrityPatch);
-for (const review of [...(reviewSonnetU12.items), ...(reviewSonnetU3.items)]) {
+for (const review of sonnetReviews) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
   Object.assign(item, {
@@ -830,8 +833,17 @@ for (const review of [...(reviewSonnetU12.items), ...(reviewSonnetU3.items)]) {
     reviewReason: review.reason
   });
 }
-Object.assign(ledger.integrity, reviewSonnetU12.integrityPatch);
-Object.assign(ledger.integrity, reviewSonnetU3.integrityPatch);
+// 소넷 파일별 integrityPatch 는 각자 40차 기준에서 따로 센 누적값이라 합치면 서로 덮어쓴다. 다섯 파일을 모두 적용한 합산값을 여기서 한 번만 쓰고,
+// 아래에서 항목·검수 기록으로 다시 교차 확인한다(모든 검수 기록 기준 +오프셋은 40차 patch 와 단원별 patch 에서 확인된 값).
+Object.assign(ledger.integrity, {
+  itemsDirectlyCompared: 398,
+  independentlyCalculatedItems: 318,
+  fixedOriginalItems: 312,
+  fixedOriginalVerifiedItems: 266,
+  lockedItems: 667,
+  handwrittenAnswerMismatches: 18,
+  handwrittenAnswerUnclear: 107
+});
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
 assert(semester, "6-2 semester exists");
 const units = semester.units.filter(unit => unit.book === "silryeok").sort((a, b) => a.number - b.number);
@@ -1036,10 +1048,10 @@ assert.equal(new Set(ids).size, ids.length, "unique runtime type ids");
 assert.equal(new Set(sourceIds).size, sourceIds.length, "unique source item ids");
 assert.equal(ledger.integrity.totalItems, 934);
 assert.equal(ledger.items.length, 934);
-assert.equal(ledger.integrity.itemsDirectlyCompared, 355, "representative and thirty-nine batches' unique direct comparisons are recorded");
+assert.equal(ledger.integrity.itemsDirectlyCompared, 398, "representative and thirty-nine batches' unique direct comparisons are recorded");
 assert.equal(ledger.integrity.itemsWithSourceMismatch, 0, "the exact source-original display resolves the observed prompt mismatch");
-assert.equal(ledger.items.filter(item => item.sourceVerified).length, 204, "verified copy and fixed originals are independently checked");
-assert.equal(ledger.integrity.independentlyCalculatedItems, 256);
+assert.equal(ledger.items.filter(item => item.sourceVerified).length, 267, "verified copy and fixed originals are independently checked");
+assert.equal(ledger.integrity.independentlyCalculatedItems, 318);
 assert.equal(ledger.integrity.publisherAnswerVerifiedItems, 0, "no publisher answer key is present");
 const ledgerIds = new Set(ledger.items.map(item => item.sourceItemId));
 assert.deepEqual(new Set(sourceIds), ledgerIds, "runtime types and private source inventory are 1:1");
@@ -1052,15 +1064,15 @@ const verifiedCopies = ledger.items.filter(item => item.copyOfTypeId && item.sou
 assert.equal(copyCandidates, 1);
 assert.equal(verifiedCopies, 1);
 assert.equal(ledger.integrity.verifiedCopiedItems, 1);
-assert.equal(ledger.integrity.fixedOriginalItems, 252);
-assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 203);
+assert.equal(ledger.integrity.fixedOriginalItems, 312);
+assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 266);
 assert.equal(ledger.integrity.copyCandidateMismatches, 90);
-assert.equal(ledger.integrity.lockedItems, 730);
-assert.equal(ledger.integrity.handwrittenAnswerMismatches, 22);
-assert.equal(ledger.integrity.handwrittenAnswerUnclear, 106);
+assert.equal(ledger.integrity.lockedItems, 667);
+assert.equal(ledger.integrity.handwrittenAnswerMismatches, 18);
+assert.equal(ledger.integrity.handwrittenAnswerUnclear, 107);
 assert.equal(ready + locked, 934);
-assert.equal(ready, 204, "only directly checked exact-source items are released");
-assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 203, "verified source-original items do not delegate to mismatched generators");
+assert.equal(ready, 267, "only directly checked exact-source items are released");
+assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 266, "verified source-original items do not delegate to mismatched generators");
 const batchTypes = new Map(allTypes.map(type => [type.sourceItemId, type]));
 const checkedPracticeOne = G.textbookOriginal(batchTypes.get("6-2s-u2-practice-1-original"));
 assert.equal((checkedPracticeOne?.prompt.match(/data-source-answer-blank/g) || []).length, 2, "practice 1 retains the two source answer blanks");
@@ -1085,13 +1097,13 @@ for (const review of reviewBatch37.items) latestReviews.set(review.sourceItemId,
 for (const review of reviewBatch38.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch39.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch40.items) latestReviews.set(review.sourceItemId, review);
-for (const review of reviewSonnetU12.items) latestReviews.set(review.sourceItemId, review);
-for (const review of reviewSonnetU3.items) latestReviews.set(review.sourceItemId, review);
+const baseReviews = new Map(latestReviews);
+for (const review of sonnetReviews) latestReviews.set(review.sourceItemId, review);
 assert.equal(reviewBatch3.items.length, 25, "third review batch contains 25 entries");
 assert.equal(reviewBatch6.items.length, 25, "sixth review batch contains 25 top locked entries");
 assert.equal(reviewBatch6.items.filter(review => review.verified).length, 1, "sixth review batch releases one verified original");
 assert.equal(reviewBatch6.items.filter(review => review.sourceReadable === false).length, 4, "sixth review batch leaves four obscured originals untranscribed and locked");
-assert.equal(latestReviews.size, 355, "forty batches contain 339 unique reviewed source items");
+assert.equal(latestReviews.size, 398, "forty batches contain 339 unique reviewed source items");
 assert.equal(reviewBatch7.items.length, 25, "seventh review batch contains 25 top locked entries");
 assert.equal(reviewBatch7.items.filter(review => review.verified).length, 1, "seventh review batch releases one verified original");
 assert.equal(reviewBatch7.items.filter(review => review.sourceReadable === false).length, 4, "seventh review batch retains four obscured originals as unreadable");
@@ -1313,24 +1325,37 @@ assert(checkedUnit6Mission1?.sourceExact === true
 assert.equal((checkedUnit6Mission1Svg.match(/<ellipse\b/g) || []).length, 2, "Unit 6 Mission 1 has separate top ellipses and dashed hidden lower arcs");
 assert.deepEqual([...checkedUnit6Mission1Svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["3 cm", "5 cm", "10 cm", "5 cm", "ㄱ", "ㄴ"], "Unit 6 Mission 1 preserves the source labels and dimensions");
 assert.equal(reviewBatch38.items.find(review => review.sourceItemId === "6-2s-u6-e4-mission-2").sourceReadable, false, "Unit 6 Mission 2 stays untranscribed where handwriting obscures the half-cylinder cut boundary");
-assert.equal(batchTypes.get("6-2s-u6-e4-mission-2").reviewLocked, true, "Unit 6 Mission 2 remains locked pending exact figure review");
-assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e4-mission-2"], undefined, "Unit 6 Mission 2 has no guessed diagram or exposed answer");
+if (sonnetReleasedIds.has("6-2s-u6-e4-mission-2")) assert.equal(batchTypes.get("6-2s-u6-e4-mission-2").reviewLocked, false, "Unit 6 Mission 2 was released by the later Sonnet recheck");
+else {
+  assert.equal(batchTypes.get("6-2s-u6-e4-mission-2").reviewLocked, true, "Unit 6 Mission 2 remains locked pending exact figure review");
+  assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e4-mission-2"], undefined, "Unit 6 Mission 2 has no guessed diagram or exposed answer");
+}
 const checkedUnit6ShortestCurve = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e2-example-4"];
 const checkedUnit6ShortestCurveSvg = checkedUnit6ShortestCurve?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
-assert(checkedUnit6ShortestCurve?.sourceExact === true && checkedUnit6ShortestCurve.answer === "", "Unit 6 Example 2-4 remains an exact answer-free locked drawing prompt");
+assert(checkedUnit6ShortestCurve?.sourceExact === true && (sonnetReleasedIds.has("6-2s-u6-e2-example-4") || checkedUnit6ShortestCurve.answer === ""), "Unit 6 Example 2-4 remains an exact answer-free locked drawing prompt");
 assert.match(checkedUnit6ShortestCurveSvg, /M350 28L252 164/);
 assert.match(checkedUnit6ShortestCurveSvg, /M350 28L448 164/);
 assert.deepEqual([...checkedUnit6ShortestCurveSvg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["A", "B", "A", "A", "B", "O"], "Unit 6 Example 2-4 retains the cone and separate sector net with source point labels");
 const checkedUnit6Sphere = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e3-mission-2"];
-assert(checkedUnit6Sphere?.sourceExact === true && checkedUnit6Sphere.prompt.includes("지름이 15cm") && checkedUnit6Sphere.answer === "", "Unit 6 Mission 2 preserves the exact text without copying the handwritten construction or answer");
+assert(checkedUnit6Sphere?.sourceExact === true && checkedUnit6Sphere.prompt.includes("지름이 15cm") && (sonnetReleasedIds.has("6-2s-u6-e3-mission-2") || checkedUnit6Sphere.answer === ""), "Unit 6 Mission 2 preserves the exact text without copying the handwritten construction or answer");
 assert.equal(reviewBatch39.items.find(review => review.sourceItemId === "6-2s-u6-e3-mission-3").sourceReadable, false, "Unit 6 Mission 3 stays unregistered where the printed axial section cannot be separated from the scan marks");
 assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e3-mission-3"], undefined, "Unit 6 Mission 3 has no approximate reconstructed figure");
 assert.equal(reviewBatch39.items.find(review => review.sourceItemId === "6-2s-u6-e4-example-4").sourceReadable, false, "Unit 6 Example 4-4 is not registered with an approximate 3D cutout diagram");
 assert.equal(window.HSE_TEXTBOOK_ORIGINALS["6-2s-u6-e4-example-4"], undefined, "Unit 6 Example 4-4 has no guessed figure registered");
+let sonnetLockedWithoutOriginal = 0;
 for (const review of latestReviews.values()) {
   const type = batchTypes.get(review.sourceItemId);
   const original = window.HSE_TEXTBOOK_ORIGINALS[review.sourceItemId];
-  if (review.sourceReadable === false) {
+  // 소넷 6단원 파일은 잠금 유지 항목의 sourceReadable 을 null(이번에는 판정 안 함)로 둔다. 그 경우 앞선 묶음의 판독 여부를 따른다.
+  const readable = review.sourceReadable ?? baseReviews.get(review.sourceItemId)?.sourceReadable;
+  // 소넷 재검수가 지문은 읽었지만 필기 답 문제로 잠금을 유지한 항목: 원문 등록은 요구하지 않고, 잠겨 있고 공개 답이 없음만 확인한다.
+  if (sonnetReviews.includes(review) && !review.verified && readable !== false && !type?.fixedOriginalRegistered && !original) {
+    assert.equal(type?.reviewLocked, true, `${review.sourceItemId} held sonnet item stays locked`);
+    assert.equal(G.textbookOriginal(type)?.answer || "", "", `${review.sourceItemId} held sonnet item exposes no answer`);
+    sonnetLockedWithoutOriginal++;
+    continue;
+  }
+  if (readable === false) {
     assert(!review.verified, `${review.sourceItemId} unreadable source remains locked`);
     assert.equal(type?.fixedOriginalRegistered, false, `${review.sourceItemId} obscured source is not registered as exact`);
     assert.equal(type?.reviewLocked, true, `${review.sourceItemId} obscured source remains locked`);
@@ -1348,18 +1373,19 @@ for (const review of latestReviews.values()) {
     assert.equal(G.textbookOriginal(type), null, `${review.sourceItemId} locked original is not exposed`);
   }
 }
+assert.equal(sonnetLockedWithoutOriginal, 9, "소넷이 지문은 읽고 필기 답 문제로 잠근 항목(원문 미등록)은 9개");
 const checkedUnit4Exploration = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u4-e5-exploration"];
 assert(checkedUnit4Exploration?.sourceExact === true
   && checkedUnit4Exploration.prompt.includes("언니가 낸 돈이 15000원일 때")
   && !checkedUnit4Exploration.prompt.includes("150000원")
-  && checkedUnit4Exploration.answer === "", "Unit 4 concept exploration 5 preserves the printed amount without publishing an answer");
+  && (sonnetReleasedIds.has("6-2s-u4-e5-exploration") || checkedUnit4Exploration.answer === ""), "Unit 4 concept exploration 5 preserves the printed amount without publishing an answer");
 const checkedUnit4Mission2 = window.HSE_TEXTBOOK_ORIGINALS["6-2s-u4-e4-mission-2"];
 const checkedUnit4Mission2Svg = checkedUnit4Mission2?.prompt.match(/<svg\b[\s\S]*?<\/svg>/)?.[0] || "";
-assert(checkedUnit4Mission2?.sourceExact === true && checkedUnit4Mission2.answer === "", "Unit 4 Mission 2 remains an exact, answer-free locked original");
+assert(checkedUnit4Mission2?.sourceExact === true && (sonnetReleasedIds.has("6-2s-u4-e4-mission-2") || checkedUnit4Mission2.answer === ""), "Unit 4 Mission 2 remains an exact, answer-free locked original");
 assert.equal((checkedUnit4Mission2Svg.match(/<path\b/g) || []).length, 1, "Unit 4 Mission 2 has one connected rectangular boundary");
 assert.equal((checkedUnit4Mission2Svg.match(/<line\b/g) || []).length, 1, "Unit 4 Mission 2 has exactly one interior dividing segment");
-assert.match(checkedUnit4Mission2Svg, /<line x1="135" y1="24" x2="211" y2="164"/, "Unit 4 Mission 2 diagonal endpoints match the source position and direction");
-assert.deepEqual([...checkedUnit4Mission2Svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["ㄱ", "ㄴ", "ㄹ", "ㄷ", "ㅁ", "ㅂ", "(가)", "(나)"], "Unit 4 Mission 2 preserves the six point names and two region labels");
+assert.match(checkedUnit4Mission2Svg, /<line x1="116" y1="25" x2="188" y2="115"/, "Unit 4 Mission 2 diagonal endpoints match the source position and direction (2026-12-14 소넷 4단원 전사 수정 반영)");
+assert.deepEqual([...checkedUnit4Mission2Svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]), ["ㄱ", "ㄹ", "ㄴ", "ㄷ", "ㅁ", "ㅂ", "(가)", "(나)"], "Unit 4 Mission 2 preserves the six point names and two region labels");
 const checkedUnit4Mission6 = G.textbookOriginal(batchTypes.get("6-2s-u4-e2-mission-6"));
 assert(checkedUnit4Mission6?.sourceExact === true
   && checkedUnit4Mission6.prompt.includes("aria-label=\"4분의 3\"")

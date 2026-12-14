@@ -23,6 +23,13 @@ withServer(async base => {
     await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
     await page.goto(base, { waitUntil: "domcontentloaded", timeout: 90000 });
     await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && window.HSE_SILRYEOK_DATA?.some(data => data.semesterId === "6-2"), { timeout: 90000 });
+    // 2026-12-14 소넷 재검수 다섯 파일(1·2, 3, 4, 5, 6단원)을 한 묶음으로 다룬다. 새 파일이 생기면 이 목록에만 추가한다.
+    await page.waitForFunction(keys => keys.every(key => window["HSE_SILRYEOK_SONNET_" + key]?.items), ["U12", "U3", "U4", "U5", "U6"], { timeout: 90000 });
+    await page.evaluate(() => {
+      window.hseSonnetReviews = ["U12", "U3", "U4", "U5", "U6"].flatMap(key => window["HSE_SILRYEOK_SONNET_" + key]?.items || []);
+      window.hseSonnetReviewed = sourceItemId => window.hseSonnetReviews.some(item => item.sourceItemId === sourceItemId);
+      window.hseSonnetReleasedItem = sourceItemId => window.hseSonnetReviews.find(item => item.verified && item.sourceItemId === sourceItemId);
+    });
 
     const model = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
@@ -223,7 +230,7 @@ withServer(async base => {
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
       }
-      for (const review of [...(HSE_SILRYEOK_SONNET_U12?.items || []), ...(HSE_SILRYEOK_SONNET_U4?.items || [])]) {
+      for (const review of window.hseSonnetReviews) {
         const index = reviewItems.findIndex(item => item.sourceItemId === review.sourceItemId);
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
@@ -381,13 +388,13 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 170, "checked Unit 6 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingMainCount, 107, "checked Unit 6 originals are released while unresolved main items remain locked");
     assert.equal(model.pendingPracticeCount, 551, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
     assert.equal(model.locked.length, 9, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
     assert.equal(model.fixedOriginals, 56, "the 1st-unit copy mismatch items use only checked fixed originals");
-    assert.equal(model.batchReviewCount, 339, "thirty-nine review batches' unique entries");
+    assert.equal(model.batchReviewCount, 398, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
     assert.equal(model.batch4ReviewCount, 25, "fourth review batch entries");
@@ -475,7 +482,7 @@ withServer(async base => {
     assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
     assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
     assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
-    assert.equal(model.batchPromptCount, 252, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.batchPromptCount, 307, "readable reviewed originals have exact registered prompts");
     assert.equal(model.lockedBatchWithAnswer, 0, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
@@ -676,7 +683,7 @@ withServer(async base => {
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
       return ["6-2s-u2-e1-example-2", "6-2s-u2-e1-example-4", "6-2s-u2-e1-mission-1", "6-2s-u2-e1-mission-3", "6-2s-u2-e1-mission-4", "6-2s-u2-e1-mission-5", "6-2s-u2-e1-mission-6", "6-2s-u2-e2-mission-6", "6-2s-u2-e3-example-1", "6-2s-u2-e3-example-2", "6-2s-u2-e3-example-3", "6-2s-u2-e3-example-4", "6-2s-u2-e3-mission-1", "6-2s-u2-e3-mission-5", "6-2s-u2-e3-mission-6", "6-2s-u2-e4-example-1", "6-2s-u2-e4-example-3", "6-2s-u2-e6-example-1", "6-2s-u2-e6-example-2", "6-2s-u2-e6-example-3", "6-2s-u2-e6-example-4"].map(sourceItemId => {
         const type = types.find(item => item.sourceItemId === sourceItemId);
-        if (HSE_SILRYEOK_SONNET_U12.items.find(review => review.sourceItemId === sourceItemId)?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly);
+        if (window.hseSonnetReleasedItem(sourceItemId)) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly);
         return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
       });
     });
@@ -714,7 +721,7 @@ withServer(async base => {
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
       const reviews = HSE_SILRYEOK_BATCH20?.items || [];
       return reviews.length === 25 && reviews.every(review => {
-        if (HSE_SILRYEOK_SONNET_U12.items.some(item => item.sourceItemId === review.sourceItemId)) return true;
+        if (window.hseSonnetReviewed(review.sourceItemId)) return true;
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
         return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -750,8 +757,7 @@ withServer(async base => {
       const reviews = HSE_SILRYEOK_BATCH21?.items || [];
       const held = reviews.filter(review => review.sourceReadable === false);
       return { total: reviews.length, held: held.length, allLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
-        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
           && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -789,7 +795,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.resultContract === "table");
         }),
         allHeldLocked: held.every(review => {
-        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
+        if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -806,8 +812,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
-        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -824,8 +829,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
-        if ((HSE_SILRYEOK_SONNET_U3?.items || []).some(item => item.sourceItemId === review.sourceItemId && item.verified)) return true;   // 2026-12-14 소넷 검수에서 다시 판독해 연 항목
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -849,10 +853,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = window.hseSonnetReleasedItem(review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -877,10 +881,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = window.hseSonnetReleasedItem(review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -905,10 +909,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = window.hseSonnetReleasedItem(review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -933,10 +937,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = window.hseSonnetReleasedItem(review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -1091,10 +1095,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = window.hseSonnetReleasedItem(review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -1120,7 +1124,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1141,7 +1145,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1162,7 +1166,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1248,7 +1252,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1270,7 +1274,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
-          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수(1~6단원)에서 다시 판독해 연 항목
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1294,11 +1298,13 @@ withServer(async base => {
         sameOrder: reviews.every((review, index) => review.sourceItemId === previous[index]?.sourceItemId),
         latestReasons: reviews.every(review => review.reason.endsWith("2026-12-13 묶음 3 재검수에서도 확인 필요가 해소되지 않아 잠금을 유지했습니다.")),
         allLocked: reviews.every(review => {
+          if (window.hseSonnetReviewed(review.sourceItemId)) return true;   // 소넷 재검수가 판정·사유를 다시 쓴 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && !type.sourceVerified && type.reviewReason === review.reason
             && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
         }),
         noAnswers: reviews.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return !original || original.answer === "";
         })
@@ -1330,6 +1336,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLockedWithoutAnswers: held.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1363,6 +1370,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLockedWithoutAnswers: held.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           const currentReview = (HSE_SILRYEOK_BATCH39?.items || []).find(item => item.sourceItemId === review.sourceItemId) || review;
@@ -1394,6 +1402,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLockedWithoutAnswers: held.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1423,6 +1432,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLockedWithoutAnswers: held.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           const currentReview = (HSE_SILRYEOK_BATCH40?.items || []).find(item => item.sourceItemId === review.sourceItemId) || review;
@@ -1449,6 +1459,7 @@ withServer(async base => {
           return Boolean(type && type.reviewLocked === false && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLockedWithoutAnswers: held.every(review => {
+          if (window.hseSonnetReleasedItem(review.sourceItemId)) return true;   // 소넷 재검수에서 다시 판독해 연 항목
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
