@@ -700,6 +700,36 @@
       answer: "2.4cm",
       solution: "<p>변 ㅅㅇ = 5.1÷1.7 = 3cm<br>큰 직사각형 = 5.1×4.7 = 23.97cm², 기울어진 직사각형 = 3×4.1 = 12.3cm²<br>전체 = 23.97+12.3−(1.8×□)÷2 = 34.11, (1.8×□)÷2 = 36.27−34.11 = 2.16<br>1.8×□ = 2.16×2 = 4.32, 선분 ㅁㄷ = 4.32÷1.8 = 2.4cm</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u2-practice-44-original": {
+      prompt: "<p>수 카드 <span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">9</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">4</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">8</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">3</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">6</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">1</span>을 □ 안에 한 번씩만 써넣어 몫이 가장 크게 되는 나눗셈식을 만들었을 때, 몫을 반올림하여 소수 둘째 자리까지 나타내어라.</p><p>□.□□ ÷ □.□□</p>",
+      answer: "7.36",
+      solution: "<p>몫이 가장 크려면 나누어지는 수는 가장 크게, 나누는 수는 가장 작게<br>나누어지는 수 = 9.86, 나누는 수 = 1.34<br>9.86÷1.34 = 7.358…이므로 반올림하여 소수 둘째 자리까지 = 7.36</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-112-original": {
+      prompt: "<p>욕조에 물이 들어있다. 물 전체의 0.25만큼은 꽃밭에 물을 주는 데 사용하고, 전체의 0.5만큼은 빨래하는 데 사용하였다. 이때 남은 물의 0.8만큼은 운동화를 빠는 데 사용하였고 남은 물을 모두 사용하여 손을 씻었다. 손을 씻는 데 사용한 물의 양이 0.908L라고 할 때, 처음에 욕조에 들어있던 물의 양은 몇 L인가?</p>",
+      answer: "18.16L",
+      solution: "<p>꽃밭과 빨래에 쓰고 남은 물 = 1−0.25−0.5 = 0.25 (전체의)<br>운동화를 빨고 남은 물 = 0.25×(1−0.8) = 0.05 (전체의)<br>손을 씻는 데 쓴 물 = 전체의 0.05 = 0.908L<br>처음 물의 양 = 0.908÷0.05 = 18.16L</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-28-original": {
+      prompt: "<p>아래 그림의 마름모 넓이가 32.94cm²일 때, □ 안에 알맞은 수를 구하여라.</p><svg viewBox=\"0 0 340 220\" role=\"img\" aria-label=\"마름모\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;height:auto;display:block;margin:10px auto\"><path d=\"M170 59L310 125L170 191L30 125Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M30 125L310 125\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M170 59L170 191\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"100\" y=\"123\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">6.1 cm</text><path d=\"M172 59Q196 125 172 191\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><rect x=\"240\" y=\"22\" width=\"36\" height=\"32\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/><text x=\"282\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">cm</text><path d=\"M262 54Q262 92 190 99\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M184 99L193 94L193 104Z\" fill=\"#111\"/></svg>",
+      answer: "5.4",
+      solution: "<p>한 대각선 = 6.1×2 = 12.2cm<br>마름모의 넓이 = (한 대각선)×(다른 대각선)÷2 이므로 (12.2×□)÷2 = 32.94<br>12.2×□ = 32.94×2 = 65.88<br>□ = 65.88÷12.2 = 5.4</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-30-original": {
+      prompt: "<p>오른쪽 그림과 같은 사다리꼴의 넓이가 10.656m²일 때, 선분 ㄱㄴ의 길이를 구하여라.</p><svg viewBox=\"0 0 420 260\" role=\"img\" aria-label=\"사다리꼴\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:10px auto\"><path d=\"M100 50L222 50L301 210L100 210Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M222 50L301 50L301 210\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M108 210L108 202L100 202\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M293 50L293 58L301 58\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"162\" y=\"136\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">10.656 m²</text><text x=\"211\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"306\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄴ</text><path d=\"M226 42Q262 30 298 42\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M102 44Q160 34 220 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"160\" y=\"28\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">2.52 m</text><path d=\"M94 52Q84 130 94 208\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"76\" y=\"134\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">3.2 m</text><path d=\"M102 218Q200 230 299 218\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><rect x=\"187\" y=\"226\" width=\"26\" height=\"22\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/></svg>",
+      answer: "1.62m",
+      solution: "<p>(윗변+아랫변)×높이÷2 = 넓이이므로 (2.52+□)×3.2÷2 = 10.656<br>(2.52+□)×1.6 = 10.656, 2.52+□ = 10.656÷1.6 = 6.66<br>아랫변 □ = 6.66−2.52 = 4.14m<br>선분 ㄱㄴ = 아랫변−윗변 = 4.14−2.52 = 1.62m</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e2-mission-6": {
+      prompt: "<p>시계가 6시 정각을 가리키고 있다. 앞으로 몇 분 후에 이 시계의 시침과 분침이 처음으로 26°를 이루겠는가?</p>",
+      answer: "28분 후",
+      solution: "<p>6시 정각에 두 바늘 사이의 각 = 180°<br>1분 동안 시침 0.5°, 분침 6° 움직이므로 1분마다 두 바늘 사이는 6−0.5 = 5.5° 좁아짐<br>줄어들어야 하는 각 = 180−26 = 154°<br>걸리는 시간 = 154÷5.5 = 28분 후</p>",
+      resultContract: "single-value"
     }
   });
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
