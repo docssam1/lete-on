@@ -20,6 +20,16 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .controls-heading p { margin:0 0 7px; color:var(--book-violet); font-size:13px; font-weight:800; }
 .controls-heading h1 { margin:0; color:var(--book-violet-dark); font-size:clamp(26px,4vw,38px); letter-spacing:-.04em; }
 .controls-heading span { display:block; margin-top:8px; color:var(--book-muted); font-size:15px; line-height:1.55; }
+/* Full-book PDFs are separate from on-demand unit printing. */
+.print-editions { margin-top:20px; padding:16px; border:1px solid var(--book-rule); border-radius:12px; background:#fff; }
+.print-editions h2 { margin:0; color:var(--book-violet-dark); font-size:17px; }
+.print-editions h2 span { font-size:14px; }
+.print-editions p { margin:6px 0 12px; color:var(--book-muted); font-size:13px; }
+.print-editions-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); gap:8px; }
+.print-editions-links a { display:flex; align-items:center; min-height:44px; padding:8px 10px; border:1px solid var(--book-rule); border-radius:7px; background:var(--book-lavender); color:var(--book-violet-dark); font-size:14px; font-weight:750; text-underline-offset:3px; }
+.print-editions details { margin-top:8px; }
+.print-editions summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--book-violet-dark); font-size:14px; font-weight:750; }
+.print-editions :is(a,summary):focus-visible { outline:3px solid #a789d1; outline-offset:2px; }
 .controls-row { margin-top:21px; display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
 .controls-row label { display:grid; gap:6px; color:var(--book-muted); font-size:13px; font-weight:750; }
 .controls-row select,.controls-row button { min-height:46px; padding:10px 13px; border:1px solid #b8aec7; border-radius:8px; color:var(--book-ink); background:#fff; font:inherit; }
