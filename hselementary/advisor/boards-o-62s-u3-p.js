@@ -352,14 +352,150 @@
   };
   ORIG['6-2s-u3-practice-36-original'] = sumBoard('p36', '네 번째에 올 모양', ['f1', 'f2', 'f3'], '39개', '네 번째 모양은 셋째 모양에서 9개 더 필요해요.', ['몇 개 필요한가'], {
     ask: '네 번째 모양에 필요한 쌓기나무의 수',
-    l1: s => `첫째 = ${s[0]}개 · 둘째 = ${s[1]}개 · 셋째 = ${s[2]}개`,
-    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 9개 (셋째도 ${s[2]}−${s[1]} = 9개)`,
+    l1: s => `쌓기나무 수 = ${s.join(', ')}개`,
+    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 9개`,
     l3: s => `네 번째 쌓기나무 = ${s[2]}+9 = 39개`
   });
   ORIG['6-2s-u3-practice-37-original'] = sumBoard('p37', '다섯 번째에 올 모양', ['f1', 'f2', 'f3', 'f4'], '35개', '다섯 번째 모양은 넷째 모양에서 6개 더 필요해요.', ['몇 개 필요한가'], {
     ask: '다섯 번째 모양에 필요한 쌓기나무의 수',
-    l1: s => `첫째 = ${s[0]}개 · 둘째 = ${s[1]}개 · 셋째 = ${s[2]}개 · 넷째 = ${s[3]}개`,
-    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 6개 (넷째도 ${s[3]}−${s[2]} = 6개)`,
+    l1: s => `쌓기나무 수 = ${s.join(', ')}개`,
+    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 6개`,
     l3: s => `다섯 번째 쌓기나무 = ${s[3]}+6 = 35개`
   });
+
+  /* ---------- 2026-12-14 3차: 등각(입체) 쌓기나무 그림이 있는 확인학습 ---------- */
+  const isoOf = (svg, tag) => {
+    const g = svg?.querySelector(`g[data-iso="${tag}"]`);
+    if (!g) return null;
+    const rows = num(g, 'data-rows'), cols = num(g, 'data-cols'), size = num(g, 'data-size'), ox = num(g, 'data-ox'), base = num(g, 'data-base');
+    if (![rows, cols, size, ox, base].every(Number.isFinite)) return null;
+    const hh = Math.sqrt(3) * size / 2, d = size / 2;
+    const v = (x, y, z) => [ox + (x + y) * hh, base + (x - y) * d - z * size];
+    return { rows, cols, size, v, top: (r, c, k) => v(c + .5, rows - 1 - r + .5, k) };
+  };
+  const numAt = (iso, h, fmt, col = B, size = 13) => h.flatMap((row, r) => row.map((n, c) => {
+    if (!n) return null;
+    const [x, y] = iso.top(r, c, n), s = fmt(r, c, n);
+    return s == null ? null : hand(x, y + 5, s, col, size);
+  })).filter(Boolean);
+  const rowText = h => h.map(row => row.filter(Boolean).join(', ')).filter(Boolean).join(' / ');
+  const isoViewBoard = (id, h, needle, answerNeedle, n, shift) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), iso = isoOf(svg, id);
+    if (!iso || !hasText(prompt, needle) || !String(question?.answer).includes(answerNeedle)) return null;
+    if (Number(svg.querySelector(`g[data-iso="${id}"]`).getAttribute('data-cube-count')) !== h.flat().reduce((a, b) => a + b, 0)) return null;
+    const front = frontView(h), side = sideView(h);
+    const topCells = h.flatMap((row, r) => row.map((v, c) => (v ? [r + shift[0], c + shift[1]] : null)).filter(Boolean));
+    const topOps = shadeCells(svg, 'top', topCells), frontOps = shadeCells(svg, 'front', bottomCells(front, n)), sideOps = shadeCells(svg, 'side', bottomCells(side, n));
+    return {
+      given: ['쌓기나무로 쌓은 모양 그림', '그릴 빈 모눈 3개'],
+      ask: '위, 앞, 옆에서 본 모양',
+      steps: [
+        st('그림을 보고 자리마다 쌓기나무가 몇 개 쌓였는지 맨 위 면에 써요.', `쌓기나무 수 = ${h.flat().filter(Boolean).join('+')} = ${h.flat().reduce((a, b) => a + b, 0)}개`, numAt(iso, h, (r, c, k) => k, B), [], ''),
+        st('위에서 보면 쌓기나무가 놓인 자리가 모두 보여요. 위 모눈에 그려요.', `위에서 본 모양 = 놓인 자리 ${topCells.length}칸`, topOps, [], ''),
+        st('앞에서 보면 세로줄마다 가장 높은 쌓기나무만 보여요.', `앞에서 본 높이 = 왼쪽부터 ${front.join(', ')}칸`, frontOps, [], ''),
+        st('오른쪽 옆에서 보면 왼쪽이 앞쪽이에요. 가로줄마다 가장 높은 쌓기나무만 보여요.', `옆에서 본 높이 = 앞쪽 줄부터 ${side.join(', ')}칸`, sideOps, [], '')
+      ],
+      answerStep: { ops: [...topOps, ...frontOps, ...sideOps], hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '위·앞·옆에서 본 모양을 빈 모눈에 직접 그리기'
+    };
+  };
+  ORIG['6-2s-u3-practice-1-original'] = isoViewBoard('p1', [[0, 0, 2], [3, 1, 2], [1, 0, 1]], '쌓기나무 10개로 만든', '3칸·1칸·2칸', 4, [1, 0]);
+  ORIG['6-2s-u3-practice-5-original'] = isoViewBoard('p5', [[1, 1, 0], [1, 3, 1], [1, 2, 0]], '바닥에 닿는 면의 개수는 7개', '1칸·3칸·1칸', 5, [1, 1]);
+
+  ORIG['6-2s-u3-practice-15-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p15'), iso = isoOf(svg, 'iso15');
+    if (!iso || !hasText(prompt, '1층 모양을 보고 2층과 3층') || !String(question?.answer).includes('2층은')) return null;
+    const h = [[3, 2, 1], [0, 1, 0]];
+    const l2 = shadeCells(svg, 'l2', [[0, 0], [0, 1]]), l3 = shadeCells(svg, 'l3', [[0, 0]]);
+    const l1 = gridCells(svg, 'l1');
+    if (l1.length !== 6) return null;
+    return {
+      given: ['쌓기나무로 쌓은 모양', '1층 모양'],
+      ask: '2층 모양과 3층 모양',
+      steps: [
+        st('그림에서 칸마다 쌓기나무가 몇 개 쌓였는지 맨 위 면에 써요.', '쌓기나무 수 = 3+2+1+1 = 7개', numAt(iso, h, (r, c, k) => k, B), [], ''),
+        st('2층에는 쌓기나무가 2개 이상 쌓인 칸이 있어요. 2층 모눈에 그려요.', '2층 = 2개 이상인 칸 = 뒤쪽 줄 왼쪽 2칸', l2, [], ''),
+        st('3층에는 쌓기나무가 3개 쌓인 칸만 있어요. 3층 모눈에 그려요.', '3층 = 3개인 칸 = 뒤쪽 줄 왼쪽 1칸', l3, [], '')
+      ],
+      answerStep: { ops: [...l2, ...l3], hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '2층과 3층 모양을 빈 모눈에 직접 그리기'
+    };
+  };
+  ORIG['6-2s-u3-practice-18-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p18'), iso = isoOf(svg, 'iso18');
+    if (!iso || !hasText(prompt, '위에서 본 모양을 보고 앞, 옆') || !String(question?.answer).includes('3칸·1칸 높이')) return null;
+    const h = [[2, 1], [0, 1], [3, 1]];
+    const front = frontView(h), side = sideView(h);
+    const fo = shadeCells(svg, 'front', bottomCells(front, 3)), so = shadeCells(svg, 'side', bottomCells(side, 3));
+    return {
+      given: ['쌓기나무로 쌓은 모양', '위에서 본 모양(ㄷ 모양 6칸 아닌 5칸)'.replace('ㄷ 모양 6칸 아닌 5칸', '5칸')],
+      ask: '앞에서 본 모양과 옆에서 본 모양',
+      steps: [
+        st('그림과 위에서 본 모양을 맞춰 칸마다 쌓기나무 수를 맨 위 면에 써요.', '쌓기나무 수 = 2+1+1+3+1 = 8개', numAt(iso, h, (r, c, k) => k, B), [], ''),
+        st('앞에서 보면 세로줄마다 가장 높은 쌓기나무만 보여요.', `앞에서 본 높이 = 왼쪽부터 ${front.join(', ')}칸`, fo, [], ''),
+        st('오른쪽 옆에서 보면 왼쪽이 앞쪽이에요. 가로줄마다 가장 높은 쌓기나무만 보여요.', `옆에서 본 높이 = 앞쪽 줄부터 ${side.join(', ')}칸`, so, [], '')
+      ],
+      answerStep: { ops: [...fo, ...so], hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '앞과 옆에서 본 모양을 빈 모눈에 직접 그리기'
+    };
+  };
+
+  // 직육면체(바닥면 포함 모든 겉면 칠함) 한 면·두 면 개수
+  const cuboidBoard = (id, tag, dims, needle, answer) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), cube = gridCubeOf(svg, tag);
+    if (!cube || cube.a !== dims[0] || cube.b !== dims[1] || cube.c !== dims[2] || !hasText(prompt, needle) || compact(question?.answer) !== compact(answer)) return null;
+    const { a, b, c } = cube, f = innerFaces(cube, G, '', .22);
+    const dx = a - 2, dy = b - 2, dz = c - 2;
+    const e1 = [[[1, 0, c], [a - 1, 0, c]], [[1, 0, 0], [a - 1, 0, 0]], [[1, b, c], [a - 1, b, c]]].filter(() => dx > 0).map(([p, q]) => seg(cube, p, q, R));
+    const e2 = [[[0, 0, 1], [0, 0, c - 1]], [[a, 0, 1], [a, 0, c - 1]], [[a, b, 1], [a, b, c - 1]]].filter(() => dz > 0).map(([p, q]) => seg(cube, p, q, B));
+    const e3 = [[[0, 1, c], [0, b - 1, c]], [[a, 1, c], [a, b - 1, c]], [[a, 1, 0], [a, b - 1, 0]]].filter(() => dy > 0).map(([p, q]) => seg(cube, p, q, G));
+    const one = 2 * (dx * dz) + 2 * (dx * dy) + 2 * (dy * dz), two = 4 * dx + 4 * dy + 4 * dz;
+    return {
+      given: ['쌓기나무를 직육면체 모양으로 쌓음', `가로 ${a}개 · 세로 ${b}개 · 높이 ${c}개`, '바닥면을 포함한 모든 면에 색칠'],
+      ask: '한 면과 두 면이 색칠된 쌓기나무의 수',
+      steps: [
+        st('한 면만 색칠된 것은 각 면에서 가장자리를 뺀 안쪽 칸이에요. 앞면부터 세요.', `앞·뒤 면의 안쪽 = (${a}−2)×(${c}−2)×2면 = ${2 * dx * dz}개`, [f.front, hand(52, 50, `${dx}×${dz}`, G, 15)], [], ''),
+        st('위·아래 면과 양옆 면의 안쪽 칸도 세요.', one - 2 * dx * dz === 0 ? '위·아래·양옆 면의 안쪽 = 0개' : `위·아래·양옆 면의 안쪽 = ${2 * dx * dy}+${2 * dy * dz} = ${2 * dx * dy + 2 * dy * dz}개`, [f.top, f.right], [], ''),
+        st('두 면이 색칠된 것은 모서리에 있는 쌓기나무 중 꼭짓점을 뺀 것이에요. 가로 모서리부터 세요.', `가로 모서리 4개 = (${a}−2)×4 = ${4 * dx}개`, e1, [], ''),
+        st('높이 모서리도 세요.', `높이 모서리 4개 = (${c}−2)×4 = ${4 * dz}개`, e2, [], ''),
+        st('세로 모서리도 세요.', `세로 모서리 4개 = (${b}−2)×4 = ${4 * dy}개`, e3, [], ''),
+        st('한 면과 두 면이 색칠된 것의 수를 정리해요.', `한 면 = ${one}개 · 두 면 = ${[4 * dx, 4 * dz, 4 * dy].filter(Boolean).join('+')} = ${two}개`, [], ['각각 구하여라', '각각 몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['각각 구하여라', '각각 몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-43-original'] = cuboidBoard('p43', 'g43', [4, 2, 3], '직육면체 모양으로 쌓은 후', '한 면 4개, 두 면 12개');
+  ORIG['6-2s-u3-practice-45-original'] = cuboidBoard('p45', 'g45', [5, 3, 3], '쌓기나무 45개', '한 면 14개, 두 면 20개');
+
+  // 쌓기나무 모양의 색칠된 면 수 표(바닥면 포함)
+  const faceCounts = (h) => {
+    const R2 = h.length, C2 = h[0].length, at = (r, c) => (r >= 0 && r < R2 && c >= 0 && c < C2 ? h[r][c] : 0), out = [];
+    for (let r = 0; r < R2; r += 1) for (let c = 0; c < C2; c += 1) for (let z = 1; z <= h[r][c]; z += 1) {
+      let n = (z === h[r][c] ? 1 : 0) + (z === 1 ? 1 : 0);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { if (at(r + dr, c + dc) < z) n += 1; });
+      out.push({ r, c, z, n });
+    }
+    return out;
+  };
+  const paintTableBoard = (id, h, needle, freqWant, topSize) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), iso = isoOf(svg, id);
+    if (!iso || !hasText(prompt, needle) || compact(question?.answer) !== compact(freqWant.join(', '))) return null;
+    const list = faceCounts(h), freq = [0, 1, 2, 3, 4, 5].map(n => list.filter(x => x.n === n).length);
+    if (freq.join() !== freqWant.join()) return null;
+    const cells = [0, 1, 2, 3, 4, 5].map(i => cellBox(svg, 'table', 0, i) || (() => { const node = svg.querySelector(`rect[data-g="table"][data-c="${i}"]`); if (!node) return null; const x = num(node, 'x'), y = num(node, 'y'), w = num(node, 'width'), hh = num(node, 'height'); return { x, y, w, h: hh, cx: x + w / 2, cy: y + hh / 2 }; })());
+    if (cells.some(cell => !cell)) return null;
+    const maxZ = Math.max(...h.flat()), layerLine = k => { const ls = list.filter(x => x.z === k), f = [1, 2, 3, 4, 5].map(n => [n, ls.filter(x => x.n === n).length]).filter(x => x[1]); return `${k}층 ${ls.length}개 = ${f.map(([n, m]) => `${n}면 ${m}개`).join(' · ')}`; };
+    const tops = list.filter(x => x.z === h[x.r][x.c]).map(x => { const [px, py] = iso.top(x.r, x.c, x.z); return hand(px, py + 5, x.n, B, topSize); });
+    const fill = freq.map((v, i) => hand(cells[i].cx, cells[i].cy + 6, v, R, 18));
+    const layerSum = Array.from({ length: maxZ }, (_, i) => list.filter(x => x.z === i + 1).length).join('+');
+    const steps = [st('층마다 쌓기나무가 몇 개인지 세요. 맨 위 면에 보이는 쌓기나무의 칠해진 면 수도 써 봐요.', `층별 쌓기나무 = ${layerSum} = ${list.length}개`, tops, [], '')];
+    for (let k = 1; k <= maxZ; k += 1) steps.push(st(`${k}층 쌓기나무마다 바닥 또는 윗면, 가려지지 않은 옆면을 세어요.`, layerLine(k), [], [], ''));
+    steps.push(st('칠해진 면 수가 같은 것끼리 모아 표에 써넣어요.', `면 수별 = ${freq.map((v, i) => (v ? `${i}면 ${v}개` : null)).filter(Boolean).join('·')}`, fill, [], ''));
+    return { given: ['쌓기나무로 쌓은 모양', '바닥면을 포함한 모든 면에 색칠'], ask: '색칠된 면의 수가 같은 쌓기나무의 개수', steps, answerStep: { ops: fill, hl: [] }, answerInPrompt: true, boardAnswer: '표의 빈 칸에 알맞은 수 써넣기' };
+  };
+  ORIG['6-2s-u3-practice-46-original'] = paintTableBoard('p46', [[4, 2], [3, 2], [0, 2]], '13개의 쌓기나무', [0, 0, 4, 5, 3, 1], 12);
+  ORIG['6-2s-u3-practice-47-original'] = paintTableBoard('p47', [[1, 1, 1, 1, 1], [1, 2, 2, 2, 1], [1, 2, 3, 2, 1], [1, 2, 2, 2, 1], [1, 1, 1, 1, 1]], '초록색을 칠하였다', [1, 9, 4, 16, 4, 1], 9);
 })(window);

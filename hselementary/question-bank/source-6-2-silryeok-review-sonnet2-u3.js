@@ -13,6 +13,7 @@
   const entries = originalsApi.entries;
   const reasonSelf = "2026-12-14 실력 원본을 확대해 지문·도식을 다시 읽고 독립 계산해, 책의 필기 답과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const reasonKey = "2026-12-14 실력 원본을 확대해 읽고 독립 계산했으며, 지문·그림이 완전히 같은 경시판 필기와 책의 필기 모양이 모두 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
+  const reasonIso = "2026-12-14 실력 원본의 입체 그림을 확대해 쌓기나무 위치·층수·보이는 면을 다시 읽고 코드로 전수 계산했으며, 책의 필기 답(필기 모눈·표·계산)과 일치해 원문 고정으로 활성화했습니다. 공식 출판사 답안지는 미확인.";
   const rows = [
     ["6-2s-u3-practice-3-original", reasonSelf],
     ["6-2s-u3-practice-8-original", reasonKey],
@@ -29,7 +30,15 @@
     ["6-2s-u3-practice-49-original", reasonSelf],
     ["6-2s-u3-practice-50-original", reasonSelf],
     ["6-2s-u3-practice-36-original", reasonSelf],
-    ["6-2s-u3-practice-37-original", reasonSelf]
+    ["6-2s-u3-practice-37-original", reasonSelf],
+    ["6-2s-u3-practice-1-original", reasonIso],
+    ["6-2s-u3-practice-5-original", reasonIso],
+    ["6-2s-u3-practice-15-original", reasonIso],
+    ["6-2s-u3-practice-18-original", reasonIso],
+    ["6-2s-u3-practice-43-original", reasonIso],
+    ["6-2s-u3-practice-45-original", reasonIso],
+    ["6-2s-u3-practice-46-original", reasonIso],
+    ["6-2s-u3-practice-47-original", reasonIso]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,
