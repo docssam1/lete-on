@@ -12,10 +12,10 @@
   const entries = root.HSE_SILRYEOK_SONNET2_U6_ENTRIES;
   if (!entries) throw new Error("6단원 2차 검수 원문 등록 파일을 먼저 불러와야 합니다.");
 
+  const userConfirmedIds = new Set(["6-2s-u6-practice-13-original", "6-2s-u6-practice-39-original", "6-2s-u6-practice-40-original", "6-2s-u6-practice-42-original", "6-2s-u6-practice-44-original", "6-2s-u6-practice-47-original", "6-2s-u6-practice-52-original", "6-2s-u6-practice-54-original", "6-2s-u6-practice-65-original", "6-2s-u6-practice-67-original", "6-2s-u6-practice-71-original", "6-2s-u6-e1-example-3"]);
+  const userConfirmedReason = "사용자 원본 판독 확인: 사용자가 원본 그림과 지문을 직접 보고 읽기를 정했고, 그에 맞춰 원문·그림을 등록해 독립 계산으로 확인했습니다. 공식 출판사 답안지는 미확인.";
   const lockedReasons = {
     "6-2s-u6-practice-4-original": "확인 필요: 입체도형이 원기둥이 아닌 이유를 문장으로 설명하는 서술형 응답이라 응답 형식이 정해지지 않아 잠금을 유지합니다.",
-    "6-2s-u6-practice-39-original": "확인 필요: 가 그림의 ㉠ 표시가 어두운 칠에 덮여 어느 길이를 가리키는지 읽을 수 없어 잠금을 유지합니다.",
-    "6-2s-u6-e1-example-3": "확인 필요: 그림의 8cm 표시가 밑면의 반지름인지 지름인지 확정하지 못해 독립 계산을 정할 수 없어 잠금을 유지합니다. 다른 판에는 같은 문제가 없습니다.",
     "6-2s-u6-e3-example-2": "확인 필요: 회전체의 가운데 부분 치수 표시가 그림에서 읽히지 않아 단면 도형을 확정하지 못해 잠금을 유지합니다. 다른 판에 같은 문제가 없습니다.",
     "6-2s-u6-e3-example-3": "확인 필요: 그림 속 길이 표시가 어느 선분을 가리키는지 확정하지 못해 독립 계산을 정할 수 없어 잠금을 유지합니다. 다른 판에는 같은 문제가 없습니다.",
     "6-2s-u6-e3-example-4": "확인 필요: 지문과 치수를 확인하고 독립 계산했으나 책의 필기 답 중 둘째 값이 독립 계산과 달라 잠금을 유지합니다. 다른 판에는 같은 문제가 없습니다.",
@@ -23,20 +23,10 @@
     "6-2s-u6-e4-example-1": "확인 필요: 전개도의 길이 표시 대응을 확정하지 못했고 책의 필기 풀이가 독립 계산과 달라 잠금을 유지합니다. 다른 판에는 같은 문제가 없습니다.",
     "6-2s-u6-e3-example-1": "확인 필요: 인쇄 그림의 회전 전 평면도형(겹친 두 삼각형)과 회전 후 겨냥도의 겹침을 필기와 분리해 입체도형의 모양을 확정하지 못해 잠금을 유지합니다.",
     "6-2s-u6-e3-mission-1": "확인 필요: 인쇄된 입체도형의 안쪽 구조가 필기선에 가려 돌리기 전 평면도형의 모양을 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-44-original": "확인 필요: 그릇 모양 회전체의 윗면 가운데 구멍이 아래까지 뚫려 있는지 인쇄 그림에서 확정하지 못해 구하는 단면의 모양을 정할 수 없어 잠금을 유지합니다.",
-    "6-2s-u6-practice-47-original": "확인 필요: 아래 회전체의 한 부분 높이 표시가 그림의 그늘에 가려 읽을 수 없고 필기 답과 필기 계산이 서로 달라 잠금을 유지합니다.",
-    "6-2s-u6-practice-52-original": "확인 필요: 그림의 길이 표시와 점 이름이 흐리고 책의 필기 풀이가 지워지고 다시 쓰여 마지막 식을 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-54-original": "확인 필요: 그림의 두 15cm 표시와 8cm 표시가 각각 높이·모선·반지름 중 무엇을 가리키는지 그림만으로 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-65-original": "확인 필요: 원주율의 값이 필기 동그라미에 가려 읽을 수 없고 책의 필기 답이 두 가지로 적혀 있어 잠금을 유지합니다.",
-    "6-2s-u6-practice-67-original": "확인 필요: 그림의 15cm 표시가 높이인지 모선인지 확정하지 못하고 원본에 지워진 표시가 있어 잠금을 유지합니다.",
-    "6-2s-u6-practice-71-original": "확인 필요: 책의 필기 답이 두 가지로 적혀 있고 큰 원기둥에서 뺀 두 구멍의 깊이를 가리키는 길이 표시를 그림에서 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-13-original": "확인 필요: 그림의 6cm 표시가 정육면체의 한 변인지 원기둥의 반지름인지 인쇄 그림만으로 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-40-original": "확인 필요: 구 그림에 지름이 아닌 길이 표시가 함께 있어 구하는 둘레의 기준을 그림에서 확정하지 못해 잠금을 유지합니다.",
-    "6-2s-u6-practice-42-original": "확인 필요: 책에 필기 답 상자가 서로 다른 두 개 적혀 있어 독립 계산과 다른 필기가 남아 있어 잠금을 유지합니다."
   };
 
   const items = [
-    ...Object.keys(entries).map(sourceItemId => ({ sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: entries[sourceItemId].contract || "single-value", reason: openReason })),
+    ...Object.keys(entries).map(sourceItemId => ({ sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: entries[sourceItemId].contract || "single-value", reason: userConfirmedIds.has(sourceItemId) ? userConfirmedReason : openReason })),
     ...Object.keys(lockedReasons).map(sourceItemId => ({ sourceItemId, candidateTypeId: null, sourceReadable: null, verified: false, independent: false, handwriting: "unclear", contract: "single-value", reason: lockedReasons[sourceItemId] }))
   ];
 
