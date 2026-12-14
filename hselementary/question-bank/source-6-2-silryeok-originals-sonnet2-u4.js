@@ -422,6 +422,72 @@
       answer: "1470m²",
       solution: "<p>가의 넓이는 5600×30/100=1680m²이다. 나와 다의 넓이의 합은 5600-1680=3920m²이다. 나의 넓이는 3920×3/8=1470m²이다.</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u4-practice-96-original": {
+      prompt: "<p>고수네 논에서 쌀을 2800kg 생산했다. 그중 <span class=\"math-fraction\" role=\"img\" aria-label=\"14분의 3\"><span>3</span><span>14</span></span>을 이웃들과 나누어 먹고 나머지를 시장과 마트에 2 : <span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 2분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>의 비로 판매하려고 한다. 시장용은 10kg에 32000원이고, 마트용은 5kg에 29000원이다. 시장과 마트에 판매되는 쌀의 총금액은 얼마인가?</p>",
+      answer: "1068만 원",
+      solution: "<p>이웃들과 나눈 쌀은 2800×<span class=\"math-fraction\" role=\"img\" aria-label=\"14분의 3\"><span>3</span><span>14</span></span>=600kg이므로 판매할 쌀은 2800-600=2200kg이다. 2:<span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 2분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>=2:<span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 7\"><span>7</span><span>2</span></span>=4:7이므로 시장에 2200×<span class=\"math-fraction\" role=\"img\" aria-label=\"11분의 4\"><span>4</span><span>11</span></span>=800kg, 마트에 2200×<span class=\"math-fraction\" role=\"img\" aria-label=\"11분의 7\"><span>7</span><span>11</span></span>=1400kg을 판다. 시장은 1kg에 3200원이므로 800×3200=2560000원, 마트는 1kg에 5800원이므로 1400×5800=8120000원이다. 따라서 총금액은 2560000+8120000=10680000원, 즉 1068만 원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-104-original": {
+      prompt: "<p>성준이가 지난달 시험에서 받은 수학 점수와 사회 점수의 합은 149점이었다. 이번 달 시험에서 사회 점수는 지난달과 같고, 수학 점수는 지난달보다 13점 올라 수학과 사회의 점수의 비가 14:13이 되었다. 이번 달 시험에서 성준이의 수학 점수는 몇 점인가?</p>",
+      answer: "84점",
+      solution: "<p>이번 달 수학 점수와 사회 점수의 합은 149+13=162점이다. 비의 합이 14+13=27이므로 비의 1은 162÷27=6점이다. 이번 달 수학 점수는 14×6=84점이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-105-original": {
+      prompt: "<p>연필과 볼펜을 합하여 33자루를 사고 14100원을 지불했다. 산 연필 수와 볼펜 수의 비는 4:7이고 연필 한 자루의 가격과 볼펜 한 자루의 가격의 비는 3:5이다. 연필 한 자루의 가격은 얼마인지 구하여라.</p>",
+      answer: "300원",
+      solution: "<p>연필은 33×4/11=12자루, 볼펜은 33×7/11=21자루이다. 연필 한 자루의 값을 3×□원, 볼펜 한 자루의 값을 5×□원이라 하면 12×3×□+21×5×□=14100, 141×□=14100이므로 □=100이다. 연필 한 자루의 가격은 3×100=300원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-106-original": {
+      prompt: "<p>㉮ 톱니바퀴가 60번 도는 동안 ㉯ 톱니바퀴는 75번 돌고, ㉯ 톱니바퀴가 54번 도는 동안 ㉰ 톱니바퀴는 72번 돈다. ㉮, ㉯, ㉰ 톱니바퀴의 톱니 수의 합이 384개일 때, ㉯ 톱니바퀴의 톱니 수를 구하여라.</p>",
+      answer: "128개",
+      solution: "<p>맞물린 톱니바퀴는 도는 횟수의 비가 톱니 수의 비의 거꾸로이다. ㉮:㉯=75:60=5:4, ㉯:㉰=72:54=4:3이다. ㉯가 같은 4이므로 ㉮:㉯:㉰=5:4:3이다. 비의 합이 12이므로 ㉯의 톱니 수는 384×4/12=128개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-108-original": {
+      prompt: "<p>깊이가 같은 수영장에 두 막대를 수직으로 세웠더니 각각 막대의 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 4\"><span>4</span><span>5</span></span>, <span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>가 물에 잠겼다. 두 막대의 길이의 합이 1470cm라면 수영장의 깊이는 몇 m인가?</p>",
+      answer: "6m",
+      solution: "<p>물의 깊이를 □cm라 하면 첫째 막대의 길이는 □÷<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 4\"><span>4</span><span>5</span></span>=□×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 5\"><span>5</span><span>4</span></span>, 둘째 막대의 길이는 □÷<span class=\"math-fraction\" role=\"img\" aria-label=\"6분의 5\"><span>5</span><span>6</span></span>=□×<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 6\"><span>6</span><span>5</span></span>이다. 두 길이의 합은 □×(<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 5\"><span>5</span><span>4</span></span>+<span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 6\"><span>6</span><span>5</span></span>)=□×<span class=\"math-fraction\" role=\"img\" aria-label=\"20분의 49\"><span>49</span><span>20</span></span>=1470이므로 □=1470×<span class=\"math-fraction\" role=\"img\" aria-label=\"49분의 20\"><span>20</span><span>49</span></span>=600cm, 즉 6m이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-109-original": {
+      prompt: "<p>어느 공장에서 만든 탁구공을 상자에 담았더니 흰색 탁구공과 주황색 탁구공의 비가 5:6이었다. 그중 흰색 탁구공 몇 개가 불량품이어서 판매 가능한 탁구공은 흰색 탁구공과 주황색 탁구공의 비가 4:5이고 모두 216개가 되었다. 불량품은 몇 개인가?</p>",
+      answer: "4개",
+      solution: "<p>판매 가능한 탁구공 216개를 4:5로 나누면 흰색은 216×4/9=96개, 주황색은 216×5/9=120개이다. 주황색은 불량품이 아니므로 처음에도 120개이다. 처음 흰색과 주황색의 비가 5:6이므로 처음 흰색은 120×5/6=100개이다. 불량품은 100-96=4개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-110-original": {
+      prompt: "<p>수현이는 연필을 96자루, 소현이는 64자루 가지고 있다. 수현이가 소현이에게 연필 몇 자루를 주었더니 두 사람이 가지고 있는 연필 개수의 비가 11:9가 되었다. 수현이가 소현이에게 준 연필은 몇 자루인가?</p>",
+      answer: "8자루",
+      solution: "<p>연필을 주고받아도 합은 96+64=160자루로 같다. 준 뒤 수현이의 연필은 160×11/20=88자루이다. 수현이가 준 연필은 96-88=8자루이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-113-original": {
+      prompt: "<p>㉮ 회사는 1200만 원, ㉯ 회사는 ㉮ 회사가 투자한 금액의 <span class=\"math-mixed-number\" role=\"img\" aria-label=\"3와 4분의 1\"><span>3</span><span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 1\"><span>1</span><span>4</span></span></span>배를 투자하여 얻은 이익금을 투자한 금액의 비로 나누어 각 회사의 투자금과 함께 돌려받기로 하였다. 전체 돌려받는 금액이 5950만 원일 때, ㉮ 회사가 돌려받을 금액은 얼마인지 구하여라.</p>",
+      answer: "1400만 원",
+      solution: "<p>㉯ 회사가 투자한 금액은 1200×<span class=\"math-fraction\" role=\"img\" aria-label=\"4분의 13\"><span>13</span><span>4</span></span>=3900만 원이다. 두 회사가 투자한 금액의 합은 1200+3900=5100만 원이므로 이익금은 5950-5100=850만 원이다. 이익금은 투자한 금액의 비 1200:3900=4:13으로 나누므로 ㉮ 회사의 이익금은 850×<span class=\"math-fraction\" role=\"img\" aria-label=\"17분의 4\"><span>4</span><span>17</span></span>=200만 원이다. ㉮ 회사가 돌려받을 금액은 1200+200=1400만 원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-115-original": {
+      prompt: "<p>어떤 학원의 학원생 선발 시험에서 합격 기준 점수가 60점이면 합격생과 불합격생의 비가 2:3이고, 55점이면 합격생은 18명이 더 늘어 합격생과 불합격생의 비는 4:3이 된다. 합격 기준 점수가 55점일 때 합격생의 수를 구하여라.</p>",
+      answer: "60명",
+      solution: "<p>응시생 전체의 수는 변하지 않는다. 기준이 60점일 때 합격생은 전체의 2/5이고, 55점일 때 합격생은 전체의 4/7이다. 전체를 □명이라 하면 □×4/7-□×2/5=18이고 □×6/35=18이므로 □=105명이다. 55점일 때 합격생은 105×4/7=60명이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-116-original": {
+      prompt: "<p>빨간 구슬, 파란 구슬, 노란 구슬을 합하여 30개를 사고 그 값으로 11680원을 내었다. 빨간 구슬, 파란 구슬, 노란 구슬의 수의 비는 5:7:3이고, 빨간 구슬, 파란 구슬, 노란 구슬 한 개씩의 값의 비는 9:8:15라면 빨간 구슬 한 개의 값은 얼마인가?</p>",
+      answer: "360원",
+      solution: "<p>구슬 30개를 5:7:3으로 나누면 빨간 구슬 10개, 파란 구슬 14개, 노란 구슬 6개이다. 구슬 한 개의 값을 9×□원, 8×□원, 15×□원이라 하면 10×9×□+14×8×□+6×15×□=11680이다. 90×□+112×□+90×□=292×□=11680이므로 □=40이다. 빨간 구슬 한 개의 값은 9×40=360원이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u4-practice-118-original": {
+      prompt: "<p>장미, 튤립, 국화를 섞어서 (가), (나), (다) 3개의 꽃다발을 만들었다. (가)와 (나) 꽃다발의 꽃의 수의 비는 5:4, (나)와 (다)의 꽃다발의 꽃의 수의 비는 3:4이고, (나)와 (다) 꽃다발의 꽃을 합하면 56송이이다. (가)와 (나) 꽃다발의 꽃을 합하여 만든 (라) 꽃다발에서는 장미, 튤립, 국화 수의 연비가 1 : <span class=\"math-mixed-number\" role=\"img\" aria-label=\"1와 2분의 1\"><span>1</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span> : 2일 때, (라) 꽃다발의 장미, 튤립, 국화의 수를 각각 구하여라.</p>",
+      answer: "장미 12송이, 튤립 18송이, 국화 24송이",
+      solution: "<p>(나)를 24로 맞추면 (가):(나)=5:4=30:24, (나):(다)=3:4=24:32이므로 (가):(나):(다)=30:24:32이다. (나)와 (다)의 합 24+32=56이 56송이이므로 비의 1은 1송이이다. (가)는 30송이, (나)는 24송이이고 (라)는 30+24=54송이이다. (라)의 연비 1:<span class=\"math-mixed-number\" role=\"img\" aria-label=\"1와 2분의 1\"><span>1</span><span class=\"math-fraction\" role=\"img\" aria-label=\"2분의 1\"><span>1</span><span>2</span></span></span>:2=2:3:4이므로 장미 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 2\"><span>2</span><span>9</span></span>=12송이, 튤립 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 3\"><span>3</span><span>9</span></span>=18송이, 국화 54×<span class=\"math-fraction\" role=\"img\" aria-label=\"9분의 4\"><span>4</span><span>9</span></span>=24송이이다.</p>",
+      resultContract: "multi-part"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
