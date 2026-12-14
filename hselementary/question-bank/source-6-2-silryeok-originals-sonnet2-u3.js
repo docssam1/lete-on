@@ -303,6 +303,34 @@
     };
   })();
 
+  // ---- 확인학습 36·37번: 규칙에 따라 쌓은 모양을 위에서 본 그림(수)의 합 ----
+  (function () {
+    const fig36 = n => [[0, 1, 2 * n - 1], [0, 2, 1], [1, 0, 2 * n], [1, 1, 3], [1, 2, n], [1, 3, 4 * n]];
+    const sums36 = [1, 2, 3, 4].map(n => fig36(n).reduce((a, c) => a + c[2], 0));
+    if (sums36.join() !== "12,21,30,39") throw new Error("확인학습 36번 계산 불일치");
+    const body36 = [1, 2, 3].map((n, i) => topShape(`f${n}`, 20 + i * 190, 30, fig36(n), 38, "#fff")).join("") + text(612, 95, "……", 22);
+    entries["6-2s-u3-practice-36-original"] = {
+      prompt: P("규칙에 따라 쌓기나무를 쌓은 후 위에서 본 그림 위에 □ 안에 있는 수만큼 쌓기나무를 쌓으려고 한다. 네 번째에 올 모양을 만들기 위해서는 쌓기나무가 몇 개 필요한가?")
+        + svg("0 0 650 120", "위에서 본 그림 위에 쌓을 쌓기나무의 수를 쓴 첫째부터 셋째 모양", body36, 650, "p36"),
+      answer: "39개",
+      solution: P("첫째 모양은 1+1+2+3+1+4 = 12개, 둘째 모양은 3+1+4+3+2+8 = 21개, 셋째 모양은 5+1+6+3+3+12 = 30개로 9개씩 늘어난다.")
+        + P("네 번째 모양은 셋째보다 9개 더 필요하므로 30+9 = 39개이다."),
+      contract: "single-value"
+    };
+    const fig37 = n => [[0, 0, 3 * n], [0, 1, 3], [1, 0, n], [1, 1, 2 * n + 2]];
+    const sums37 = [1, 2, 3, 4, 5].map(n => fig37(n).reduce((a, c) => a + c[2], 0));
+    if (sums37.join() !== "11,17,23,29,35") throw new Error("확인학습 37번 계산 불일치");
+    const body37 = [1, 2, 3, 4].map((n, i) => topShape(`f${n}`, 20 + i * 150, 20, fig37(n), 44, "#fff")).join("") + text(628, 70, "……", 22);
+    entries["6-2s-u3-practice-37-original"] = {
+      prompt: P("규칙에 따라 쌓기나무를 쌓은 후 위에서 본 그림 위에 □ 안에 있는 수만큼 쌓기나무를 쌓으려고 한다. 다섯 번째에 올 모양을 만들기 위해서는 쌓기나무가 몇 개 필요한가?")
+        + svg("0 0 660 125", "위에서 본 그림 위에 쌓을 쌓기나무의 수를 쓴 첫째부터 넷째 모양", body37, 660, "p37"),
+      answer: "35개",
+      solution: P("첫째 모양은 3+3+1+4 = 11개, 둘째 모양은 6+3+2+6 = 17개, 셋째 모양은 9+3+3+8 = 23개, 넷째 모양은 12+3+4+10 = 29개로 6개씩 늘어난다."),
+      contract: "single-value"
+    };
+    entries["6-2s-u3-practice-37-original"].solution += P("다섯 번째 모양은 넷째보다 6개 더 필요하므로 29+6 = 35개이다.");
+  })();
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;

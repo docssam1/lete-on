@@ -327,4 +327,39 @@
       answerStep: { ops: [], hl: ['각각 구하여라'] }
     };
   };
+
+  /* ---------- 확인학습 36·37번: 규칙에 따라 쌓은 모양의 쌓기나무 수 ---------- */
+  const sumBoard = (id, needle, names, answer, step, askHl, last) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id);
+    if (!svg || compact(question?.answer) !== answer || !hasText(prompt, needle)) return null;
+    const figs = names.map(name => gridCells(svg, name));
+    if (figs.some(cells => !cells.length)) return null;
+    const sums = figs.map(cells => cells.reduce((a, cell) => a + cell.v, 0));
+    const box = cells => ({ x: Math.min(...cells.map(c => c.box.x)), y: Math.min(...cells.map(c => c.box.y)), w: Math.max(...cells.map(c => c.box.x + c.box.w)) - Math.min(...cells.map(c => c.box.x)), h: Math.max(...cells.map(c => c.box.y + c.box.h)) - Math.min(...cells.map(c => c.box.y)) });
+    const frame = (cells, col) => { const b = box(cells); return path(`M${b.x - 3} ${b.y - 3}H${b.x + b.w + 3}V${b.y + b.h + 3}H${b.x - 3}Z`, col, 2.3); };
+    const label = (cells, s, col) => { const b = box(cells); return hand(b.x + b.w / 2, b.y + b.h + 20, s, col, 14); };
+    const cols = [B, G, R];
+    return {
+      given: ['규칙에 따라 쌓은 모양을 위에서 본 그림', '□ 안의 수 = 그 자리에 쌓을 쌓기나무의 수'],
+      ask: last.ask,
+      steps: [
+        st('각 모양의 □ 안의 수를 모두 더해 쌓기나무의 수를 구해요.', last.l1(sums), [...figs.flatMap((cells, i) => [frame(cells, cols[i % 3]), label(cells, `${sums[i]}개`, cols[i % 3])])], [], ''),
+        st('모양이 하나 늘 때마다 몇 개씩 늘어나는지 찾아요.', last.l2(sums), [], [], ''),
+        st(step, last.l3(sums), [], askHl, '')
+      ],
+      answerStep: { ops: [], hl: askHl }
+    };
+  };
+  ORIG['6-2s-u3-practice-36-original'] = sumBoard('p36', '네 번째에 올 모양', ['f1', 'f2', 'f3'], '39개', '네 번째 모양은 셋째 모양에서 9개 더 필요해요.', ['몇 개 필요한가'], {
+    ask: '네 번째 모양에 필요한 쌓기나무의 수',
+    l1: s => `첫째 = ${s[0]}개 · 둘째 = ${s[1]}개 · 셋째 = ${s[2]}개`,
+    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 9개 (셋째도 ${s[2]}−${s[1]} = 9개)`,
+    l3: s => `네 번째 쌓기나무 = ${s[2]}+9 = 39개`
+  });
+  ORIG['6-2s-u3-practice-37-original'] = sumBoard('p37', '다섯 번째에 올 모양', ['f1', 'f2', 'f3', 'f4'], '35개', '다섯 번째 모양은 넷째 모양에서 6개 더 필요해요.', ['몇 개 필요한가'], {
+    ask: '다섯 번째 모양에 필요한 쌓기나무의 수',
+    l1: s => `첫째 = ${s[0]}개 · 둘째 = ${s[1]}개 · 셋째 = ${s[2]}개 · 넷째 = ${s[3]}개`,
+    l2: s => `늘어나는 수 = ${s[1]}−${s[0]} = 6개 (넷째도 ${s[3]}−${s[2]} = 6개)`,
+    l3: s => `다섯 번째 쌓기나무 = ${s[3]}+6 = 35개`
+  });
 })(window);
