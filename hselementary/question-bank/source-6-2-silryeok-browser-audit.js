@@ -224,6 +224,7 @@ withServer(async base => {
         else reviewItems.push(review);
       }
       for (const review of HSE_SILRYEOK_SONNET_U12?.items || []) {
+      for (const review of HSE_SILRYEOK_SONNET_U4?.items || []) {
         const index = reviewItems.findIndex(item => item.sourceItemId === review.sourceItemId);
         if (index >= 0) reviewItems[index] = review;
         else reviewItems.push(review);
@@ -750,6 +751,7 @@ withServer(async base => {
       const reviews = HSE_SILRYEOK_BATCH21?.items || [];
       const held = reviews.filter(review => review.sourceReadable === false);
       return { total: reviews.length, held: held.length, allLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
         const type = types.find(item => item.sourceItemId === review.sourceItemId);
         return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
           && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -803,6 +805,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -819,6 +822,7 @@ withServer(async base => {
         total: reviews.length,
         held: held.length,
         allLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type)
             && !HSE_GENERATORS.generate(type, 3, 0, 1, 0) && HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId] === undefined);
@@ -842,9 +846,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -869,9 +874,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -896,9 +902,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -923,9 +930,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -1080,9 +1088,10 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
-          const laterRelease = HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
+          const laterRelease = HSE_SILRYEOK_SONNET_U4?.items.find(item => item.verified && item.sourceItemId === review.sourceItemId) || HSE_SILRYEOK_BATCH30?.items.find(item => item.sourceItemId === review.sourceItemId);
           if (laterRelease?.verified) return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
             && (review.sourceReadable === false ? type.fixedOriginalRegistered === false && original === undefined
@@ -1108,6 +1117,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact === true && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1128,6 +1138,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1148,6 +1159,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1233,6 +1245,7 @@ withServer(async base => {
           return Boolean(type && !type.reviewLocked && type.fixedOriginalOnly && original?.sourceExact && original.answer && original.solution);
         }),
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(candidate => candidate.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
@@ -1254,6 +1267,7 @@ withServer(async base => {
         held: held.length,
         unreadable: reviews.filter(review => review.sourceReadable === false).length,
         heldLocked: held.every(review => {
+          if (window.HSE_SILRYEOK_SONNET_U4?.items.some(item => item.verified && item.sourceItemId === review.sourceItemId)) return true;
           const type = types.find(item => item.sourceItemId === review.sourceItemId);
           const original = HSE_TEXTBOOK_ORIGINALS?.[review.sourceItemId];
           return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
