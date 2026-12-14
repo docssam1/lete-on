@@ -24,7 +24,10 @@
     ["6-2s-u3-practice-16-original", reasonSelf],
     ["6-2s-u3-practice-20-original", reasonSelf],
     ["6-2s-u3-practice-21-original", reasonSelf],
-    ["6-2s-u3-practice-22-original", reasonSelf]
+    ["6-2s-u3-practice-22-original", reasonSelf],
+    ["6-2s-u3-practice-48-original", reasonSelf],
+    ["6-2s-u3-practice-49-original", reasonSelf],
+    ["6-2s-u3-practice-50-original", reasonSelf]
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,

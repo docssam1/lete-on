@@ -249,6 +249,60 @@
     };
   })();
 
+  // ---- 겉면을 칠한 정육면체·직육면체를 등분한 문항(확인학습 48·49·50번) ----
+  // 등각 투영 격자 입체(가로 a, 세로 b, 높이 c칸). 앞·오른쪽·위 세 면에 격자를 그린다.
+  function gridCube(a, b, c, size, ox, oy, tag) {
+    const hh = Math.sqrt(3) * size / 2, d = size / 2, base = oy + b * d + c * size;
+    const v = (x, y, z) => [ox + (x + y) * hh, base + (x - y) * d - z * size];
+    const P3 = pts => pts.map(p => v(...p).map(n => n.toFixed(1)).join(",")).join(" ");
+    const face = (pts, fill) => `<polygon points="${P3(pts)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    let s = face([[0, 0, 0], [a, 0, 0], [a, 0, c], [0, 0, c]], "#fff") + face([[a, 0, 0], [a, b, 0], [a, b, c], [a, 0, c]], "#ececec") + face([[0, 0, c], [a, 0, c], [a, b, c], [0, b, c]], "#fff");
+    const line = (p, q) => `<path d="M${v(...p).map(n => n.toFixed(1)).join(" ")}L${v(...q).map(n => n.toFixed(1)).join(" ")}" stroke="${INK}" stroke-width="0.8" fill="none"/>`;
+    for (let i = 1; i < a; i += 1) s += line([i, 0, 0], [i, 0, c]) + line([i, 0, c], [i, b, c]);
+    for (let k = 1; k < c; k += 1) s += line([0, 0, k], [a, 0, k]) + line([a, 0, k], [a, b, k]);
+    for (let j = 1; j < b; j += 1) s += line([a, j, 0], [a, j, c]) + line([0, j, c], [a, j, c]);
+    return `<g data-gc="${tag}" data-a="${a}" data-b="${b}" data-c="${c}" data-size="${size}" data-ox="${ox}" data-base="${base.toFixed(2)}">${s}</g>`;
+  }
+  const paintCounts = (a, b, c) => {
+    const inner = x => Math.max(0, x - 2);
+    return {
+      zero: inner(a) * inner(b) * inner(c),
+      one: 2 * (inner(a) * inner(b) + inner(a) * inner(c) + inner(b) * inner(c)),
+      two: 4 * (inner(a) + inner(b) + inner(c))
+    };
+  };
+  (function () {
+    const n = paintCounts(10, 10, 10);
+    if (n.zero !== 512 || n.one !== 384 || n.zero + n.one !== 896) throw new Error("확인학습 48번 계산 불일치");
+    entries["6-2s-u3-practice-48-original"] = {
+      prompt: P("겉면이 모두 파란색으로 칠해진 정육면체를 다음 그림과 같이 가로, 세로, 높이를 모두 10등분 하여 작은 정육면체를 1000개 만들었다. 잘라져서 생긴 작은 정육면체 중에서 한 면만 파랗게 색칠된 것과 한 면도 색칠되지 않은 것을 합하면 모두 몇 개인가?")
+        + svg("0 0 320 300", "가로, 세로, 높이를 모두 10등분 한 정육면체", gridCube(10, 10, 10, 15, 20, 4, "g48"), 320, "p48"),
+      answer: "896개",
+      solution: P("한 면만 색칠된 작은 정육면체는 한 면의 가장자리를 뺀 (10−2)×(10−2) = 64개씩 6개 면이므로 64×6 = 384개이다.")
+        + P("한 면도 색칠되지 않은 작은 정육면체는 안쪽의 8×8×8 = 512개이다. 따라서 384+512 = 896개이다."),
+      contract: "single-value"
+    };
+    const m = paintCounts(5, 5, 5);
+    if (m.two !== 36) throw new Error("확인학습 49번 계산 불일치");
+    entries["6-2s-u3-practice-49-original"] = {
+      prompt: P("쌓기나무 125개로 한 면이 쌓기나무 25개인 정육면체를 완성하였다. 완성된 정육면체의 겉면에 파란색 물감을 모두 칠하였을 때 2개의 면에 색이 칠해진 쌓기나무는 모두 몇 개인가?")
+        + svg("0 0 260 190", "쌓기나무 125개로 만든 정육면체", gridCube(5, 5, 5, 20, 20, 6, "g49"), 260, "p49"),
+      answer: "36개",
+      solution: P("2개의 면에 색이 칠해진 쌓기나무는 모서리에 있는 쌓기나무 중 꼭짓점을 뺀 것이다. 한 모서리에 5−2 = 3개씩이고 모서리가 12개이므로 3×12 = 36개이다."),
+      contract: "single-value"
+    };
+    const q = paintCounts(3, 4, 5);
+    if (q.zero !== 6 || q.one !== 22) throw new Error("확인학습 50번 계산 불일치");
+    entries["6-2s-u3-practice-50-original"] = {
+      prompt: P("정육면체의 겉면에 페인트를 칠한 후 가로로 3등분, 세로로 4등분, 높이로 5등분 하였다. 이때, 생겨난 작은 직육면체들 중에서 어느 면에도 페인트가 칠해지지 않은 직육면체의 개수와 한 면에만 페인트가 칠해진 직육면체의 개수를 각각 구하여라.")
+        + svg("0 0 300 230", "가로 3등분, 세로 4등분, 높이 5등분 한 입체", gridCube(3, 4, 5, 26, 20, 6, "g50"), 300, "p50"),
+      answer: "안 칠해진 것 6개, 한 면만 칠해진 것 22개",
+      solution: P("어느 면에도 칠해지지 않은 것은 안쪽의 (3−2)×(4−2)×(5−2) = 1×2×3 = 6개이다.")
+        + P("한 면에만 칠해진 것은 각 면의 가장자리를 뺀 부분이다. 위·아래 면 (3−2)×(4−2)=2개씩 2면, 앞·뒤 면 (3−2)×(5−2)=3개씩 2면, 옆 두 면 (4−2)×(5−2)=6개씩 2면이므로 4+6+12 = 22개이다."),
+      contract: "ordered-pair"
+    };
+  })();
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;

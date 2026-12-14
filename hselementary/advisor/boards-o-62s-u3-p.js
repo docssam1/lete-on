@@ -253,4 +253,78 @@
       answerStep: { ops: [], hl: ['차는 몇 개'] }
     };
   };
+
+  /* ---------- 확인학습 48·49·50번: 등분한 입체의 칠해진 면 수 ---------- */
+  const gridCubeOf = (svg, tag) => {
+    const g = svg?.querySelector(`g[data-gc="${tag}"]`);
+    if (!g) return null;
+    const a = num(g, 'data-a'), b = num(g, 'data-b'), c = num(g, 'data-c'), size = num(g, 'data-size'), ox = num(g, 'data-ox'), base = num(g, 'data-base');
+    if (![a, b, c, size, ox, base].every(Number.isFinite)) return null;
+    const hh = Math.sqrt(3) * size / 2, d = size / 2;
+    const v = (x, y, z) => [ox + (x + y) * hh, base + (x - y) * d - z * size];
+    return { a, b, c, v };
+  };
+  const polyPath = (cube, pts, col, dash = '', fill = 0) => path(`M${pts.map(p => cube.v(...p).map(n => n.toFixed(1)).join(' ')).join('L')}Z`, col, 2.2, dash, fill);
+  const seg = (cube, p, q, col, w = 4.5) => path(`M${cube.v(...p).map(n => n.toFixed(1)).join(' ')}L${cube.v(...q).map(n => n.toFixed(1)).join(' ')}`, col, w);
+  const faceLabel = (cube, p, s, col, size = 15) => { const [x, y] = cube.v(...p); return hand(x, y + 5, s, col, size); };
+  // 안쪽 칸(가장자리를 뺀 부분) 다각형: 위·앞·오른쪽 면
+  const innerFaces = (cube, col, dash = '', fill = 0) => {
+    const { a, b, c } = cube;
+    return {
+      top: polyPath(cube, [[1, 1, c], [a - 1, 1, c], [a - 1, b - 1, c], [1, b - 1, c]], col, dash, fill),
+      front: polyPath(cube, [[1, 0, 1], [a - 1, 0, 1], [a - 1, 0, c - 1], [1, 0, c - 1]], col, dash, fill),
+      right: polyPath(cube, [[a, 1, 1], [a, b - 1, 1], [a, b - 1, c - 1], [a, 1, c - 1]], col, dash, fill)
+    };
+  };
+  ORIG['6-2s-u3-practice-48-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p48'), cube = gridCubeOf(svg, 'g48');
+    if (!cube || compact(question?.answer) !== '896개' || !hasText(prompt, '10등분', '1000개')) return null;
+    const f = innerFaces(cube, G, '', .22);
+    const inside = innerFaces(cube, B, '5 4', 0);
+    return {
+      given: ['겉면이 모두 파란색인 정육면체', '가로·세로·높이를 모두 10등분 → 작은 정육면체 1000개'],
+      ask: '한 면만 색칠된 것과 한 면도 색칠되지 않은 것의 합',
+      steps: [
+        st('한 면만 색칠된 것은 각 면에서 가장자리를 뺀 안쪽 칸이에요.', '한 면의 한 면만 색칠된 것 = (10−2)×(10−2) = 64개', [f.top, f.front, f.right, hand(52, 50, '8×8', G, 15)], [], ''),
+        st('정육면체에는 면이 여섯 개 있어요.', '한 면만 색칠된 것 = 64×6 = 384개', [f.top, f.front, f.right, hand(52, 50, '×6면', G, 15)], [], ''),
+        st('어느 면도 색칠되지 않은 것은 겉을 한 겹 벗긴 안쪽 정육면체예요.', '한 면도 색칠되지 않은 것 = 8×8×8 = 512개', [inside.top, inside.front, inside.right, hand(52, 50, '8×8×8', B, 15)], [], ''),
+        st('두 가지를 더해요.', '두 가지의 합 = 384+512 = 896개', [], ['모두 몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['모두 몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-49-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p49'), cube = gridCubeOf(svg, 'g49');
+    if (!cube || compact(question?.answer) !== '36개' || !hasText(prompt, '2개의 면에 색이')) return null;
+    const { a, b, c } = cube;
+    const edges = [[[1, 0, c], [a - 1, 0, c]], [[a, 1, c], [a, b - 1, c]], [[0, b, c], [a, b, c]].map(p => p).slice(0, 0), [[1, 0, 0], [a - 1, 0, 0]], [[a, 1, 0], [a, b - 1, 0]], [[a, 0, 1], [a, 0, c - 1]], [[0, 0, 1], [0, 0, c - 1]], [[a, b, 1], [a, b, c - 1]], [[0, 1, c], [0, b - 1, c]]].filter(e => e.length === 2);
+    const marks = edges.map(([p, q]) => seg(cube, p, q, R));
+    return {
+      given: ['쌓기나무 125개로 만든 정육면체(한 면 25개)', '겉면을 모두 파란색으로 칠함'],
+      ask: '2개의 면에 색이 칠해진 쌓기나무의 수',
+      steps: [
+        st('2개의 면에 색이 칠해진 것은 모서리에 있는 쌓기나무예요. 꼭짓점의 쌓기나무는 3개의 면이 칠해져요.', '한 모서리에서 2면만 칠해진 것 = 5−2 = 3개', [...marks, faceLabel(cube, [a / 2, 0, c + 0.2], '5−2=3', R, 14)], [], ''),
+        st('정육면체에는 모서리가 12개 있어요.', '2면만 칠해진 것 = 3×12 = 36개', [...marks], ['몇 개인가'], '')
+      ],
+      answerStep: { ops: [], hl: ['몇 개인가'] }
+    };
+  };
+  ORIG['6-2s-u3-practice-50-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p50'), cube = gridCubeOf(svg, 'g50');
+    if (!cube || !hasText(prompt, '3등분', '4등분', '5등분') || !String(question?.answer).includes('6개') || !String(question?.answer).includes('22개')) return null;
+    const { a, b, c } = cube;
+    const f = innerFaces(cube, G, '', .22), inside = innerFaces(cube, B, '5 4', 0);
+    return {
+      given: ['정육면체의 겉면에 페인트', '가로 3등분 · 세로 4등분 · 높이 5등분'],
+      ask: '어느 면에도 칠해지지 않은 것과 한 면에만 칠해진 것의 수',
+      steps: [
+        st('어느 면에도 칠해지지 않은 것은 겉을 한 겹 벗긴 안쪽 직육면체예요.', '칠해지지 않은 것 = (3−2)×(4−2)×(5−2) = 1×2×3 = 6개', [inside.top, inside.front, inside.right], [], ''),
+        st('한 면에만 칠해진 것은 각 면의 가장자리를 뺀 안쪽 칸이에요. 위·아래 면부터 세요.', '위·아래 면 = (3−2)×(4−2)×2면 = 4개', [f.top, faceLabel(cube, [a / 2, b / 2, c], '1×2', G, 13)], [], ''),
+        st('앞·뒤 면을 세요.', '앞·뒤 면 = (3−2)×(5−2)×2면 = 6개', [f.front, faceLabel(cube, [a / 2, 0, c / 2], '1×3', G, 13)], [], ''),
+        st('옆 두 면을 세요.', '옆 두 면 = (4−2)×(5−2)×2면 = 12개', [f.right, faceLabel(cube, [a, b / 2, c / 2], '2×3', G, 13)], [], ''),
+        st('세 가지를 모두 더해요.', '한 면에만 칠해진 것 = 4+6+12 = 22개', [], ['각각 구하여라'], '')
+      ],
+      answerStep: { ops: [], hl: ['각각 구하여라'] }
+    };
+  };
 })(window);
