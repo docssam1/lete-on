@@ -117,26 +117,49 @@
 
   /* Mission 4: 겹친 삼각형을 원본 그림 위에 비로 표시하고 백분율까지 적는다. */
   ORIG['6-2s-u4-t20'] = ({ question, prompt }) => {
-    const svg = prompt.querySelector('svg[viewBox="0 0 250 220"]');
-    const overlap = [...(svg?.querySelectorAll('path') || [])].some(path => (path.getAttribute('d') || '').replace(/\s/gu, '') === 'M128112L128194L216194Z');
+    const item = prompt.querySelector('.source6-original[data-source-item-id="6-2s-u4-e2-mission-4"]');
+    const p = item?.querySelector('p'), svg = item?.querySelector('svg[viewBox="0 0 250 220"]');
+    const triangle = svg?.querySelector('path[fill="url(#source62u4baseDots)"]');
     const square = svg?.querySelector('rect');
+    const overlap = svg?.querySelector('path[fill="url(#source62u4dots)"]');
+    const fractions = [...(p?.querySelectorAll('.math-fraction') || [])]
+      .map(node => [...node.children].map(child => compact(child.textContent)));
     const texts = [...(svg?.querySelectorAll('text') || [])].map(node => compact(node.textContent));
-    if (!svg || compact(question?.answer) !== '64%' || !overlap ||
-        Number(square?.getAttribute('x')) !== 128 || Number(square?.getAttribute('y')) !== 112 ||
-        !texts.includes(compact('㉮')) || !texts.includes(compact('㉯')) ||
-        !plain(prompt).includes(compact('넓이의비는8:3')) || !plain(prompt).includes(compact('겹쳐진부분의넓이는㉮의넓이의625'))) return null;
+    const trianglePath = (triangle?.getAttribute('d') || '').replace(/\s/gu, '');
+    const overlapPath = (overlap?.getAttribute('d') || '').replace(/\s/gu, '');
+    const rightAngle = [...(svg?.querySelectorAll('path[fill="none"]') || [])]
+      .some(path => (path.getAttribute('d') || '').replace(/\s/gu, '') === 'M34184H44V194');
+    if (!item || !p || !svg || compact(question?.answer) !== '64%' ||
+        !plain(p).includes(compact('직각삼각형 ㉮와 정사각형 ㉯의 넓이의 비는 8:3')) ||
+        fractions.length !== 1 || fractions[0][0] !== '6' || fractions[0][1] !== '25' ||
+        trianglePath !== 'M3418L34194L174194Z' ||
+        Number(square?.getAttribute('x')) !== 92 || Number(square?.getAttribute('y')) !== 112 ||
+        Number(square?.getAttribute('width')) !== 82 || Number(square?.getAttribute('height')) !== 82 ||
+        overlapPath !== 'M92112L108.75112L174194L92194Z' || !rightAngle ||
+        !texts.includes(compact('㉮')) || !texts.includes(compact('㉯'))) return null;
+    const sx = Number(square.getAttribute('x')), sy = Number(square.getAttribute('y'));
+    const sw = Number(square.getAttribute('width')), sh = Number(square.getAttribute('height'));
+    const trace = (path, col) => ({ k: 'p', d: path.getAttribute('d'), col, w: 2.8 });
+    const squareOutline = { k: 'p', d: `M${sx} ${sy}H${sx + sw}V${sy + sh}H${sx}Z`, col: G, w: 2.6 };
     return {
       given: ['㉮:㉯의 넓이 = 8:3', '겹친 부분 = ㉮ 넓이의 6/25'],
       ask: '겹친 부분은 ㉯ 넓이의 몇 %인지',
       steps: [
-        st('겹친 부분에 ㉮ 넓이의 비를 적어요.', '겹친 부분 = ㉮의 6/25', [hand(164, 164, '6/25', B, 8.5), hand(93, 34, '㉮:㉯=8:3', G, 8)], ['겹쳐진 부분'], ''),
-        st('㉮와 ㉯의 넓이 비로 겹친 부분을 ㉯와 비교해요.', '6/25×8/3 = 16/25', [hand(201, 138, '16/25', G, 8.5)], ['㉯의 넓이'], ''),
-        st('㉯를 100%로 보고 분수를 백분율로 바꿔요.', '16/25×100 = 64%', [hand(202, 92, '64%', R, 10)], ['몇 %'], '')
+        st('겹친 부분은 ㉮ 넓이의 6/25예요.', '겹친 부분 ÷ ㉮의 넓이 = 6/25', [trace(overlap, R), hand(151, 179, '6/25', R, 8)], ['겹쳐진 부분'], ''),
+        st('㉮:㉯=8:3이므로 ㉯를 기준으로 나눈 비를 구해요.', '겹친 부분 ÷ ㉯의 넓이 = 6/25 × 8/3 = 16/25', [trace(triangle, B), squareOutline, hand(210, 100, '8:3', G, 8)], ['㉮', '㉯'], ''),
+        st('㉯의 넓이를 100%로 보고 백분율로 바꿔요.', '16/25 × 100 = 64%', [hand(213, 139, '64%', R, 9)], ['㉯의 넓이', '몇 %'], '')
       ],
       answerStep: { ops: [], hl: ['㉯'] }
     };
   };
 
+  /* Mission 5: 비례식으로 1분 동안 새는 물과 실제로 차는 물의 양을 구한다. */
+  textBoard('6-2s-u4-t21', '147L', ['1분 동안 8.4L의 물이 나오는 수도', '비율은 8:1', '20분 후'],
+    ['수도에서 1분에 나오는 물 8.4L', '수도 : 새는 물 = 8 : 1', '물을 받는 시간 20분'], '20분 후 욕조에 들어 있는 물의 양', [
+      st('비의 8부분이 8.4L이므로 한 부분을 구해요.', '1분 동안 새는 물 = 8.4 ÷ 8 = 1.05L', [], ['8:1'], ''),
+      st('수도에서 나온 물에서 새는 물을 빼요.', '1분 동안 차는 물 = 8.4 − 1.05 = 7.35L', [], ['8.4L'], ''),
+      st('20분 동안 차는 물의 양을 구해요.', '7.35 × 20 = 147L', [], ['20분'], '')
+    ]);
 
   textBoard('6-2s-u4-t22', '28:5', ['신영이는 가지고 있던 돈의 34', '지현이는 가지고 있던 돈의 25', '남은 돈의 비가 7:3'],
     ['신영이가 쓴 돈은 처음 돈의 3/4', '지현이가 쓴 돈은 처음 돈의 2/5', '남은 돈의 비 7:3'], '처음 가지고 있던 돈의 비', [
@@ -293,4 +316,15 @@
     };
   };
   ORIG['6-2s-u4-t52'] = areaTriangleBoard;
+
+  /* Mission 5: 사탕과 초콜릿의 개수 비·한 개 가격 비로 사탕 값을 구한다. */
+  textBoard('6-2s-u4-t54', '200원', ['사탕과 초콜릿을 합하여 63개', '사탕 5개의 가격과 초콜릿 4개의 가격이 같았다'],
+    ['사탕:초콜릿 수 = 5:2', '전체 63개, 모두 13500원', '사탕 5개의 값 = 초콜릿 4개의 값'], '사탕 한 개의 가격', [
+      st('전체 7부분에서 한 부분의 개수를 구해요.', '1부분 = 63 ÷ (5+2) = 9개', [], [], ''),
+      st('각각의 사탕과 초콜릿 개수를 구해요.', '사탕 = 9×5 = 45개, 초콜릿 = 9×2 = 18개', [], [], ''),
+      st('사탕 5개의 값과 초콜릿 4개의 값이 같으므로 한 개 값의 비를 바꿔 써요.', '사탕 한 개 : 초콜릿 한 개 = 4:5', [], [], ''),
+      st('두 종류의 전체 값의 비를 구해요.', '45×4 : 18×5 = 180:90 = 2:1', [], [], ''),
+      st('13500원을 2:1로 나누어 사탕 값을 구해요.', '사탕 값 = 13500×2÷(2+1) = 9000원', [], [], ''),
+      st('사탕 값에서 한 개의 가격을 구해요.', '9000 ÷ 45 = 200원', [], [], '')
+    ]);
 })(window);

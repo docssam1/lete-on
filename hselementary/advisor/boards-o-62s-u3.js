@@ -12,34 +12,58 @@
 
   /* 예제 2-1: 첫째부터 다섯째 모양의 개수와 늘어나는 수를 읽는다. */
   ORIG['6-2s-u3-t13'] = ({ question, prompt }) => {
-    const svg = prompt.querySelector('svg[viewBox="0 0 820 190"]');
+    const svg = prompt.querySelector('svg[viewBox="0 0 820 220"]');
     const groups = [...(svg?.children || [])].filter(node => node.tagName.toLowerCase() === 'g');
     const names = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
-    if (!svg || compact(question.answer) !== '21개' || !plain(prompt).includes(compact('여섯 번째 모양')) || groups.length !== 5) return null;
+    const counts = [1, 3, 6, 10, 15];
+    if (!svg || compact(question?.answer) !== '21개' || !plain(prompt).includes(compact('여섯 번째 모양')) ||
+        groups.length !== 5 || svg.children.length !== 6 || svg.lastElementChild?.textContent.trim() !== '…') return null;
     const offsets = groups.map((group, index) => {
       const value = (group.getAttribute('transform') || '').match(/translate\(\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?\s*\)/u);
       const name = group.querySelector('text')?.textContent.trim();
-      return value && name === names[index] ? Number(value[1]) : NaN;
+      return value && name === names[index] && Number(value[2] || 0) === 0 ? Number(value[1]) : NaN;
     });
-    if (offsets.some((value, index) => !Number.isFinite(value) || value !== index * 162)) return null;
-
-    const counts = [1, 3, 6, 10, 15];
+    if (offsets.some((value, index) => !Number.isFinite(value) || value !== index * 156)) return null;
+    const cubeCounts = groups.map(group => group.querySelectorAll('[data-cube="true"]').length);
+    if (cubeCounts.join(',') !== counts.join(',')) return null;
+    const bounds = groups.map(group => {
+      const boxes = [...group.querySelectorAll('[data-cube="true"]')].map(cube => cube.getBBox());
+      if (!boxes.length) return null;
+      return {
+        x: Math.min(...boxes.map(box => box.x)),
+        y: Math.min(...boxes.map(box => box.y)),
+        right: Math.max(...boxes.map(box => box.x + box.width))
+      };
+    });
+    if (bounds.some(box => !box || ![box.x, box.y, box.right].every(Number.isFinite))) return null;
     const increases = counts.slice(1).map((value, index) => value - counts[index]);
     const nextIncrease = increases.at(-1) + 1;
     const answer = counts.at(-1) + nextIncrease;
     if (increases.join(',') !== '2,3,4,5' || answer !== 21) return null;
 
     const countMarks = counts.map((value, index) => {
-      const topY = 145 - index * 27;
-      return label([offsets[index] + 29, topY - 13], String(value), B, 9);
+      const box = bounds[index];
+      const centerX = offsets[index] + (box.x + box.right) / 2;
+      return index === counts.length - 1
+        ? label([offsets[index] + box.right + 14, box.y + 10], String(value), B, 9)
+        : label([centerX, box.y - 9], String(value), B, 9);
+    });
+    const arcTops = [55, 28, 10, 22], increaseYs = [58, 31, 9, 9];
+    const increaseMarks = increases.flatMap((value, index) => {
+      const x1 = offsets[index] + bounds[index].right + 3, x2 = offsets[index + 1] + bounds[index + 1].x - 3;
+      const y1 = bounds[index].y - 4, y2 = bounds[index + 1].y - 4, mid = (x1 + x2) / 2;
+      return [
+        { k: 'p', d: `M${x1} ${y1}Q${mid} ${arcTops[index]} ${x2} ${y2}`, col: G, w: 1.4 },
+        label([mid, increaseYs[index]], `+${value}`, B, 8.5)
+      ];
     });
     return {
       given: ['첫째부터 다섯째까지의 쌓기나무 모양'],
       ask: '여섯 번째 모양에 필요한 쌓기나무 수',
       steps: [
-        st('그림의 첫째부터 다섯째까지 쌓기나무 수를 세어요.', '1개, 3개, 6개, 10개, 15개', countMarks, [], ''),
-        st('모양이 바뀔 때마다 늘어나는 수를 살펴봐요.', '3−1=2, 6−3=3, 10−6=4, 15−10=5', [], [], ''),
-        st('다섯째 모양에서 쌓기나무 6개가 더 늘어나요.', `15+${nextIncrease}=${answer}개`, [label([786, 137], `${answer}개`, R, 11)], [], '')
+        st('그림마다 쌓인 쌓기나무 수를 세어요.', '1, 3, 6, 10, 15(개)', countMarks, [], ''),
+        st('모양이 바뀔 때마다 늘어나는 수를 구해요.', '3−1=2, 6−3=3, 10−6=4, 15−10=5', increaseMarks, [], ''),
+        st(`다음에는 ${nextIncrease}개 더 늘어나요.`, `${counts.at(-1)}+${nextIncrease}=${answer}(개)`, [], [], '')
       ],
       answerStep: { ops: [], hl: [] }
     };
