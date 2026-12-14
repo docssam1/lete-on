@@ -88,6 +88,7 @@ require("./source-6-2-silryeok-originals-batch35.js");
 require("./source-6-2-silryeok-originals-batch36.js");
 require("./source-6-2-silryeok-originals-batch37.js");
 require("./source-6-2-silryeok-originals-batch38.js");
+require("./source-6-2-silryeok-review-sonnet-u12.js");
 
 const ledger = require("./source-inventory/6-2-silryeok-catalog.json");
 const reviewBatch = window.HSE_SILRYEOK_BATCH1;
@@ -130,6 +131,7 @@ const reviewBatch37 = window.HSE_SILRYEOK_BATCH37;
 const reviewBatch38 = window.HSE_SILRYEOK_BATCH38;
 const reviewBatch39 = window.HSE_SILRYEOK_BATCH39;
 const reviewBatch40 = window.HSE_SILRYEOK_BATCH40;
+const reviewSonnetU12 = window.HSE_SILRYEOK_SONNET_U12;
 for (const review of reviewBatch.items) {
   const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
   assert(item, `${review.sourceItemId} private review-ledger entry`);
@@ -810,6 +812,23 @@ for (const review of reviewBatch40.items) {
   });
 }
 Object.assign(ledger.integrity, reviewBatch40.integrityPatch);
+for (const review of reviewSonnetU12.items) {
+  const item = ledger.items.find(candidate => candidate.sourceItemId === review.sourceItemId);
+  assert(item, `${review.sourceItemId} private review-ledger entry`);
+  Object.assign(item, {
+    sourceVerified: review.verified,
+    implementationStatus: review.verified ? "fixed-verified-original" : "review-locked",
+    copyOfTypeId: null,
+    copyRelation: null,
+    copyCandidateTypeId: null,
+    candidateMatchesSource: false,
+    sourceExact: review.sourceReadable,
+    independentAnswerCalculated: review.independent,
+    handwrittenAnswerMatches: review.handwriting === "match",
+    reviewReason: review.reason
+  });
+}
+Object.assign(ledger.integrity, reviewSonnetU12.integrityPatch);
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
 assert(semester, "6-2 semester exists");
 const units = semester.units.filter(unit => unit.book === "silryeok").sort((a, b) => a.number - b.number);
@@ -1016,8 +1035,8 @@ assert.equal(ledger.integrity.totalItems, 934);
 assert.equal(ledger.items.length, 934);
 assert.equal(ledger.integrity.itemsDirectlyCompared, 339, "representative and thirty-nine batches' unique direct comparisons are recorded");
 assert.equal(ledger.integrity.itemsWithSourceMismatch, 0, "the exact source-original display resolves the observed prompt mismatch");
-assert.equal(ledger.items.filter(item => item.sourceVerified).length, 190, "verified copy and fixed originals are independently checked");
-assert.equal(ledger.integrity.independentlyCalculatedItems, 251);
+assert.equal(ledger.items.filter(item => item.sourceVerified).length, 204, "verified copy and fixed originals are independently checked");
+assert.equal(ledger.integrity.independentlyCalculatedItems, 256);
 assert.equal(ledger.integrity.publisherAnswerVerifiedItems, 0, "no publisher answer key is present");
 const ledgerIds = new Set(ledger.items.map(item => item.sourceItemId));
 assert.deepEqual(new Set(sourceIds), ledgerIds, "runtime types and private source inventory are 1:1");
@@ -1030,15 +1049,15 @@ const verifiedCopies = ledger.items.filter(item => item.copyOfTypeId && item.sou
 assert.equal(copyCandidates, 1);
 assert.equal(verifiedCopies, 1);
 assert.equal(ledger.integrity.verifiedCopiedItems, 1);
-assert.equal(ledger.integrity.fixedOriginalItems, 248);
-assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 189);
+assert.equal(ledger.integrity.fixedOriginalItems, 252);
+assert.equal(ledger.integrity.fixedOriginalVerifiedItems, 203);
 assert.equal(ledger.integrity.copyCandidateMismatches, 90);
-assert.equal(ledger.integrity.lockedItems, 744);
-assert.equal(ledger.integrity.handwrittenAnswerMismatches, 30);
-assert.equal(ledger.integrity.handwrittenAnswerUnclear, 112);
+assert.equal(ledger.integrity.lockedItems, 730);
+assert.equal(ledger.integrity.handwrittenAnswerMismatches, 22);
+assert.equal(ledger.integrity.handwrittenAnswerUnclear, 106);
 assert.equal(ready + locked, 934);
-assert.equal(ready, 190, "only directly checked exact-source items are released");
-assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 189, "verified source-original items do not delegate to mismatched generators");
+assert.equal(ready, 204, "only directly checked exact-source items are released");
+assert.equal(allTypes.filter(type => type.fixedOriginalOnly).length, 203, "verified source-original items do not delegate to mismatched generators");
 const batchTypes = new Map(allTypes.map(type => [type.sourceItemId, type]));
 const checkedPracticeOne = G.textbookOriginal(batchTypes.get("6-2s-u2-practice-1-original"));
 assert.equal((checkedPracticeOne?.prompt.match(/data-source-answer-blank/g) || []).length, 2, "practice 1 retains the two source answer blanks");
@@ -1063,6 +1082,7 @@ for (const review of reviewBatch37.items) latestReviews.set(review.sourceItemId,
 for (const review of reviewBatch38.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch39.items) latestReviews.set(review.sourceItemId, review);
 for (const review of reviewBatch40.items) latestReviews.set(review.sourceItemId, review);
+for (const review of reviewSonnetU12.items) latestReviews.set(review.sourceItemId, review);
 assert.equal(reviewBatch3.items.length, 25, "third review batch contains 25 entries");
 assert.equal(reviewBatch6.items.length, 25, "sixth review batch contains 25 top locked entries");
 assert.equal(reviewBatch6.items.filter(review => review.verified).length, 1, "sixth review batch releases one verified original");

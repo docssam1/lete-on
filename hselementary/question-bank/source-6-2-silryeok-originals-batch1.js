@@ -14,7 +14,7 @@
   const cards = values => `<span style="white-space:nowrap">${values.map(value => `<span style="display:inline-block;min-width:1.3em;border:1px solid #222;text-align:center;margin:0 .08em">${value}</span>`).join(" ")}</span>`;
   const originals = {
     "6-2s-u1-e1-exploration": {
-      prompt: `<ol><li>${F(5, 8)} ÷ 4는 얼마인가?</li><li>㉮=${F(5, 8)} ÷ 3, ㉯=${F(5, 8)} ÷ ${F(3, 2)}, ㉰=${F(5, 8)} ÷ ${F(3, 4)}일 때, ㉯는 ㉮의 몇 배인가? 또, ㉰는 ㉮의 몇 배인가?</li><li>위의 (1), (2)를 이용하여 ${F(5, 8)} ÷ ${F(4, 7)}은 어떻게 계산하면 될지 생각해 보자.</li><li>${F(5, 8)} ÷ ${F(4, 7)} = ${F(35, 32)}를 이용하여 짧은 글짓기를 해 보아라.</li></ol>`,
+      prompt: `<ol><li>${F(5, 8)} ÷ 4는 얼마인가?</li><li>㉮=${F("㉡", "㉠")} ÷ 3, ㉯=${F("㉡", "㉠")} ÷ ${F(3, 2)}, ㉰=${F("㉡", "㉠")} ÷ ${F(3, 4)}일 때, ㉯는 ㉮의 몇 배인가? 또, ㉰는 ㉮의 몇 배인가?</li><li>위의 (1), (2)를 이용하여 ${F(5, 8)} ÷ ${F(4, 7)}은 어떻게 계산하면 될지 생각해 보자.</li><li>${F(5, 8)} ÷ ${F(4, 7)} = ${F(35, 32)}를 이용하여 짧은 글짓기를 해 보아라.</li></ol>`,
       answer: "", solution: "", sourceExact: true, resultContract: "multi-part-open-response"
     },
     "6-2s-u1-e1-example-2": {
@@ -51,7 +51,7 @@
       sourceExact: true, resultContract: "ordered-list"
     },
     "6-2s-u1-e1-mission-5": {
-      prompt: P(`${F(11, 19)}의 분모와 분자에 각각 같은 수를 더한 후 ${F(5, 8)}을 곱하였더니 ${M(1, 1, 8)}이 되었다. ${F(11, 19)}의 분모와 분자에 더한 수는 얼마인가?`),
+      prompt: P(`${F(11, 19)}의 분모와 분자에 각각 같은 수를 더한 후 ${M(1, 5, 8)}를 곱하였더니 ${M(1, 1, 8)}이 되었다. ${F(11, 19)}의 분모와 분자에 더한 수는 얼마인가?`),
       answer: "", solution: "", sourceExact: true, resultContract: "single-value"
     },
     "6-2s-u1-e1-mission-6": {
@@ -125,7 +125,7 @@
       sourceExact: true, resultContract: "single-value"
     },
     "6-2s-u1-e3-example-3": {
-      prompt: P(`준우와 민경이는 각자 가진 4장의 수 카드 중 3장을 골라 대분수를 만들었다. 두 사람이 만들 수 있는 대분수로 몫이 가장 큰 나눗셈식을 만들고, 그때의 몫을 구하여라.`) + L(`준우: ${cards([3, 4, 5, 8])}　　민경: ${cards([4, 5, 6, 9])}`),
+      prompt: P(`준우와 민경이는 각자 가진 4장의 수 카드 중 3장을 골라 대분수를 만들었다. 두 사람이 만들 수 있는 대분수로 몫이 가장 큰 나눗셈식을 만들고, 그때의 몫을 구하여라.`) + L(`준우: ${cards([3, 4, 5, 8])}　　민경: ${cards([4, 5, 6, 7])}`),
       answer: "", solution: "", sourceExact: true, resultContract: "single-value"
     }
   };

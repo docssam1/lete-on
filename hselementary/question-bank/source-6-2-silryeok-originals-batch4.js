@@ -62,7 +62,7 @@
       resultContract: "single-value"
     },
     "6-2s-u1-e6-mission-4": {
-      prompt: P(`20초 동안 3.5km를 달리는 자동차가 있다. 이 자동차가 ${M(47, 1, 4)}km를 달리는 데 5.4L의 휘발유를 사용했다면 같은 빠르기로 ${F(2, 3)}시간 동안 달리는 데 필요한 휘발유는 몇 L인가?`),
+      prompt: P(`2분 20초 동안 3.5km를 달리는 자동차가 있다. 이 자동차가 ${M(47, 1, 4)}km를 달리는 데 5.4L의 휘발유를 사용했다면 같은 빠르기로 ${F(2, 3)}시간 동안 달리는 데 필요한 휘발유는 몇 L인가?`),
       answer: "",
       solution: "",
       resultContract: "single-value"
