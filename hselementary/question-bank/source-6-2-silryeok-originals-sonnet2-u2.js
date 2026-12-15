@@ -574,6 +574,180 @@
       answer: "180cm",
       solution: "<p>수면 위로 나온 부분은 A에서 막대의 1 − 0.6 = 0.4, B에서 막대의 1 − 0.75 = 0.25이다.<br>차 = 0.4 − 0.25 = 0.15가 45cm이므로 막대의 길이 = 45 ÷ 0.15 = 300cm<br>A 지점의 깊이 = 300 × 0.6 = 180cm</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u2-practice-41-original": {
+      prompt: "<p>다음 나눗셈의 몫을 반올림하여 [ ]안의 지시대로 나타내어라.</p><p>(1) 3.7 ÷ 1.9　[소수 첫째 자리까지]</p><p>(2) 79.2 ÷ 8.7　[소수 둘째 자리까지]</p><p>(3) 47.68 ÷ 3.7　[소수 둘째 자리까지]</p><p>(4) 50.02 ÷ 1.77　[소수 첫째 자리까지]</p>",
+      answer: "(1) 1.9, (2) 9.10, (3) 12.89, (4) 28.3",
+      solution: "<p>(1) 3.7÷1.9 = 1.94… → 소수 첫째 자리까지 1.9, (2) 79.2÷8.7 = 9.103… → 소수 둘째 자리까지 9.10<br>(3) 47.68÷3.7 = 12.886… → 소수 둘째 자리까지 12.89, (4) 50.02÷1.77 = 28.25… → 소수 첫째 자리까지 28.3</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u2-practice-43-original": {
+      prompt: "<p>다음 수 카드 3, 2, 0, 8, 6을 한 번씩 모두 사용하여 (소수 두 자리 수)÷(소수 한 자리 수)를 만들려고 한다. 몫이 가장 클 때와 가장 작을 때의 몫을 각각 반올림하여 소수 둘째 자리까지 나타낸 값의 차를 구하여라.</p>",
+      answer: "43.12",
+      solution: "<p>가장 클 때 = 8.63÷0.2 = 43.15<br>가장 작을 때 = 0.23÷8.6 = 0.026… → 0.03<br>차 = 43.15−0.03 = 43.12</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-56-original": {
+      prompt: "<p>㉮☆㉯ = <span class=\"math-fraction\" role=\"img\" aria-label=\"㉮−㉯분의 ㉮÷㉯\"><span>㉮÷㉯</span><span>㉮−㉯</span></span>, ㉮★㉯ = <span class=\"math-fraction\" role=\"img\" aria-label=\"㉮+㉯분의 ㉮÷㉯\"><span>㉮÷㉯</span><span>㉮+㉯</span></span>와 같이 약속할 때, (6☆2)☆(2★8)의 값을 반올림하여 소수 둘째 자리까지 나타내어라.</p>",
+      answer: "41.38",
+      solution: "<p>6☆2 = (6÷2)÷(6−2) = 3÷4 = 0.75<br>2★8 = (2÷8)÷(2+8) = 0.25÷10 = 0.025<br>0.75☆0.025 = (0.75÷0.025)÷(0.75−0.025) = 30÷0.725<br>30÷0.725 = 41.379… → 41.38</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-66-original": {
+      prompt: "<p>□ 안에 알맞은 수를 구하여라.</p><p>(1) □ ÷ 2.45 = 17 … 0.28</p><p>(2) 47.94 ÷ 2.44 = 19 … □</p><p>(3) 146.93 ÷ □ = 86.4 … 0.05</p>",
+      answer: "(1) 41.93, (2) 1.58, (3) 1.7",
+      solution: "<p>(1) □ = 2.45×17+0.28 = 41.65+0.28 = 41.93<br>(2) 나머지 = 47.94−2.44×19 = 47.94−46.36 = 1.58<br>(3) 나누는 수 = (146.93−0.05)÷86.4 = 146.88÷86.4 = 1.7</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u2-practice-71-original": {
+      prompt: "<p>125.7mL의 식염수가 있다. 이것을 3.52mL씩 작은 병에 나누어 모두 담으려고 한다. 적어도 몇 개의 작은 병이 필요하겠는가? 또, 가장 적게 들어간 병에는 몇 mL가 들어가겠는가?</p>",
+      answer: "36병, 2.5mL",
+      solution: "<p>125.7÷3.52 = 35 … 2.5, (3.52×35 = 123.2, 125.7−123.2 = 2.5mL)<br>필요한 병 = 35+1 = 36병<br>가장 적게 든 병 = 2.5mL</p>",
+      resultContract: "ordered-pair"
+    },
+    "6-2s-u2-practice-79-original": {
+      prompt: "<p>어떤 소수를 7로 나누었더니 몫이 18.2이고 나머지는 소수 두 자리 수였다. 어떤 소수가 될 수 있는 수 중에서 가장 큰 수는 무엇인가?</p>",
+      answer: "128.09",
+      solution: "<p>나머지 < 7×0.1 = 0.7<br>가장 큰 나머지 = 0.69<br>어떤 수 = 7×18.2+0.69 = 127.4+0.69 = 128.09</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-80-original": {
+      prompt: "<p>어떤 소수를 5.2로 나누어 몫을 소수 둘째 자리까지 구하면 0.83이고 몫을 소수 셋째 자리까지 구하면 0.835이다. 몫을 소수 둘째 자리까지 구할 때 나머지가 될 수 있는 수 중 가장 작은 수를 구하여라.</p>",
+      answer: "0.026",
+      solution: "<p>가장 작은 어떤 수 = 5.2×0.835 = 4.342<br>5.2×0.83 = 4.316<br>나머지 = 4.342−4.316 = 0.026</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-82-original": {
+      prompt: "<p>토끼와 거북이가 경주를 하고 있다. 토끼는 1시간 30분 동안 4.95km를 가고, 거북이는 1시간 15분 동안 3.75km를 간다. 토끼와 거북이 중에서 한 시간 동안 가는 거리는 누가 몇 km 더 먼지 구하여라.</p>",
+      answer: "토끼, 0.3km",
+      solution: "<p>토끼 1시간 = 4.95÷1.5 = 3.3km<br>거북 1시간 = 3.75÷1.25 = 3km<br>차 = 3.3−3 = 0.3km → 토끼가 더 멀어요</p>",
+      resultContract: "ordered-pair"
+    },
+    "6-2s-u2-practice-88-original": {
+      prompt: "<p>싸다마트와 또와마트는 똑같은 포도 음료를 팔고 있다. 포도 음료가 싸다마트에서는 1.25L당 1550원이고, 또와마트에서는 0.96L당 1200원이다. 2L의 포도 음료를 산다면 어느 가게가 얼마나 더 저렴한지 구하여라.</p>",
+      answer: "싸다마트, 20원",
+      solution: "<p>싸다마트 1L = 1550÷1.25 = 1240원, 싸다마트 2L = 1240×2 = 2480원<br>또와마트 1L = 1200÷0.96 = 1250원, 또와마트 2L = 1250×2 = 2500원<br>차 = 2500−2480 = 20원 → 싸다마트가 더 싸요</p>",
+      resultContract: "ordered-pair"
+    },
+    "6-2s-u2-practice-98-original": {
+      prompt: "<p>성규네 밭의 <span class=\"math-fraction\" role=\"img\" aria-label=\"5분의 1\"><span>1</span><span>5</span></span>에는 무를 심고, 나머지의 25%에는 상추를 심었다. 또, 무와 상추를 심고 난 나머지의 0.75에는 호박을 심었다. 아무것도 심지 않은 밭의 넓이는 상추를 심은 밭의 넓이의 몇 배인가?</p>",
+      answer: "0.75배",
+      solution: "<p>무를 심고 남은 밭 = 1−1/5 = 4/5<br>상추 밭 = 4/5×25/100 = 1/5<br>남은 밭 = 4/5−1/5 = 3/5, 호박 밭 = 3/5×0.75 = 9/20, 심지 않은 밭 = 3/5−9/20 = 3/20<br>3/20÷1/5 = 3/4 = 0.75배</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-102-original": {
+      prompt: "<p>어느 마을의 남학생 수는 전체 학생 수의 0.6보다 90명 적고, 여학생 수는 전체 학생 수의 0.3보다 270명 많다. 이 마을의 남학생은 몇 명인가?</p>",
+      answer: "990명",
+      solution: "<p>(□×0.6−90)+(□×0.3+270) = □<br>□×0.9+180 = □, □×0.1 = 180, 전체 학생 수 = 1800명<br>남학생 = 1800×0.6−90 = 990명</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e3-example-1": {
+      prompt: base("6-2s-u2-e3-example-1"),
+      answer: "19179.5m",
+      solution: "<p>2시간 12분 = 2.2시간, 42.195km = 42195m<br>1시간에 달린 거리 = 42195 ÷ 2.2 = 19179.54…m<br>반올림하여 소수 첫째 자리까지 나타내면 19179.5m이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e3-example-2": {
+      prompt: base("6-2s-u2-e3-example-2"),
+      answer: "7개",
+      solution: "<p>몫을 반올림하여 소수 둘째 자리까지 5.17이면 몫은 5.165 이상 5.175 미만이다.<br>나누어지는 수는 7.4 × 5.165 = 38.221 이상, 7.4 × 5.175 = 38.295 미만이다.<br>38.2□5가 이 범위에 들려면 □ = 2, 3, 4, 5, 6, 7, 8이므로 모두 7개이다.</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e4-example-1": {
+      prompt: base("6-2s-u2-e4-example-1"),
+      answer: "566 … 6, 56 … 4.5, 5 … 4.35",
+      solution: "<p>3685 ÷ 6.5 = 566 … 6 (6.5 × 566 = 3679)<br>368.5 ÷ 6.5 = 56 … 4.5 (6.5 × 56 = 364)<br>36.85 ÷ 6.5 = 5 … 4.35 (6.5 × 5 = 32.5)</p>",
+      resultContract: "multi-part"
+    },
+    "6-2s-u2-e4-example-3": {
+      prompt: base("6-2s-u2-e4-example-3"),
+      answer: "61.1",
+      solution: "<p>나누는 수 3.6, 몫 16이므로 3.6 × 16 = 57.6이다.<br>나머지는 나누는 수 3.6보다 작은 소수 한 자리 수이므로 가장 큰 나머지는 3.5이다.<br>어떤 수 중 가장 큰 수 = 57.6 + 3.5 = 61.1</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e6-example-3": {
+      prompt: base("6-2s-u2-e6-example-3"),
+      answer: "6cm",
+      solution: "<p>처음 한 변을 □cm라 하면 새 직사각형은 (□+2.5) × (□+3.4)이다.<br>(□+2.5)×(□+3.4) − □×□ = □×5.9 + 8.5 = 43.9<br>□ × 5.9 = 35.4, □ = 6cm이다. (확인: 8.5 × 9.4 − 36 = 43.9)</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-29-original": {
+      prompt: "<p>그림은 마름모의 각 변의 한가운데 점을 이어 직사각형을 그린 것이다. 색칠한 부분의 넓이가 18.72cm²일 때, □에 알맞은 수를 구하여라.</p><svg viewBox=\"0 0 330 205\" role=\"img\" aria-label=\"마름모와 바깥 직사각형, 안쪽 직사각형\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:330px;height:auto;display:block;margin:10px auto\"><path d=\"M148.0 22L202.0 59.5L94.0 59.5Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M256 97.0L202.0 134.5L202.0 59.5Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M148.0 172L94.0 134.5L202.0 134.5Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M40 97.0L94.0 59.5L94.0 134.5Z\" fill=\"#bdbdbd\" stroke=\"none\"/><rect x=\"40\" y=\"22\" width=\"216\" height=\"150\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"3 3\"/><path d=\"M148.0 22L256 97.0L148.0 172L40 97.0Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect x=\"94.0\" y=\"59.5\" width=\"108.0\" height=\"75.0\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><path d=\"M48 22L48 30L40 30\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M248 22L248 30L256 30\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M48 172L48 164L40 164\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M248 172L248 164L256 164\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M258 26Q280 97.0 258 168\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"284\" y=\"102.0\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">7.2cm</text><path d=\"M44 175Q148.0 192 252 175\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><rect x=\"140.0\" y=\"186\" width=\"16\" height=\"16\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/><text x=\"162.0\" y=\"199\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">cm</text></svg>",
+      answer: "10.4",
+      solution: "<p>색칠한 부분 = 마름모의 1/2, 마름모의 넓이 = 18.72×2 = 37.44cm²<br>바깥 직사각형의 넓이 = 37.44×2 = 74.88cm²<br>가로 □ = 74.88÷7.2 = 10.4</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-34-original": {
+      prompt: "<p>다음 그림과 같은 직사각형 모양의 바닥에 한 변이 0.25m인 이등변 삼각형 모양의 타일을 빈틈없이 붙이려고 한다. 타일은 모두 몇 장이 필요한가?</p><svg viewBox=\"0 0 360 175\" role=\"img\" aria-label=\"타일 모양과 직사각형 바닥\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:360px;height:auto;display:block;margin:10px auto\"><path d=\"M22 72L22 112L62 112Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M22 104L30 104L30 112\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"20\" y=\"132\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">0.25 m</text><path d=\"M76 92L100 92M94 87L100 92L94 97\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\"/><rect x=\"150\" y=\"30\" width=\"190\" height=\"100\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\"/><path d=\"M143 30Q138 80 143 130\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"104\" y=\"84\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">3 m</text><path d=\"M152 138Q245 150 338 138\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"232\" y=\"160\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">4 m</text></svg>",
+      answer: "384장",
+      solution: "<p>3m = 300cm, 4m = 400cm, 0.25m = 25cm<br>세로로 300÷25 = 12개, 가로로 400÷25 = 16개, 정사각형 = 12×16 = 192개<br>타일 = 192×2 = 384장</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-35-original": {
+      prompt: "<p>지름이 15.4cm인 원을 2.5cm씩 겹치게 한 줄로 길게 그렸더니 전체 길이가 196cm가 되었다. 그린 원은 모두 몇 개인지 구하여라.</p><svg viewBox=\"0 0 400 160\" role=\"img\" aria-label=\"겹쳐 그린 원들\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:400px;height:auto;display:block;margin:10px auto\"><circle cx=\"60\" cy=\"58\" r=\"45\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"135.4\" cy=\"58\" r=\"45\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"335\" cy=\"58\" r=\"45\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><text x=\"190\" y=\"62\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">……</text><path d=\"M15 58L105 58\" stroke=\"#111\" stroke-width=\"1\" fill=\"none\"/><text x=\"22\" y=\"50\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">15.4cm</text><path d=\"M90.4 112L105 112\" stroke=\"#111\" stroke-width=\"1\" fill=\"none\"/><text x=\"98\" y=\"106\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">2.5cm</text><path d=\"M15 138L380 138M15 132L15 144M380 132L380 144\" stroke=\"#111\" stroke-width=\"1\" fill=\"none\"/><text x=\"197\" y=\"154\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"middle\">196 cm</text></svg>",
+      answer: "15개",
+      solution: "<p>전체 길이 = 15.4×□ − 2.5×(□−1) = 196<br>12.9×□ + 2.5 = 196, 12.9×□ = 193.5<br>원의 수 □ = 193.5÷12.9 = 15개</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-36-original": {
+      prompt: "<p>오른쪽 그림과 같이 직사각형 안에 세로로 선을 6개 그어서 합동인 직사각형 7개로 나누었다. 가로로 선을 몇 개 더 그어서 합동인 작은 직사각형을 만들었더니 직사각형 한 개의 넓이가 89.25cm²가 되었다. 가로로 그은 선은 모두 몇 개인가?</p><svg viewBox=\"0 0 330 190\" role=\"img\" aria-label=\"세로선 6개로 7등분한 직사각형\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:330px;height:auto;display:block;margin:10px auto\"><rect x=\"40\" y=\"42\" width=\"196\" height=\"113\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\"/><path d=\"M68.0 42L68.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M96.0 42L96.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M124.0 42L124.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M152.0 42L152.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M180.0 42L180.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M208.0 42L208.0 155\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M42 36Q138.0 24 234 36\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"138.0\" y=\"20\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"middle\">73.5cm</text><path d=\"M242 44Q254 98.5 242 153\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"258\" y=\"103.5\" fill=\"#111\" font-family=\"inherit\" font-size=\"13\" text-anchor=\"start\">42.5cm</text></svg>",
+      answer: "4개",
+      solution: "<p>가로 = 73.5÷7 = 10.5cm<br>세로 = 89.25÷10.5 = 8.5cm<br>42.5÷8.5 = 5칸<br>가로로 그은 선 = 5−1 = 4개</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-117-original": {
+      prompt: "<p>다음 그림에서 변 ㄱㄹ의 길이는 변 ㅅㅇ의 길이의 1.7배이고, 전체 도형의 넓이가 34.11cm²일 때, 선분 ㅁㄷ의 길이는 몇 cm인가?</p><svg viewBox=\"0 0 400 340\" role=\"img\" aria-label=\"겹쳐진 두 직사각형\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:380px;height:auto;display:block;margin:10px auto\"><path d=\"M60.0 40.0L258.9 40.0L258.9 223.3L60.0 223.3Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M258.9 129.7L386.8 225.6L316.6 319.2L188.7 223.3Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M67.0 40.0L67.0 47.0L60.0 47.0\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M251.9 40.0L251.9 47.0L258.9 47.0\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M67.0 223.3L67.0 216.3L60.0 216.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M258.9 129.7L258.9 223.3L188.7 223.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"48\" y=\"36\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㄱ</text><text x=\"262.9\" y=\"36\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㄹ</text><text x=\"46\" y=\"235.3\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㄴ</text><text x=\"261.9\" y=\"236.3\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㄷ</text><text x=\"262.9\" y=\"126.70000000000002\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㅁ</text><text x=\"174.7\" y=\"237.3\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㅂ</text><text x=\"391.81999999999994\" y=\"229.64\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㅇ</text><text x=\"313.61999999999995\" y=\"333.24\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">ㅅ</text><path d=\"M62 34Q159.45 24 256.9 34\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"159.45\" y=\"22\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"middle\">5.1 cm</text><path d=\"M54 42Q44 131.65 54 221.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"40\" y=\"135.65\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"end\">4.7 cm</text><path d=\"M263.9 127.7Q336.9 163.7 390.8 220.6\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"336.85999999999996\" y=\"163.67000000000002\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">4.1 cm</text><path d=\"M223.8 226.3Q198.7 249.3 178.7 253.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"136.7\" y=\"265.3\" fill=\"#111\" font-family=\"inherit\" font-size=\"12\" text-anchor=\"start\">1.8 cm</text></svg>",
+      answer: "2.4cm",
+      solution: "<p>변 ㅅㅇ = 5.1÷1.7 = 3cm<br>큰 직사각형 = 5.1×4.7 = 23.97cm², 기울어진 직사각형 = 3×4.1 = 12.3cm²<br>전체 = 23.97+12.3−(1.8×□)÷2 = 34.11, (1.8×□)÷2 = 36.27−34.11 = 2.16<br>1.8×□ = 2.16×2 = 4.32, 선분 ㅁㄷ = 4.32÷1.8 = 2.4cm</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-44-original": {
+      prompt: "<p>수 카드 <span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">9</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">4</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">8</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">3</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">6</span><span style=\"display:inline-block;border:1px solid #111;padding:0 5px;margin-right:5px\">1</span>을 □ 안에 한 번씩만 써넣어 몫이 가장 크게 되는 나눗셈식을 만들었을 때, 몫을 반올림하여 소수 둘째 자리까지 나타내어라.</p><p>□.□□ ÷ □.□□</p>",
+      answer: "7.36",
+      solution: "<p>몫이 가장 크려면 나누어지는 수는 가장 크게, 나누는 수는 가장 작게<br>나누어지는 수 = 9.86, 나누는 수 = 1.34<br>9.86÷1.34 = 7.358…이므로 반올림하여 소수 둘째 자리까지 = 7.36</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-112-original": {
+      prompt: "<p>욕조에 물이 들어있다. 물 전체의 0.25만큼은 꽃밭에 물을 주는 데 사용하고, 전체의 0.5만큼은 빨래하는 데 사용하였다. 이때 남은 물의 0.8만큼은 운동화를 빠는 데 사용하였고 남은 물을 모두 사용하여 손을 씻었다. 손을 씻는 데 사용한 물의 양이 0.908L라고 할 때, 처음에 욕조에 들어있던 물의 양은 몇 L인가?</p>",
+      answer: "18.16L",
+      solution: "<p>꽃밭과 빨래에 쓰고 남은 물 = 1−0.25−0.5 = 0.25 (전체의)<br>운동화를 빨고 남은 물 = 0.25×(1−0.8) = 0.05 (전체의)<br>손을 씻는 데 쓴 물 = 전체의 0.05 = 0.908L<br>처음 물의 양 = 0.908÷0.05 = 18.16L</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-28-original": {
+      prompt: "<p>아래 그림의 마름모 넓이가 32.94cm²일 때, □ 안에 알맞은 수를 구하여라.</p><svg viewBox=\"0 0 340 220\" role=\"img\" aria-label=\"마름모\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;height:auto;display:block;margin:10px auto\"><path d=\"M170 59L310 125L170 191L30 125Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M30 125L310 125\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M170 59L170 191\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"100\" y=\"123\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">6.1 cm</text><path d=\"M172 59Q196 125 172 191\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><rect x=\"240\" y=\"22\" width=\"36\" height=\"32\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/><text x=\"282\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">cm</text><path d=\"M262 54Q262 92 190 99\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M184 99L193 94L193 104Z\" fill=\"#111\"/></svg>",
+      answer: "5.4",
+      solution: "<p>한 대각선 = 6.1×2 = 12.2cm<br>마름모의 넓이 = (한 대각선)×(다른 대각선)÷2 이므로 (12.2×□)÷2 = 32.94<br>12.2×□ = 32.94×2 = 65.88<br>□ = 65.88÷12.2 = 5.4</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-30-original": {
+      prompt: "<p>오른쪽 그림과 같은 사다리꼴의 넓이가 10.656m²일 때, 선분 ㄱㄴ의 길이를 구하여라.</p><svg viewBox=\"0 0 420 260\" role=\"img\" aria-label=\"사다리꼴\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:10px auto\"><path d=\"M100 50L222 50L301 210L100 210Z\" fill=\"#bdbdbd\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M222 50L301 50L301 210\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M108 210L108 202L100 202\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M293 50L293 58L301 58\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><text x=\"162\" y=\"136\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">10.656 m²</text><text x=\"211\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"306\" y=\"44\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄴ</text><path d=\"M226 42Q262 30 298 42\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/><path d=\"M102 44Q160 34 220 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"160\" y=\"28\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">2.52 m</text><path d=\"M94 52Q84 130 94 208\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"76\" y=\"134\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">3.2 m</text><path d=\"M102 218Q200 230 299 218\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><rect x=\"187\" y=\"226\" width=\"26\" height=\"22\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/></svg>",
+      answer: "1.62m",
+      solution: "<p>(윗변+아랫변)×높이÷2 = 넓이이므로 (2.52+□)×3.2÷2 = 10.656<br>(2.52+□)×1.6 = 10.656, 2.52+□ = 10.656÷1.6 = 6.66<br>아랫변 □ = 6.66−2.52 = 4.14m<br>선분 ㄱㄴ = 아랫변−윗변 = 4.14−2.52 = 1.62m</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-e2-mission-6": {
+      prompt: "<p>시계가 6시 정각을 가리키고 있다. 앞으로 몇 분 후에 이 시계의 시침과 분침이 처음으로 26°를 이루겠는가?</p>",
+      answer: "28분 후",
+      solution: "<p>6시 정각에 두 바늘 사이의 각 = 180°<br>1분 동안 시침 0.5°, 분침 6° 움직이므로 1분마다 두 바늘 사이는 6−0.5 = 5.5° 좁아짐<br>줄어들어야 하는 각 = 180−26 = 154°<br>걸리는 시간 = 154÷5.5 = 28분 후</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-31-original": {
+      prompt: "<p>다음 그림에서 각 ㄱㄴㄷ이 직각이다. 사다리꼴 ㄱㄴㄷㄹ의 넓이가 36.45cm²일 때, 색칠된 삼각형의 넓이는 몇 cm²인가?</p><svg viewBox=\"-30 0 490 275\" role=\"img\" aria-label=\"사다리꼴과 삼각형\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:400px;height:auto;display:block;margin:10px auto\"><path d=\"M40 40L300 40L340 229Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M40 40L300 40L424 229L40 229Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M40 40L340 229\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M300 40L340 229\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M300 40L306 229\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M48 229L48 221L40 221\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M298 229L298 221L306 221\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"30\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"306\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄹ</text><text x=\"24\" y=\"245\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄴ</text><text x=\"430\" y=\"245\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄷ</text><path d=\"M44 33Q170 22 296 33\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><rect x=\"159\" y=\"4\" width=\"22\" height=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/><path d=\"M34 44Q24 135 34 226\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><text x=\"20\" y=\"140\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">4.5 cm</text><path d=\"M44 238Q232 254 420 238\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><text x=\"232\" y=\"267\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">9.8 cm</text></svg>",
+      answer: "14.4cm²",
+      solution: "<p>(□+9.8)×4.5÷2 = 36.45, (□+9.8)×4.5 = 72.9<br>□+9.8 = 72.9÷4.5 = 16.2, □ = 16.2−9.8 = 6.4cm<br>색칠된 삼각형 = 6.4×4.5÷2 = 14.4cm²</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-32-original": {
+      prompt: "<p>다음 그림에서 삼각형 ㄱㄴㄷ의 넓이는 삼각형 ㄹㅁㄷ의 넓이의 1.35배이다. 삼각형 ㄱㄴㄷ의 넓이가 21.87cm²라면, 변 ㅁㄷ의 길이는 몇 cm인가?</p><svg viewBox=\"0 0 340 260\" role=\"img\" aria-label=\"직사각형과 삼각형\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;height:auto;display:block;margin:10px auto\"><path d=\"M60 40L60 195L280 195Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M280 40L123 195L280 195Z\" fill=\"#bdbdbd\" stroke=\"none\"/><path d=\"M60 40L280 40\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><path d=\"M60 40L60 195L280 195L280 40\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M60 40L280 195\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M280 40L123 195\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M60 48L68 48L68 40\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M60 187L68 187L68 195\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M272 40L272 48L280 48\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M272 195L272 187L280 187\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"52\" y=\"36\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"286\" y=\"36\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄹ</text><text x=\"52\" y=\"210\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄴ</text><text x=\"123\" y=\"210\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">ㅁ</text><text x=\"286\" y=\"210\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄷ</text><path d=\"M52 44Q42 118 52 192\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><text x=\"38\" y=\"122\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">5.4 cm</text><path d=\"M127 203Q205 216 278 203\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\" stroke-linejoin=\"round\"/><rect x=\"191\" y=\"214\" width=\"22\" height=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/></svg>",
+      answer: "6cm",
+      solution: "<p>삼각형 ㄹㅁㄷ = 21.87÷1.35 = 16.2cm²<br>ㅁㄷ×5.4÷2 = 16.2, ㅁㄷ×5.4 = 32.4<br>변 ㅁㄷ = 32.4÷5.4 = 6cm</p>",
+      resultContract: "single-value"
+    },
+    "6-2s-u2-practice-33-original": {
+      prompt: "<p>사다리꼴 ㄱㄴㄷㄹ의 넓이는 106.6cm²이다. 선분 ㄴㅁ과 선분 ㅁㄹ의 길이가 같을 때 삼각형 ㄱㅁㄷ의 넓이는 몇 cm²인지 구하여라.</p><svg viewBox=\"-10 0 330 310\" role=\"img\" aria-label=\"사다리꼴과 대각선\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:10px auto\"><path d=\"M110 40L280 40L280 275L20 275Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M20 275L280 40\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M110 40L280 275\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M150 157.5L280 275\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M110 40L150 157.5\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><text x=\"102\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"288\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄹ</text><text x=\"12\" y=\"291\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄴ</text><text x=\"288\" y=\"291\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄷ</text><text x=\"138\" y=\"152\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㅁ</text><path d=\"M114 33Q195 22 276 33\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"195\" y=\"18\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">8.2 cm</text><path d=\"M24 284Q150 298 276 284\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"150\" y=\"308\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">12.3 cm</text></svg>",
+      answer: "10.66cm²",
+      solution: "<p>사다리꼴의 높이 = 106.6×2÷(8.2+12.3) = 213.2÷20.5 = 10.4cm<br>삼각형 ㄱㄴㄷ = 12.3×10.4÷2 = 63.96cm², 삼각형 ㄱㄹㄷ = 8.2×10.4÷2 = 42.64cm²<br>ㅁ은 ㄴㄹ의 가운데 점이므로 삼각형 ㄱㅁㄷ = (63.96−42.64)÷2 = 10.66cm²</p>",
+      resultContract: "single-value"
     }
   });
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
