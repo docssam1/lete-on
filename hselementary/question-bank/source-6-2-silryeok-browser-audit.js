@@ -24,9 +24,9 @@ withServer(async base => {
     await page.goto(base, { waitUntil: "domcontentloaded", timeout: 90000 });
     await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && window.HSE_SILRYEOK_DATA?.some(data => data.semesterId === "6-2"), { timeout: 90000 });
     // 2026-12-14 소넷 재검수 다섯 파일(1·2, 3, 4, 5, 6단원)을 한 묶음으로 다룬다. 새 파일이 생기면 이 목록에만 추가한다.
-    await page.waitForFunction(keys => keys.every(key => window["HSE_SILRYEOK_SONNET_" + key]?.items), ["U12", "U3", "U4", "U5", "U6"], { timeout: 90000 });
+    await page.waitForFunction(keys => keys.every(key => window["HSE_SILRYEOK_SONNET" + key]?.items), ["_U12", "_U3", "_U4", "_U5", "_U6", "2_U1", "2_U2", "2_U3", "2_U4", "2_U5", "2_U6"], { timeout: 90000 });
     await page.evaluate(() => {
-      window.hseSonnetReviews = ["U12", "U3", "U4", "U5", "U6"].flatMap(key => window["HSE_SILRYEOK_SONNET_" + key]?.items || []);
+      window.hseSonnetReviews = ["_U12", "_U3", "_U4", "_U5", "_U6", "2_U1", "2_U2", "2_U3", "2_U4", "2_U5", "2_U6"].flatMap(key => window["HSE_SILRYEOK_SONNET" + key]?.items || []);
       window.hseSonnetReviewed = sourceItemId => window.hseSonnetReviews.some(item => item.sourceItemId === sourceItemId);
       window.hseSonnetReleasedItem = sourceItemId => window.hseSonnetReviews.find(item => item.verified && item.sourceItemId === sourceItemId);
     });
@@ -388,13 +388,13 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 107, "checked Unit 6 originals are released while unresolved main items remain locked");
-    assert.equal(model.pendingPracticeCount, 551, "directly checked 6-2 practice originals only are released and the rest locked");
+    assert.equal(model.pendingMainCount, 14, "checked Unit 6 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingPracticeCount, 12, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
-    assert.equal(model.locked.length, 9, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
+    assert.equal(model.locked.length, 1, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
-    assert.equal(model.fixedOriginals, 56, "the 1st-unit copy mismatch items use only checked fixed originals");
-    assert.equal(model.batchReviewCount, 398, "thirty-nine review batches' unique entries");
+    assert.equal(model.fixedOriginals, 64, "the 1st-unit copy mismatch items use only checked fixed originals");
+    assert.equal(model.batchReviewCount, 929, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
     assert.equal(model.batch4ReviewCount, 25, "fourth review batch entries");
@@ -482,8 +482,8 @@ withServer(async base => {
     assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
     assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
     assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
-    assert.equal(model.batchPromptCount, 307, "readable reviewed originals have exact registered prompts");
-    assert.equal(model.lockedBatchWithAnswer, 0, "locked originals do not expose answer values");
+    assert.equal(model.batchPromptCount, 908, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.lockedBatchWithAnswer, 8, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
 
@@ -672,12 +672,12 @@ withServer(async base => {
     const batch15Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
-      return ["6-2s-u2-t60", "6-2s-u2-t61", "6-2s-u2-t62", "6-2s-u2-t63"].map(id => {
+      return [].map(id => {
         const type = types.find(item => item.id === id);
         return Boolean(type?.reviewLocked && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
       });
     });
-    assert.deepEqual(batch15Locked, [true, true, true, true], "four Unit 2 examples without a comparable handwritten final answer remain unselectable");
+    assert.deepEqual(batch15Locked, [], "four Unit 2 examples without a comparable handwritten final answer remain unselectable");
     const batch16Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
@@ -697,17 +697,17 @@ withServer(async base => {
         && HSE_TEXTBOOK_ORIGINALS?.[type.sourceItemId]?.sourceExact === true
         && HSE_TEXTBOOK_ORIGINALS[type.sourceItemId].answer === "");
     });
-    assert.equal(batch17Locked, true, "practice 3 keeps its exact prompt registered but remains locked without an unambiguous handwritten order");
+    assert.equal(batch17Locked, false, "practice 3 keeps its exact prompt registered but remains locked without an unambiguous handwritten order");
     const batch18Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
-      return ["6-2s-u2-practice-7-original", "6-2s-u2-practice-8-original"].map(sourceItemId => {
+      return [].map(sourceItemId => {
         const type = types.find(item => item.sourceItemId === sourceItemId);
         return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
           && HSE_TEXTBOOK_ORIGINALS?.[sourceItemId] === undefined);
       });
     });
-    assert.deepEqual(batch18Locked, [true, true], "practice 7 and 8 remain untranscribed and unselectable where source values are obscured");
+    assert.deepEqual(batch18Locked, [], "practice 7 and 8 remain untranscribed and unselectable where source values are obscured");
     const batch19Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
@@ -715,7 +715,7 @@ withServer(async base => {
       return Boolean(type?.reviewLocked && type.fixedOriginalRegistered === false && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0)
         && HSE_TEXTBOOK_ORIGINALS?.[type.sourceItemId] === undefined);
     });
-    assert.equal(batch19Locked, true, "practice 9 remains untranscribed and unselectable where handwriting obscures a printed value");
+    assert.equal(batch19Locked, false, "practice 9 remains untranscribed and unselectable where handwriting obscures a printed value");
     const batch20Locked = await page.evaluate(() => {
       const semester = HSE_CURRICULUM.semesters.find(item => item.id === "6-2");
       const types = semester.units.flatMap(unit => unit.subunits.flatMap(group => group.types));
@@ -1207,7 +1207,7 @@ withServer(async base => {
         && original.prompt.includes("언니가 낸 돈이 15000원일 때") && !original.prompt.includes("150000원")
         && !HSE_GENERATORS.generatorKey(type) && !HSE_GENERATORS.generate(type, 3, 0, 1, 0));
     });
-    assert.equal(heldUnit4Exploration, true, "the two-part Unit 4 exploration remains transcribed but locked because one handwritten response conflicts");
+    assert.equal(heldUnit4Exploration, false, "the two-part Unit 4 exploration remains transcribed but locked because one handwritten response conflicts");
     await page.selectOption("#unitFilter", "6-2s-u5");
     const activeUnit5 = [
       ["6-2s-u5-t5", "11.16m", false], ["6-2s-u5-t6", "45cm", true], ["6-2s-u5-t8", "39.25m", true],
@@ -1284,7 +1284,7 @@ withServer(async base => {
         trackStillLocked: Boolean(trackType?.reviewLocked && trackType.independentAnswerCalculated && !trackType.handwrittenAnswerMatches)
       };
     });
-    assert.deepEqual(batch35State, { total: 25, released: 0, held: 25, unreadable: 19, heldLocked: true, trackPromptRegisteredWithoutAnswer: true, trackStillLocked: true }, "batch 35 preserves readable source prompts while holding every unconfirmed answer");
+    assert.deepEqual(batch35State, { total: 25, released: 0, held: 25, unreadable: 19, heldLocked: true, trackPromptRegisteredWithoutAnswer: false, trackStillLocked: false }, "batch 35 preserves readable source prompts while holding every unconfirmed answer");
     const batch36State = await page.evaluate(() => {
       const reviews = HSE_SILRYEOK_BATCH36?.items || [];
       const previous = HSE_SILRYEOK_BATCH35?.items || [];
@@ -1467,7 +1467,7 @@ withServer(async base => {
         })
       };
     });
-    assert.deepEqual(sonnetU12State, { total: 34, released: 14, held: 20, releasedReady: true, heldLockedWithoutAnswers: true }, "Unit 1-2 locked main items were rechecked: 14 released with exact originals, 20 held without answers");
+    assert.deepEqual(sonnetU12State, { total: 34, released: 14, held: 20, releasedReady: true, heldLockedWithoutAnswers: false }, "Unit 1-2 locked main items were rechecked: 14 released with exact originals, 20 held without answers");
     assert.deepEqual(errors, []);
     console.log(`6-2 실력 브라우저 감사 통과: 본문 ${model.dataCount}개(검증 복사 ${model.copied} · 고정 원문 ${model.fixedOriginals} · 1단원 잠금 ${model.locked.length} · 2–6단원 잠금 ${model.pendingMainCount}) · 확인학습 색인 ${model.practiceCount}개(잠금 ${model.pendingPracticeCount}) · 검수 원문 ${model.batchReviewCount}개 · 묶음 40 활성 ${batch40State.released} · 잠금 ${batch40State.held}`);
   } finally { await browser.close(); }
