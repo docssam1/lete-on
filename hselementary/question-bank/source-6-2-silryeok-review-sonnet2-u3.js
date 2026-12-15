@@ -74,7 +74,22 @@
     ["6-2s-u3-practice-38-original", reasonUser],
     ["6-2s-u3-practice-42-original", reasonUser],
     ["6-2s-u3-practice-51-original", reasonUser],
-    ["6-2s-u3-practice-52-original", reasonUser]
+    ["6-2s-u3-practice-52-original", reasonUser],
+    // @@4CHA-ROWS
+    ["6-2s-u3-e1-example-1", reasonUser],
+    ["6-2s-u3-e1-example-4", reasonUser],
+    ["6-2s-u3-e1-mission-1", reasonUser],
+    ["6-2s-u3-e1-mission-2", reasonUser],
+    ["6-2s-u3-e1-mission-6", reasonUser],
+    ["6-2s-u3-e2-example-2", reasonUser],
+    ["6-2s-u3-e2-mission-2", reasonUser],
+    ["6-2s-u3-e2-mission-3", reasonUser],
+    ["6-2s-u3-e2-mission-4", reasonUser],
+    ["6-2s-u3-e2-mission-5", reasonUser],
+    ["6-2s-u3-e3-exploration", reasonUser],
+    ["6-2s-u3-e3-example-2", reasonUser],
+    ["6-2s-u3-e3-mission-6", reasonUser],
+    // @@4CHA-ROWS-END
   ];
   const items = rows.map(([sourceItemId, reason]) => ({
     typeId: sourceItemId, sourceItemId, candidateTypeId: null, sourceReadable: true, verified: true, independent: true,
