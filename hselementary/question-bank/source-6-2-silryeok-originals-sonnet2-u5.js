@@ -752,6 +752,163 @@
     + T(0, 78, "ㄱ", 14) + T(204, 68, "ㄹ", 14) + T(2, 238, "ㄴ", 14) + T(204, 238, "ㄷ", 14)
     + dim(20, 244, 200, 244, -12) + Tm(110, 268, "40cm", 13));
 
+  // ---- 8차: 사용자 결정으로 구조를 정한 문항 그림 (2026-12-15). 필기·빗금 손글씨는 옮기지 않고 인쇄 구조만 그림 ----
+  const hatchU8 = id => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#222" stroke-width="1.2"/></pattern>`;
+  const dotU8 = id => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.8" fill="#222"/><circle cx="4" cy="4" r="0.8" fill="#222"/></pattern>`;
+  const stk = (d, fill = "none", w = 1.5, extra = "") => `<path d="${d}" fill="${fill}" stroke="#222" stroke-width="${w}" stroke-linejoin="round"${extra}/>`;
+  const lbl = (x, y, s, size = 13, anchor = "middle") => `<text x="${x}" y="${y}" font-size="${size}" fill="#222" stroke="none" text-anchor="${anchor}" paint-order="stroke" style="stroke:#fff;stroke-width:3px;stroke-linejoin:round">${s}</text>`;
+  const thin = (a, b, c, d, w = 1.1, extra = "") => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#222" stroke-width="${w}"${extra}/>`;
+
+  // 확인학습 81: 4m·5m 정사각형 우리가 꼭짓점에서 맞닿아 있고 그 꼭짓점에 염소가 매여 있음
+  const fig81 = (() => {
+    const O = [120, 90], a = 56, b = 70;
+    return svgBox("0 0 300 220", "한 꼭짓점에서 맞닿은 정사각형 우리 두 개. 왼쪽 위 우리의 한 변은 4m, 오른쪽 아래 우리의 한 변은 5m이며 맞닿은 꼭짓점에 염소가 매여 있음", 300,
+      `<rect x="${O[0] - a}" y="${O[1] - a}" width="${a}" height="${a}" fill="${dark}" stroke="#222" stroke-width="1.5"/>`
+      + `<rect x="${O[0]}" y="${O[1]}" width="${b}" height="${b}" fill="${dark}" stroke="#222" stroke-width="1.5"/>`
+      + dot0(O[0], O[1]) + dim(O[0] - a, O[1] - a - 6, O[0], O[1] - a - 6, -8) + Tm(O[0] - a / 2, O[1] - a - 20, "4 m", 13) + Tm(O[0] - a - 22, O[1] - a / 2 + 5, "4 m", 13)
+      + Tm(O[0] + b + 26, O[1] + b / 2 + 5, "5 m", 13) + Tm(O[0] + b / 2, O[1] + b + 20, "5 m", 13));
+  })();
+
+  // Mission 6(개념탐구 1): 한 변 2cm 정사각형의 꼭짓점을 차례로 중심으로 하는 사분원 4개를 이은 도형
+  const figM6 = (() => {
+    const s = 22, ox = 4 * s + 26, oy = 2 * s + 24, X = (x, y) => [n2(ox + s * x), n2(oy - s * y)];
+    const p = (x, y) => X(x, y).join(" ");
+    const shape = `M${p(2, 0)}L${p(10, 0)}A${8 * s} ${8 * s} 0 0 1 ${p(2, -8)}A${6 * s} ${6 * s} 0 0 1 ${p(-4, -2)}A${4 * s} ${4 * s} 0 0 1 ${p(0, 2)}A${2 * s} ${2 * s} 0 0 1 ${p(2, 0)}Z`;
+    return svgBox("0 0 360 270", "한 변이 2cm인 정사각형의 꼭짓점을 차례로 중심으로 하여 사분원 4개를 이어 만든 소용돌이 모양 도형. 도형 전체를 색칠함", 360,
+      `<defs>${hatchU8("u5m6")}</defs>` + stk(shape, "url(#u5m6)")
+      + `<rect x="${ox}" y="${oy - 2 * s}" width="${2 * s}" height="${2 * s}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + [[[0, 0], [2, 0]], [[0, 0], [0, 2]], [[0, -2], [0, 2]], [[0, -2], [-4, -2]], [[2, -2], [-4, -2]], [[2, -2], [2, -8]], [[2, 0], [2, -8]], [[2, 0], [10, 0]]].map(([a, b]) => thin(...X(...a), ...X(...b), 1.1)).join("")
+      + lbl(ox + 3 * s + 16, oy - s + 5, "2cm", 13));
+  })();
+
+  // 예제 1-2(t3): 한 변 3cm 정사각형 ㄱㄴㄷㄹ에 원의 일부분을 이은 도형
+  const figT3 = (() => {
+    const s = 18, ox = 46, oy = 30 + 6 * s, X = (x, y) => [n2(ox + s * x), n2(oy - s * y)];
+    const p = (x, y) => X(x, y).join(" ");
+    const shape = `M${p(0, -9)}L${p(0, 3)}A${3 * s} ${3 * s} 0 0 1 ${p(3, 6)}A${6 * s} ${6 * s} 0 0 1 ${p(9, 0)}A${9 * s} ${9 * s} 0 0 1 ${p(0, -9)}Z`;
+    return svgBox("0 0 240 330", "한 변이 3cm인 정사각형 ㄱㄴㄷㄹ에 사분원 3개를 이어 만든 도형. 도형 전체를 색칠함", 240,
+      `<defs>${hatchU8("u5t3")}</defs>` + stk(shape, "url(#u5t3)")
+      + `<path d="M${p(0, 3)}L${p(3, 3)}L${p(3, 0)}L${p(0, 0)}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + thin(...X(0, 0), ...X(9, 0)) + thin(...X(3, 6), ...X(3, 0))
+      + Tm(ox - 12, oy - 3 * s - 2, "ㄱ", 14) + Tm(ox - 12, oy + 14, "ㄴ", 14) + Tm(ox + 3 * s - 6, oy + 14, "ㄷ", 14) + Tm(ox + 3 * s - 8, oy - 3 * s + 16, "ㄹ", 14)
+      + Tm(ox + 3 * s, oy - 6 * s - 8, "ㅁ", 14) + Tm(ox + 9 * s + 12, oy + 4, "ㅂ", 14) + Tm(ox - 12, oy + 9 * s + 12, "ㅅ", 14)
+      + dim(ox - 8, oy - 3 * s + 2, ox - 8, oy - 2, -6) + Tm(ox - 28, oy - 1.5 * s + 4, "3cm", 12));
+  })();
+
+  // 예제 2-1(t13): 원 안팎의 정육각형
+  const figT13 = (() => {
+    const c = [135, 128], Ro = 108, ri = Ro * Math.sqrt(3) / 2;
+    const out = [0, 60, 120, 180, 240, 300].map(d => pol(c[0], c[1], Ro, d)), inn = [90, 30, 330, 270, 210, 150].map(d => pol(c[0], c[1], ri, d));
+    const dsh2 = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>`;
+    return svgBox("0 0 270 262", "원 밖의 정육각형과 원 안의 정육각형. 점 ㄱ, ㄷ은 바깥 정육각형의 윗변의 양 끝이고 점 ㄴ, ㄹ은 안쪽 정육각형의 이웃한 두 꼭짓점이며 ㅇ은 원의 중심", 270,
+      pth(polyD(out)) + cir(c[0], c[1], n2(ri)) + pth(polyD(inn)) + out.map(v => dsh2(c, v)).join("") + inn.map(v => dsh2(c, v)).join("")
+      + dot(c[0], c[1]) + Tm(out[2][0] - 4, out[2][1] - 8, "ㄱ", 14) + Tm(inn[0][0], inn[0][1] - 7, "ㄴ", 14) + Tm(out[1][0] + 4, out[1][1] - 8, "ㄷ", 14) + Tm(inn[1][0] + 14, inn[1][1] + 4, "ㄹ", 14) + Tm(c[0] + 8, c[1] + 17, "ㅇ", 14));
+  })();
+
+  // 개념탐구 3(t23): (가) 원 안의 마름모, (나) 반원 3개
+  const figT23 = (() => {
+    const ca = [100, 112], ra = 80, s = 9, by = 196, lc = 330, rc = 474, mx = 402;
+    return svgBox("0 0 580 232", "(가) 지름 14cm인 원 안에 두 대각선이 14cm인 마름모를 그리고 마름모 밖의 원 부분을 색칠함. (나) 반지름 8cm인 반원 2개가 나란히 있고 그 위에 반원 1개가 얹힌 그림에서 두 반원 사이의 뾰족한 부분을 색칠함", 580,
+      `<defs>${hatchU8("u5t23")}</defs>` + T(20, 24, "(가)", 14) + T(250, 24, "(나)", 14)
+      + cir(ca[0], ca[1], ra, "url(#u5t23)") + pth(`M${ca[0]} ${ca[1] - ra}L${ca[0] + ra} ${ca[1]}L${ca[0]} ${ca[1] + ra}L${ca[0] - ra} ${ca[1]}Z`, "#fff")
+      + ln(ca[0] - ra, ca[1], ca[0] + ra, ca[1], ' stroke-width="1.1"') + ln(ca[0], ca[1] - ra, ca[0], ca[1] + ra, ' stroke-width="1.1"') + lbl(ca[0] + 4, ca[1] + 22, "14 cm", 13)
+      + stk(`M${lc} ${by - 8 * s}L${rc} ${by - 8 * s}A${8 * s} ${8 * s} 0 0 0 ${mx} ${by}A${8 * s} ${8 * s} 0 0 0 ${lc} ${by - 8 * s}Z`, "url(#u5t23)", 1.2)
+      + stk(`M${lc} ${by - 8 * s}A${8 * s} ${8 * s} 0 0 1 ${rc} ${by - 8 * s}`) + stk(`M${lc - 8 * s} ${by}A${8 * s} ${8 * s} 0 0 1 ${mx} ${by}A${8 * s} ${8 * s} 0 0 1 ${rc + 8 * s} ${by}`)
+      + thin(lc - 8 * s, by, rc + 8 * s, by, 1.5) + thin(lc, by - 8 * s, lc, by, 1, ' stroke-dasharray="3 3"') + thin(rc, by - 8 * s, rc, by, 1, ' stroke-dasharray="3 3"')
+      + dot(mx, by - 8 * s) + dsh(`M${mx} ${by - 8 * s}L${rc} ${by - 8 * s}`) + lbl(mx + 36, by - 8 * s - 12, "8 cm", 13));
+  })();
+
+  // 예제 3-2(t25): 큰 원 안의 초승달과 작은 반원
+  const figT25 = (() => {
+    const c = [170, 168], R = 150, k = R / 20, x0 = c[0] - R, x1 = c[0] + R;
+    const a32 = x0 + 32 * k, rs = (x1 - a32) / 2;
+    return svgBox("0 0 340 340", "큰 원의 지름 위에서 왼쪽 끝부터 지름 32cm인 반원을 아래쪽에 그리고, 지름의 오른쪽 끝에 가장 작은 반원을 위쪽에 붙인 그림. 큰 원의 아래쪽 반원 중 작은 반원 밖의 부분과 가장 작은 반원을 색칠함", 340,
+      `<defs>${hatchU8("u5t25")}</defs>` + cir(c[0], c[1], R) + stk(`M${x0} ${c[1]}A${R} ${R} 0 0 0 ${x1} ${c[1]}L${a32} ${c[1]}A${(a32 - x0) / 2} ${(a32 - x0) / 2} 0 0 1 ${x0} ${c[1]}Z`, "url(#u5t25)", 1.5)
+      + stk(`M${a32} ${c[1]}A${rs} ${rs} 0 0 1 ${x1} ${c[1]}Z`, "url(#u5t25)", 1.5) + thin(x0, c[1], x1, c[1], 1.5) + dot(c[0], c[1])
+      + dim(x0 + 2, c[1] - 4, a32 - 2, c[1] - 4, -22) + lbl((x0 + a32) / 2, c[1] - 28, "32 cm", 14));
+  })();
+
+  // 예제 3-4(t27): 겹친 두 원
+  const figT27 = (() => {
+    const c = [190, 176], R = 134, r = R / Math.SQRT2, sc = [c[0] - R / 2, c[1] - R / 2], L = [c[0] - R, c[1]], Tp = [c[0], c[1] - R];
+    return svgBox("0 0 360 340", "크기가 다른 두 원이 겹친 그림. 작은 원은 큰 원의 중심과 왼쪽 끝점, 위쪽 끝점을 지나며 작은 원의 지름은 30cm. 큰 원 밖의 작은 원 부분과 큰 원 안에서 작은 원의 한쪽 반원 부분을 색칠함", 360,
+      `<defs>${hatchU8("u5t27")}</defs>` + cir(sc[0], sc[1], n2(r), "url(#u5t27)")
+      + `<path d="M${L[0]} ${L[1]}A${R} ${R} 0 0 1 ${Tp[0]} ${Tp[1]}Z" fill="#fff" stroke="none"/>`
+      + cir(c[0], c[1], R) + cir(sc[0], sc[1], n2(r)) + thin(c[0] - R, c[1], c[0] + R, c[1], 1.3) + thin(c[0], c[1] - R, c[0], c[1] + R, 1.3) + thin(...L, ...Tp, 1.3)
+      + dot(c[0], c[1]) + dim(L[0] + 6, L[1] + 6, Tp[0] + 6, Tp[1] + 6, 16) + lbl(c[0] - 38, c[1] - 24, "30 cm", 14));
+  })();
+
+  // Mission 1(t28): 태극 모양 도형
+  const figT28 = (() => {
+    const c = [150, 170], R = 150, x = c[0];
+    return svgBox("0 0 330 340", "지름이 큰 원 안에 위쪽 반원(왼쪽으로 볼록, 흰색)과 아래쪽 가장 작은 반원(오른쪽으로 볼록)을 이어 만든 태극 모양. 큰 원의 왼쪽 반원에서 위쪽 반원을 뺀 부분과 가장 작은 반원을 색칠함", 330,
+      `<defs>${hatchU8("u5t28")}</defs>` + cir(c[0], c[1], R)
+      + stk(`M${x} ${c[1] - R}A${R} ${R} 0 0 0 ${x} ${c[1] + R}Z`, "url(#u5t28)", 1.5) + stk(`M${x} ${c[1] - R}A${100} ${100} 0 0 0 ${x} ${c[1] + 50}Z`, "#fff", 1.5)
+      + stk(`M${x} ${c[1] + 50}A${50} ${50} 0 0 1 ${x} ${c[1] + R}Z`, "url(#u5t28)", 1.5) + cir(c[0], c[1], R, "none")
+      + thin(x, c[1] - R, x, c[1] + R, 1.5) + dot(c[0], c[1]) + dim(x + 6, c[1] - R + 2, x + 6, c[1] + 50 - 2, -22) + lbl(x + 48, c[1] - 30, "20 cm", 14));
+  })();
+
+  // Mission 6(t33): 반지름 4cm 원 9개
+  const figT33 = (() => {
+    const r = 36, cs = [48, 120, 192], sq = (cs[2] - cs[0]);
+    const circles = (list, fill) => list.map(([i, j]) => cir(cs[i], cs[j], r, fill)).join("");
+    return svgBox("0 0 240 240", "반지름이 4cm인 원 9개를 3줄 3칸으로 붙인 도형. 네 모서리의 원과 가운데 원, 원 사이의 틈을 색칠하고 변 가운데의 원 4개는 색칠하지 않음", 240,
+      `<defs>${hatchU8("u5t33")}</defs>` + `<rect x="${cs[0]}" y="${cs[0]}" width="${sq}" height="${sq}" fill="url(#u5t33)" stroke="none"/>`
+      + circles([[1, 0], [0, 1], [2, 1], [1, 2]], "#fff") + circles([[0, 0], [2, 0], [0, 2], [2, 2], [1, 1]], "url(#u5t33)")
+      + `<path d="M${cs[0]} ${cs[0]}H${cs[2]}V${cs[2]}H${cs[0]}Z" fill="none" stroke="none"/>`);
+  })();
+
+  // 개념탐구 4(t34): 정사각형 안의 반원과 사분원
+  const figT34 = (() => {
+    const s = 14, x0 = 30, y0 = 20, S = 17 * s, TL = [x0, y0], TR = [x0 + S, y0], BL = [x0, y0 + S], BR = [x0 + S, y0 + S], r = S / 2;
+    const lower = `M${BL}L${BR}L${TR}Z`, upper = `M${BL}L${TL}L${TR}Z`;
+    const semi = `M${TL}A${r} ${r} 0 0 0 ${TR}Z`, quad = `M${TR}L${TL}A${S} ${S} 0 0 0 ${BR}Z`;
+    return svgBox("0 0 300 310", "한 변이 17cm인 정사각형 안에 윗변을 지름으로 하는 반원과 오른쪽 위 꼭짓점을 중심으로 하는 사분원을 그리고 대각선을 그은 그림. 세 부분을 색칠함", 300,
+      `<defs>${hatchU8("u5t34")}<clipPath id="u5t34lo"><path d="${lower}"/></clipPath><clipPath id="u5t34up"><path d="${upper}"/></clipPath></defs>`
+      + `<path d="${lower}" fill="url(#u5t34)" stroke="none"/>` + `<g clip-path="url(#u5t34lo)"><path d="${quad}" fill="#fff" stroke="none"/></g>`
+      + `<g clip-path="url(#u5t34up)"><path d="${quad}" fill="url(#u5t34)" stroke="none"/><path d="${semi}" fill="#fff" stroke="none"/></g>`
+      + `<g clip-path="url(#u5t34lo)"><path d="${semi}" fill="url(#u5t34)" stroke="none"/></g>`
+      + `<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="none" stroke="#222" stroke-width="1.5"/>` + stk(`M${TL}A${r} ${r} 0 0 0 ${TR}`) + stk(`M${TL}A${S} ${S} 0 0 0 ${BR}`) + thin(...BL, ...TR, 1.5)
+      + dim(x0 + 2, y0 + S + 8, x0 + S - 2, y0 + S + 8, 12) + Tm(x0 + S / 2, y0 + S + 38, "17 cm", 14));
+  })();
+
+  // Mission 5(t53): 직사각형 굴리기
+  const figT53 = (() => {
+    const s = 28, Ag = [44, 150], Bn = [44, 150 - 3 * s], Cd = [44 + 4 * s, 150 - 3 * s], Dr = [44 + 4 * s, 150];
+    return svgBox("0 0 460 200", "직선 가 위에 놓인 직사각형 ㄱㄴㄷㄹ. 가로 4cm, 세로 3cm, 대각선 ㄱㄷ 5cm", 380,
+      ln(14, 150, 450, 150, ' stroke-width="1.5"') + pth(`M${Ag}L${Bn}L${Cd}L${Dr}Z`) + thin(...Ag, ...Cd, 1.5) + rmark(Dr[0], Dr[1], -1, -1, 10)
+      + Tm(Ag[0] - 8, Ag[1] + 18, "ㄱ", 14) + Tm(Bn[0] - 10, Bn[1] - 4, "ㄴ", 14) + Tm(Cd[0] + 4, Cd[1] - 6, "ㄷ", 14) + Tm(Dr[0] + 8, Dr[1] + 18, "ㄹ", 14)
+      + Tm((Ag[0] + Dr[0]) / 2, 176, "4 cm", 13) + T(Dr[0] + 8, 150 - 1.5 * s + 4, "3 cm", 13) + lbl(78, 110, "5 cm", 13) + T(430, 140, "가", 14));
+  })();
+
+  // 개념탐구 6(t55): 작은 원 4개와 큰 원
+  const figT55 = (() => {
+    const c = [130, 130], k = 8, r = 5 * k, d = 5 * k, bigR = 10 * k, ctr = [[d, d], [-d, d], [d, -d], [-d, -d]].map(([x, y]) => [c[0] + x, c[1] - y]);
+    return svgBox("0 0 260 260", "크기가 같은 작은 원 4개가 서로 맞닿아 있고 큰 원이 이 원들과 겹쳐 있는 그림. 큰 원 밖으로 나온 작은 원의 부분은 빗금, 큰 원 안에서 작은 원들 밖의 부분은 점무늬로 칠함", 260,
+      `<defs>${hatchU8("u5t55h")}${dotU8("u5t55d")}<clipPath id="u5t55c"><circle cx="${c[0]}" cy="${c[1]}" r="${bigR}"/></clipPath></defs>`
+      + ctr.map(p => cir(p[0], p[1], r, "url(#u5t55h)")).join("") + cir(c[0], c[1], bigR, "url(#u5t55d)")
+      + `<g clip-path="url(#u5t55c)">${ctr.map(p => cir(p[0], p[1], r, "#fff")).join("")}</g>`
+      + cir(c[0], c[1], bigR, "none") + ctr.map(p => cir(p[0], p[1], r, "none")).join(""));
+  })();
+  const legendHatch = `<span role="img" aria-label="빗금 무늬 칸" style="display:inline-block;width:14px;height:14px;vertical-align:-3px;border:1.2px solid #222;background:repeating-linear-gradient(135deg,#222 0 1.2px,#fff 1.2px 5px)"></span>`;
+  const legendDot = `<span role="img" aria-label="점무늬 칸" style="display:inline-block;width:14px;height:14px;vertical-align:-3px;border:1.2px solid #222;background:radial-gradient(#222 0.9px,#fff 1.1px) 0 0/4px 4px"></span>`;
+
+  // Mission 3(t62): 접은 종이
+  const figT62 = (() => {
+    const s = 14, x0 = 30, y0 = 38, S = 18 * s;
+    const A = [x0, y0], Bp = [x0 + S, y0], Cp = [x0 + S, y0 + S], Dp = [x0, y0 + S], q = 3 * s;
+    const P = [[x0 + q, y0], [x0 + S, y0 + q], [x0 + S - q, y0 + S], [x0, y0 + S - q]];
+    const refl = (pt, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (dx * dx + dy * dy); const fx = a[0] + t * dx, fy = a[1] + t * dy; return [n2(2 * fx - pt[0]), n2(2 * fy - pt[1])]; };
+    const corners = [[A, P[0], P[3]], [Bp, P[1], P[0]], [Cp, P[2], P[1]], [Dp, P[3], P[2]]];
+    const tris = corners.map(([v, a, b]) => `M${refl(v, a, b)}L${a}L${b}Z`);
+    const mid = [x0 + S / 2, y0 + S / 2];
+    return svgBox("0 0 320 320", "한 변이 18cm인 정사각형 종이의 각 꼭짓점에서 3cm 떨어진 점을 이어 접은 그림. 접힌 부분이 검게 보이고 가운데에 가장 작은 정사각형이 생김", 320,
+      `<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="none" stroke="#222" stroke-width="1.1" stroke-dasharray="3 3"/>`
+      + pth(`M${P.map(p => p.join(" ")).join("L")}Z`, "#fff") + tris.map(d => `<path d="${d}" fill="${dark}" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>`).join("")
+      + cir(mid[0], mid[1], 6 * s)
+      + dim(x0, y0 - 6, x0 + q, y0 - 6, -6) + Tm(x0 + q / 2, y0 - 14, "3 cm", 12) + dim(x0 - 8, y0, x0 - 8, y0 + S, 10) + Tm(x0 - 22, y0 + S / 2 + 5, "18 cm", 13).replace('text-anchor="middle"', 'text-anchor="middle" transform="rotate(-90 ' + (x0 - 22) + " " + (y0 + S / 2) + ')"'));
+  })();
+
   const originals = {
     "6-2s-u5-practice-2-original": {
       prompt: P("원주가 긴 것부터 차례로 기호를 써라. (원주율 : 3.14)") + `<div><p>㉠ 지름이 10cm인 원</p><p>㉡ 반지름이 5.5cm인 원</p><p>㉢ 원주가 29.83cm인 원</p></div>`,
@@ -1354,6 +1511,85 @@
       prompt: P("오른쪽 도형에서 색칠한 두 부분의 넓이가 같을 때 선분 ㄱㄴ은 몇 cm인지 구하여라. (원주율: 3.14)") + figB57,
       answer: "31.4cm",
       solution: P("색칠한 두 부분의 넓이가 같으므로 (사분원의 넓이)=(직사각형 ㄱㄴㄷㄹ의 넓이)이다. 사분원의 넓이는 40×40×3.14÷4=1256cm²이다. 직사각형의 넓이가 1256cm²이고 가로가 40cm이므로 선분 ㄱㄴ=1256÷40=31.4cm이다."),
+      resultContract: "single-value"
+    }
+    ,
+    "6-2s-u5-practice-81-original": {
+      prompt: P("다음 그림과 같이 정사각형 모양인 염소 우리의 한 꼭짓점에 염소 한 마리가 6m의 끈으로 매여 있다. 이 염소가 움직일 수 있는 범위의 넓이는 몇 m²인가? (단, 우리 안으로는 들어갈 수 없고 염소의 길이는 생각하지 않는다. 또, 원주율은 3으로 계산한다.)") + fig81,
+      answer: "30.75m²",
+      solution: P("두 우리는 꼭짓점에서만 맞닿아 있어 염소는 반대쪽으로 건너갈 수 없다. 오른쪽 위에서 반지름 6m인 사분원 6×6×3÷4=27m²를 움직일 수 있다. 4m 우리의 위쪽 모퉁이를 돌면 끈이 6−4=2m 남아 반지름 2m인 사분원 2×2×3÷4=3m²가 더 생기고, 5m 우리의 오른쪽 모퉁이를 돌면 끈이 6−5=1m 남아 반지름 1m인 사분원 1×1×3÷4=0.75m²가 더 생긴다. 따라서 27+3+0.75=30.75m²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e1-mission-6": {
+      prompt: P("다음 그림은 한 변이 2cm인 정사각형의 둘레에 원의 1/4인 모양을 이어 만든 것이다. 색칠한 부분의 둘레를 구하여라. (원주율: 3 1/7)").replace("1/4", F(1, 4)).replace("3 1/7", M(3, 1, 7)) + figM6,
+      answer: "39 3/7cm",
+      solution: P(`정사각형의 꼭짓점을 차례로 중심으로 반지름이 2cm, 4cm, 6cm, 8cm인 사분원의 호가 이어진다. 호의 길이의 합은 (2+4+6+8)×2×${M(3, 1, 7)}÷4=${F(220, 7)}=${M(31, 3, 7)}cm이다. 마지막 호의 끝에서 처음 점까지 곧은 선이 8cm이다. 정사각형의 변은 색칠한 부분의 안쪽에 있어 둘레에 들어가지 않는다. 따라서 둘레는 ${M(31, 3, 7)}+8=${M(39, 3, 7)}cm이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e1-example-2": {
+      prompt: P("오른쪽 그림은 한 변이 3cm인 정사각형 ㄱㄴㄷㄹ에 원의 일부분을 이어서 만든 것이다. 색칠한 부분의 둘레는 몇 cm인가? (원주율 : 3.14)") + figT3,
+      answer: "40.26cm",
+      solution: P("호는 모두 사분원이다. 호 ㄱㅁ은 반지름 3cm, 호 ㅁㅂ은 반지름 6cm, 호 ㅂㅅ은 반지름 9cm이다. 호의 길이의 합은 (3+6+9)×2×3.14÷4=28.26cm이다. 왼쪽의 곧은 선 ㅅㄴㄱ은 9+3=12cm이다. 따라서 둘레는 28.26+12=40.26cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e2-example-1": {
+      prompt: P("오른쪽 도형에서 삼각형 ㄴㅇㄹ의 넓이가 24cm²이고, 삼각형 ㄱㅇㄷ의 넓이는 32cm²이다. 원 안의 정육각형의 넓이와 원 밖의 정육각형의 넓이를 구하여 원의 넓이가 얼마인지 초과와 미만을 사용하여 어림하여 보아라.") + figT13,
+      answer: "144cm² 초과 192cm² 미만",
+      solution: P("정육각형은 중심 ㅇ에서 꼭짓점을 이은 합동인 삼각형 6개로 나뉜다. 원 안의 정육각형은 24×6=144cm²이고, 원 밖의 정육각형은 32×6=192cm²이다. 원은 안쪽 정육각형보다 크고 바깥쪽 정육각형보다 작으므로 원의 넓이는 144cm² 초과 192cm² 미만이다."),
+      resultContract: "multi-part"
+    },
+    "6-2s-u5-e3-exploration": {
+      prompt: P("색칠한 부분의 넓이를 구했을 때, 가는 나보다 몇 cm² 더 큰가? (원주율:3.14)") + figT23,
+      answer: "28.34cm²",
+      solution: P("(가)는 지름 14cm인 원의 넓이 7×7×3.14=153.86cm²에서 마름모의 넓이 14×14÷2=98cm²를 뺀 55.86cm²이다. (나)는 두 반원의 중심 사이에 있는 직사각형 16×8=128cm²에서 사분원 2개(반지름 8cm인 원의 반)의 넓이 8×8×3.14÷2=100.48cm²를 뺀 27.52cm²이다. 따라서 가는 나보다 55.86−27.52=28.34cm² 더 크다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e3-example-2": {
+      prompt: P(`오른쪽 도형에서 가장 작은 반원의 지름은 큰 원의 지름의 ${F(1, 5)}이다. 색칠한 부분의 넓이를 구하여라. (원주율:3.14)`) + figT25,
+      answer: "251.2cm²",
+      solution: P("지름 32cm는 큰 원의 지름의 4/5이므로 큰 원의 지름은 40cm, 가장 작은 반원의 지름은 8cm이다. 색칠한 부분은 큰 원의 아래쪽 반원 20×20×3.14÷2=628cm²에서 지름 32cm인 반원 16×16×3.14÷2=401.92cm²를 뺀 초승달 모양 226.08cm²와, 가장 작은 반원 4×4×3.14÷2=25.12cm²를 더한 것이다. 따라서 226.08+25.12=251.2cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e3-example-4": {
+      prompt: P("크기가 다른 원 2개가 오른쪽 그림과 같이 겹쳐져 있다. 작은 원의 지름이 30cm일 때, 색칠한 부분의 넓이는 몇 cm²인가? (원주율 : 3.14)") + figT27,
+      answer: "578.25cm²",
+      solution: P("작은 원은 큰 원의 중심과 왼쪽 점, 위쪽 점을 지난다. 두 반지름이 이루는 각이 90°이므로 두 점을 잇는 선분이 작은 원의 지름 30cm이다. 큰 원의 (반지름)×(반지름)은 직각이등변삼각형의 넓이의 2배로 30×30÷2=450이다. 큰 원 밖의 초승달 모양은 작은 반원 15×15×3.14÷2=353.25cm²에서 큰 원의 부채꼴(450×3.14÷4=353.25)과 삼각형(225)의 차인 활꼴 128.25cm²를 뺀 225cm²이다. 여기에 작은 원의 나머지 반원 353.25cm²를 더하면 225+353.25=578.25cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e3-mission-1": {
+      prompt: P(`다음 도형에서 가장 작은 반원의 지름은 큰 원의 지름의 ${F(1, 3)}이다. 색칠한 부분의 넓이를 구하여라. (원주율:3.14)`) + figT28,
+      answer: "235.5cm²",
+      solution: P("20cm는 큰 원의 지름의 2/3이므로 큰 원의 지름은 30cm, 가운데 반원의 지름은 20cm, 가장 작은 반원의 지름은 10cm이다. 색칠한 부분은 큰 원의 왼쪽 반원 15×15×3.14÷2=353.25cm²에서 지름 20cm인 반원 10×10×3.14÷2=157cm²를 빼고, 지름 10cm인 반원 5×5×3.14÷2=39.25cm²를 더한 것이다. 따라서 353.25−157+39.25=235.5cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e3-mission-6": {
+      prompt: P("다음은 반지름이 4cm인 원 9개를 붙여서 만든 도형이다. 색칠한 부분의 넓이는 몇 cm²인가? (원주율 : 3.14)") + figT33,
+      answer: "306.24cm²",
+      solution: P("네 모서리 원의 중심을 이은 정사각형은 한 변이 16cm이고 넓이는 256cm²이다. 이 정사각형 안에서 변 가운데 원의 절반 4개(원 2개)는 색칠하지 않으므로 4×4×3.14×2=100.48cm²를 뺀다. 정사각형 밖에 있는 모서리 원의 4분의 3 네 개(원 3개)는 색칠한 부분이므로 4×4×3.14×3=150.72cm²를 더한다. 따라서 256−100.48+150.72=306.24cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-exploration": {
+      prompt: P("오른쪽은 한 변의 길이가 17cm인 정사각형 안에 정사각형의 한 변을 지름으로 하는 반원과 정사각형의 한 변을 반지름으로 하는 원의 일부분을 그린 것이다. 색칠한 부분의 넓이를 구하여라. (원주율: 3.14)") + figT34,
+      answer: "72.25cm²",
+      solution: P("색칠한 세 조각을 옮겨 붙이면 큰 삼각형의 반이 되는 삼각형(밑변이 17cm, 높이가 17÷2cm)이 된다. 따라서 색칠한 부분의 넓이는 17×(17÷2)÷2=72.25cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e5-mission-5": {
+      prompt: P("다음 그림과 같이 가로, 세로, 대각선이 4cm, 3cm, 5cm인 직사각형 ㄱㄴㄷㄹ이 있다. 이 직사각형을 직선 가 위에서 한 바퀴 굴렸을 때 점 ㄱ이 움직인 거리는 몇 cm인가? (원주율:3)") + figT53,
+      answer: "18cm",
+      solution: P("직사각형을 한 바퀴 굴리면 네 번 돌아 눕는다. 점 ㄱ은 한 번은 중심이 되어 움직이지 않고, 나머지 세 번은 반지름이 4cm, 5cm, 3cm인 사분원의 호를 그린다. 따라서 (4+5+3)×2×3÷4=6+7.5+4.5=18cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e6-exploration": {
+      prompt: P(`크기가 같은 작은 원의 반지름은 5cm이고 ${legendHatch} 부분과 ${legendDot}의 넓이는 같다. 큰 원의 반지름을 구하여라. (원주율 : 3.14)`) + figT55,
+      answer: "10cm",
+      solution: P("빗금 친 부분과 점무늬 부분의 넓이가 같으므로 큰 원의 넓이는 작은 원 4개의 넓이의 합과 같다. 작은 원 4개의 넓이는 5×5×3.14×4=314cm²이다. 큰 원의 (반지름)×(반지름)×3.14=314이므로 (반지름)×(반지름)=100이고 큰 원의 반지름은 10cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e6-mission-3": {
+      prompt: P("다음 그림과 같이 한 변의 길이가 18cm인 정사각형 모양의 종이의 각 꼭짓점에서 3cm 떨어진 곳에 점을 찍고 각 점을 잇는 선을 따라 접었다. 이때 생긴 가장 작은 정사각형 안에 들어갈 수 있는 가장 큰 원의 둘레는 몇 cm인가? (원주율: 3.14)") + figT62,
+      answer: "37.68cm",
+      solution: P("꼭짓점에서 3cm 떨어진 점을 이으면 모서리에 짧은 변이 3cm, 긴 변이 18−3=15cm인 직각삼각형 4개가 생긴다. 이 삼각형을 접어 넣으면 가운데에 가장 작은 정사각형이 생기고 그 한 변은 15−3=12cm이다. 이 정사각형 안에 들어갈 수 있는 가장 큰 원의 지름은 12cm이므로 둘레는 12×3.14=37.68cm이다."),
       resultContract: "single-value"
     }
   };
