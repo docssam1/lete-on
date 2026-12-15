@@ -1177,6 +1177,11 @@
 
 
 
+
+
+
+
+
 // @@4CHA-BEGIN
 
   /* ---------- 2026-12-15 4차: 사용자 결정 반영(본책 3단원) ---------- */
@@ -1401,6 +1406,192 @@
         st('맞닿은 면이 모두 접착제를 바른 면이에요.', '접착제를 바른 면 = 32+33+32 = 97개', [], ['접착제를 바른 면은 모두 몇 개인가'], '')
       ],
       answerStep: { ops: [], hl: ['접착제를 바른 면은 모두 몇 개인가'] }
+    };
+  };
+
+  /* ---------- 4차 2회: 층별 단면 판서(자르기·구멍 뚫기·무늬) ---------- */
+  const specOf = svg => { const n = svg?.querySelector('g[data-spec]'); if (!n) return null; try { return JSON.parse(n.getAttribute('data-spec')); } catch (e) { return null; } };
+  const prProj = pr => pr[0] === 'iso'
+    ? ((size, ox, base) => { const hh = Math.sqrt(3) * size / 2, d = size / 2; return (x, y, z) => [ox + (x + y) * hh, base + (x - y) * d - z * size]; })(pr[1], pr[2], pr[3])
+    : ((ox, oy, s, dx, dy) => (x, y, z) => [ox + s * x + dx * y, oy - s * z - dy * y])(pr[1], pr[2], pr[3], pr[4], pr[5]);
+  const throughSet = (dims, h) => {
+    const [X, Y, Z] = dims, s = new Set();
+    (h.front || []).forEach(([x, z]) => { for (let y = 0; y < Y; y += 1) s.add([x, y, z].join()); });
+    (h.right || []).forEach(([y, z]) => { for (let x = 0; x < X; x += 1) s.add([x, y, z].join()); });
+    (h.top || []).forEach(([x, y]) => { for (let z = 0; z < Z; z += 1) s.add([x, y, z].join()); });
+    return s;
+  };
+  const planeTrace = (P3, zc, X, Y) => {
+    const [a, b, c] = P3, sub = (u, v) => u.map((x, i) => x - v[i]), u = sub(b, a), v = sub(c, a);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const K = n[0] * a[0] + n[1] * a[1] + n[2] * (a[2] - zc), pts = [], eps = 1e-9;
+    [0, X].forEach(x => { if (Math.abs(n[1]) > eps) { const y = (K - n[0] * x) / n[1]; if (y >= -eps && y <= Y + eps) pts.push([x, y]); } });
+    [0, Y].forEach(y => { if (Math.abs(n[0]) > eps) { const x = (K - n[1] * y) / n[0]; if (x >= -eps && x <= X + eps) pts.push([x, y]); } });
+    const uniq = pts.filter((q, i) => pts.findIndex(r => Math.abs(r[0] - q[0]) < 1e-6 && Math.abs(r[1] - q[1]) < 1e-6) === i);
+    return uniq.length >= 2 ? [uniq[0], uniq[1]] : null;
+  };
+  const solidBoard = (id, needle, ans, o) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), S = specOf(svg);
+    if (!svg || !S || !hasText(prompt, needle) || compact(question?.answer) !== compact(ans)) return null;
+    const [X, Y, Z] = S.dims, n = S.n, proj = prProj(S.proj);
+    let set;
+    if (S.mode === 'cut') set = new Set(cutOf(S.dims, S.P3).map(q => q.join()));
+    else if (S.mode === 'cutdark') { const dk = throughSet(S.dims, S.holes); set = new Set(cutOf(S.dims, S.P3).map(q => q.join()).filter(k => dk.has(k))); }
+    else if (S.mode === 'check') { set = new Set(); for (let x = 0; x < X; x += 1) for (let y = 0; y < Y; y += 1) for (let z = 0; z < Z; z += 1) if ((x + y + z) % 2 === 0) set.add([x, y, z].join()); }
+    else if (S.mode === 'adj') { const cs = new Set(S.colored.map(q => q.join())); set = new Set(); S.colored.forEach(([x, y, z]) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(([a, b2, c]) => { const q = [x + a, y + b2, z + c]; if (q[0] >= 0 && q[0] < X && q[1] >= 0 && q[1] < Y && q[2] >= 0 && q[2] < Z && !cs.has(q.join())) set.add(q.join()); })); }
+    else set = throughSet(S.dims, S.holes);
+    const darkSet = S.mode === 'cutdark' ? throughSet(S.dims, S.holes) : (S.mode === 'adj' ? new Set(S.colored.map(q => q.join())) : null);
+    const total = set.size, layers = Array.from({ length: n }, (_, k) => { const z0 = n - 1 - k; return { k, z0, cells: [...set].map(s => s.split(',').map(Number)).filter(q => q[2] === z0) }; });
+    if (total !== o.total || (S.after && S.after.kind === 'remain' && S.after.total - total !== o.remain)) return null;
+    const rc = (k, x, y) => cellBox(svg, `lay${k}`, Y - 1 - y, x);
+    const origin = k => { const b = cellBox(svg, `lay${k}`, 0, 0); return b ? { x: b.x, y: b.y, w: b.w } : null; };
+    if (layers.some(l => !origin(l.k))) return null;
+    const cellPath = (k, list) => { const w = origin(k).w; return list.map(([x, y]) => { const b = rc(k, x, y); return b ? `M${b.x} ${b.y}h${w}v${w}h${-w}Z` : ''; }).join(''); };
+    const gridOps = S.visibleGrid ? [] : layers.map(l => { const o2 = origin(l.k), w = o2.w; let d = ''; for (let r = 0; r < Y; r += 1) for (let c = 0; c < X; c += 1) d += `M${o2.x + c * w} ${o2.y + r * w}h${w}v${w}h${-w}Z`; return path(d, B, 1.2); });
+    const visible = !!prompt.querySelector('rect[data-g="lay0"][stroke="#333"]');
+    const grids = visible ? [] : gridOps;
+    const darkOps = darkSet ? layers.map(l => { const list = []; for (let x = 0; x < X; x += 1) for (let y = 0; y < Y; y += 1) if (darkSet.has([x, y, l.z0].join())) list.push([x, y]); return path(cellPath(l.k, list), '#333', 1, '', .55); }) : [];
+    const shadeOps = l => [path(cellPath(l.k, l.cells.map(q => [q[0], q[1]])), R, 1.6, '', .4)];
+    const traceOps = l => {
+      if (S.mode !== 'cut' && S.mode !== 'cutdark') return [];
+      const o2 = origin(l.k), w = o2.w;
+      return [l.z0, l.z0 + 1].map(zc => planeTrace(S.P3, zc, X, Y)).filter(Boolean).map(([p, q]) => path(`M${(o2.x + p[0] * w).toFixed(1)} ${(o2.y + (Y - p[1]) * w).toFixed(1)}L${(o2.x + q[0] * w).toFixed(1)} ${(o2.y + (Y - q[1]) * w).toFixed(1)}`, G, 2));
+    };
+    const countText = l => { const o2 = origin(l.k), w = o2.w; return hand(o2.x + X * w / 2, o2.y + Y * w + 22, `${l.z0 + 1}층 ${l.cells.length}개`, B, 13); };
+    const planeOps = S.plane ? [path(`M${S.plane.map(p => proj(...p).map(q => q.toFixed(1)).join(' ')).join('L')}Z`, R, 3, '', .18)] : [];
+    const doneOps = [], steps = [];
+    const first = S.mode === 'cut' || S.mode === 'cutdark';
+    const gsz = n <= 4 ? 1 : 2, groups = []; for (let i = 0; i < n; i += gsz) groups.push(layers.slice(i, i + gsz));
+    if (first) steps.push(st(o.planeMsg, o.planeLine, [...planeOps, ...grids, ...darkOps], [], ''));
+    groups.forEach((g, gi) => {
+      g.forEach(l => { doneOps.push(...shadeOps(l), ...traceOps(l), countText(l)); });
+      const line = g.map(l => (g.length === 1 ? `${l.z0 + 1}층 ${S.label} = ${l.cells.length}개` : `${l.z0 + 1}층 ${l.cells.length}개`)).join(', ');
+      const base = first ? [...planeOps, ...grids, ...darkOps] : [...grids, ...darkOps];
+      steps.push(st(gi === 0 && !first ? o.layerMsg0 : o.layerMsg, line, [...base, ...doneOps], [], ''));
+    });
+    const terms = layers.map(l => l.cells.length), allOps = [...(first ? planeOps : []), ...grids, ...darkOps, ...doneOps];
+    steps.push(st('층마다 센 개수를 모두 더해요.', n <= 5 ? `${S.label} = ${terms.join('+')} = ${total}개` : `${S.label} = 층별 합 = ${total}개`, allOps, o.hl ? [o.hl] : [], ''));
+    if (S.after) {
+      const t = S.after.total;
+      steps.push(st(S.after.kind === 'volume' ? '남은 정육면체의 수를 구해요.' : '전체 쌓기나무에서 빼요.', S.after.kind === 'volume' ? `남은 칸 = ${t}−${total} = ${t - total}칸` : `남은 쌓기나무 = ${t}−${total} = ${t - total}개`, allOps, [], ''));
+      if (S.after.kind === 'volume') steps.push(st('한 칸의 부피는 1000cm³예요. 남은 칸 수에 곱해요.', `부피 = ${t - total}×1000 = ${(t - total) * 1000}cm³`, allOps, o.hl ? [o.hl] : [], ''));
+    }
+    return { given: o.given, ask: o.ask, steps, answerStep: { ops: allOps, hl: o.hl ? [o.hl] : [] } };
+  };
+
+  ORIG['6-2s-u3-t38'] = solidBoard('t38', '세 점 A, B, C를 지나는 평면으로 잘랐다', '12개', { total: 12, planeMsg: '세 점 A, B, C를 이어 자르는 평면을 그리고, 층마다 위에서 본 모양을 그려요.', planeLine: '자르는 평면 = A, B, C를 지나는 면', layerMsg: '아래층에서도 평면이 지나는 쌓기나무를 세요.', layerMsg0: '', hl: '잘려진 쌓기나무는 모두 몇 개인가', given: ['가로 3개·세로 4개·높이 2개 직육면체', '세 점 A, B, C'], ask: '평면에 잘려진 쌓기나무의 수' });
+  ORIG['6-2s-u3-t39'] = solidBoard('t39', '잘린 면이 있는 쌓기나무는 모두 몇 개인가', '26개', { total: 26, planeMsg: '세 점 A, B, C를 이어 자르는 평면을 그리고, 층마다 위에서 본 모양을 그려요.', planeLine: '자르는 평면 = A, B, C를 지나는 면', layerMsg: '다음 층에서 평면이 지나는 쌓기나무를 세어요.', layerMsg0: '', hl: '모두 몇 개인가', given: ['가로 4개·세로 5개·높이 4개 직육면체', '세 점 A, B, C'], ask: '잘린 면이 있는 쌓기나무의 수' });
+  ORIG['6-2s-u3-t40'] = solidBoard('t40', '네 점 가, 나, 다, 라를 지나는 평면', '32개', { total: 32, planeMsg: '네 점 가, 나, 다, 라를 이어 자르는 평면을 그리고, 층마다 위에서 본 모양을 그려요.', planeLine: '자르는 평면 = 가·나·다·라를 지나는 면', layerMsg: '다음 층에서도 평면이 지나는 쌓기나무를 세어요.', layerMsg0: '', hl: '모두 몇 개인가', given: ['가로 4개·세로 6개·높이 4개 직육면체', '네 점 가, 나, 다, 라'], ask: '잘려지는 쌓기나무의 수' });
+  ORIG['6-2s-u3-t41'] = solidBoard('t41', '색칠된 부분의 쌓기나무를 반대편까지 모두 뺀다면', '56개', { total: 64, remain: 56, layerMsg0: '층마다 위에서 본 모양을 그리고, 색칠한 줄이 지나가는 자리를 표시해 센 뒤 빼낸 쌓기나무를 세요.', layerMsg: '다음 층에서도 빼낸 쌓기나무를 세어요.', hl: '남아 있는 쌓기나무는 모두 몇 개인가', given: ['왼쪽 면 5칸·오른쪽 면 6칸·4층 직육면체', '색칠된 부분은 반대편까지 뺌'], ask: '남아 있는 쌓기나무의 수' });
+  ORIG['6-2s-u3-t43'] = solidBoard('t43', '구멍이 뚫리는 작은 정육면체는 모두 몇 개인가', '38개', { total: 38, layerMsg0: '층마다 위에서 본 모양을 그리고, 구멍이 지나가는 자리를 표시해 세어요.', layerMsg: '다음 층에서도 구멍이 지나가는 자리를 세어요.', hl: '모두 몇 개인가', given: ['4×4×4 정육면체', '앞면·윗면·오른쪽 면의 색칠한 칸'], ask: '구멍이 뚫리는 작은 정육면체의 수' });
+  ORIG['6-2s-u3-practice-55-original'] = solidBoard('p55', '잘려진 작은 정육면체는 모두 몇 개인가', '64개', { total: 64, planeMsg: '한 꼭짓점에 이웃한 세 꼭짓점을 이어 자르는 면을 그리고, 층마다 위에서 본 모양을 그려요.', planeLine: '자르는 면 = 이웃한 세 꼭짓점을 지나는 면', layerMsg: '다음 층에서 면이 지나는 작은 정육면체를 세어요.', layerMsg0: '', hl: '모두 몇 개인가', given: ['한 모서리 8cm인 정육면체', '[그림 2]의 색칠한 면'], ask: '잘려진 작은 정육면체의 수' });
+  ORIG['6-2s-u3-practice-56-original'] = solidBoard('p56', '가, 나, 다 세 점을 지나는 평면으로 잘랐을 때', '8개', { total: 8, planeMsg: '세 점 가, 나, 다를 이어 자르는 평면을 그리고, 층마다 위에서 본 모양을 그려요.', planeLine: '자르는 평면 = 가, 나, 다를 지나는 면', layerMsg: '아랫층에서도 평면이 지나는 쌓기나무를 세요.', layerMsg0: '', hl: '잘린 쌓기나무는 몇 개인가', given: ['앞면 4칸·옆면 2칸·2층 직육면체', '세 점 가, 나, 다'], ask: '잘린 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-57-original'] = solidBoard('p57', '단면의 위에서 본 모양을 각 층별로 나타내고', '16개', { total: 16, planeMsg: '세 꼭짓점 A, B, C를 이어 자르는 평면을 그리고, 층별 모눈에 단면이 지나는 칸을 칠해요.', planeLine: '자르는 평면 = A, B, C를 지나는 면', layerMsg: '다음 층의 모눈에도 단면이 지나는 칸을 칠해요.', layerMsg0: '', hl: '잘린 쌓기나무의 개수를 구하여라', given: ['4×4×4 정육면체', '세 꼭짓점 A, B, C'], ask: '층별 단면과 잘린 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-61-original'] = solidBoard('p61', '어두운 색 쌓기나무 중에서 잘린 면이 있는', '8개', { total: 8, planeMsg: '네 점 가, 나, 다, 라를 이어 자르는 평면을 그리고, 층마다 어두운 쌓기나무를 칠해요.', planeLine: '자르는 평면 = 가·나·다·라를 지나는 면', layerMsg: '다음 층에서도 어두운 쌓기나무 중 잘린 것을 세어요.', layerMsg0: '', hl: '모두 몇 개인가', given: ['4×4×4 정육면체, 어두운 색 쌓기나무', '네 점 가, 나, 다, 라'], ask: '어두운 색 쌓기나무 중 잘린 것의 수' });
+  ORIG['6-2s-u3-practice-62-original'] = solidBoard('p62', '남아 있는 입체도형의 부피는 몇 cm³인가', '43000cm³', { total: 82, remain: 43, layerMsg0: '층마다 위에서 본 모양을 그리고, 구멍이 지나가는 자리를 표시해 세어요.', layerMsg: '다음 층에서도 구멍이 지나가는 자리를 세어요.', hl: '부피는 몇 cm³인가', given: ['한 모서리 50cm인 정육면체, 한 칸 10cm', '색칠한 부분을 반대쪽까지 뚫음'], ask: '남아 있는 입체도형의 부피' });
+  ORIG['6-2s-u3-practice-63-original'] = solidBoard('p63', '검은색 쌓기나무는 모두 몇 개인가', '57개', { total: 57, layerMsg0: '층마다 위에서 본 모양을 그리고, 검은색 줄이 지나가는 자리를 표시해 세어요.', layerMsg: '다음 층에서도 검은색 쌓기나무를 세어요.', hl: '모두 몇 개인가', given: ['5×5×5 정육면체', '앞·위·오른쪽 면의 검은색 줄은 반대편까지 검은색'], ask: '검은색 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-64-original'] = solidBoard('p64', '색칠된 쌓기나무를 반대쪽까지 뚫어 덜어 내었다', '40개', { total: 20, remain: 40, layerMsg0: '층마다 위에서 본 모양을 그리고, 색칠한 줄이 지나가는 자리를 표시해 세어요.', layerMsg: '다음 층에서도 덜어 낸 쌓기나무를 세어요.', hl: '남아 있는 쌓기나무는 모두 몇 개인가', given: ['가로 5개·세로 3개·높이 4개 직육면체', '색칠된 쌓기나무는 반대쪽까지 덜어 냄'], ask: '남아 있는 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-66-original'] = solidBoard('p66', '구멍이 뚫린 쌓기나무는 모두 몇 개인지', '31개', { total: 31, layerMsg0: '층마다 위에서 본 모양을 그리고, 구멍이 지나가는 자리를 표시해 세어요.', layerMsg: '다음 층에서도 구멍이 지나가는 자리를 세어요.', hl: '몇 개인지 구하여라', given: ['4×4×4 정육면체', '색칠된 10개의 면'], ask: '구멍이 뚫린 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-67-original'] = solidBoard('p67', '어두운 색 쌓기나무가 아닌 것은 모두 몇 개인가', '63개', { total: 63, layerMsg0: '밝은 색 쌓기나무를 층마다 세요. 모서리의 쌓기나무가 밝은 색이고 색이 번갈아 놓여요.', layerMsg: '다음 층에서도 밝은 색 쌓기나무를 세어요.', hl: '모두 몇 개인가', given: ['5×5×5 정육면체', '두 색의 쌓기나무를 번갈아 쌓음'], ask: '어두운 색이 아닌 쌓기나무의 수' });
+  ORIG['6-2s-u3-practice-65-original'] = solidBoard('p65', '색칠된 쌓기나무 7개와 면이 맞닿아 있는', '20개', { total: 20, layerMsg0: '층마다 위에서 본 모양을 그리고, 색칠된 쌓기나무(검은 칸)와 면이 맞닿은 칸을 표시해 세어요.', layerMsg: '다음 층에서도 맞닿은 쌓기나무를 세어요.', hl: '모두 몇 개인가', given: ['가로 3개·세로 4개·높이 4개 직육면체', '색칠된 쌓기나무 7개'], ask: '색칠된 쌓기나무와 면이 맞닿은 쌓기나무의 수' });
+
+  /* ---------- 4차 3회: 1개 더 쌓기·유리 상자·최소 개수 판서 ---------- */
+  const rot90b = m => m[0].map((_, c) => m.map(r => r[c]).reverse());
+  const trimB = m => {
+    const rs = m.map((r, i) => (r.some(v => v) ? i : -1)).filter(i => i >= 0), cs = m[0].map((_, j) => (m.some(r => r[j]) ? j : -1)).filter(j => j >= 0);
+    return rs.length ? m.slice(rs[0], rs[rs.length - 1] + 1).map(r => r.slice(cs[0], cs[cs.length - 1] + 1)) : [[0]];
+  };
+  const shapeKeyB = m => { let t = trimB(m), best = null; for (let i = 0; i < 4; i += 1) { const k = JSON.stringify(t); if (best === null || k < best) best = k; t = rot90b(t); } return best; };
+  const extBoard = (id, needle, ans, want, hl) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), node = svg?.querySelector('g[data-ext]');
+    if (!svg || !node || !hasText(prompt, needle) || compact(question?.answer) !== compact(ans)) return null;
+    const h = JSON.parse(node.getAttribute('data-ext')).h, RR = h.length, C = h[0].length;
+    const g = Array.from({ length: RR + 2 }, (_, r) => Array.from({ length: C + 2 }, (_, c) => (h[r - 1] && h[r - 1][c - 1]) || 0));
+    const cls = new Map(), lat = [], top = [];
+    for (let r = 0; r < RR + 2; r += 1) for (let c = 0; c < C + 2; c += 1) {
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => (g[r + a] && g[r + a][c + b] || 0) >= 1);
+      if (g[r][c] === 0 && !nb) continue;
+      const m = g.map(x => x.slice()); m[r][c] += 1; const key = shapeKeyB(m);
+      (g[r][c] === 0 ? lat : top).push({ r, c, key });
+    }
+    [...lat, ...top].forEach(p => { if (!cls.has(p.key)) cls.set(p.key, cls.size + 1); });
+    if (cls.size !== want) return null;
+    const box = (r, c) => cellBox(svg, 'plan', r, c);
+    if (g.some((row, r) => row.some((_, c) => !box(r, c)))) return null;
+    let d = ''; g.forEach((row, r) => row.forEach((_, c) => { const b = box(r, c); d += `M${b.x} ${b.y}h${b.w}v${b.w}h${-b.w}Z`; }));
+    const grid = [path(d, B, 1.2)];
+    const base = [];
+    g.forEach((row, r) => row.forEach((v, c) => { if (v) { const b = box(r, c); base.push(path(`M${b.x} ${b.y}h${b.w}v${b.w}h${-b.w}Z`, B, 1.2, '', .16), hand(b.x + 7, b.y + 11, v, B, 9)); } }));
+    const nums = list => list.map(p => { const b = box(p.r, p.c); return hand(b.cx + 2, b.cy + 7, cls.get(p.key), R, 14); });
+    const sum = h.flat().reduce((a, b) => a + b, 0);
+    const o1 = [...grid, ...base], o2 = [...o1, ...nums(lat)], o3 = [...o2, ...nums(top)];
+    return {
+      given: ['쌓기나무로 쌓은 모양', '돌려서 같은 모양은 한 가지'],
+      ask: '쌓기나무 1개를 더 쌓아 만들 수 있는 서로 다른 모양의 수',
+      steps: [
+        st('위에서 본 모양을 그리고 칸마다 쌓인 쌓기나무의 수를 작게 써요.', `처음 쌓기나무 = ${sum}개`, o1, [], ''),
+        st('새 쌓기나무를 바닥 옆에 붙이는 자리에 번호를 써요. 돌려서 같은 모양이 되는 자리는 같은 번호예요.', `옆에 붙이는 자리 = ${lat.length}곳`, o2, [], ''),
+        st('쌓기나무 위에 얹는 자리에도 번호를 써요.', `위에 얹는 자리 = ${top.length}곳`, o3, [], ''),
+        st('번호가 서로 다른 모양만 세요.', `서로 다른 모양 = ${cls.size}가지`, o3, hl ? [hl] : [], '')
+      ],
+      answerStep: { ops: o3, hl: hl ? [hl] : [] }
+    };
+  };
+  ORIG['6-2s-u3-t35'] = extBoard('t35', '쌓기나무 1개를 더 쌓아서 만들 수 있는 서로 다른 모양은 모두 몇 가지인가', '6가지', 6, '모두 몇 가지인가');
+  ORIG['6-2s-u3-t42'] = extBoard('t42', '쌓기나무 1개를 더 쌓아서 만들 수 있는 서로 다른 모양은 모두 몇 가지인가', '12가지', 12, '모두 몇 가지인가');
+  ORIG['6-2s-u3-practice-58-original'] = extBoard('p58', '새로운 모양은 모두 몇 가지인가', '11가지', 11, '모두 몇 가지인가');
+  ORIG['6-2s-u3-practice-59-original'] = extBoard('p59', '서로 다른 모양은 모두 몇 가지인가', '13가지', 13, '모두 몇 가지인가');
+  ORIG['6-2s-u3-practice-60-original'] = extBoard('p60', '새로운 모양은 모두 몇 가지인가', '12가지', 12, '모두 몇 가지인가');
+
+  // 유리 상자: 위·앞 두 방향에서 본 모양으로 어두운 상자를 정하고 CFGD의 정면 모양을 그린다.
+  const glassBoard = (id, needle, ansNeedle, o) => ({ question, prompt }) => {
+    const svg = svgOf(prompt, id), S = specOf(svg);
+    if (!svg || !S || S.mode !== 'glass' || !hasText(prompt, needle) || !String(question?.answer).includes(ansNeedle)) return null;
+    const { X, Y, Z, boxes } = S;
+    const topSet = new Set(boxes.map(([x, d]) => `${Y - 1 - d},${x}`)), frontSet = new Set(boxes.map(([x, , r]) => `${r},${x}`)), ansSet = new Set(boxes.map(([, d, r]) => `${r},${d}`));
+    const mark = (name, set, col, fmt) => [...set].map(s => { const [r, c] = s.split(',').map(Number), b = cellBox(svg, name, r, c); return b ? fmt(b, r, c) : null; }).filter(Boolean);
+    const topOps = mark('top', topSet, R, b => oval(b, R)), frontOps = mark('front', frontSet, G, b => oval(b, G));
+    const depthOf = x => [...new Set(boxes.filter(q => q[0] === x).map(q => q[1]))];
+    const depthOps = mark('front', frontSet, B, (b, r, c) => { const dd = boxes.find(q => q[0] === c && q[2] === r); return dd ? hand(b.cx, b.cy + 6, dd[1] + 1, B, 15) : null; });
+    const ansOps = mark('ans', ansSet, R, b => path(`M${b.x + 1.5} ${b.y + 1.5}h${b.w - 3}v${b.h - 3}h${-(b.w - 3)}Z`, R, 2, '', .5));
+    if (!topOps.length || !frontOps.length || !ansOps.length || boxes.some(q => depthOf(q[0]).length !== 1)) return null;
+    const row = r => boxes.filter(q => q[2] === r).map(q => q[1] + 1);
+    return {
+      given: ['위에서 본 모양과 앞에서 본 모양', '어두운 상자는 모두 같은 크기'],
+      ask: 'CFGD의 정면에서 보았을 때 보이는 모양',
+      steps: [
+        st('위에서 본 모양에서 어두운 칸을 표시해요. 세로줄마다 어두운 상자가 놓인 앞뒤 자리를 알 수 있어요.', `위에서 본 어두운 칸 = ${topSet.size}개`, topOps, [], ''),
+        st('앞에서 본 모양에서 어두운 칸을 표시해요. 층마다 어두운 상자가 놓인 줄을 알 수 있어요.', `앞에서 본 어두운 칸 = ${frontSet.size}개`, [...topOps, ...frontOps], [], ''),
+        st('앞에서 본 어두운 칸에 그 줄의 어두운 상자가 앞에서 몇째 자리인지 써요.', '어두운 상자 = 앞에서 몇째 자리', [...topOps, ...frontOps, ...depthOps], [], ''),
+        st('CFGD의 정면에서 보면 왼쪽이 앞쪽이에요. 층마다 쓴 자리의 칸을 칠해요.', `CFGD에서 본 모양 = 어두운 칸 ${ansSet.size}개`, [...topOps, ...frontOps, ...depthOps, ...ansOps], [o.hl], '')
+      ],
+      answerStep: { ops: [...topOps, ...frontOps, ...depthOps, ...ansOps], hl: [o.hl] }
+    };
+  };
+  ORIG['6-2s-u3-t37'] = glassBoard('t37', '직사각형 CFGD의 정면에서 보았을 때', '어두운 칸 6개', { hl: '모양을 그려 보아라' });
+  ORIG['6-2s-u3-practice-68-original'] = glassBoard('p68', '직사각형 CFGD의 정면에서 보았을 때의 모양을 그려라', '검은 칸 3개', { hl: '모양을 그려라' });
+
+  // p31: 필요한 쌓기나무의 최소 개수
+  ORIG['6-2s-u3-practice-31-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p31');
+    if (!svg || !hasText(prompt, '필요한 쌓기나무는 최소한 몇 개인가') || compact(question?.answer) !== '8개') return null;
+    const cells = [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]], hh = { '0,2': 1, '1,2': 3, '2,0': 2, '2,1': 1, '2,2': 1 };
+    const boxOf = ([r, c]) => cellBox(svg, 'top', r, c);
+    if (cells.some(q => !boxOf(q))) return null;
+    const one = cells.map(q => hand(boxOf(q).cx, boxOf(q).cy + 6, 1, B, 15));
+    const up = ['2,0', '1,2'].map(k => { const b = boxOf(k.split(',').map(Number)); return [shade(b, R), hand(b.cx, b.cy + 6, hh[k], R, 17)]; }).flat();
+    const all = cells.map(q => hand(boxOf(q).cx, boxOf(q).cy + 6, hh[q.join()], q.join() === '2,0' || q.join() === '1,2' ? R : B, 16));
+    const upShade = ['2,0', '1,2'].map(k => shade(boxOf(k.split(',').map(Number)), R)).flat();
+    return {
+      given: ['위에서 본 모양(5칸)', '앞에서 본 높이 2·1·3', '오른쪽 옆에서 본 높이(앞부터) 2·3·1'],
+      ask: '필요한 쌓기나무의 최소 개수',
+      steps: [
+        st('위에서 본 모양의 칸에는 쌓기나무가 적어도 1개씩 있어요. 칸마다 1을 써요.', '칸마다 최소 = 1개씩 5칸', one, [], ''),
+        st('앞에서 본 높이 2, 1, 3을 맞춰요. 왼쪽 줄은 2개, 오른쪽 줄 가운데 칸은 3개로 올려요.', '꼭 올려야 하는 칸 = 2개 칸', [...upShade, ...all], [], ''),
+        st('옆에서 본 높이 2, 3, 1도 맞는지 확인해요. 나머지 칸은 1개씩이면 돼요.', '앞에서 2·1·3, 옆에서 2·3·1 = 모두 맞음', [...upShade, ...all], [], ''),
+        st('칸마다 쌓은 수를 모두 더해요.', '최소 = 2+1+1+3+1 = 8개', [...upShade, ...all], ['최소한 몇 개인가'], '')
+      ],
+      answerStep: { ops: [...upShade, ...all], hl: ['최소한 몇 개인가'] }
     };
   };
 // @@4CHA-END

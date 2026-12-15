@@ -1268,6 +1268,11 @@
       + P(`0면 ${f[0]}개, 1면 ${f[1]}개, 2면 ${f[2]}개, 3면 ${f[3]}개, 4면 ${f[4]}개, 5면 ${f[5]}개이다.`));
 
 
+
+
+
+
+
 // @@4CHA-BEGIN
 
   /* ================= 2026-12-15 4차: 사용자 결정 반영(본책 3단원) ================= */
@@ -1494,6 +1499,376 @@
         + P("맞닿은 두 면 중 한 면에만 접착제를 발랐으므로 접착제를 바른 면은 97개이다."),
       contract: "single-value"
     };
+  })();
+
+  /* ================= 4차 2회: 자른 쌓기나무·구멍 뚫기(층별 단면) ================= */
+  const prFn = pr => pr[0] === "iso"
+    ? ((size, ox, base) => { const hh = Math.sqrt(3) * size / 2, d = size / 2; return (x, y, z) => [ox + (x + y) * hh, base + (x - y) * d - z * size]; })(pr[1], pr[2], pr[3])
+    : ((ox, oy, s, dx, dy) => (x, y, z) => [ox + s * x + dx * y, oy - s * z - dy * y])(pr[1], pr[2], pr[3], pr[4], pr[5]);
+  const makePr = (cfg, [X, Y, Z], left, top) => {
+    if (cfg.k === "iso") {
+      const hh = Math.sqrt(3) * cfg.size / 2, d = cfg.size / 2;
+      return { arr: ["iso", cfg.size, left, top + Y * d + Z * cfg.size], w: (X + Y) * hh, h: (X + Y) * d + Z * cfg.size };
+    }
+    return { arr: ["cab", left, top + Z * cfg.s + Y * cfg.dy, cfg.s, cfg.dx, cfg.dy], w: X * cfg.s + Y * cfg.dx, h: Z * cfg.s + Y * cfg.dy };
+  };
+  const inList = list => (a, b) => (list || []).some(t => t[0] === a && t[1] === b);
+  const boxFig = (v, [X, Y, Z], o = {}) => {
+    const cellPoly = (pts, fill) => `<polygon points="${pts.map(q => q.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="#666" stroke-width="0.9" stroke-linejoin="round"/>`;
+    const dT = o.dTop || (() => false), dR = o.dRight || (() => false), dF = o.dFront || (() => false), D = "#3a3a3a";
+    let s = "";
+    for (let x = 0; x < X; x += 1) for (let y = 0; y < Y; y += 1) s += cellPoly([v(x, y, Z), v(x + 1, y, Z), v(x + 1, y + 1, Z), v(x, y + 1, Z)], dT(x, y) ? D : "#fff");
+    for (let y = 0; y < Y; y += 1) for (let z = 0; z < Z; z += 1) s += cellPoly([v(X, y, z), v(X, y + 1, z), v(X, y + 1, z + 1), v(X, y, z + 1)], dR(y, z) ? "#4a4a4a" : "#e6e6e6");
+    for (let x = 0; x < X; x += 1) for (let z = 0; z < Z; z += 1) s += cellPoly([v(x, 0, z), v(x + 1, 0, z), v(x + 1, 0, z + 1), v(x, 0, z + 1)], dF(x, z) ? D : "#fff");
+    return s + poly([v(0, 0, Z), v(X, 0, Z), v(X, Y, Z), v(0, Y, Z)], "none") + poly([v(X, 0, 0), v(X, Y, 0), v(X, Y, Z), v(X, 0, Z)], "none") + poly([v(0, 0, 0), v(X, 0, 0), v(X, 0, Z), v(0, 0, Z)], "none");
+  };
+  const ghostPanels = (n, x0, y0, X, Y, cell, perRow, gapx, visible) => {
+    let s = "";
+    for (let k = 0; k < n; k += 1) {
+      const px = x0 + (k % perRow) * (X * cell + gapx), py = y0 + Math.floor(k / perRow) * (Y * cell + 34);
+      for (let r = 0; r < Y; r += 1) for (let c = 0; c < X; c += 1) s += `<rect data-g="lay${k}" data-r="${r}" data-c="${c}" x="${px + c * cell}" y="${py + r * cell}" width="${cell}" height="${cell}" fill="none" stroke="${visible ? "#333" : "none"}" stroke-width="1.2"/>`;
+      if (visible) s += text(px + X * cell / 2, py + Y * cell + 18, `${Z_LABEL(n, k)}층`, 14);
+    }
+    return s;
+  };
+  const Z_LABEL = (n, k) => n - k;
+  function solidItem(cfg) {
+    const { dims, key, id, intro, label, spec, panels, answer, solution } = cfg, [X, Y] = dims, left = cfg.left || 20, top = 24;
+    const m = makePr(cfg.pr, dims, left, top), v = prFn(m.arr);
+    const n = cfg.layers || dims[2], pw = X * panels.cell, perRow = Math.min(n, panels.perRow || n), rows = Math.ceil(n / perRow), colStep = pw + (panels.gapx || 14);
+    const right = panels.side === "right";
+    const x0 = right ? left + (cfg.figW || m.w) + 50 : 20, y0 = right ? 40 : top + m.h + 30;
+    const W = Math.ceil(Math.max(left + (cfg.figW || m.w) + 24, x0 + perRow * colStep)), H = Math.ceil(Math.max(top + m.h + 20, y0 + rows * (Y * panels.cell + 34)));
+    const body = cfg.figure(v, m, left)
+      + ghostPanels(n, x0, y0, X, Y, panels.cell, perRow, panels.gapx || 14, !!panels.visible)
+      + `<g data-spec='${JSON.stringify(Object.assign({ dims, proj: m.arr, n }, spec))}'></g>`;
+    entries[key] = {
+      prompt: P(intro) + svg(`0 0 ${W} ${H}`, label, body, Math.min(W, 640), id),
+      answer, solution: solution.map(P).join(""), contract: cfg.contract || "single-value"
+    };
+  }
+  const edgesFig = (v, edges) => edges.map(([p, q, dash]) => seg(v(...p), v(...q), !!dash, 2.6)).join("");
+  const dotsFig = (v, dots) => dots.map(([tag, p, lab, lx, ly]) => dot(tag, v(...p), lab, lx, ly)).join("");
+
+  // 개념탐구 4 Mission 1(t38): 3×4×2
+  solidItem({
+    key: "6-2s-u3-e4-mission-1", id: "t38", dims: [3, 4, 2], pr: { k: "iso", size: 34 }, layers: 2, panels: { cell: 22, side: "right", gapx: 26 },
+    intro: "크기가 같은 정육면체 모양의 쌓기나무를 쌓아 직육면체 모양을 만들어 놓고, 세 점 A, B, C를 지나는 평면으로 잘랐다. 잘려진 쌓기나무는 모두 몇 개인가?",
+    label: "가로 3개, 세로 4개, 높이 2개로 쌓은 직육면체와 세 점 A, B, C",
+    figure: v => boxFig(v, [3, 4, 2]) + edgesFig(v, [[[0, 0, 2], [3, 4, 2]], [[0, 0, 2], [3, 0, 0]], [[3, 0, 0], [3, 4, 2]]]) + dotsFig(v, [["A", [0, 0, 2], "A", -16, -4], ["B", [3, 0, 0], "B", 2, 18], ["C", [3, 4, 2], "C", 6, -6]]),
+    spec: { mode: "cut", P3: [[0, 0, 2], [3, 0, 0], [3, 4, 2]], plane: [[0, 0, 2], [3, 0, 0], [3, 4, 2]], label: "잘린 쌓기나무" },
+    answer: "12개",
+    solution: ["쌓기나무는 가로 3개, 세로 4개, 높이 2개이다. 층마다 위에서 본 모양에 평면이 지나가는 자리를 표시하고 센다.", "2층에서는 9개, 1층에서는 3개의 쌓기나무가 잘린다. 따라서 모두 9+3 = 12개이다."]
+  });
+
+  // Mission 2(t39): 4×5×4
+  solidItem({
+    key: "6-2s-u3-e4-mission-2", id: "t39", dims: [4, 5, 4], pr: { k: "iso", size: 26 }, panels: { cell: 16, perRow: 4, gapx: 18 },
+    intro: "크기가 같은 정육면체 모양의 쌓기나무를 쌓아 직육면체 모양을 만들어 놓고, 세 점 A, B, C를 지나는 평면으로 잘랐다. 잘린 면이 있는 쌓기나무는 모두 몇 개인가?",
+    label: "가로 4개, 세로 5개, 높이 4개로 쌓은 직육면체와 세 점 A, B, C",
+    figure: v => boxFig(v, [4, 5, 4]) + edgesFig(v, [[[0, 0, 4], [4, 5, 4]], [[0, 0, 4], [4, 0, 0]], [[4, 0, 0], [4, 5, 4]]]) + dotsFig(v, [["B", [0, 0, 4], "B", -16, -4], ["A", [4, 5, 4], "A", 6, -6], ["C", [4, 0, 0], "C", 2, 18]]),
+    spec: { mode: "cut", P3: [[0, 0, 4], [4, 0, 0], [4, 5, 4]], plane: [[0, 0, 4], [4, 0, 0], [4, 5, 4]], label: "잘린 쌓기나무" },
+    answer: "26개",
+    solution: ["쌓기나무는 가로 4개, 세로 5개, 높이 4개이다. 층마다 위에서 본 모양에 평면이 지나가는 자리를 표시하고 센다.", "위층부터 잘린 쌓기나무는 11개, 8개, 5개, 2개이므로 모두 11+8+5+2 = 26개이다."]
+  });
+
+  // Mission 3(t40): 4×6×4, 네 점
+  solidItem({
+    key: "6-2s-u3-e4-mission-3", id: "t40", left: 44, dims: [4, 6, 4], pr: { k: "iso", size: 24 }, panels: { cell: 16, perRow: 4, gapx: 18 },
+    intro: "크기가 같은 정육면체 모양의 쌓기나무를 쌓아서 직육면체를 만들었다. 네 점 가, 나, 다, 라를 지나는 평면으로 잘랐을 때, 잘려지는 쌓기나무는 모두 몇 개인가?",
+    label: "가로 4개, 세로 6개, 높이 4개로 쌓은 직육면체와 네 점 가, 나, 다, 라",
+    figure: v => boxFig(v, [4, 6, 4]) + edgesFig(v, [[[4, 0, 0], [4, 6, 4]], [[0, 0, 0], [4, 0, 0]], [[0, 6, 4], [4, 6, 4]], [[0, 0, 0], [0, 6, 4], 1]])
+      + dotsFig(v, [["ra", [4, 0, 0], "라", 4, 18], ["na", [4, 6, 4], "나", 6, -6], ["da", [0, 0, 0], "다", -22, 14], ["ga", [0, 6, 4], "가", -4, -8]]),
+    spec: { mode: "cut", P3: [[0, 0, 0], [4, 0, 0], [4, 6, 4]], plane: [[0, 0, 0], [4, 0, 0], [4, 6, 4], [0, 6, 4]], label: "잘린 쌓기나무" },
+    answer: "32개",
+    solution: ["쌓기나무는 가로 4개, 세로 6개, 높이 4개이다. 자르는 면은 한 방향으로 모양이 같으므로, 층마다 위에서 본 모양에 평면이 지나가는 자리를 센다.", "한 층에서 잘린 쌓기나무는 8개이고 4층이므로 모두 8×4 = 32개이다."]
+  });
+
+  // Mission 4(t41): 오른쪽 면 6칸 × 왼쪽 면 5칸 × 4층, 색칠된 부분을 반대편까지 빼낸다.
+  (function () {
+    const holes = { front: [1, 2, 3].flatMap(x => [[x, 1], [x, 2]]), right: [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2]], top: [1, 2].flatMap(x => [1, 2, 3, 4].map(y => [x, y])) };
+    solidItem({
+      key: "6-2s-u3-e4-mission-4", id: "t41", dims: [5, 6, 4], pr: { k: "iso", size: 26 }, panels: { cell: 14, perRow: 4, gapx: 14 },
+      intro: "쌓기나무를 여러 개 쌓아서 다음과 같이 직육면체 모양을 만들었다. 직육면체에서 색칠된 부분의 쌓기나무를 반대편까지 모두 뺀다면 남아 있는 쌓기나무는 모두 몇 개인가?",
+      label: "왼쪽 면 5칸, 오른쪽 면 6칸, 4층으로 쌓은 직육면체와 색칠된 부분",
+      figure: v => boxFig(v, [5, 6, 4], { dFront: inList(holes.front), dRight: inList(holes.right), dTop: inList(holes.top) }),
+      spec: { mode: "hole", holes, label: "빼낸 쌓기나무", after: { kind: "remain", total: 120 } },
+      answer: "56개",
+      solution: ["쌓기나무는 한 층에 5×6 = 30개씩 4층이므로 모두 120개이다.", "층마다 위에서 본 모양에서 색칠한 줄이 지나가는 자리를 표시하고 빼낸 쌓기나무를 센다. 위층부터 8개, 22개, 26개, 8개이므로 빼낸 쌓기나무는 모두 64개이다.", "남아 있는 쌓기나무는 120−64 = 56개이다."]
+    });
+  })();
+
+  // Mission 6(t43): 4×4×4 구멍 뚫기
+  (function () {
+    const one = l => l.map(([a, b]) => [a - 1, b - 1]);
+    const holes = { front: one([[1, 4], [3, 3], [2, 2], [3, 1], [4, 1]]), top: one([[2, 3], [3, 3], [2, 1]]), right: one([[1, 2], [3, 3], [4, 4], [2, 1]]) };
+    solidItem({
+      key: "6-2s-u3-e4-mission-6", id: "t43", dims: [4, 4, 4], pr: { k: "cab", s: 34, dx: 20, dy: 16 }, panels: { cell: 18, perRow: 4, gapx: 14 },
+      intro: "다음 그림과 같이 64개의 작은 정육면체를 쌓았다. 색칠한 면을 송곳으로 반대편까지 수직으로 구멍을 뚫었을 때, 구멍이 뚫리는 작은 정육면체는 모두 몇 개인가?",
+      label: "한 모서리에 4개씩 쌓은 정육면체와 앞면·윗면·오른쪽 면의 색칠한 칸",
+      figure: v => boxFig(v, [4, 4, 4], { dFront: inList(holes.front), dRight: inList(holes.right), dTop: inList(holes.top) }),
+      spec: { mode: "hole", holes, label: "뚫리는 쌓기나무" },
+      answer: "38개",
+      solution: ["층마다 위에서 본 모양에서 구멍이 지나가는 자리를 표시하고 센다.", "위층부터 뚫리는 쌓기나무는 10개, 8개, 8개, 12개이므로 모두 10+8+8+12 = 38개이다."]
+    });
+  })();
+
+  // p55: 8×8×8을 한 꼭짓점 둘레의 세 이웃 꼭짓점을 지나는 면으로 자른다.
+  (function () {
+    const size = 16, dims = [8, 8, 8], left2 = 20 + 8 * 2 * Math.sqrt(3) * size / 2 + 50;
+    solidItem({
+      key: "6-2s-u3-practice-55-original", id: "p55", dims, pr: { k: "iso", size }, left: left2, figW: 8 * 2 * Math.sqrt(3) * size / 2, layers: 8, panels: { cell: 10, perRow: 4, gapx: 14 },
+      intro: "[그림 1]은 한 모서리의 길이가 1cm인 작은 정육면체를 쌓아서 한 모서리의 길이가 8cm인 정육면체를 만든 것이다. [그림 1]의 정육면체를 [그림 2]와 같이 색칠한 면으로 잘랐을 때, 잘려진 작은 정육면체는 모두 몇 개인가?",
+      label: "[그림 1] 한 모서리 8개인 정육면체와 [그림 2] 한 꼭짓점 둘레를 자르는 면",
+      figure: (v, m, left) => {
+        const v0 = prFn(["iso", size, 20, m.arr[3]]);
+        return boxFig(v0, dims) + text(20 + 8 * Math.sqrt(3) * size / 2, m.arr[3] + 8 * size / 2 + 22, "[그림 1]", 15)
+          + boxFig(v, dims) + `<polygon points="${[v(0, 0, 8), v(8, 8, 8), v(8, 0, 0)].map(q => q.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="#8a8a8a" fill-opacity="0.55" stroke="${INK}" stroke-width="2.2"/>`
+          + text(left + 8 * Math.sqrt(3) * size / 2, m.arr[3] + 8 * size / 2 + 22, "[그림 2]", 15);
+      },
+      spec: { mode: "cut", P3: [[0, 0, 8], [8, 8, 8], [8, 0, 0]], plane: [[0, 0, 8], [8, 8, 8], [8, 0, 0]], label: "잘린 정육면체" },
+      answer: "64개",
+      solution: ["자르는 면은 한 꼭짓점에 이웃한 세 꼭짓점을 지나는 면이다. 층마다 위에서 본 모양에서 이 면이 지나가는 자리를 표시하고 센다.", "위층부터 잘린 작은 정육면체는 15개, 13개, 11개, 9개, 7개, 5개, 3개, 1개이므로 모두 64개이다."]
+    });
+  })();
+
+  // p56: 4×2×2
+  solidItem({
+    key: "6-2s-u3-practice-56-original", id: "p56", dims: [4, 2, 2], pr: { k: "iso", size: 34 }, layers: 2, panels: { cell: 22, side: "right", gapx: 26 },
+    intro: "다음 그림과 같이 쌓기나무 16개를 직육면체 모양으로 쌓았다. 가, 나, 다 세 점을 지나는 평면으로 잘랐을 때 잘린 쌓기나무는 몇 개인가?",
+    label: "앞면 4칸, 옆면 2칸, 2층으로 쌓은 직육면체와 세 점 가, 나, 다",
+    figure: v => boxFig(v, [4, 2, 2]) + edgesFig(v, [[[0, 0, 2], [4, 2, 2]], [[0, 0, 2], [4, 0, 0]], [[4, 0, 0], [4, 2, 2]]]) + dotsFig(v, [["ga", [0, 0, 2], "가", -22, -4], ["da", [4, 0, 0], "다", 2, 18], ["na", [4, 2, 2], "나", 6, -6]]),
+    spec: { mode: "cut", P3: [[0, 0, 2], [4, 0, 0], [4, 2, 2]], plane: [[0, 0, 2], [4, 0, 0], [4, 2, 2]], label: "잘린 쌓기나무" },
+    answer: "8개",
+    solution: ["쌓기나무는 앞면 4개, 옆면 2개, 높이 2개이다. 층마다 위에서 본 모양에 평면이 지나가는 자리를 표시하고 센다.", "윗층에서는 6개, 아랫층에서는 2개가 잘리므로 모두 6+2 = 8개이다."]
+  });
+
+  // p57: 4×4×4, 층별 단면 모눈(원본에 인쇄)
+  solidItem({
+    key: "6-2s-u3-practice-57-original", id: "p57", dims: [4, 4, 4], pr: { k: "iso", size: 26 }, panels: { cell: 22, perRow: 4, gapx: 18, visible: true }, contract: "table",
+    intro: "쌓기나무 64개로 만든 정육면체를 꼭짓점 A, B, C를 통과하는 평면으로 잘랐다. 단면의 위에서 본 모양을 각 층별로 나타내고, 잘린 쌓기나무의 개수를 구하여라.",
+    label: "한 모서리에 4개씩 쌓은 정육면체와 세 꼭짓점 A, B, C, 층별로 위에서 본 빈 모눈",
+    figure: v => boxFig(v, [4, 4, 4]) + edgesFig(v, [[[0, 0, 4], [4, 4, 4]], [[0, 0, 4], [4, 0, 0]], [[4, 0, 0], [4, 4, 4]]]) + dotsFig(v, [["B", [0, 0, 4], "B", -16, -4], ["A", [4, 4, 4], "A", 6, -6], ["C", [4, 0, 0], "C", 2, 18]]),
+    spec: { mode: "cut", P3: [[0, 0, 4], [4, 0, 0], [4, 4, 4]], plane: [[0, 0, 4], [4, 0, 0], [4, 4, 4]], label: "잘린 쌓기나무" },
+    answer: "16개",
+    solution: ["층마다 위에서 본 모양에 평면이 지나가는 자리를 칠한다.", "위층부터 잘린 쌓기나무는 7개, 5개, 3개, 1개이므로 모두 7+5+3+1 = 16개이다."]
+  });
+
+  // p61: 4×4×4, 어두운 쌓기나무 중 잘린 것
+  (function () {
+    const Lc = [[1, 2], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3], [3, 4]], front = Lc.map(([c, r]) => [c - 1, 4 - r]);
+    solidItem({
+      key: "6-2s-u3-practice-61-original", id: "p61", dims: [4, 4, 4], pr: { k: "iso", size: 28 }, panels: { cell: 20, perRow: 4, gapx: 16 },
+      intro: "크기가 같은 두 가지 색의 정육면체 모양의 쌓기나무가 있다. 다음과 같이 쌓아 놓고 점 가, 나, 다, 라를 지나는 평면으로 잘랐을 때, 어두운 색 쌓기나무 중에서 잘린 면이 있는 쌓기나무는 모두 몇 개인가? (단, 한 면에 있는 어두운 색 쌓기나무는 반대편 끝까지 모두 어두운 색이다.)",
+      label: "한 모서리에 4개씩 쌓은 정육면체와 어두운 색 쌓기나무, 네 점 가, 나, 다, 라",
+      figure: v => boxFig(v, [4, 4, 4], { dFront: inList(front), dTop: x => x === 2 })
+        + edgesFig(v, [[[0, 0, 4], [4, 0, 0]], [[0, 0, 4], [0, 4, 4]], [[0, 4, 4], [4, 4, 0], 1], [[4, 0, 0], [4, 4, 0]]])
+        + dotsFig(v, [["na", [0, 0, 4], "나", -22, -4], ["ga", [0, 4, 4], "가", 2, -8], ["da", [4, 0, 0], "다", 2, 18], ["ra", [4, 4, 0], "라", 8, 6]]),
+      spec: { mode: "cutdark", holes: { front }, P3: [[0, 4, 4], [0, 0, 4], [4, 0, 0]], plane: [[0, 4, 4], [0, 0, 4], [4, 0, 0], [4, 4, 0]], label: "어두운 것 중 잘린 쌓기나무" },
+      answer: "8개",
+      solution: ["어두운 색 쌓기나무는 왼쪽 면의 어두운 칸에서 반대편 끝까지 모두 어두운 색이다.", "자르는 면은 한 줄을 따라 모양이 같다. 줄마다 잘린 쌓기나무는 4개이고 그중 어두운 색은 2개이다.", "줄이 4개이므로 어두운 색 쌓기나무 중 잘린 것은 2×4 = 8개이다."]
+    });
+  })();
+
+  // p62: 5×5×5, 한 칸 10cm, 구멍을 뚫고 남은 입체도형의 부피
+  (function () {
+    const one = l => l.map(([a, b]) => [a - 1, b - 1]);
+    const holes = { front: one([[1, 4], [2, 4], [2, 3], [2, 2], [4, 4], [4, 3], [4, 2], [5, 3]]), top: one([[4, 4], [5, 4], [4, 3], [4, 2], [1, 4], [1, 3], [1, 2]]), right: one([[1, 5], [1, 4], [1, 3], [1, 2], [2, 2], [4, 5], [4, 4], [4, 3], [5, 4]]) };
+    solidItem({
+      key: "6-2s-u3-practice-62-original", id: "p62", dims: [5, 5, 5], pr: { k: "cab", s: 30, dx: 18, dy: 14 }, panels: { cell: 14, perRow: 5, gapx: 10 },
+      intro: "다음 그림의 입체도형은 한 모서리의 길이가 50cm인 정육면체이고, 각각의 면에는 그림과 같이 각 모서리를 10cm마다 5등분하였다. 색칠한 부분을 화살표 방향으로 각각 반대측까지 구멍을 뚫어 놓았을 때, 남아 있는 입체도형의 부피는 몇 cm³인가?",
+      label: "한 모서리 50cm 정육면체의 앞면·윗면·오른쪽 면에 색칠한 칸",
+      figure: v => {
+        const arrow = (p, q) => { const a = Math.atan2(q[1] - p[1], q[0] - p[0]), hd = 7, l = [q[0] - hd * Math.cos(a - 0.45), q[1] - hd * Math.sin(a - 0.45)], r = [q[0] - hd * Math.cos(a + 0.45), q[1] - hd * Math.sin(a + 0.45)]; return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${l[0].toFixed(1)} ${l[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${r[0].toFixed(1)} ${r[1].toFixed(1)}" stroke="${INK}" stroke-width="2" fill="none"/>`; };
+        const t = v(2.5, 5, 5), r = v(5, 2.5, 2.5), f = v(2.5, 0, 0);
+        return boxFig(v, [5, 5, 5], { dFront: inList(holes.front), dRight: inList(holes.right), dTop: inList(holes.top) }) + arrow([t[0], t[1] - 30], [t[0], t[1] - 6]) + arrow([r[0] + 44, r[1]], [r[0] + 14, r[1]]) + arrow([f[0], f[1] + 30], [f[0], f[1] + 8]);
+      },
+      spec: { mode: "hole", holes, label: "뚫린 정육면체", after: { kind: "volume", total: 125 } },
+      answer: "43000cm³",
+      solution: ["한 칸은 한 모서리가 10cm인 정육면체이므로 부피가 1000cm³이고, 모두 5×5×5 = 125칸이다.", "층마다 위에서 본 모양에서 구멍이 지나가는 자리를 표시하고 뚫린 칸을 센다. 뚫린 칸은 모두 82칸이다.", "남은 칸은 125−82 = 43칸이므로 남아 있는 입체도형의 부피는 43×1000 = 43000cm³이다."]
+    });
+  })();
+
+  // p63: 5×5×5, 검은색 쌓기나무의 수
+  (function () {
+    const X5 = [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]];
+    solidItem({
+      key: "6-2s-u3-practice-63-original", id: "p63", dims: [5, 5, 5], pr: { k: "cab", s: 30, dx: 18, dy: 14 }, panels: { cell: 14, perRow: 5, gapx: 10 },
+      intro: "다음 그림과 같이 쌓기나무 125개로 큰 정육면체를 만들었다. 겉면에 검은색 쌓기나무가 있는 줄의 쌓기나무는 반대편 끝까지 모두 검은색이다. 125개의 쌓기나무 중 검은색 쌓기나무는 모두 몇 개인가?",
+      label: "한 모서리에 5개씩 쌓은 정육면체와 앞면·윗면·오른쪽 면의 검은색 쌓기나무",
+      figure: v => boxFig(v, [5, 5, 5], { dFront: inList(X5), dRight: inList(X5), dTop: inList(X5) }),
+      spec: { mode: "dark", holes: { front: X5, right: X5, top: X5 }, label: "검은 쌓기나무" },
+      answer: "57개",
+      solution: ["검은색 줄은 앞에서 뒤로, 위에서 아래로, 왼쪽에서 오른쪽으로 지나간다. 층마다 위에서 본 모양에서 검은색 쌓기나무의 자리를 표시하고 센다.", "위층부터 검은색 쌓기나무는 5개, 17개, 13개, 17개, 5개이므로 모두 57개이다."]
+    });
+  })();
+
+  // p64: 5×3×4
+  (function () {
+    const one = l => l.map(([a, b]) => [a - 1, b - 1]);
+    const holes = { front: one([[3, 3], [3, 2], [4, 2]]), top: one([[2, 2], [3, 2], [4, 2]]), right: one([[2, 3]]) };
+    solidItem({
+      key: "6-2s-u3-practice-64-original", id: "p64", dims: [5, 3, 4], pr: { k: "cab", s: 34, dx: 20, dy: 16 }, panels: { cell: 18, perRow: 4, gapx: 12 },
+      intro: "쌓기나무로 만든 다음 직육면체에서 색칠된 쌓기나무를 반대쪽까지 뚫어 덜어 내었다. 남아 있는 쌓기나무는 모두 몇 개인가?",
+      label: "가로 5개, 세로 3개, 높이 4개로 쌓은 직육면체와 색칠된 쌓기나무",
+      figure: v => boxFig(v, [5, 3, 4], { dFront: inList(holes.front), dRight: inList(holes.right), dTop: inList(holes.top) }),
+      spec: { mode: "hole", holes, label: "덜어 낸 쌓기나무", after: { kind: "remain", total: 60 } },
+      answer: "40개",
+      solution: ["쌓기나무는 가로 5개, 세로 3개, 높이 4개이므로 모두 5×3×4 = 60개이다.", "층마다 위에서 본 모양에서 색칠한 줄이 지나가는 자리를 표시하고 덜어 낸 쌓기나무를 센다. 덜어 낸 쌓기나무는 모두 20개이다.", "남아 있는 쌓기나무는 60−20 = 40개이다."]
+    });
+  })();
+
+  // p66: 4×4×4, 구멍이 뚫린 쌓기나무
+  (function () {
+    const one = l => l.map(([a, b]) => [a - 1, b - 1]);
+    const holes = { top: one([[3, 4], [2, 3], [3, 2]]), front: one([[1, 3], [3, 2], [2, 1]]), right: one([[2, 4], [1, 3], [3, 2], [4, 1]]) };
+    solidItem({
+      key: "6-2s-u3-practice-66-original", id: "p66", dims: [4, 4, 4], pr: { k: "cab", s: 34, dx: 20, dy: 16 }, panels: { cell: 18, perRow: 4, gapx: 14 },
+      intro: "쌓기나무 64개를 사용하여 다음과 같이 정육면체 모양을 만들었다. 색칠된 10개의 면에서 반대쪽 면 끝까지 구멍을 뚫는다면 구멍이 뚫린 쌓기나무는 모두 몇 개인지 구하여라.",
+      label: "한 모서리에 4개씩 쌓은 정육면체와 색칠된 10개의 면",
+      figure: v => boxFig(v, [4, 4, 4], { dFront: inList(holes.front), dRight: inList(holes.right), dTop: inList(holes.top) }),
+      spec: { mode: "hole", holes, label: "구멍이 뚫린 쌓기나무" },
+      answer: "31개",
+      solution: ["층마다 위에서 본 모양에서 구멍이 지나가는 자리를 표시하고 센다.", "위층부터 구멍이 뚫린 쌓기나무는 6개, 10개, 7개, 8개이므로 모두 6+10+7+8 = 31개이다."]
+    });
+  })();
+
+  // p67: 5×5×5 체스판 무늬
+  solidItem({
+    key: "6-2s-u3-practice-67-original", id: "p67", dims: [5, 5, 5], pr: { k: "iso", size: 26 }, panels: { cell: 14, perRow: 5, gapx: 10 },
+    intro: "작은 정육면체 모양의 쌓기나무 125개를 쌓아서 큰 정육면체를 만들었다. 두 가지 색의 쌓기나무를 다음과 같이 번갈아 가며 쌓았을 때, 125개의 쌓기나무 중에서 어두운 색 쌓기나무가 아닌 것은 모두 몇 개인가?",
+    label: "두 가지 색의 쌓기나무를 번갈아 쌓은 5×5×5 정육면체",
+    figure: v => boxFig(v, [5, 5, 5], { dTop: (x, y) => (x + y + 4) % 2 === 1, dRight: (y, z) => (4 + y + z) % 2 === 1, dFront: (x, z) => (x + z) % 2 === 1 }),
+    spec: { mode: "check", label: "밝은 색 쌓기나무" },
+    answer: "63개",
+    solution: ["모서리의 쌓기나무는 밝은 색이고, 밝은 색과 어두운 색이 번갈아 놓인다. 층마다 밝은 색 쌓기나무를 센다.", "아래층부터 13개, 12개, 13개, 12개, 13개이므로 어두운 색이 아닌 쌓기나무는 모두 13+12+13+12+13 = 63개이다."]
+  });
+
+  /* ================= 4차 3회: 쌓기나무 1개 더 쌓기, 유리 상자, 최소 개수, 맞닿은 쌓기나무 ================= */
+  const rot90 = m => m[0].map((_, c) => m.map(r => r[c]).reverse());
+  const trimM = m => {
+    const rs = m.map((r, i) => (r.some(v => v) ? i : -1)).filter(i => i >= 0), cs = m[0].map((_, j) => (m.some(r => r[j]) ? j : -1)).filter(j => j >= 0);
+    return rs.length ? m.slice(rs[0], rs[rs.length - 1] + 1).map(r => r.slice(cs[0], cs[cs.length - 1] + 1)) : [[0]];
+  };
+  const shapeKey = m => { let t = trimM(m), best = null; for (let i = 0; i < 4; i += 1) { const k = JSON.stringify(t); if (best === null || k < best) best = k; t = rot90(t); } return best; };
+  const extClasses = h => {
+    const R = h.length, C = h[0].length, g = Array.from({ length: R + 2 }, (_, r) => Array.from({ length: C + 2 }, (_, c) => (h[r - 1] && h[r - 1][c - 1]) || 0)), cl = {};
+    for (let r = 0; r < R + 2; r += 1) for (let c = 0; c < C + 2; c += 1) {
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => (g[r + a] && g[r + a][c + b] || 0) >= 1);
+      if (g[r][c] >= 1 || nb) { const m = g.map(x => x.slice()); m[r][c] += 1; const k = shapeKey(m); (cl[k] = cl[k] || []).push([r, c]); }
+    }
+    return cl;
+  };
+  function extItem(key, id, intro, label, h, size, want, answer, solution) {
+    if (Object.keys(extClasses(h)).length !== want) throw new Error(`${id} 새 모양 수 불일치`);
+    const R = h.length, C = h[0].length, d = isoDims(h, size), cell = 28, bottom = 24 + d.ht, iso = isoStack(h, size, 24, 24, id);
+    const px = 24 + d.w + 60, py = 30, pr = R + 2, pc = C + 2;
+    let ghost = "";
+    for (let r = 0; r < pr; r += 1) for (let c = 0; c < pc; c += 1) ghost += `<rect data-g="plan" data-r="${r}" data-c="${c}" x="${px + c * cell}" y="${py + r * cell}" width="${cell}" height="${cell}" fill="none" stroke="none"/>`;
+    const W = Math.ceil(px + pc * cell + 20), H = Math.ceil(Math.max(d.ht + 48, py + pr * cell + 20));
+    entries[key] = {
+      prompt: P(intro) + svg(`0 0 ${W} ${H}`, label, iso.svg + ghost + `<g data-ext='${JSON.stringify({ h })}'></g>`, Math.min(W, 640), id),
+      answer, solution: solution.map(P).join(""), contract: "single-value"
+    };
+  }
+  extItem("6-2s-u3-e4-example-2", "t35", "오른쪽 모양에 쌓기나무 1개를 더 쌓아서 만들 수 있는 서로 다른 모양은 모두 몇 가지인가? (단, 돌렸을 때 같은 모양은 한 가지로 본다.)",
+    "쌓기나무 3개를 한 줄로 붙여 쌓은 모양", [[1, 1, 1]], 34, 6, "6가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "한 줄의 끝에 이어 붙이면 1가지, 옆에 붙이면 ㄱ자 모양 2가지와 ㅗ자 모양 1가지, 위에 얹으면 끝에 얹는 것 1가지와 가운데에 얹는 것 1가지이다. 모두 6가지이다."]);
+  extItem("6-2s-u3-e4-mission-5", "t42", "다음 모양에 쌓기나무 1개를 더 쌓아서 만들 수 있는 서로 다른 모양은 모두 몇 가지인가? (단, 돌려서 같은 모양은 한 가지로 센다.)",
+    "쌓기나무 4개를 ㅗ자로 쌓은 모양", [[0, 1, 0], [1, 1, 1]], 34, 12, "12가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "바닥 옆에 붙이는 모양은 8가지, 쌓기나무 위에 얹는 모양은 4가지이므로 모두 12가지이다."]);
+  extItem("6-2s-u3-practice-58-original", "p58", "쌓기나무 5개를 쌓아서 오른쪽과 같은 모양을 만들었다. 쌓기나무 1개를 더 쌓아서 만들 수 있는 새로운 모양은 모두 몇 가지인가? (단, 돌려서 같은 모양은 한 가지로 센다.)",
+    "쌓기나무 5개를 쌓아 만든 모양", [[2, 1], [1, 1]], 36, 11, "11가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "만들 수 있는 새로운 모양은 모두 11가지이다."]);
+  extItem("6-2s-u3-practice-59-original", "p59", "오른쪽 모양에 쌓기나무 1개를 더 쌓아서 만들 수 있는 서로 다른 모양은 모두 몇 가지인가? (단, 돌려서 같은 모양은 한 가지로 센다.)",
+    "쌓기나무 4개를 ㄱ자로 쌓은 모양", [[1, 0, 0], [1, 1, 1]], 34, 13, "13가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "만들 수 있는 서로 다른 모양은 모두 13가지이다."]);
+  extItem("6-2s-u3-practice-60-original", "p60", "쌓기나무 5개를 쌓아서 다음과 같은 모양을 만들었다. 쌓기나무 1개를 더 쌓아서 만들 수 있는 새로운 모양은 모두 몇 가지인가? (단, 돌려서 같은 모양은 한 가지로 센다.)",
+    "바닥에 ㅗ자로 놓고 가운데 위에 1개를 더 쌓은 쌓기나무 5개 모양", [[0, 1, 0], [1, 2, 1]], 34, 12, "12가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "만들 수 있는 새로운 모양은 모두 12가지이다."]);
+
+  // p31: 위·앞·옆에서 본 모양에서 필요한 쌓기나무의 최소 개수
+  (function () {
+    const topC = [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]], front = [2, 1, 3], side = [2, 3, 1]; // side: 앞쪽 줄부터
+    let best = Infinity;
+    const vals = topC.map(() => [1, 2, 3]), combos = vals.reduce((a, v) => a.flatMap(x => v.map(y => [...x, y])), [[]]);
+    combos.forEach(cv => {
+      const h = Array.from({ length: 3 }, () => [0, 0, 0]); topC.forEach(([r, c], i) => { h[r][c] = cv[i]; });
+      if (frontView(h).join() === front.join() && sideView(h).join() === side.join()) best = Math.min(best, cv.reduce((a, b) => a + b, 0));
+    });
+    if (best !== 8) throw new Error("확인학습 31번 계산 불일치");
+    const cell = 30, gx = [30, 190, 350], y0 = 30;
+    const view = (name, x, fills) => roundBox(x - 14, y0 - 14, 3 * cell + 28, 3 * cell + 28) + grid(name, x, y0, 3, 3, cell, fills);
+    const frontFills = front.flatMap((hgt, c) => Array.from({ length: hgt }, (_, k) => [2 - k, c])), sideFills = side.flatMap((hgt, c) => Array.from({ length: hgt }, (_, k) => [2 - k, c]));
+    const body = view("top", gx[0], topC) + view("front", gx[1], frontFills) + view("side", gx[2], sideFills)
+      + text(gx[0] + 45, y0 + 3 * cell + 40, "위", 15) + text(gx[1] + 45, y0 + 3 * cell + 40, "앞", 15) + text(gx[2] + 45, y0 + 3 * cell + 40, "옆", 15);
+    entries["6-2s-u3-practice-31-original"] = {
+      prompt: P("위, 앞, 오른쪽 옆에서 본 모양이 각각 다음 그림과 같이 되도록 쌓기나무를 쌓으려고 한다. 필요한 쌓기나무는 최소한 몇 개인가?")
+        + svg("0 0 480 190", "위, 앞, 오른쪽 옆에서 본 모양", body, 480, "p31"),
+      answer: "8개",
+      solution: P("위에서 본 모양은 5칸이므로 칸마다 쌓기나무가 적어도 1개씩 있다.")
+        + P("앞에서 본 높이는 왼쪽부터 2칸, 1칸, 3칸이고 오른쪽 옆에서 본 높이는 앞쪽 줄부터 2칸, 3칸, 1칸이다.")
+        + P("왼쪽 줄 앞칸에 2개, 오른쪽 줄의 가운데 칸에 3개를 쌓고 나머지 칸은 1개씩 쌓으면 모양이 모두 맞는다. 필요한 쌓기나무는 최소 2+1+1+3+1 = 8개이다."),
+      contract: "multi-view-drawing"
+    };
+  })();
+
+  // 유리 상자: t37(3×3×4), p68(3×2×3). 두 방향에서 본 모양으로 어두운 상자를 정하고 다른 방향의 모양을 그린다.
+  function glassItem(cfg) {
+    const { key, id, intro, label, dims, size, boxes, answer, solution, letters, topLabel, frontLabel, ansLabel, grids } = cfg, [X, Y, Z] = dims;
+    const m = makePr({ k: "iso", size }, dims, 30, 24), v = prFn(m.arr), cell = 24;
+    const L = (tag, p, lx, ly) => text(v(...p)[0] + lx, v(...p)[1] + ly, tag, 15);
+    const fig = boxFig(v, dims)
+      + L("A", [0, Y, Z], -2, -8) + L("B", [0, 0, Z], -14, 0) + L("C", [X, 0, Z], 12, -6) + L("D", [X, Y, Z], 12, 2)
+      + L("E", [0, 0, 0], -14, 14) + L("F", [X, 0, 0], 0, 20) + L("G", [X, Y, 0], 12, 14);
+    const gx = Math.ceil(30 + m.w + 70), gy = 40, gap = 56;
+    const tx = gx, fx = gx + X * cell + gap, ax = fx + X * cell + gap;
+    const topDark = [...new Set(boxes.map(([x, d]) => `${Y - 1 - d},${x}`))].map(s => s.split(",").map(Number)); // 위에서 본 모양: 행 = 뒤→앞
+    const frontDark = [...new Set(boxes.map(([x, , r]) => `${r},${x}`))].map(s => s.split(",").map(Number));
+    const body = fig
+      + grid("top", tx, gy, X, Y, cell, topDark) + text(tx + X * cell / 2, gy - 10, topLabel, 14) + text(tx - 10, gy + 14, "A", 13) + text(tx + X * cell + 10, gy + 14, "D", 13) + text(tx - 10, gy + Y * cell + 6, "B", 13) + text(tx + X * cell + 10, gy + Y * cell + 6, "C", 13)
+      + grid("front", fx, gy, X, Z, cell, frontDark) + text(fx + X * cell / 2, gy - 10, frontLabel, 14) + text(fx - 10, gy + 14, "B", 13) + text(fx + X * cell + 10, gy + 14, "C", 13) + text(fx - 10, gy + Z * cell + 6, "E", 13) + text(fx + X * cell + 10, gy + Z * cell + 6, "F", 13)
+      + roundBox(ax - 12, gy - 12, Y * cell + 24, Z * cell + 24) + grid("ans", ax, gy, Y, Z, cell, []) + text(ax + Y * cell / 2, gy + Z * cell + 28, ansLabel, 14);
+    const H = Math.ceil(Math.max(m.h + 70, gy + Z * cell + 44)), W = Math.ceil(ax + Y * cell + 24);
+    const ansBody = body + [...new Set(boxes.map(([x, d, r]) => `${r},${d}`))].map(s => { const [r, c] = s.split(",").map(Number); return `<rect x="${ax + c * cell}" y="${gy + r * cell}" width="${cell}" height="${cell}" fill="#bdbdbd" stroke="${INK}" stroke-width="1.6"/>`; }).join("");
+    entries[key] = {
+      prompt: P(intro) + svg(`0 0 ${W} ${H}`, label, body + `<g data-spec='${JSON.stringify({ mode: "glass", dims, boxes, top: "top", front: "front", ans: "ans", X, Y, Z })}'></g>`, Math.min(W, 640), id),
+      answer, answerVisual: svg(`0 0 ${W} ${H}`, ansLabel, ansBody, Math.min(W, 640)), solution: solution.map(P).join(""), contract: "diagram"
+    };
+  }
+  // boxes: [x(왼→오), 앞에서 몇 칸 뒤(0=앞), 위에서 몇째 층(0=맨 위)]
+  glassItem({
+    key: "6-2s-u3-e4-example-4", id: "t37", dims: [3, 3, 4], size: 26, topLabel: "위", frontLabel: "앞", ansLabel: "CFGD의 정면",
+    boxes: [[0, 2, 1], [0, 2, 3], [1, 1, 0], [1, 1, 2], [2, 0, 0], [2, 0, 3]],
+    intro: "정육면체 모양의 36개의 투명한 유리 상자로 오른쪽 그림과 같이 직육면체를 만들었다. 이 중에서 몇 개의 유리 상자를 빼내고 같은 크기의 어두운 색 상자로 바꾸어 넣었다. 직육면체를 두 방향에서 보았을 때의 모양이 다음과 같을 때, 이 직육면체를 직사각형 CFGD의 정면에서 보았을 때 보이는 모양을 그려 보아라.",
+    label: "36개의 투명한 유리 상자로 만든 직육면체, 위에서 본 모양, 앞에서 본 모양과 그릴 빈 모눈",
+    answer: "어두운 칸 6개 (정답 그림 참고)",
+    solution: ["위에서 본 모양은 어두운 상자가 대각선으로 3줄 있고, 앞에서 본 모양은 어두운 칸이 1층 가운데·오른쪽, 2층 왼쪽, 3층 가운데, 4층 양쪽 끝이다.", "왼쪽 줄에는 어두운 상자가 뒤쪽에, 가운데 줄에는 가운데에, 오른쪽 줄에는 앞쪽에 있으므로 어두운 상자의 위치가 하나로 정해진다.", "CFGD의 정면에서 보면 왼쪽이 앞쪽이다. 위에서부터 1층은 앞쪽·가운데, 2층은 뒤쪽, 3층은 가운데, 4층은 앞쪽·뒤쪽이 어둡다."]
+  });
+  glassItem({
+    key: "6-2s-u3-practice-68-original", id: "p68", dims: [3, 2, 3], size: 30, topLabel: "(가)", frontLabel: "(나)", ansLabel: "CFGD의 정면",
+    boxes: [[0, 0, 0], [1, 1, 1], [1, 1, 2], [2, 1, 1]],
+    intro: "크기가 같은 정육면체 모양의 투명한 유리상자 18개로 오른쪽 그림과 같이 직육면체를 만들었다. 이 중에서 적당히 몇 개의 유리상자를 빼내고 같은 크기의 검은색 상자로 바꾸어 넣었다. 이 직육면체 위에서 직사각형 ABCD를 내려다 보았을 때의 모양을 (가), 이 직육면체를 정사각형 BEFC의 정면에서 보았을 때의 모양을 (나)라고 하면 (가)와 (나)는 아래와 같다. 이 직육면체를 직사각형 CFGD의 정면에서 보았을 때의 모양을 그려라.",
+    label: "18개의 투명한 유리상자로 만든 직육면체, (가), (나)와 그릴 빈 모눈",
+    answer: "검은 칸 3개 (정답 그림 참고)",
+    solution: ["(가)에서 검은색 상자는 앞줄 첫째 칸과 뒷줄 둘째·셋째 칸에 있고, (나)에서 검은색 칸은 1층 첫째, 2층 둘째·셋째, 3층 둘째이다.", "첫째 줄의 검은색 상자는 앞쪽 맨 위에, 둘째·셋째 줄의 검은색 상자는 뒤쪽에 있어 위치가 하나로 정해진다.", "CFGD의 정면에서 보면 왼쪽이 앞쪽이다. 위에서부터 1행은 왼쪽, 2행은 오른쪽, 3행은 오른쪽 칸이 검은색이다."]
+  });
+
+  // p65: 색칠된 쌓기나무 7개와 면이 맞닿아 있는 쌓기나무의 수
+  (function () {
+    const colored = [[2, 0, 3], [0, 0, 0], [2, 2, 1], [2, 3, 0], [1, 3, 3], [0, 1, 3], [1, 1, 3]], dims = [3, 4, 4], key = c => c.join();
+    const cset = new Set(colored.map(key)), adj = new Set();
+    colored.forEach(([x, y, z]) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(([a, b, c]) => { const q = [x + a, y + b, z + c]; if (q[0] >= 0 && q[0] < 3 && q[1] >= 0 && q[1] < 4 && q[2] >= 0 && q[2] < 4 && !cset.has(key(q))) adj.add(key(q)); }));
+    if (adj.size !== 20) throw new Error("확인학습 65번 계산 불일치");
+    solidItem({
+      key: "6-2s-u3-practice-65-original", id: "p65", dims, pr: { k: "iso", size: 30 }, panels: { cell: 22, perRow: 4, gapx: 16 },
+      intro: "쌓기나무를 쌓아 직육면체 모양을 만들었다. 색칠된 쌓기나무 7개와 면이 맞닿아 있는 쌓기나무는 모두 몇 개인가? (단, 색칠된 쌓기나무는 제외하고, 한 개의 쌓기나무는 한 번만 센다.)",
+      label: "가로 3개, 세로 4개, 높이 4개로 쌓은 직육면체와 색칠된 쌓기나무 7개",
+      figure: v => boxFig(v, dims, { dTop: (x, y) => cset.has(key([x, y, 3])), dFront: (x, z) => cset.has(key([x, 0, z])), dRight: (y, z) => cset.has(key([2, y, z])) }),
+      spec: { mode: "adj", colored, label: "맞닿은 쌓기나무" },
+      answer: "20개",
+      solution: ["쌓기나무는 가로 3개, 세로 4개, 높이 4개이다. 색칠된 쌓기나무 7개와 면이 맞닿아 있는 쌓기나무를 층마다 위에서 본 모양에 표시하고 센다.", "위층부터 맞닿은 쌓기나무는 7개, 5개, 4개, 4개이므로 모두 7+5+4+4 = 20개이다. 색칠된 쌓기나무는 세지 않고, 한 개는 한 번만 센다."]
+    });
   })();
 // @@4CHA-END
 
