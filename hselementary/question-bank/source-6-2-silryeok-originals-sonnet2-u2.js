@@ -742,6 +742,12 @@
       answer: "6cm",
       solution: "<p>삼각형 ㄹㅁㄷ = 21.87÷1.35 = 16.2cm²<br>ㅁㄷ×5.4÷2 = 16.2, ㅁㄷ×5.4 = 32.4<br>변 ㅁㄷ = 32.4÷5.4 = 6cm</p>",
       resultContract: "single-value"
+    },
+    "6-2s-u2-practice-33-original": {
+      prompt: "<p>사다리꼴 ㄱㄴㄷㄹ의 넓이는 106.6cm²이다. 선분 ㄴㅁ과 선분 ㅁㄹ의 길이가 같을 때 삼각형 ㄱㅁㄷ의 넓이는 몇 cm²인지 구하여라.</p><svg viewBox=\"-10 0 330 310\" role=\"img\" aria-label=\"사다리꼴과 대각선\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:10px auto\"><path d=\"M110 40L280 40L280 275L20 275Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M20 275L280 40\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M110 40L280 275\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M150 157.5L280 275\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M110 40L150 157.5\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><text x=\"102\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄱ</text><text x=\"288\" y=\"34\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄹ</text><text x=\"12\" y=\"291\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㄴ</text><text x=\"288\" y=\"291\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"start\">ㄷ</text><text x=\"138\" y=\"152\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"end\">ㅁ</text><path d=\"M114 33Q195 22 276 33\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"195\" y=\"18\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">8.2 cm</text><path d=\"M24 284Q150 298 276 284\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.1\" stroke-dasharray=\"2 3\"/><text x=\"150\" y=\"308\" font-family=\"inherit\" font-size=\"12\" fill=\"#111\" text-anchor=\"middle\">12.3 cm</text></svg>",
+      answer: "10.66cm²",
+      solution: "<p>사다리꼴의 높이 = 106.6×2÷(8.2+12.3) = 213.2÷20.5 = 10.4cm<br>삼각형 ㄱㄴㄷ = 12.3×10.4÷2 = 63.96cm², 삼각형 ㄱㄹㄷ = 8.2×10.4÷2 = 42.64cm²<br>ㅁ은 ㄴㄹ의 가운데 점이므로 삼각형 ㄱㅁㄷ = (63.96−42.64)÷2 = 10.66cm²</p>",
+      resultContract: "single-value"
     }
   });
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
