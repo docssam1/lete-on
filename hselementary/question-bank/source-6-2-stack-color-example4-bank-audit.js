@@ -26,9 +26,9 @@ async function inspect(item,variant,level,mode,poison=false){
       }if(rects.length!==16 || JSON.stringify(actual)!==JSON.stringify(expected))errors.push("Wrong source layer color positions");
     }
     if(mode==="problem"){
-      const image=root.querySelector(".source62-color-given img");if(!image?.complete||image.naturalWidth!==1280||image.naturalHeight!==1040||!image.src.endsWith(`v${q.variant}-given.png`))errors.push("Wrong or unloaded given picture");
+      const figure=root.querySelector(".source62-color-given svg.source62-solid");if(!figure||root.querySelector(".source62-color-given img")||figure.querySelectorAll("[data-cell]").length!==16*[5,4,6][q.variant])errors.push("Wrong or unloaded given picture");
       /* 2026-11-23 문제 힌트 제거(problem-hint-policy.js)가 쉬움 난이도의 부분 답 문장을 지우므로 그 문장을 뺀 원문 조건과 비교한다. */if(!root.textContent.replace(/\s+/g,"").includes(q.promptText.replace(/(?:2층에서 어느 한 면도 보이지 않는 쌓기나무는|그림에서 색을 확인할 수 없는 쌓기나무는)\s*\d+개입니다\./g,"").replace(/\s+/g,""))||root.querySelector(".source62-color-answer,svg.source62-color-grid"))errors.push("Wrong prompt or learner answer leak");
-      if(image && image.getBoundingClientRect().width*28/640<12)errors.push("Source direction glyph too small");
+      if(figure && figure.getBoundingClientRect().width<120)errors.push("Source picture too small");
     }else{
       for(const name of ["maximum","minimum"]){const section=answer.querySelector(`[data-extreme="${name}"]`),svgs=[...section.querySelectorAll("svg")];if(svgs.length!==2)errors.push("Missing extreme layers");else{grid(svgs[0],q[`${name}Layers`].at(-1));grid(svgs[1],q[`${name}Layers`][0]);}}
       const witness=[...answer.querySelectorAll(".source62-color-witness svg")];if(witness.length!==(q.secondary?q.height:0))errors.push("Missing additional witness");witness.forEach((svg,y)=>grid(svg,q.witnessLayers[y]));

@@ -1,0 +1,16 @@
+.source62-solid, .source62-stack-view { display:block; max-width:100%; height:auto; overflow:visible; color:#000; }
+.source62-solid text, .source62-stack-view text { font-family:inherit; }
+.source62-solid-text { margin:0 0 6px; }
+.source62-solid-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 16px; margin:6px 0; }
+.source62-solid-row > .source62-observation-picture { flex:0 1 auto; }
+.source62-solid-views { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 14px; }
+.source62-solid-split { display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 14px; }
+.source62-solid-split > .source62-solid-text { flex:1 1 240px; min-width:200px; }
+.source62-solid-split > .source62-solid-fig { flex:0 1 auto; }
+.source62-solid-arrow { font-size:26px; line-height:1; align-self:center; }
+.source62-solid-hint-none { display:none; }
+.source62-observation-picture svg, .source62-operation-after svg { max-width:100%; height:auto; }
+.source62-operation-after { margin:6px 0; }
+@media print { .source62-solid-views, .source62-solid-row { break-inside:avoid; } }
+.question-item:has([data-draw="1"]) > .answer-line { display:none; }
+.source62-operation-picture svg, .source62-operation-after svg { max-width:100%; }

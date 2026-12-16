@@ -1,8 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const crypto = require("node:crypto"), vm = require("node:vm");
-const assetRoot = "assets/source-6-2-operations-v3";
-const names = { top: "위", front: "앞", right: "오른쪽", back: "뒤", left: "왼쪽" };
+const names = { top: "위", front: "앞", right: "옆", back: "뒤", left: "왼쪽" };
 const label = index => String.fromCodePoint(0x3260 + index);
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const read = file => fs.readFileSync(path.join(__dirname, file), "utf8");
@@ -77,26 +76,30 @@ function gridsFor(source, variant, level) {
   if (source.add || source.marked) Object.assign(blank, answer);
   return { model, given, answer, blank };
 }
-function matrixSpec(view, values, filled = true) {
-  const rows = view === "top" ? values.length : Math.max(...values)+1;
-  const cols = view === "top" ? values[0].length : values.length;
+// 2026-12-16: 입체그림과 답 격자를 PNG·옛 격자 대신 SVG로 그린다. 칸은 data-r/data-c로 읽고, 상자 크기는 원본 모양(위 3x3, Mission 6은 4x4 이상)을 따른다.
+function matrixSpec(view, values, filled = true, minDim = 3) {
+  const top = view === "top";
+  const rows = top ? Math.max(minDim, values.length) : Math.max(minDim, Math.max(...values));
+  const cols = Math.max(minDim, top ? values[0].length : values.length);
   const cells = [];
-  for (let y=0; y<rows; y++) for (let x=0; x<cols; x++) if (filled && (view === "top" ? values[y][x] : rows-y <= values[x])) {
-    cells.push({ x: 9+24*x, y: 9+24*y, width: 24, height: 24 });
+  for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+    const on = top ? !!(values[r] && values[r][c]) : (c < values.length && rows-r <= values[c]);
+    if (filled && on) cells.push({ r, c });
   }
-  return { name: names[view], width: cols*24+18, height: rows*24+18, rows, cols, cells };
+  return { name: names[view], rows, cols, cells };
 }
-const orderedCells = cells => cells.slice().sort((a,b) => a.y-b.y || a.x-b.x);
+const orderedCells = cells => cells.slice().sort((a,b) => a.r-b.r || a.c-b.c);
 function validateGrid(actual, expected) {
-  assert.equal(actual.name, expected.name); assert.equal(actual.width, expected.width); assert.equal(actual.height, expected.height);
-  assert.equal(actual.viewBox, `0 0 ${expected.width} ${expected.height}`);
+  assert.equal(actual.name, expected.name); assert.equal(actual.rows, expected.rows); assert.equal(actual.cols, expected.cols);
   assert.deepEqual(orderedCells(actual.cells), orderedCells(expected.cells), `Full occupied cell positions differ: ${expected.name}`);
 }
 function movedControl(spec) {
-  const wrong = structuredClone(spec), bottom = wrong.cells.find(cell => cell.y > 9 && !wrong.cells.some(other => other.x === cell.x && other.y === 9));
-  assert(bottom, "A profile must leave an empty top row for the position negative control"); bottom.y = 9;
-  const counts = cells => cells.reduce((all,cell) => { all[cell.x] = (all[cell.x] || 0)+1; return all; }, {});
-  assert.deepEqual(counts(wrong.cells), counts(spec.cells));
+  const wrong = structuredClone(spec), movable = wrong.cells.find(cell => cell.r > 0 && !wrong.cells.some(other => other.c === cell.c && other.r === 0));
+  if (movable) {
+    movable.r = 0;
+    const counts = cells => cells.reduce((all,cell) => { all[cell.c] = (all[cell.c] || 0)+1; return all; }, {});
+    assert.deepEqual(counts(wrong.cells), counts(spec.cells));
+  } else wrong.cells.pop(); // 모든 열이 가득 찬 모양은 칸을 하나 빼서 다른 모양으로 만든다
   assert.throws(() => validateGrid(wrong, spec), assert.AssertionError);
 }
 function wrapperChecks(api) {
@@ -141,8 +144,8 @@ function selfTest() {
   for (const source of SOURCES) for (let variant=0;variant<3;variant++) for (let level=0;level<3;level++) {
     const expected = gridsFor(source,variant,level);
     for (const [view,values] of Object.entries(expected.answer)) {
-      const spec = matrixSpec(view,values); validateGrid({...spec,viewBox:`0 0 ${spec.width} ${spec.height}`},spec);
-      if (view !== "top") movedControl({...spec,viewBox:`0 0 ${spec.width} ${spec.height}`});
+      const spec = matrixSpec(view,values,true,source.marked ? 4 : 3); validateGrid({...spec},spec);
+      if (view !== "top") movedControl({...spec});
     }
     cases++;
   }
@@ -152,115 +155,76 @@ function selfTest() {
   assert.deepEqual(topFiltered,[label(2)]); assert.throws(() => assert.deepEqual(topFiltered,original.primary));
   assert.deepEqual(SOURCES[2].pools.map((_,v) => oracle(SOURCES[2],v).total),[11,12,12]);
   const context = {window:{HSE_GENERATORS:{names:[],generatorKey:()=>"",generate:()=>null}}};
-  for (const file of ["source-6-2-stack-models.js","source-6-2-stack-operations.js","source-6-2-stack-operation-question-contracts.js","source-6-2-stack-operation-questions.js"]) vm.runInNewContext(read(file),context,{filename:file});
+  for (const file of ["source-6-2-stack-models.js","source-6-2-stack-operations.js","source-6-2-stack-operation-question-contracts.js","source-6-2-solid-svg.js","source-6-2-solid-figures.js","source-6-2-stack-operation-questions.js"]) vm.runInNewContext(read(file),context,{filename:file});
   assert.deepEqual(JSON.parse(JSON.stringify(context.window.HSE_SOURCE_GRADE6_STACK_OPERATION_QUESTIONS.definitions)),SOURCES.map(({sourceItemId,key})=>({sourceItemId,key})));
   const rejected = wrapperChecks(context.window.HSE_GENERATORS);
   console.log(`SELF-TEST PASS: ${cases} independent contracts; full-cell/moved-cell and TOP-misuse controls; ${rejected} wrapper rejections. No files written.`);
 }
-// 2026-11-29: manifest가 가리키는 내보내기 페이지(sha256 6e4af94e…)는 Windows 작업본에만 있었고 사라졌다(저장소·Drive·Windows 모두 없음).
-// 같은 이름으로 다시 만든 페이지의 해시는 다르므로, 그 페이지로 15장을 다시 내보낸 증거(audit-evidence/stack-operation/build.cjs)를 대신 확인한다.
-//  - 다시 만든 페이지·렌더러·모델·연산 파일과 manifest가 증거를 만든 때와 같을 것(해시)
-//  - 다시 내보낸 PNG 15장을 저장소 PNG와 이 감사가 직접 다시 비교해(compare.cjs) 허용 기준 안일 것: 글자 칸 밖 선 잉크 불일치 ≤100화소,
-//    면 색 불일치 ≤200화소, 글자 잉크 무게중심 이동 ≤6화소(1280×1040 기준), 글자 잉크 양 비율 0.5~2. 근거는 audit-evidence/stack-operation/README.md.
-//  - 기호가 붙은 칸(glyphPixels 열쇠)이 manifest와 같고, 다시 내보낸 기호 잉크도 100화소 이상일 것
-// 저장소 그림·manifest는 바꾸지 않는다. 예전 페이지를 찾아 해시가 맞으면 원래대로 해시만 확인한다.
-const lostExportPage = "source-6-2-stack-operation-review.html";
-function reexportProof(manifest) {
-  const { evidenceDir } = require("./audit-evidence-path.js");
-  const { compareImages, decodePng, TOLERANCE } = require("./audit-evidence/stack-operation/compare.cjs");
-  const root = evidenceDir("HSE_STACK_OPERATION_EVIDENCE_DIR", "stack-operation");
-  const result = JSON.parse(fs.readFileSync(path.join(root, "reexport-result.json"), "utf8"));
-  const text = file => sha(read(file).replaceAll("\r\n","\n"));
-  assert.equal(result.status, "passed", "Re-export evidence did not pass; run audit-evidence/stack-operation/build.cjs");
-  assert.equal(result.lostPage.file, lostExportPage); assert.equal(result.lostPage.manifestSha256, manifest.runtimeHashes[lostExportPage]);
-  assert.equal(result.rebuiltPageSha256, text(lostExportPage), "Rebuilt export page changed after the re-export evidence");
-  for (const file of Object.keys(manifest.runtimeHashes)) assert.equal(result.runtimeHashes[file], text(file), `Re-export evidence is stale: ${file}`);
-  assert.equal(result.manifestSha256, sha(fs.readFileSync(path.join(__dirname, assetRoot, "manifest.json"))), "Manifest changed after the re-export evidence");
-  assert.deepEqual(result.exportSettings, manifest.exportSettings); assert.deepEqual(result.cameraDirection, manifest.cameraDirection);
-  assert.deepEqual(result.tolerance, TOLERANCE, "Tolerance changed after the re-export evidence");
-  assert.deepEqual(result.rows.map(row => row.file), manifest.assets.map(asset => asset.file));
-  for (const [index, asset] of manifest.assets.entries()) {
-    const row = result.rows[index], repo = fs.readFileSync(path.join(__dirname, assetRoot, asset.file)), again = fs.readFileSync(path.join(root, "rerendered", asset.file));
-    assert.equal(row.repoSha256, asset.sha256); assert.equal(sha(again), row.rerenderedSha256, `Re-exported PNG changed: ${asset.file}`);
-    assert.equal(again.subarray(0,8).toString("hex"),"89504e470d0a1a0a"); assert.equal(again.readUInt32BE(16),1280); assert.equal(again.readUInt32BE(20),1040);
-    assert.equal(row.byteIdentical, again.equals(repo));
-    const comparison = compareImages(decodePng(repo), decodePng(again), row.textBoxes);
-    assert(comparison.withinTolerance, `Re-exported ${asset.file} differs from the repository PNG beyond tolerance`);
-    assert.deepEqual(comparison.geometry, row.geometry); assert.equal(comparison.diffPixels, row.diffPixels); assert.equal(comparison.maxChannelDiff, row.maxChannelDiff);
-    assert.deepEqual(row.textBoxes.filter(t => t.kind === "annotation").map(t => t.cell).sort(), Object.keys(asset.glyphPixels).sort(), `Annotated cubes differ: ${asset.file}`);
-    assert.deepEqual(Object.keys(row.glyphPixels.rerendered).sort(), Object.keys(asset.glyphPixels).sort());
-    assert(Object.values(row.glyphPixels.rerendered).every(n => n >= 100));
-  }
-  return result;
-}
 function preflight() {
-  const manifest = JSON.parse(read(`${assetRoot}/manifest.json`));
-  assert.equal(manifest.assets.length,15); assert.equal(manifest.exportSettings.width,640); assert.equal(manifest.exportSettings.height,520);
-  assert.equal(manifest.exportSettings.pixelRatio,2);
-  assert(manifest.exportSettings.annotationFontSize >= 28 && manifest.exportSettings.directionFontSize >= 28);
-  for (const [file,hash] of Object.entries(manifest.runtimeHashes)) {
-    if (file === lostExportPage && sha(read(file).replaceAll("\r\n","\n")) !== hash) { reexportProof(manifest); continue; }
-    assert.equal(sha(read(file).replaceAll("\r\n","\n")),hash,`Stale V3 asset provenance: ${file}`);
-  }
-  const assets = new Map();
-  for (const source of SOURCES) for (let variant=0;variant<3;variant++) for (const phase of source.add || source.marked ? ["before","after"] : ["before"]) {
-    const file = `${source.sourceItemId}-v${variant}-${phase}.png`, entry = manifest.assets.find(asset => asset.file === file);
-    assert(entry,`Missing V3 asset: ${file}`); assert.equal(entry.sourceItemId,source.sourceItemId); assert.equal(entry.variant,variant); assert.equal(entry.phase,phase);
-    const bytes = fs.readFileSync(path.join(__dirname,assetRoot,file));
-    assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a"); assert.equal(bytes.readUInt32BE(16),1280); assert.equal(bytes.readUInt32BE(20),1040);
-    assert.equal(bytes.length,entry.byteLength); assert.equal(sha(bytes),entry.sha256);
-    if (phase === "before" && source.columns) {
-      const heights = source.pools[variant], addresses = source.columns.map(([x,z])=>`${x},${heights[z][x]-1},${z}`).sort();
-      assert.deepEqual(Object.keys(entry.glyphPixels).sort(),addresses); assert(Object.values(entry.glyphPixels).every(n=>n>=100));
+  // 입체그림은 배치 데이터에서 SVG로 만든다(PNG·해시 없음): 칸 수, 기호, 검은 칸을 배치와 대조한다.
+  const F = require("./source-6-2-solid-figures.js"), ops = require("./source-6-2-stack-operations.js");
+  const count = (svg, re) => (svg.match(re) || []).length;
+  for (const source of SOURCES) for (let variant=0; variant<3; variant++) {
+    const model = oracle(source,variant), heights = source.pools[variant], result = ops.solve(source.sourceItemId,variant);
+    if (source.columns && !source.add) {
+      const svg = F.example12(heights, source.columns);
+      assert.equal(count(svg,/data-cell=/g), model.total); assert.equal(count(svg,/<circle/g), 7);
+      assert(!/<image|\.png/.test(svg),"No PNG in the figure");
+    } else if (source.add) {
+      const labels = source.add.map(([x,z],i)=>({x,z,text:label(i)}));
+      const before = F.isoWithBadges(heights,{labels}), after = F.isoWithBadges(result.afterCells ? result.afterHeights || heights : heights,{});
+      assert.equal(count(before,/data-cell=/g), model.total); assert.equal(count(before,/<circle[^>]*r="[0-9.]+" fill="#fff"/g), 2);
+      assert(count(after,/data-cell=/g) >= model.total);
+    } else {
+      const before = F.isoWithBadges(heights,{dark:source.marked});
+      assert.equal(count(before,/data-cell=/g), model.total); assert.equal(count(before,/data-dark="1"/g), source.marked.length);
     }
-    assets.set(file,entry);
   }
-  return {manifest,assets};
+  return {};
 }
 async function decodeGrids(item, phase) {
-  return item.locator(`.source62-operation-grids[data-phase="${phase}"] svg[data-view]`).evaluateAll(svgs => svgs.map(svg => ({
-    name:svg.dataset.view,width:Number(svg.getAttribute("width")),height:Number(svg.getAttribute("height")),viewBox:svg.getAttribute("viewBox"),
-    cells:[...svg.querySelectorAll("rect.stack-view-cell")].map(rect=>Object.fromEntries(["x","y","width","height"].map(name=>[name,Number(rect.getAttribute(name))])))
+  const selector = phase === "given" ? 'svg.source62-stack-view[data-state="filled"]' : phase === "problem" ? 'svg.source62-stack-view[data-state="blank"]' : "svg.source62-stack-view";
+  return item.locator(selector).evaluateAll(svgs => svgs.map(svg => ({
+    name:svg.dataset.view,rows:Number(svg.dataset.rows),cols:Number(svg.dataset.cols),
+    cells:[...svg.querySelectorAll("rect.stack-view-cell")].map(rect=>({r:Number(rect.dataset.r),c:Number(rect.dataset.c)}))
   })));
 }
-async function checkGrids(item, phase, expected, blank = false) {
-  const actual = await decodeGrids(item,phase), specs = Object.entries(expected).map(([view,values])=>matrixSpec(view,values,!blank));
+async function checkGrids(item, phase, expected, blank = false, minDim = 3) {
+  const actual = await decodeGrids(item,phase), specs = Object.entries(expected).map(([view,values])=>matrixSpec(view,values,!blank,minDim));
   assert.equal(actual.length,specs.length,`${phase} grid count`);
   for (let i=0;i<specs.length;i++) { validateGrid(actual[i],specs[i]); if (!blank && specs[i].name !== "위") movedControl({...actual[i]}); }
   return specs;
 }
-async function imageCheck(item, source, variant, phase, assets) {
-  const selector = `.source62-operation-${phase === "before" ? "picture" : "after"} img`, image = item.locator(selector);
-  assert.equal(await image.count(),1);
-  const data = await image.evaluate(async img => { await img.decode(); return {src:img.currentSrc,w:img.naturalWidth,h:img.naturalHeight}; });
-  const file = `${source.sourceItemId}-v${variant}-${phase}.png`;
-  assert.equal(new URL(data.src).pathname.split("/").at(-1),file); assert(new URL(data.src).pathname.includes(`/${assetRoot}/`));
-  assert.equal(data.w,1280); assert.equal(data.h,1040);
-  const response = await item.page().request.get(data.src); assert(response.ok()); assert.equal(sha(await response.body()),assets.get(file).sha256);
+async function imageCheck(item, source, variant, phase) {
+  const figure = phase === "before" ? item.locator("svg.source62-solid").first() : item.locator(".source62-operation-after svg.source62-solid");
+  assert.equal(await figure.count(),1);
+  const expected = oracle(source,variant);
+  const cells = await figure.evaluate(svg => ({cells:svg.querySelectorAll("[data-cell]").length,dark:svg.querySelectorAll('[data-dark="1"]').length,tags:svg.querySelectorAll('circle[fill="#fff"]').length,image:svg.querySelectorAll("image").length}));
+  assert.equal(cells.image,0);
+  if (phase === "before") {
+    assert.equal(cells.cells,expected.total);
+    if (source.columns) assert.equal(cells.tags,source.columns.length);
+    if (source.marked) assert.equal(cells.dark,source.marked.length);
+  }
 }
 async function checkItem(item, source, variant, level, phase, assets) {
   const expected = gridsFor(source,variant,level), isProblem = phase === "problem";
   if (isProblem) {
     await imageCheck(item,source,variant,"before",assets);
     assert.equal(await item.locator(".source62-operation-answer,.source62-operation-after,.source62-operation-label-answer").count(),0,"Student answer leak");
-    await checkGrids(item,"given",expected.given); await checkGrids(item,"problem",expected.blank,true);
+    await checkGrids(item,"given",expected.given,false,source.marked?4:3); await checkGrids(item,"problem",expected.blank,true,source.marked?4:3);
     assert.equal(await item.locator('.source62-operation-grids[data-phase="answer"]').count(),0);
-    const prompt = await item.locator(".question-prompt,.type-preview-question,.solution-viewer-prompt").first().evaluate(el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" "));
-    if (source.marked) { assert(prompt.includes(`쌓기나무 ${expected.model.total}개`)); assert(prompt.includes("검은색 쌓기나무 3개를 모두")); }
-    if (source.add) { assert(prompt.includes("㉠ 위에 쌓기나무 2개, ㉡ 위에 쌓기나무 1개")); }
+    const prompt = await item.locator(".question-prompt,.type-preview-question,.solution-viewer-prompt").first().evaluate(el=>el.querySelector(".source62-solid-text")?.textContent||[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" "));
+    if (source.marked) { assert(prompt.includes(`쌓기나무 ${expected.model.total}개`)); assert(prompt.includes("색칠된 쌓기나무 3개")); }
+    if (source.add) { assert(prompt.includes("㉠에 2개, ㉡에 1개")); }
     if (!source.add && !source.marked) {
-      assert(!/13개|14개|위.*변하지/.test(prompt)); assert(/각각 한 개씩 따로/.test(prompt));
-      // 2026-11-29: 문제는 기호 전체(㉠, ㉡, …, ㉦)를 한 번 나열한다. 11-23 기호를 원문 자리로 고친 뒤 답 (2) "㉥, ㉦"이
-      // 그 나열의 끝과 같은 글자열이 되어 거짓 누출로 잡혔다. 나열이 정확히 한 번인지 확인하고, 나열을 뺀 나머지 문장에서 답 누출을 본다.
-      const roster = source.columns.map((_, index) => label(index)).join(", ");
-      assert.equal(prompt.split(roster).length - 1, 1, "The full label roster must appear exactly once");
-      const rest = prompt.split(roster).join(" ");
-      assert(!rest.includes(expected.model.primary.join(", ")) && !rest.includes(expected.model.secondary.join(", ")), "Answer leak outside the label roster");
+      assert(!/13개|14개|위.*변하지/.test(prompt)); assert(/빼내려고/.test(prompt) && /달라지지 않는 곳의 기호/.test(prompt) && !/오른쪽 모양에서 본/.test(prompt));
+      assert(!prompt.includes(expected.model.primary.join(", ")) && !prompt.includes(expected.model.secondary.join(", ")), "Answer leak in the prompt");
     }
   } else {
     const answer = item.locator(".source62-operation-answer"); assert.equal(await answer.count(),1);
     assert.equal(await answer.getAttribute("data-answer-source"),source.sourceItemId);
-    await checkGrids(answer,"answer",expected.answer);
+    await checkGrids(answer,"answer",expected.answer,false,source.marked?4:3);
     assert.equal(await answer.locator('.source62-operation-grids[data-phase="given"],.source62-operation-grids[data-phase="problem"]').count(),0);
     if (source.add || source.marked) await imageCheck(answer,source,variant,"after",assets);
     else {
@@ -421,8 +385,8 @@ async function pickerState(context,source,width,options,evidence,assets) {
   } finally {await page.close();}
 }
 async function runBrowser() {
-  selfTest();const {manifest,assets}=preflight();
-  const runtimeFiles=["index.html","app.js","curriculum.js","generators.js","source-inventory-grade6.js","source-6-2-stack-operation-questions.js","source-6-2-stack-operation-questions.css","source-6-2-stack-operation-question-contracts.js","styles.css","worksheet-tools.css"];
+  selfTest();preflight();const assets=null;
+  const runtimeFiles=["index.html","app.js","curriculum.js","generators.js","source-inventory-grade6.js","source-6-2-stack-operation-questions.js","source-6-2-stack-operation-questions.css","source-6-2-stack-operation-question-contracts.js","source-6-2-solid-svg.js","source-6-2-solid-figures.js","source-6-2-solid-svg.css","styles.css","worksheet-tools.css"];
   const runtimeHashes=()=>Object.fromEntries(runtimeFiles.map(file=>[file,sha(read(file).replaceAll("\r\n","\n"))]));
   const learnerRuntimeHashes=runtimeHashes();
   const output=require("./audit-evidence-path.js").outputDir("HSE_SCREENSHOT_DIR","stack-operation-learner");
@@ -437,13 +401,13 @@ async function runBrowser() {
   const executable=process.env.HSE_CHROMIUM_EXECUTABLE||["C:/Program Files/Google/Chrome/Application/chrome.exe","C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"].find(f=>fs.existsSync(f));
   assert(executable&&fs.existsSync(executable),"Set HSE_CHROMIUM_EXECUTABLE to the existing Chrome executable; no browser install is attempted");
   const {chromium}=require("playwright");fs.mkdirSync(output,{recursive:true});
-  const evidence={schemaVersion:1,candidateOverlay:options.candidate,releaseApproval:false,assetRoot,assetManifestSha256:sha(read(`${assetRoot}/manifest.json`)),assets:manifest.assets,
-    sourceIds:sources.map(s=>s.sourceItemId),learnerRuntimeHashes,pickerOnly:options.pickerOnly,printOnly:options.printOnly,states:[],pdfs:[],picker:[],limitations:["Canonical PNG geometry/own-face ink proof is a separate parent audit; hash identity is checked here.","160dpi PDF renders require human eye review and are not automatic teaching approval."]};
+  const evidence={schemaVersion:1,candidateOverlay:options.candidate,releaseApproval:false,svgFigures:true,
+    sourceIds:sources.map(s=>s.sourceItemId),learnerRuntimeHashes,pickerOnly:options.pickerOnly,printOnly:options.printOnly,states:[],pdfs:[],picker:[],limitations:["입체그림은 배치 데이터에서 SVG로 그린다(2026-12-16). 칸 수·기호·검은 칸을 배치와 대조하며, 원본 대조는 사람이 한다.","160dpi PDF renders require human eye review and are not automatic teaching approval."]};
   if(process.env.HSE_OPERATION_RESUME==="1") {
     assert(!options.pickerOnly,"Resume requires learner and print evidence");
     const priorBytes=fs.readFileSync(path.join(output,resultFile)),prior=JSON.parse(priorBytes);
     assert.equal(prior.status,"failed");assert.match(prior.error,/page.goto: Timeout/);
-    for(const key of ["candidateOverlay","assetManifestSha256","sourceIds","learnerRuntimeHashes","pickerOnly","printOnly"])
+    for(const key of ["candidateOverlay","sourceIds","learnerRuntimeHashes","pickerOnly","printOnly"])
       assert.deepEqual(prior[key],evidence[key],`Cannot reuse changed evidence: ${key}`);
     const order=(options.printOnly?[1280]:[1280,390,320]).flatMap(width=>sources.flatMap(source=>[-1,0,1].map(offset=>({sourceItemId:source.sourceItemId,offset,width}))));
     assert.deepEqual(prior.states.map(({sourceItemId,offset,width})=>({sourceItemId,offset,width})),order.slice(0,prior.states.length),"Only a completed prefix can resume");
@@ -481,7 +445,7 @@ module.exports={SOURCES,oracle,gridsFor,matrixSpec,validateGrid,selfTest,preflig
 if(require.main===module) {
   const mode=process.argv[2];
   if(mode==="--self-test")selfTest();
-  else if(mode==="--preflight"){selfTest();preflight();console.log("PREFLIGHT PASS: 15 V3 PNGs, fixed fixture addresses, hashes and runtime provenance. No files written.");}
+  else if(mode==="--preflight"){selfTest();preflight();console.log("PREFLIGHT PASS: 9 SVG figures built from fixed fixture addresses (cells, labels, black cells). No files written.");}
   else if(mode)throw new Error("Use --self-test, --preflight, or no argument for the actual learner audit");
   else runBrowser().catch(error=>{console.error(error);process.exitCode=1;});
 }

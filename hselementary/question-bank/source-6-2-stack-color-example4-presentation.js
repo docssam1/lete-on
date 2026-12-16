@@ -13,10 +13,16 @@
     const layers=q[`${mode}Layers`],caption=mode==="maximum" ? `최대 ${q.maximum}개` : `최소 ${q.minimum}개`;
     return `<section class="source62-color-extreme" data-extreme="${mode}"><h3>${caption}</h3><div class="source62-color-pair">${figure(layers.at(-1),`맨 위 ${q.height}층`)}${figure(layers[0],`아래 ${q.height-1}개 층 각각`)}</div></section>`;
   }
+  const load=(name,file)=>typeof module==="object" && module.exports ? require(file) : (typeof window!=="undefined" ? window : globalThis)[name];
+  function cuboid(variant){
+    const models=load("HSE_SOURCE_GRADE6_STACK_COLOR_EXAMPLE4_MODELS","./source-6-2-stack-color-example4-models.js"),figures=load("HSE62_SOLID_FIGURES","./source-6-2-solid-figures.js");
+    const m=models.solve("6-2-u3-e2-example-4",variant);
+    return figures.colorCuboid(m.height,m.top,m.front,m.right);
+  }
   function render(sourceItemId,variant,level){
     const q=contracts.generate(sourceItemId,variant,level),primary=`최대 ${q.maximum}개, 최소 ${q.minimum}개`,answer=q.secondary ? `(1) ${primary}, (2) ${q.secondary.answer}개` : primary;
     const extra=q.secondary ? `<section class="source62-color-witness"><h3>어두운 색 ${q.secondary.targetDark}개인 배치 예</h3><div>${q.witnessLayers.map((matrix,index)=>figure(matrix,`${index+1}층`)).join("")}</div></section>` : "";
-    return Object.freeze({prompt:q.promptText+`<figure class="source62-color-given" data-source="${sourceItemId}"><img src="./assets/source-6-2-color-example4/v${variant}-given.png" width="1280" height="1040" alt="두 가지 색 쌓기나무의 윗면과 앞, 오른쪽 면"></figure>`,answer,
+    return Object.freeze({prompt:q.promptText+`<figure class="source62-color-given" data-source="${sourceItemId}">${cuboid(variant)}</figure>`,answer,
       answerVisual:`<div class="source62-color-answer" data-source="${sourceItemId}">${answerPair(q,"maximum")}${answerPair(q,"minimum")}${extra}</div>`,answerKeyVisual:true,
       solution:q.solutionText,sourceItemId,variant,level,difficultyDesign:q.difficultyDesign,registrationOnly:true,learnerReleaseVerified:false,officialAnswerVerified:false});
   }

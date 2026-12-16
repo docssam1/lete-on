@@ -1,5 +1,5 @@
 .source62-layer-cut-problem,.source62-layer-cut-answer{color:#000;background:#fff;font:400 16px/1.65 "Malgun Gothic",Arial,sans-serif;letter-spacing:0;min-width:0}
-.source62-layer-cut-given{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:20px;align-items:start}
+.source62-layer-cut-given{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;align-items:start}
 .source62-layer-cut-given p{margin:12px 0}
 .source62-layer-cut-solid{display:block;width:100%;height:auto}
 .source62-layer-cut-grids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:12px 0;align-items:start}
@@ -16,3 +16,5 @@
 @media print{.source62-layer-cut-problem,.source62-layer-cut-answer{font-size:11pt;line-height:1.5}.source62-layer-cut-given{grid-template-columns:minmax(0,1fr) 72mm;gap:5mm}.source62-layer-cut-grids{grid-template-columns:repeat(4,minmax(0,1fr));gap:4mm}.source62-layer-cut-grids svg{max-width:32mm}.source62-layer-cut-grids figcaption{font-size:10pt}.source62-layer-cut-solid{width:72mm}.source62-layer-cut-given p{margin:2mm 0}}
 @media print{.answer-key-page:has(.source62-layer-cut-answer) .answer-key-visuals{display:block;break-inside:auto}.answer-key-page:has(.source62-layer-cut-answer) .answer-key-visuals>figure{break-inside:avoid}.question-item:has(.source62-layer-cut-problem){min-height:0;padding:2mm 0}.question-item:has(.source62-layer-cut-problem) .question-prompt{margin-top:2mm}.question-item:has(.source62-layer-cut-problem) .answer-line{padding-top:2mm}.solution-item:has(.source62-layer-cut-answer)>p{color:#000;font-weight:400;font-size:11pt;line-height:1.5}}
 @media print{.source62-layer-cut-problem .source62-layer-cut-solid{width:71mm}.source62-layer-cut-problem .source62-layer-cut-given{grid-template-columns:minmax(0,1fr) 71mm}.source62-layer-cut-problem .source62-layer-cut-grids{margin:2mm 0}.source62-layer-cut-problem .source62-layer-cut-grids svg{max-width:26mm}}
+
+.source62-layer-cut-solid{display:block}.source62-layer-cut-solid svg{display:block;width:100%;height:auto}
