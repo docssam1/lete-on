@@ -67,6 +67,12 @@ body.field-on { overflow: hidden; }
 .fd-right.focus .rp-cell.fd-now, .fd-right.focus .rp-obs-row.fd-now, .fd-right.focus .rp-cell:has(.fd-now) { opacity: 1; }
 .fd-right .fd-now { outline: 3px solid var(--fd-gold); outline-offset: 4px; border-radius: 6px; }
 .fd-right .rp-cell:has(.fd-now) { outline: 0; }
+/* 지금 할 일 꼬리표(칸 왼쪽 위) — 생각하기 → 따라 쓰기 / 같이 그리기 */
+.fd-right .fd-now { position: relative; }
+.fd-right .fd-now[data-tag]::after { content: attr(data-tag); position: absolute; left: 10px; top: -15px; z-index: 2; padding: 3px 11px; border-radius: 999px; background: var(--fd-gold); color: #3a2a00; font: 800 13px/1.4 Pretendard, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); pointer-events: none; }
+/* 덮개를 들추면 드러난 글을 잠깐 노랗게 — 「여기를 따라 써요」 */
+.fd-right .fd-flash { animation: fd-flash 1.6s ease-out; }
+@keyframes fd-flash { 0%, 35% { background: #fff1b8; } 100% { background: transparent; } }
 .fd-none { text-align: center; color: #666; margin-top: 40px; }
 
 /* 좁은 화면: 위 3D · 아래 보고서 */

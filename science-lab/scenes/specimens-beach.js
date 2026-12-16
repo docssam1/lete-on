@@ -282,6 +282,19 @@ function habitat(place) {
   // 깨진 조개 조각(두 장소 모두)
   const bits = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), glossMat(0xffffff), 50);
   for (let i = 0; i < 50; i++) { const [x, z] = away(); d.position.set(x, 0.005, z); d.rotation.set(0, R() * 6, 0); d.scale.set(0.5 + R() * 0.9, 0.3, 0.4 + R() * 0.6); d.updateMatrix(); bits.setMatrixAt(i, d.matrix); bits.setColorAt(i, col.setHSL(0.08 + R() * 0.04, 0.2 + R() * 0.2, 0.6 + R() * 0.3)); } bits.castShadow = true; g.add(bits);
+  // 통째로 남은 껍데기도 모래 위에 흩어 둔다(원장 2026-12-16 「해변에 조개가 더 많았어」) — 관찰하는 네 가지(바지락·가리비·굴·고둥)를 작게, 파도가 닿는 곳에 더 많이
+  const shellKinds = [
+    [new THREE.SphereGeometry(0.13, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), [1, 0.4, 0.75], [0.09, 0.25, 0.62]],
+    [new THREE.CircleGeometry(0.16, 12, Math.PI * 0.15, Math.PI * 0.7).rotateX(-Math.PI / 2).translate(0, 0.01, 0.06), [1, 1, 1], [0.04, 0.5, 0.58]],
+    [new THREE.SphereGeometry(0.15, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), [0.8, 0.25, 1.3], [0.07, 0.05, 0.56]],
+    [new THREE.ConeGeometry(0.07, 0.2, 9).rotateZ(Math.PI / 2).translate(0, 0.05, 0), [1, 1, 1], [0.07, 0.4, 0.32]],
+  ];
+  const perKind = place === 'A' ? 16 : 11;
+  shellKinds.forEach(([geo, sc, hsl]) => {
+    const im = new THREE.InstancedMesh(geo, glossMat(0xffffff, { side: THREE.DoubleSide }), perKind);
+    for (let i = 0; i < perKind; i++) { const [x, z] = away(); const s = 0.9 + R() * 0.8; d.position.set(x, 0.004, z); d.rotation.set(0, R() * 6.3, 0); d.scale.set(sc[0] * s, sc[1] * s, sc[2] * s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, col.setHSL(hsl[0] + (R() - 0.5) * 0.03, hsl[1], hsl[2] + (R() - 0.5) * 0.12)); }
+    im.castShadow = true; g.add(im);
+  });
   if (place === 'A') {
     // 바다 쪽(−x): 얇은 물막과 흰 거품 줄, 젖은 모래의 번들거림
     const sea = new THREE.Mesh(new THREE.CircleGeometry(5.3, 48, Math.PI * 0.62, Math.PI * 0.76), new THREE.MeshPhysicalMaterial({ color: 0x3f8fa0, roughness: 0.08, transmission: 0.2, transparent: true, opacity: 0.72 })); sea.rotation.x = -Math.PI / 2; sea.position.set(-1.8, 0.02, 0); g.add(sea);

@@ -187,9 +187,9 @@ function observeScreen($app, spot) {
   const steps = [{ kind: 'look', sec: 'target', reveal: 'target', spec: spot.obs ? spot.obs[0] : 0, view: 'angle', say: `${spot.secs ? spot.name : S.title}. 보고서 맨 위에는 관찰 장소와 대상을 적어요 — 어디서, 언제, 날씨, 무엇을. 이름을 모르면 번호로 불러요.` }];
   specs.forEach((sp, i) => {
     const hs = (() => { load(i); return hand(); })(), no = sp.no || i + 1;
-    // 보기(동작 없이 돌려 보기) → 생각하기(묻고, 「다음」에 3D가 직접 해 보이며 글이 드러남) → 두 번째 동작(있으면) → 같이 그리기
-    steps.push({ kind: 'look', sec: 'obs', obs: i, spec: i, view: 'angle', say: `이번엔 ${no} — ${sp.hint || ''}. 끌어서 돌려 보며 생김새를 살펴요.` });
-    steps.push({ kind: 'think', sec: 'obs', obs: i, spec: i, act: hs[0], view: 'angle', reveal: `obs${i}`, q: sp.think?.[0] || `${no}은 어떻게 생겼나요?` });
+    // 생각하기(표본이 종이에서 일어서고, 돌려 보며 묻는다 → 「다음」에 3D가 직접 해 보이며 글이 드러남) → 두 번째 동작(있으면) → 같이 그리기
+    // 「살펴보기」를 따로 두지 않는다(원장 2026-12-16 「많은 조작 보다는 직관적이고 편하도록」 — 꽃밭·숲 바닥이 31단계였다)
+    steps.push({ kind: 'think', sec: 'obs', obs: i, spec: i, act: hs[0], view: 'angle', reveal: `obs${i}`, pop: true, lead: `${no} — 끌어서 돌려 보며 살펴요. `, q: sp.think?.[0] || `${no}은 어떻게 생겼나요?` });
     if (hs[1]) steps.push({ kind: 'look', sec: 'obs', obs: i, spec: i, act: hs[1], view: 'side', say: '' });
     steps.push({ kind: 'draw', sec: 'obs', obs: i, spec: i, view: 'top', draw: String(i), say: `같이 그려 볼까요? 인쇄한 양식의 ${no} 칸에 함께 그려요 — 전체 모습을 크게, 이름표와 자도 붙여요.` });
   });
@@ -212,14 +212,16 @@ function observeScreen($app, spot) {
   // 가릴 칸: think 단계가 드러내는 것(reveal) — 관찰 줄은 글만, 나머지는 칸 몸통
   const maskEl = (key) => (key.startsWith('obs') ? $right.querySelector(`.rp-obs-row[data-obs="${key.slice(3)}"] .rp-obs-text`) : $right.querySelector(`[data-sec="${key}"] .rp-body`));
   const keys = [...new Set(steps.map((x) => x.reveal).filter(Boolean))];
-  let k = -1, open = false;
+  let k = -1, open = false, $nowSec = null;
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const render = () => {
     const st = steps[k], shown = new Set(steps.slice(0, k).map((x) => x.reveal).filter(Boolean));
     if (st.kind !== 'think' || open) if (st.reveal) shown.add(st.reveal);
     keys.forEach((key) => maskEl(key)?.classList.toggle('fd-hide', !shown.has(key)));
+    // 지금 할 일을 그 칸 위에 붙인다 — 생각하기 → 따라 쓰기 / 같이 그리기
+    if ($nowSec) $nowSec.dataset.tag = st.kind === 'draw' ? '✏ 이 칸에 같이 그려요' : st.kind === 'think' && !open ? '🤔 먼저 생각해 봐요' : '✏ 이 칸을 따라 써요';
     let say = st.say || '';
-    if (st.kind === 'think') say = open ? `${st.note ? `${st.note} ` : ''}보고서에는 이렇게 썼어요. 내 생각이 다르면 다르게 써도 돼요.` : `생각해 볼까요? ${st.q}`;
+    if (st.kind === 'think') say = open ? `${st.note ? `${st.note} ` : ''}보고서에는 이렇게 썼어요. 내 생각이 다르면 다르게 써도 돼요.` : `생각해 볼까요? ${st.lead || ''}${st.q}`;
     $say.textContent = say.trim();
     $next.textContent = st.kind === 'end' ? '🖨 보고서 양식 인쇄' : st.kind === 'think' && !open ? '다음 ▶ (내용 보기)' : '다음 ▶';
     $next.classList.toggle('print', st.kind === 'end'); $drew.hidden = st.kind !== 'draw'; $prev.disabled = k === 0;
@@ -234,7 +236,7 @@ function observeScreen($app, spot) {
     if (st.view && st.act !== 'find') glide(st.view);
     // 종이에서 일어서기(표본이 처음 나올 때) · 종이로 눕기(같이 그리기) · 그 밖에는 펴진 채. 떠 있는 이름표는 두 장소 비교·표 단계에서만
     showLabels = st.sec === 'env' || st.sec === 'table';
-    if (st.kind === 'look' && st.sec === 'obs' && !st.act && st.obs != null) popUp(st.obs); else upright();
+    if (st.obs != null && (st.pop || (st.kind === 'look' && st.sec === 'obs' && !st.act))) popUp(st.obs); else upright();
     // 생각하기 단계의 동작은 「다음(내용 보기)」을 누를 때, 예상 단계는 고른 뒤에 한다 — 먼저 해 버리면 답을 보여 주는 셈
     st.chosen = null;
     const note = cur && st.act && st.kind !== 'think' && !st.predict ? cur.run(st.act) : '';
@@ -249,10 +251,12 @@ function observeScreen($app, spot) {
     $cap.textContent = st.sec === 'env' || st.sec === 'table' ? (cur?.places ? cur.places.map((p) => `${p.name} · ${p.where || ''}`).join('  →  ') : '') : sp ? `${pl ? `${pl.name}${pl.where ? ` · ${pl.where}` : ''} — ` : ''}${sp.no || ''} ${sp.hint || ''}` : '';
     $n.textContent = `${k + 1} / ${steps.length}`;
     // 오른쪽: 그 칸만 밝게, 지난 그림은 다 그린 채, 이번 그림은 손이 그린다
-    $right.querySelectorAll('.fd-now').forEach((e) => e.classList.remove('fd-now'));
+    $right.querySelectorAll('.fd-now').forEach((e) => { e.classList.remove('fd-now'); delete e.dataset.tag; });
     const $sec = st.obs != null ? $right.querySelector(`.rp-obs-row[data-obs="${st.obs}"]`) : st.sec ? $right.querySelector(`[data-sec="${st.sec}"]`) : null;
     $right.classList.toggle('focus', !!$sec);
-    if ($sec) { $sec.classList.add('fd-now'); $sec.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    $nowSec = $sec;
+    // 칸이 화면보다 길면 칸의 머리부터 보이게
+    if ($sec) { $sec.classList.add('fd-now'); $sec.scrollIntoView({ behavior: 'smooth', block: $sec.getBoundingClientRect().height > $right.clientHeight * 0.8 ? 'start' : 'center' }); }
     const drawn = new Set(steps.slice(0, k).map((x) => x.draw).filter(Boolean));
     D.plans.forEach((p) => { if (drawn.has(p.key)) D.show(p.key); else D.hide(p.key); });
     // 연필 소리는 내지 않는다(원장 2026-10-27 「그리는 소리 거슬려」)
@@ -276,7 +280,7 @@ function observeScreen($app, spot) {
     document.body.classList.add('fd-printing');
     setTimeout(() => { print(); setTimeout(() => { document.body.classList.remove('fd-printing'); rep?.destroy?.(); $p.remove(); render(); }, 400); }, 120);
   };
-  const forward = () => { const st = steps[k]; if (st.kind === 'end') return printIt('form'); if (st.kind === 'think' && !open) { open = true; if (cur && st.act) st.note = cur.run(st.act) || ''; render(); return; } go(k + 1); };
+  const forward = () => { const st = steps[k]; if (st.kind === 'end') return printIt('form'); if (st.kind === 'think' && !open) { open = true; if (cur && st.act) st.note = cur.run(st.act) || ''; render(); const $t = st.reveal && maskEl(st.reveal); if ($t) { $t.classList.remove('fd-flash'); void $t.offsetWidth; $t.classList.add('fd-flash'); } return; } go(k + 1); };
   $next.onclick = forward;
   const LABEL = { A: '장소 A', B: '장소 B', same: '비슷해요' };
   $choices.addEventListener('click', (e) => {
