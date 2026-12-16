@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16",
+  "checkedAt": "2026-12-17",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-17",
       "status": "ok",
-      "lastSuccessAt": "2026-12-16"
+      "lastSuccessAt": "2026-12-17"
     }
   ],
   "calendarItems": [
@@ -249,24 +249,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
     }
   ],
   "items": [
-    {
-      "id": "dg-daechi-tests-68b6f6409200",
-      "sourceId": "dg-daechi-tests",
-      "academy": "DG",
-      "branch": "대치",
-      "category": "test",
-      "title": "중2·중3·고2·고3 입학테스트",
-      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "publishedAt": null,
-      "eventDate": "2026-12-19",
-      "grades": [
-        "중2",
-        "중3",
-        "고2",
-        "고3"
-      ],
-      "scheduleText": "2026-12-19 · 10:00"
-    },
     {
       "id": "dg-daechi-tests-a7e1d4fcd014",
       "sourceId": "dg-daechi-tests",
