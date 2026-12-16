@@ -187,7 +187,7 @@ const ITEMS={
     `겉넓이는 ${n2(top)} + ${n2(side)} = ${n2(t)} (cm²)입니다.`])};})},
  '6-2-u6-e4-example-2':{key:'source62U6E4Example2',resultContract:'single-value',answerVisualRequired:false,pool:[[5,12,13,168],[6,8,10,150],[8,15,17,135]].map(([r,a,l,th])=>{
    const base=r*r*3*th/360,whole=r*l*3,lat=whole*th/360,tri=a*r/2,t=base+lat+2*tri;return {
-   prompt:P([`그림은 직각삼각형 ㄱㄴㄷ을 변 ㄱㄴ을 회전축으로 하여 ${th}°만큼 돌려서 만든 입체도형입니다. 이 입체도형의 겉넓이를 구하세요. (원주율: 3)`,coneSvg(r,a,l,th)]),
+   prompt:P([`그림은 직각삼각형을 변 ㄱㄴ을 회전축으로 ${th}° 회전하여 만든 입체도형입니다. 이 입체도형의 겉넓이를 구하세요. (원주율: 3)`,coneSvg(r,a,l,th)]),
    answer:n2(t)+' cm²',
    solution:ol([`이 입체도형의 겉면은 밑면(중심각이 ${th}°인 부채꼴), 굽은 옆면, 삼각형 ㄱㄴㄷ과 삼각형 ㄱㄴㄹ로 이루어져 있습니다. 돌린 각도는 한 바퀴의 ${fr(th,360)}입니다.`,
     `밑면의 넓이는 ${r} × ${r} × 3 × ${fr(th,360)} = ${n2(base)} (cm²)입니다.`,
@@ -216,7 +216,7 @@ const ITEMS={
     `나무 도막 한 개의 높이는 ${n2(h)} ÷ ${n+1} = ${n2(p)} (cm)입니다.`])};})},
  '6-2-u6-e4-mission-1':{key:'source62U6E4Mission1',resultContract:'single-value',answerVisualRequired:false,pool:[[11,13],[8,12],[14,17]].map(([w,t])=>{
    const c1=t*2*3,p1=(c1+w)*2,c2=w*2*3,p2=(c2+t)*2,dd=Math.abs(p1-p2);return {
-   prompt:P([`그림의 직사각형을 가로를 회전축으로 하여 한 바퀴 돌려 만든 입체도형과, 세로를 회전축으로 하여 한 바퀴 돌려 만든 입체도형이 있습니다. 두 입체도형의 전개도에서 옆면의 둘레의 차는 몇 cm인지 구하세요. (원주율: 3)`,rectSvg(w,t)]),
+   prompt:P([`그림의 직사각형의 가로와 세로를 기준으로 각각 한 바퀴 돌려 만든 입체도형의 전개도에서 옆면의 둘레의 차를 구하세요. (원주율: 3)`,rectSvg(w,t)]),
    answer:n2(dd)+' cm',
    solution:ol([`가로(${w} cm)를 회전축으로 돌리면 밑면의 반지름이 ${t} cm, 높이가 ${w} cm인 원기둥이 됩니다. 옆면은 가로가 ${t} × 2 × 3 = ${c1} (cm), 세로가 ${w} cm인 직사각형이므로 둘레는 (${c1} + ${w}) × 2 = ${p1} (cm)입니다.`,
     `세로(${t} cm)를 회전축으로 돌리면 밑면의 반지름이 ${w} cm, 높이가 ${t} cm인 원기둥이 됩니다. 옆면은 가로가 ${w} × 2 × 3 = ${c2} (cm), 세로가 ${t} cm인 직사각형이므로 둘레는 (${c2} + ${t}) × 2 = ${p2} (cm)입니다.`,
