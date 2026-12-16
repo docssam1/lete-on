@@ -8,7 +8,7 @@
   --fd-desk: #e9e2d2;
 }
 body.field-on { overflow: hidden; }
-.fd { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #10140f; color: var(--fd-ink); font-family: Pretendard, system-ui, sans-serif; }
+.fd { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; background: #10140f; color: var(--fd-ink); font-family: Pretendard, system-ui, sans-serif; }
 .fd-obs { grid-template-rows: auto minmax(0, 1fr) auto; }
 
 /* 아래 띠: 독쌤 + 말 + 다음 */
@@ -48,15 +48,17 @@ body.field-on { overflow: hidden; }
 .fd-top b { font-size: 17px; }
 .fd-top small { color: #b8c9b4; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-top .sp { flex: 1; }
-.fd-back { color: #d8ecd2; text-decoration: none; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); }
+.fd-back { flex: none; white-space: nowrap; color: #d8ecd2; text-decoration: none; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); }
 .fd-print { border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .fd-print.main { background: #c0392b; border-color: #c0392b; }
 
 /* 관찰: 왼쪽 3D · 오른쪽 보고서 */
-.fd-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.fd-split { display: grid; grid-template-columns: minmax(0, var(--fd-l, 1fr)) 10px minmax(0, var(--fd-r, 1fr)); min-height: 0; }
+.fd-split.dragging { user-select: none; cursor: col-resize; }
+.fd-split.dragging canvas, .fd-split.dragging .fd-right { pointer-events: none; }
 .fd-left { position: relative; min-height: 0; background: #0e1410; }
 .fd-left canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.fd-cap { position: absolute; left: 12px; bottom: 12px; right: 12px; margin: 0; padding: 7px 12px; border-radius: 10px; background: rgba(255, 250, 240, .9); font-size: 14px; font-weight: 700; pointer-events: none; }
+.fd-cap { position: absolute; left: 10px; top: 10px; max-width: calc(100% - 20px); margin: 0; padding: 5px 11px; border-radius: 999px; background: rgba(255, 250, 240, .82); font-size: 13px; font-weight: 700; line-height: 1.35; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-cap:empty { display: none; }
 .fd-right { min-height: 0; overflow: auto; background: var(--fd-desk); padding: 12px 16px 40px; scroll-behavior: smooth; }
 .fd-note { margin: 0 auto 10px; max-width: 860px; padding: 9px 12px; border-radius: 10px; background: #fff4cf; border: 1px solid #e8cf7a; font-size: 14px; line-height: 1.5; }
@@ -65,11 +67,19 @@ body.field-on { overflow: hidden; }
 .fd-right.focus .rp-cell.fd-now, .fd-right.focus .rp-obs-row.fd-now, .fd-right.focus .rp-cell:has(.fd-now) { opacity: 1; }
 .fd-right .fd-now { outline: 3px solid var(--fd-gold); outline-offset: 4px; border-radius: 6px; }
 .fd-right .rp-cell:has(.fd-now) { outline: 0; }
+/* 지금 할 일 꼬리표(칸 왼쪽 위) — 생각하기 → 따라 쓰기 / 같이 그리기 */
+.fd-right .fd-now { position: relative; }
+.fd-right .fd-now[data-tag]::after { content: attr(data-tag); position: absolute; left: 10px; top: -15px; z-index: 2; padding: 3px 11px; border-radius: 999px; background: var(--fd-gold); color: #3a2a00; font: 800 13px/1.4 Pretendard, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); pointer-events: none; }
+/* 덮개를 들추면 드러난 글을 잠깐 노랗게 — 「여기를 따라 써요」 */
+.fd-right .fd-flash { animation: fd-flash 1.6s ease-out; }
+@keyframes fd-flash { 0%, 35% { background: #fff1b8; } 100% { background: transparent; } }
 .fd-none { text-align: center; color: #666; margin-top: 40px; }
 
 /* 좁은 화면: 위 3D · 아래 보고서 */
 @media (max-width: 760px) {
-  .fd-split { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+  .fd-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, var(--fd-l, .42fr)) 10px minmax(0, var(--fd-r, .58fr)); }
+  .fd-gutter { cursor: row-resize; }
+  .fd-gutter::after { left: 50%; right: auto; top: 3px; bottom: 3px; width: 44px; height: auto; margin: 0 0 0 -22px; }
   .fd-top small, .fd-hint { display: none; }
   .fd-print { padding: 6px 8px; font-size: 12.5px; }
   .fd-print:not(.main) { display: none; }
@@ -130,11 +140,28 @@ body.field-on { overflow: hidden; }
 .fd-right .rp-sheet { width: 860px; max-width: none; zoom: var(--fz, 1); }
 .fd-right .fd-note { max-width: none; }
 /* 태블릿 폭에서는 보고서 쪽을 조금 넓게(글씨가 너무 작아지지 않게) */
-@media (min-width: 761px) and (max-width: 1280px) { .fd-split { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
 
-/* 같이 그리기: 3D 위로 올라오는 종이 한 장(표본이 누운 자리) — 손이 크게 그린다 */
-.fd-sheet { position: absolute; left: 50%; top: 47%; z-index: 3; width: min(90%, 640px); padding: 10px 14px 14px; border-radius: 6px; background: #fbf6ea; box-shadow: 0 14px 34px rgba(0, 0, 0, .38); transform: translate(-50%, -50%) rotate(-1.2deg); animation: fd-sheet-in .55s cubic-bezier(.2, .9, .3, 1); }
-.fd-sheet h4 { margin: 0 0 6px; font-size: 15px; color: #6b5a2e; }
+/* 가운데 경계: 끌어서 3D·보고서 넓이를 바꾼다(키보드 ← →도) */
+.fd-gutter { position: relative; background: #1d261c; cursor: col-resize; touch-action: none; }
+.fd-gutter::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 44px; margin-top: -22px; border-radius: 3px; background: #7f9479; }
+.fd-gutter:hover { background: var(--fd-green-2); }
+.fd-gutter:hover::after { background: #fff; }
+@media (max-width: 1100px) { .fd-top small { display: none; } }
+@media (max-width: 760px) {
+  .fd-top { gap: 8px; padding: 6px 10px; }
+  .fd-top b { flex: 1 1 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .fd-top .sp { display: none; }
+  .fd .fd-sheet { right: 8px; bottom: 8px; width: min(42%, 180px); padding: 6px; }
+  .fd .fd-sheet h4 { font-size: 11.5px; margin-bottom: 4px; }
+  /* 폰: 독쌤 말은 한 줄 전체, 단추는 그 아래 오른쪽 */
+  .fd-bar { flex-wrap: wrap; }
+  .fd-say { flex: 1 1 calc(100% - 56px); min-height: 0; }
+  .fd-bar .fd-prev { margin-left: auto; }
+  .fd-drew { font-size: 15px; padding: 10px 16px; }
+}
+/* 같이 그리기: 3D를 가리지 않는 작은 종이 창(오른쪽 아래, 단추 없음) — 3D는 선 채로 보인다 */
+.fd-sheet { position: absolute; right: 12px; bottom: 12px; z-index: 3; width: min(52%, 400px); padding: 8px 12px 12px; border-radius: 8px; background: #fbf6ea; box-shadow: 0 10px 26px rgba(0, 0, 0, .36); pointer-events: none; animation: fd-sheet-in .35s ease-out; }
+.fd-sheet h4 { margin: 0 0 6px; font-size: 13.5px; color: #6b5a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-sheet .pz-wrap svg { display: block; width: 100%; height: auto; }
-@keyframes fd-sheet-in { from { opacity: 0; transform: translate(-50%, -38%) rotate(-4deg); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-1.2deg); } }
+@keyframes fd-sheet-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 

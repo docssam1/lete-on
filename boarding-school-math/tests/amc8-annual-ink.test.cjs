@@ -81,7 +81,7 @@ for (const year of YEARS) {
   });
 }
 
-test('amc8-2024 ink bundle registers all 25 items and the construction shows exactly 27 multiples', () => {
+test('amc8-2024 ink bundle registers all 25 items and verifies the Q4, Q16, and Q24 reasoning marks', () => {
   const vm = require('node:vm');
   const writes = [];
   const win = { GFIELDInk2023: { write: (x, y, parts) => { writes.push(JSON.parse(JSON.stringify(parts))); return '<path class="ink-test-handwriting" d="M0 0L1 1"/>'; } } };
@@ -102,7 +102,12 @@ test('amc8-2024 ink bundle registers all 25 items and the construction shows exa
   assert.equal(filledMultipleMarkers.length, 27, 'construction marks four full rows and three cells in the fifth');
 
   registry[4](2, 1, 0);
-  assert.match(JSON.stringify(writes.at(-1)), /7²=49>44/, 'Q4 shows why 36 is the only square in the interval');
+  assert.ok(JSON.stringify(writes.at(-1)).includes('7²=49>44'), 'Q4 shows why 36 is the only square in the interval');
+
+  registry[24](2, 1, 0);
+  const overlapArea = JSON.stringify(writes.at(-1));
+  assert.ok(overlapArea.includes('["1","2"]') && overlapArea.includes('2h') && overlapArea.includes('h²'),
+    'Q24 derives the overlap area as one half of (2h) times h');
 });
 
 // ---------- browser fixture ----------

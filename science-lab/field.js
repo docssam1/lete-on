@@ -86,6 +86,7 @@ function observeScreen($app, spot) {
       <button type="button" class="fd-print main" data-print="form">🖨 보고서 양식 인쇄</button><button type="button" class="fd-print" data-print="ex">🖨 예시 보고서 인쇄</button></header>
     <div class="fd-split">
       <section class="fd-left"><canvas aria-label="표본 3D 모형 — 끌어서 돌려 보기"></canvas><div class="fd-sheet" hidden></div><p class="fd-cap"></p></section>
+      <div class="fd-gutter" role="separator" aria-label="3D와 보고서의 경계 — 끌어서 넓이 바꾸기(두 번 누르면 처음대로)"></div>
       <section class="fd-right"><p class="fd-note">📄 <b>예시 보고서</b>예요. 그림과 글이 채워져 있지만 <b>생각이 다르면 다르게 써도 돼요.</b> 「보고서 양식 인쇄」로 뽑아서 보며 따라 그려요.</p>
         ${X ? sampleArticle(S) : '<p class="fd-none">이 장소의 예시 보고서는 준비 중이에요.</p>'}</section>
     </div>
@@ -99,6 +100,26 @@ function observeScreen($app, spot) {
   const snd = scratch(), D = makeDrawer($right, snd); D.reset();
   // ── 같이 그리기는 왼쪽에서(원장 2026-10-27 「스케치하는 그림은 보이지도 않고 따로 놀아」): 표본이 종이로 눕는 그 자리에 종이 한 장이 올라오고,
   // 연필 쥔 손이 크게 그린다. 다 그리면 오른쪽 보고서 칸에도 그 그림이 채워진다(오른쪽에서 따로 그리지 않는다).
+  // ── 화면을 가리지 않게, 조작은 적게(원장 2026-12-16 「화면을 가리지 않고 잘 그리고 탐구할 수 있도록」「핵심은 보고서를 따라 쓰는 거야 · 많은 조작보다는 직관적이고 편하도록」):
+  // 단추는 늘리지 않는다. 오른쪽 예시 보고서를 조금 넓게 두고, 가운데 경계는 끌고 싶은 사람만 끌면 된다(놓은 자리는 기억).
+  const PREF = 'sciLab.fieldView';
+  const pref = (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } })();
+  const $split = $app.querySelector('.fd-split'), $gut = $app.querySelector('.fd-gutter');
+  const narrow = () => matchMedia('(max-width: 760px)').matches;
+  const setSplit = (r, keep = true) => {
+    r = Math.max(0.25, Math.min(0.75, r)); $split.style.setProperty('--fd-l', `${r}fr`); $split.style.setProperty('--fd-r', `${1 - r}fr`);
+    if (keep) { pref.split = r; try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch { /* 저장 못 해도 화면은 그대로 */ } }
+  };
+  setSplit(pref.split ?? (narrow() ? 0.4 : 0.44), false);
+  $gut.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); $gut.setPointerCapture(e.pointerId); $split.classList.add('dragging');
+    const box = $split.getBoundingClientRect();
+    const mv = (ev) => setSplit(narrow() ? (ev.clientY - box.top) / box.height : (ev.clientX - box.left) / box.width);
+    const up = () => { $split.classList.remove('dragging'); $gut.removeEventListener('pointermove', mv); $gut.removeEventListener('pointerup', up); $gut.removeEventListener('pointercancel', up); };
+    $gut.addEventListener('pointermove', mv); $gut.addEventListener('pointerup', up); $gut.addEventListener('pointercancel', up);
+  });
+  $gut.addEventListener('dblclick', () => { delete pref.split; try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch { /* 무시 */ } setSplit(narrow() ? 0.4 : 0.44, false); });
+  // 같이 그리기 종이는 3D 오른쪽 아래의 작은 창(단추 없음) — 3D는 선 채로 보이고, 아이는 인쇄한 양식에 따라 그린다
   const $sheet = $app.querySelector('.fd-sheet'); let ovD = null;
   const figOf = (key) => (key.startsWith('x') ? X?.extra?.[+key.slice(1)]?.draw : X?.obs?.[+key]?.draw);
   const sheetOff = () => { ovD?.stop(); ovD = null; $sheet.hidden = true; $sheet.innerHTML = ''; };
@@ -154,10 +175,6 @@ function observeScreen($app, spot) {
     stage.root.scale.y = 0.02; paperMat.opacity = 1;
     animate(1400, (t) => { stage.root.scale.y = Math.max(0.02, backOut(t)); paperMat.opacity = Math.max(0, 1 - t * 1.6); }, () => upright());
   };
-  const layDown = (i) => {
-    if (!stage) return; paperMat.map = sketchTex(i); paperMat.needsUpdate = true; paper.visible = true; stage.autoFit = false; labels(true);
-    animate(1100, (t) => { const e = t * t * (3 - 2 * t); stage.root.scale.y = 1 - 0.97 * e; paperMat.opacity = Math.max(0, (t - 0.45) / 0.55); });
-  };
   $c.addEventListener('pointerdown', () => { hold = performance.now() + 5000; });
   load(0);
   const acts = () => (cur ? cur.actions() : []);
@@ -170,9 +187,9 @@ function observeScreen($app, spot) {
   const steps = [{ kind: 'look', sec: 'target', reveal: 'target', spec: spot.obs ? spot.obs[0] : 0, view: 'angle', say: `${spot.secs ? spot.name : S.title}. 보고서 맨 위에는 관찰 장소와 대상을 적어요 — 어디서, 언제, 날씨, 무엇을. 이름을 모르면 번호로 불러요.` }];
   specs.forEach((sp, i) => {
     const hs = (() => { load(i); return hand(); })(), no = sp.no || i + 1;
-    // 보기(동작 없이 돌려 보기) → 생각하기(묻고, 「다음」에 3D가 직접 해 보이며 글이 드러남) → 두 번째 동작(있으면) → 같이 그리기
-    steps.push({ kind: 'look', sec: 'obs', obs: i, spec: i, view: 'angle', say: `이번엔 ${no} — ${sp.hint || ''}. 끌어서 돌려 보며 생김새를 살펴요.` });
-    steps.push({ kind: 'think', sec: 'obs', obs: i, spec: i, act: hs[0], view: 'angle', reveal: `obs${i}`, q: sp.think?.[0] || `${no}은 어떻게 생겼나요?` });
+    // 생각하기(표본이 종이에서 일어서고, 돌려 보며 묻는다 → 「다음」에 3D가 직접 해 보이며 글이 드러남) → 두 번째 동작(있으면) → 같이 그리기
+    // 「살펴보기」를 따로 두지 않는다(원장 2026-12-16 「많은 조작 보다는 직관적이고 편하도록」 — 꽃밭·숲 바닥이 31단계였다)
+    steps.push({ kind: 'think', sec: 'obs', obs: i, spec: i, act: hs[0], view: 'angle', reveal: `obs${i}`, pop: true, lead: `${no} — 끌어서 돌려 보며 살펴요. `, q: sp.think?.[0] || `${no}은 어떻게 생겼나요?` });
     if (hs[1]) steps.push({ kind: 'look', sec: 'obs', obs: i, spec: i, act: hs[1], view: 'side', say: '' });
     steps.push({ kind: 'draw', sec: 'obs', obs: i, spec: i, view: 'top', draw: String(i), say: `같이 그려 볼까요? 인쇄한 양식의 ${no} 칸에 함께 그려요 — 전체 모습을 크게, 이름표와 자도 붙여요.` });
   });
@@ -195,14 +212,16 @@ function observeScreen($app, spot) {
   // 가릴 칸: think 단계가 드러내는 것(reveal) — 관찰 줄은 글만, 나머지는 칸 몸통
   const maskEl = (key) => (key.startsWith('obs') ? $right.querySelector(`.rp-obs-row[data-obs="${key.slice(3)}"] .rp-obs-text`) : $right.querySelector(`[data-sec="${key}"] .rp-body`));
   const keys = [...new Set(steps.map((x) => x.reveal).filter(Boolean))];
-  let k = -1, open = false;
+  let k = -1, open = false, $nowSec = null;
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const render = () => {
     const st = steps[k], shown = new Set(steps.slice(0, k).map((x) => x.reveal).filter(Boolean));
     if (st.kind !== 'think' || open) if (st.reveal) shown.add(st.reveal);
     keys.forEach((key) => maskEl(key)?.classList.toggle('fd-hide', !shown.has(key)));
+    // 지금 할 일을 그 칸 위에 붙인다 — 생각하기 → 따라 쓰기 / 같이 그리기
+    if ($nowSec) $nowSec.dataset.tag = st.kind === 'draw' ? '✏ 이 칸에 같이 그려요' : st.kind === 'think' && !open ? '🤔 먼저 생각해 봐요' : '✏ 이 칸을 따라 써요';
     let say = st.say || '';
-    if (st.kind === 'think') say = open ? `${st.note ? `${st.note} ` : ''}보고서에는 이렇게 썼어요. 내 생각이 다르면 다르게 써도 돼요.` : `생각해 볼까요? ${st.q}`;
+    if (st.kind === 'think') say = open ? `${st.note ? `${st.note} ` : ''}보고서에는 이렇게 썼어요. 내 생각이 다르면 다르게 써도 돼요.` : `생각해 볼까요? ${st.lead || ''}${st.q}`;
     $say.textContent = say.trim();
     $next.textContent = st.kind === 'end' ? '🖨 보고서 양식 인쇄' : st.kind === 'think' && !open ? '다음 ▶ (내용 보기)' : '다음 ▶';
     $next.classList.toggle('print', st.kind === 'end'); $drew.hidden = st.kind !== 'draw'; $prev.disabled = k === 0;
@@ -217,7 +236,7 @@ function observeScreen($app, spot) {
     if (st.view && st.act !== 'find') glide(st.view);
     // 종이에서 일어서기(표본이 처음 나올 때) · 종이로 눕기(같이 그리기) · 그 밖에는 펴진 채. 떠 있는 이름표는 두 장소 비교·표 단계에서만
     showLabels = st.sec === 'env' || st.sec === 'table';
-    if (st.kind === 'look' && st.sec === 'obs' && !st.act && st.obs != null) popUp(st.obs); else if (st.kind === 'draw' && st.obs != null) layDown(st.obs); else upright();
+    if (st.obs != null && (st.pop || (st.kind === 'look' && st.sec === 'obs' && !st.act))) popUp(st.obs); else upright();
     // 생각하기 단계의 동작은 「다음(내용 보기)」을 누를 때, 예상 단계는 고른 뒤에 한다 — 먼저 해 버리면 답을 보여 주는 셈
     st.chosen = null;
     const note = cur && st.act && st.kind !== 'think' && !st.predict ? cur.run(st.act) : '';
@@ -232,10 +251,12 @@ function observeScreen($app, spot) {
     $cap.textContent = st.sec === 'env' || st.sec === 'table' ? (cur?.places ? cur.places.map((p) => `${p.name} · ${p.where || ''}`).join('  →  ') : '') : sp ? `${pl ? `${pl.name}${pl.where ? ` · ${pl.where}` : ''} — ` : ''}${sp.no || ''} ${sp.hint || ''}` : '';
     $n.textContent = `${k + 1} / ${steps.length}`;
     // 오른쪽: 그 칸만 밝게, 지난 그림은 다 그린 채, 이번 그림은 손이 그린다
-    $right.querySelectorAll('.fd-now').forEach((e) => e.classList.remove('fd-now'));
+    $right.querySelectorAll('.fd-now').forEach((e) => { e.classList.remove('fd-now'); delete e.dataset.tag; });
     const $sec = st.obs != null ? $right.querySelector(`.rp-obs-row[data-obs="${st.obs}"]`) : st.sec ? $right.querySelector(`[data-sec="${st.sec}"]`) : null;
     $right.classList.toggle('focus', !!$sec);
-    if ($sec) { $sec.classList.add('fd-now'); $sec.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    $nowSec = $sec;
+    // 칸이 화면보다 길면 칸의 머리부터 보이게
+    if ($sec) { $sec.classList.add('fd-now'); $sec.scrollIntoView({ behavior: 'smooth', block: $sec.getBoundingClientRect().height > $right.clientHeight * 0.8 ? 'start' : 'center' }); }
     const drawn = new Set(steps.slice(0, k).map((x) => x.draw).filter(Boolean));
     D.plans.forEach((p) => { if (drawn.has(p.key)) D.show(p.key); else D.hide(p.key); });
     // 연필 소리는 내지 않는다(원장 2026-10-27 「그리는 소리 거슬려」)
@@ -244,7 +265,7 @@ function observeScreen($app, spot) {
     else if (st.draw) {
       // 표본이 눕는 동안(0.7초) 기다렸다가 종이를 올리고 그린다 → 다 그리면 오른쪽 칸에도 채운다
       const key = st.draw, my = k, sp2 = st.obs != null ? specs[st.obs] : null;
-      timers.push(setTimeout(() => { if (k !== my) return; sheetOn(key, sp2 ? `${sp2.no || ''} 같이 그려요 — 위에서 본 모습` : '같이 그려요').then((ok) => { if (ok && k === my) D.show(key); }); }, st.obs != null ? 700 : 0));
+      timers.push(setTimeout(() => { if (k !== my) return; sheetOn(key, sp2 ? `${sp2.no || ''} 같이 그려요 — 위에서 본 모습` : '같이 그려요').then((ok) => { if (ok && k === my) D.show(key); }); }, 250));
     }
     render();
   };
@@ -259,7 +280,7 @@ function observeScreen($app, spot) {
     document.body.classList.add('fd-printing');
     setTimeout(() => { print(); setTimeout(() => { document.body.classList.remove('fd-printing'); rep?.destroy?.(); $p.remove(); render(); }, 400); }, 120);
   };
-  const forward = () => { const st = steps[k]; if (st.kind === 'end') return printIt('form'); if (st.kind === 'think' && !open) { open = true; if (cur && st.act) st.note = cur.run(st.act) || ''; render(); return; } go(k + 1); };
+  const forward = () => { const st = steps[k]; if (st.kind === 'end') return printIt('form'); if (st.kind === 'think' && !open) { open = true; if (cur && st.act) st.note = cur.run(st.act) || ''; render(); const $t = st.reveal && maskEl(st.reveal); if ($t) { $t.classList.remove('fd-flash'); void $t.offsetWidth; $t.classList.add('fd-flash'); } return; } go(k + 1); };
   $next.onclick = forward;
   const LABEL = { A: '장소 A', B: '장소 B', same: '비슷해요' };
   $choices.addEventListener('click', (e) => {
