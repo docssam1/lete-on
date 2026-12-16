@@ -83,7 +83,8 @@ for (const year of YEARS) {
 
 test('amc8-2024 ink bundle registers all 25 items and the construction shows exactly 27 multiples', () => {
   const vm = require('node:vm');
-  const win = { GFIELDInk2023: { write: () => '<path class="ink-test-handwriting" d="M0 0L1 1"/>' } };
+  const writes = [];
+  const win = { GFIELDInk2023: { write: (x, y, parts) => { writes.push(JSON.parse(JSON.stringify(parts))); return '<path class="ink-test-handwriting" d="M0 0L1 1"/>'; } } };
   win.window = win;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-amc8-2024.js'), 'utf8'), win);
@@ -99,6 +100,9 @@ test('amc8-2024 ink bundle registers all 25 items and the construction shows exa
   const finalPackingStep = registry[16](3, 1, 0);
   const filledMultipleMarkers = finalPackingStep.match(/<path class="ink-annual-stroke"[^>]*fill="#2e8b57"[^>]*>/g) || [];
   assert.equal(filledMultipleMarkers.length, 27, 'construction marks four full rows and three cells in the fifth');
+
+  registry[4](2, 1, 0);
+  assert.match(JSON.stringify(writes.at(-1)), /7²=49>44/, 'Q4 shows why 36 is the only square in the interval');
 });
 
 // ---------- browser fixture ----------

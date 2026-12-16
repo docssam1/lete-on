@@ -75,7 +75,7 @@ var s2=[['r',60,146,400,8,grn,'rgba(46,139,87,0.25)',2],L('M60,150 H460',grn,2)]
 for(var n=36;n<=44;n++){var x=60+50*(n-36);s2.push(L('M'+x+',146 V154',grn,2),T(x,162,String(n),12));}
 s2.push(['c',60,161,10,red,'none',2],T(60,141,'6²',11,red));
 A.add(2024,4,{prompt:['빠진 수와 완전제곱수의 관계','The missing integer and a square','遗漏的整数与平方数'],base:base,
-steps:[{marks:s1,math:['4·10+5=45']},{marks:s2,math:['36≤45−k≤44 , 6²=36 , k=9']}]});
+steps:[{marks:s1,math:['4·10+5=45']},{marks:s2,math:['36≤45−k≤44, 6²=36, 7²=49>44, k=9']}]});
 })();
 
 /* ---------- 5 ---------- */
