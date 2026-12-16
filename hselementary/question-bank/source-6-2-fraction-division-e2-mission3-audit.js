@@ -95,7 +95,8 @@ for (const difficulty of [-1, 0, 1]) for (let seed = 1; seed <= 1500; seed += 1)
   check(evidence.kind === "opposite-clock-drift-calendar" && evidence.contract === "single-datetime" && evidence.candidateCount === 1 && evidence.difficulty === difficultyNames[String(difficulty)], `${difficulty}/${seed}: 유형·단일 날짜·난이도 계약이 다릅니다.`);
   check(expectedRow?.days === calculated.elapsedDays && expectedRow?.target === calculated.target && generated.answer === expectedRow?.answer, `${difficulty}/${seed}: 표시 답과 독립 계산한 날짜·시각이 다릅니다.`);
   check(signature === answerSignature, `${difficulty}/${seed}: 문제와 답의 두 시계 자료가 다릅니다.`);
-  check((generated.prompt.match(/class="source62-clock-drift-card/g) || []).length === 2 && (generated.prompt.match(/class="source62-clock-face/g) || []).length === 2, `${difficulty}/${seed}: 빨라지는 시계와 늦어지는 시계가 모두 표시되지 않았습니다.`);
+  // 2026-12-16 원본 대조: 원본에는 시계 그림이 없고 글로만 나온다(정현이 시계는 빨라지고 장훈이의 시계는 늦어진다).
+  check(!generated.prompt.includes("source62-clock-drift-card") && /정현이 시계는 하루에 .*빨라지고, 장훈이의 시계는 하루에 .*늦어집니다/.test(visibleText(generated.prompt)), `${difficulty}/${seed}: 빨라지는 시계와 늦어지는 시계가 모두 표시되지 않았습니다.`);
   check(!generated.prompt.includes("source62-clock-drift-solution") && !generated.prompt.includes("source62-clock-drift-board is-solved") && !visibleText(generated.prompt).includes(generated.answer), `${difficulty}/${seed}: 문제에 계산 과정이나 답 날짜가 노출되었습니다.`);
   check(generated.answerVisual.includes(`data-answer-source="${sourceItemId}"`) && generated.answerVisual.includes("source62-clock-drift-board is-solved") && (generated.answerVisual.match(/source61-math-row/g) || []).length === 4, `${difficulty}/${seed}: 답 자료판의 두 시계와 네 계산 단계가 없습니다.`);
   check(!/\b\d+\s*\/\s*\d+\b/.test(visibleText(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)), `${difficulty}/${seed}: 학생이 보는 글에 가로 분수가 남았습니다.`);

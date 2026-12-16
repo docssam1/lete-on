@@ -26,7 +26,7 @@ function expected(generated, index) {
   const prompt = generated.prompt;
   if (index === 1) {
     const target = prompt.match(/([\d.]+) ÷ ([\d.]+)보다 몫이 큰/);
-    const options = [...prompt.matchAll(/<li><span>([㉠-㉥])<\/span>([\d.]+) ÷ ([\d.]+)<\/li>/g)];
+    const options = [...prompt.matchAll(/<div role="listitem"><span>([㉠-㉥])<\/span> ([\d.]+) ÷ ([\d.]+)<\/div>/g)];
     assert(target && options.length >= 5, "Mission 1 보기 구조");
     const base = quotient(target[1], target[2]);
     const larger = options.filter(option => compare(quotient(option[2], option[3]), base) > 0);

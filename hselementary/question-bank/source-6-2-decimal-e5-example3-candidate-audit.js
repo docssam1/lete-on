@@ -32,9 +32,9 @@ assert.equal(ml("38.1") / seconds("2분 30초"), 254n);
 assert.equal(ml("280.35") % (280n + 254n), 0n);
 assert.equal(ml("280.35") / (280n + 254n), 525n);
 const originalShape = window.HSE_GENERATORS.generate(candidate, 0, 0, 1, 0);
-assert(originalShape.prompt.includes("㉮에서는 3분 15초 동안 54.6L"));
-assert(originalShape.prompt.includes("㉯에서는 2분 30초 동안 38.1L"));
-assert(originalShape.prompt.includes("함께 틀어 280.35L의 물"));
+assert(originalShape.prompt.includes("3분 15초 동안 54.6L의 물이 나오는 ㉮ 수도"));
+assert(originalShape.prompt.includes("2분 30초 동안 38.1L의 물이 나오는 ㉯ 수도"));
+assert(originalShape.prompt.includes("동시에 틀어서 280.35L의 물"));
 assert.equal(originalShape.answer, "8분 45초");
 const hardShape = window.HSE_GENERATORS.generate(candidate, 0, 1, 1, 0);
 assert.equal(ml("347.1") - ml("13.35"), 534n * 625n);
@@ -47,8 +47,8 @@ for (const difficulty of [-1, 0, 1]) for (let variant = 0; variant < 3; variant 
   const level = difficulty + 1;
   for (let seed = 1; seed <= 40; seed += 1) {
     const item = window.HSE_GENERATORS.generate(candidate, 0, difficulty, seed, variant);
-    assert(item.prompt.includes("각각 따로 틀어"), "두 측정이 독립임을 명시");
-    const samples = item.prompt.match(/㉮에서는 (.+?) 동안 ([\d.]+)L, ㉯에서는 (.+?) 동안 ([\d.]+)L의 물/);
+    assert(/㉮ 수도와 ㉯ 수도에서 1(?:초|분) 동안 나오는 물의 양이 각각 일정할 때/.test(item.prompt), "두 측정이 독립임을 명시");
+    const samples = item.prompt.match(/(.+?) 동안 ([\d.]+)L의 물이 나오는 ㉮ 수도와 (.+?) 동안 ([\d.]+)L의 물이 나오는 ㉯ 수도/);
     assert(samples, "문항에서 두 수도꼭지의 양과 시간을 독립 추출");
     const [timeA, amountA, timeB, amountB] = [seconds(samples[1]), ml(samples[2]), seconds(samples[3]), ml(samples[4])];
     assert(timeA > 0n && timeB > 0n && amountA > 0n && amountB > 0n);
@@ -57,7 +57,7 @@ for (const difficulty of [-1, 0, 1]) for (let variant = 0; variant < 3; variant 
     const totalRate = amountA / timeA + amountB / timeB;
     const initial = item.prompt.match(/처음에 ([\d.]+)L의 물이 들어 있는 물통/);
     const final = item.prompt.match(/물통에 든 물이 ([\d.]+)L에 이를 때까지/);
-    const emptyTarget = item.prompt.match(/함께 틀어 ([\d.]+)L의 물을 받으려면/);
+    const emptyTarget = item.prompt.match(/동시에 틀어서 ([\d.]+)L의 물을 받으려면/);
     assert.equal(Boolean(initial), level === 2, "어려움에서만 처음 물 조건을 추가");
     assert.equal(Boolean(final), level === 2, "어려움에서 끝 물의 양을 명시");
     if (initial) assert(item.prompt.includes("몇 분 몇 초가 걸릴까요"), "처음 물이 있을 때 걸린 시간을 물음");
@@ -84,7 +84,7 @@ for (let variant = 0; variant < 3; variant += 1) {
   const hard = window.HSE_GENERATORS.generate(candidate, 0, 1, 1, variant);
   assert.notEqual(source.answer, hard.answer, "어려움이 같은 묶음의 기준 문제와 다른 목표 시간을 사용함");
   assert.match(hard.prompt, /처음에 [\d.]+L의 물/, "어려움에만 처음 물 조건이 추가됨");
-  const sourceTarget = ml(source.prompt.match(/함께 틀어 ([\d.]+)L의 물을 받으려면/)[1]);
+  const sourceTarget = ml(source.prompt.match(/동시에 틀어서 ([\d.]+)L의 물을 받으려면/)[1]);
   const hardStart = ml(hard.prompt.match(/처음에 ([\d.]+)L의 물/)[1]);
   const hardFinal = ml(hard.prompt.match(/물통에 든 물이 ([\d.]+)L에 이를 때까지/)[1]);
   assert.notEqual(sourceTarget, hardFinal - hardStart, "어려움이 기준 문제의 같은 나눗셈을 반복하지 않음");
