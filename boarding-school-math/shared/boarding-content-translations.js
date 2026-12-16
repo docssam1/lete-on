@@ -17695,13 +17695,29 @@ window.GFIELDContentTranslations = {
     "Past AMC 8 All Candidate Award Baselines",
     "过去的 AMC 8 所有候选者奖项基线"
   ],
+  "AMC 8 수상 기준 비교": [
+    "AMC 8 award criteria comparison",
+    "AMC 8 奖项标准对照"
+  ],
   "과거 MAA 전국 응시자 표의 Honor Roll·Distinguished Honor Roll 최저점이에요. 선택 학년의 등급이나 이번 답안의 공식 수상 여부를 판정하지 않습니다. 2021년 대회는 없어 기준선이 없습니다. 출처는 과거 MAA 보고서 통계의 2차 정리입니다.": [
     "This is the lowest score on the Honor Roll/Distinguished Honor Roll in the past MAA national test taker table. We will not determine your chosen grade level or whether this answer will receive an official award.  There is no competition in 2021 so there is no baseline. The source is the 2 difference summary of past MAA report statistics.",
     "这是历届 MAA 全国考生排行榜中荣誉榜/杰出荣誉榜的最低分。我们不会决定您选择的年级或该答案是否会获得官方奖项。 2021 中没有竞争，因此没有基线。来源为以往MAA报告统计的 2 差异汇总。"
   ],
+  "Honor Roll·Distinguished Honor Roll 점수는 해당 연도 전체 응시자 기준선입니다. Certificate of Achievement 기준은 6학년 이하 15점 이상이며, 만점은 25점입니다. 연습 결과 비교이며 실제 수상 여부를 판정하지 않습니다.": [
+    "Honor Roll and Distinguished Honor Roll scores are cutoffs for all participants in that year. The Certificate of Achievement criterion is a score of at least 15 for Grade 6 and below, and a perfect score is 25. This compares practice results and does not determine an official award.",
+    "Honor Roll 和 Distinguished Honor Roll 分数是该年度全体参赛者的分数线。Certificate of Achievement 的条件为六年级及以下且得分至少为15分，满分为25分。这是练习成绩对照，不代表官方获奖结果。"
+  ],
   "연도별 컷 원자료 표 ↗": [
     "Cut raw data table by year ↗",
     "按年份剪切原始数据表 ↗"
+  ],
+  "연도별 컷 자료 ↗": [
+    "Award cutoffs by year ↗",
+    "历年获奖分数线 ↗"
+  ],
+  "MAA Certificate of Achievement 보기 ↗": [
+    "View the MAA Certificate of Achievement ↗",
+    "查看 MAA Certificate of Achievement ↗"
   ],
   "AIME 관련 점수 기준": [
     "AIME-related score criteria",

@@ -32,3 +32,10 @@ test("historical AMC 8 award cutoffs match every staged year and preserve the mi
   assert.equal(reference.referenceFor(2027), null);
   assert.deepEqual(years, years.slice().sort(function (a, b) { return a - b; }));
 });
+
+test("AMC 8 recognition criteria distinguish yearly percentile lines from fixed grade and perfect-score criteria", function () {
+  const row = reference.referenceFor(2024);
+  assert.deepEqual(row.certificateOfAchievement, { maxGrade: 6, minScore: 15 });
+  assert.equal(row.perfectScore, 25);
+  assert.equal(reference.referenceFor(2021), null);
+});

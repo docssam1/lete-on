@@ -23,7 +23,7 @@ for(var i=1;i<=5;i++)s1.push(['c',X(0),Y(i),12,red,'none',2]);
 var s2=[L('M356,52 H362 V140 H356',red,2),L('M362,96 H385',red,2),
 T(430,96,'5×2=10',18,red),
 ['c',330,167,13,grn,'none',2],T(330,167,'2',22,grn)];
-A.add(2024,1,{prompt:['일의 자리 숫자는?','Find the ones digit.','求算式 222222−22222−2222−222−22−2 的个位数字。'],base:base,
+A.add(2024,1,{prompt:['일의 자리와 자리값의 관계','Track the ones digit','个位数字与其他数位的关系'],base:base,
 steps:[{marks:s1,math:['10k≡0 (mod 10)']},{marks:s2.concat([L('M316,184 Q330,192 344,184',grn,3)]),math:['2−5·2=−8 , −8≡2 (mod 10)']}]});
 })();
 
@@ -41,7 +41,7 @@ T(225,118,'5',18,grn),L('M212,128 H238',grn),T(225,144,'2',18,grn),T(275,131,'=2
 var s2=[['e',400,71,42,30,red,'none',2],T(455,54,'÷11',13,red),
 L('M400,100 V114',red),T(400,131,'=0.04',20,red),
 L('M70,148 V153 H430 V148',red),T(250,167,'6.54',16,red)];
-A.add(2024,2,{prompt:['세 분수의 합을 소수로','Write the sum as a decimal.','把三个分数 11分之44、44分之110、1100分之44 的和写成小数。'],base:base,
+A.add(2024,2,{prompt:['분수의 합과 소수 표현','Fractions and decimal form','分数和的十进制表示'],base:base,
 steps:[{marks:s1,math:[['44','11'],'=4 ,  ',['110','44'],'=',['5','2'],'=2.5']},
 {marks:s2.concat([L('M380,150 Q400,158 420,150',red,3)]),math:[['44','1100'],'=0.04 ,  4+2.5+0.04=6.54']}]});
 })();
@@ -56,7 +56,7 @@ L('M184,60 H290',red),T(345,48,'10²−9²',18,red),T(345,72,'100−81=19',16,re
 var s2=[['p','M108,150 H144 V66 H60 V102 H108 Z',blu,'rgba(41,128,185,0.5)',2],
 L('M148,110 H290',blu),T(345,100,'7²−4²',18,blu),T(345,122,'49−16=33',16,blu),
 T(345,150,'19+33=52',20,grn)];
-A.add(2024,3,{prompt:['보이는 회색 넓이는?','Find the visible grey area.','求可见灰色部分面积。'],base:base,
+A.add(2024,3,{prompt:['겹친 정사각형의 넓이','Areas of nested squares','嵌套正方形面积的差与和'],base:base,
 steps:[{marks:s1,math:['10²−9²=19']},{marks:s2,math:['7²−4²=33 ,  19+33=52']}]});
 })();
 
@@ -73,9 +73,8 @@ s1.push(T(260,pk[k]+9,'10',12,cols[k]));
 s1.push(['r',c(4)-23,94,46,42,red,'none',3]);
 var s2=[['r',60,146,400,8,grn,'rgba(46,139,87,0.25)',2],L('M60,150 H460',grn,2)];
 for(var n=36;n<=44;n++){var x=60+50*(n-36);s2.push(L('M'+x+',146 V154',grn,2),T(x,162,String(n),12));}
-s2.push(['c',60,161,10,red,'none',2],T(60,141,'6²',11,red),
-L('M440,97 L480,133 M480,97 L440,133',red,3));
-A.add(2024,4,{prompt:['1~9 중 하나를 빼고 더한 합이 제곱수일 때 빠진 수는?','One of 1 to 9 is left out and the sum is a square. Which one?','1到9漏掉一个数后和为平方数,漏掉哪个?'],base:base,
+s2.push(['c',60,161,10,red,'none',2],T(60,141,'6²',11,red));
+A.add(2024,4,{prompt:['빠진 수와 완전제곱수의 관계','The missing integer and a square','遗漏的整数与平方数'],base:base,
 steps:[{marks:s1,math:['4·10+5=45']},{marks:s2,math:['36≤45−k≤44 , 6²=36 , k=9']}]});
 })();
 
@@ -96,7 +95,7 @@ var s2=[],pr=[[2,1,5],[1,2,5],[2,3,7],[3,2,7]];
 pr.forEach(function(p){s2.push(['r',x0+q*p[1],y0+q*p[0],q,q,grn,'rgba(46,139,87,0.3)',2],T(cx(p[1]),cyy(p[0]),String(p[2]),12,grn));});
 s2.push(['c',320,100,8,grn,'none',2],['c',360,100,8,grn,'none',2],
 L('M333,93 L347,107 M347,93 L333,107',red,3));
-A.add(2024,5,{prompt:['두 주사위 곱이 6의 배수일 때 불가능한 합은?','Two dice have a product divisible by 6. Which sum is impossible?','两骰子点数积是6的倍数,哪个和不可能?'],base:base,
+A.add(2024,5,{prompt:['주사위 곱의 배수 조건','Divisibility with two dice','两个骰子的乘积整除性'],base:base,
 steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6∉{5,7}']}]});
 })();
 })();
@@ -131,7 +130,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     base.push(P('M' + a1(2) + ',54L' + (b1(2) - 5) + ',22L' + b1(2) + ',54L' + b1(2) + ',114L' + (a1(2) + 5) + ',146L' + a1(2) + ',114Z', PU, 3));
     base.push(P(arcs(3, 35, 0) + diagX(3), PU, 3));
     A(2024, 6, {
-      prompt: ['가장 짧은 경로부터 순서대로 놓기', 'Order the four skating paths from shortest', '把四条滑行路径按从短到长排序'],
+      prompt: ['네 경로의 길이를 서로 비교', 'Compare route lengths', '四条路径的长度比较方法'],
       base: base,
       steps: [
         { marks: [P(sides(0, 0), GR, 4), P(sides(2, 0), GR, 4), P(arcs(0, 35, 0), OR, 4), P(chordsR(2), OR, 4), ['t', 310, 84, 'R<P', 13, OR]],
@@ -171,7 +170,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
       s3.push(['t', sg[k][0] + 20, sg[k][1] + 20, '1', 14, RD]);
     }
     A(2024, 7, {
-      prompt: ['1×1 타일을 가장 적게 쓰는 방법', 'Fewest 1×1 tiles to fill the 3×7 board', '3×7 方格最少需要几块 1×1'],
+      prompt: ['타일 덮기와 단위 타일 수', 'Tiling and unit-square count', '铺砖与单位方格数量'],
       base: base,
       steps: [
         { marks: s1, math: ['21=4k+s ⇒ s≡1 (mod 4)'] },
@@ -204,7 +203,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     }
     s3.push(['t', 470, 96, '6', 22, RD]);
     A(2024, 8, {
-      prompt: ['목요일에 가능한 금액의 가짓수', 'Count possible Thursday amounts', '数一数周四可能的金额'],
+      prompt: ['날짜별 가능한 금액의 목록', 'Possible amounts by day', '每天可能得到的金额'],
       base: base,
       steps: [
         { marks: s1, math: ['2+3=5,  2×2=4'] },
@@ -235,7 +234,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     var s2 = row(114).concat(row(136), row(158), [P('M240,106L248,106L248,166L240,166', RD, 2), ['t', 272, 136, '×4', 16, RD], ['t', 340, 125, '28', 26, RD],
       P('M232,92L248,92', RD, 2), ['t', 272, 92, '7', 16, RD]]);
     A(2024, 9, {
-      prompt: ['가능한 구슬의 전체 개수', 'Which total can the marbles make?', '弹珠总数可能是多少'],
+      prompt: ['세 색 구슬의 개수 사이의 비', 'Ratio of three marble colors', '三种颜色弹珠的数量比'],
       base: base,
       steps: [
         { marks: s1, math: ['R : G : B = 1 : 2 : 4'] },
@@ -269,7 +268,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s2.push(['c', 460, 100, 9, RD, 'none', 2]);
     s2.push(['t', 466, 60, '≈414', 15, RD]);
     A(2024, 10, {
-      prompt: ['2030년 1월 CO₂ 예상 농도', 'Predict the CO₂ level in 2030', '预测2030年1月的CO₂浓度'],
+      prompt: ['50년 동안의 누적 변화', 'Accumulated change over 50 years', '二氧化碳浓度的五十年累计变化'],
       base: base,
       steps: [
         { marks: s1, math: ['50 × 1.515 = 75.75'] },
@@ -288,22 +287,17 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
   (function () {
     function px(x) { return 40 + 24 * x; }
     function py(y) { return 168 - 22 * (y - 6); }
-    var base = [];
-    var i;
-    for (i = 2; i <= 12; i++) base.push(['p', 'M' + px(i) + ' ' + py(12) + ' V' + py(7), '#d5dde5', 'none', 1]);
-    for (i = 7; i <= 12; i++) base.push(['p', 'M' + px(2) + ' ' + py(i) + ' H' + px(12), '#d5dde5', 'none', 1]);
-    base.push(['p', 'M' + px(3) + ' ' + py(12) + ' V' + py(7), BLUE, 'none', 2]);
-    base.push(T(px(3), 22, 'x=3', 14, BLUE));
-    base.push(T(76, py(7), '7', 15));
-    base.push(['p', 'M160 146 H304', LINE, 'none', 2]);
-    base.push(['c', 160, 146, 4, LINE, LINE, 2]);
-    base.push(['c', 304, 146, 4, LINE, LINE, 2]);
-    base.push(T(140, 162, 'A', 15));
-    base.push(T(324, 162, 'B', 15));
-    base.push(T(415, 40, ['넓이 12', 'area 12', '面积 12'], 16));
-    base.push(T(415, 70, 'y>7', 16));
+    var base = [
+      ['p', 'M112 58 L160 146 L304 146 Z', LINE, 'none', 2],
+      ['c', 112, 58, 3.5, LINE, '#fff', 1.5],
+      ['c', 160, 146, 3.5, LINE, '#fff', 1.5],
+      ['c', 304, 146, 3.5, LINE, '#fff', 1.5],
+      T(88, 48, 'C(3,y)', 13), T(152, 170, 'A(5,7)', 13), T(322, 170, 'B(11,7)', 13),
+      T(415, 40, ['넓이 12', 'area 12', '面积 12'], 16),
+      T(415, 70, 'y>7', 16)
+    ];
     G.add(2024, 11, {
-      prompt: ['점 C의 y좌표를 구하세요.', 'Find the missing y-coordinate of C.', '求点 C 的纵坐标。'],
+      prompt: ['삼각형의 넓이와 높이', 'Triangle area and altitude', '三角形面积与底边上的高'],
       base: base,
       steps: [
         { marks: [['p', 'M160 146 H304', RED, 'none', 4], ['p', 'M160 152 V157 H304 V152', RED, 'none', 2], T(232, 169, '6', 16, RED)],
@@ -342,7 +336,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s2.push(['p', 'M432 50 H438 V150 H432', RED, 'none', 2]);
     s2.push(T(462, 100, '26', 20, RED));
     G.add(2024, 12, {
-      prompt: ['4번째 수조의 구피 수는?', 'How many guppies are in tank 4?', '第4个鱼缸有多少条?'],
+      prompt: ['수조별 개체 수의 차이', 'Differences between tank counts', '鱼缸数量的连续差值'],
       base: base,
       steps: [
         { marks: s1, math: ['0+1+3+6=10'] },
@@ -369,7 +363,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
       else s2.push(['p', 'M463 ' + y + ' l5 6 l11 -13', GRN, 'none', 2.5]);
     }
     G.add(2024, 13, {
-      prompt: ['6번 뛰어 지면으로 돌아오는 방법의 수는?', 'Count 6-hop routes that end on the ground.', '数一数6跳回到地面的走法。'],
+      prompt: ['위아래 이동 순서 세기', 'Counting up-down sequences', '上下跳步序列的计数'],
       base: base,
       steps: [
         { marks: [['p', 'M30 90 L75 66', BLUE, 'none', 3.5], ['p', 'M255 66 L300 90', BLUE, 'none', 3.5],
@@ -414,7 +408,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
              [245, 140, '14'], [355, 76, '17'], [388, 140, '10'], [320, 169, '25']];
     W.forEach(function (w) { base.push(T(w[0], w[1], w[2], 14)); });
     G.add(2024, 14, {
-      prompt: ['A에서 Z까지 가장 짧은 거리를 구하세요.', 'Find the shortest A-to-Z distance.', '求从 A 到 Z 的最短距离。'],
+      prompt: ['유향 그래프의 최단 경로', 'Shortest path in a weighted directed graph', '有向加权图中的最短路径'],
       base: base,
       steps: [
         { marks: [hl('A', 'X'), hl('X', 'M'), T(101, 32, '5', 16, RED), T(160, 160, '7', 16, RED),
@@ -455,7 +449,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s3 = s3.concat(digs('123123', 20, GRN), digs('984984', 164, GRN));
     s3.push(['p', 'M395 130 l7 9 l14 -18', GRN, 'none', 3], T(450, 150, '1107', 22, GRN));
     G.add(2024, 15, {
-      prompt: ['FLY+BUG의 값을 구하세요.', 'Find the value of FLY + BUG.', '求 FLY + BUG 的值。'],
+      prompt: ['반복된 세 자리 수의 곱셈 관계', 'Repeated three-digit blocks', '重复三位数块之间的乘法关系'],
       base: base,
       steps: [
         { marks: s1, math: ['1001·8·FLY=1001·BUG'] },
@@ -475,14 +469,14 @@ function grid(ox,oy,s,n){var o=[['r',ox,oy,s*n,s*n,K,'none',2]];for(var i=1;i<n;
 /* 16 */
 (function(){
 var ox=20,oy=14,s=17,dots=[];
-for(var i=0;i<5;i++){for(var j=0;j<6;j++){if(i<4||j<3)dots.push(['c',ox+8.5+s*j,oy+8.5+s*i,4,G,G,1]);}}
+for(var i=0;i<5;i++){for(var j=0;j<6;j++){if(i<4||(i===4&&j<3))dots.push(['c',ox+8.5+s*j,oy+8.5+s*i,4,G,G,1]);}}
 add(2024,16,{
-prompt:['3의 배수가 든 행과 열의 최소 개수','Fewest lines holding all multiples of 3','含3的倍数的行列最少数'],
+prompt:['행·열 교차점의 배수 배치','Multiples at row-column intersections','行列交点中的倍数布局'],
 base:grid(ox,oy,s,9).concat([['t',390,26,'9 × 9',16]]),
 steps:[
 {marks:[['r',ox,oy,153,68,B,'rgba(47,109,181,0.15)',2],['r',ox,oy,51,153,B,'rgba(47,109,181,0.15)',2],['t',188,48,'r',18,B],['t',45,125,'c',18,B],['t',390,60,'r × c ≥ 27',16,B]],math:['r × c ≥ 27']},
 {marks:[['r',ox,oy,85,85,O,'none',3],['t',390,82,'r + c ≤ 10',14,O],['t',390,104,'5×5=25<27',15,Rd]],math:['5 × 5 = 25 < 27']},
-{marks:[['r',ox,oy,102,85,G,'none',3]].concat(dots).concat([['t',390,134,'5 + 6 = 11',18,G]]),math:['5 + 6 = 11']}
+{marks:[['r',ox,oy,102,85,G,'none',3]].concat(dots).concat([['t',390,134,'4×6+3=27',15,G],['t',390,158,'5 + 6 = 11',17,G]]),math:['4×6+3=27, 5+6=11']}
 ]});
 })();
 
@@ -506,7 +500,7 @@ for(var j=0;j<3;j++){p=cc(2,2,j);m2.push(['c',p[0],p[1],5,G,G,1]);}
 p=cc(2,0,1);m2.push(['c',p[0],p[1],11,Rd,'#fff',2]);m2.push(['t',p[0],p[1]+1,'W',13,Rd]);
 m2.push(['t',oxs[2]+54,162,'3',16,G]);m2.push(['t',440,120,'4 × 3 = 12',15,G]);m2.push(['t',440,150,'20+12=32',16,B]);
 add(2024,17,{
-prompt:['겹치지 않게 두 왕을 놓는 경우의 수','Count safe placements of two kings','两王互不攻击的摆法数'],
+prompt:['왕의 이동과 안전한 칸','King moves and safe squares','王的攻击范围与安全格计数'],
 base:base,
 steps:[{marks:m1,math:['4 × 5 = 20']},{marks:m2,math:['4 × 3 = 12, 20 + 12 = 32']}]});
 })();
@@ -518,7 +512,7 @@ function pt(r,d){var a=d*Math.PI/180;return [+(cx+r*Math.cos(a)).toFixed(1),+(cy
 var a=pt(48,90),b=pt(72,90),c=pt(72,-18),d=pt(48,-18),e=pt(16,90),f=pt(16,-18);
 var sector='M'+a+'L'+b+'A72 72 0 0 1 '+c+'L'+d+'A48 48 0 0 0 '+a+'Z';
 add(2024,18,{
-prompt:['반지름 1, 2, 3인 동심원에서 색칠된 부분이 전체 원의 절반이 되도록 하는 중심각 구하기','With concentric circles of radii 1, 2, 3 and half the disk shaded, find the central angle','同心圆半径为1、2、3，涂色部分为整个圆的一半，求圆心角'],
+prompt:['원환의 넓이와 중심각','Annular area and central angle','圆环面积与圆心角的比例关系'],
 base:[['c',cx,cy,72,K,'none',2],['c',cx,cy,48,K,'rgba(47,109,181,0.25)',2],['c',cx,cy,24,K,'#fff',2],['c',cx,cy,2,K,K,1],ln(cx,cy,78,cy,K,1),['t',138,85,'1',12],['t',114,85,'2',12],['t',90,85,'3',12],['t',141,103,'O',12],['t',390,16,['전체 원의 절반이 색칠됨','Half of the disk is shaded','整个圆的一半被涂色'],12]],
 steps:[
 {marks:[['p','M150 108L150 114L174 114L174 108',B,'none',2.5],['p','M174 108L174 114L198 114L198 108',G,'none',2.5],['p','M198 108L198 114L222 114L222 108',O,'none',2.5],['t',162,92,'π',13,B],['t',186,92,'3π',13,B],['t',212,92,'5π',13,B],['t',390,36,'π·1² = π',14],['t',390,62,'π·2² = 4π',14],['t',390,88,'π·3² = 9π',14]],math:['4π − π = 3π, 9π − 4π = 5π']},
@@ -540,7 +534,7 @@ m1.push(['t',390,122,['로탑 ≤ 5','low ≤ 5','低帮 ≤ 5'],14,G]);
 m2.push(['r',36,66,158,38,Rd,'none',3]);
 m2.push(['t',390,152,['빨강 하이 4','red high 4','红高帮 4'],14,Rd]);
 add(2024,19,{
-prompt:['빨간 하이톱 비율의 최솟값','Least share of red high-tops','红色高帮占比的最小值'],
+prompt:['색과 신발 형태의 최소 교집합','Minimum color-style overlap','颜色与鞋型的最小交集'],
 base:base,
 steps:[{marks:m1,math:['9 − 5 = 4']},{marks:m2,math:[['4','15']]}]});
 })();
@@ -553,7 +547,7 @@ var base=[e(Pp,Q),e(Q,V),e(V,W),e(W,Pp),e(S,R),e(R,U),e(U,T),e(T,S),e(Pp,S),e(Q,
 ['t',108,52,'P',15],['t',232,66,'Q',15],['t',228,168,'V',15],['t',108,164,'W',15],['t',154,26,'S',15],['t',266,32,'R',15],['t',268,140,'U',15],['t',166,150,'T',15]];
 function dot(p){return ['c',p[0],p[1],5,G,G,1];}
 add(2024,20,{
-prompt:['P를 포함한 정삼각형 개수','Equilateral triangles through P','含顶点P的正三角形个数'],
+prompt:['정육면체 꼭짓점 사이의 거리','Distances between cube vertices','正方体顶点间的距离'],
 base:base,
 steps:[
 {marks:[e(Pp,Q,B,3.5),e(Pp,V,G,3.5),e(Pp,U,Rd,3.5),ln(300,40,330,40,B,3.5),ln(300,70,330,70,G,3.5),ln(300,100,330,100,Rd,3.5),['t',400,40,'a',16,B],['t',400,70,'a√2',16,G],['t',400,100,'a√3',16,Rd]],math:['a < a√2 < a√3']},
@@ -582,7 +576,7 @@ steps:[
     base.push(K(140, 63, '3 : 1', 15), K(120, 125, '4 : 1', 15));
     base.push(K(330, 96, ['노랑 +3, −5', 'yellow +3, −5', '黄 +3, −5'], 13));
     add(21, {
-      prompt: ['개구리가 옮겨 간 뒤 두 색의 개수 차를 구하세요.', 'Find the green-yellow gap after the frogs move.', '求蛙群变动后绿蛙与黄蛙的数量差。'],
+      prompt: ['총수를 고정한 비율 변화', 'Changing ratios with a fixed total', '总数不变时的比值变化'],
       base: base,
       steps: [
         { marks: cat([[L('M390 80L399 107'), L('M399 107L393 100'), L('M399 107L402 98'), K(466, 93, '−2', 14, RED)], F(466, 62, '1', '4', BLU), F(466, 124, '1', '5', BLU)]),
@@ -599,7 +593,7 @@ steps:[
   (function () {
     var cx = 120, cy = 91;
     add(22, {
-      prompt: ['테이프를 완전히 풀면 길이가 대략 얼마인지 구하세요.', 'Estimate the length of the tape once unrolled.', '估计胶带完全拉直后的长度。'],
+      prompt: ['원환 단면적과 펼친 길이', 'Annular cross-section and unrolled length', '圆环横截面积与展开长度'],
       base: [['c', cx, cy, 76, INK, '#d8e6f2', 2], ['c', cx, cy, 38, INK, '#ffffff', 2], K(cx, 32, 'd=4', 13), K(cx, 78, 'd=2', 13),
         K(350, 30, ['두께 0.015', 'thickness 0.015', '厚 0.015'], 14)],
       steps: [
@@ -633,7 +627,7 @@ steps:[
     [[360, 160], [384, 120], [408, 80], [432, 40]].forEach(function (p) { g3.push(['c', p[0], p[1], 4, RED, '#fff', 2]); });
     g3.push(K(390, 142, '7', 12), K(414, 102, '7', 12), K(438, 62, '7', 12), K(458, 124, '7000', 17, GRN));
     add(23, {
-      prompt: ['긴 선분이 지나는 격자 칸의 수를 구하세요.', 'Count the grid cells the long segment passes through.', '数出长线段穿过的方格数。'],
+      prompt: ['격자 선분과 단위 정사각형', 'A lattice segment and unit squares', '格点线段与单位方格'],
       base: base,
       steps: [
         { marks: g1, math: ['(3000,5000) = 1000·(3,5)'] },
@@ -646,7 +640,7 @@ steps:[
   /* ---------- 24 ---------- */
   (function () {
     add(24, {
-      prompt: ['두 산 모양 유리 작품에서 교차점의 높이를 구하세요.', 'Find the height of the point where the two mountains meet.', '求两座山形图案交点的高度。'],
+      prompt: ['45° 직각삼각형의 겹친 넓이', 'Overlap of 45-degree triangles', '45°等腰直角三角形的重叠面积'],
       base: [['p', 'M40 165H460', INK, 'none', 2],
         ['p', 'M70 165L166 69L202 105L286 21L430 165Z', INK, '#cfe0f0', 2.5],
         L('M158 77L166 85L174 77', INK, 1.5), L('M278 29L286 37L294 29', INK, 1.5),
@@ -660,7 +654,7 @@ steps:[
           L('M166 157H174V165', '#7f8c8d', 1.2), L('M286 157H294V165', '#7f8c8d', 1.2), L('M202 157H210V165', GRN, 1.2)],
           math: ['S = H² :  64 , 144 , h²'] },
         { marks: [['p', 'M142 165L202 105L262 165Z', RED, 'none', 4], K(205, 60, 'h=5', 15, GRN), L('M205 70V96', GRN, 2), L('M205 96L201 89', GRN, 2), L('M205 96L209 89', GRN, 2)],
-          math: ['183 = 64 + 144 − h² ⇒ h = 5'] }
+          math: ['183=64+144−h², h²=25, h=5'] }
       ]
     });
   })();
@@ -693,7 +687,7 @@ steps:[
     }
     m3.push(L('M215 168V172H443V168', BLU, 2.5), L('M329 172V176', BLU, 2.5), L('M325 172L329 176L333 172', BLU, 2.5));
     add(25, {
-      prompt: ['4×3 좌석에서 부부가 나란히 앉을 자리가 있을 확률을 구하세요.', 'Find the probability that some row has two adjacent empty seats for the couple.', '求某一排至少有两个相邻空位可供这对夫妇入座的概率。'],
+      prompt: ['좌석 배치의 여사건 세기', 'Complementary counting for seats', '座位排列的补集计数'],
       base: base,
       steps: [
         { marks: m1, math: ['C(12,4) = 495'] },

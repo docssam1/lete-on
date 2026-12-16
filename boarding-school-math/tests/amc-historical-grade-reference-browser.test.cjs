@@ -87,11 +87,39 @@ test("2011 AMC 8 shows the transcribed Korea grade percentile with its cohort sc
   assert.equal(await page.locator("#amc8-korea-percentile-source").getAttribute("href"), "https://www.amcstudy.net/79");
   assert.equal(await page.locator("#amc8-historical-award-reference").isVisible(), true);
   assert.match(await page.locator("#amc8-historical-award-summary").innerText(), /2011 AMC 8 · 입력 학년 Grade 7 · 21\/25점 · 전체 응시자 기준선/);
-  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /Honor Roll · 상위 약 5%\s+17 \/ 25\s+기준점보다 4점 위/);
-  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /Distinguished Honor Roll · 상위 약 1%\s+22 \/ 25\s+기준점까지 1점/);
+  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /Honor Roll · 상위 약 5%\s+17 \/ 25\s+연습 점수가 기준에 도달/);
+  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /Distinguished Honor Roll · 상위 약 1%\s+22 \/ 25\s+기준까지 1점/);
+  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /Certificate of Achievement · 6학년 이하, 15점 이상\s+15 \/ 25\s+학년 기준 해당 없음/);
+  assert.match(await page.locator("#amc8-historical-award-bands").innerText(), /만점\s+25 \/ 25\s+기준까지 4점/);
+  assert.match(await page.locator("#amc8-historical-award-reference").innerText(), /연습 결과 비교이며 실제 수상 여부를 판정하지 않습니다/);
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test("AMC 8 recognition comparisons show the grade-limited Certificate of Achievement in Korean, English, and Chinese", async function () {
+  const expected = {
+    ko: [/Certificate of Achievement · 6학년 이하, 15점 이상/, /연습 점수가 기준에 도달/, /기준은 6학년 이하 15점 이상/],
+    en: [/Certificate of Achievement · Grade 6 or below, 15\+/, /Practice score meets this line/, /Grade 6 and below/],
+    "zh-Hans": [/Certificate of Achievement · 六年级及以下且不少于15分/, /练习成绩达到此线/, /六年级及以下/]
+  };
+  for (const locale of Object.keys(expected)) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`${url}?grade=6&program=amc8&year=2024&locale=${locale}`, { waitUntil: "networkidle" });
+    for (let question = 1; question <= 25; question += 1) await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= 15 ? "correct" : "blank");
+    await page.getByRole("button", { name: locale === "ko" ? "결과 보기" : locale === "en" ? "View results" : "查看结果" }).click();
+    const bands = await page.locator("#amc8-historical-award-bands").innerText();
+    for (const pattern of expected[locale].slice(0, 2)) assert.match(bands, pattern);
+    assert.match(bands, /15 \/ 25/);
+    const note = await page.locator("#amc8-historical-award-reference .paper-performance-note").innerText();
+    assert.match(note, expected[locale][2]);
+    if (locale === "en") assert.match(await page.locator("#amc8-historical-award-title").innerText(), /award criteria comparison/i);
+    if (locale === "zh-Hans") assert.match(await page.locator("#amc8-historical-award-title").innerText(), /奖项标准对照/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
 });
 
 test("grade comparison stays hidden for grouped grades and unavailable years", async function () {

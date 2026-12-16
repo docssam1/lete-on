@@ -1544,21 +1544,38 @@
       : null;
     historicalAwardSection.hidden = !historicalAward;
     if (historicalAward) {
-      setText("amc8-historical-award-summary", `${historicalAward.year} AMC 8 · 입력 학년 Grade ${grade} · ${result.scoreEstimate.points}/25점 · 전체 응시자 기준선`);
+      const awardLocale = window.GFIELDContentI18n?.current() || "ko";
+      const awardSummary = {
+        ko: `${historicalAward.year} AMC 8 · 입력 학년 Grade ${grade} · ${result.scoreEstimate.points}/25점 · 전체 응시자 기준선`,
+        en: `${historicalAward.year} AMC 8 · Grade ${grade} · practice score ${result.scoreEstimate.points}/25 · all-participant cutoffs`,
+        "zh-Hans": `${historicalAward.year} AMC 8 · ${grade}年级 · 练习成绩 ${result.scoreEstimate.points}/25 · 全体参赛者分数线`
+      }[awardLocale] || `${historicalAward.year} AMC 8 · 입력 학년 Grade ${grade} · ${result.scoreEstimate.points}/25점 · 전체 응시자 기준선`;
+      setText("amc8-historical-award-summary", awardSummary);
       const historicalAwardBands = $("amc8-historical-award-bands");
       historicalAwardBands.replaceChildren();
       [
-        { label: "Honor Roll · 상위 약 5%", cutoff: historicalAward.honorRollTop5 },
-        { label: "Distinguished Honor Roll · 상위 약 1%", cutoff: historicalAward.distinguishedHonorRollTop1 }
+        { key: "honorRoll", cutoff: historicalAward.honorRollTop5 },
+        { key: "distinguishedHonorRoll", cutoff: historicalAward.distinguishedHonorRollTop1 },
+        { key: "achievement", cutoff: historicalAward.certificateOfAchievement.minScore },
+        { key: "perfect", cutoff: historicalAward.perfectScore }
       ].forEach(function (datum) {
         const item = document.createElement("div");
-        const reached = result.scoreEstimate.points >= datum.cutoff;
+        const earnedScore = result.scoreEstimate.points;
+        const locale = window.GFIELDContentI18n?.current() || "ko";
+        const copy = {
+          ko: { honorRoll: "Honor Roll · 상위 약 5%", distinguishedHonorRoll: "Distinguished Honor Roll · 상위 약 1%", achievement: "Certificate of Achievement · 6학년 이하, 15점 이상", perfect: "만점", reached: "연습 점수가 기준에 도달", missed: "기준까지", ineligible: "학년 기준 해당 없음" },
+          en: { honorRoll: "Honor Roll · top ~5%", distinguishedHonorRoll: "Distinguished Honor Roll · top ~1%", achievement: "Certificate of Achievement · Grade 6 or below, 15+", perfect: "Perfect score", reached: "Practice score meets this line", missed: "Points to this line", ineligible: "Grade condition not met" },
+          "zh-Hans": { honorRoll: "Honor Roll · 前约5%", distinguishedHonorRoll: "Distinguished Honor Roll · 前约1%", achievement: "Certificate of Achievement · 六年级及以下且不少于15分", perfect: "满分", reached: "练习成绩达到此线", missed: "距离此线", ineligible: "年级条件不符合" }
+        }[locale] || { honorRoll: "Honor Roll · 상위 약 5%", distinguishedHonorRoll: "Distinguished Honor Roll · 상위 약 1%", achievement: "Certificate of Achievement · 6학년 이하, 15점 이상", perfect: "만점", reached: "연습 점수가 기준에 도달", missed: "기준까지", ineligible: "학년 기준 해당 없음" };
+        const gradeEligible = datum.key !== "achievement" || grade <= historicalAward.certificateOfAchievement.maxGrade;
+        const reached = gradeEligible && earnedScore >= datum.cutoff;
         item.className = "paper-question-band aime-cohort-band" + (reached ? " is-reached" : "");
-        const label = document.createElement("strong"); label.textContent = datum.label;
-        const score = document.createElement("span"); score.textContent = `${datum.cutoff} / 25`;
-        const distance = result.scoreEstimate.points - datum.cutoff;
-        const details = document.createElement("small"); details.textContent = distance >= 0 ? `기준점보다 ${distance}점 위` : `기준점까지 ${Math.abs(distance)}점`;
-        item.append(label, score, details); historicalAwardBands.append(item);
+        const label = document.createElement("strong"); label.textContent = copy[datum.key];
+        const scoreNode = document.createElement("span"); scoreNode.textContent = `${datum.cutoff} / 25`;
+        const distance = earnedScore - datum.cutoff;
+        const details = document.createElement("small");
+        details.textContent = !gradeEligible ? copy.ineligible : reached ? copy.reached : `${copy.missed} ${Math.abs(distance)}${locale === "en" ? " points" : locale === "zh-Hans" ? "分" : "점"}`;
+        item.append(label, scoreNode, details); historicalAwardBands.append(item);
       });
       $("amc8-historical-award-source").href = historicalAward.sourceUrl;
     }

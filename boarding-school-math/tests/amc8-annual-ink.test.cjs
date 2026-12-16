@@ -81,6 +81,26 @@ for (const year of YEARS) {
   });
 }
 
+test('amc8-2024 ink bundle registers all 25 items and the construction shows exactly 27 multiples', () => {
+  const vm = require('node:vm');
+  const win = { GFIELDInk2023: { write: () => '<path class="ink-test-handwriting" d="M0 0L1 1"/>' } };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-amc8-2024.js'), 'utf8'), win);
+
+  const registry = win.GFIELDProcess2024;
+  assert.deepEqual(Object.keys(registry).map(Number).sort((a, b) => a - b), Array.from({length: 25}, (_, i) => i + 1));
+  const data = dataOf(2024);
+  for (const item of data.items) {
+    assert.equal(registry[item.number].stepCount, item.versions.ko.steps.length, 'q' + item.number + ' step count');
+    assert.equal(registry[item.number].prompt.length, 3, 'q' + item.number + ' three prompt locales');
+  }
+
+  const finalPackingStep = registry[16](3, 1, 0);
+  const filledMultipleMarkers = finalPackingStep.match(/<path class="ink-annual-stroke"[^>]*fill="#2e8b57"[^>]*>/g) || [];
+  assert.equal(filledMultipleMarkers.length, 27, 'construction marks four full rows and three cells in the fifth');
+});
+
 // ---------- browser fixture ----------
 let server, browser, base, baseHost;
 const external = [];
