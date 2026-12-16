@@ -64,7 +64,7 @@ function itemExplore(P){const {r,l}=P,C=F(r*2*3.14),W=F(C+5*l);
 
 // ---------- 예제 2-1 / Mission 3: 전개도의 중심각 ----------
 function itemAngle(P){const {l,r,fn,fd}=P,ang=360*fn/fd;
- return {prompt:`<p>모선의 길이가 ${l} cm, 밑면의 반지름이 ${r} cm인 원뿔이 있습니다. 이 원뿔의 옆면을 전개도로 나타내면 부채꼴이 됩니다. 이 부채꼴의 중심각은 몇 도인지 구하세요.</p>`,
+ return {prompt:`<p>그림은 모선의 길이가 ${l} cm, 밑면의 반지름의 길이가 ${r} cm인 원뿔입니다. 이 원뿔의 옆면을 전개도로 나타내면 중심각의 크기는 몇 도인지 구하세요.</p>`+svg(200,176,upCone(100,152,134,64),'뒤쪽 밑면이 점선으로 표시된 원뿔',220),
   answer:`${ang}°`,
   solution:`<ol><li>옆면을 펼친 부채꼴의 반지름은 모선의 길이 ${l} cm와 같고, 부채꼴의 호의 길이는 밑면의 둘레 (${r}×2×원주율)와 같습니다.</li>`
   +`<li>반지름이 ${l} cm인 원의 둘레는 (${l}×2×원주율)이므로 부채꼴의 호는 이 원 둘레의 ${r}÷${l}=${ff(fn,fd)}입니다.</li>`
@@ -109,7 +109,7 @@ function figShort(l,d){const r=d/2,h=Math.sqrt(l*l-r*r),s=170/l,H=h*s,rx=r*s,cx=
   +dim(cx,by-H,cx-rx,by,l+' cm',-1,10)+ln(cx-rx,by+4,cx-rx,by+ry+22,THIN)+ln(cx+rx,by+4,cx+rx,by+ry+22,THIN)
   +dim(cx-rx,by+ry+18,cx+rx,by+ry+18,d+' cm',-1,5),'원뿔 ABC');}
 function itemShort(P){const {l,d}=P,r=d/2,ad=l/2;
- return {prompt:`<p>그림의 원뿔에서 점 B를 출발하여 모선 AC 위의 점 D를 지나 점 B까지 옆면을 따라 가장 짧은 거리로 한 바퀴 움직였습니다. 점 D는 점 A에서 몇 cm 떨어진 점인지 구하세요.</p>`+figShort(l,d),
+ return {prompt:`<p>그림의 원뿔에서 점 B를 출발하여 모선 AC 위의 점 D를 지나 점 B까지 가장 짧은 거리로 움직였습니다. 이때, 점 D는 점 A에서 몇 cm의 거리에 있는 점인지 구하세요.</p>`+figShort(l,d),
   answer:`${N(ad)} cm`,
   solution:`<ol><li>옆면을 모선 AB를 따라 잘라 펼치면 반지름이 ${l} cm인 부채꼴이 됩니다. 펼친 그림에서 점 B는 부채꼴의 양 끝 두 곳에 나타나므로 이를 B, B′라고 하겠습니다.</li>`
   +`<li>부채꼴의 호의 길이는 밑면의 둘레와 같으므로 반지름이 ${l} cm인 원 둘레의 ${N(r)}÷${l}=${ff(1,3)}이고, 중심각은 360°×${ff(1,3)}=120°입니다.</li>`
@@ -234,7 +234,7 @@ function figCaps(H,R,r){const t=H*(R-r)/R,s=165/(H+t),Hp=H*s,k=0.26,base=Hp+(t*s
   +upCone(x3,yb-ts,Hp,rx,null,k);
  return svg(x3+Rx+12,yb+R*s*k+40,body,'높이가 같은 두 모자와 겹쳐 쓴 모습');}
 function itemCaps(P){const {H,R,r}=P,step=H/R,t=(R-r)*step;
- return {prompt:`<p>그림의 왼쪽과 같이 높이는 ${H} cm로 같고 밑면의 반지름이 ${R} cm, ${r} cm로 다른 원뿔 모양의 종이 모자 가, 나를 만들었습니다. 오른쪽 그림과 같이 가 모자 위에 나 모자를 씌웠을 때 전체 높이는 몇 cm인지 구하세요. (단, 종이의 두께는 생각하지 않습니다.)</p>`+figCaps(H,R,r),
+ return {prompt:`<p>다음에서 왼쪽 그림과 같이 높이는 같고 밑면의 반지름의 길이는 다른 원뿔 모양의 종이 모자를 2개 만들었습니다. 오른쪽 그림과 같이 가 모자 위에 나 모자를 씌웠을 때의 높이는 몇 cm인지 구하세요. (단, 종이의 두께는 무시합니다.)</p>`+figCaps(H,R,r),
   answer:`${N(t+H)} cm`,
   solution:`<ol><li>나 모자는 가 모자보다 밑면이 좁으므로, 나 모자의 밑면 테두리가 가 모자의 옆면에 걸립니다. 그곳에서 가 모자의 반지름은 ${r} cm입니다.</li>`
   +`<li>가 모자는 높이 ${H} cm를 올라가는 동안 반지름이 ${R} cm 줄어들므로, ${N(step)} cm 올라갈 때마다 반지름이 1 cm씩 줄어듭니다.</li>`

@@ -141,18 +141,28 @@ function ex3(r,H){const q=3.14*r/2,ans=2*H+4*r+4*q;return{
  answer:`${n(ans)} cm`,
  solution:`<ol><li>곡선 ㅈㅇ은 중심이 점 ㅊ이고 반지름이 ${r} cm인 원의 ${ff(1,4)}이므로, 이 입체도형은 원기둥을 똑같이 4등분한 것 중 하나입니다.</li><li>곡선 ㅈㅇ과 곡선 ㄹㅁ의 길이는 각각 ${r} × 2 × 3.14 ÷ 4 = ${n(q)} (cm)로, 변 ㅅㅇ의 길이와 같습니다.</li><li>변 ㄱㅊ은 밑면의 다른 반지름과 맞닿으므로 ${r} cm이고, 변 ㄴㄷ과 변 ㄷㄹ도 ${r} cm, 변 ㅁㅂ은 ${n(q)} cm, 변 ㅂㅅ은 ${H} cm입니다.</li><li>둘레는 ${H} × 2 + ${r} × 4 + ${n(q)} × 4 = ${2*H} + ${4*r} + ${n(4*q)} = ${n(ans)} (cm)입니다.</li></ol>`};}
 function ex4(R){const c=2*R*3.14;return{
- prompt:`<p>밑면의 반지름이 ${R} cm인 원기둥의 점 ㄴ에 벌레가 있습니다. 이 벌레가 원기둥의 옆면을 따라 45°의 각도를 유지하면서 일직선으로 기어 올라가 점 ㄱ에 도착하였더니 옆면을 정확히 한 바퀴 돌았습니다. 원기둥의 높이는 몇 cm입니까? (원주율: 3.14)</p>`+ex4Svg(R),
+ prompt:`<p>원기둥의 점 ㄴ에 벌레가 있습니다. 이 벌레가 원기둥의 옆면을 45°의 각도를 유지하면서 일직선으로 기어 올라가 점 ㄱ에 도착하면 옆면을 한 바퀴 돌게 됩니다. 원기둥의 높이를 구하세요. (원주율: 3.14)</p>`+ex4Svg(R),
  answer:`${n(c)} cm`,
  solution:`<ol><li>원기둥의 옆면을 펼치면 가로가 밑면의 둘레, 세로가 높이인 직사각형이 되고, 한 바퀴를 돈 벌레의 길은 이 직사각형의 대각선이 됩니다.</li><li>밑면의 둘레는 ${R} × 2 × 3.14 = ${n(c)} (cm)입니다.</li><li>대각선이 가로와 45°를 이루므로 대각선으로 나뉜 삼각형은 직각이등변삼각형이고, 원기둥의 높이는 가로와 같은 ${n(c)} cm입니다.</li></ol>`};}
 function m1(r){const s=6.28*r,h=s-4*r;return{
  prompt:`<p>밑면의 반지름이 ${r} cm인 원기둥 모양의 저금통을 만들려고 그림과 같이 한 변이 ${n(s)} cm인 정사각형 모양의 전개도를 그렸습니다. 저금통의 높이와 한 밑면의 둘레를 각각 구하시오. (원주율: 3.14)</p>`+squareNetSvg(s,r,'bottom',true),
  answer:`높이 ${n(h)} cm, 밑면의 둘레 ${n(s)} cm`,
  solution:`<ol><li>한 밑면의 둘레는 ${r} × 2 × 3.14 = ${n(s)} (cm)이고, 이것은 옆면의 가로이자 정사각형의 한 변과 같습니다.</li><li>정사각형의 세로는 두 밑면의 지름과 높이를 더한 길이입니다.</li><li>밑면의 지름은 ${2*r} cm이므로 저금통의 높이는 ${n(s)} − ${2*r} × 2 = ${n(h)} (cm)입니다.</li></ol>`};}
+// Mission 2: 한 밑면의 둘레와 높이가 적힌 롤러 그림
+function rollerSvg(c,h){const g='stroke:#222;stroke-width:1.4px',x1=98,x2=238,cy=64,ry=22,rx=9;
+ const body=`<path d="M${x1} ${cy-ry}L${x2} ${cy-ry}A${rx} ${ry} 0 0 1 ${x2} ${cy+ry}L${x1} ${cy+ry}Z" style="fill:#c9c6c0;${g}"/>`
+  +`<ellipse cx="${x1}" cy="${cy}" rx="${rx}" ry="${ry}" style="fill:#eceae6;${g}"/>`
+  +`<path d="M${x2} ${cy-ry}A${rx} ${ry} 0 0 0 ${x2} ${cy+ry}" style="fill:none;stroke:#222;stroke-width:1px;stroke-dasharray:3 3"/>`;
+ const handle=`<polyline points="${x1-4},${cy+ry-4} 76,${cy+ry+6} 76,${cy+ry+44} 186,${cy+ry+44}" style="fill:none;stroke:#222;stroke-width:3px;stroke-linejoin:round"/>`
+  +`<rect x="180" y="${cy+ry+44}" width="14" height="34" rx="3" style="fill:#444;${g}"/>`;
+ return svg(300,176,'둘레와 높이가 적힌 원기둥 모양의 롤러',handle+body
+  +`<path d="M${x1-rx-2} ${cy-6}Q${x1-rx-8} ${cy-ry-14} ${x1+8} ${cy-ry-8}" style="${DIM}"/>`+T(x1+2,20,'한 밑면의 둘레',null,12)+T(x1-rx-6,40,n(c)+' cm','end',12)
+  +`<path d="M${x1} ${cy+ry+8}Q${(x1+x2)/2} ${cy+ry+30} ${x2} ${cy+ry+8}" style="${DIM}"/>`+T((x1+x2)/2+6,cy+ry+40,h+' cm',null,12),260);}
 function m2(c,h){const A=21*29.7,one=c*h,need=Math.ceil(A/one-1e-9);
  // 실제로 칠할 수 있는 방법: 폭 h인 줄로 나누어 굴리기
  const opt=[[21,29.7],[29.7,21]].map(([w,l])=>({w,l,k:Math.ceil(w/h-1e-9),t:Math.ceil(Math.ceil(w/h-1e-9)*l/c-1e-9)})).find(o=>o.t===need);
  return{
- prompt:`<p>한 밑면의 둘레가 ${n(c)} cm이고 높이가 ${h} cm인 원기둥 모양의 롤러가 있습니다. 이 롤러에 물감을 묻혀 가로가 210 mm, 세로가 297 mm인 A4 용지를 빈틈없이 모두 칠하려고 합니다. 롤러를 적어도 몇 바퀴 굴려야 하는지 자연수로 나타내시오. (원주율: 3.14)</p>`,
+ prompt:`<p>그림과 같이 한 밑면의 둘레가 ${n(c)} cm이고 높이가 ${h} cm인 원기둥 모양의 롤러가 있습니다. 이 롤러에 물감을 묻혀 가로가 210 mm, 세로가 297 mm인 A4 용지를 모두 칠하려고 합니다. 롤러를 적어도 몇 바퀴 굴려야 하는지 자연수로 나타내시오. (원주율: 3.14)</p>`+rollerSvg(c,h),
  answer:`${need}바퀴`,
  solution:`<ol><li>210 mm = 21 cm, 297 mm = 29.7 cm이므로 A4 용지의 넓이는 21 × 29.7 = 623.7 (${UNIT})입니다.</li><li>롤러를 한 바퀴 굴리면 옆면의 넓이만큼 칠해지므로 한 바퀴에 ${n(c)} × ${h} = ${n(one)} (${UNIT})를 칠합니다.</li><li>623.7 ÷ ${n(one)} = ${cut1(A/one)}…이므로 ${need-1}바퀴로는 모자라고, 적어도 ${need}바퀴를 굴려야 합니다.</li><li>실제로 ${n(opt.w)} cm인 쪽을 롤러 폭 ${h} cm로 ${opt.k}줄로 나누어 칠하면 굴리는 길이가 ${n(opt.l)} × ${opt.k} = ${n(opt.l*opt.k)} (cm)이고, ${n(opt.l*opt.k)} ÷ ${n(c)} = ${cut1(opt.l*opt.k/c)}…이므로 ${need}바퀴 안에 모두 칠할 수 있습니다.</li></ol>`};}
 function m3(r,H){const q=3*r/2,ans=2*H+4*r+4*q;return{

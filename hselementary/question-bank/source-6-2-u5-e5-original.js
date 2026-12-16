@@ -66,7 +66,7 @@ function figEx1(P){const {r,l1,h,m,l2}=P,tot=l1+m+l2,s=290/(tot+2*r),x0=34+r*s,y
   +dim(X(0),Y(0),X(l1),Y(0),l1+' cm',-1,8)+dim(X(l1),Y(0),X(l1),Y(h),h+' cm',1,8)+dim(X(l1),Y(h),X(l1+m),Y(h),m+' cm',-1,8)
   +dim(X(l1+m),Y(h),X(l1+m),Y(0),h+' cm',1,8)+dim(X(l1+m),Y(0),X(tot),Y(0),l2+' cm',-1,8),'움푹 들어간 길과 원');}
 function itemEx1(P){const {r,l1,h,m,l2}=P,st=l1+(h-r)+(m-2*r)+(h-r)+l2,arc=F(2*r*3.14/4),len=F(st+2*arc);
- return {prompt:`<p>반지름이 ${r} cm인 원을 그림과 같은 길을 따라 왼쪽 끝에서 오른쪽 끝까지 굴렸습니다. 원의 중심이 지나간 거리는 몇 cm인지 구하세요. (원주율: 3.14)</p>`+figEx1(P),
+ return {prompt:`<p>반지름이 ${r} cm인 원을 그림과 같은 길을 따라 굴렸습니다. 원의 중심이 지나간 거리는 몇 cm인지 구하세요. (원주율: 3.14)</p>`+figEx1(P),
   answer:`${N(len)} cm`,
   solution:`<ol><li>원의 중심은 길에서 항상 ${r} cm 떨어져 움직입니다.</li>`
   +`<li>움푹 들어간 곳의 위쪽 두 모서리에서는 중심이 반지름 ${r} cm인 원의 ${ff(1,4)}만큼 돌아서 내려가거나 올라옵니다. 이 거리는 2×${r}×3.14×${ff(1,4)}×2=${N(2*arc)} (cm)입니다.</li>`
@@ -97,7 +97,7 @@ function figEx3(P){const {a}=P,u=60,L=[60,170],D=[60+u,170],G=[60+u,170-u*Math.s
   +tx(G[0],G[1]-12,'ㄱ',null,14)+tx(L[0]-12,L[1]+12,'ㄴ',null,14)+tx(D[0]+12,D[1]+12,'ㄷ',null,14)
   +`<path d="M150 64 Q190 52 214 82" style="fill:none;stroke:#222;stroke-width:1.2px"/>`+arrowHead(214,82,55),'직선 위의 삼각형 ㄱㄴㄷ');}
 function itemEx3(P){const {a}=P,s1=F(2*a*3/4),s2=F(2*2*a*3*150/360),len=F(s1+s2);
- return {prompt:`<p>그림과 같이 ∠ㄴ=60°, ∠ㄷ=90°인 삼각형 ㄱㄴㄷ이 있습니다. 이 삼각형을 직선 위에서 화살표 방향으로 한 바퀴 굴렸을 때, 점 ㄴ이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3)</p>`+figEx3(P),
+ return {prompt:`<p>그림과 같은 삼각형 ㄱㄴㄷ을 직선 위에서 화살표 방향으로 한 바퀴 굴렸을 때, 점 ㄴ이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3)</p>`+figEx3(P),
   answer:`${N(len)} cm`,
   solution:`<ol><li>삼각형의 세 각의 합은 180°이므로 ∠ㄱ=180°−90°−60°=30°입니다.</li>`
   +`<li>먼저 점 ㄷ을 중심으로 180°−90°=90°만큼 돕니다. 이때 점 ㄴ은 반지름 ${a} cm인 원의 일부를 그리므로 2×${a}×3×${ff(90,360)}=${N(s1)} (cm) 움직입니다.</li>`
@@ -106,10 +106,21 @@ function itemEx3(P){const {a}=P,s1=F(2*a*3/4),s2=F(2*2*a*3*150/360),len=F(s1+s2)
   +`<li>점 ㄴ이 움직인 거리는 ${N(s1)}+${N(s2)}=${N(len)} (cm)입니다.</li></ol>`};}
 
 // ---------- 예제 5-4 / Mission 6: 울타리 꼭짓점에 묶인 동물 ----------
+// 원본의 양·소 삽화를 알아볼 수 있게 간단한 선 그림으로 그린다. (cx,cy)는 몸통 가운데.
+function animalIcon(kind,cx,cy){const o='stroke:#222;stroke-width:1.1px',e=(x,y,rx,ry,fill,st)=>`<ellipse cx="${p1(x)}" cy="${p1(y)}" rx="${rx}" ry="${ry}" style="fill:${fill};${st||o}"/>`;
+ const leg=(x)=>`<rect x="${p1(cx+x)}" y="${p1(cy+7)}" width="3" height="9" style="fill:#fff;${o}"/>`;
+ if(kind==='sheep')return leg(-13)+leg(-5)+leg(5)+leg(12)
+  +e(cx+16,cy-6,6,7,'#555','stroke:#222;stroke-width:1px')+e(cx+22,cy-11,2,3.5,'#555','stroke:#222;stroke-width:1px')
+  +[[-14,-2],[-6,-6],[3,-6],[11,-2],[-12,6],[-2,8],[8,6]].map(q=>`<circle cx="${p1(cx+q[0])}" cy="${p1(cy+q[1])}" r="8" style="fill:#fff;${o}"/>`).join('')
+  +`<circle cx="${p1(cx-2)}" cy="${p1(cy)}" r="10" style="fill:#fff;stroke:none"/>`;
+ return leg(-15)+leg(-7)+leg(8)+leg(15)
+  +`<path d="M${p1(cx-22)} ${p1(cy-2)} q-6 4 -4 12" style="fill:none;${o}"/>`
+  +e(cx,cy,24,11,'#fff')+e(cx-8,cy-3,6,4,'#222','stroke:none')+e(cx+9,cy+3,5,4,'#222','stroke:none')
+  +e(cx+27,cy-4,8,7,'#fff')+e(cx+32,cy-1,4,3,'#d8c9bf','stroke:#222;stroke-width:1px')+`<path d="M${p1(cx+23)} ${p1(cy-10)} l-3 -5 M${p1(cx+31)} ${p1(cy-10)} l3 -5" style="fill:none;${o}"/>`;}
 function figTie(P,animal,topDim){const {L,w,h}=P,s=150/Math.max(w,h*1.4),x0=130,y0=46+h*s;const X=x=>x0+x*s,Y=y=>y0-y*s;
- const W=Math.round(X(w)+70),H=Math.round(y0+80);
+ const W=Math.round(X(w)+70),H=Math.round(y0+88),kind=animal==='양'?'sheep':'cow';
  return svg(W,H,pl([[X(0),Y(0)],[X(w),Y(0)],[X(w),Y(h)],[X(0),Y(h)]],SHADE,'stroke:#222;stroke-width:1.8px')+dot(X(0),Y(0))
-  +wavy(X(0),Y(0),X(0)-44,Y(0)+58,3)+tx(X(0)-58,Y(0)+66,animal,null,14)
+  +wavy(X(0),Y(0),X(0),Y(0)+46,4)+animalIcon(kind,X(0)+(kind==='sheep'?-26:30),Y(0)+62)
   +(topDim?dim(X(0),Y(h),X(w),Y(h),w+' m',1):dim(X(0),Y(0),X(w),Y(0),w+' m',-1))+dim(X(w),Y(0),X(w),Y(h),h+' m',-1),'직사각형 울타리와 끈에 묶인 '+animal);}
 function itemTie(P,ex){const {L,w,h,pi}=P,big=F(L*L*pi*3/4),a1=L-w,a2=L-h,s1=F(a1*a1*pi/4),s2=F(a2*a2*pi/4),tot=F(big+s1+s2);
  const an=ex?'양':'소',eun=ex?'양은':'소는',rope=ex?'끈':'줄',pis=String(pi);
@@ -137,7 +148,7 @@ function figM1(P){const q=quadPts(P),s=250/P.bt,X=p=>[p[0]*s,-p[1]*s];
  +dot(O[0],O[1])+ln(aS[0],aS[1],aE[0],aE[1],'stroke:#222;stroke-width:1.2px')+arrowHead(aE[0],aE[1],Math.atan2(uy,ux)*180/Math.PI)
   +dim(A[0],A[1],B[0],B[1],P.bt+' cm',side(A,B))+dim(B[0],B[1],C[0],C[1],P.rt+' cm',side(B,C))+dim(C[0],C[1],D[0],D[1],P.tp+' cm',side(C,D))+dim(D[0],D[1],A[0],A[1],P.lf+' cm',side(D,A))+'</g>','사각형과 변을 따라 도는 원');}
 function itemM1(P){const per=P.bt+P.rt+P.tp+P.lf,c=F(2*P.r*3.14),len=F(per+c);
- return {prompt:`<p>그림과 같은 사각형의 변을 따라 반지름이 ${P.r} cm인 원이 사각형의 바깥쪽을 한 바퀴 돌았을 때, 원의 중심이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3.14)</p>`+figM1(P),
+ return {prompt:`<p>그림과 같이 사각형의 변을 따라 반지름의 길이가 ${P.r} cm인 원이 1바퀴 돌았을 때, 원의 중심이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3.14)</p>`+figM1(P),
   answer:`${N(len)} cm`,
   solution:`<ol><li>원의 중심이 변을 따라 곧게 움직인 거리의 합은 사각형의 둘레와 같으므로 ${P.lf}+${P.tp}+${P.rt}+${P.bt}=${per} (cm)입니다.</li>`
   +`<li>네 꼭짓점에서 원의 중심이 돈 부분은 모두 반지름 ${P.r} cm인 원의 일부이고, 돈 각을 모두 더하면 360°이므로 합하면 반지름 ${P.r} cm인 원 한 개의 둘레가 됩니다. 그 길이는 2×${P.r}×3.14=${N(c)} (cm)입니다.</li>`
@@ -166,7 +177,7 @@ function figM3(P){const {a,b,c}=P,s=Math.min(200/a,110/b),x0=70,y0=36+b*s+20;con
   +tx(G[0]-10,G[1]+12,'ㄱ',null,14)+tx(Rr[0]+10,Rr[1]+12,'ㄹ',null,14)+tx(D[0]+4,D[1]-12,'ㄷ',null,14)+tx(Nn[0]-4,Nn[1]-12,'ㄴ',null,14)
   +`<path d="M${p1(Nn[0]-30)} ${p1(Nn[1]+6)} Q${p1(Nn[0]-26)} ${p1(Nn[1]-26)} ${p1(Nn[0]-2)} ${p1(Nn[1]-30)}" style="fill:none;stroke:#222;stroke-width:1.2px"/>`+arrowHead(Nn[0]-2,Nn[1]-30,-8),'직선 가 위의 직사각형 ㄱㄴㄷㄹ');}
 function itemM3(P){const {a,b,c}=P,s1=F(2*a*3/4),s2=F(2*c*3/4),s3=F(2*b*3/4),len=F(s1+s2+s3);
- return {prompt:`<p>그림과 같이 가로가 ${a} cm, 세로가 ${b} cm, 대각선이 ${c} cm인 직사각형 ㄱㄴㄷㄹ이 있습니다. 이 직사각형을 직선 가 위에서 화살표 방향으로 한 바퀴 굴렸을 때, 점 ㄱ이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3)</p>`+figM3(P),
+ return {prompt:`<p>그림과 같이 가로, 세로, 대각선이 ${a} cm, ${b} cm, ${c} cm인 직사각형 ㄱㄴㄷㄹ이 있습니다. 이 직사각형을 직선 가 위에서 한 바퀴 굴렸을 때, 점 ㄱ이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3)</p>`+figM3(P),
   answer:`${N(len)} cm`,
   solution:`<ol><li>직사각형이 한 바퀴 구르는 동안 점 ㄹ, 점 ㄷ, 점 ㄴ, 점 ㄱ을 차례로 중심으로 하여 90°씩 4번 돕니다.</li>`
   +`<li>점 ㄹ을 중심으로 돌 때 점 ㄱ은 반지름 ${a} cm인 원의 ${ff(1,4)}을 그립니다: 2×${a}×3×${ff(1,4)}=${N(s1)} (cm).</li>`

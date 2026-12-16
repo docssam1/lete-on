@@ -53,14 +53,16 @@ const BOT={R:1.9,h1:3,h2:4.1,rn:0.7,h3:5.3};
 const BOTTLE=[[BOT.R,0],[BOT.R,BOT.h1],[BOT.rn,BOT.h2],[BOT.rn,BOT.h3]];
 const EXD=[{cyl:[2.1,4.4],cone:[2.1,4.4],sph:2.2,txt:false},{cyl:[2,5],cone:[3,4],sph:2,txt:true},{cyl:[3,5],cone:[2,5],sph:2.5,txt:true}];
 const U=13,ROW1=100,ROW2=218,CX1=[62,180,298],CX2=[120,240],LAB=['㉮','㉯','㉰','㉱','㉲'];
-function exSolids(d){const [cr,ch]=d.cyl,[kr,kh]=d.cone,sr=d.sph;let o='';
- const lab=(cx,top,i)=>T(cx-44,top,LAB[i],'middle',14);
- o+=lab(CX1[0],18,0)+solid(CX1[0],ROW1,U,{outer:[[cr,0],[cr,ch]],rings:[[0,cr,'front'],[ch,cr,'full']]});
- o+=lab(CX1[1],18,1)+solid(CX1[1],ROW1,U,{outer:BOTTLE,rings:[[0,BOT.R,'front'],[BOT.h1,BOT.R,'front'],[BOT.h2,BOT.rn,'front'],[BOT.h3,BOT.rn,'full']]});
- o+=lab(CX1[2],18,2)+solid(CX1[2],ROW1,U,{outer:[[kr,0],[0,kh]],rings:[[0,kr,'front']]});
- const sy=ROW2-sr*U;o+=lab(CX2[0],138,3)+`<circle cx="${CX2[0]}" cy="${f(sy)}" r="${f(sr*U)}" style="fill:none;${S}"/>`+ell(CX2[0],sy,sr*U,'front');
- o+=lab(CX2[1],138,4)+solid(CX2[1],ROW2,U,{outer:VS,rings:[[0,VASE[0][0],'front'],[5.2,1.3,'full']]});
- return svg(360,236,'원기둥, 병, 원뿔, 구, 꽃병 모양의 회전체 ㉮부터 ㉲까지',o);}
+// 원본처럼 회색 띠 안에 다섯 회전체를 한 줄로 놓는다.
+const XROW=[62,168,274,380,486],YB=106;
+function exSolids(d){const [cr,ch]=d.cyl,[kr,kh]=d.cone,sr=d.sph;let o='<rect x="0" y="0" width="548" height="132" style="fill:#d9d7d2;stroke:none"/>';
+ const lab=(cx,i)=>T(cx-44,18,LAB[i],'middle',14);
+ o+=lab(XROW[0],0)+solid(XROW[0],YB,U,{outer:[[cr,0],[cr,ch]],rings:[[0,cr,'front'],[ch,cr,'full']]});
+ o+=lab(XROW[1],1)+solid(XROW[1],YB,U,{outer:BOTTLE,rings:[[0,BOT.R,'front'],[BOT.h1,BOT.R,'front'],[BOT.h2,BOT.rn,'front'],[BOT.h3,BOT.rn,'full']]});
+ o+=lab(XROW[2],2)+solid(XROW[2],YB,U,{outer:[[kr,0],[0,kh]],rings:[[0,kr,'front']]});
+ const sy=YB-sr*U;o+=lab(XROW[3],3)+`<circle cx="${XROW[3]}" cy="${f(sy)}" r="${f(sr*U)}" style="fill:none;${S}"/>`+ell(XROW[3],sy,sr*U,'front');
+ o+=lab(XROW[4],4)+solid(XROW[4],YB,U,{outer:VS,rings:[[0,VASE[0][0],'front'],[5.2,1.3,'full']]});
+ return svg(548,132,'원기둥, 병, 원뿔, 구, 꽃병 모양의 회전체 ㉮부터 ㉲까지',o,520);}
 const dashdot='stroke:#222;stroke-width:1px;stroke-dasharray:8 3 2 3';
 // 회전시킨 평면도형(반쪽) 또는 축을 품은 단면(전체)
 function exPlanes(d,full){const [cr,ch]=d.cyl,[kr,kh]=d.cone,sr=d.sph;let o='';
@@ -78,7 +80,8 @@ function exCircles(d){const rs=[d.cyl[0],BOT.R,d.cone[0]*0.6,d.sph*0.8,1.6];let 
  const pos=[[CX1[0],60],[CX1[1],60],[CX1[2],60],[CX2[0],170],[CX2[1],170]];
  pos.forEach(([cx,cy],i)=>{o+=T(cx-44,i<3?18:128,LAB[i],'middle',14)+`<circle cx="${cx}" cy="${cy}" r="${f(rs[i]*U)}" style="${SHADE};${S}"/>`;});
  return svg(360,216,'회전축에 수직인 평면으로 자른 단면은 모두 원',o);}
-const exIntro=d=>`<p>다음은 어떤 평면도형의 한 직선을 회전축으로 하여 한 바퀴 돌려 만든 회전체입니다. 회전체를 회전축을 품은 평면으로 자른 단면과 회전축에 수직인 평면으로 자른 단면의 모양을 비교하려고 합니다.</p>`+exSolids(d)+
+const BOXO='<div style="border:1.5px solid #222;padding:10px 14px;margin:4px 0">',BOXC='</div>';
+const exIntro=d=>BOXO+`<p>다음은 어떤 평면도형의 한 직선을 회전축으로 하여 1회전해서 만든 회전체입니다. 회전체를 회전축을 품은 평면으로 자른 단면과 회전축에 수직인 평면으로 자른 단면의 모양을 비교하려고 합니다. 물음에 답하세요.</p>`+exSolids(d)+
  (d.txt?`<p>(㉮는 밑면의 반지름이 ${d.cyl[0]} cm, 높이가 ${d.cyl[1]} cm인 원기둥, ㉰는 밑면의 반지름이 ${d.cone[0]} cm, 높이가 ${d.cone[1]} cm인 원뿔, ㉱는 반지름이 ${d.sph} cm인 구입니다.)</p>`:'');
 const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const P=a=>a.map(x=>x.startsWith('<')?x:'<p>'+x+'</p>').join('');
@@ -91,8 +94,13 @@ function ex1Fig(a,h,lab){const u=lab?Math.min(20,110/h):20,Ax=150,Tp=56,W=a*u,H=
 function hourglass(a,h){const u=Math.min(22,120/h,60/a);return svg(300,h*u+50,'모래시계 모양 회전체의 겨냥도',solid(150,h*u+25,u,{outer:[[a,0],[a/2,h/2],[a,h]],rings:[[0,a,'front'],[h/2,a/2,'front'],[h,a,'full']]}),300);}
 // ---------- 예제 3-2: 컵 모양 ----------
 function ex2Shape(c){return [[c.R,0],[c.q,0],[c.q,c.H3],[0,c.H3],[0,c.H3+c.H2+c.H1],[c.p,c.H3+c.H2+c.H1],[c.R,c.H3+c.H2]];}
-function ex2Fig(c,lab){const u=14,Ax=190,Tp=36,pts=ex2Shape(c).map(([r,y])=>[Ax-r*u,Tp+y*u]),B=Tp+(c.H3+c.H2+c.H1)*u;
+function ex2Fig(c,lab){const u=14,Ax=190,Tp=62,pts=ex2Shape(c).map(([r,y])=>[Ax-r*u,Tp+y*u]),B=Tp+(c.H3+c.H2+c.H1)*u;
  let o=poly(pts,SHADE+';'+S)+axis(Ax,Tp-26,B+16);
+ // 원본의 보는 방향 표시: 「위」(아래로 향한 화살표), 「옆」(오른쪽으로 향한 화살표)과 회전 화살표
+ const xa=Ax-c.R*u+8,ym=Tp+(c.H3+c.H2)*u*0.5;
+ o+=T(xa,Tp-50,'위')+line(xa,Tp-42,xa,Tp-24,'stroke:#222;stroke-width:1.2px')+`<polygon points="${f(xa)},${Tp-20} ${f(xa-4)},${Tp-28} ${f(xa+4)},${Tp-28}" style="fill:#222"/>`
+  +T(Ax-c.R*u-52,ym+4,'옆')+line(Ax-c.R*u-40,ym,Ax-c.R*u-6,ym,'stroke:#222;stroke-width:1.2px')+`<polygon points="${f(Ax-c.R*u-2)},${f(ym)} ${f(Ax-c.R*u-10)},${f(ym-4)} ${f(Ax-c.R*u-10)},${f(ym+4)}" style="fill:#222"/>`
+  +`<path d="M${Ax-8} ${Tp-36}Q${Ax+8} ${Tp-48} ${Ax+22} ${Tp-36}" style="fill:none;stroke:#222;stroke-width:1.2px"/>`+`<polygon points="${Ax+24},${Tp-33} ${Ax+16},${Tp-36} ${Ax+25},${Tp-41}" style="fill:#222"/>`;
  if(lab){o+=line(Ax-c.R*u,Tp-12,Ax,Tp-12,DIM)+line(Ax-c.R*u,Tp-16,Ax-c.R*u,Tp-8,'stroke:#55524d;stroke-width:1px')+line(Ax,Tp-16,Ax,Tp-8,'stroke:#55524d;stroke-width:1px')+T(Ax-c.R*u/2,Tp-17,`${c.R} cm`);
   const yq=Tp+c.H3*u*0.55;o+=line(Ax-c.q*u,yq,Ax,yq,DIM)+line(Ax-c.q*u,yq-4,Ax-c.q*u,yq+4,'stroke:#55524d;stroke-width:1px')+T(Ax-c.q*u/2,yq-5,`${c.q} cm`,'middle',12);
   o+=line(Ax-c.p*u,B+12,Ax,B+12,DIM)+line(Ax-c.p*u,B+8,Ax-c.p*u,B+16,'stroke:#55524d;stroke-width:1px')+line(Ax,B+8,Ax,B+16,'stroke:#55524d;stroke-width:1px')+T(Ax-c.p*u/2,B+28,`${c.p} cm`);}
@@ -169,7 +177,7 @@ function optsFig(order){const u=21;let o='';const pos=[[62,96],[180,96],[298,96]
 const EXP=[0,1,2].map(i=>EXD[i]);
 const ITEMS={
  '6-2-u6-e3-exploration-1':{key:'source62U6E3Exploration1',resultContract:'multi-value',answerVisualRequired:true,pool:EXP.map(d=>({
-   prompt:exIntro(d)+P(['(1) 각 회전체는 어떤 평면도형을 회전축을 중심으로 한 바퀴 돌린 것인지 써 보세요.']),
+   prompt:exIntro(d)+P(['(1) 각 회전체는 어떤 평면도형을 회전축을 중심으로 한 바퀴 돌린 것인지 써 보세요.'])+BOXC,
    answer:d.txt?`㉮ 가로 ${d.cyl[0]} cm, 세로 ${d.cyl[1]} cm인 직사각형, ㉯ 병 모양의 반쪽(육각형), ㉰ 밑변 ${d.cone[0]} cm, 높이 ${d.cone[1]} cm인 직각삼각형, ㉱ 반지름 ${d.sph} cm인 반원, ㉲ 꽃병 모양의 반쪽`:'㉮ 직사각형, ㉯ 병 모양의 반쪽(육각형), ㉰ 직각삼각형, ㉱ 반원, ㉲ 꽃병 모양의 반쪽',
    answerVisual:exPlanes(d,false),
    solution:ol(['회전체를 회전축을 품은 평면으로 자르면 회전축 양쪽에 똑같은 모양이 생기고, 그중 한쪽이 돌리기 전의 평면도형입니다.',
@@ -178,7 +186,7 @@ const ITEMS={
     d.txt?`㉰ 원뿔은 높이 ${d.cone[1]} cm인 변이 회전축 위에 있고 밑변이 ${d.cone[0]} cm인 직각삼각형을 돌린 것입니다.`:'㉰ 원뿔은 직각을 낀 한 변이 회전축 위에 있는 직각삼각형을 돌린 것입니다.',
     d.txt?`㉱ 구는 지름이 회전축 위에 있는 반지름 ${d.sph} cm인 반원을 돌린 것이고, ㉲ 꽃병은 꽃병의 바깥 곡선과 회전축으로 둘러싸인 반쪽 도형을 돌린 것입니다.`:'㉱ 구는 지름이 회전축 위에 있는 반원을 돌린 것이고, ㉲ 꽃병은 꽃병의 바깥 곡선과 회전축으로 둘러싸인 반쪽 도형을 돌린 것입니다.'])}))},
  '6-2-u6-e3-exploration-2':{key:'source62U6E3Exploration2',resultContract:'drawing',answerVisualRequired:true,pool:EXP.map(d=>({
-   prompt:exIntro(d)+P(['(2) 각 회전체를 회전축을 품은 평면으로 잘랐을 때 생기는 단면을 그려 보세요.']),
+   prompt:exIntro(d)+P(['(2) 각 회전체를 회전축을 품은 평면으로 잘랐을 때 생기는 단면을 그려 보세요.'])+BOXC,
    answer:d.txt?`㉮ 가로 ${2*d.cyl[0]} cm, 세로 ${d.cyl[1]} cm인 직사각형, ㉯ 병 모양, ㉰ 밑변 ${2*d.cone[0]} cm, 높이 ${d.cone[1]} cm인 이등변삼각형, ㉱ 반지름 ${d.sph} cm인 원, ㉲ 꽃병 모양`:'㉮ 직사각형, ㉯ 병 모양, ㉰ 이등변삼각형, ㉱ 원, ㉲ 꽃병 모양',
    answerVisual:exPlanes(d,true),
    solution:ol(['회전축을 품은 평면으로 자른 단면은 돌리기 전의 평면도형과, 그 도형을 회전축을 기준으로 뒤집은 도형을 붙인 모양입니다.',
@@ -186,14 +194,14 @@ const ITEMS={
     d.txt?`㉰ 이등변삼각형의 밑변은 ${d.cone[0]} × 2 = ${2*d.cone[0]} (cm), 높이는 ${d.cone[1]} cm이고, ㉱는 반지름 ${d.sph} cm인 원입니다.`:'㉱는 반원 두 개를 붙인 원이 됩니다.',
     '㉯와 ㉲는 병과 꽃병의 겉모양과 같은 모양이 되며, 다섯 단면 모두 회전축을 대칭축으로 하는 선대칭도형입니다.'])}))},
  '6-2-u6-e3-exploration-3':{key:'source62U6E3Exploration3',resultContract:'drawing',answerVisualRequired:true,pool:EXP.map(d=>({
-   prompt:exIntro(d)+P(['(3) 각 회전체를 회전축에 수직인 평면으로 잘랐을 때 생기는 단면을 그려 보세요.']),
+   prompt:exIntro(d)+P(['(3) 각 회전체를 회전축에 수직인 평면으로 잘랐을 때 생기는 단면을 그려 보세요.'])+BOXC,
    answer:d.txt?`모두 원 (㉮는 반지름 ${d.cyl[0]} cm인 원, ㉰는 반지름이 ${d.cone[0]} cm보다 작은 원, ㉱는 반지름이 ${d.sph} cm보다 크지 않은 원)`:'모두 원',
    answerVisual:exCircles(d),
    solution:ol(['회전체의 한 점은 회전축을 중심으로 돌면서 원을 그리므로, 회전축에 수직인 평면으로 자른 단면은 항상 원입니다.',
     d.txt?`㉮ 원기둥은 어느 높이에서 잘라도 밑면과 같은 반지름 ${d.cyl[0]} cm인 원이 됩니다.`:'㉮ 원기둥은 어느 높이에서 잘라도 밑면과 같은 크기의 원이 됩니다.',
     d.txt?`㉰ 원뿔은 꼭짓점에 가까울수록 작아져 반지름이 ${d.cone[0]} cm보다 작은 원이 되고, ㉱ 구는 중심을 지날 때 가장 큰 반지름 ${d.sph} cm인 원이 됩니다.`:'㉯, ㉰, ㉱, ㉲는 자르는 높이에 따라 원의 크기만 달라집니다.'])}))},
  '6-2-u6-e3-exploration-4':{key:'source62U6E3Exploration4',resultContract:'explanation',answerVisualRequired:false,pool:EXP.map(d=>({
-   prompt:exIntro(d)+P(['(4) 회전체를 회전축을 품은 평면으로 자른 단면과 회전축에 수직인 평면으로 자른 단면의 모양을 비교해 보세요.']),
+   prompt:exIntro(d)+P(['(4) 회전체를 회전축을 품은 평면으로 자른 단면과 회전축에 수직인 평면으로 자른 단면의 모양을 비교해 보세요.'])+BOXC,
    answer:'회전축을 품은 평면으로 자른 단면은 돌리기 전의 평면도형을 회전축을 대칭축으로 하여 붙인 선대칭도형이라 회전체마다 모양이 다르고, 회전축에 수직인 평면으로 자른 단면은 항상 원이다.'+(d.txt?` (예: ㉮는 가로 ${2*d.cyl[0]} cm, 세로 ${d.cyl[1]} cm인 직사각형과 반지름 ${d.cyl[0]} cm인 원)`:''),
    solution:ol(['회전축을 품은 평면으로 자르면 직사각형, 병 모양, 이등변삼각형, 원, 꽃병 모양처럼 회전체마다 다른 모양이 나옵니다. 모두 회전축을 대칭축으로 하는 선대칭도형입니다.',
     '회전축에 수직인 평면으로 자르면 어느 회전체든 단면이 원이고, 자르는 높이에 따라 크기만 달라집니다.',
@@ -253,7 +261,7 @@ const ITEMS={
     '정사각형 모양에서는 반지름 1칸·높이 2칸인 원기둥과 반지름 2칸·높이 2칸인 원기둥이 나오고, 두 가지 모두 앞에서 나오지 않은 새 모양입니다.',
     '따라서 모두 4 + 7 + 3 + 2 + 2 = 18(가지)입니다.'])}))},
  '6-2-u6-e3-mission-4':{key:'source62U6E3Mission4',resultContract:'multi-value',answerVisualRequired:false,pool:[[7,3,5,112],[6,2,3,120],[8,1,2,144]].map(([R,p,q,A])=>{const s=A/R,k=s/(p+q);return {
-   prompt:P([`오른쪽 삼각형에서 ㉠과 ㉡의 길이의 비는 ${p} : ${q}입니다. 이 삼각형을 회전축 위에 있는 한 변을 기준으로 한 바퀴 돌려 만든 입체도형을 앞에서 본 모양의 넓이가 ${A} cm²일 때, ㉠과 ㉡의 길이는 각각 몇 cm인지 구해 보세요.`])+m4Fig(R,p*k,q*k),
+   prompt:P([`오른쪽 삼각형에서 ㉠과 ㉡의 길이의 비는 ${p} : ${q}입니다. 이 삼각형을 한 변을 기준으로 한 바퀴 돌려 만든 입체도형을 앞에서 본 모양의 넓이가 ${A} cm²일 때, ㉠과 ㉡의 길이는 각각 몇 cm인지 구해 보세요.`])+m4Fig(R,p*k,q*k),
    answer:`㉠ ${p*k} cm, ㉡ ${q*k} cm`,
    solution:ol([`돌려 만든 입체도형은 밑면의 반지름이 ${R} cm인 원뿔 두 개를 밑면끼리 붙인 모양입니다. 앞에서 본 모양은 처음 삼각형과 그 삼각형을 회전축에 대해 뒤집은 삼각형을 붙인 모양이므로 넓이는 처음 삼각형 넓이의 2배입니다.`,
     `처음 삼각형은 밑변이 (㉠ + ㉡) cm, 높이가 ${R} cm이므로 (㉠ + ㉡) × ${R} ÷ 2 × 2 = ${A}, ㉠ + ㉡ = ${A} ÷ ${R} = ${s} (cm)입니다.`,
@@ -265,7 +273,7 @@ const ITEMS={
    solution:ol([`${full}초 동안 360°를 돌므로 ${t}초 동안 돈 각도는 360° × ${t} ÷ ${full} = ${th}°입니다.`,
     `직사각형의 아래 변이 회전축을 중심으로 ${th}°만큼 돌며 지나간 자리가 밑면이 되므로, 밑면은 반지름이 직사각형의 가로이고 중심각이 ${th}°인 부채꼴입니다.`])};})},
  '6-2-u6-e3-mission-6':{key:'source62U6E3Mission6',resultContract:'single-value',answerVisualRequired:false,pool:[['A','F','B','C','D'],['C','A','B','F','D'],['F','B','D','A','C']].map(ord=>{const n=k=>NUM[ord.indexOf(k)];return {
-   prompt:P(['오른쪽처럼 정육각형 2개를 한 변끼리 붙인 평면도형을 한 직선을 회전축으로 하여 한 바퀴 돌렸을 때 얻는 회전체가 아닌 것은 어느 것인가요?'])+hexFig()+optsFig(ord),
+   prompt:P(['그림의 평면도형을 한 직선을 회전축으로 하여 한 번 돌렸을 때 얻는 회전체가 아닌 것은 어느 것인가요?'])+hexFig()+optsFig(ord),
    answer:n('F'),
    solution:ol([`두 정육각형의 가운데를 지나는 직선을 회전축으로 하면 정육각형 2개 길이만큼 긴 입체가 되고 구멍이 없는 입체는 ${n('A')}입니다. 두 정육각형의 위쪽 꼭짓점을 잇는 직선을 회전축으로 하면 같은 길이에 위아래로 구멍이 뚫린 입체가 되며, 이것은 ${n('B')}입니다.`,
     `붙인 변을 지나는 세로 직선을 회전축으로 하면 가운데 옆면이 곧고 위아래가 오목하게 파인 입체(${n('C')})가 되고, 한 정육각형의 위아래 꼭짓점을 지나는 직선을 회전축으로 하면 폭이 가장 넓고 가운데가 뾰족하게 솟은 입체(${n('D')})가 됩니다.`,
