@@ -16,8 +16,7 @@
     name: "직사각형을 나눈 가로선의 개수 구하기",
     prompt: "<p>오른쪽 그림과 같이 직사각형 안에 세로로 선을 6개 그어서 합동인 직사각형 7개로 나누었다. 가로로 선을 몇 개 더 그어서 합동인 작은 직사각형을 만들었더니 직사각형 한 개의 넓이가 89.25cm²가 되었다. 가로로 그은 선은 모두 몇 개인가?</p><svg viewBox=\"0 0 340 185\" style=\"width:100%;max-width:330px;height:auto;display:block;margin:8px auto;font-family:inherit\" role=\"img\" aria-label=\"가로 73.5cm, 세로 42.5cm인 직사각형을 세로선 6개로 합동인 직사각형 7개로 나눈 그림\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"30\" y=\"36\" width=\"216\" height=\"125\" fill=\"#dcdcdc\" stroke=\"#222\" stroke-width=\"1.4\" fill=\"none\"/><line x1=\"60.9\" y1=\"36\" x2=\"60.9\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"91.7\" y1=\"36\" x2=\"91.7\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"122.6\" y1=\"36\" x2=\"122.6\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"153.4\" y1=\"36\" x2=\"153.4\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"184.3\" y1=\"36\" x2=\"184.3\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"215.1\" y1=\"36\" x2=\"215.1\" y2=\"161\" stroke=\"#222\" stroke-width=\"1.4\"/><path d=\"M30 34 Q138.0 2 246 34\" stroke=\"#444\" stroke-width=\"1\" stroke-dasharray=\"4 3\" fill=\"none\"/><rect x=\"110.0\" y=\"10.0\" width=\"56.0\" height=\"18.0\" fill=\"#fff\"/><text x=\"138.0\" y=\"24.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#222\" style=\"font-family:inherit\">73.5cm</text><path d=\"M248 36 Q290 98.5 248 161\" stroke=\"#444\" stroke-width=\"1\" stroke-dasharray=\"4 3\" fill=\"none\"/><rect x=\"258.0\" y=\"89.5\" width=\"56.0\" height=\"18.0\" fill=\"#fff\"/><text x=\"260.0\" y=\"103.5\" text-anchor=\"start\" font-size=\"14\" fill=\"#222\" style=\"font-family:inherit\">42.5cm</text></svg>",
     answer: "4개",
-    solution: "<p>전체 넓이는 73.5×42.5=3123.75(cm²)이므로 작은 직사각형은 3123.75÷89.25=35(개)입니다.</p><p>세로선 6개로 이미 7칸이므로 가로로 35÷7=5줄이 되어야 하고, 가로선은 5−1=4(개)입니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    solution: "<p>전체 넓이는 73.5×42.5=3123.75(cm²)이므로 작은 직사각형은 3123.75÷89.25=35(개)입니다.</p><p>세로선 6개로 이미 7칸이므로 가로로 35÷7=5줄이 되어야 하고, 가로선은 5−1=4(개)입니다.</p>" };
   P["6-2-u2-practice-36"] = { unit: 2, number: 36, page: 96,
     name: "벽에 붙일 정사각형 타일의 장수 구하기",
     prompt: "<p>다음 그림과 같은 직사각형 모양의 벽에 한 변의 길이가 15cm인 정사각형 모양의 타일을 빈틈없이 붙이려고 한다. 필요한 타일은 모두 몇 장인가?</p><svg viewBox=\"0 0 220 225\" style=\"width:100%;max-width:220px;height:auto;display:block;margin:8px auto;font-family:inherit\" role=\"img\" aria-label=\"세로 3.3m, 가로 1.8m인 직사각형 모양의 벽\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"80\" y=\"16\" width=\"90\" height=\"165\" fill=\"#c4c4c4\" stroke=\"#222\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M78 16 Q46 98.5 78 181\" stroke=\"#444\" stroke-width=\"1\" stroke-dasharray=\"4 3\" fill=\"none\"/><rect x=\"16.0\" y=\"89.5\" width=\"48.0\" height=\"18.0\" fill=\"#fff\"/><text x=\"62.0\" y=\"103.5\" text-anchor=\"end\" font-size=\"14\" fill=\"#222\" style=\"font-family:inherit\">3.3 m</text><path d=\"M80 184 Q125.0 213 170 184\" stroke=\"#444\" stroke-width=\"1\" stroke-dasharray=\"4 3\" fill=\"none\"/><rect x=\"101.0\" y=\"189.0\" width=\"48.0\" height=\"18.0\" fill=\"#fff\"/><text x=\"125.0\" y=\"203.0\" text-anchor=\"middle\" font-size=\"14\" fill=\"#222\" style=\"font-family:inherit\">1.8 m</text></svg>",
@@ -42,8 +41,7 @@
     name: "규칙에 따라 색칠한 부분의 넓이 구하기",
     prompt: "<p>똑같은 크기의 직사각형에 다음과 같은 규칙으로 똑같이 나누어 색칠하였다. 열째 직사각형의 색칠한 부분의 넓이가 2.6cm²일 때 여덟째 직사각형의 색칠한 부분의 넓이는 몇 cm²인가?</p><svg viewBox=\"0 0 460 160\" style=\"width:100%;max-width:460px;height:auto;display:block;margin:8px auto;font-family:inherit\" role=\"img\" aria-label=\"똑같은 크기의 직사각형을 첫째는 전체 색칠, 둘째는 2×2칸 중 대각선 2칸, 셋째는 3×3칸 중 대각선 3칸, 넷째는 4×4칸 중 대각선 4칸 색칠한 그림\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"10\" width=\"84\" height=\"118\" fill=\"#8c8c8c\" stroke=\"#222\" stroke-width=\"1.6\"/><rect x=\"157.0\" y=\"10.0\" width=\"42.0\" height=\"59.0\" fill=\"#8c8c8c\"/><rect x=\"115.0\" y=\"69.0\" width=\"42.0\" height=\"59.0\" fill=\"#8c8c8c\"/><line x1=\"157.0\" y1=\"10\" x2=\"157.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"115\" y1=\"69.0\" x2=\"199\" y2=\"69.0\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"115\" y=\"10\" width=\"84\" height=\"118\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><rect x=\"276.0\" y=\"10.0\" width=\"28.0\" height=\"39.3\" fill=\"#8c8c8c\"/><rect x=\"248.0\" y=\"49.3\" width=\"28.0\" height=\"39.3\" fill=\"#8c8c8c\"/><rect x=\"220.0\" y=\"88.7\" width=\"28.0\" height=\"39.3\" fill=\"#8c8c8c\"/><line x1=\"248.0\" y1=\"10\" x2=\"248.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"220\" y1=\"49.3\" x2=\"304\" y2=\"49.3\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"276.0\" y1=\"10\" x2=\"276.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"220\" y1=\"88.7\" x2=\"304\" y2=\"88.7\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"220\" y=\"10\" width=\"84\" height=\"118\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><rect x=\"388.0\" y=\"10.0\" width=\"21.0\" height=\"29.5\" fill=\"#8c8c8c\"/><rect x=\"367.0\" y=\"39.5\" width=\"21.0\" height=\"29.5\" fill=\"#8c8c8c\"/><rect x=\"346.0\" y=\"69.0\" width=\"21.0\" height=\"29.5\" fill=\"#8c8c8c\"/><rect x=\"325.0\" y=\"98.5\" width=\"21.0\" height=\"29.5\" fill=\"#8c8c8c\"/><line x1=\"346.0\" y1=\"10\" x2=\"346.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"325\" y1=\"39.5\" x2=\"409\" y2=\"39.5\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"367.0\" y1=\"10\" x2=\"367.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"325\" y1=\"69.0\" x2=\"409\" y2=\"69.0\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"388.0\" y1=\"10\" x2=\"388.0\" y2=\"128\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"325\" y1=\"98.5\" x2=\"409\" y2=\"98.5\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"325\" y=\"10\" width=\"84\" height=\"118\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.6\"/><text x=\"52.0\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\" style=\"font-family:inherit\">첫째</text><text x=\"157.0\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\" style=\"font-family:inherit\">둘째</text><text x=\"262.0\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\" style=\"font-family:inherit\">셋째</text><text x=\"367.0\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\" style=\"font-family:inherit\">넷째</text><text x=\"430.0\" y=\"73.0\" text-anchor=\"middle\" font-size=\"13\" fill=\"#222\" style=\"font-family:inherit\">......</text></svg>",
     answer: "3.25cm²",
-    solution: "<p>□째 직사각형은 가로, 세로를 각각 □칸으로 나눈 □×□칸 중 □칸을 색칠하므로 색칠한 부분은 전체의 1/□입니다.</p><p>열째는 전체의 1/10이 2.6cm²이므로 직사각형 전체의 넓이는 26cm²입니다.</p><p>여덟째는 전체의 1/8이므로 26÷8=3.25(cm²)입니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    solution: "<p>□째 직사각형은 가로, 세로를 각각 □칸으로 나눈 □×□칸 중 □칸을 색칠하므로 색칠한 부분은 전체의 1/□입니다.</p><p>열째는 전체의 1/10이 2.6cm²이므로 직사각형 전체의 넓이는 26cm²입니다.</p><p>여덟째는 전체의 1/8이므로 26÷8=3.25(cm²)입니다.</p>" };
   P["6-2-u2-practice-41"] = { unit: 2, number: 41, page: 97,
     name: "몫을 반올림했을 때 각 자리 수의 합",
     prompt: "<p>14.6÷0.37의 몫을 반올림하여 소수 100째 자리까지 나타냈을 때, 몫의 각 자리 수의 합을 구하세요.</p>",
@@ -164,13 +162,12 @@
     prompt: "<p>5.8÷3.29의 몫을 소수 첫째 자리까지 구할 때의 나머지와 42.6÷13.5의 몫을 소수 둘째 자리까지 구할 때의 나머지의 합을 구하세요.</p>",
     answer: "0.282",
     solution: "<p>5.8÷3.29의 몫은 1.7이고 나머지는 5.8−3.29×1.7=0.207입니다.</p><p>42.6÷13.5의 몫은 3.15이고 나머지는 42.6−13.5×3.15=0.075입니다.</p><p>나머지의 합은 0.207+0.075=0.282입니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    hold: "원문 그림·정답을 더 확인해야 합니다." };
   P["6-2-u2-practice-65"] = { unit: 2, number: 65, page: 100,
     name: "나머지로 어떤 수를 구해 다른 수로 나눈 나머지",
     prompt: "<p>어떤 수를 2.8로 나누어 몫을 자연수 부분까지 구하면 17이고, 나머지는 0.12이다. 어떤 수를 3.9로 나눈 몫을 자연수 부분까지 구했을 때의 나머지를 구하세요.</p>",
     answer: "0.92",
-    solution: "<p>어떤 수는 2.8×17+0.12=47.72입니다.</p><p>47.72÷3.9의 몫은 자연수 부분까지 12이고 나머지는 47.72−3.9×12=0.92입니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    solution: "<p>어떤 수는 2.8×17+0.12=47.72입니다.</p><p>47.72÷3.9의 몫은 자연수 부분까지 12이고 나머지는 47.72−3.9×12=0.92입니다.</p>" };
   P["6-2-u2-practice-66"] = { unit: 2, number: 66, page: 100,
     name: "어떤 수를 구해 다시 나눈 몫 어림하기",
     prompt: "<p>어떤 수를 4.6으로 나눈 몫은 7.38이고 나머지는 0.042이다. 어떤 수를 7.8로 나눈 몫을 반올림하여 소수 둘째 자리까지 구하세요.</p>",
@@ -186,13 +183,12 @@
     prompt: "<p>다음 나눗셈에서 나누어지는 수에 얼마를 더하여 몫이 소수 첫째 자리에서 나누어떨어지게 하려고 한다. 더해야 하는 가장 작은 수를 구하세요.</p><p style=\"text-align:center\">26.9÷3.5</p>",
     answer: "0.05",
     solution: "<p>26.9÷3.5의 몫을 소수 첫째 자리까지 구하면 7.6이고 나머지는 26.9−3.5×7.6=0.3입니다.</p><p>몫이 소수 첫째 자리에서 나누어떨어지는 가장 작은 경우는 7.7이므로 나누어지는 수가 3.5×7.7=26.95가 되어야 합니다.</p><p>따라서 26.95−26.9=0.05를 더해야 합니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    hold: "원문 그림·정답을 더 확인해야 합니다." };
   P["6-2-u2-practice-69"] = { unit: 2, number: 69, page: 100,
     name: "몫이 소수 첫째 자리에서 나누어떨어지게 뺄 수",
     prompt: "<p>26.32÷3.6의 몫이 소수 첫째 자리에서 나누어떨어지도록 나누어지는 수에서 가능한 작은 수를 빼려고 한다. 얼마를 빼야 하는가?</p>",
     answer: "0.04",
-    solution: "<p>26.32÷3.6의 몫을 소수 첫째 자리까지 구하면 7.3이고 나머지는 26.32−3.6×7.3=0.04입니다.</p><p>나머지 0.04를 빼면 26.28÷3.6=7.3으로 소수 첫째 자리에서 나누어떨어집니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    solution: "<p>26.32÷3.6의 몫을 소수 첫째 자리까지 구하면 7.3이고 나머지는 26.32−3.6×7.3=0.04입니다.</p><p>나머지 0.04를 빼면 26.28÷3.6=7.3으로 소수 첫째 자리에서 나누어떨어집니다.</p>" };
   P["6-2-u2-practice-70"] = { unit: 2, number: 70, page: 100,
     name: "수 카드로 몫이 가장 큰 식을 만들고 나머지 구하기",
     prompt: "<p>수 카드 <span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">2</span><span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">3</span><span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">4</span><span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">7</span><span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">8</span><span style=\"display:inline-block;min-width:1.1em;padding:0 .2em;margin:0 .1em;border:1px solid #222;text-align:center;line-height:1.35\">9</span>를 모두 사용하여 몫이 가장 큰 수가 되도록 (소수 세 자리 수)÷(소수 한 자리 수)의 나눗셈식을 만들었을 때, 이 나눗셈식의 몫을 소수 둘째 자리까지 구하고, 나머지를 구하세요.</p>",
@@ -287,8 +283,7 @@
     name: "구리선으로 만든 조각의 개수",
     prompt: "<p>길이가 25cm인 구리선을 무게가 3.5g인 조각으로 잘라 가전제품을 수리하였다. 구리선 1.5cm의 무게가 2.5g이라 할 때, 가전제품을 수리하는 데 사용된 무게가 3.5g인 조각은 최대 몇 개인가?</p>",
     answer: "11개",
-    solution: "<p>구리선 25cm의 무게는 25÷1.5×2.5=41.66…(g)입니다.</p><p>41.66…÷3.5=11.9…이므로 3.5g짜리 조각은 최대 11개입니다.</p>",
-    hold: "원문 정답을 더 확인해야 합니다." };
+    solution: "<p>구리선 25cm의 무게는 25÷1.5×2.5=41.66…(g)입니다.</p><p>41.66…÷3.5=11.9…이므로 3.5g짜리 조각은 최대 11개입니다.</p>" };
   P["6-2-u2-practice-89"] = { unit: 2, number: 89, page: 103,
     name: "빈 병의 무게",
     prompt: "<p>8L의 주스가 들어있는 병의 무게는 15.9kg이다. 이 병에서 2.5L의 주스를 마시고 무게를 재어 보니 12.9kg이었다. 빈 병만의 무게는 몇 kg인가?</p>",
