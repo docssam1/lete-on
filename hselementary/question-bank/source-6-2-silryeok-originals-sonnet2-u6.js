@@ -1202,6 +1202,19 @@
     }
   });
 
+  /* 2026-12-16 5차: 확인학습 4번(서술형) — 위가 넓고 아래가 좁은 컵 모양(원뿔대). 사용자 결정으로 「예시 답」을 붙여 연다. */
+  const cup4 = svg("0 0 260 230", "위쪽 밑면이 아래쪽 밑면보다 넓은 컵 모양의 입체도형(원뿔대)", `
+    <path d="M70 44L100 196A30 8 0 0 0 160 196L190 44Z" fill="#7d7d7d" stroke="#222" stroke-width="2.4"/>
+    <ellipse cx="130" cy="44" rx="60" ry="15" fill="#a6a6a6" stroke="#222" stroke-width="2.4"/>`, 260);
+  Object.assign(entries, {
+    "6-2s-u6-practice-4-original": {
+      prompt: P("다음 입체도형이 원기둥이 아닌 이유를 써라.") + cup4,
+      answer: "예시 답: 위와 아래의 두 밑면이 평행하지만 합동이 아니기 때문이다.",
+      solution: P("예시 답: 원기둥은 위와 아래의 두 밑면이 서로 평행하고 합동인 원이며 옆면이 굽은 면이어야 한다. 이 입체도형은 위의 원이 아래의 원보다 커서 두 밑면이 합동이 아니므로 원기둥이 아니다. (이유를 쓰는 문제라 정해진 문장은 없고 위는 예시 답이다.)"),
+      contract: "open-response"
+    }
+  });
+
   root.HSE_SILRYEOK_SONNET2_U6_ENTRIES = entries;
   root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
   for (const [sourceItemId, item] of Object.entries(entries)) {

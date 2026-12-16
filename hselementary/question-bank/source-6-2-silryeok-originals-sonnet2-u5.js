@@ -909,6 +909,258 @@
       + dim(x0, y0 - 6, x0 + q, y0 - 6, -6) + Tm(x0 + q / 2, y0 - 14, "3 cm", 12) + dim(x0 - 8, y0, x0 - 8, y0 + S, 10) + Tm(x0 - 22, y0 + S / 2 + 5, "18 cm", 13).replace('text-anchor="middle"', 'text-anchor="middle" transform="rotate(-90 ' + (x0 - 22) + " " + (y0 + S / 2) + ')"'));
   })();
 
+  // ---- 6차(2026-12-16): 사용자 결정으로 연 5단원 문항 그림. 필기·학생 표시는 옮기지 않고 인쇄 구조만 그린다 ----
+  const G6 = "#c9c9c9", D6 = "#8a8a8a", K6 = "#555";
+  const ps = (d, fill = "none", w = 1.5, extra = "") => `<path d="${d}" fill="${fill}" stroke="#222" stroke-width="${w}" stroke-linejoin="round"${extra}/>`;
+  const pf = (d, fill) => `<path d="${d}" fill="${fill}" stroke="none"/>`;
+  const L6 = (x1, y1, x2, y2, w = 1.5) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#222" stroke-width="${w}"/>`;
+  const rot90 = (x, y, k, c) => { let a = x - c, b = y - c; for (let i = 0; i < k; i++) [a, b] = [-b, a]; return [n2(a + c), n2(b + c)]; };
+
+  // 개념탐구 1: 원 안의 정육각형, 원을 둘러싼 정사각형
+  const figE1 = (() => {
+    const r = 62, c1 = [95, 90], c2 = [265, 90];
+    const hex = [0, 60, 120, 180, 240, 300].map(d => pol(c1[0], c1[1], r, d));
+    return svgBox("0 0 360 180", "원 안에 정육각형과 세 대각선을 그린 그림과, 정사각형 안에 꼭 맞는 원과 중심을 지나는 가로·세로선을 그린 그림", 360,
+      cir(c1[0], c1[1], r) + ps(polyD(hex)) + L6(...hex[0], ...hex[3]) + L6(...hex[1], ...hex[4]) + L6(...hex[2], ...hex[5])
+      + `<rect x="${c2[0] - r}" y="${c2[1] - r}" width="${2 * r}" height="${2 * r}" fill="none" stroke="#222" stroke-width="1.5"/>` + cir(c2[0], c2[1], r)
+      + L6(c2[0], c2[1] - r, c2[0], c2[1] + r) + L6(c2[0] - r, c2[1], c2[0] + r, c2[1]));
+  })();
+
+  // 예제 4-1: 사다리꼴 ㄱㄴㄷㄹ을 점 ㄴ을 중심으로 60° 돌린 그림
+  const figT35 = (() => {
+    const s = 24, ox = 100, oy = 262, X = (x, y) => [n2(ox + s * x), n2(oy - s * y)], q = Math.sqrt(3) / 2;
+    const rot = (x, y) => [x * 0.5 - y * q, x * q + y * 0.5];
+    const g = [1.4, 5.2], h = [5.5, 5.2], nn = [0, 0], d = [10, 0];
+    const g2 = rot(...g), h2 = rot(...h), d2 = rot(...d);
+    const p = pt => X(...pt).join(" ");
+    const outline = `M${p(nn)}L${p(g2)}L${p(h2)}L${p(d2)}A${10 * s} ${10 * s} 0 0 1 ${p(d)}Z`;
+    const box = (pt, ch, dx, dy) => { const a = X(...pt); return `<rect x="${a[0] + dx}" y="${a[1] + dy}" width="20" height="20" fill="#fff" stroke="#222" stroke-width="1"/>` + Tm(a[0] + dx + 10, a[1] + dy + 15, ch, 13); };
+    return svgBox("0 0 360 300", "사다리꼴 ㄱㄴㄷㄹ을 점 ㄴ을 중심으로 60° 돌린 그림. 처음 사다리꼴 밖의 돌린 부분과 부채꼴 부분을 색칠함. 밑변 ㄴㄷ은 10cm", 360,
+      ps(outline, G6) + ps(`M${p(nn)}L${p(d)}L${p(h)}L${p(g)}Z`, "#fff") + L6(...X(...nn), ...X(...d2), 1.5)
+      + box(g, "ㄱ", -24, -34) + box(h, "ㄹ", 6, -34)
+      + Tm(ox - 12, oy + 18, "ㄴ", 14) + Tm(ox + 10 * s + 12, oy + 18, "ㄷ", 14)
+      + `<path d="M${ox + 36} ${oy}A36 36 0 0 0 ${n2(ox + 18)} ${n2(oy - 31.2)}" fill="none" stroke="#222" stroke-width="1.2"/>` + T(ox + 42, oy - 12, "60°", 13)
+      + dim(ox, oy + 10, ox + 10 * s, oy + 10, 12) + Tm(ox + 5 * s, oy + 40, "10cm", 14));
+  })();
+
+  // 예제 4-2: 반지름 5cm 반원을 지름의 한 끝점을 중심으로 45° 돌린 그림
+  const figT36 = (() => {
+    const s = 22, ox = 30, oy = 215, X = (x, y) => [n2(ox + s * x), n2(oy - s * y)], k = Math.SQRT1_2;
+    const A = X(0, 0), B = X(10, 0), O = X(5, 0), Tp = X(5, 5), A2 = X(10 - 10 * k, 10 * k), M = X(10 - 5 * k, 5 * k), R = 5 * s;
+    const left = `M${A}A${10 * s} ${10 * s} 0 0 1 ${A2}L${Tp}A${R} ${R} 0 0 0 ${A}Z`;
+    const right = `M${Tp}A${R} ${R} 0 0 1 ${B}Z`;
+    return svgBox("0 0 300 260", "지름 10cm인 반원을 지름의 오른쪽 끝점을 중심으로 45° 돌린 그림. 돌린 반원의 지름이 처음 반원의 꼭대기를 지남", 300,
+      ps(left, D6) + ps(right, D6)
+      + ps(`M${A}A${R} ${R} 0 0 1 ${B}`) + L6(...A, ...B) + L6(...B, ...A2) + ps(`M${A2}A${R} ${R} 0 0 1 ${B}`) + ps(`M${A}A${10 * s} ${10 * s} 0 0 1 ${A2}`)
+      + L6(...A, ...Tp, 1.3) + L6(...Tp, ...B, 1.3) + dsl(O[0], O[1], Tp[0], Tp[1]) + dot0(O[0], O[1])
+      + `<path d="M${B[0] - 44} ${B[1]}A44 44 0 0 1 ${n2(B[0] - 44 * k)} ${n2(B[1] - 44 * k)}" fill="none" stroke="#222" stroke-width="1.2"/>` + T(B[0] - 86, B[1] - 14, "45°", 13)
+      + dim(A[0], A[1] + 10, B[0], B[1] + 10, 14) + Tm(O[0], A[1] + 42, "10cm", 14));
+  })();
+
+  // 예제 4-3: 한 변 16cm 정사각형, 네 꼭짓점을 중심으로 하는 사분원 4개
+  const figT37 = (() => {
+    const s = 15, ox = 30, oy = 20, rr = Math.sqrt(128), R = rr * s, X = (x, y) => [n2(ox + s * x), n2(oy + s * y)], c = 8;
+    let shade = "", arcs = "";
+    for (let k = 0; k < 4; k++) {
+      const a = rot90(16 - rr, 0, k, c), o = rot90(8, 8, k, c), b = rot90(rr, 0, k, c);
+      shade += pf(`M${X(...a)}A${R} ${R} 0 0 0 ${X(...o)}A${R} ${R} 0 0 0 ${X(...b)}Z`, G6);
+      arcs += `<path d="M${X(...rot90(rr, 0, k, c))}A${R} ${R} 0 0 1 ${X(...rot90(0, rr, k, c))}" fill="none" stroke="#222" stroke-width="1.5"/>`;
+    }
+    return svgBox("0 0 290 285", "한 변이 16cm인 정사각형 ㄱㄴㄷㄹ의 네 꼭짓점을 중심으로 하는 사분원 4개를 그린 그림. 변의 가운데에 모인 잎 모양 4개를 색칠함", 290,
+      shade + `<rect x="${ox}" y="${oy}" width="${16 * s}" height="${16 * s}" fill="none" stroke="#222" stroke-width="1.5"/>` + arcs
+      + dsl(ox, oy, ox + 16 * s, oy + 16 * s) + dsl(ox + 16 * s, oy, ox, oy + 16 * s)
+      + Tm(ox - 12, oy + 4, "ㄱ", 14) + Tm(ox + 16 * s + 12, oy + 4, "ㄹ", 14) + Tm(ox - 12, oy + 16 * s + 14, "ㄴ", 14) + Tm(ox + 16 * s + 12, oy + 16 * s + 14, "ㄷ", 14));
+  })();
+
+  // 예제 4-4: 반지름 10cm 원 3개가 서로의 중심을 지나게 겹친 그림
+  const figT38 = (() => {
+    const r = 64, c1 = [130, 88], c2 = [98, 143.4], c3 = [162, 143.4];
+    const cc = (c, extra) => `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" ${extra}/>`;
+    const defs = `<defs><clipPath id="u5t38a">${cc(c1, "")}</clipPath><clipPath id="u5t38b">${cc(c2, "")}</clipPath><clipPath id="u5t38c">${cc(c3, "")}</clipPath></defs>`;
+    const lens = (a, b) => `<g clip-path="url(#u5t38${a})">${cc({ b: c2, c: c3 }[b], `fill="${K6}" stroke="none"`)}</g>`;
+    return svgBox("0 0 260 215", "반지름이 같은 원 3개가 각각 다른 원의 중심을 지나도록 겹친 그림. 두 원만 겹친 부분 3조각을 색칠하고 세 원이 모두 겹친 가운데는 칠하지 않음", 260,
+      defs + lens("a", "b") + lens("a", "c") + `<g clip-path="url(#u5t38b)">${cc(c3, `fill="${K6}" stroke="none"`)}</g>`
+      + `<g clip-path="url(#u5t38a)"><g clip-path="url(#u5t38b)">${cc(c3, 'fill="#fff" stroke="none"')}</g></g>`
+      + cc(c1, 'fill="none" stroke="#222" stroke-width="1.5"') + cc(c2, 'fill="none" stroke="#222" stroke-width="1.5"') + cc(c3, 'fill="none" stroke="#222" stroke-width="1.5"')
+      + L6(c1[0] - r, c1[1], c1[0] + r, c1[1], 1.5) + dot0(c1[0], c1[1]) + T(104, 62, "60°", 13) + T(190, 152, "60°", 13));
+  })();
+
+  // Mission 3 (63쪽): 가로 12cm, 세로 6cm 직사각형 안의 반지름 3cm 원 2개와 대각선
+  const figT41 = (() => {
+    const s = 24, ox = 30, oy = 24, W = 12 * s, H = 6 * s, r = 3 * s;
+    const c1 = [ox + r, oy + r], c2 = [ox + 3 * r, oy + r];
+    const cc = (c, extra) => `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" ${extra}/>`;
+    return svgBox("0 0 380 215", "가로 12cm, 세로 6cm인 직사각형 안에 반지름 3cm인 원 2개가 맞닿아 있고 대각선이 그어진 그림. 대각선 위쪽의 원 부분과 대각선 아래쪽의 원 밖 부분을 색칠함", 380,
+      `<defs><clipPath id="u5t41"><polygon points="${ox},${oy + H} ${ox},${oy} ${ox + W},${oy}"/></clipPath></defs>`
+      + `<polygon points="${ox},${oy + H} ${ox + W},${oy + H} ${ox + W},${oy}" fill="${G6}" stroke="none"/>`
+      + cc(c1, 'fill="#fff" stroke="none"') + cc(c2, 'fill="#fff" stroke="none"')
+      + `<g clip-path="url(#u5t41)">${cc(c1, `fill="${G6}" stroke="none"`)}${cc(c2, `fill="${G6}" stroke="none"`)}</g>`
+      + `<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="none" stroke="#222" stroke-width="1.5"/>` + cc(c1, 'fill="none" stroke="#222" stroke-width="1.5"') + cc(c2, 'fill="none" stroke="#222" stroke-width="1.5"')
+      + L6(ox, oy + H, ox + W, oy, 1.5) + L6(c1[0], c1[1], ox + 2 * r, c1[1], 1.3) + L6(ox + 2 * r, c1[1], c2[0], c2[1], 1.3) + dot0(c1[0], c1[1]) + dot0(c2[0], c2[1])
+      + Tm(ox + 1.4 * r, oy + r - 6, "3cm", 13) + Tm(ox + 2.6 * r, oy + r + 18, "3cm", 13)
+      + dim(ox, oy + H + 8, ox + W, oy + H + 8, 12) + Tm(ox + W / 2, oy + H + 42, "12cm", 14) + dim(ox + W + 8, oy + 2, ox + W + 8, oy + H - 2, -12) + T(ox + W + 24, oy + H / 2 + 5, "6cm", 14));
+  })();
+
+  // Mission 5 (63쪽): 위 반원 + 아래 직사각형 안의 사분원 2개
+  const figT43 = (() => {
+    const L = 60, Rt = 236, top = 110, bot = 198, cx = 148, r = 88;
+    const centre = `M${L} ${top}L${Rt} ${top}A${r} ${r} 0 0 0 ${cx} ${bot}A${r} ${r} 0 0 0 ${L} ${top}Z`;
+    return svgBox("0 0 300 250", "가로 4cm, 세로 2cm인 직사각형 위에 지름 4cm인 반원을 붙인 그림. 직사각형 아래 두 꼭짓점을 중심으로 하는 반지름 2cm 사분원 2개를 뺀 가운데 부분과 위 반원을 색칠함", 300,
+      ps(`M${L} ${top}A${r} ${r} 0 0 1 ${Rt} ${top}Z`, K6) + ps(centre, K6)
+      + `<rect x="${L}" y="${top}" width="${Rt - L}" height="${bot - top}" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="4 3"/>`
+      + L6(L, top, Rt, top, 1.6)
+      + `<path d="M${L + 9} ${top}V${top + 9}H${L}M${Rt - 9} ${top}V${top + 9}H${Rt}M${L + 9} ${bot}V${bot - 9}H${L}M${Rt - 9} ${bot}V${bot - 9}H${Rt}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + T(cx - 17, 72, "4cm", 14, ' fill="#fff"') + dim(L - 8, top + 2, L - 8, bot - 2, 16) + Tm(26, 160, "2cm", 14));
+  })();
+
+  // Mission 6 (63쪽): 한 변 10cm 정사각형, 꼭짓점이 중심인 사분원 4개, 모서리 쪽 조각 색칠
+  const figT44 = (() => {
+    const s = 28, ox = 62, oy = 25, rr = Math.sqrt(50), R = rr * s, a = 10 - rr, X = (x, y) => [n2(ox + s * x), n2(oy + s * y)], c = 5;
+    let shade = "", arcs = "";
+    for (let k = 0; k < 4; k++) {
+      const p0 = rot90(0, 0, k, c), p1 = rot90(a, 0, k, c), o = rot90(5, 5, k, c), p2 = rot90(0, a, k, c);
+      shade += pf(`M${X(...p0)}L${X(...p1)}A${R} ${R} 0 0 0 ${X(...o)}A${R} ${R} 0 0 0 ${X(...p2)}Z`, G6);
+      arcs += `<path d="M${X(...rot90(rr, 0, k, c))}A${R} ${R} 0 0 1 ${X(...rot90(0, rr, k, c))}" fill="none" stroke="#222" stroke-width="1.5"/>`;
+    }
+    return svgBox("0 0 360 335", "한 변이 10cm인 정사각형의 네 꼭짓점을 중심으로 하는 사분원 4개를 그린 그림. 정사각형의 네 모서리 쪽 조각을 색칠함", 360,
+      shade + `<rect x="${ox}" y="${oy}" width="${10 * s}" height="${10 * s}" fill="none" stroke="#222" stroke-width="1.5"/>` + arcs
+      + dim(ox - 10, oy + 2, ox - 10, oy + 10 * s - 2, 18) + Tm(ox - 44, oy + 5 * s + 5, "10cm", 14));
+  })();
+
+  // 개념탐구 5: 변이 24·7·15·20인 사각형을 따라 반지름 2cm 원이 한 바퀴
+  const figT45 = (() => {
+    const s = 11, ox = 46, oy = 250, X = (x, y) => [ox + s * x, oy - s * y];
+    const V = [[0, 7], [12, 16], [24, 0], [0, 0]].map(pt => X(...pt));
+    const off = d => {
+      const n = V.length, nrm = [];
+      for (let i = 0; i < n; i++) { const a = V[i], b = V[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); nrm.push([dy / len, -dx / len]); }
+      let path = "";
+      for (let i = 0; i < n; i++) {
+        const pv = nrm[(i + n - 1) % n], cu = nrm[i], v = V[i];
+        path += (i === 0 ? "M" : "L") + n2(v[0] + d * pv[0]) + " " + n2(v[1] + d * pv[1]) + "A" + d + " " + d + " 0 0 1 " + n2(v[0] + d * cu[0]) + " " + n2(v[1] + d * cu[1]);
+      }
+      return path + "Z";
+    };
+    const cm = [V[1][0] + 0.3 * (V[2][0] - V[1][0]) + 22 * 0.8, V[1][1] + 0.3 * (V[2][1] - V[1][1]) - 22 * 0.6];
+    return svgBox("0 0 380 300", "변의 길이가 24cm, 7cm, 15cm, 20cm인 사각형의 바깥쪽 둘레를 따라 반지름 2cm인 원이 한 바퀴 움직이는 그림. 아래 왼쪽 꼭짓점은 직각", 380,
+      ps(off(44), "none", 1.5) + ps(off(22), "none", 1.1, ' stroke-dasharray="4 3"')
+      + ps(`M${V.map(v => v.join(" ")).join("L")}Z`, "none", 1.8)
+      + cir(n2(cm[0]), n2(cm[1]), 22, "#fff") + dot0(n2(cm[0]), n2(cm[1]))
+      + `<path d="M${ox + 12} ${oy}V${oy - 12}H${ox}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + Tm(112, 150, "15cm", 14) + T(246, 190, "20cm", 14) + T(54, 222, "7cm", 14) + Tm(178, 240, "24cm", 14));
+  })();
+
+  // 예제 5-1: 반지름 4cm 원이 10·8·20·8·10 길 위를 굴러감
+  const figT46 = (() => {
+    const s = 9, ox = 60, y0 = 84, y1 = 156, r = 36;
+    return svgBox("0 0 480 215", "반지름 4cm인 원이 왼쪽 끝에서 출발해 가로 10cm, 세로 8cm, 가로 20cm, 세로 8cm, 가로 10cm인 길을 따라 굴러가는 그림", 480,
+      ps(`M${ox - 40} ${y0}H${ox + 10 * s}V${y1}H${ox + 30 * s}V${y0}H${ox + 40 * s + 40}`, "none", 1.8)
+      + cir(ox, y0 - r, r, "#fff") + dot0(ox, y0 - r) + L6(ox, y0 - r, ox - r, y0 - r, 1.3) + Tm(ox - 18, y0 - r - 6, "4cm", 11)
+      + cir(ox + 40 * s, y0 - r, r, "#fff") + dot0(ox + 40 * s, y0 - r)
+      + dim(ox, y0 + 8, ox + 10 * s, y0 + 8, 8) + Tm(ox + 5 * s, y0 + 32, "10cm", 12)
+      + Tm(ox + 10 * s + 26, (y0 + y1) / 2 + 4, "8cm", 12) + Tm(ox + 30 * s - 26, (y0 + y1) / 2 + 4, "8cm", 12)
+      + dim(ox + 10 * s, y1 + 8, ox + 30 * s, y1 + 8, 12) + Tm(ox + 20 * s, y1 + 38, "20cm", 12)
+      + dim(ox + 30 * s, y0 + 8, ox + 40 * s, y0 + 8, 8) + Tm(ox + 35 * s, y0 + 32, "10cm", 12));
+  })();
+
+  // 예제 5-2: 직각삼각형 ㄱㄴㄷ을 직선 위에서 화살표 방향으로 굴림
+  const figT47 = (() => {
+    const s = 38, ox = 50, oy = 225, h = 3 * Math.sqrt(3) * s;
+    const N = [ox, oy], Dd = [ox + 3 * s, oy], Gg = [ox + 3 * s, n2(oy - h)];
+    return svgBox("0 0 260 270", "점 ㄷ이 직각이고 ㄱㄴ이 6cm, ㄴㄷ이 3cm, 각 ㄴ이 60°인 직각삼각형 ㄱㄴㄷ이 직선 위에 놓여 있고 오른쪽 화살표 방향으로 굴러가는 그림", 260,
+      L6(10, oy, 240, oy, 1.5) + ps(`M${N}L${Dd}L${Gg}Z`, "none", 1.8)
+      + `<path d="M${Dd[0] - 10} ${oy}V${oy - 10}H${Dd[0]}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + `<path d="M${ox + 30} ${oy}A30 30 0 0 0 ${ox + 15} ${n2(oy - 26)}" fill="none" stroke="#222" stroke-width="1.2"/>` + T(ox + 36, oy - 12, "60°", 13)
+      + Tm(Gg[0] + 2, Gg[1] - 8, "ㄱ", 14) + Tm(N[0] - 10, oy + 18, "ㄴ", 14) + Tm(Dd[0] + 12, oy + 18, "ㄷ", 14)
+      + T(ox + 4, oy - h / 2 - 8, "6cm", 14) + dim(ox, oy + 8, Dd[0], oy + 8, 10) + Tm(ox + 1.5 * s, oy + 40, "3cm", 14)
+      + L6(196, oy - 22, 236, oy - 22, 2.2) + `<path d="M228 ${oy - 29}L238 ${oy - 22}L228 ${oy - 15}" fill="none" stroke="#222" stroke-width="2"/>`);
+  })();
+
+  // Mission 3 (65쪽): 반지름 1cm 원이 직각으로 굽은 길을 따라 ㄱ에서 ㄴ까지
+  const figT51 = (() => {
+    const s = 40, ox = 70, oy = 150;
+    return svgBox("0 0 460 200", "반지름 1cm인 원이 점 ㄱ에서 출발해 바닥 2cm, 벽 2cm, 위 4cm, 벽 2cm, 바닥 2cm인 좌우 대칭 길을 따라 점 ㄴ까지 굴러가는 그림", 460,
+      ps(`M${ox - 60} ${oy}H${ox + 2 * s}V${oy - 2 * s}H${ox + 6 * s}V${oy}H${ox + 9.5 * s}`, "none", 1.8)
+      + cir(ox, oy - s, s, "#fff") + dot0(ox, oy - s) + L6(ox, oy - s, ox + s, oy - s, 1.3) + Tm(ox + 20, oy - s - 6, "1cm", 11) + Tm(ox - 15, oy - s - 14, "ㄷ", 13)
+      + `<path d="M${ox + 2 * s - 10} ${oy}V${oy - 10}H${ox + 2 * s}M${ox + 6 * s + 10} ${oy}V${oy - 10}H${ox + 6 * s}" fill="none" stroke="#222" stroke-width="1.2"/>`
+      + dim(ox, oy + 8, ox + 2 * s, oy + 8, 10) + Tm(ox + s, oy + 36, "2cm", 12) + dim(ox + 6 * s, oy + 8, ox + 8 * s, oy + 8, 10) + Tm(ox + 7 * s, oy + 36, "2cm", 12)
+      + dim(ox + 2 * s, oy - 2 * s - 8, ox + 6 * s, oy - 2 * s - 8, -10) + Tm(ox + 4 * s, oy - 2 * s - 24, "4cm", 12)
+      + Tm(ox + 2 * s + 30, oy - s + 4, "2cm", 12) + Tm(ox + 6 * s - 30, oy - s + 4, "2cm", 12)
+      + Tm(ox, oy + 34, "ㄱ", 14) + Tm(ox + 8 * s, oy + 34, "ㄴ", 14));
+  })();
+
+  // Mission 6 (65쪽): 8m×5m 울타리 한 꼭짓점에 10m 끈으로 양을 묶음
+  const figT54 = (() => {
+    const x0 = 200, y0 = 215, s = 17, W = 8 * s, H = 5 * s, r10 = 10 * s, r5 = 5 * s, r2 = 2 * s;
+    const sheep = `<ellipse cx="165" cy="200" rx="13" ry="8" fill="#fff" stroke="#222" stroke-width="1.2"/><circle cx="150" cy="197" r="5" fill="#333" stroke="none"/>`
+      + L6(158, 207, 158, 214, 1.2) + L6(172, 207, 172, 214, 1.2);
+    return svgBox("0 0 400 420", "가로 8m, 세로 5m인 직사각형 울타리의 왼쪽 아래 꼭짓점에 10m 끈으로 양이 묶여 있는 그림. 양은 울타리 안으로 들어갈 수 없음", 400,
+      `<rect x="${x0}" y="${y0 - H}" width="${W}" height="${H}" fill="#fff" stroke="#222" stroke-width="1.6"/>`
+      + sheep + T(x0 + W + 8, y0 - H / 2 + 5, "5m", 14)
+      + dim(x0, y0 + 8, x0 + W, y0 + 8, 8) + Tm(x0 + W / 2, y0 + 40, "8 m", 14));
+  })();
+
+  // 확인학습 23: 반지름 12cm 반원 5개를 이웃 반원의 중심을 지나게 겹친 그림
+  const fig23 = (() => {
+    let body = L6(20, 85, 380, 85, 1.5);
+    for (let k = 0; k < 5; k++) { const cx = 80 + 60 * k; body += `<path d="M${cx - 60} 85A60 60 0 0 1 ${cx + 60} 85" fill="none" stroke="#222" stroke-width="1.5"/>`; }
+    return svgBox("0 0 400 100", "같은 반원 5개를 한 줄로 놓되 각 반원이 이웃한 반원의 중심을 지나도록 겹친 그림. 반지름 12cm", 400, body);
+  })();
+
+  // 확인학습 36: 변이 모두 4cm인 칠각형의 꼭짓점을 중심으로 한 같은 원 7개
+  const fig36 = (() => {
+    const R = 4 / (2 * Math.sin(Math.PI / 7)) * 22, r = 44, cc = [150, 150];
+    const V = [0, 1, 2, 3, 4, 5, 6].map(k => pol(cc[0], cc[1], R, 90 + k * 360 / 7));
+    const circ = (v, extra) => `<circle cx="${v[0]}" cy="${v[1]}" r="${r}" ${extra}/>`;
+    return svgBox("0 0 300 300", "변의 길이가 모두 4cm인 칠각형의 일곱 꼭짓점을 각각 중심으로 하여 크기가 같은 원 7개를 그린 그림. 이웃한 원은 서로 맞닿음", 300,
+      `<defs><clipPath id="u5p36"><polygon points="${V.map(v => v.join(",")).join(" ")}"/></clipPath></defs>`
+      + `<g clip-path="url(#u5p36)">${V.map(v => circ(v, `fill="${G6}" stroke="none"`)).join("")}</g>`
+      + V.map(v => circ(v, 'fill="none" stroke="#222" stroke-width="1.3"')).join("") + ps(polyD(V), "none", 1.8));
+  })();
+
+  // 확인학습 40: 원 안팎의 정육각형
+  const fig40 = (() => {
+    const c = [150, 155], Ro = 100, ri = Ro * Math.sqrt(3) / 2;
+    const out = [90, 30, 330, 270, 210, 150].map(d => pol(c[0], c[1], Ro, d)), inn = [60, 0, 300, 240, 180, 120].map(d => pol(c[0], c[1], ri, d));
+    return svgBox("0 0 300 280", "원 밖의 정육각형과 원 안의 정육각형. 점 ㄴ, ㄹ은 바깥 정육각형의 이웃한 두 꼭짓점이고 점 ㄱ, ㄷ은 안쪽 정육각형의 이웃한 두 꼭짓점이며 ㅇ은 원의 중심", 300,
+      ps(polyD(out)) + cir(c[0], c[1], n2(ri)) + ps(polyD(inn))
+      + L6(c[0], c[1], ...inn[5], 1.3) + L6(c[0], c[1], ...inn[0], 1.3) + L6(c[0], c[1], ...out[0], 1.3) + L6(c[0], c[1], ...out[1], 1.3) + dot0(c[0], c[1])
+      + Tm(out[0][0], out[0][1] - 8, "ㄴ", 14) + Tm(inn[5][0] - 14, inn[5][1] - 6, "ㄱ", 14) + Tm(inn[0][0] + 14, inn[0][1] - 6, "ㄷ", 14) + Tm(out[1][0] + 14, out[1][1] - 4, "ㄹ", 14) + Tm(c[0] + 8, c[1] + 16, "ㅇ", 14));
+  })();
+
+  // 확인학습 42: 트랙
+  const fig42 = (() => {
+    const cy = 75, x1 = 75, x2 = 339, ro = 55, ri = 33;
+    const stad = (r, extra) => `<path d="M${x1} ${cy - r}H${x2}A${r} ${r} 0 0 1 ${x2} ${cy + r}H${x1}A${r} ${r} 0 0 1 ${x1} ${cy - r}Z" ${extra}/>`;
+    return svgBox("0 0 410 175", "가운데가 직사각형이고 양쪽 끝이 반원인 트랙 모양. 안쪽 폭 30m, 곧은 부분 120m, 트랙의 너비 10m", 410,
+      stad(ro, `fill="${K6}" stroke="#222" stroke-width="1.5"`) + stad(ri, 'fill="#fff" stroke="#222" stroke-width="1.5"')
+      + dsl(x1, cy - ri, x1, cy + ri) + dsl(x2, cy - ri, x2, cy + ri) + T(x1 + 6, cy + 5, "30m", 13)
+      + T(x1 + 70, cy - ri - 6, "10m", 12, ' text-anchor="middle" fill="#fff"') + T(x1 + 70, cy + ri + 17, "10m", 12, ' text-anchor="middle" fill="#fff"')
+      + dim(x1, cy + ro + 6, x2, cy + ro + 6, 10) + Tm((x1 + x2) / 2, cy + ro + 36, "120m", 14));
+  })();
+
+  // 확인학습 47: 마름모 안의 지름 6cm 원 4개
+  const fig47 = (() => {
+    const c = [170, 100], s = 10;
+    const cs = [[-3, -3], [3, -3], [-3, 3], [3, 3]].map(([x, y]) => cir(c[0] + x * s, c[1] + y * s, 3 * s, "#fff"));
+    return svgBox("0 0 340 200", "두 대각선이 16cm, 30cm인 마름모 안에 지름 6cm인 크기가 같은 원 4개를 2개씩 두 줄로 서로 맞닿게 그린 그림. 마름모에서 원과 원 사이 빈틈까지 뺀 나머지를 색칠함", 340,
+      ps(`M20 100L170 20L320 100L170 180Z`, K6) + `<rect x="${c[0] - 3 * s}" y="${c[1] - 3 * s}" width="${6 * s}" height="${6 * s}" fill="#fff" stroke="none"/>` + cs.join(""));
+  })();
+
+  // 확인학습 49: 큰 원과 지름 위의 반원 4개
+  const fig49 = (() => {
+    const s = 14, y = 190, gx = 20, nx = gx + 12 * s, dx = gx + 20 * s, rx = gx + 24 * s, R = 12 * s;
+    const left = `M${gx} ${y}A${6 * s} ${6 * s} 0 0 1 ${nx} ${y}A${6 * s} ${6 * s} 0 0 0 ${rx} ${y}A${R} ${R} 0 0 1 ${gx} ${y}Z`;
+    const mid = `M${gx} ${y}A${10 * s} ${10 * s} 0 0 1 ${dx} ${y}A${2 * s} ${2 * s} 0 0 0 ${rx} ${y}A${6 * s} ${6 * s} 0 0 1 ${nx} ${y}A${6 * s} ${6 * s} 0 0 0 ${gx} ${y}Z`;
+    const right = `M${gx} ${y}A${R} ${R} 0 0 1 ${rx} ${y}A${2 * s} ${2 * s} 0 0 1 ${dx} ${y}A${10 * s} ${10 * s} 0 0 0 ${gx} ${y}Z`;
+    const tag = (x, yy, ch) => `<circle cx="${x}" cy="${yy}" r="10" fill="#fff" stroke="#222" stroke-width="1"/>` + Tm(x, yy + 5, ch, 12);
+    return svgBox("0 0 380 380", "지름 24cm인 큰 원의 지름 위에 점 ㄱ, ㄴ, ㄷ, ㄹ이 있고(ㄱㄴ 12cm, ㄴㄷ 8cm, ㄷㄹ 4cm) 지름 위에 반원 4개를 그려 큰 원을 ㉮, ㉯, ㉰ 세 부분으로 나눈 그림", 380,
+      ps(left, "#ececec") + ps(mid, "#b5b5b5") + ps(right, "#7a7a7a")
+      + cir(gx + R, y, R) + L6(gx, y, rx, y, 1.3)
+      + Tm(gx - 10, y - 8, "ㄱ", 14) + Tm(nx, y - 8, "ㄴ", 14) + Tm(dx, y + 20, "ㄷ", 14) + Tm(rx + 10, y - 8, "ㄹ", 14)
+      + tag(120, 290, "㉮") + tag(210, 90, "㉯") + tag(332, 165, "㉰"));
+  })();
+
   const originals = {
     "6-2s-u5-practice-2-original": {
       prompt: P("원주가 긴 것부터 차례로 기호를 써라. (원주율 : 3.14)") + `<div><p>㉠ 지름이 10cm인 원</p><p>㉡ 반지름이 5.5cm인 원</p><p>㉢ 원주가 29.83cm인 원</p></div>`,
@@ -1591,6 +1843,127 @@
       answer: "37.68cm",
       solution: P("꼭짓점에서 3cm 떨어진 점을 이으면 모서리에 짧은 변이 3cm, 긴 변이 18−3=15cm인 직각삼각형 4개가 생긴다. 이 삼각형을 접어 넣으면 가운데에 가장 작은 정사각형이 생기고 그 한 변은 15−3=12cm이다. 이 정사각형 안에 들어갈 수 있는 가장 큰 원의 지름은 12cm이므로 둘레는 12×3.14=37.68cm이다."),
       resultContract: "single-value"
+    }
+    ,
+    "6-2s-u5-e1-exploration": {
+      prompt: P("다음 그림을 보고 원주율의 크기가 3보다 크고 4보다 작은 이유도 설명해 보아라.") + figE1,
+      answer: "예시 답: 원 안의 정육각형의 둘레는 지름의 3배이고 원을 둘러싼 정사각형의 둘레는 지름의 4배이다. 원의 둘레는 그 사이이므로 원주율은 3보다 크고 4보다 작다.",
+      solution: P("(예시 답) 원 안의 정육각형은 한 변이 원의 반지름과 같으므로 둘레가 반지름의 6배, 곧 지름의 3배이다. 원을 둘러싼 정사각형은 한 변이 원의 지름과 같으므로 둘레가 지름의 4배이다. 원의 둘레는 정육각형의 둘레보다 길고 정사각형의 둘레보다 짧으므로 지름의 3배보다 길고 4배보다 짧다. 따라서 원주율은 3보다 크고 4보다 작다. 설명하는 문제여서 정해진 답이 없고, 위 내용은 예시 답이다."),
+      resultContract: "multi-part-open-response"
+    },
+    "6-2s-u5-e4-example-1": {
+      prompt: P("오른쪽 그림은 사다리꼴 ㄱㄴㄷㄹ을 점 ㄴ을 중심으로 60° 회전시킨 것이다. 색칠한 부분의 넓이를 구하여라. (원주율:3.14)") + figT35,
+      answer: "52 1/3cm²",
+      solution: P(`사다리꼴을 점 ㄴ을 중심으로 60° 돌렸으므로 처음 사다리꼴과 돌린 사다리꼴은 모양과 넓이가 같다. 두 사다리꼴이 겹친 부분을 빼면 색칠한 부분은 반지름이 ㄴㄷ=10cm이고 중심각이 60°인 부채꼴과 넓이가 같다. 따라서 10×10×3.14×${F(60, 360)}=${F(157, 3)}=${M(52, 1, 3)}cm²이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-example-2": {
+      prompt: P("오른쪽 그림은 반원의 지름의 한 끝점을 중심으로 반원을 45°만큼 회전시킨 것이다. 색칠된 부분의 넓이를 구하여라. (원주율 : 3.14)") + figT36,
+      answer: "14 1/4cm²",
+      solution: P(`돌린 반원의 지름이 처음 반원의 꼭대기 점을 지난다. 색칠한 부분은 반지름 10cm, 중심각 45°인 부채꼴에서 가운데 삼각형(밑변 10cm, 높이 5cm)을 뺀 것과 같다. 처음 반원 위쪽의 활 모양 두 개는 크기가 같아 한쪽을 옮겨도 넓이가 변하지 않는다. 부채꼴의 넓이는 10×10×3.14×${F(45, 360)}=39.25cm², 삼각형의 넓이는 10×5÷2=25cm²이다. 따라서 39.25−25=14.25=${M(14, 1, 4)}cm²이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-example-3": {
+      prompt: P("오른쪽 그림과 같이 한 변이 16cm인 정사각형의 네 꼭짓점에서 사분원 4개를 그렸다. 색칠한 부분의 넓이를 구하여라. (원주율 : 3.14)") + figT37,
+      answer: "145.92cm²",
+      solution: P("사분원의 반지름은 정사각형의 한 꼭짓점에서 중심까지의 거리이므로 (반지름)×(반지름)=8×8+8×8=128이다. 색칠한 잎 모양 한 개는 사분원에서 직각이등변삼각형을 뺀 것과 같다. 사분원의 넓이는 128×3.14÷4=100.48cm², 삼각형의 넓이는 128÷2=64cm²이므로 잎 모양 한 개는 100.48−64=36.48cm²이다. 잎 모양이 4개이므로 36.48×4=145.92cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-example-4": {
+      prompt: P("반지름이 10cm인 원 3개를 오른쪽과 같이 각 원의 중심을 지나도록 겹쳐 놓았다. 색칠한 부분의 넓이는 몇 cm²인가? (원주율:3)") + figT38,
+      answer: "150cm²",
+      solution: P(`색칠한 부분은 두 원만 겹친 조각 3개이다. 두 원이 겹친 부분에서 세 원이 모두 겹친 가운데 부분을 빼면 한 조각이 남고, 그 넓이는 반지름 10cm, 중심각 60°인 부채꼴의 넓이와 같다. 한 조각은 10×10×3×${F(60, 360)}=50cm²이므로 색칠한 부분은 50×3=150cm²이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-mission-3": {
+      prompt: P("다음 그림과 같이 가로가 12cm, 세로가 6cm인 직사각형 안에 반지름이 3cm인 원이 2개 들어 있다. 이때, 색칠한 부분의 넓이는 몇 cm²인가? (원주율 : 3.14)") + figT41,
+      answer: "36cm²",
+      solution: P("직사각형의 대각선은 두 원이 맞닿은 점(직사각형의 중심)을 지나고, 두 원은 그 점에 대해 점대칭이다. 그래서 대각선 위쪽의 원 부분은 대각선 아래쪽의 반대편 원 부분과 넓이가 같다. 색칠한 부분은 대각선 아래쪽 전체 넓이와 같아져 직사각형의 절반이다. 따라서 12×6÷2=36cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-mission-5": {
+      prompt: P("다음 그림에서 색칠한 부분의 넓이를 구하여라. (원주율: 3.1)") + figT43,
+      answer: "8cm²",
+      solution: P("위 반원은 지름이 4cm이므로 반지름 2cm이고 넓이는 2×2×3.1÷2=6.2cm²이다. 아래 직사각형(4cm×2cm=8cm²)에서 반지름 2cm인 사분원 2개(2×2×3.1÷4×2=6.2cm²)를 빼면 색칠한 가운데 부분은 8−6.2=1.8cm²이다. 따라서 6.2+1.8=8cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e4-mission-6": {
+      prompt: P("다음 그림은 정사각형 안에 각 꼭짓점을 중심으로 하는 4개의 사분원을 그린 것이다. 색칠한 부분의 넓이를 구하여라. (원주율 : 3)") + figT44,
+      answer: "50cm²",
+      solution: P("사분원의 반지름은 한 꼭짓점에서 정사각형의 중심까지의 거리이므로 (반지름)×(반지름)=5×5+5×5=50이다. 흰 잎 모양 한 개는 사분원(50×3÷4=37.5cm²)에서 직각이등변삼각형(50÷2=25cm²)을 뺀 12.5cm²이고, 4개의 넓이는 50cm²이다. 색칠한 부분은 정사각형(10×10=100cm²)에서 잎 모양 4개를 뺀 100−50=50cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e5-exploration": {
+      prompt: P("반지름이 2cm인 원이 오른쪽 그림과 같이 사각형의 바깥쪽 둘레를 따라 한 바퀴 움직였을 때, 원의 중심이 움직인 거리는 몇 cm인가? 또, 원이 지나가는 부분의 넓이는 몇 cm²인가? (원주율:3.14)") + figT45,
+      answer: "(1) 78.56cm　(2) 314.24cm²",
+      solution: P("사각형의 둘레는 24+7+15+20=66cm이다. 원의 중심은 둘레에서 2cm 떨어진 곳을 지나며, 곧은 부분의 합은 66cm이고 네 모퉁이의 호를 모으면 반지름 2cm인 원 한 바퀴이므로 2×2×3.14=12.56cm이다. (1) 중심이 움직인 거리는 66+12.56=78.56cm이다. (2) 원이 지나가는 곳은 폭이 4cm인 띠이므로 곧은 부분은 66×4=264cm²이고, 네 모퉁이의 부채꼴을 모으면 반지름 4cm인 원이 되어 4×4×3.14=50.24cm²이다. 따라서 264+50.24=314.24cm²이다."),
+      resultContract: "multi-part"
+    },
+    "6-2s-u5-e5-example-1": {
+      prompt: P("반지름이 4cm인 원을 오른쪽 그림과 같은 길을 따라 굴렸다. 원의 중심이 지나간 거리의 길이를 구하여라. (원주율:3)") + figT46,
+      answer: "52cm",
+      solution: P("원의 중심은 길에서 4cm 떨어진 곳을 지난다. 곧은 부분은 10cm, 벽을 따라 내려오는 4cm(8−4), 바닥의 12cm(20−4−4), 벽을 따라 올라가는 4cm, 10cm로 모두 10+4+12+4+10=40cm이다. 볼록한 모서리 2곳에서는 반지름 4cm인 사분원의 호를 지나므로 4×2×3÷4×2=12cm이다. 따라서 40+12=52cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e5-example-2": {
+      prompt: P("오른쪽 그림과 같은 삼각형 ㄱㄴㄷ을 직선 위에서 화살표 방향으로 1바퀴 굴렸을 때, 점 ㄴ이 움직인 거리는 몇 cm인가? (원주율: 3)") + figT47,
+      answer: "19.5cm",
+      solution: P(`삼각형은 각 ㄴ이 60°, 각 ㄷ이 90°인 직각삼각형이고 ㄱㄴ=6cm, ㄴㄷ=3cm이다. 오른쪽으로 1바퀴 굴리면 먼저 점 ㄷ을 중심으로 90°, 다음에 점 ㄱ을 중심으로 150°(180°−30°) 돌고, 점 ㄴ을 중심으로 돌 때는 점 ㄴ이 움직이지 않는다. 점 ㄴ이 그리는 호는 반지름 3cm, 중심각 90°인 호 3×2×3×${F(90, 360)}=4.5cm와 반지름 6cm, 중심각 150°인 호 6×2×3×${F(150, 360)}=15cm이다. 따라서 4.5+15=19.5cm이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e5-mission-3": {
+      prompt: P("반지름이 1cm인 원이 아래의 그림과 같이 직각으로 굽어진 선을 따라, 미끄러지지 않고 회전하여 움직이고 있다. 원이 점 ㄱ에서 점 ㄴ까지 움직일 때, 원의 중심 ㄷ이 움직인 거리를 구하여라. (원주율:3)") + figT51,
+      answer: "11cm",
+      solution: P("원의 중심은 길에서 1cm 떨어진 곳을 지난다. 곧은 부분은 바닥 1cm(2−1), 벽 1cm(2−1), 위 4cm, 벽 1cm, 바닥 1cm로 1+1+4+1+1=8cm이다. 볼록한 모서리 2곳에서는 반지름 1cm인 사분원의 호를 지나므로 1×2×3÷4×2=3cm이다. 따라서 8+3=11cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-e5-mission-6": {
+      prompt: P("다음 그림과 같이 직사각형 모양의 울타리의 한 꼭짓점에 길이가 10m인 끈으로 양 한 마리를 묶어 놓았다. 이 양이 움직일 수 있는 범위의 넓이는 몇 m²인지 구하여라. (단, 양은 울타리 안으로 들어갈 수 없고 양의 크기는 생각하지 않는다.) (원주율:3)") + figT54,
+      answer: "246.75m²",
+      solution: P("끈의 길이가 10m이므로 묶인 꼭짓점을 중심으로 반지름 10m인 원의 4분의 3(10×10×3×3÷4=225m²)을 움직일 수 있다. 위쪽 모퉁이를 돌면 끈이 10−5=5m 남아 반지름 5m인 사분원 5×5×3÷4=18.75m²가 더해지고, 오른쪽 모퉁이를 돌면 끈이 10−8=2m 남아 반지름 2m인 사분원 2×2×3÷4=3m²가 더해진다. 따라서 225+18.75+3=246.75m²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-7-original": {
+      prompt: P("길이가 125.6cm인 철사로 만들 수 있는 가장 큰 원의 지름의 길이를 구하여라. (원주율 : 3.14)"),
+      answer: "40cm",
+      solution: P("철사로 만들 수 있는 가장 큰 원의 원주는 철사의 길이 125.6cm와 같다. 지름은 원주÷원주율이므로 125.6÷3.14=40cm이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-23-original": {
+      prompt: P("반지름이 12cm인 반원 5개를 다음 그림과 같이 겹쳐 놓았을 때 생기는 도형의 둘레는 몇 cm인가? (원주율 :3.14)") + fig23,
+      answer: "159.92cm",
+      solution: P(`밑변의 길이는 24+12×4=72cm이다. 이웃한 반원은 서로의 중심을 지나므로 겹치는 두 호의 교점에서 중심각이 60°이다. 그래서 양 끝의 반원은 120°씩, 가운데 세 반원은 60°씩 도형의 둘레에 들어간다. 호의 중심각의 합은 120×2+60×3=420°이므로 호의 길이는 24×3.14×${F(420, 360)}=87.92cm이다. 따라서 둘레는 72+87.92=159.92cm이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-36-original": {
+      prompt: P("한 변의 길이가 모두 4cm인 칠각형의 각 꼭짓점을 원의 중심으로 하여 크기가 같은 원을 그렸다. 이때, 칠각형 내부에 있는 부채꼴들의 넓이의 합을 구하여라. (원주율 : 3.14)") + fig36,
+      answer: "31.4cm²",
+      solution: P(`이웃한 원이 서로 맞닿으므로 원의 반지름은 4÷2=2cm이다. 칠각형 내부에 있는 부채꼴들의 중심각의 합은 칠각형의 내각의 합 180°×(7−2)=900°이다. 따라서 넓이의 합은 2×2×3.14×${F(900, 360)}=31.4cm²이다.`),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-40-original": {
+      prompt: P("삼각형 ㄱㅇㄷ의 넓이가 18cm²이고, 삼각형 ㄴㅇㄹ의 넓이가 24cm²일 때, 원의 넓이를 초과와 미만을 사용하여 어림하여 나타내어라.") + fig40,
+      answer: "108cm² 초과 144cm² 미만",
+      solution: P("정육각형은 중심 ㅇ에서 꼭짓점을 이은 합동인 삼각형 6개로 나뉜다. 원 안의 정육각형은 18×6=108cm²이고, 원 밖의 정육각형은 24×6=144cm²이다. 원은 안쪽 정육각형보다 크고 바깥쪽 정육각형보다 작으므로 원의 넓이는 108cm² 초과 144cm² 미만이다."),
+      resultContract: "multi-part"
+    },
+    "6-2s-u5-practice-42-original": {
+      prompt: P("다음 그림과 같은 트랙의 넓이를 구하여라. (원주율 : 3.1)") + fig42,
+      answer: "3640m²",
+      solution: P("120m는 트랙의 곧은 부분의 길이이다. 안쪽 반지름은 30÷2=15m이고 트랙의 너비가 10m이므로 바깥쪽 반지름은 25m이다. 양 끝의 반원을 합치면 원이 되어 바깥 원에서 안쪽 원을 뺀 넓이는 (25×25−15×15)×3.1=400×3.1=1240m²이다. 곧은 부분의 넓이는 (10+10)×120=2400m²이다. 따라서 1240+2400=3640m²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-47-original": {
+      prompt: P("한 변이 17cm이고 두 대각선의 길이가 16cm, 30cm인 마름모 안에 지름이 6cm인 크기가 같은 4개의 원을 다음 그림과 같이 그렸다. 색칠한 부분의 넓이를 구하여라. (원주율 : 3.14)") + fig47,
+      answer: "119.22cm²",
+      solution: P("마름모의 넓이는 16×30÷2=240cm²이다. 지름이 6cm인 원 4개는 2개씩 두 줄로 맞닿아 있어 가운데에 한 변이 6cm인 정사각형 모양의 빈틈이 생긴다. 이 빈틈은 6×6−3×3×3.14=7.74cm²이고, 원 4개의 넓이는 3×3×3.14×4=113.04cm²이다. 색칠하지 않은 부분은 113.04+7.74=120.78cm²이므로 색칠한 부분은 240−120.78=119.22cm²이다."),
+      resultContract: "single-value"
+    },
+    "6-2s-u5-practice-49-original": {
+      prompt: P("다음 그림과 같이 원을 그리고 원의 지름 위에 4개의 크고 작은 반원들을 그렸다. 선분 ㄱㄴ, 선분 ㄴㄷ, 선분 ㄷㄹ의 길이가 각각 12cm, 8cm, 4cm일 때, ㉮, ㉯, ㉰의 넓이는 몇 cm²인지 각각 구하여라. (원주율 : 3.14)") + fig49,
+      answer: "㉮ 226.08cm²　㉯ 150.72cm²　㉰ 75.36cm²",
+      solution: P("큰 원의 지름은 12+8+4=24cm이다. ㉮는 위쪽 반원(지름 ㄱㄴ, 6×6×3.14÷2=56.52cm²)과, 큰 원의 아래쪽 반원(12×12×3.14÷2=226.08cm²)에서 아래쪽 작은 반원(지름 ㄴㄹ, 56.52cm²)을 뺀 부분의 합이므로 56.52+226.08−56.52=226.08cm²이다. 지름 ㄱㄷ인 위쪽 반원(10×10×3.14÷2=157cm²)과 지름 ㄷㄹ인 아래쪽 반원(2×2×3.14÷2=6.28cm²)으로 이루어진 두 번째 곡선의 왼쪽은 157+226.08−6.28=376.8cm²이므로 ㉯는 376.8−226.08=150.72cm²이다. 큰 원의 넓이는 12×12×3.14=452.16cm²이므로 ㉰는 452.16−376.8=75.36cm²이다."),
+      resultContract: "multi-part"
     }
   };
 

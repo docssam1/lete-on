@@ -1872,6 +1872,83 @@
   })();
 // @@4CHA-END
 
+  // ---- 2026-12-16 5차: 개념탐구 2(쌓기나무의 개수), 확인학습 7·14번 ----
+  // 개념탐구 2: 보이는 쌓기나무(그림)와 뒤쪽에 가려져 보이지 않을 수 있는 칸. 높이 배열의 행은 뒤 → 앞, 열은 왼쪽 → 오른쪽.
+  // 코드로 전수 확인: 5×5 자리에서 같은 그림이 보이는 모든 쌓기 방법의 개수는 11~18개(가려진 칸은 뒤쪽 6칸, 최대 7개 추가).
+  const T12_BASE = [[0, 0, 0, 0], [0, 0, 2, 2], [0, 2, 3, 0], [0, 2, 0, 0]];
+  const T12_CAP = [[1, 1, 1, 0], [1, 2, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]];
+  (function () {
+    const sum = a => a.flat().reduce((x, y) => x + y, 0);
+    const max = T12_BASE.map((row, r) => row.map((v, c) => v + T12_CAP[r][c]));
+    if (sum(T12_BASE) !== 11 || sum(T12_CAP) !== 7 || sum(max) !== 18) throw new Error("개념탐구 2 계산 불일치");
+    const iso = isoStack(T12_BASE, 34, 30, 24, "t12");
+    const w = 640, hgt = 168;  // 그림 위쪽의 빈 격자 부분은 잘라내고, 오른쪽 빈 곳은 판서 그림 자리
+    entries["6-2s-u3-e2-exploration"] = {
+      prompt: P("오른쪽 쌓기나무 모양에서 뒤쪽에 쌓은 쌓기나무는 보이지 않을 수 있다. 사용된 쌓기나무의 개수가 될 수 있는 자연수를 모두 구하여라.")
+        + svg(`0 78 ${w} ${hgt}`, "세 개의 기둥(가운데가 가장 높음)과 그 뒤 낮은 두 칸이 보이는 쌓기나무 모양", iso.svg, w, "t12"),
+      answer: "11, 12, 13, 14, 15, 16, 17, 18",
+      solution: P("그림에서 보이는 쌓기나무는 2+2+3+2+2 = 11개이다. 뒤쪽의 앞 기둥에 가려져 보이지 않는 자리에는 가려지는 만큼 더 쌓을 수 있고, 가장 많이 쌓으면 모두 7개를 더 쌓는다. 따라서 가장 적을 때는 11개, 가장 많을 때는 11+7 = 18개이고, 가려진 자리에 1개씩 늘려 가며 쌓으면 그 사이의 개수도 모두 가능하다. 사용된 쌓기나무의 개수가 될 수 있는 수는 11, 12, 13, 14, 15, 16, 17, 18이다."),
+      contract: "finite-set"
+    };
+  })();
+
+  // 확인학습 7번: 쌓기나무 6개 + ①②③ 자리에 1·2·1개 더 쌓은 모양을 앞에서 본 모양
+  (function () {
+    const h = [[3, 0, 0], [1, 0, 0], [2, 0, 0]];       // 처음 쌓은 6개(뒤 → 앞)
+    const after = [[3, 2, 0], [1, 1, 1], [2, 0, 0]];   // ① 1개, ② 2개, ③ 1개를 더 쌓은 뒤
+    const front = frontView(after);
+    if (total(h) !== 6 || total(after) !== 10 || front.join() !== "3,2,1") throw new Error("확인학습 7번 계산 불일치");
+    const size = 34, ox = 26, oy = 40, n = 5, cell = 30, gx = 330, gy = 40;
+    const iso = isoStack(h, size, ox, oy, "p7");
+    const R = 3, hh = Math.sqrt(3) * size / 2, d = size / 2, baseY = oy + R * d + 3 * size;
+    const v = (x, y) => [ox + (x + y) * hh, baseY + (x - y) * d];
+    const tile = (x, y, no) => {
+      const pts = [v(x, y), v(x + 1, y), v(x + 1, y + 1), v(x, y + 1)].map(p => p.map(q => q.toFixed(1)).join(",")).join(" ");
+      const [cx, cy] = v(x + .5, y + .5);
+      return `<polygon points="${pts}" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` + text(cx.toFixed(1), (cy + 5).toFixed(1), no, 15);
+    };
+    const body = answered => iso.svg + tile(1, 1, "①") + tile(1, 2, "②") + tile(2, 1, "③")
+      + text(26, 40 + iso.height + 8, "앞", 15) + text(ox + iso.width + 14, 40 + iso.height + 8, "옆", 15)
+      + grid("front", gx, gy, n, n, cell, answered ? bottomFills(front, n) : []) + text(gx + n * cell / 2, gy - 10, "앞", 15);
+    const vb = `0 0 ${gx + n * cell + 30} ${Math.ceil(40 + iso.height + 24)}`;
+    entries["6-2s-u3-practice-7-original"] = {
+      prompt: P("다음 그림은 쌓기나무 6개를 쌓아 만든 모양이다. 쌓기나무를 ①번 자리에 1개, ②번 자리에 2개, ③번 자리에 1개를 더 쌓았다. 쌓은 모양을 앞에서 본 모양을 그려 보아라.")
+        + svg(vb, "쌓기나무 6개로 만든 모양, 바닥의 ①②③ 자리, 앞에서 본 모양을 그릴 빈 모눈", body(false), 640, "p7"),
+      answer: "앞에서 본 모양은 왼쪽부터 3층·2층·1층 (정답 그림 참고)",
+      answerVisual: svg(vb, "앞에서 본 모양: 왼쪽부터 3층, 2층, 1층", body(true), 640),
+      solution: P("처음 쌓은 6개에 ①번 자리 1개, ②번 자리 2개, ③번 자리 1개를 더 쌓으면 모두 10개이다. 앞에서 보면 세로줄마다 가장 높게 쌓인 쌓기나무만 보인다. 왼쪽 줄은 3층, 가운데 줄은 ②번 자리의 2층, 오른쪽 줄은 ③번 자리의 1층이므로 왼쪽부터 3층, 2층, 1층이다."),
+      contract: "multi-view-drawing"
+    };
+  })();
+
+  // 확인학습 14번: 위 2×2, 앞·옆이 모두 2칸×3층인 쌓기나무 모양이 몇 가지인가(돌려서 같은 것은 한 가지)
+  (function () {
+    const rot = m => [m[2], m[0], m[3], m[1]];
+    const cfgs = [];
+    for (const m of product([1, 2, 3], 4)) if (Math.max(m[0], m[1]) === 3 && Math.max(m[2], m[3]) === 3 && Math.max(m[0], m[2]) === 3 && Math.max(m[1], m[3]) === 3) cfgs.push(m);
+    const canon = m => { const all = []; let x = m; for (let k = 0; k < 4; k += 1) { all.push(x.join("")); x = rot(x); } return all.sort()[0]; };
+    const classes = new Set(cfgs.map(canon));
+    if (cfgs.length !== 17 || classes.size !== 6) throw new Error("확인학습 14번 계산 불일치");
+    const cell = 44, topX = 20, topY = 36, fx = 190, sx = 330;
+    // 본 모양 그림: 칸 선이 모두 실선인 직사각형(2칸 × 층 수)
+    const solid = (name, x, y, cols, rows) => {
+      let q = "";
+      for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) q += `<rect data-g="${name}" data-r="${r}" data-c="${c}" x="${x + c * cell}" y="${y + r * cell}" width="${cell}" height="${cell}" fill="none" stroke="${INK}" stroke-width="1.8"/>`;
+      return q;
+    };
+    const body = solid("top14", topX, topY, 2, 2) + text(topX + cell, topY + 3 * cell + 20, "위", 15)
+      + solid("front14", fx, topY, 2, 3) + text(fx + cell, topY + 3 * cell + 20, "앞", 15)
+      + arrowLeft(sx - 14, topY + 1.5 * cell, 26)
+      + solid("side14", sx, topY, 2, 3) + text(sx + cell, topY + 3 * cell + 20, "옆", 15);
+    entries["6-2s-u3-practice-14-original"] = {
+      prompt: P("쌓기나무를 차곡차곡 쌓은 입체를 위, 앞, 오른쪽 옆에서 본 모양이 각각 다음과 같다. 쌓기나무를 쌓은 모양이 다른 것은 모두 몇 가지인가? (단, 돌려 놓아 같은 것은 한 가지로 본다.)")
+        + svg(`0 0 ${sx + 2 * cell + 20} ${topY + 3 * cell + 150}`, "위에서 본 2×2칸 모양, 앞에서 본 2칸 3층 모양, 오른쪽 옆에서 본 2칸 3층 모양", body, 560, "p14"),
+      answer: "6가지",
+      solution: P("앞에서 본 모양과 옆에서 본 모양이 모두 2칸 3층이므로 위에서 본 2×2칸에 쌓은 수는 1, 2, 3 중 하나이고 앞쪽 줄·뒤쪽 줄·왼쪽 줄·오른쪽 줄마다 3이 적어도 하나 있어야 한다. 이런 쌓는 방법은 17가지이다. 돌려서 같은 것끼리 묶으면 3이 대각선 두 곳일 때 나머지 두 칸이 1·1, 2·2, 1·2인 3가지, 3이 세 곳일 때 나머지 한 칸이 1 또는 2인 2가지, 네 칸이 모두 3인 1가지로 모두 6가지이다."),
+      contract: "single-value"
+    };
+  })();
+
   function register() {
     root.HSE_TEXTBOOK_ORIGINALS = root.HSE_TEXTBOOK_ORIGINALS || {};
     return api;

@@ -134,11 +134,13 @@
     { sourceItemId: "6-2s-u2-e2-mission-6", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 사용자 원본 판독 확인: 각도와 답 상자를 사용자가 확정. 독립 계산(각 변화량 방법·전수 대입 두 방법)과 일치. 같은 문제는 심화판·경시판에서 찾지 못함." },
     { sourceItemId: "6-2s-u2-practice-31-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 점 이름·꼭짓점 위치를 원본 확대(zoom 10)로 확정(ㄱ 왼쪽 위, ㄴ 왼쪽 아래, ㄷ 오른쪽 아래, ㄹ 오른쪽 위, 색칠 삼각형은 ㄱ·ㄹ과 아랫변 위의 점). 높이 표시 앞자리는 필기 동그라미에 일부 가려 필기 계산줄로 확정. 그림은 원본과 나란히 대조(compare). 독립 계산(사다리꼴 공식·넓이 비 두 방법)과 필기 상자가 일치. 같은 문제는 심화판·경시판에서 찾지 못함." },
     { sourceItemId: "6-2s-u2-practice-32-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 점 이름과 두 삼각형 위치를 원본 확대로 확정. 그림은 원본과 나란히 대조(compare). 독립 계산(넓이에서 거꾸로·밑변 비 두 방법)과 필기 상자가 일치. 같은 문제는 심화판·경시판에서 찾지 못함." },
-    { sourceItemId: "6-2s-u2-practice-33-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 사용자 확인으로 그림 구조 확정(사다리꼴, 대각선 ㄴㄹ 위의 점 ㅁ, 선분 ㄱㄷ·ㅁㄷ·ㄱㅁ). 그림은 원본과 나란히 대조(compare). 독립 계산(넓이 빼기·좌표 대입 두 방법)과 필기 상자가 일치. 같은 문제는 심화판·경시판에서 찾지 못함." }
+    { sourceItemId: "6-2s-u2-practice-33-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 사용자 확인으로 그림 구조 확정(사다리꼴, 대각선 ㄴㄹ 위의 점 ㅁ, 선분 ㄱㄷ·ㅁㄷ·ㄱㅁ). 그림은 원본과 나란히 대조(compare). 독립 계산(넓이 빼기·좌표 대입 두 방법)과 필기 상자가 일치. 같은 문제는 심화판·경시판에서 찾지 못함." },
+    { sourceItemId: "6-2s-u2-practice-15-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "ordered-list", reason: releasedReason + " 칸 채우기 형식: 인쇄된 수와 빈칸 위치를 원본 확대로 구분해 등록했고, 독립 계산과 책의 필기가 일치함. 같은 문제는 경시판에서 찾지 못함." },
+    { sourceItemId: "6-2s-u2-practice-16-original", candidateTypeId: null, sourceReadable: true, verified: true, independent: true, handwriting: "match", contract: "single-value", reason: releasedReason + " 사용자 원본 판독 확인: 필기에 가려진 나누는 수의 앞자리를 사용자가 확인. 인쇄된 수와 빈칸 위치를 구분해 등록했고, 독립 계산과 책의 필기가 일치함." },
   ];
   const integrityPatch = {};
   function apply() {
-    if (items.length !== 123 || new Set(items.map(item => item.sourceItemId)).size !== 123) throw new Error("Sonnet2 U2 검수 묶음은 123개 문항이어야 합니다.");
+    if (items.length !== 125 || new Set(items.map(item => item.sourceItemId)).size !== 125) throw new Error("Sonnet2 U2 검수 묶음은 125개 문항이어야 합니다.");
     for (const item of items) if (!originals[item.sourceItemId]) throw new Error(`원문 누락: ${item.sourceItemId}`);
     const semester = root.HSE_CURRICULUM?.semesters.find(item => item.id === "6-2");
     if (!semester) throw new Error("6-2 실력 Sonnet2 U2 검수는 6-2 교육과정 뒤에 불러와야 합니다.");

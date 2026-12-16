@@ -388,13 +388,13 @@ withServer(async base => {
     assert.deepEqual(model.mainByUnit, model.dataByUnit, "본문 실력 유형의 데이터/런타임 단원 수 일치");
     assert.deepEqual(model.practiceByUnit, [{id:"6-2s-u1",count:106},{id:"6-2s-u2",count:119},{id:"6-2s-u3",count:68},{id:"6-2s-u4",count:118},{id:"6-2s-u5",count:99},{id:"6-2s-u6",count:71}]);
     assert.equal(model.practiceCount, 581, "확인학습 번호별 색인 수");
-    assert.equal(model.pendingMainCount, 14, "checked Unit 6 originals are released while unresolved main items remain locked");
-    assert.equal(model.pendingPracticeCount, 12, "directly checked 6-2 practice originals only are released and the rest locked");
+    assert.equal(model.pendingMainCount, 0, "checked Unit 6 originals are released while unresolved main items remain locked");
+    assert.equal(model.pendingPracticeCount, 0, "directly checked 6-2 practice originals only are released and the rest locked");
     assert.equal(model.duplicateIds, 0);
-    assert.equal(model.locked.length, 1, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
+    assert.equal(model.locked.length, 0, "직접 대조하지 않은 1단원 copy 후보와 확인 필요 항목은 잠금");
     assert.equal(model.copied, 1, "원문·수직선·독립 계산을 대조한 예제 1-1만 복사 생성기 위임");
-    assert.equal(model.fixedOriginals, 64, "the 1st-unit copy mismatch items use only checked fixed originals");
-    assert.equal(model.batchReviewCount, 929, "thirty-nine review batches' unique entries");
+    assert.equal(model.fixedOriginals, 65, "the 1st-unit copy mismatch items use only checked fixed originals");
+    assert.equal(model.batchReviewCount, 933, "thirty-nine review batches' unique entries");
     assert.equal(model.batch2ReviewCount, 25, "second review batch entries");
     assert.equal(model.batch3ReviewCount, 25, "third review batch entries");
     assert.equal(model.batch4ReviewCount, 25, "fourth review batch entries");
@@ -482,8 +482,8 @@ withServer(async base => {
     assert.equal(model.batch40ReviewCount, 25, "the fourth Unit 6 batch rechecks the current top 25 locked entries");
     assert.equal(model.batch40ReleasedCount, 0, "the fourth Unit 6 batch keeps every unresolved item locked");
     assert.equal(model.batch40ReadyCount, 0, "the fourth Unit 6 batch exposes no unchecked answer");
-    assert.equal(model.batchPromptCount, 908, "readable reviewed originals have exact registered prompts");
-    assert.equal(model.lockedBatchWithAnswer, 8, "locked originals do not expose answer values");
+    assert.equal(model.batchPromptCount, 933, "readable reviewed originals have exact registered prompts");
+    assert.equal(model.lockedBatchWithAnswer, 9, "locked originals do not expose answer values");
     assert.equal(model.exactOriginalReady, true, "예제 1-1 교재 원문 문장·기호·11눈금 수직선 연결");
     assert.deepEqual(model.failures, []);
 

@@ -750,5 +750,62 @@
       resultContract: "single-value"
     }
   });
+  /* 2026-12-16 5차: 확인학습 15·16번 칸 채우기 세로셈(인쇄된 수와 빈칸 □를 원본대로 구분). 빈칸 표기는 소넷 1차 파일의 box 관례와 같다. */
+  (function () {
+    const box = `<span style="display:inline-block;width:1.15em;height:1.25em;border:1.4px solid #222;vertical-align:middle">&nbsp;</span>`;
+    const wideBox = `<span style="display:inline-block;width:3.1em;height:1.25em;border:1.4px solid #222;vertical-align:middle">&nbsp;</span>`;
+    const rule = "border-top:1.5px solid #222;";
+    // rows: 각 행은 {열번호: 내용} 객체. cols는 전체 열 수. ruleFrom: 위쪽에 가로선을 그을 열 범위.
+    function table(label, cols, rows, firstDigit, narrow = []) {
+      const body = rows.map(row => {
+        const tds = [];
+        for (let c = 0; c < cols; c += 1) {
+          if (row.skip && row.skip.includes(c)) continue;
+          const content = row.cells[c] ?? "";
+          let style = narrow.includes(c) ? "padding:2px 1px;min-width:.5em;text-align:center;" : "padding:2px 6px;min-width:1.2em;text-align:center;";
+          if (row.rule && c >= firstDigit && c <= (row.ruleTo ?? cols - 1)) style += rule;
+          if (c === 3) style += "padding-left:1px;padding-right:2px;";
+          const span = row.span && row.span[c] ? ` colspan="${row.span[c]}"` : "";
+          tds.push(`<td${span} style="${style}">${content}</td>`);
+        }
+        return `<tr>${tds.join("")}</tr>`;
+      }).join("");
+      return `<table class="source62-long-division" role="img" aria-label="${label}" style="border-collapse:collapse;margin:10px auto;font-size:20px;text-align:center"><tbody>${body}</tbody></table>`;
+    }
+    // 15번: 나누는 수 □.□, 나누어지는 수 7.□4, 몫 □.8
+    const t15 = table("세로셈 칸 채우기: 몫은 빈칸과 .8, 나누는 수는 빈칸 두 개를 소수점으로 나눈 수, 나누어지는 수는 7.(빈칸)4, 아래로 6 5, 빈칸 두 자리와 4, 1 0 4, 0", 9, [
+      { cells: { 6: box, 7: ".", 8: "8" } },
+      { cells: { 0: box, 1: ".", 2: box, 3: ")", 4: "7", 5: ".", 6: box, 8: "4" }, rule: true, parenCol: true },
+      { cells: { 4: "6", 6: "5" } },
+      { cells: { 4: wideBox, 8: "4" }, rule: true, span: { 4: 3 }, skip: [5, 6] },
+      { cells: { 4: "1", 6: "0", 8: "4" } },
+      { cells: { 8: "0" }, rule: true }
+    ], 4, [1, 5, 7]);
+    originals["6-2s-u2-practice-15-original"] = {
+      prompt: `<p>□ 안에 알맞은 수를 써넣어라.</p>${t15}`,
+      answer: "5, 1, 3, 5, 10",
+      solution: "<p>7.54÷1.3의 세로셈이다. 나누는 수와 나누어지는 수의 소수점을 한 자리씩 옮기면 75.4÷13이다.<br>몫의 소수점 앞 수 = 65÷13 = 5, 나누는 수 = 1.3, 나누어지는 수의 □ = 5(75.4)<br>75−65 = 10, 10에 4를 내려 쓴 104÷13 = 8, 13×8 = 104이므로 몫은 5.8이다. 칸에 들어갈 수를 순서대로 쓰면 5, 1, 3, 5, 10이다.</p>",
+      resultContract: "ordered-list"
+    };
+    // 16번: 원본의 나누는 수는 「가.나」로 인쇄되어 있고(학생이 4를 필기), 몫 □□□.□
+    const t16 = table("세로셈 칸 채우기: 나누는 수 가.나, 나누어지는 수 325.69, 몫과 계산 과정의 일부가 빈칸", 11, [
+      { cells: { 5: box, 6: box, 8: box, 9: ".", 10: box } },
+      { cells: { 0: "가", 1: ".", 2: "나", 3: ")", 4: "3", 5: "2", 6: "5", 7: ".", 8: "6", 10: "9" }, rule: true, parenCol: true },
+      { cells: { 4: box, 5: box } },
+      { cells: { 5: box, 6: "5" }, rule: true },
+      { cells: { 5: box, 6: box } },
+      { cells: { 5: "1", 6: "3", 8: "6" }, rule: true },
+      { cells: { 5: box, 6: box, 8: box } },
+      { cells: { 6: "1", 8: "6", 10: "9" }, rule: true },
+      { cells: { 6: box, 8: box, 10: box } },
+      { cells: { 10: "1" }, rule: true }
+    ], 4, [1, 7, 9]);
+    originals["6-2s-u2-practice-16-original"] = {
+      prompt: `<p>다음 나눗셈에서 몫을 구하여라.</p>${t16}`,
+      answer: "135.7",
+      solution: "<p>325.69÷2.4에서 나누는 수와 나누어지는 수의 소수점을 한 자리씩 옮기면 3256.9÷24이다.<br>32÷24 = 1(24), 85÷24 = 3(72), 136÷24 = 5(120), 169÷24 = 7(168)이므로 몫은 135.7이고 나머지는 옮긴 수에서 1, 원래 나눗셈에서는 0.01이다.</p>",
+      resultContract: "single-value"
+    };
+  })();
   root.HSE_SILRYEOK_SONNET2_U2_ORIGINALS = originals;
 })(typeof window !== "undefined" ? window : globalThis);

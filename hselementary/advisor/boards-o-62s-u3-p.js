@@ -1594,6 +1594,96 @@
       answerStep: { ops: [...upShade, ...all], hl: ['최소한 몇 개인가'] }
     };
   };
+  // ---- 2026-12-16 5차: 개념탐구 2, 확인학습 7·14번 ----
+  const mini = (x0, y0, n, cell, col = B, w = 1.5) => {
+    const d = [];
+    for (let k = 0; k <= n; k += 1) d.push(`M${x0} ${y0 + k * cell}H${x0 + n * cell}`, `M${x0 + k * cell} ${y0}V${y0 + n * cell}`);
+    return path(d.join(''), col, w);
+  };
+  const numIn = (x0, y0, cell, r, c, s, col = B, size = 13) => hand(x0 + c * cell + cell / 2, y0 + r * cell + cell / 2 + 5, s, col, size);
+
+  ORIG['6-2s-u3-t12'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 't12'), iso = isoOf(svg, 't12');
+    if (!iso || !hasText(prompt, '뒤쪽에 쌓은 쌓기나무는 보이지 않을 수 있다') || !compact(question?.answer).includes('1112131415161718')) return null;
+    const base = [[0, 0, 0, 0], [0, 0, 2, 2], [0, 2, 3, 0], [0, 2, 0, 0]];
+    const cap = [[1, 1, 1, 0], [1, 2, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]];
+    const total = a => a.flat().reduce((x, y) => x + y, 0);
+    if (Number(svg.querySelector('g[data-iso="t12"]').getAttribute('data-cube-count')) !== 11 || total(base) !== 11 || total(cap) !== 7) return null;
+    const cell = 30, ys = 112, xs = [245, 375, 505];
+    const ttl = ['가려진 자리', '가장 적을 때', '가장 많을 때'];
+    const tables = xs.flatMap((x0, i) => [mini(x0, ys, 4, cell), hand(x0 + 2 * cell, ys - 8, ttl[i], B, 13)]);
+    const vis = xs.map(x0 => base.flatMap((row, r) => row.map((v, c) => (v ? numIn(x0, ys, cell, r, c, v, B, 15) : null))).filter(Boolean));
+    const hidden = (x0, withNum) => cap.flatMap((row, r) => row.map((v, c) => {
+      if (!v) return [];
+      const box = { x: x0 + c * cell, y: ys + r * cell, w: cell, h: cell };
+      return withNum ? [numIn(x0, ys, cell, r, c, withNum === 'cap' ? v : base[r][c] + v, R, 15)] : shade(box, R);
+    })).flat();
+    const maxAll = base.flatMap((row, r) => row.map((v, c) => (v + cap[r][c] ? [r, c, v + cap[r][c]] : null))).filter(Boolean);
+    return {
+      given: ['쌓기나무 모양 그림(뒤쪽은 보이지 않을 수 있음)'],
+      ask: '사용된 쌓기나무의 개수가 될 수 있는 수',
+      steps: [
+        st('그림에서 보이는 쌓기나무를 세어 맨 위 면에 써요.', '보이는 쌓기나무 = 2+2+3+2+2 = 11개', numAt(iso, base, (r, c, n) => n, B, 13), [], ''),
+        st('위에서 본 모양에 그 수를 쓰고, 앞의 높은 쌓기나무에 가려져 보이지 않는 뒤쪽 칸을 칠해요.', '가려진 자리 = 뒤쪽 6칸 (빨간 칸)', [...tables.slice(0, 2), ...vis[0], ...hidden(xs[0], false)], [], ''),
+        st('가려진 칸마다 가려지는 만큼 더 쌓을 수 있어요. 가운데 3층 기둥 바로 뒤 칸은 2개까지예요.', '더 쌓을 수 있는 개수 = 1+1+1+1+2+1 = 7개', [...tables.slice(0, 2), ...vis[0], ...hidden(xs[0], 'cap')], [], ''),
+        st('가장 적게 쌓으려면 안 보이는 칸을 비워 둬요.', '가장 적을 때 = 2+2+3+2+2 = 11개', [...tables.slice(2, 4), ...vis[1]], [], ''),
+        st('가장 많게 쌓으려면 가려지는 칸을 모두 채워요.', '가장 많을 때 = 11+7 = 18개', [...tables.slice(4, 6), ...vis[2], ...hidden(xs[2], 'sum')], [], ''),
+        st('가려진 칸에 1개씩 더하면 11개와 18개 사이의 수도 모두 만들 수 있어요.', '될 수 있는 개수 = 11, 12, 13, 14, 15, 16, 17, 18', [], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  ORIG['6-2s-u3-practice-7-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p7'), iso = isoOf(svg, 'p7');
+    if (!iso || !hasText(prompt, '쌓기나무 6개를 쌓아 만든 모양', '더 쌓았다') || !compact(question?.answer).includes('3층·2층·1층')) return null;
+    if (Number(svg.querySelector('g[data-iso="p7"]').getAttribute('data-cube-count')) !== 6 || gridCells(svg, 'front').length !== 25) return null;
+    const h = [[3, 0, 0], [1, 0, 0], [2, 0, 0]];
+    const tiles = [[1, 1, '+1'], [1, 2, '+2'], [2, 1, '+1']].map(([x, y, s]) => { const [px, py] = iso.v(x + .5, y + .5, 0); return hand(px + 38, py + 5, s, R, 14); });
+    const front = [3, 2, 1];
+    const under = front.map((v, c) => { const b = cellBox(svg, 'front', 4, c); return b ? hand(b.cx, b.y + b.h + 16, v, B, 15) : null; }).filter(Boolean);
+    const answer = shadeCells(svg, 'front', bottomCells(front, 5));
+    return {
+      given: ['쌓기나무 6개로 만든 모양', '①번 1개, ②번 2개, ③번 1개를 더 쌓음'],
+      ask: '쌓은 모양을 앞에서 본 모양',
+      steps: [
+        st('처음 쌓은 쌓기나무가 몇 개씩인지 맨 위 면에 써요.', '처음 쌓은 개수 = 3+1+2 = 6개', numAt(iso, h, (r, c, n) => n, B, 14), [], ''),
+        st('①, ②, ③ 자리에 더 쌓은 개수를 써요.', '더 쌓은 개수 = ① 1개 + ② 2개 + ③ 1개 = 4개', tiles, [], ''),
+        st('앞에서 보면 세로줄마다 가장 높게 쌓인 쌓기나무만 보여요. 줄마다 높이를 써요.', '앞에서 본 높이 = 왼쪽부터 3칸, 2칸, 1칸', [...tiles, ...under], [], ''),
+        st('높이만큼 칸을 칠해 앞에서 본 모양을 그려요.', '앞에서 본 모양 = 왼쪽부터 3층·2층·1층', [...under, ...answer], [], '')
+      ],
+      answerStep: { ops: [...under, ...answer], hl: [] },
+      answerInPrompt: true,
+      boardAnswer: '앞에서 본 모양을 빈 모눈에 직접 그리기'
+    };
+  };
+
+  ORIG['6-2s-u3-practice-14-original'] = ({ question, prompt }) => {
+    const svg = svgOf(prompt, 'p14');
+    if (!svg || !hasText(prompt, '돌려 놓아 같은 것은 한 가지로 본다') || compact(question?.answer) !== '6가지') return null;
+    if (gridCells(svg, 'top14').length !== 4 || gridCells(svg, 'front14').length !== 6 || gridCells(svg, 'side14').length !== 6) return null;
+    const above = name => [0, 1].map(c => { const b = cellBox(svg, name, 0, c); return b ? hand(b.cx, b.y - 8, 3, B, 15) : null; }).filter(Boolean);
+    const qs = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([r, c]) => { const b = cellBox(svg, 'top14', r, c); return b ? hand(b.cx, b.cy + 6, '?', R, 16) : null; }).filter(Boolean);
+    const cell = 22, y0 = 214, x0 = i => 16 + i * 72;
+    const mats = [[3, 1, 1, 3], [3, 2, 2, 3], [3, 1, 2, 3], [3, 3, 1, 3], [3, 3, 2, 3], [3, 3, 3, 3]];
+    const draw = idx => idx.flatMap(i => [mini(x0(i), y0, 2, cell, B), ...mats[i].map((v, k) => numIn(x0(i), y0, cell, k >> 1, k & 1, v, v === 3 ? R : B, 14)), hand(x0(i) + cell, y0 + 2 * cell + 17, String(i + 1), B, 13)]);
+    const g1 = draw([0, 1, 2]), g2 = draw([3, 4]), g3 = draw([5]);
+    return {
+      given: ['위에서 본 모양(2×2칸)', '앞에서 본 모양과 옆에서 본 모양(모두 2칸 3층)', '돌려서 같은 것은 한 가지'],
+      ask: '쌓기나무를 쌓은 모양이 다른 것의 수',
+      steps: [
+        st('앞에서 본 모양은 두 줄 모두 3층이에요. 줄마다 가장 높은 칸이 3개예요.', '앞에서 본 높이 = 왼쪽 줄 3개, 오른쪽 줄 3개', above('front14'), [], ''),
+        st('옆에서 본 모양도 두 줄 모두 3층이에요.', '옆에서 본 높이 = 앞쪽 줄 3개, 뒤쪽 줄 3개', [...above('front14'), ...above('side14')], [], ''),
+        st('위의 네 칸에는 1, 2, 3개가 쌓일 수 있어요. 가로줄과 세로줄마다 3개인 칸이 꼭 하나는 있어야 해요.', '이런 쌓는 방법 = 17가지 → 돌려서 같은 것끼리 묶어서 세요', qs, [], ''),
+        st('3이 대각선으로 두 곳일 때, 나머지 두 칸을 정해요.', '3이 대각선 2곳 = 나머지 1·1, 2·2, 1·2 → 3가지', g1, [], ''),
+        st('3이 세 곳일 때, 남은 한 칸을 정해요.', '3이 3곳 = 남은 한 칸 1 또는 2 → 2가지', [...g1, ...g2], [], ''),
+        st('3이 네 곳일 때는 모두 3이에요.', '3이 4곳 = 모두 3 → 1가지', [...g1, ...g2, ...g3], [], ''),
+        st('경우를 모두 더해요.', '다른 모양 = 3+2+1 = 6가지', [...g1, ...g2, ...g3], ['몇 가지인가'], '')
+      ],
+      answerStep: { ops: [...g1, ...g2, ...g3], hl: ['몇 가지인가'] }
+    };
+  };
+
 // @@4CHA-END
 
 })(window);

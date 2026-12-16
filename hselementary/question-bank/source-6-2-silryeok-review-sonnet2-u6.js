@@ -14,10 +14,9 @@
 
   const userConfirmedIds = new Set(["6-2s-u6-practice-13-original", "6-2s-u6-practice-39-original", "6-2s-u6-practice-40-original", "6-2s-u6-practice-42-original", "6-2s-u6-practice-44-original", "6-2s-u6-practice-47-original", "6-2s-u6-practice-52-original", "6-2s-u6-practice-54-original", "6-2s-u6-practice-65-original", "6-2s-u6-practice-67-original", "6-2s-u6-practice-71-original", "6-2s-u6-e1-example-3"]);
   const userConfirmedReason = "사용자 원본 판독 확인: 사용자가 원본 그림과 지문을 직접 보고 읽기를 정했고, 그에 맞춰 원문·그림을 등록해 독립 계산으로 확인했습니다. 공식 출판사 답안지는 미확인.";
-  const lockedReasons = {
-    "6-2s-u6-practice-4-original": "확인 필요: 입체도형이 원기둥이 아닌 이유를 문장으로 설명하는 서술형 응답이라 응답 형식이 정해지지 않아 잠금을 유지합니다."
-  };
+  const lockedReasons = {};
   const reasonById = {
+    "6-2s-u6-practice-4-original": "서술형 문항이라 사용자가 모범 답으로 열기로 확인했습니다. 책의 필기와 같은 취지로 원기둥의 조건(두 밑면이 평행하고 합동)을 써서 「예시 답」으로 등록했고 자동 채점은 하지 않습니다. 그림은 원본과 나란히 대조했습니다. 공식 출판사 답안지는 미확인.",
     "6-2s-u6-e3-exploration": "실력 원본의 인쇄 그림·지문을 다시 읽고, 같은 문제가 있는 심화 판의 필기 답, 독립 계산(두 가지 방법)이 모두 일치해 원문 고정으로 등록·활성화했습니다. 공식 출판사 답안지는 미확인.",
     "6-2s-u6-e3-example-1": "그림 답(회전체의 겨냥도): 인쇄된 색칠 평면도형을 평행사변형으로 읽어 회전체의 모양을 정했고 책의 필기 그림과 일치해 그림 응답으로 등록·활성화했습니다. 다른 판에 같은 문제가 없습니다. 공식 출판사 답안지는 미확인.",
     "6-2s-u6-e3-example-3": "책의 필기 답이 독립 계산과 달라 원문에 맞는 다른 읽기가 있는지 확인했으나 없었고, 필기 줄의 계산 실수(홈을 빼지 않고 한쪽 면만 계산)를 짚었습니다. 독립 계산을 두 가지 방법으로 확인해 원문 고정으로 등록·활성화했습니다. 다른 판에 같은 문제가 없습니다. 공식 출판사 답안지는 미확인.",
