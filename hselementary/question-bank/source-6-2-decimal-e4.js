@@ -220,12 +220,12 @@
       designs: ["four-truncated-tenths-quotients-given", "source-four-remainders-and-descending-order", "reconstruct-first-dividend-before-four-remainders"], steps: [5, 9, 10],
       source: source(25, { expressions: [["3.5", "2.9"], ["12.28", "0.15"], ["15.01", "5.31"], ["8.8", "6.23"]], decimalPlaces: 1 }, "소수 첫째 자리까지 구한 나머지가 큰 순서", "ㄷ, ㄹ, ㄱ, ㄴ", "ㄷ, ㄹ, ㄱ, ㄴ"),
       build(pairs, level) {
-        const labels = ["ㄱ", "ㄴ", "ㄷ", "ㄹ"], results = pairs.map(([a, d]) => divide(unit(a), unit(d), 1));
+        const labels = ["㉠", "㉡", "㉢", "㉣"], results = pairs.map(([a, d]) => divide(unit(a), unit(d), 1));
         check(new Set(results.map(result => result.remainderText)).size === 4, "나머지가 같으면 순서를 하나로 정할 수 없습니다.");
         const ordered = labels.map((label, index) => ({ label, index, remainder: results[index].remainder })).sort((a, b) => a.remainder > b.remainder ? -1 : 1);
         const expressions = pairs.map(([a, d], index) => [labels[index], math(`${level === 2 && index === 0 ? `(${fmt(unit(a) - unit("0.5"))}+0.5)` : a}÷${d}${level === 0 ? `=${results[index].quotient} … □` : ""}`)]);
-        const prompt = `다음 나눗셈의 몫을 소수 첫째 자리까지 구했을 때, 나머지가 큰 순서대로 기호를 쓰세요.${table(expressions, "problem")}`;
-        const reconstruction = level === 2 ? `ㄱ의 나누어지는 수는 ${math(`${fmt(unit(pairs[0][0]) - unit("0.5"))}+0.5=${pairs[0][0]}`)}입니다. ` : "";
+        const prompt = `다음 나눗셈의 몫을 소수 첫째 자리까지 구했을 때, 나머지가 큰 순서대로 기호를 쓰세요.<div class="source62-e4-problem-grid" data-phase="problem" style="display:grid;grid-template-columns:1fr 1fr;gap:.4em 1.5em;margin:.6em 0">${expressions.map(([label, value]) => `<div><span>${label}</span> ${value}</div>`).join("")}</div>`;
+        const reconstruction = level === 2 ? `㉠의 나누어지는 수는 ${math(`${fmt(unit(pairs[0][0]) - unit("0.5"))}+0.5=${pairs[0][0]}`)}입니다. ` : "";
         const answer = ordered.map(item => item.label).join(", ");
         const calculations = pairs.map(([a, d], index) => `${labels[index]}의 몫은 ${results[index].quotient}이며, 나머지는 ${math(`${a}-${d}×${results[index].quotient}`)}으로 계산하여 ${results[index].remainderText}입니다.`).join(" ");
         return { prompt, answer, solution: `${reconstruction}${calculations}나머지를 큰 순서대로 비교하면 ${answer}입니다.`,

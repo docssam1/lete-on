@@ -51,9 +51,9 @@
     return `<svg class="geometry-diagram e6-geometry" viewBox="0 0 640 405" role="img" aria-label="세 계단 위에서 세 번 튀는 공의 높이" data-source-item="${IDS[0]}" data-phase="${solved ? "answer" : "problem"}" data-model="stair-bounce" data-pool="${pool}" data-height-datum="lowest-floor">
       <path data-owner-id="stairs" d="${stair}"/><path data-owner-id="initial-drop" d="${path}"/>${arcPaths}
       <circle cx="${p.x}" cy="${coord(p.y)}" r="5" fill="#fff"/>
-      ${dimension(100, p.y, end.y, "initial-height")}${text(45, (p.y + end.y) / 2, `${initial}cm`, "initial-height")}
-      ${line(peak.x, peak.y, 575, peak.y, "third-height", true)}${dimension(575, peak.y, 331, "third-height")}
-      ${text(548, peak.y - 20, `${third}cm`, "third-height")}${stepLabels}
+      ${line(p.x, p.y, p.x, end.y, "initial-height", true)}<path class="e6-right-angle" data-owner-id="initial-right-angle" d="M${p.x},${coord(end.y - 8)} H${p.x + 8} V${coord(end.y)}"/>${text(70, (p.y + end.y) / 2, `${initial}cm`, "initial-height")}
+      ${line(peak.x, peak.y, peak.x, 331, "third-height", true)}${text(peak.x - 40, peak.y - 14, `${third}cm`, "third-height")}
+      ${[245, 365, 420].map((edgeX, i) => { const yy = i === 2 ? 331 : m.y(m.floors[i + 1]); return `<path class="e6-right-angle" data-owner-id="step-right-angle-${i + 1}" d="M${edgeX},${coord(yy - 8)} H${edgeX + 8} V${coord(yy)}"/>`; }).join("")}${stepLabels}
     </svg>`;
   }
   function pondFacts(d) {

@@ -24,6 +24,8 @@ const sh=q=>q[1]===1?String(q[0]):(q[0]<q[1]?ff(q[0],q[1]):mx(Math.floor(q[0]/q[
 const im=q=>q[1]===1?String(q[0]):ff(q[0],q[1]);
 const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const P=a=>a.map(x=>x.startsWith('<')?x:'<p>'+x+'</p>').join('');
+// 원본의 테두리 상자
+const BX=h=>`<div class="source62-orig-box" style="border:1.4px solid #222;padding:.45em .9em;margin:.5em 0">${h}</div>`;
 
 // ---------- 그림 도우미 ----------
 const S='stroke:#222;stroke-width:1.4px';
@@ -48,9 +50,9 @@ function e1(a,b,c,d,p,q,r,s,t){
  const A=Q(a,b),C=Q(c,d),R=div(A,C),x=sub(p,q),y=div(div(r,s),t),ans=div(x,y);
  const fa=ff(a,b),fc=ff(c,d);
  return {
-  prompt:P([`(1) ${fa} ÷ ${fc} = ${fa} × ${ff(d,c)}인 까닭을 설명해 보세요.`,
-   `(2) ${fa} ÷ ${fc} = ${im(R)}임을 이용하여 짧은 이야기 문제를 만들어 보세요.`,
-   `(3) (${im(p)} − ${im(q)}) ÷ (${im(r)} ÷ ${im(s)} ÷ ${im(t)})를 계산해 보세요.`]),
+  prompt:BX(P([`(1) ${fa} ÷ ${fc} = ${fa} × ${ff(d,c)}인 이유를 설명하세요.`,
+   `(2) ${fa} ÷ ${fc} = ${im(R)}를 이용하여 짧은 글짓기를 해 보세요.`,
+   `(3) (${im(p)} − ${im(q)}) ÷ (${im(r)} ÷ ${im(s)} ÷ ${im(t)})를 계산하세요.`])),
   answer:`(1) 페인트 ${fc} L로 벽 ${fa} m²를 칠한다고 하면, 페인트 ${ff(1,d)} L로는 ${fa} ÷ ${c} (m²)를 칠하고, 페인트 1 L로는 그 ${d}배를 칠합니다. 따라서 ${fa} ÷ ${fc} = ${fa} × ${ff(1,c)} × ${d} = ${fa} × ${ff(d,c)}입니다. `+
    `(2) 예: 페인트 ${fc} L로 벽 ${fa} m²를 칠할 수 있을 때, 페인트 1 L로 칠할 수 있는 벽의 넓이는 ${fa} ÷ ${fc} = ${im(R)} (m²)입니다. (3) ${sh(ans)}`,
   solution:ol([`(1) ${fc}는 ${ff(1,d)}이 ${c}개인 수입니다. 페인트 ${fc} L로 벽 ${fa} m²를 칠한다고 생각하면, 페인트 ${ff(1,d)} L로 칠하는 넓이는 ${fa} ÷ ${c} = ${fa} × ${ff(1,c)} (m²)입니다.`,
@@ -88,7 +90,7 @@ function e3(p,q,r,s,cards){
 function m52(a,b,avg){ // 국어 = 수학×a, 과학 = 국어×b
  const c=mul(a,b),sum=add(add(Q(1),a),c),tot=avg*3,ans=div(Q(tot),sum);
  return {prompt:P([`다음은 민아의 국어, 수학, 과학 점수에 대한 설명입니다. 세 과목 점수의 평균이 ${avg}점일 때 수학 점수는 몇 점인지 구해 보세요.`,
-   `<ul><li>국어 점수는 수학 점수의 ${sh(a)}배입니다.</li><li>과학 점수는 국어 점수의 ${sh(b)}배입니다.</li></ul>`]),
+   BX(`<ul style="margin:0;padding-left:1.2em"><li>국어 점수는 수학 점수의 ${sh(a)}배입니다.</li><li>과학 점수는 국어 점수의 ${sh(b)}배입니다.</li></ul>`)]),
   answer:sh(ans)+'점',
   solution:ol([`세 과목 점수의 합은 ${avg} × 3 = ${tot}(점)입니다.`,
    `수학 점수를 □점이라 하면 국어 점수는 □ × ${sh(a)}, 과학 점수는 □ × ${sh(a)} × ${sh(b)} = □ × ${im(c)}입니다.`,
@@ -105,7 +107,7 @@ function m53(r,s1,w,s2,T){ // 장미 = 카네이션×r
    `장미는 ${sh(C)} × ${sh(r)} = ${sh(R)}(송이)이므로 처음 있던 꽃은 모두 ${sh(C)} + ${sh(R)} = ${sh(tot)}(송이)입니다.`])};}
 function m54(a,b,A,c,d){
  const k1=mul(a,b),O=div(Q(A),k1),k2=mul(c,d),ans=mul(O,k2);
- return {prompt:P([`직사각형 모양의 땅이 있습니다. 이 땅의 가로를 ${sh(a)}배로 줄이고 세로를 ${sh(b)}배로 늘이면 넓이가 ${A} m²가 됩니다. 처음 땅의 가로를 ${sh(c)}배로 줄이고 세로를 ${sh(d)}배로 늘이면 넓이는 몇 m²인가요?`]),
+ return {prompt:P([`직사각형 모양의 땅이 있습니다. 이 땅의 가로를 ${sh(a)}배로 줄이고 세로를 ${im(b)}배로 늘이면 넓이가 ${A} m²가 됩니다. 처음 땅의 가로를 ${sh(c)}배로 줄이고 세로를 ${im(d)}배로 늘이면 넓이는 몇 m²인가요?`]),
   answer:sh(ans)+' m²',
   solution:ol([`가로를 ${sh(a)}배, 세로를 ${sh(b)}배 하면 넓이는 ${im(a)} × ${im(b)} = ${im(k1)}(배)가 됩니다.`,
    `처음 땅의 넓이는 ${A} ÷ ${im(k1)} = ${A} × ${im(inv(k1))} = ${sh(O)} (m²)입니다.`,

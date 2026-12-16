@@ -162,14 +162,14 @@ const solvePrompt = (source, prompt, level) => {
     branches.push(perLiter ? "one-litre-distance-given" : "sample-fuel-and-distance", twoDays ? "two-day-distance-sum" : "single-target-distance");
   } else if (source.suffix === "example-3") {
     unitStep = 1n;
-    assert.match(prompt, /각각 따로 틀어/, "두 수도의 관찰은 각각 따로 잰 것");
-    assert.match(prompt, /각 수도꼭지에서 1초 동안 나오는 물의 양이 일정/, "각 수도에서 일정하게 물이 나옴");
-    const samples = read(prompt, regex(`㉮에서는\\s*${CLOCK} 동안\\s*${N}\\s*L, ㉯에서는\\s*${CLOCK} 동안\\s*${N}\\s*L의 물`));
+    assert.match(prompt, /㉮ 수도와 ㉯ 수도에서/, "두 수도의 관찰은 각각 따로 잰 것");
+    assert.match(prompt, /1(?:초|분) 동안 나오는 물의 양이 각각 일정/, "각 수도에서 일정하게 물이 나옴");
+    const samples = read(prompt, regex(`${CLOCK} 동안\\s*${N}\\s*L의 물이 나오는 ㉮ 수도와\\s*${CLOCK} 동안\\s*${N}\\s*L의 물이 나오는 ㉯ 수도`));
     facts.timeA = seconds(samples[1]); facts.volumeA = decimal(samples[2]);
     facts.timeB = seconds(samples[3]); facts.volumeB = decimal(samples[4]);
     assert.equal(samples[1].includes("분"), level !== 0, "㉮의 분·초 변환은 기준부터 필요");
     assert.equal(samples[3].includes("분"), level !== 0, "㉯의 분·초 변환은 기준부터 필요");
-    const emptyGoal = read(prompt, regex(`함께 틀어\\s*${N}\\s*L의 물을 받으려면`), false);
+    const emptyGoal = read(prompt, regex(`동시에 틀어서\\s*${N}\\s*L의 물을 받으려면`), false);
     const initial = read(prompt, regex(`처음에\\s*${N}\\s*L의 물이 들어 있는 (?:수조|물통)`), false);
     const final = read(prompt, regex(`(?:수조|물통)에 든 물이\\s*${N}\\s*L에 이를 때까지`), false);
     assert.equal(Boolean(initial), level === 2, "어려움에서만 처음 물 조건");

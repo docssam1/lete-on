@@ -108,8 +108,9 @@ for (const difficulty of [-1, 0, 1]) for (let seed = 1; seed <= 1500; seed += 1)
   check(evidence.kind === "equal-package-maximum-sale-remainder" && evidence.contract === "ordered-tuple" && evidence.answerOrder === "maximum-sale,remainder-mass" && evidence.candidateCount === 1 && evidence.difficulty === difficultyNames[String(difficulty)], `${difficulty}/${seed}: 유형·순서 답·단일 후보·난이도 계약이 다릅니다.`);
   check(Boolean(expectedAnswer) && calculated.count === expectedAnswer.count && calculated.sale === expectedAnswer.sale && print(calculated.remainder) === expectedAnswer.remainder && generated.answer === expectedText, `${difficulty}/${seed}: 표시 답과 독립 계산한 순서 답이 다릅니다.`);
   check(signature === answerSignature, `${difficulty}/${seed}: 문제와 답의 설탕 포장 자료가 다릅니다.`);
-  check((generated.prompt.match(/class="source62-sugar-sack"/g) || []).length === 2 && (generated.prompt.match(/class="source62-sugar-package"/g) || []).length === 1, `${difficulty}/${seed}: 원본의 두 자루와 한 봉지 자료가 다릅니다.`);
-  check((generated.prompt.match(/<b>\?<\/b>/g) || []).length === 3 && !generated.prompt.includes("source62-sugar-packing-solution"), `${difficulty}/${seed}: 문제 자료판에 답이 노출되었거나 물음이 빠졌습니다.`);
+  // 2026-12-16 원본 대조: 원본에는 그림·자료판이 없고 글로만 나온다. 문제 글에 두 자루와 한 봉지 자료가 있고 자료판은 없어야 한다.
+  check(!generated.prompt.includes("source62-sugar-sack") && !generated.prompt.includes("source62-sugar-packing-board") && /설탕 \d+자루를 섞어 한 봉지에/.test(visibleText(generated.prompt)), `${difficulty}/${seed}: 원본의 두 자루와 한 봉지 자료가 다릅니다.`);
+  check(/최대 판매 금액은 얼마인가요\? 또, 팔고 남은 설탕은 몇 kg인가요\?/.test(visibleText(generated.prompt)) && !generated.prompt.includes("source62-sugar-packing-solution"), `${difficulty}/${seed}: 문제에 답이 노출되었거나 물음이 빠졌습니다.`);
   check(generated.answerVisual.includes(`data-answer-source="${sourceItemId}"`) && generated.answerVisual.includes("source62-sugar-packing-board is-solved") && (generated.answerVisual.match(/source61-math-row/g) || []).length === 4, `${difficulty}/${seed}: 답 자료판의 결과와 네 계산 단계가 없습니다.`);
   check(!/\b\d+\s*\/\s*\d+\b/.test(visibleText(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)), `${difficulty}/${seed}: 학생이 보는 글에 가로 분수가 남았습니다.`);
   check(!/undefined|null|NaN|Infinity|순열|조합|제곱|일반항/.test(visibleText(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)), `${difficulty}/${seed}: 깨진 값 또는 학년 밖 표현이 있습니다.`);

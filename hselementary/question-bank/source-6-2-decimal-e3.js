@@ -174,10 +174,11 @@
         const tenths = rounded(numerator, denominator, 1), hundredths = rounded(numerator, denominator, 2);
         const difference = tenths * 10n >= hundredths ? tenths * 10n - hundredths : hundredths - tenths * 10n;
         const first = decimal(tenths, 1), second = decimal(hundredths, 2), answer = decimal(difference, 2);
-        const instruction = "몫을 반올림하여 소수 첫째 자리까지 구한 수와 소수 둘째 자리까지 구한 수의 차를 구하세요.";
+        const instruction = "몫을 반올림하여 소수 첫째 자리까지 구한 몫과 반올림하여 소수 둘째 자리까지 구한 몫의 차를 구하세요.";
+        const boxed = `<div class="source62-orig-box" style="border:1.4px solid #222;background:#fff;padding:.4em .8em;margin:.5em 0;text-align:center">${math(`${dividend}÷${divisor}`)}</div>`;
         const prompt = level === 0
-          ? `${math(`${dividend}÷${divisor}`)}의 몫에서 소수 셋째 자리까지 차례로 적으면 ${math(before)}입니다. ${instruction}`
-          : level === 1 ? `${math(`${dividend}÷${divisor}`)}의 ${instruction}`
+          ? `다음 나눗셈의 ${instruction}${boxed}몫을 소수 셋째 자리까지 차례로 적으면 ${math(before)}입니다.`
+          : level === 1 ? `다음 나눗셈의 ${instruction}${boxed}`
           : `${measure(numerator + addend)}에서 ${added}를 뺀 수를 ${divisor}로 나눕니다. ${instruction}`;
         const reconstruction = level === 2 ? `나누어지는 수는 ${math(`${measure(numerator + addend)}-${added}=${dividend}`)}입니다. ` : "";
         const quotient = level === 0 ? "" : `몫에서 소수 셋째 자리까지 적으면 ${math(before)}입니다. `;
