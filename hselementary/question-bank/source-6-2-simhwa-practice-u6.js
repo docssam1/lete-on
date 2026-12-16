@@ -129,7 +129,7 @@
     let s = cyl(cx, ty, a, b, H, { fill: "#f2f2f2" }) + ellBack(cx, y1, a, b, DASH)
       + pth(`M${cx - a} ${y1}A${a} ${b} 0 0 0 ${cx + a} ${y1}L${cx + a} ${y2}A${a} ${b} 0 0 1 ${cx - a} ${y2}Z`, `fill:${FK};${S}`)
       + pth(`M${cx - a} ${y1}A${a} ${b} 0 0 1 ${cx + a} ${y1}`, `fill:none;stroke:#222;stroke-width:1px;stroke-dasharray:3 3`)
-      + line(cx, ty, cx + a, ty, "stroke:#222;stroke-width:1.2px") + dot(cx, ty) + T(cx + a - 6, ty - 8, "8 cm", "middle", 14)
+      + line(cx, ty, cx + a, ty, "stroke:#222;stroke-width:1.2px") + dot(cx, ty) + T(cx + a + 6, ty - 14, "8 cm", "start", 14)
       + dim(cx + a, y1, cx + a, y2, -15, "5 cm", 4);
     add(6, 141, "원기둥 가운데에 붙이는 색종이의 넓이",
       pp("오른쪽 그림과 같이 원기둥의 가운데에 폭이 5cm인 색종이를 겹치지 않게 붙이려고 한다. 필요한 색종이의 넓이를 구하여라. (원주율: 3.14)",
@@ -814,7 +814,7 @@
       + poly([[ax, y0], G, Q], "fill:none;stroke:#222;stroke-width:1.6px") + axisLine(ax, y0 - 20, Q[1] + 26) + spin(ax + 1, y0 - 14)
       + line(ax, y0, F[0], F[1], DASH) + (() => { const ux = (G[0] - Q[0]) / 24, uy = (G[1] - Q[1]) / 24, vx = (ax - F[0]) / 16, vy = (y0 - F[1]) / 16; return pl([[F[0] + ux * 9, F[1] + uy * 9], [F[0] + ux * 9 + vx * 9, F[1] + uy * 9 + vy * 9], [F[0] + vx * 9, F[1] + vy * 9]], "fill:none;stroke:#222;stroke-width:1px"); })()
       + dot(G[0], G[1], 2.4) + T(G[0] - 8, G[1] - 4, "ㄱ", "end", 14)
-      + dim(G[0], G[1], ax, y0, -14, "", 3) + T(ax - 8 * k, y0 - 12, "20 cm", "middle", 14) + T(F[0] + 20, F[1] - 22, "16 cm", "start", 14) + dim(G[0], G[1], Q[0], Q[1], 12, "24 cm", 4);
+      + dim(G[0], G[1], ax, y0, -14, "", 3) + T(ax - 8 * k, y0 - 12, "20 cm", "middle", 14) + T(F[0] + 20, F[1] - 22, "16 cm", "start", 14) + dim(G[0], G[1], Q[0], Q[1], 38, "24 cm", 4);
     add(45, 146, "원뿔의 한 모선을 축으로 돌릴 때 점이 움직인 거리",
       pp("오른쪽과 같이 원뿔의 한 모선을 회전축으로 하여 한 번 돌렸을 때, 점 ㄱ이 움직인 거리는 몇 cm인가? (원주율: 3.1)",
         svg(300, f(Q[1] + 44), "모선의 길이가 20 cm, 높이가 16 cm, 밑면의 지름이 24 cm인 원뿔. 한 모선이 회전축이고 점 ㄱ은 밑면의 둘레 위의 점", s, 300)),
