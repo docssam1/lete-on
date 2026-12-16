@@ -2,6 +2,12 @@
 .ratio-e2-problem p,.ratio-e2-teacher p{margin:8px 0;overflow-wrap:break-word}
 .ratio-e2-teacher p{padding:0}
 .ratio-e2-equation{font-size:15px;white-space:nowrap}
+.ratio-e2-problem[data-source-item-id="6-2-u4-e2-exploration"]{border:1.5px solid #000;padding:10px 14px}
+.ratio-e2-equation-grid{display:flex;flex-wrap:wrap;column-gap:28px;margin:4px 0 4px 12px}
+.ratio-e2-equation-grid p{margin:4px 0;flex:1 1 40%;min-width:max-content}
+.ratio-e2-equation-box{display:flex;flex-wrap:wrap;justify-content:center;column-gap:36px;border:1.5px solid #000;padding:6px 14px;margin:10px auto;width:max-content;max-width:100%}
+.ratio-e2-equation-box p{margin:2px 0;white-space:nowrap}
+.ratio-e2-blacksq{display:inline-block;width:.78em;height:.78em;background:#000;color:transparent;overflow:hidden;vertical-align:-.05em;line-height:1}
 .ratio-e2-figure{display:block;width:min(370px,100%);height:auto;margin:12px auto;overflow:visible;color:#000;font-family:var(--bank-font,"Malgun Gothic",Arial,sans-serif);font-size:24px;font-weight:400}
 .ratio-e2-figure polygon{stroke:#000;stroke-width:1.4;stroke-linejoin:round}
 .ratio-e2-figure text{fill:#000;stroke:none;font-family:inherit;font-size:24px;font-weight:400}

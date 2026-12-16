@@ -44,27 +44,34 @@
   }
   const svg = (id, phase, body, w, height, label) => `<svg class="geometry-diagram source62-height" data-renderer="source62-height-views" data-source-item="${id}" data-phase="${phase}" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}" role="img" aria-label="${esc(label)}">${body}</svg>`;
   const text = (x, y, value, owner, extra = "") => `<text x="${x}" y="${y}" dominant-baseline="middle" data-owner-id="${owner}" ${extra}>${esc(value)}</text>`;
-  function heightChart(h, id, phase, hidden = null, directions = false) {
+  const badgeSvg = (cx, cy, t) => { const w = Math.max(26, t.length * 15 + 14); return `<rect class="height-badge" x="${cx - w / 2}" y="${cy - 11}" width="${w}" height="22" rx="11"/><text class="height-badge-text" x="${cx}" y="${cy + 1}" dominant-baseline="middle">${esc(t)}</text>`; };
+  function heightChart(h, id, phase, hidden = null, directions = false, sourceStyle = false) {
     const c = 32, cols = h[0].length, rows = h.length, left = directions ? 68 : 20, top = directions ? 40 : 20;
     const width = left * 2 + cols * c, height = top * 2 + rows * c;
     const isHidden = (y, x) => hidden && (Array.isArray(hidden[0]) ? hidden : [hidden]).some(([hy,hx]) => hy === y && hx === x);
-    const cells = h.map((row, y) => row.map((v, x) => v ? `<rect data-owner-id="cell-${y}-${x}" x="${left + x * c}" y="${top + y * c}" width="${c}" height="${c}" class="height-cell"/>${text(left + (x + .5) * c, top + (y + .5) * c, isHidden(y,x) ? "□" : v, `cell-${y}-${x}`)}` : "").join("")).join("");
+    const cells = h.map((row, y) => row.map((v, x) => v ? `<rect data-owner-id="cell-${y}-${x}" x="${left + x * c}" y="${top + y * c}" width="${c}" height="${c}" class="height-cell${sourceStyle && isHidden(y,x) ? " height-blank" : ""}"/>${sourceStyle && isHidden(y,x) ? "" : text(left + (x + .5) * c, top + (y + .5) * c, isHidden(y,x) ? "□" : v, `cell-${y}-${x}`)}` : "").join("")).join("");
     const lines = Array.from({ length: cols + 1 }, (_, x) => `<line class="height-grid" x1="${left + x * c}" y1="${top}" x2="${left + x * c}" y2="${top + rows * c}"/>`).join("") + Array.from({ length: rows + 1 }, (_, y) => `<line class="height-grid" x1="${left}" y1="${top + y * c}" x2="${left + cols * c}" y2="${top + y * c}"/>`).join("");
     const labels = directions ? `${text(width / 2, 18, "뒤쪽", "back")}${text(width / 2, height - 18, "앞쪽", "front")}${text(31, height / 2, "왼쪽", "left")}${text(width - 31, height / 2, "오른쪽", "right")}` : "";
-    return svg(id, phase, cells + lines + labels, width, height, directions ? "앞쪽이 아래에 표시된 바닥 칸별 높이표" : "칸마다 쌓인 쌓기나무 수를 적은 위에서 본 그림");
+    const frame = sourceStyle ? `<rect class="height-frame" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="8"/>` : "";
+    return svg(id, phase, frame + cells + lines + labels, width, height, directions ? "앞쪽이 아래에 표시된 바닥 칸별 높이표" : "칸마다 쌓인 쌓기나무 수를 적은 위에서 본 그림");
   }
-  function profile(values, label, id, phase, empty = false, rows = null, columns = values.length) {
+  function profile(values, label, id, phase, empty = false, rows = null, columns = values.length, badgeLabel = null) {
     const c = 27, n = rows || Math.max(...values), left = 18 + (columns - values.length) * c / 2, top = 14, width = columns * c + 36, height = n * c + 54;
     const cells = empty ? "" : values.map((v, x) => Array.from({ length: v }, (_, z) => `<rect class="height-answer-cell" data-owner-id="${label}-${x}-${z}" x="${left + x * c}" y="${top + (n - z - 1) * c}" width="${c}" height="${c}"/>`).join("")).join("");
     const lines = Array.from({ length: values.length + 1 }, (_, x) => `<line class="height-grid" x1="${left + x * c}" y1="${top}" x2="${left + x * c}" y2="${top + n * c}"/>`).join("") + Array.from({ length: n + 1 }, (_, y) => `<line class="height-grid" x1="${left}" y1="${top + y * c}" x2="${left + values.length * c}" y2="${top + y * c}"/>`).join("");
-    return svg(id, phase, cells + lines + text(width / 2, height - 18, label, label), width, height, `${label} 모양을 그리는 격자`);
+    return svg(id, phase, cells + lines + (badgeLabel ? badgeSvg(width / 2, height - 16, badgeLabel) : text(width / 2, height - 18, label, label)), width, height, `${label} 모양을 그리는 격자`);
+  }
+  function rightShape(values, id) {
+    const c = 27, n = Math.max(...values), left = 12, top = 8, width = values.length * c + 24, height = n * c + 46;
+    const cells = values.map((v, x) => Array.from({ length: v }, (_, z) => `<rect class="height-answer-cell height-footprint-cell" data-owner-id="오른쪽-${x}-${z}" x="${left + x * c}" y="${top + (n - z - 1) * c}" width="${c}" height="${c}"/>`).join("")).join("");
+    const cx = width / 2;
+    return svg(id, "problem", cells + text(cx - 26, height - 16, "오른쪽", "오른쪽") + badgeSvg(cx + 30, height - 16, "옆"), width, height, "오른쪽 옆에서 본 모양");
   }
   const group = body => `<div class="source62-height-panels">${body}</div>`;
   function footprint(h, id, givenRow = null) {
-    const c = 27, left = 24, top = 32, width = h[0].length * c + 100, height = h.length * c + 70;
+    const c = 27, left = 12, top = 8, width = h[0].length * c + 24, height = h.length * c + 46;
     const cells = h.map((row,y) => row.map((v,x) => v ? `<rect class="height-answer-cell height-footprint-cell" data-owner-id="floor-${y}-${x}" x="${left+x*c}" y="${top+y*c}" width="${c}" height="${c}"/>${y === givenRow ? text(left+(x+.5)*c,top+(y+.5)*c,v,`given-${y}-${x}`) : ""}` : "").join("")).join("");
-    const lines = Array.from({length:h[0].length+1},(_,x)=>`<line class="height-grid" x1="${left+x*c}" y1="${top}" x2="${left+x*c}" y2="${top+h.length*c}"/>`).join("") + Array.from({length:h.length+1},(_,y)=>`<line class="height-grid" x1="${left}" y1="${top+y*c}" x2="${left+h[0].length*c}" y2="${top+y*c}"/>`).join("");
-    return svg(id,"problem",cells+lines+text(left+h[0].length*c/2,16,"위","top")+text(left+h[0].length*c/2,height-16,"앞쪽","front")+text(width-34,top+h.length*c/2,"오른쪽","right"),width,height,"위에서 본 쌓기나무의 바닥 모양");
+    return svg(id,"problem",cells+badgeSvg(left+h[0].length*c/2,height-16,"위"),width,height,"위에서 본 쌓기나무의 바닥 모양");
   }
   const sum = values => values.reduce((s, n) => s + n, 0);
   // Book p.32 예제 1-3 answer is the number only; no added face drawings, just the direction-by-direction sum as text.
@@ -103,8 +110,10 @@
       const scaffold = givenRow === null ? "" : " 위 그림에 적힌 수는 그 칸에 쌓은 쌓기나무의 개수입니다.";
       const heights = h.map(row=>Math.max(...row));
       const terms = h.map((row,y)=>`${row.filter(Boolean).length}×${heights[y]}`).join("+");
-      return { prompt: `위와 오른쪽에서 본 모양이 그림과 같도록 쌓기나무를 쌓았습니다. ${countCondition}${scaffold} 앞에서 본 모양을 그리세요.${group(footprint(h,id,givenRow)+profile(v.right,"오른쪽",id,"problem"))}${profile(v.front,"앞쪽",id,"problem",true,4)}`,
-        answer: "그림 참조", answerVisual: profile(v.front,"앞쪽",id,"answer",false,4),
+      const lead = level === 1 ? `위와 옆에서 본 모양이 각각 다음 그림과 같이 되도록 쌓기나무를 쌓았습니다. 사용한 쌓기나무가 ${count}개일 때, 쌓은 모양의 앞에서 본 모양을 그리세요.` : `위와 옆에서 본 모양이 각각 다음 그림과 같이 되도록 쌓기나무를 쌓았습니다. ${countCondition}${scaffold} 쌓은 모양의 앞에서 본 모양을 그리세요.`;
+      const pad = a => [...a, ...Array(Math.max(0, 5 - a.length)).fill(0)];
+      return { prompt: `${lead}${group(footprint(h,id,givenRow)+rightShape(v.right,id))}${profile(pad(Array(v.front.length).fill(0)),"앞",id,"problem",true,5,5,"앞")}`,
+        answer: "그림 참조", answerVisual: profile(pad(v.front),"앞",id,"answer",false,5,5,"앞"),
         solution: `${level === 2 ? `바닥 한 층의 ${floorCount}개에 더 쌓은 ${count-floorCount}개를 더하면 모두 ${count}개입니다. ` : ""}위에서 본 각 줄의 칸을 오른쪽 모양의 높이까지 채우면 ${expression(`${terms}=${count}`)}개입니다. 실제 사용한 수와 같으므로 모든 칸이 그 높이까지 차 있습니다. 각 세로줄에서 가장 높은 칸을 앞모양에 나타냅니다.`,
         model: { heights:h, total:count, views:v, givenRow }, design: ["given-height-row", "source-top-right-total", "floor-count-and-added-cubes"][level] };
     }
@@ -113,7 +122,7 @@
       const scaffold = level === 0 ? ` 아래쪽 □에 들어갈 수는 ${h[1][0]}입니다.` : "";
       const baseCount = "위쪽 □가 1 또는 2이고 아래쪽 □가 1이면 윗면 6개, 밑면 6개, 옆면 18개로 모두 30개입니다. 아래쪽 □를 2로 바꾸면 옆면은 20개가 되어 모두 32개입니다. 두 □는 서로 이웃하지 않습니다. 높이가 2를 넘으면 윗면과 밑면의 개수는 같고, 한 층 높아질 때마다 옆면이 4개씩 늘어납니다. ";
       const lowerStep = level === 0 ? "아래쪽 □는 주어진 대로 1입니다. " : `아래쪽 □가 2 이상이면 면의 개수는 32에서 4씩 늘어난 값만 가능합니다. ${f.area}는 4로 나누면 2가 남으므로 아래쪽 □는 1입니다. `;
-      return { prompt: `${level === 2 ? "쌓기나무의 한 모서리의 길이는 2cm입니다." : `쌓기나무의 한 면의 넓이는 ${areaText(1)}입니다.`} 그림의 수는 그 칸에 쌓을 쌓기나무의 개수입니다. 바닥에 닿는 면도 포함하여 겉에 드러난 면의 넓이가 ${areaText(target)}가 되도록 두 □에 들어갈 자연수의 합을 구하세요.${scaffold}${heightChart(h,id,"problem",unknowns)}`,
+      return { prompt: `${level === 2 ? "쌓기나무의 한 모서리의 길이는 2cm입니다." : `쌓기나무의 한 면의 넓이는 ${areaText(1)}입니다.`} 그림은 완성된 모양을 위에서 본 그림이며, □ 안의 수는 그곳에 쌓아 올릴 쌓기나무의 개수입니다. 완성된 모양에서 보이는 면의 넓이가 ${areaText(target)}가 되도록 □ 안에 알맞은 수의 합을 구하세요. 단, 바닥에 닿은 면도 보이는 면으로 생각합니다.${scaffold}${heightChart(h,id,"problem",unknowns,false,true)}`,
         answer: String(h[0][1]+h[1][0]), answerVisual: heightChart(h,id,"answer"),
         solution: `${level === 2 ? `한 면의 넓이는 ${expression("2×2=4cm²")}이므로 겉에 드러난 면은 ${expression(`${target}÷4=${f.area}`)}개입니다. ` : ""}${baseCount}${lowerStep}위쪽 □는 ${expression(`(${f.area}-30)÷4+2=${h[0][1]}`)}입니다. 두 수의 합은 ${expression(`${h[0][1]}+1=${h[0][1]+1}`)}입니다.`,
         model: {heights:h, target, unitArea, includeBottom:true, unknowns}, design: ["one-height-given", "source-bottom-included-surface", "edge-to-face-area-and-height"][level] };
