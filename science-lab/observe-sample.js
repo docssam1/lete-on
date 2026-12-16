@@ -10,7 +10,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&am
 export const para = (t) => esc(t).replace(/\[([^\]]+)\]/g, '<b>[$1]</b>').replace(/\n/g, '<br>');
 // 그려 가는 손 = 영어 스토리 화이트보드 영상(reading-world/share/sophie-whiteboard)의 초록 마커 쥔 손을 오려 낸 그림(assets/observe/hand-marker.webp, 243×279).
 // 원장 2026-10-27 「이 뚱뚱보 손가락 뭐야」 「영어 스토리 쪽에 손가락 있어」. 마커 끝이 (0,0)에 오도록 그림 안 끝 자리(4, 2)만큼 당긴다. 높이 = 그림 좌표 140.
-const HAND = `<g class="pz-hand" opacity="0"><image href="./assets/observe/hand-marker.webp" x="-2" y="-1" width="122" height="140"/></g>`;
+const HAND = `<g class="pz-hand" opacity="0"><image href="./assets/observe/hand-marker.webp" x="-1" y="-1" width="78" height="90"/></g>`;
 
 // 연필 소리: 좁게 거른 잡음을 선을 긋는 동안만 연다
 export function scratch() {
