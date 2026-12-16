@@ -42,7 +42,7 @@ test("MAA AMC 10 and AMC 12 references distinguish year and A/B form", function 
     assert.ok(Object.keys(reference.entries[program]).includes("2022A"));
     assert.notEqual(reference.referenceFor(program, 2025, "A"), reference.referenceFor(program, 2025, "B"));
     assert.equal(reference.referenceFor(program, 2025, "a").top10, reference.referenceFor(program, 2025, "A").top10);
-    assert.equal(reference.referenceFor(program, 2026, "A"), null);
+    assert.equal(reference.referenceFor(program, 2027, "A"), null);
   }
   assert.equal(reference.referenceFor("amc12", 2025, "A").top10, 106.5);
   assert.equal(reference.referenceFor("amc12", 2025, "B").top10, 109.5);
@@ -98,6 +98,35 @@ test("MAA AMC 10 and AMC 12 references distinguish year and A/B form", function 
   assert.equal(reference.referenceFor("amc12", 2021, "D").top5, 103.5);
   assert.equal(reference.referenceFor("amc12", 2021, "D").average, 57.18);
   assert.equal(reference.referenceFor("amc12", 2021, "D").students, 18884);
+});
+
+test("2026 AMC 10/12 MAA rows preserve all four report values, denominators, and official URLs", function () {
+  const expected = [
+    ["amc10", "A", 134227, [135, 112.5, 99, 78, 57, 42, 150, 62.39, 25.95, 32786, 2035]],
+    ["amc10", "B", 134228, [136.5, 112.5, 97.5, 70.5, 51, 39, 150, 57.33, 26.40, 25692, 1813]],
+    ["amc12", "A", 134229, [144, 123, 105, 78, 52.5, 39, 150, 60.97, 29.62, 19490, 1892]],
+    ["amc12", "B", 134230, [144, 121.5, 105, 78, 51, 37.5, 150, 60.49, 29.76, 16421, 1786]]
+  ];
+  for (const [program, form, contestId, values] of expected) {
+    const row = reference.referenceFor(program, 2026, form);
+    assert.ok(row, program + " " + form);
+    assert.deepEqual(
+      [row.top1, row.distinguishedHonorRoll, row.top5, row.top10, row.top25, row.top50, row.highScore, row.average, row.standardDeviation, row.students, row.schools],
+      values,
+      program + " " + form
+    );
+    assert.equal(row.schoolYear, 2027);
+    assert.equal(row.contestId, contestId);
+    assert.equal(Object.hasOwn(row, "top2_5"), false);
+    assert.equal(Object.hasOwn(row, "top75"), false);
+    assert.equal(row.sourceUrl, `https://maa.edvistas.com/eduview/report.aspx?mode=6&r500=&view=1561&schoolyear=2027&amccomp=${contestId}&viewClicked=true`);
+  }
+  const dhrBand = reference.bands.find((band) => band.id === "distinguishedHonorRoll");
+  assert.equal(dhrBand.label, "Distinguished Honor Roll");
+  assert.deepEqual(dhrBand.labels, { ko: "특별 우등 명단", en: "Distinguished Honor Roll", "zh-Hans": "杰出荣誉榜" });
+  assert.equal(reference.bands.find((band) => band.id === "top1").labels, undefined);
+  assert.equal(reference.bands.find((band) => band.id === "top2_5").labels, undefined);
+  assert.equal(reference.referenceFor("amc10", 2025, "A").top2_5, 124.5);
 });
 
 test("AMC references keep known fields, order reported cutoffs, and identify their sources", function () {

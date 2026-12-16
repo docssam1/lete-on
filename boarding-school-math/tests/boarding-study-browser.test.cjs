@@ -444,7 +444,7 @@ test("Algebra 1 workbook switches all pages between three languages and keeps th
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
-  await page.goto(base + "/algebra1-workbook.html?study=1&studyGrade=7&locale=ko");
+  await page.goto(base + "/algebra1-workbook.html?study=1&studyGrade=7&locale=ko&view=practice");
   const buttons = page.locator("[data-boarding-language-buttons]");
   const unit = page.locator("#unit-select");
   const edition = page.locator("#edition-select");
@@ -456,8 +456,23 @@ test("Algebra 1 workbook switches all pages between three languages and keeps th
     assert.equal(await button.getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     const text = await page.locator("body").evaluate(function (body) {
+      function visible(element) {
+        for (let current = element; current; current = current.parentElement) {
+          const style = window.getComputedStyle(current);
+          if (current.hidden || current.getAttribute("aria-hidden") === "true" || style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" || style.opacity === "0") return false;
+        }
+        return true;
+      }
       return Array.from(body.querySelectorAll("main, .workbook-header a, #study-return-link"))
-        .map(function (region) { return region.textContent; }).join("\n");
+        .map(function (region) {
+          const walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
+          const text = [];
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (visible(node.parentElement)) text.push(node.textContent);
+          }
+          return text.join("");
+        }).join("\n");
     });
     if (locale === "ko") assert.match(text, /[가-힣]/);
     else assert.doesNotMatch(text, /[가-힣]/, text.match(/[^\n]*[가-힣][^\n]*/)?.[0]);
@@ -492,7 +507,7 @@ test("each US math workbook has three languages in both print editions", async f
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
   for (const [name, sheets] of Object.entries(books)) {
-    await page.goto(base + "/" + name + "-workbook.html?study=1&studyGrade=7&locale=ko");
+    await page.goto(base + "/" + name + "-workbook.html?study=1&studyGrade=7&locale=ko&view=practice");
     assert.equal(await page.locator(".print-page").count(), sheets, name);
     for (const edition of ["student", "teacher"]) {
       await page.locator("#edition-select").selectOption(edition);

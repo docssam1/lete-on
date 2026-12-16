@@ -702,13 +702,42 @@ test("Spring 2021 AMC review opens repeated-trial and modelling lessons for the 
       const url = new URL(await course.getAttribute("href"), page.url());
       assert.ok(url.pathname.endsWith("/" + file));
       assert.equal(url.hash, anchor);
+      assert.equal(url.searchParams.get("locale"), locale);
+      assert.equal(url.searchParams.get("study"), "1");
+      assert.equal(url.searchParams.get("studyGrade"), String(grade));
+      assert.equal(url.searchParams.get("conceptPath"), node === "recursive-probability" ? "data" : "algebra");
+      assert.equal(url.searchParams.get("conceptNode"), node);
+      assert.equal(url.searchParams.get("sourceProgram"), program);
+      assert.equal(url.searchParams.get("sourceYear"), "2021");
       assert.equal(url.searchParams.get("sourceQuestions"), String(question));
       assert.equal(url.searchParams.get("sourceForm"), "B");
+      if (file === "algebra1-workbook.html") {
+        assert.equal(url.searchParams.get("edition"), "student");
+        assert.equal(url.searchParams.get("unit"), "systems-inequalities");
+        assert.equal(url.searchParams.get("view"), "practice");
+      }
       const [workbook] = await Promise.all([page.waitForEvent("popup"), course.click()]);
-      await workbook.locator("#study-return-link").click();
+      const returnLink = workbook.locator("#study-return-link");
+      if (file === "algebra1-workbook.html") {
+        await returnLink.waitFor({ state: "visible" });
+        const lesson = workbook.locator(anchor);
+        await lesson.waitFor({ state: "visible" });
+        await lesson.locator(".workbook-practice-link").click();
+        const practice = workbook.locator("#practice-systems-inequalities-4");
+        await practice.waitFor({ state: "visible" });
+        assert.ok(await practice.locator(".exercise").count() > 0);
+        assert.equal(await returnLink.isVisible(), true, "study return link must be visible on the Algebra 1 practice view");
+        await returnLink.click();
+      } else {
+        await returnLink.click();
+      }
       await workbook.locator('[data-concept-node="' + node + '"][aria-pressed="true"]').waitFor();
       const board = workbook.locator(".concept-path-source a");
-      assert.equal(new URL(await board.getAttribute("href"), workbook.url()).hash, "#" + program + "-2021B-q" + question);
+      const boardUrl = new URL(await board.getAttribute("href"), workbook.url());
+      assert.equal(boardUrl.hash, "#" + program + "-2021B-q" + question);
+      assert.deepEqual(Object.fromEntries(boardUrl.searchParams), {
+        grade: String(grade), program, year: "2021", form: "B", locale
+      });
       await board.click();
       await workbook.locator('#paper-tutor[open] [data-number="' + question + '"][aria-current="true"]').waitFor({ state: "attached" });
       await workbook.close();

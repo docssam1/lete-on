@@ -8,7 +8,7 @@
   // Original GFIELD teaching connections, not a placement model or imported taxonomy.
   const tr = (ko, en, zh) => Object.freeze({ ko, en, "zh-Hans": zh });
   const unit = id => "./unit-workbook.html?cluster=" + id + "&audience=student&mode=workbook";
-  const course = (name, id, lesson) => "./" + name + "-workbook.html?edition=student&unit=" + id + (lesson ? "#lesson-" + id + "-" + lesson : "");
+  const course = (name, id, lesson) => "./" + name + "-workbook.html?edition=student&unit=" + id + "&view=practice" + (lesson ? "#lesson-" + id + "-" + lesson : "");
   const nodes = [
     { id: "fractions", title: tr("분수의 나눗셈", "Division of fractions", "分数除法"), cluster: "6.NS.A", standards: ["6.NS.A.1"], href: unit("6.NS.A"), animation: "fraction-division-eighths", tags: ["fraction"], evidence: tr("같은 크기의 분수가 몇 묶음 들어가는지 그림과 식으로 설명해 보세요.", "Explain with a diagram and an equation how many equal fractional groups fit.", "用图和算式说明一个量中包含多少个同样大小的分数组。") },
     { id: "signed-numbers", title: tr("음수와 수직선", "Negative numbers on a number line", "数轴上的负数"), cluster: "6.NS.C", standards: ["6.NS.C.6", "6.NS.C.7"], href: unit("6.NS.C"), animation: "signed-rational-number-line", tags: ["absolute-value"], evidence: tr("두 수의 위치와 0에서의 거리를 구분하여 설명해 보세요.", "Distinguish a number’s position from its distance from zero.", "区分一个数在数轴上的位置与它到零的距离。") },

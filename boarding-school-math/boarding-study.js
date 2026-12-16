@@ -62,7 +62,7 @@
   [["prealgebra", "Pre-Algebra"], ["algebra1", "Algebra 1"], ["algebra2", "Algebra 2"], ["geometry", "Geometry"], ["precalculus", "Precalculus"]].forEach(function (course) {
     const id = model.canonicalCourseId(course[0]);
     const courseSource = window.GFIELDUSStudyCatalog?.find(entry => entry.id === id);
-    register({ id: course[0], kind: "curriculum", grade: "course", title: course[1], course: courseSource, label: "교과 · 과정별", description: "지필드 개념 수업과 단원 연습", href: "./" + course[0] + "-workbook.html?edition=student" });
+    register({ id: course[0], kind: "curriculum", grade: "course", title: course[1], course: courseSource, label: "교과 · 과정별", description: "지필드 개념 수업과 단원 연습", href: "./" + course[0] + "-workbook.html?edition=student&view=practice" });
   });
   Object.keys(practiceGrades).forEach(function (program) {
     const archive = library.archiveFor(program);

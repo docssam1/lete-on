@@ -1490,11 +1490,12 @@
       setText("amc-cohort-summary", `${seasonalTitle || `${selectedYear} ${cohortName}`} · Grade ${grade}로 입력한 점수 ${result.scoreEstimate.points} / ${result.scoreEstimate.max} · 공개된 해당 회차 전체 응시자 기준과 대조합니다.`);
       const cohortBands = $("amc-cohort-bands");
       cohortBands.replaceChildren();
+      const locale = window.GFIELDContentI18n?.current() || "ko";
       amcReference.bands.filter(function (band) { return Number.isFinite(amcCohort[band.id]); }).forEach(function (band) {
         const item = document.createElement("div");
         const reached = result.scoreEstimate.points >= amcCohort[band.id];
         item.className = "paper-question-band aime-cohort-band" + (reached ? " is-reached" : "");
-        const label = document.createElement("strong"); label.textContent = band.label;
+        const label = document.createElement("strong"); label.textContent = band.labels?.[locale] || band.label;
         const score = document.createElement("span"); score.textContent = `${Number.isInteger(amcCohort[band.id]) ? amcCohort[band.id] : amcCohort[band.id].toFixed(1)} / ${result.scoreEstimate.max}`;
         const details = document.createElement("small"); details.textContent = reached ? "기준점 이상" : "기준점 미만";
         item.append(label, score, details); cohortBands.append(item);

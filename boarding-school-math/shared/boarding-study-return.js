@@ -60,9 +60,18 @@
   const board = document.getElementById("study-board-window");
   if (board) new MutationObserver(refreshLocale).observe(board, { attributes: true, attributeFilter: ["lang"] });
   bar.append(link);
-  const header = document.querySelector("header");
+  const isVisible = element => {
+    if (!element || element.closest("[hidden]")) return false;
+    const style = getComputedStyle(element);
+    return style.display !== "none" && style.visibility !== "hidden" && style.visibility !== "collapse"
+      && [...element.getClientRects()].some(rect => rect.width > 0 && rect.height > 0);
+  };
+  const header = [...document.querySelectorAll("header")].find(isVisible);
   if (header) header.after(bar);
-  else document.body.prepend(bar);
+  else {
+    const practiceView = document.querySelector("#practice-view");
+    (isVisible(practiceView) ? practiceView : document.body).prepend(bar);
+  }
   const style = document.createElement("style");
   style.textContent = ".study-return-bar{padding:6px max(16px,calc((100% - 1160px)/2));background:#f5f0fa}.study-return-bar a{display:inline-flex;align-items:center;min-height:44px;color:#60418f;font:inherit;font-weight:700;text-decoration:none}.study-return-bar a:focus-visible{outline:3px solid #60418f;outline-offset:2px}@media print{.study-return-bar{display:none!important}}";
   document.head.append(style);

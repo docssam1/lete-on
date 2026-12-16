@@ -412,6 +412,34 @@ test("Grade 9 AMC 10 review shows the matching 2025 A cohort and rejects grade-r
   await page.close();
 });
 
+test("2026 AMC DHR cutoff labels use the active interface language without relabeling other bands", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const labels = {
+    ko: "특별 우등 명단",
+    en: "Distinguished Honor Roll",
+    "zh-Hans": "杰出荣誉榜"
+  };
+  try {
+    for (const [locale, expectedLabel] of Object.entries(labels)) {
+      await page.goto(`${url}?grade=9&program=amc10&year=2026&form=A&locale=${locale}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(expected => window.GFIELDContentI18n?.current() === expected, locale);
+      for (let question = 1; question <= 25; question += 1) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("correct");
+      }
+      await page.locator(".review-submit").click();
+      const bands = page.locator("#amc-cohort-bands .paper-question-band");
+      assert.equal(await bands.count(), 6);
+      assert.match(await bands.nth(1).innerText(), new RegExp(`${expectedLabel}[\\s\\S]*112\\.5 \/ 150`));
+      assert.doesNotMatch(await page.locator("#amc-cohort-bands").innerText(), /2\.5%/);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("AMC result explains when grade comparison is unavailable and hides the note when a grade reference exists", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${url}?grade=7&program=amc8&year=2026`, { waitUntil: "networkidle" });
@@ -1486,7 +1514,7 @@ test('a submitted blank original test receives the real blank score, while ordin
  await page.goto(`${url}?program=amc10&year=2026&form=B`,{waitUntil:'networkidle'});await page.locator('#apply-answer-key').click();assert.match(await page.locator('#answer-key-action-status').textContent(),/먼저 답을 하나 이상/);
  await page.locator('[data-paper-year="2026"][data-paper-form="B"]').click();await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();await page.locator('#book-tab-answers').click();
  await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isSubmitted()),true);
- const paper=page.locator('[data-paper-year="2026"][data-paper-form="B"]');assert.match(await paper.textContent(),/37\.5 \/ 150/);assert.match(await paper.textContent(),/자료 준비 중/);assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
+ const paper=page.locator('[data-paper-year="2026"][data-paper-form="B"]');assert.match(await paper.textContent(),/37\.5 \/ 150/);assert.match(await paper.textContent(),/공개 기준 점수 미만/);assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
 });
 
