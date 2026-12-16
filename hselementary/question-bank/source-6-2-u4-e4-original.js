@@ -150,7 +150,9 @@ function poolM3(){return [
   {f:[[3,8],[3,5],[6,7]]}].map(P=>{
   const v=P.f.map(x=>fr(x[1],x[0])),m=lcmA(v.map(x=>x[1])),raw=v.map(x=>x[0]*m/x[1]),r=red(raw);
   const F=x=>ff(x[0],x[1]),N=['㉮','㉯','㉰'];
-  return {prompt:`<p>세 원 ㉮, ㉯, ㉰가 서로 겹쳐 있습니다. 세 원이 모두 겹쳐진 부분의 넓이는 원 ㉮의 넓이의 ${F(P.f[0])}, 원 ㉯의 넓이의 ${F(P.f[1])}, 원 ㉰의 넓이의 ${F(P.f[2])}입니다. 원 ㉮, ㉯, ㉰의 넓이의 비를 가장 간단한 자연수의 비로 나타내세요.</p>`,
+  const lab=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#000" stroke-width="1.4"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="#000">${t}</text>`;
+  const fig=`<svg class="source62-u4e4-circles" viewBox="0 0 320 290" width="290" height="263" role="img" aria-label="세 원 ㉮, ㉯, ㉰가 서로 겹쳐 있는 그림" style="display:block;margin:10px auto;max-width:100%;height:auto"><g fill="none" stroke="#000" stroke-width="1.6"><circle cx="142" cy="130" r="69"/><circle cx="114" cy="184" r="82"/><circle cx="199" cy="180" r="102"/></g>${lab(98,51,'㉰')}${lab(69,199,'㉯')}${lab(249,195,'㉮')}</svg>`;
+  return {prompt:`<p>그림과 같이 세 원 ㉮, ㉯, ㉰가 겹쳐져 있습니다. 세 원이 겹쳐진 부분의 넓이는 ㉮의 넓이의 ${F(P.f[0])}, ㉯의 넓이의 ${F(P.f[1])}, ㉰의 넓이의 ${F(P.f[2])}일 때, 원 ㉮, ㉯, ㉰의 넓이의 비를 가장 간단한 자연수의 비로 나타내세요.</p>${fig}`,
    answer:R(r),
    solution:ol([`(원 ㉮의 넓이) × ${F(P.f[0])} = (원 ㉯의 넓이) × ${F(P.f[1])} = (원 ㉰의 넓이) × ${F(P.f[2])}입니다.`,
     `세 원이 모두 겹쳐진 부분의 넓이를 1로 보면 ${N.map((n,i)=>`원 ${n}의 넓이는 1 ÷ ${F(P.f[i])} = ${fs(v[i])}`).join(', ')}입니다.`,

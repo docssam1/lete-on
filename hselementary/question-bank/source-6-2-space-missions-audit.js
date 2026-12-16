@@ -9,8 +9,13 @@ const ids = ["6-2-u3-e1-mission-2", "6-2-u3-e1-mission-4"];
 function figures(html) { return [...html.matchAll(/<svg[^>]*>([\s\S]*?)<\/svg>/g)].map(m=>m[1]); }
 function dimensions(body) {
   const lines = [...body.matchAll(/<line class="height-grid" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)];
-  const xs = [...new Set(lines.filter(m=>m[1]===m[3]).map(m=>+m[1]))].sort((a,b)=>a-b);
-  const ys = [...new Set(lines.filter(m=>m[2]===m[4]).map(m=>+m[2]))].sort((a,b)=>a-b);
+  let xs = [...new Set(lines.filter(m=>m[1]===m[3]).map(m=>+m[1]))].sort((a,b)=>a-b);
+  let ys = [...new Set(lines.filter(m=>m[2]===m[4]).map(m=>+m[2]))].sort((a,b)=>a-b);
+  if (!lines.length) { // 2026-12-16: 원본처럼 위에서 본 그림은 칸 테두리만 있고 바깥 격자선이 없다. 칸 자리에서 격자 위치를 읽는다.
+    const cells = [...body.matchAll(/<rect class="[^"]*height-footprint-cell[^"]*"[^>]* x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)];
+    xs = [...new Set(cells.flatMap(m=>[+m[1], +m[1] + +m[3]]))].sort((a,b)=>a-b);
+    ys = [...new Set(cells.flatMap(m=>[+m[2], +m[2] + +m[4]]))].sort((a,b)=>a-b);
+  }
   assert(xs.length>1 && ys.length>1);
   return {xs,ys};
 }
@@ -26,7 +31,7 @@ function frontFromCubes(h) {
 }
 function profileHeights(body) {
   const {xs} = dimensions(body), values = Array(xs.length-1).fill(0);
-  for (const [,x] of body.matchAll(/<rect class="height-answer-cell"[^>]* x="([\d.]+)"/g)) {
+  for (const [,x] of body.matchAll(/<rect class="height-answer-cell[^"]*"[^>]* x="([\d.]+)"/g)) {
     const index = xs.indexOf(+x); assert(index>=0 && index<values.length); values[index]++;
   }
   return values;
@@ -59,6 +64,8 @@ function readBlankChart(body) {
   for(const [,y,x,v] of body.matchAll(/<text[^>]*data-owner-id="cell-(\d+)-(\d+)"[^>]*>([^<]+)<\/text>/g)) {
     if(v==="□") blanks.push([+y,+x]); else h[+y][+x]=+v;
   }
+  // 2026-12-16: 원본처럼 빈칸은 글자 없이 빈 칸으로 그린다(class height-blank).
+  for(const [,y,x] of body.matchAll(/<rect data-owner-id="cell-(\d+)-(\d+)"[^>]*class="height-cell height-blank"/g)) blanks.push([+y,+x]);
   return {h,blanks};
 }
 function verify(id,q) {
@@ -70,12 +77,12 @@ function verify(id,q) {
     assert.equal(profileHeights(f[2]).reduce((s,n)=>s+n,0),0,"Question answer grid must be empty");
     let count;
     if(q.prompt.includes("바닥에 한 층")) count=h.flat().filter(Boolean).length + +q.prompt.match(/그 위에 (\d+)개를 더/)[1];
-    else count=+q.prompt.match(/모두 (\d+)개입니다/)[1];
+    else count=+q.prompt.match(/(?:모두 |가 )(\d+)개(?:입니다|일 때)/)[1];
     const models=enumerateFront(h,right,count,givens);
     assert.equal(models.length,1,"Source and these fixed variants require one stack, not only one front view");
     const expected=frontFromCubes(models[0]);
     assert.equal(q.answer,"그림 참조");
-    assert.deepEqual(profileHeights(figures(q.answerVisual)[0]),expected);
+    assert.deepEqual(profileHeights(figures(q.answerVisual)[0]),[...expected,...Array(Math.max(0,5-expected.length)).fill(0)]); // 2026-12-16: 원본처럼 앞 모양 칸은 5×5
     const caps=[...right].reverse(), terms=h.map((row,y)=>`${row.filter(Boolean).length}×${caps[y]}`).join("+");
     assert(q.solution.includes(`${terms}=${count}</span>개`),"Solution count must follow the supplied footprint and right view");
     if(givens.length) {
@@ -85,7 +92,7 @@ function verify(id,q) {
     }
     return {count,models:models.length,expected,heights:models[0]};
   }
-  assert.equal(f.length,1); assert(q.prompt.includes("바닥에 닿는 면도 포함"));
+  assert.equal(f.length,1); assert(q.prompt.includes("바닥에 닿은 면도 보이는 면"));
   const {h,blanks}=readBlankChart(f[0]); assert.equal(blanks.length,2);
   const edge=q.prompt.match(/한 모서리의 길이는 (\d+)cm/);
   const unitArea=edge ? +edge[1]*+edge[1] : +q.prompt.match(/한 면의 넓이는 <span class="math-inline-expression">(\d+)cm²/)[1];

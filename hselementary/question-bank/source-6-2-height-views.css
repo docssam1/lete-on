@@ -72,3 +72,12 @@
   .source62-face-account figure:first-child { grid-column: auto; }
   .source62-face-account figcaption { font-size: 11px; }
 }
+
+/* 2026-12-16 원본 모양: 칸 회색·테두리, 굵은 글자 둥근 표지, 빈칸·점선 상자 */
+.source62-height .height-footprint-cell { fill: #8c8c8c; stroke: #222; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.source62-height .height-badge { fill: #777; stroke: none; }
+.geometry-diagram.source62-height text.height-badge-text { fill: #fff; }
+.source62-height .height-blank { fill: #fff; }
+.source62-height[data-source-item="6-2-u3-e1-mission-4"] .height-cell { fill: #fff; stroke: #000; stroke-width: .8; vector-effect: non-scaling-stroke; }
+.source62-height .height-frame { fill: none; stroke: #000; stroke-width: 1; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.source62-height[data-source-item="6-2-u3-e1-mission-2"] .height-grid { stroke-dasharray: 3 2; }

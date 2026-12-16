@@ -4,7 +4,7 @@
  function grid(rows,role,corners){
   if(!["given","response","answer"].includes(role)||!Array.isArray(rows)||!rows.length||!rows.every(r=>Array.isArray(r)&&r.length===rows[0].length&&r.every(n=>n===0||n===1)))throw RangeError("Invalid transparent projection grid");
   const width=rows[0].length,height=rows.length,unit=30,pad=22,w=width*unit+2*pad,h=height*unit+2*pad;
-  const cells=rows.flatMap((r,y)=>r.map((v,x)=>`<rect data-row="${y}" data-column="${x}"${role==="response"?"":` data-cell-value="${v}"`} x="${pad+x*unit}" y="${pad+y*unit}" width="${unit}" height="${unit}" fill="${role!=="response"&&v?"#333":"#fff"}"/>`)).join("");
+  const cells=rows.flatMap((r,y)=>r.map((v,x)=>`<rect data-row="${y}" data-column="${x}"${role==="response"?"":` data-cell-value="${v}"`} x="${pad+x*unit}" y="${pad+y*unit}" width="${unit}" height="${unit}" fill="${role!=="response"&&v?"#9a9a9a":"#fff"}"/>`)).join("");
   const lines=[];for(let x=0;x<=width;x++)lines.push(`M ${pad+x*unit} ${pad} V ${pad+height*unit}`);for(let y=0;y<=height;y++)lines.push(`M ${pad} ${pad+y*unit} H ${pad+width*unit}`);
   const positions={topLeft:[pad-8,pad-8,"end"],topRight:[pad+width*unit+8,pad-8,"start"],bottomLeft:[pad-8,pad+height*unit+18,"end"],bottomRight:[pad+width*unit+8,pad+height*unit+18,"start"]};
   const labels=Object.entries(corners).map(([name,label])=>{if(!positions[name]||!/^[A-G]$/.test(label))throw RangeError("Invalid original view corner");const[x,y,anchor]=positions[name];return`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="#000" font-size="16" font-weight="400" font-family="Malgun Gothic,Arial,sans-serif">${escape(label)}</text>`;}).join("");

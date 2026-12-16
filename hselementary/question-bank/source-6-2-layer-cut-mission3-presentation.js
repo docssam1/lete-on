@@ -17,7 +17,7 @@
  function given(q){
   const file=`${q.model.dimensions.join("x")}-given.png`,a=getAssets()?.image(file);
   if(!a||a.kind!=="given"||a.width!==1600||a.height!==1600||a.dimensions.some((n,i)=>n!==q.model.dimensions[i]))throw new Error("Invalid layer-section given asset");
-  return `<img class="source62-layer-cut-solid" src="./assets/source-6-2-plane-cut/${escape(a.file)}" width="1600" height="1600" data-phase="given" data-glyph-size="72" alt="정육면체의 세 꼭짓점 A, B, C를 잇는 선">`;
+  return `<span class="source62-layer-cut-solid" data-phase="given">${(typeof module==="object"&&module.exports?require("./source-6-2-solid-figures.js"):(typeof window!=="undefined"?window:globalThis).HSE62_SOLID_FIGURES).cutSolid(...q.model.dimensions)}</span>`;
  }
  function render(id,variant,level){
   const q=contracts.generate(id,variant,level),answer="단면은 아래 그림 참조. "+(Array.isArray(q.answer)?`잘린 쌓기나무 ${q.answer[0]}개, 조각 ${q.answer[1]}개`:`잘린 쌓기나무 ${q.answer}개`);

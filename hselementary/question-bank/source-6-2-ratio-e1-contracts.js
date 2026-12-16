@@ -27,7 +27,7 @@
    parts.push(level===0?`가 수도에서 1분에 ${n(d.capacities[0])} L, 나 수도에서 1분에 ${n(d.capacities[1])} L의 물이 나옵니다.`:`들이가 ${n(d.capacities[0])} L인 물통은 가 수도에서, ${n(d.capacities[1])} L인 물통은 나 수도에서 각각 가득 채웠습니다. `+(level===1?"두 물통을 가득 채우는 데 걸린 시간은 같습니다.":`가 수도는 ${d.minutes[0]}분, 나 수도는 ${d.minutes[1]}분이 걸렸습니다.`),"1분에 가 수도와 나 수도에서 나온 물의 양의 비를 간단한 자연수의 비로 나타내시오.");
    if(level===2)steps.push(`가 수도: ${n(d.capacities[0])} ÷ ${d.minutes[0]} = ${f(x.rates[0])} L`, `나 수도: ${n(d.capacities[1])} ÷ ${d.minutes[1]} = ${f(x.rates[1])} L`);steps.push(`${f(x.rates[0])} : ${f(x.rates[1])} = ${r(model.responses[0].value)}`);
   }else if(k==="example-3"){
-   parts.push(level===0?`두 수의 비는 ${r(x.base)}입니다.`:`두 수의 비율은 ${d.decimal}입니다.`, `자연수로 이루어진 같은 비 중 두 수의 차가 ${n(d.differenceLimit)}보다 작은 비는 모두 몇 개인지 구하시오.`,...(level===2?[`두 수의 합은 ${n(d.sumLower)}보다 커야 합니다.`]:[]));
+   parts.push(level===0?`㉮ : ㉯의 비는 ${r(x.base)}입니다.`:`㉮ : ㉯의 비율은 ${d.decimal}입니다.`, `㉮ : ㉯를 자연수의 비로 나타낼 때 전항과 후항의 차가 ${n(d.differenceLimit)} 미만인 비는 모두 몇 개인지 구하시오.`,...(level===2?[`두 수의 합은 ${n(d.sumLower)}보다 커야 합니다.`]:[]));
    steps.push(`간단한 비는 ${r(x.base)}이고 두 수의 차는 ${Math.abs(x.base[0]-x.base[1])}의 배수입니다.`, `가능한 배수는 ${x.kInterval[0]}배부터 ${x.kInterval[1]}배까지이므로 ${x.legalMultipliers.length}개입니다.`);
   }else if(k==="example-4"){
    parts.push(`합동인 직사각형 4개를 겹치지 않게 붙여 큰 정사각형을 만들었습니다. `+(level===0?`큰 정사각형의 한 변은 ${x.outerSide} cm, 가운데 색칠되지 않은 정사각형의 한 변은 ${x.innerSide} cm입니다.`:`직사각형 한 개의 넓이는 ${n(x.rectangleArea)} cm²이고, 가운데 색칠되지 않은 정사각형의 넓이는 ${n(x.innerArea)} cm²입니다.`),"직사각형의 세로가 가로보다 길 때, 가로와 세로의 길이의 비를 간단한 자연수의 비로 나타내시오.",...(level===2?["색칠된 부분 전체의 둘레(안쪽 테두리 포함)와 큰 정사각형 둘레의 비도 구하시오."]:[]));
