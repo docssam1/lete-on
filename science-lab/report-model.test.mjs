@@ -118,7 +118,7 @@ test('15실험 전부 보고서 설정(탐구 문제 또는 불편함·결과 �
   const s = reportCfg('seed', 'elem', 'nature'); assert.equal(s.obs.length, 4); assert.ok(!s.question, '자연관찰 양식에는 탐구 문제가 안 간다');
 });
 test('자연관찰 연습 세트: 보고서 설정·대회·표본 모듈이 갖춰져 있고, 빼는 칸은 양식에 있는 칸이다', () => {
-  assert.equal(OBSERVE_SETS.length, 8);
+  assert.equal(OBSERVE_SETS.length, 9);
   for (const S of OBSERVE_SETS) {
     assert.equal(S.unit.id, S.id); assert.ok(REPORTS[S.id]?.obs?.length, `${S.id} 설정`); assert.deepEqual(CONTEST_OF[S.id], ['nature'], S.id);
     assert.ok(['elem', 'mid'].includes(S.level) && REPORTS[S.id].level === S.level, `${S.id} 수준`);
@@ -194,4 +194,17 @@ test('해변 세트: 예시 보고서 표·환경 값이 표본 모듈(PLACES)�
   const specs = bc.SPECIMENS.map((f) => f());
   assert.deepEqual(specs.map((s) => s.cm), [4, 6, 7, 2.5]);
   assert.match(S.obs[0].text, /굵은 줄이 4개/); assert.match(S.obs[1].text, /20개/); assert.match(S.obs[2].text, /5겹/); assert.match(S.obs[3].text, /5바퀴/);
+});
+
+test('잠자리 세트: 예시 보고서 표·온도가 표본 모듈(PLACES)과 같고, 유충과 허물을 견준 수가 글과 맞는다', async () => {
+  const df = await import('./scenes/specimens-dragonfly.js'), { sampleFor } = await import('./data/observe-samples.js'), S = sampleFor('observe-dragonfly');
+  S.table.forEach((row, i) => { assert.equal(row[2], String(df.PLACES.A.count[i]), `${row[0]} A`); assert.equal(row[3], String(df.PLACES.B.count[i]), `${row[0]} B`); });
+  for (const P of [df.PLACES.A, df.PLACES.B]) assert.ok(S.env.includes(`${P.temp}℃`), `env ${P.id}.temp`);
+  assert.ok(df.PLACES.A.temp < df.PLACES.B.temp, '물속이 공기보다 시원하다(예시 글의 비교와 같은 방향)');
+  assert.deepEqual(df.PLACES.A.count.slice(2), [0, 0], '허물·잠자리는 물속에서 나오지 않는다');
+  assert.deepEqual(df.PLACES.B.count.slice(0, 2), [0, 0], '유충은 갈대에서 나오지 않는다');
+  const specs = df.SPECIMENS.map((f) => f());
+  assert.deepEqual(specs.map((s) => s.cm), [2.5, 2.2, 2.5, 4.5]);
+  assert.match(S.obs[0].text, /약 2\.5 cm/); assert.match(S.obs[2].text, /약 2\.5 cm/); assert.match(S.obs[3].text, /약 4\.5 cm/);
+  assert.match(S.extra[0].text, /\[가설\]/);
 });

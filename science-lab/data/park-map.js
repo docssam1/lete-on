@@ -24,6 +24,10 @@ export const PARK = {
     { id: 'litter', name: '숲 바닥 · 낙엽 아래', short: '숲 바닥', icon: '🪱', set: 'observe-litter', wide: [56.6, 31.5], path: { wide: [[39.8, 49.4], [35.4, 44.7], [38, 37.4], [43, 33.8], [47.6, 32.9], [53.6, 32.8], [59.6, 33.9]] } },
     { id: 'leaves', name: '숲길 · 떨어진 잎', short: '떨어진 잎', icon: '🍂', set: 'observe-leafkey', wide: [47.8, 30.1], path: { wide: [[39.8, 49.4], [35.4, 44.7], [38, 37.4], [43, 33.8], [47.6, 32.9]] } },
     { id: 'marsh', name: '습지 · 물속과 물가 식물', short: '습지', icon: '🌾', set: 'observe-water', secs: ['obs', 'table', 'tree', 'adapt', 'next'], obs: [3, 5, 6, 7], wide: [75, 51], path: { wide: [[51.4, 54.4], [58.3, 53.8], [63.4, 51.6], [67.5, 48.6], [71, 47.3], [77.4, 48], [79, 51.2]] } },
+    // 잠자리도 한 세트(observe-dragonfly)를 두 지점으로: 연못 아래 물가(유충 ①②, 물속) · 연못 위 갈대(허물 ③과 잠자리 ④, 가설). 원장 2026-12-17 「잠자리 세트부터」.
+    // 이 두 지점은 렌더(park-map.py)를 다시 돌리지 않고 지도 그림을 보며 자리를 잡았다 — 연못 둘레 물가와 갈대 덤불 자리. 지도를 다시 그리면 park-map.py SPOTS에도 넣을 것.
+    { id: 'dfly-water', name: '연못가 물속 · 잠자리 유충', short: '유충', icon: '🫧', set: 'observe-dragonfly', secs: ['obs', 'env', 'table'], obs: [0, 1], wide: [53.6, 46.4], path: { wide: [[51.4, 54.4], [53, 49.6]] } },
+    { id: 'dfly-reed', name: '갈대 · 허물과 잠자리', short: '잠자리', icon: '🪽', set: 'observe-dragonfly', secs: ['obs', 'x0', 'tree', 'venn', 'adapt', 'next'], obs: [2, 3], wide: [45.6, 36.4], path: { wide: [[39.8, 49.4], [40.6, 42.4], [42.6, 38.6]] } },
     // 해변은 한 세트(observe-beach)를 두 지점으로 나눈다(원장 2026-10-28 「해변 관찰을 좀 분리하지?」): secs = 그 지점에서 하는 보고서 칸(관찰 장소와 대상은 둘 다)
     { id: 'sand', name: '해변 · 젖은 모래와 마른 모래', short: '모래', icon: '🏖️', set: 'observe-beach', secs: ['x1', 'env', 'table', 'next'], wide: [74.2, 82], path: { wide: [[43.8, 62.8], [43, 72.7], [42.6, 77.7], [48.4, 81.5], [62.8, 83.2], [73.7, 83.6]] } },
     { id: 'beach', name: '해변 · 조개껍데기', short: '조개껍데기', icon: '🐚', set: 'observe-beach', secs: ['obs', 'x0', 'tree', 'venn', 'adapt'], wide: [88.2, 81.4], path: { wide: [[43.8, 62.8], [43, 72.7], [42.6, 77.7], [48.4, 81.5], [62.8, 83.2], [77.3, 83.4], [87.6, 84.9]] } },
