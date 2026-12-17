@@ -124,7 +124,7 @@
     const difficultyDesign = ["guided", "source", "independent-reasoning"][level];
     const evidence = `<span hidden data-source61-e2m6-kind="opposing-moving-shapes-overlap" data-source-item="${sourceItemId}" data-result-contract="single-value" data-difficulty-design="${difficultyDesign}"></span>`;
     return {
-      prompt: `그림과 같은 직각이등변삼각형과 직사각형이 있습니다. 직각이등변삼각형은 ${data.trianglePeriod}초에 ${fmt(data.triangleDistance)}cm, 직사각형은 ${data.rectanglePeriod}초에 ${fmt(data.rectangleDistance)}cm씩 화살표 방향으로 각각 평행하게 움직입니다. ${data.elapsedSeconds}초 후 두 도형이 겹치는 부분의 넓이는 몇 cm²인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `그림과 같은 직각이등변삼각형과 직사각형이 있습니다. 직각이등변삼각형은 ${data.trianglePeriod}초에 ${fmt(data.triangleDistance)}cm, 직사각형은 ${data.rectanglePeriod}초에 ${fmt(data.rectangleDistance)}cm씩 화살표 방향으로 각각 평행하게 움직입니다. ${data.elapsedSeconds}초 후 두 도형이 서로 겹쳐진 부분의 넓이는 몇 cm²인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(f.overlapArea)}cm²`,
       solution: `직각이등변삼각형은 ${fmt(data.triangleDistance)}÷${data.trianglePeriod}×${data.elapsedSeconds}=${fmt(f.triangleMove)}cm, 직사각형은 ${fmt(data.rectangleDistance)}÷${data.rectanglePeriod}×${data.elapsedSeconds}=${fmt(f.rectangleMove)}cm 움직입니다. 두 이동 거리를 더하고 처음 간격을 빼면 겹친 부분의 밑변과 높이는 각각 ${fmt(f.triangleMove)}+${fmt(f.rectangleMove)}-${fmt(data.gap)}=${fmt(f.overlapWidth)}cm입니다. 따라서 넓이는 ${fmt(f.overlapWidth)}×${fmt(f.overlapWidth)}÷2=${fmt(f.overlapArea)}cm²입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-e2m6-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 두 도형을 옮겨 겹친 부분을 확인한 답</div></div>`,

@@ -130,7 +130,7 @@
       : level === 2 ? `<p class="question-step source61-challenge" data-step-evidence="independent-reasoning">두 도형이 겹치지 않는다는 조건을 이용하여 높이가 하나로 정해지는 까닭도 설명해 보세요.</p>` : "";
     const evidence = `<span hidden data-source61-e1m3-kind="joined-area-height" data-source-item="${sourceItemId}" data-values="${esc([data.base, data.squareSide, data.height, f.squareArea, f.parallelogramArea, f.totalArea].join(","))}" data-difficulty-design="${["guided", "source", "independent-reasoning"][level]}"></span>`;
     return {
-      prompt: `평행사변형과 정사각형을 겹치지 않게 이어 붙인 도형입니다. 전체 넓이가 ${fmt(f.totalArea)}cm²일 때 그림의 □ 안에 알맞은 수를 구하세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `다음은 평행사변형과 정사각형을 겹치지 않게 이어 붙여서 만든 도형입니다. 이 도형의 넓이가 ${fmt(f.totalArea)}cm²일 때 □ 안에 알맞은 수를 써넣으세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(data.height)}cm`,
       solution: `정사각형의 넓이는 ${fmt(data.squareSide)}×${fmt(data.squareSide)}=${fmt(f.squareArea)}cm²입니다. 평행사변형의 넓이는 ${fmt(f.totalArea)}-${fmt(f.squareArea)}=${fmt(f.parallelogramArea)}cm²이고, 밑변이 ${fmt(data.base)}cm이므로 높이는 ${fmt(f.parallelogramArea)}÷${fmt(data.base)}=${fmt(data.height)}cm입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-e1m3-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 도형에서 넓이를 나누어 확인한 답</div></div>`,

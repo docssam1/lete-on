@@ -113,7 +113,7 @@
     const values = [data.rectangleWidth, data.triangleBase, data.gap, data.periodSeconds, data.distancePerPeriod, data.elapsedSeconds, f.movedDistance, f.overlapWidth, f.areaByTriangle];
     const evidence = `<span hidden data-source61-e2ex4-kind="moving-rectangle-right-isosceles-overlap" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="single-value" data-difficulty-design="${difficultyDesign}"></span>`;
     return {
-      prompt: `그림과 같은 직사각형과 직각이등변삼각형이 있습니다. 직사각형이 ${data.periodSeconds}초에 ${fmt(data.distancePerPeriod)}cm씩 화살표 방향으로 평행하게 움직인다면 ${data.elapsedSeconds}초 후 두 도형이 겹치는 부분의 넓이는 몇 cm²인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `그림과 같은 직사각형과 직각이등변삼각형이 있습니다. 직사각형이 ${data.periodSeconds}초에 ${fmt(data.distancePerPeriod)}cm씩 화살표 방향으로 평행하게 움직인다면 ${data.elapsedSeconds}초 후 두 도형이 서로 겹쳐지는 부분의 넓이는 몇 cm²인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(f.areaByTriangle)}cm²`,
       solution: `직사각형은 ${fmt(data.distancePerPeriod)}÷${data.periodSeconds}×${data.elapsedSeconds}=${fmt(f.movedDistance)}cm 움직입니다. 처음 간격을 빼면 겹친 부분의 밑변과 높이는 각각 ${fmt(f.movedDistance)}-${fmt(data.gap)}=${fmt(f.overlapWidth)}cm입니다. 따라서 넓이는 ${fmt(f.overlapWidth)}×${fmt(f.overlapWidth)}÷2=${fmt(f.areaByTriangle)}cm²입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-e2ex4-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 도형을 옮겨 겹친 부분을 확인한 답</div></div>`,
