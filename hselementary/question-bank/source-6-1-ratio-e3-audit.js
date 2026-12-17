@@ -66,7 +66,7 @@ function expectedAnswer(variant, values) {
   if (variant === 0) {
     const nArea = rational(values[0] * 2, Math.round(values[1] * 2));
     const aArea = add(nArea, rational(values[2]));
-    return `1 km²당 ${mixedPlain((values[0] - values[3]) * aArea.denominator, aArea.numerator)}명`;
+    return `${mixedPlain((values[0] - values[3]) * aArea.denominator, aArea.numerator)}`;
   }
   if (variant === 1) return `${values[0] * (values[2] - values[1])}명`;
   if (variant === 2) {
@@ -97,7 +97,7 @@ function expectedAnswer(variant, values) {
   if (variant === 9) {
     const rateA = rational(values[2] * 100, values[0] * values[1]);
     const rateB = rational(values[5] * 100, values[3] * values[4]);
-    return `가 ${decimal(rateA, 2)}%, 나 ${decimal(rateB, 2)}%`;
+    return `㉮ ${decimal(rateA, 2)}%, ㉯ ${decimal(rateB, 2)}%`;
   }
   const totals = values.slice(0, 3);
   const indexA = rational(values[3], totals[0]);
@@ -168,7 +168,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
         const densityA = (values[3] - values[5]) / values[0], densityB = values[3] / values[1], densityC = values[4] / values[2];
         if (!(densityB > densityC && densityC > densityA && values[3] - values[4] !== values[5] && values[3] - values[5] < values[4])) fail(`${label}: 가장 높은 도시·가장 낮은 도시 판단 독립 검산 실패`);
       }
-      if (variant === 10 && !visibleText.includes(`나 가구의 ${values[6] / values[7]}배`)) fail(`${label}: 원문(Mission 6)의 소수 배율 표현이 아님`);
+      if (variant === 10 && !visibleText.includes(`㉯ 가구의 ${values[6] / values[7]}배`)) fail(`${label}: 원문(Mission 6)의 소수 배율 표현이 아님`);
       if (/undefined|null|NaN|Infinity|\$\{[^}]+\}|순열|조합|제곱|일차식|절댓값/.test(`${generated.prompt} ${generated.solution} ${generated.answerVisual}`)) fail(`${label}: 깨진 값 또는 학년 밖 표현`);
       checked += 1;
     }

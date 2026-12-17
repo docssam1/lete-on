@@ -88,7 +88,7 @@ function expectedAnswer(variant, values) {
     return `${mixedPlain(rational((massA * rateA + massB * rateB) * used, 100 * totalMass))}g`;
   }
   if (variant === 6) {
-    const labels = ["가", "나", "다", "라"];
+    const labels = ["㉠", "㉡", "㉢", "㉣"];
     const rates = [];
     for (let index = 0; index < 4; index += 1) rates.push({ label: labels[index], rate: rational((values[index * 2] - values[index * 2 + 1]) * 100, values[index * 2]) });
     return rates.sort((left, right) => right.rate.numerator * left.rate.denominator - left.rate.numerator * right.rate.denominator).map(item => item.label).join(", ");

@@ -183,7 +183,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       if (variant === 1 && poolIndex === 0 && generated.answer !== "107/82") fail(`${label}: 원문 답 107/82와 다름`);
       if (variant === 3) {
         const ratioA = plainImproper(values[0], values[1]);
-        if (!problemVisible.includes(ratioA.includes("/") ? `aria-label="${ratioA.split("/")[1]}분의 ${ratioA.split("/")[0]}"` : `비율은 ${ratioA}이고`) || !problemText.includes("가의 둘레와 나의 둘레의 비율을 구하세요.") || problemText.includes(`${values[0]}:${values[1]}`)) fail(`${label}: 원문(예제 5-3)의 비율 표현·물음이 아님`);
+        if (!problemVisible.includes(ratioA.includes("/") ? `aria-label="${ratioA.split("/")[1]}분의 ${ratioA.split("/")[0]}"` : `비율은 ${ratioA}이고`) || !problemText.includes("㉮의 둘레와 ㉯의 둘레의 비율을 구하세요.") || problemText.includes(`${values[0]}:${values[1]}`)) fail(`${label}: 원문(예제 5-3)의 비율 표현·물음이 아님`);
         if (poolIndex === 0 && (generated.answer !== "9/7" || !problemText.includes("비율은 5이고"))) fail(`${label}: 원문 수치(가 5, 답 9/7)와 다름`);
       }
       if (variant === 6 && (!problemText.includes("세로를 얼마만큼 늘여") || !problemText.includes("새로 만든 직사각형의 세로의 비율을 분수로 나타내세요."))) fail(`${label}: 원문(Mission 2) 물음이 아님`);
