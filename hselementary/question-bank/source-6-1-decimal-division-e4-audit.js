@@ -36,7 +36,7 @@ const familyAnswers = [18.8, 23.2, 16.6];
 const answerFor = (variant, pool) => {
   if (variant === 0) return `${toOne(pool[1] - pool[2])}kg`;
   if (variant === 1) return `${sourceValue(pool[2] / (pool[0] * pool[1] - 1))}m²`;
-  if (variant === 2) { const sum = pool[2] / pool[0], difference = pool[3] / pool[1]; return `가 ${sourceValue((sum + difference) / 2)}L, 나 ${sourceValue((sum - difference) / 2)}L`; }
+  if (variant === 2) { const sum = pool[2] / pool[0], difference = pool[3] / pool[1]; return `㉮ ${sourceValue((sum + difference) / 2)}L, ㉯ ${sourceValue((sum - difference) / 2)}L`; }
   if (variant === 3 || variant === 7) return `${sourceValue((pool[0] + pool[1]) * pool[2] / 3)}km`;
   if (variant === 4) return `${Number((pool[1] - pool[0] - pool[2]) / 2 + pool[0]).toFixed(1)}cm`;
   if (variant === 5) return `${sourceValue(pool[2] / (pool[0] * pool[1] - 1))}cm²`;

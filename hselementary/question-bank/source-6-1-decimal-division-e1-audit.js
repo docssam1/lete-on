@@ -73,7 +73,7 @@ const expectedAnswer = (variant, poolIndex, values) => {
   }
   if (variant === 4) return Number(values[1]).toFixed(2);
   if (variant === 5) {
-    const names = ["가", "나", "다", "라"];
+    const names = ["㉠", "㉡", "㉢", "㉣"]; // 원본 Mission 1은 ㉠~㉣ 기호 (2026-12-17)
     return values.map((value, index) => ({ name: names[index], distance: Math.abs(value - 5) })).sort((a, b) => a.distance - b.distance).map(item => item.name).join(", ");
   }
   if (variant === 6) return String(expectedPools[variant][poolIndex][0]);
