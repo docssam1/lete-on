@@ -395,6 +395,16 @@
     return svg("distinct-cuboids", { values: [data.cubes, triples.length, data.allDifferent.length], level: data.level }, poolIndex, solved, content, solved ? ["unit-cube", "factor-triple", "factor-card"] : ["unit-cube"], 640, 280);
   };
 
+  // 원본: 불투명한 상자(앞면 회색·오른쪽 면 진한 회색·윗면 흰색)에 굵은 검은 끈. 가려진 부분의 끈은 그리지 않는다.
+  // band=true(예제 2-4): 앞·윗면은 흰색, 오른쪽 면은 연한 회색이고 끈은 가는 두 줄의 띠로 그린다.
+  const opaqueFaces = (markup, band = false) => markup
+    .replace(/<polygon class="source61-volume-e2-box-top"/g, '<polygon style="fill:#fff;stroke:#111;stroke-width:1.3" class="source61-volume-e2-box-top"')
+    .replace(/<polygon class="source61-volume-e2-box-side"/g, `<polygon style="fill:${band ? "#c9c9c9" : "#8e8e8e"};stroke:#111;stroke-width:1.3" class="source61-volume-e2-box-side"`)
+    .replace(/<polygon class="source61-volume-e2-box"/g, `<polygon style="fill:${band ? "#fff" : "#bdbdbd"};stroke:#111;stroke-width:1.3" class="source61-volume-e2-box"`);
+  const opaqueRope = (markup, band = false) => markup
+    .replace(/<path class="source61-volume-e2-rope-hidden/g, '<path style="fill:none;stroke:none" class="source61-volume-e2-rope-hidden')
+    .replace(/<path class="source61-volume-e2-rope( is-solved)?"/g, '<path style="fill:none;stroke:#111;stroke-width:5;stroke-linecap:butt;stroke-linejoin:miter" class="source61-volume-e2-rope$1"')
+    .replace(/(<path style="fill:none;stroke:#111;stroke-width:5;[^"]*" class="source61-volume-e2-rope[^"]*" d="([^"]*)"[^>]*\/>)/g, (all, whole, d) => band ? `${whole}<path d="${d}" style="fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:butt;stroke-linejoin:miter"/>` : whole);
   const cuboidBody = (x, y, width, height, depth, solved, role, dimensionText = "") => {
     const dx = depth;
     const dy = -depth * 0.58;
@@ -411,14 +421,16 @@
     const rightBack = [x + width + dx, joinY + dy];
     const leftBack = [x + dx, joinY + dy];
     const leftFront = [x, joinY];
-    const ropePoints = [[joinX, joinY], topFront, topBack, bottomBack, bottomFront, [joinX, joinY], rightFront, rightBack, leftBack, leftFront, [joinX, joinY]];
-    const ropePath = ropePoints.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ");
-    const continuousRope = `<path class="source61-volume-e2-rope${solved ? " is-solved" : ""}" d="${ropePath}" data-visual-element="${role}-continuous-rope" data-rope-join="${joinX},${joinY}" data-rope-style="surface-cross" data-rope-loop-count="2"/>`;
-    const knot = circle(joinX, joinY, 5, `source61-volume-e2-rope-knot${solved ? " is-solved" : ""}`, `${role}-rope-knot`);
+    // 원본 Mission 2: 불투명한 상자(앞면 회색·오른쪽 면 진한 회색·윗면 흰색)에 굵은 검은 끈. 보이는 면에 놓인 끈만 그린다(윗면 앞뒤, 앞면 세로·가로, 오른쪽 면 가로).
+    const visibleRope = [[topBack, topFront, bottomFront], [leftFront, rightFront, rightBack]];
+    const ropePath = visibleRope.map(run => run.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ")).join(" ");
+    const continuousRope = `<path class="source61-volume-e2-rope${solved ? " is-solved" : ""}" d="${ropePath}" style="fill:none;stroke:#111;stroke-width:5;stroke-linejoin:miter;stroke-linecap:butt" data-visual-element="${role}-continuous-rope" data-rope-join="${joinX},${joinY}" data-rope-style="surface-cross" data-rope-loop-count="2"/>`;
+    const knot = solved ? circle(joinX, joinY, 5, `source61-volume-e2-rope-knot is-solved`, `${role}-rope-knot`) : circle(joinX, joinY, 0.1, "source61-volume-e2-rope-knot", `${role}-rope-knot`).replace("<circle ", '<circle style="fill:none;stroke:none" ');
     // 원본 Mission 2 그림에는 "매듭" 글자가 없으므로 답 그림에만 적는다.
     const knotLabel = solved ? text(joinX + 9, joinY - 8, "매듭", "source61-volume-e2-note", "start") : "";
     const dimensions = solved && dimensionText ? text(x + width / 2, y + height + 25, dimensionText, "source61-volume-e2-answer-label") : "";
-    return `${polygon(front, `source61-volume-e2-box${solved ? " is-solved" : ""}`, `${role}-front`)}${polygon(top, "source61-volume-e2-box-top", `${role}-top`)}${polygon(side, "source61-volume-e2-box-side", `${role}-side`)}${continuousRope}${knot}${knotLabel}${dimensions}`;
+    const shade = (markup, fill) => markup.replace("<polygon ", `<polygon style="fill:${fill};stroke:#111;stroke-width:1.3" `);
+    return `${shade(polygon(front, `source61-volume-e2-box${solved ? " is-solved" : ""}`, `${role}-front`), "#bdbdbd")}${shade(polygon(top, "source61-volume-e2-box-top", `${role}-top`), "#fff")}${shade(polygon(side, "source61-volume-e2-box-side", `${role}-side`), "#8e8e8e")}${continuousRope}${knot}${knotLabel}${dimensions}`;
   };
 
   const ropeSvg = (data, poolIndex, solved) => {
@@ -439,7 +451,7 @@
         : "";
     const answerDetails = `${text(170, 226, cubeMeasure, "source61-volume-e2-answer-label")}${text(170, 248, cubeBase, "source61-volume-e2-answer-label")}${text(170, 270, cubeVertical, "source61-volume-e2-answer-label")}${text(470, 226, cuboidMeasure, "source61-volume-e2-answer-label")}${text(470, 248, cuboidBase, "source61-volume-e2-answer-label")}${text(470, 270, cuboidVertical, "source61-volume-e2-answer-label")}${text(170, 304, `가 전체 끈 길이 8×${data.side}cm=${8 * data.side}cm`, "source61-volume-e2-answer-label")}${text(470, 304, `나 전체 끈 길이 6×${data.side}cm+2×${data.height}cm=${6 * data.side + 2 * data.height}cm`, "source61-volume-e2-answer-label")}`;
     const content = `${text(170, 24, solved ? "가: 정육면체 상자" : "가", "source61-volume-e2-title")}${text(470, 24, solved ? "나: 밑면이 정사각형인 직육면체" : "나", "source61-volume-e2-title")}${cuboidBody(cube.x, cube.y, cube.side, cube.side, 34, solved, "cube", cubeMeasure)}${cuboidBody(cuboid.x, cuboid.y, cuboid.s, cuboid.h, 34, solved, "cuboid", cuboidMeasure)}${solved ? answerDetails : problemLengths}`;
-    return svg("rope-wrapped-box", { values: [data.rope, data.cubeLeft, data.cuboidLeft, data.side, data.height, data.volume], level: data.level }, poolIndex, solved, content, ["cube-continuous-rope", "cuboid-continuous-rope", "cube-rope-knot", "cuboid-rope-knot", "cube-front", "cuboid-front"], 640, 345);
+    return svg("rope-wrapped-box", { values: [data.rope, data.cubeLeft, data.cuboidLeft, data.side, data.height, data.volume], level: data.level }, poolIndex, solved, content, ["cube-continuous-rope", "cuboid-continuous-rope", "cube-rope-knot", "cuboid-rope-knot", "cube-front", "cuboid-front"], 640, solved || data.level ? 345 : 225);
   };
 
   const twoLoopRopeSvg = (data, poolIndex, solved) => {
@@ -482,7 +494,7 @@
       };
       const ropeMarkup = `${loops.includes("depth-height") ? depthHeight() : ""}${loops.includes("width-height") ? widthHeight() : ""}${loops.includes("width-depth") ? widthDepth() : ""}`;
       const dimensions = solved && role === "box-c" ? `${line(frontBottomLeft[0], frontBottomLeft[1] + 13, frontBottomRight[0], frontBottomRight[1] + 13, "source61-volume-e2-dimension", "two-loop-width-dimension")}${text(x + width / 2, y + height + 30, `가로 ${data.width}cm`, "source61-volume-e2-answer-label")}${line(x - 13, y, x - 13, y + height, "source61-volume-e2-dimension", "two-loop-height-dimension")}${text(x - 18, y + height / 2 + 4, `높이 ${data.height}cm`, "source61-volume-e2-answer-label", "end")}${path([[frontTopRight, backTopRight]], "source61-volume-e2-dimension", "two-loop-depth-dimension", "dimension")}${text(x + width + dx / 2, y + dy - 8, `깊이 ${data.depth}cm`, "source61-volume-e2-answer-label")}` : "";
-      return `${faces}${ropeMarkup}${dimensions}`;
+      return `${opaqueFaces(faces, true)}${opaqueRope(ropeMarkup, true)}${dimensions}`;
     };
     // 원본 예제 2-4는 세 상자 아래에 끈 길이(28cm 등)만 적고 가·나·다 이름이 없다.
     const caption = (x, title, first = "", second = "") => `${solved ? text(x, 26, title, "source61-volume-e2-title") : ""}${first ? text(x, 202, first, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}${second ? text(x, 232, second, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}`;
@@ -542,7 +554,7 @@
       };
       const ropeMarkup = `${loops.includes("depth-height") ? depthHeight() : ""}${loops.includes("width-height") ? widthHeight() : ""}${loops.includes("width-depth") ? widthDepth() : ""}`;
       const dimensions = solved && role === "box-c" ? `${line(frontBottomLeft[0], frontBottomLeft[1] + 12, frontBottomRight[0], frontBottomRight[1] + 12, "source61-volume-e2-dimension", "box-width-dimension")}${text(x + width / 2, y + height + 28, `${data.width}cm`, "source61-volume-e2-answer-label")}${line(x - 12, y, x - 12, y + height, "source61-volume-e2-dimension", "box-height-dimension")}${text(x - 18, y + height / 2 + 4, `${data.height}cm`, "source61-volume-e2-answer-label", "end")}${path([frontTopRight, backTopRight], "source61-volume-e2-dimension", "box-depth-dimension")}${text(x + width + dx / 2, y + dy - 8, `${data.depth}cm`, "source61-volume-e2-answer-label")}` : "";
-      return `${faces}${ropeMarkup}${dimensions}`;
+      return `${opaqueFaces(faces)}${opaqueRope(ropeMarkup)}${dimensions}`;
     };
     const easy = data.level === 0;
     const hard = data.level === 2;

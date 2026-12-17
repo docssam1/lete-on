@@ -23204,16 +23204,22 @@
       const stairBody = ({ faceArea, solved = false }) => {
         const cells = stairCells();
         const occupied = new Set(cells.map(cell => cell.join(",")));
-        const p = fitProject(boxCorners(4, 4, 4), [16, 40, 226, 180], 34);
-        const directions = { top: [0, 0, 1], front: [0, -1, 0], right: [1, 0, 0] };
+        // 원본 예제 3-4: 등각 투영. 맨 위 한 개가 뒤쪽 모서리 위에 있고 앞쪽으로 한 칸씩 내려오는 계단 피라미드(보이는 면: 윗면, 왼쪽 면(+y), 오른쪽 면(+x)).
+        const isoRaw = ([x, y, z]) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+        const isoCorners = boxCorners(4, 4, 4).map(isoRaw);
+        const isoXs = isoCorners.map(point => point[0]), isoYs = isoCorners.map(point => point[1]);
+        const isoScale = Math.min(34, 226 / (Math.max(...isoXs) - Math.min(...isoXs)), 180 / (Math.max(...isoYs) - Math.min(...isoYs)));
+        const isoOrigin = [16 + (226 - (Math.max(...isoXs) - Math.min(...isoXs)) * isoScale) / 2 - Math.min(...isoXs) * isoScale, 40 + (180 - (Math.max(...isoYs) - Math.min(...isoYs)) * isoScale) / 2 - Math.min(...isoYs) * isoScale];
+        const p = point => { const raw = isoRaw(point); return [isoOrigin[0] + raw[0] * isoScale, isoOrigin[1] + raw[1] * isoScale]; };
+        const directions = { top: [0, 0, 1], front: [0, 1, 0], right: [1, 0, 0] };
         const facePoints = {
           top: ([x, y, z]) => [[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]],
-          front: ([x, y, z]) => [[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1]],
+          front: ([x, y, z]) => [[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]],
           right: ([x, y, z]) => [[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]]
         };
         const isOccupied = ([x, y, z]) => occupied.has(`${x},${y},${z}`);
         // 뒤(깊이 y가 큰 것)부터, 같은 깊이에서는 아래층·왼쪽부터 그려 앞의 정육면체가 뒤를 가리게 한다.
-        const cubes = [...cells].sort((left, right) => (right[1] - left[1]) || (left[2] - right[2]) || (left[0] - right[0])).map(([x, y, z], index) => {
+        const cubes = [...cells].sort((left, right) => (left[0] + left[1] - right[0] - right[1]) || (left[2] - right[2]) || (left[0] - right[0])).map(([x, y, z], index) => {
           const coordinate = `${x},${y},${z}`;
           const layer = z + 1;
           const faceMarkup = Object.entries(directions).filter(([, [dx, dy, dz]]) => !isOccupied([x + dx, y + dy, z + dz])).map(([name]) => {
@@ -23464,7 +23470,9 @@
         const pyramidLines = basePoints.map((point, index) => edge(point, basePoints[(index + 1) % 4], edgeClass).replace("/>", ` data-solid-edge="square-pyramid" data-edge-index="base-${index + 1}"/>`)).join("") + basePoints.map((point, index) => edge(pyramid.apex, point, edgeClass).replace("/>", ` data-solid-edge="square-pyramid" data-edge-index="lateral-${index + 1}"/>`)).join("");
         const pyramidVertices = basePoints.concat([pyramid.apex]).map((point, index) => `<circle class="source61-e3-vertex" cx="${point[0]}" cy="${point[1]}" r="2" data-solid-vertex="square-pyramid" data-vertex-index="${index + 1}"/>`).join("");
         const paperTrianglePoints = paperTriangle.map(point => point.map(value => value.toFixed(2)).join(",")).join(" ");
-        const papers = `<g class="source61-e3-paper-piece" data-paper-piece="triangle"><polygon class="source61-e3-paper" points="${paperTrianglePoints}"/><text class="source61-e3-paper-name" x="${paperCenterX}" y="16" text-anchor="middle">가</text><text class="source61-e3-measure" x="${paperCenterX - paperHalfBase - 8}" y="${paperBaseY - paperHeight / 2}" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="${paperCenterX + paperHalfBase + 8}" y="${paperBaseY - paperHeight / 2}" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="${paperCenterX}" y="94" text-anchor="middle">${baseSide}cm</text></g><g class="source61-e3-paper-piece" data-paper-piece="rectangle"><rect class="source61-e3-paper" x="${rectangleBox.x}" y="${rectangleBox.y}" width="${rectangleBox.width}" height="${rectangleBox.height}"/><text class="source61-e3-paper-name" x="${rectangleBox.x + rectangleBox.width / 2}" y="${rectangleBox.y + rectangleBox.height / 2 + 4}" text-anchor="middle">나</text><text class="source61-e3-measure" x="${rectangleBox.x + rectangleBox.width / 2}" y="${rectangleBox.y + rectangleBox.height + 17}" text-anchor="middle">${rectangle[0]}cm</text><text class="source61-e3-measure" x="${rectangleBox.x + rectangleBox.width + 15}" y="${rectangleBox.y + rectangleBox.height / 2 + 4}" text-anchor="middle">${rectangle[1]}cm</text></g><g class="source61-e3-paper-piece" data-paper-piece="square"><rect class="source61-e3-paper" x="${squareBox.x}" y="${squareBox.y}" width="${squareBox.size}" height="${squareBox.size}"/><text class="source61-e3-paper-name" x="${squareBox.x + squareBox.size / 2}" y="${squareBox.y + squareBox.size / 2 + 4}" text-anchor="middle">다</text><text class="source61-e3-measure" x="${squareBox.x + squareBox.size / 2}" y="${squareBox.y + squareBox.size + 17}" text-anchor="middle">${square[0]}cm</text><text class="source61-e3-measure" x="${squareBox.x + squareBox.size + 15}" y="${squareBox.y + squareBox.size / 2 + 4}" text-anchor="middle">${square[1]}cm</text></g>`;
+        // 원본: 길이는 변 바깥쪽 점선 호로 나타내고, 종이 이름(가·나·다)은 종이 안쪽에 씁니다.
+        const dashArc = (a, b, dx, dy) => `<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}Q${((a[0] + b[0]) / 2 + dx).toFixed(2)} ${((a[1] + b[1]) / 2 + dy).toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)}" style="fill:none;stroke:#333;stroke-width:.9;stroke-dasharray:2.5 2.5"/>`;
+        const papers = `<g class="source61-e3-paper-piece" data-paper-piece="triangle"><polygon class="source61-e3-paper" points="${paperTrianglePoints}"/>${dashArc(paperTriangle[0], paperTriangle[1], -12, -4)}${dashArc(paperTriangle[0], paperTriangle[2], 12, -4)}${dashArc(paperTriangle[1], paperTriangle[2], 0, 12)}<text class="source61-e3-paper-name" x="${paperCenterX}" y="${(paperBaseY - paperHeight * 0.3).toFixed(2)}" text-anchor="middle">가</text><text class="source61-e3-measure" x="${paperCenterX - paperHalfBase - 12}" y="${paperBaseY - paperHeight / 2}" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="${paperCenterX + paperHalfBase + 12}" y="${paperBaseY - paperHeight / 2}" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="${paperCenterX}" y="97" text-anchor="middle">${baseSide}cm</text></g><g class="source61-e3-paper-piece" data-paper-piece="rectangle"><rect class="source61-e3-paper" x="${rectangleBox.x}" y="${rectangleBox.y}" width="${rectangleBox.width}" height="${rectangleBox.height}"/>${dashArc([rectangleBox.x, rectangleBox.y + rectangleBox.height], [rectangleBox.x + rectangleBox.width, rectangleBox.y + rectangleBox.height], 0, 12)}${dashArc([rectangleBox.x + rectangleBox.width, rectangleBox.y], [rectangleBox.x + rectangleBox.width, rectangleBox.y + rectangleBox.height], 12, 0)}<text class="source61-e3-paper-name" x="${rectangleBox.x + rectangleBox.width / 2}" y="${rectangleBox.y + rectangleBox.height / 2 + 4}" text-anchor="middle">나</text><text class="source61-e3-measure" x="${rectangleBox.x + rectangleBox.width / 2}" y="${rectangleBox.y + rectangleBox.height + 17}" text-anchor="middle">${rectangle[0]}cm</text><text class="source61-e3-measure" x="${rectangleBox.x + rectangleBox.width + 15}" y="${rectangleBox.y + rectangleBox.height / 2 + 4}" text-anchor="middle">${rectangle[1]}cm</text></g><g class="source61-e3-paper-piece" data-paper-piece="square"><rect class="source61-e3-paper" x="${squareBox.x}" y="${squareBox.y}" width="${squareBox.size}" height="${squareBox.size}"/>${dashArc([squareBox.x, squareBox.y + squareBox.size], [squareBox.x + squareBox.size, squareBox.y + squareBox.size], 0, 12)}${dashArc([squareBox.x + squareBox.size, squareBox.y], [squareBox.x + squareBox.size, squareBox.y + squareBox.size], 12, 0)}<text class="source61-e3-paper-name" x="${squareBox.x + squareBox.size / 2}" y="${squareBox.y + squareBox.size / 2 + 4}" text-anchor="middle">다</text><text class="source61-e3-measure" x="${squareBox.x + squareBox.size / 2}" y="${squareBox.y + squareBox.size + 17}" text-anchor="middle">${square[0]}cm</text><text class="source61-e3-measure" x="${squareBox.x + squareBox.size + 15}" y="${squareBox.y + squareBox.size / 2 + 4}" text-anchor="middle">${square[1]}cm</text></g>`;
         const solidMarkup = solved ? `<g class="source61-e3-solid" data-solid="triangular-prism">${prismLines}${prismVertices}<text x="95" y="260" text-anchor="middle">삼각기둥</text><text class="source61-e3-measure" x="55" y="202" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="82" y="250" text-anchor="middle">${baseSide}cm</text></g><g class="source61-e3-solid" data-solid="square-pyramid">${pyramidLines}${pyramidVertices}<text x="260" y="260" text-anchor="middle">사각뿔</text><text class="source61-e3-measure" x="229" y="193" text-anchor="middle">${longSide}cm</text><text class="source61-e3-measure" x="253" y="250" text-anchor="middle">${baseSide}cm</text></g>` : "";
         const resultLabels = solved ? `<text class="source61-e3-result-label" x="95" y="286" text-anchor="middle">모서리 ${prismEdges}cm</text><text class="source61-e3-result-label" x="260" y="286" text-anchor="middle">모서리 ${pyramidEdges}cm</text>` : "";
         const totalAttributes = solved ? `data-triangular-prism-edge-total="${prismEdges}" data-square-pyramid-edge-total="${pyramidEdges}" data-triangular-prism-vertex-count="6" data-triangular-prism-edge-count="9" data-square-pyramid-vertex-count="5" data-square-pyramid-edge-count="8"` : `data-triangular-prism-edge-total="unknown" data-square-pyramid-edge-total="unknown" data-triangular-prism-vertex-count="unknown" data-triangular-prism-edge-count="unknown" data-square-pyramid-vertex-count="unknown" data-square-pyramid-edge-count="unknown"`;
@@ -23801,6 +23809,21 @@
         const join = bottom.map(point => [point[0] + 8, point[1] - 70]);
         const topApex = mode === "prism-pyramid" ? [154, 18] : [154, 18];
         const bottomApex = mode === "bipyramid" ? [154, 270] : null;
+        if (!solved && n === 4) {
+          // 원본 Mission 1: 꼭짓점이 앞쪽 오른쪽 밑 꼭짓점 위에 있는 사각뿔(오른쪽 옆면 진한 음영)과 앞면이 정사각형인 긴 사각기둥(윗면 열림, 오른쪽 면 진한 음영), 가려진 모서리는 점선
+          const k = 0.3, q = (x, y) => [(x - 60) * k + 4, (y - 10) * k + 2];
+          const pFL = q(82, 427), pFR = q(250, 427), pBR = q(440, 203), pBL = q(265, 203), pA = q(240, 55);
+          const gF = [q(528, 245), q(695, 245), q(695, 427), q(528, 427)], gB = [q(713, 25), q(882, 25), q(882, 205), q(713, 205)];
+          const sh = (points, fill) => polygon(points, "source61-e4-shade", `style="fill:${fill};stroke:none"`);
+          const solid = line, dash = (a, b) => line(a, b, "source61-e4-edge source61-e4-hidden-edge");
+          const pyramid = sh([pA, pFL, pFR], "#ececec") + sh([pA, pFR, pBR], "#a9a9a9")
+            + solid(pFL, pFR) + solid(pFR, pBR) + solid(pA, pFL) + solid(pA, pFR) + solid(pA, pBR) + dash(pBL, pBR) + dash(pBL, pFL) + dash(pBL, pA);
+          const prism = sh(gF, "#ececec") + sh([gF[1], gB[1], gB[2], gF[2]], "#a9a9a9")
+            + [[0, 1], [1, 2], [2, 3], [3, 0]].map(([a, b]) => solid(gF[a], gF[b])).join("")
+            + solid(gF[0], gB[0]) + solid(gF[1], gB[1]) + solid(gB[0], gB[1]) + solid(gB[1], gB[2]) + solid(gF[2], gB[2])
+            + dash(gB[0], gB[3]) + dash(gB[3], gB[2]) + dash(gF[3], gB[3]);
+          return `<svg class="geometry-diagram source61-e4-diagram source61-e4-joined-solid" viewBox="0 0 250 125" style="height:auto!important;width:min(380px,100%)!important;max-width:100%!important;aspect-ratio:250/125!important" role="img" aria-label="밑면을 맞대어 붙이는 각기둥과 각뿔" data-source61-e4-structure="${mode}-base-join" data-source61-e4-geometry="shared-${mode}-model" data-final-topology="unknown"><g class="source61-e4-separate-solid">${pyramid}</g><g class="source61-e4-separate-solid">${prism}</g></svg>`;
+        }
         if (!solved) {
           const mini = (cx, cy, pyramid = false) => {
             const base = ring(n, cx, cy + 34, 30, 14);
@@ -24853,7 +24876,7 @@
             const next = (index + 1) % baseSides;
             const behind = !frontFacing(index) && !frontFacing(next);
             return lineMarkup(point, top[next], `source61-e2-six-piece-edge${behind && mode !== "original" ? " is-behind" : ""}`)
-              + lineMarkup(bottom[index], bottom[next], `source61-e2-six-piece-edge${behind ? " is-behind" : ""}`)
+              + lineMarkup(bottom[index], bottom[next], `source61-e2-six-piece-edge${top[index][1] <= topY + 1e-9 && top[next][1] <= topY + 1e-9 ? " is-behind" : ""}`) // 원본: 밑면 뒤쪽 세 모서리(맨 왼쪽·오른쪽 꼭짓점에서 뒤로 가는 모서리 포함)는 점선
               + lineMarkup(point, bottom[index], `source61-e2-six-piece-edge${frontFacing(index) ? "" : " is-behind"}`);
           }).join("");
           let cuts = "";
@@ -24878,7 +24901,7 @@
         const commonData = `data-source61-e2-structure="hexagonal-prism-six-congruent-pieces-edge-extremes" data-base-sides="${baseSides}" data-piece-count="${pieceCount}" data-minimum-base-sides="${minimumBaseSides}" data-maximum-edges-per-piece="${maximumEdgesPerPiece}" data-minimum-edges-per-piece="${minimumEdgesPerPiece}" data-maximum-total="${maximumTotal}" data-minimum-total="${minimumTotal}" data-cut-rule="straight-planes-congruent-prisms"`;
         if (!solved) {
           const body = drawPrism({ cx: 160, topY: 48, radius: 78, height: prismHeight, mode: "original" });
-          return `<svg class="geometry-diagram source61-e2-diagram source61-e2-six-piece-extremes" viewBox="0 0 320 260" role="img" aria-label="밑면이 정육각형인 각기둥 하나" ${commonData}>${body}</svg>`;
+          return `<svg class="geometry-diagram source61-e2-diagram source61-e2-six-piece-extremes" viewBox="0 14 320 200" role="img" aria-label="밑면이 정육각형인 각기둥 하나" ${commonData}>${body}</svg>`;
         }
         const layerHeight = Math.min(prismHeight, 126);
         const layers = drawPrism({ cx: 155, topY: 54, radius: 62, height: layerHeight, mode: "layers" });
@@ -24980,7 +25003,7 @@
       };
 
       const pentagonalPrismShortestNetSvg = ({ side, height, solved = false }) => {
-        const faceWidth = 42, stripX = 166, stripTop = 77, stripHeight = 112;
+        const faceWidth = 42, stripX = 166, stripHeight = Math.round(faceWidth * height / side), stripTop = Math.round(135 - stripHeight / 2); // 원본처럼 옆면 가로:세로를 밑면 한 변:높이 비율로
         const shortFaces = 2, longFaces = 3;
         const pointG = [stripX, stripTop];
         const pointD = [stripX, stripTop + stripHeight];
@@ -25011,7 +25034,7 @@
         const triangleBase = shortFaces * side;
         const area = triangleBase * height / 2;
 
-        return `<svg class="geometry-diagram source61-e2-diagram source61-e2-shortest-net${solved ? " is-solved" : ""}" viewBox="0 0 400 270" style="height:auto" role="img" aria-label="정오각기둥 겉면의 가장 짧은 선과 다섯 옆면을 펼친 전개도" data-source61-e2-structure="pentagonal-prism-shortest-${side}-${height}" data-base-sides="5" data-n="5" data-base-edge="${side}" data-prism-height="${height}" data-net-face-count="5" data-shortest-face-count="${shortFaces}" data-other-face-count="${longFaces}" data-triangle-base="${triangleBase}" data-triangle-height="${height}" data-area="${area}"${solved ? ` data-result-highlight="${area}"` : ""}><g aria-label="정오각기둥 입체 그림">${solidFaces}${solidEdges}${solidRoute}${label(solidG, "ㄱ", -12, -8)}${label(solidN, "ㄴ", 12, 14)}<text class="source61-e2-shortest-measure" x="129" y="105">${height}cm</text><text class="source61-e2-shortest-measure" x="75" y="171">${side}cm</text></g><path class="source61-e2-shortest-arrow" d="M136 130h20m-7-7 7 7-7 7"/><g aria-label="정오각기둥 전개도">${netFaces}<polygon class="source61-e2-shortest-base" points="${topBase.map(pointText).join(" ")}"/><polygon class="source61-e2-shortest-base" points="${bottomBase.map(pointText).join(" ")}"/>${netRoute}${label(pointG, "ㄱ", -10, -10)}${label(pointD, "ㄷ", -10, 14)}${solved ? label(pointN, "ㄴ", 11, 14) : ""}<line class="source61-e2-shortest-dimension" x1="${stripX - 12}" y1="${stripTop}" x2="${stripX - 12}" y2="${stripTop + stripHeight}"/><text class="source61-e2-shortest-measure" x="${stripX - 24}" y="${stripTop + stripHeight / 2}">${height}cm</text>${solved ? `<line class="source61-e2-shortest-dimension" x1="${stripX}" y1="${stripTop + stripHeight + 28}" x2="${pointN[0]}" y2="${stripTop + stripHeight + 28}"/><text class="source61-e2-shortest-measure" x="${(stripX + pointN[0]) / 2}" y="${stripTop + stripHeight + 43}">${shortFaces}×${side}=${triangleBase}cm</text>` : ""}</g></svg>`;
+        return `<svg class="geometry-diagram source61-e2-diagram source61-e2-shortest-net${solved ? " is-solved" : ""}" viewBox="0 0 400 270" style="height:auto" role="img" aria-label="정오각기둥 겉면의 가장 짧은 선과 다섯 옆면을 펼친 전개도" data-source61-e2-structure="pentagonal-prism-shortest-${side}-${height}" data-base-sides="5" data-n="5" data-base-edge="${side}" data-prism-height="${height}" data-net-face-count="5" data-shortest-face-count="${shortFaces}" data-other-face-count="${longFaces}" data-triangle-base="${triangleBase}" data-triangle-height="${height}" data-area="${area}"${solved ? ` data-result-highlight="${area}"` : ""}><g aria-label="정오각기둥 입체 그림">${solidFaces}${solidEdges}${solidRoute}${label(solidG, "ㄱ", -12, -8)}${label(solidN, "ㄴ", 12, 14)}<path d="M${pointText(top[1])} Q${(top[1][0] + 62).toFixed(2)},${((top[1][1] + bottom[1][1]) / 2).toFixed(2)} ${pointText(bottom[1])}" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/><text class="source61-e2-shortest-measure" x="122" y="105">${height}cm</text><text class="source61-e2-shortest-measure" x="${((top[0][0] + top[1][0]) / 2 + 8).toFixed(2)}" y="${((top[0][1] + top[1][1]) / 2 - 4).toFixed(2)}" style="text-anchor:start">${side}cm</text></g><path class="source61-e2-shortest-arrow" d="M136 135h20m-7-7 7 7-7 7"/><g aria-label="정오각기둥 전개도">${netFaces}<polygon class="source61-e2-shortest-base" points="${topBase.map(pointText).join(" ")}"/><polygon class="source61-e2-shortest-base" points="${bottomBase.map(pointText).join(" ")}"/>${netRoute}${label(pointG, "ㄱ", -10, -10)}${label(pointD, "ㄷ", -10, 14)}${solved ? label(pointN, "ㄴ", 11, 14) : ""}${solved ? `<line class="source61-e2-shortest-dimension" x1="${stripX}" y1="${stripTop + stripHeight + 28}" x2="${pointN[0]}" y2="${stripTop + stripHeight + 28}"/><text class="source61-e2-shortest-measure" x="${(stripX + pointN[0]) / 2}" y="${stripTop + stripHeight + 43}">${shortFaces}×${side}=${triangleBase}cm</text>` : ""}</g></svg>`;
       };
 
       const pentagonalPrismSpiral45Svg = ({ side, solved = false }) => {
@@ -32508,6 +32531,8 @@
       const agreeLabels = ["일자리가 생기므로", "관광 수입 증가", "지역의 상징", "기타"];
       const opposeLabels = ["공사 중 공해 발생", "경기 중 소음 발생", "교통 체증", "기타"];
       const surveyIntro = total => `다음은 어느 지역에 경기장을 세우기 위해 지역 주민 ${total}명을 대상으로 설문 조사를 한 결과를 나타낸 그래프입니다.`;
+      // 원본 개념탐구 4: 원그래프는 왼쪽, 띠그래프들은 오른쪽에 나란히 둔다.
+      const sideBySide = (left, right) => `<div class="source61-e4-side-by-side" style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="flex:0 0 34%;min-width:0">${left}</div><div style="flex:1 1 0;min-width:0">${right}</div></div>`;
       if (variant === 0) {
         const d = consentPools[poolIndex];
         const agreeMax = Math.max(...d.agreeReasons), opposeMax = Math.max(...d.opposeReasons);
@@ -32518,7 +32543,7 @@
         const a1 = pie({ title: "찬반 여부", ticks: true, solved: true, resultText: answer, segments: [{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }] });
         const a2 = strip({ title: "찬성 이유", axis: true, solved: true, segments: agreeLabels.map((label, i) => ({ label, percent: d.agreeReasons[i], highlight: d.agreeReasons[i] === agreeMax })) });
         const a3 = strip({ title: "반대 이유", axis: true, solved: true, segments: opposeLabels.map((label, i) => ({ label, percent: d.opposeReasons[i], highlight: d.opposeReasons[i] === opposeMax })) });
-        return fixed(`${surveyIntro(d.total)} 가장 많은 사람들이 찬성한 이유는 가장 많은 사람들이 반대한 이유보다 몇 명이 더 많습니까?`, answer, `찬성의 큰 이유는 ${num(d.total * d.agree / 100 * agreeMax / 100)}명, 반대의 큰 이유는 ${num(d.total * d.oppose / 100 * opposeMax / 100)}명입니다. 차는 ${answer}입니다.`, `${main}${p1}${p2}`, `${a1}${a2}${a3}`, [d.total, d.agree, d.oppose, ...d.agreeReasons, ...d.opposeReasons], "circle-strip-difference", `찬성 중 가장 큰 이유에 해당하는 사람은 ${num(d.total * d.agree * agreeMax / 10000)}명입니다.`);
+        return fixed(`${surveyIntro(d.total)} 가장 많은 사람들이 찬성한 이유는 가장 많은 사람들이 반대한 이유보다 몇 명이 더 많습니까?`, answer, `찬성의 큰 이유는 ${num(d.total * d.agree / 100 * agreeMax / 100)}명, 반대의 큰 이유는 ${num(d.total * d.oppose / 100 * opposeMax / 100)}명입니다. 차는 ${answer}입니다.`, `${sideBySide(main, p1 + p2)}`, `${a1}${a2}${a3}`, [d.total, d.agree, d.oppose, ...d.agreeReasons, ...d.opposeReasons], "circle-strip-difference", `찬성 중 가장 큰 이유에 해당하는 사람은 ${num(d.total * d.agree * agreeMax / 10000)}명입니다.`);
       }
       if (variant === 1) {
         // 2026-11-24: pool 2는 답이 22.1875%로 끝나지 않아(반올림 지시 없음) 찬성 이유 [34, 30, 24, 12]로 바꿔 17.5%가 되게 함.
@@ -32531,7 +32556,7 @@
         const solvedAfter = strip({ title: "바뀐 뒤 찬성 이유", axis: true, solved: true, resultText: answer, segments: [{ label: "기타", percent: newOther * 100 / newAgree, highlight: true, text: answer }, { label: "기타 외", percent: 100 - newOther * 100 / newAgree }] });
         const beforeCircle = (segments, solved = false) => pie({ title: solved ? "이동 전 찬반 여부" : "찬반 여부", ticks: true, solved, segments: segments.map(segment => ({ ...segment, nameOnly: true })) });
         const beforeAgree = (solved = false) => strip({ title: solved ? "이동 전 찬성 이유" : "찬성 이유", axis: true, solved, segments: agreeLabels.map((label, index) => ({ label, percent: d.agreeReasons[index], highlight: solved && index === 3 })) });
-        return fixed(`${surveyIntro(d.total)} 도로를 늘릴 계획을 발표했더니 교통 체증 때문에 반대를 했던 사람들이 모두 찬성 중 기타의 이유로 돌아섰다면 찬성 중 기타의 비율은 몇 %가 되겠습니까?`, answer, `${num(moved)}명이 이동하고, 기타는 ${num(oldOther)}명에서 ${num(newOther)}명이 됩니다. 새 찬성 인원은 ${num(newAgree)}명이므로 ${num(newOther)}÷${num(newAgree)}×100=${answer}입니다.`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }])}${beforeAgree()}${beforeOppose}`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }], true)}${beforeAgree(true)}${solvedOppose}${pie({ title: "바뀐 뒤 찬반 여부", ticks: true, solved: true, segments: [{ label: "찬성", percent: newAgree * 100 / d.total, highlight: true }, { label: "반대", percent: 100 - newAgree * 100 / d.total }] })}${solvedAfter}`, [d.total, d.agree, d.oppose, trafficRate, d.agreeReasons[3], ...d.agreeReasons, ...d.opposeReasons, moved, oldOther, newAgree, newOther], "before-after-percent", `교통 체증을 이유로 든 사람은 ${num(moved)}명입니다.`);
+        return fixed(`${surveyIntro(d.total)} 도로를 늘릴 계획을 발표했더니 교통 체증 때문에 반대를 했던 사람들이 모두 찬성 중 기타의 이유로 돌아섰다면 찬성 중 기타의 비율은 몇 %가 되겠습니까?`, answer, `${num(moved)}명이 이동하고, 기타는 ${num(oldOther)}명에서 ${num(newOther)}명이 됩니다. 새 찬성 인원은 ${num(newAgree)}명이므로 ${num(newOther)}÷${num(newAgree)}×100=${answer}입니다.`, `${sideBySide(beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }]), beforeAgree() + beforeOppose)}`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }], true)}${beforeAgree(true)}${solvedOppose}${pie({ title: "바뀐 뒤 찬반 여부", ticks: true, solved: true, segments: [{ label: "찬성", percent: newAgree * 100 / d.total, highlight: true }, { label: "반대", percent: 100 - newAgree * 100 / d.total }] })}${solvedAfter}`, [d.total, d.agree, d.oppose, trafficRate, d.agreeReasons[3], ...d.agreeReasons, ...d.opposeReasons, moved, oldOther, newAgree, newOther], "before-after-percent", `교통 체증을 이유로 든 사람은 ${num(moved)}명입니다.`);
       }
       if (variant === 2) {
         const d = [{ totalMan: 5000, surname: [22, 15, 8, 55], branches: [42, 17, 9, 32] }, { totalMan: 4000, surname: [25, 10, 12, 53], branches: [40, 20, 15, 25] }, { totalMan: 5000, surname: [20, 15, 10, 55], branches: [45, 20, 12, 23] }][poolIndex];
