@@ -86,13 +86,15 @@ function clubGraphSvg(icons){let b=T(108,14,'권역별 야구 동호회 수','mi
  // 한 단(약 330px)에서 지도가 너무 길어지지 않게 너비를 250px까지만 키운다(글자 약 11px).
  return svg(216,352,'권역별 야구 동호회 수 그림그래프',b).replace('max-width:360px','max-width:250px');}
 const clubTable=v=>table([['권역','수(개)'],...REGIONS.map((r,i)=>[r,String(v[i])])],'row');
+// 원본 개념탐구 1: 표는 왼쪽, 그림그래프(지도)는 오른쪽에 나란히 놓는다.
+const clubSideBySide=(l,r)=>`<div style="display:flex;align-items:center;gap:12px"><div style="flex:1 1 50%;min-width:0">${l}</div><div style="flex:1 1 50%;min-width:0">${r}</div></div>`;
 const up100=n=>Math.ceil(n/100)*100, rnd100=n=>Math.round(n/100)*100;
 const CLUB=[[3130,481,594,289,776,75],[2240,615,532,307,1048,92],[2530,356,712,248,663,41]];
 const iconsOf=v=>v.map(n=>[Math.floor(up100(n)/1000),(up100(n)%1000)/100]);
 function clubExplainItem(){return {key:'source61U5E1Exploration1',resultContract:'explanation',answerVisualRequired:false,pool:CLUB.map(v=>{
   const k=v.findIndex(n=>up100(n)!==rnd100(n)),ic=iconsOf(v);
   return {
-  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 권역별 야구 동호회 수를 그림그래프로 나타낼 때, 백의 자리까지 나타내기 위해 어떻게 했는지 써 보세요.`,clubTable(v),clubGraphSvg(ic)]),
+  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 권역별 야구 동호회 수를 그림그래프로 나타낼 때, 백의 자리까지 나타내기 위해 어떻게 했는지 써 보세요.`,clubSideBySide(clubTable(v),clubGraphSvg(ic))]),
   answer:`백의 자리 아래 수를 올림하여 백의 자리까지 나타냈습니다. 예를 들어 ${REGIONS[k]}의 ${v[k]}개를 ${up100(v[k])}개로 나타냈습니다.`,
   solution:ol([`그림그래프에서 큰 그림은 1000개, 작은 그림은 100개를 나타냅니다. 그림을 세어 권역별 수를 읽으면 ${REGIONS.map((r,i)=>`${r} ${up100(v[i])}개`).join(', ')}입니다.`,
    `표의 수와 비교해 보면 ${REGIONS[k]}는 ${v[k]}개인데 그림그래프에는 ${up100(v[k])}개로 나타나 있습니다. 반올림했다면 ${rnd100(v[k])}개가 되어야 하므로 반올림한 것이 아닙니다.`,
@@ -101,7 +103,7 @@ function clubExplainItem(){return {key:'source61U5E1Exploration1',resultContract
 function clubCompareItem(){return {key:'source61U5E1Exploration2',resultContract:'explanation',answerVisualRequired:false,pool:CLUB.map(v=>{
   const ic=iconsOf(v);
   return {
-  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 자료를 표로 나타냈을 때와 그림그래프로 나타냈을 때 어떤 차이점이 있는지 써 보세요.`,clubTable(v),clubGraphSvg(ic)]),
+  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 자료를 표로 나타냈을 때와 그림그래프로 나타냈을 때 어떤 차이점이 있는지 써 보세요.`,clubSideBySide(clubTable(v),clubGraphSvg(ic))]),
   answer:`표는 ${v[0]}개처럼 정확한 수를 알 수 있고, 그림그래프는 그림의 크기와 개수로 권역별 많고 적음을 한눈에 비교할 수 있지만 ${up100(v[0])}개처럼 어림한 수만 알 수 있습니다.`,
   solution:ol([`표에는 권역별 동호회 수가 ${REGIONS[0]} ${v[0]}개처럼 정확한 수로 적혀 있어 정확한 수를 바로 알 수 있습니다.`,
    `그림그래프에서는 ${REGIONS[0]}의 수를 큰 그림 ${ic[0][0]}개, 작은 그림 ${ic[0][1]}개, 곧 ${up100(v[0])}개로 읽을 수 있어 어림한 수만 알 수 있습니다.`,

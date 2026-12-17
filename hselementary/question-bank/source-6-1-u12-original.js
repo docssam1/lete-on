@@ -136,14 +136,14 @@ function exp12(n,d,k){const N=n*k,D=d*k;return {
 
 // ======================================================================
 // 2단원 예제 1-2: 사각기둥을 윗면 대각선으로 세로로 자르고, 조각에 그은 가로선을 따라 자르기
-function cutBox(dk,lt){const w=3,dp=2.4,h=7,B=prism([[0,dp],[w,dp],[w,0],[0,0]],h);// 0:뒤왼 1:뒤오 2:앞오 3:앞왼 (윗면), 4~7 아랫면
+function cutBox(dk,lt){const w=3,dp=2.4,h=5,B=prism([[0,dp],[w,dp],[w,0],[0,0]],h);// 0:뒤왼 1:뒤오 2:앞오 3:앞왼 (윗면), 4~7 아랫면
  const P=B.P,F=B.F,FL=z=>[0,0,z],FR=z=>[w,0,z],BR=z=>[w,dp,z],BL=z=>[0,dp,z];
  const segs=[{a:FL(h),b:BR(h),vis:true},{a:FL(0),b:BR(0),vis:false}];
  dk.forEach(z=>{z*=h;segs.push({a:FL(z),b:FR(z),vis:true},{a:FR(z),b:BR(z),vis:false},{a:BR(z),b:FL(z),vis:false});});
  lt.forEach(z=>{z*=h;segs.push({a:FL(z),b:BL(z),vis:true},{a:BL(z),b:BR(z),vis:false},{a:BR(z),b:FL(z),vis:false});});
  const cv=canvas();
  // 앞면(진한 조각)과 왼쪽 면(옅은 조각) 칠하기
- solid(cv,P,F,{az:-0.62,el:0.42,W:150,H:250,fill:k=>{const fc=F[k];const ys=fc.map(i=>P[i][1]),xs=fc.map(i=>P[i][0]);
+ solid(cv,P,F,{az:-0.5,el:0.42,W:150,H:250,fill:k=>{const fc=F[k];const ys=fc.map(i=>P[i][1]),xs=fc.map(i=>P[i][0]);
    if(ys.every(y=>y===0))return '#9c9c9c';if(xs.every(x=>x===0))return '#dcdcdc';return '#ffffff';},segs:segs.map(s=>Object.assign({st:s.vis?'stroke:#111;stroke-width:1.8px':'stroke:#111;stroke-width:1.6px;stroke-dasharray:5 3'},s))});
  return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',150);}
 function ex12(dk,lt){const n=2+dk.length+lt.length;return {
@@ -214,7 +214,7 @@ function hexNet(order,topAt,botAt,withPath){const P=HX.P,F=HX.F,cv=canvas(),tree
  net(cv,P,F,r,tree,{align:[r,fc[1],fc[0]],W:330,H:300,segs:withPath?hexPath().map(([k,a,b])=>({face:k,a,b})):[],labels:[{face:0,v:0,t:'ㄱ'},{face:0,v:1,t:'ㄴ'}]});
  return cv;}
 function e2exp(order,topAt,botAt){return {
- prompt:P_([`그림과 같이 육각기둥의 꼭짓점 ㄱ에서 시작하여 꼭짓점 ㄴ까지 연결하는 선을 그렸습니다. 육각기둥에 그려진 선을 전개도 위에 그려 보세요.`])+hexSolidSvg()+hexNet(order,topAt,botAt,false).svg('선을 옮겨 그릴 육각기둥의 전개도',340),
+ prompt:P_([`그림과 같이 육각기둥의 꼭짓점 ㄱ에서 시작하여 꼭짓점 ㄴ까지 연결하는 선을 그렸습니다. 육각기둥에 그려진 선을 전개도 위에 그려 보세요.`])+`<div class="source61-e2-exp1-row" style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="flex:0 0 22%">${hexSolidSvg()}</div><svg viewBox="0 0 30 20" style="flex:0 0 28px;width:28px" aria-hidden="true"><polygon points="1,6 17,6 17,1 29,10 17,19 17,14 1,14" style="fill:#fff;stroke:#222;stroke-width:1.4"/></svg><div style="flex:0 0 62%">${hexNet(order,topAt,botAt,false).svg('선을 옮겨 그릴 육각기둥의 전개도',420)}</div></div>`,
  answer:'전개도의 윗면에 선분 2개, 앞 옆면에 선분 1개, 뒤쪽 옆면 3개에 걸친 곧은 선, 아랫면에 선분 1개',
  answerVisual:hexNet(order,topAt,botAt,true).svg('선을 옮겨 그린 육각기둥의 전개도',340),
  solution:BASIS('뒤쪽 옆면 세 개를 지나는 선은 두 세로 모서리를 각각 3등분한 점(점으로 표시)을 지나며, 세 옆면을 펼치면 한 직선이 됩니다.')+ol([`꼭짓점 ㄱ, ㄴ의 위치로 전개도의 윗면과 각 옆면이 입체의 어느 면인지 정합니다. 윗면과 맞닿은 옆면이 ㄱ, ㄴ과 마주 보는 앞 옆면입니다.`,
@@ -241,7 +241,7 @@ function trapNet(t,b,h,L,ans){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
   labels:[{face:0,v:4,t:'ㄱ',d:[-12,-6]},{face:0,v:5,t:'ㄹ',d:[10,-6]},{face:0,v:0,t:'ㄴ',d:[-12,8]},{face:0,v:1,t:'ㄷ',d:[10,10]}]});
  return cv;}
 function e2m3(t,b,h,L,sl){return {
- prompt:P_([`위의 사각기둥의 면 위에 선을 그었습니다. 이 사각기둥의 전개도가 아래와 같을 때, 전개도에 선이 지나간 자리를 그려 보세요.`])+trapSolidSvg(t,b,h,L,sl)+trapNet(t,b,h,L,false).svg('선분 ㄴㄹ이 그려진 사각기둥의 전개도',320),
+ prompt:P_([`위의 사각기둥의 면 위에 선을 그었습니다. 이 사각기둥의 전개도가 아래와 같을 때, 전개도에 선이 지나간 자리를 그려 보세요.`])+`<div class="source61-e2-m3-row" style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="flex:0 0 40%">${trapSolidSvg(t,b,h,L,sl)}</div><svg viewBox="0 0 30 20" style="flex:0 0 28px;width:28px" aria-hidden="true"><polygon points="1,6 17,6 17,1 29,10 17,19 17,14 1,14" style="fill:#888;stroke:#555;stroke-width:1"/></svg><div style="flex:0 0 46%">${trapNet(t,b,h,L,false).svg('선분 ㄴㄹ이 그려진 사각기둥의 전개도',320)}</div></div>`,
  answer:'뒤쪽 밑면에 ㄹ에서 ㄱ 아래 꼭짓점까지의 선분, 왼쪽 옆면에 그 꼭짓점에서 ㄴ까지의 선분',
  answerVisual:trapNet(t,b,h,L,true).svg('선이 지나간 자리를 그린 전개도',320),
  solution:ol([`입체에 그은 선은 윗면의 ㄴ에서 ㄹ까지, 뒤쪽 밑면의 ㄹ에서 ㄱ 바로 아래 꼭짓점까지, 왼쪽 옆면의 그 꼭짓점에서 ㄴ까지 이어진 세 선분입니다.`,

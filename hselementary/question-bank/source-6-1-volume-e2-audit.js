@@ -298,7 +298,8 @@ for (const sourceItemId of sourceIds) {
           const d = paths[0] ? attr(paths[0], "d") : "";
           const join = paths[0] ? attr(paths[0], "data-rope-join").replace(",", " ") : "";
           const commands = d.match(/[A-Za-z]/g) || [];
-          check((d.match(/[Mm]/g) || []).length === 1 && commands.every(command => /[ML]/i.test(command)) && join && d.split(join).length >= 4, `${label}: ${role}가 중앙 매듭에서 두 방향으로 이어진 직선 경로가 아닙니다.`);
+          // 2026-12-17 원본 대조: 불투명 상자에서는 보이는 면의 끈만 두 줄(세로띠·가로띠)로 그리므로 M 2개를 기대한다.
+          check((d.match(/[Mm]/g) || []).length === 2 && commands.every(command => /[ML]/i.test(command)) && join, `${label}: ${role}가 보이는 면의 세로·가로 끈 두 줄이 아닙니다.`);
           check(attr(paths[0] || "", "data-rope-style") === "surface-cross" && attr(paths[0] || "", "data-rope-loop-count") === "2", `${label}: ${role}의 표면 십자 경로 계약이 없습니다.`);
           const knotRole = role.replace("-continuous-rope", "-rope-knot");
           check((markup.match(new RegExp(`<circle[^>]*data-visual-element=\"${knotRole}\"[^>]*>`, "g")) || []).length === 1, `${label}: ${knotRole}가 정확히 하나가 아닙니다.`);
