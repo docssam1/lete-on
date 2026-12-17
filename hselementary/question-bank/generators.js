@@ -30191,6 +30191,12 @@
       const icon = (x, y, kind, symbolValue, solved = false, shape = "person") => {
         const fills = { xlarge: "#6c6c6c", large: "#898989", medium: "#222222", small: "#9d9d9d" };
         const sizes = { xlarge: 1.3, large: 1.15, medium: 0.88, small: 0.62 };
+        if (shape === "diamond") {
+          // 원본 범례: 100은 겹마름모(◇), 50은 속이 찬 마름모가 든 겹마름모(◈), 10은 작은 빈 마름모, 1은 작은 찬 마름모
+          const diamond = (r, fillColor) => `<rect x="${-r / 1.414}" y="${-r / 1.414}" width="${r * 1.414}" height="${r * 1.414}" transform="rotate(45)" fill="${fillColor}" stroke="#353535" stroke-width="1"/>`;
+          const bodies = { xlarge: diamond(7, "#ffffff") + diamond(3.6, "none"), large: diamond(7, "#ffffff") + diamond(3.4, "#353535"), medium: diamond(4.6, "#ffffff"), small: diamond(3, "#353535") };
+          return `<g class="source61-e1-symbol ${solved ? "is-solved" : ""}" data-symbol-kind="${kind}" data-symbol-shape="${shape}" data-symbol-value="${symbolValue}" transform="translate(${x} ${y})">${bodies[kind] || bodies.small}</g>`;
+        }
         const fill = solved ? "#222222" : fills[kind] || fills.small;
         const size = sizes[kind] || sizes.small;
         const shapes = {
@@ -30246,10 +30252,10 @@
         const legend = legendUnits.map(([unit, kind, shape], index) => {
           const xPositions = legendUnits.length === 4 ? [58, 176, 294, 412] : legendUnits.length === 3 ? [74, 235, 396] : legendUnits.length === 2 ? [150, 350] : [250];
           const x = xPositions[index];
-          return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY - 2, kind, unit, false, shape)}${text(x + 15, legendY + 2, `${number(unit)}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
+          return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY - 2, kind, unit, false, shape)}${text(x + 15, legendY + 2, `${unit}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
         }).join("");
         const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 19}" width="336" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${text(260, legendY + 38, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${options.layoutKind || "row-table"}" data-source61-graphs-e1-values="${values.join(",")}" data-source61-graphs-e1-key="${key}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${body}${headerRow}${legend}${result}</svg>`;
+        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${options.layoutKind || "row-table"}" data-source61-graphs-e1-values="${values.join(",")}" data-source61-graphs-e1-key="${key}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 34, title, "font-size=\"13\" font-weight=\"900\"")}${body}${headerRow}${legend}${result}</svg>`;
       };
       const customPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, layoutKind, legendY, drawBody, options = {}) => {
         const legendUnits = denominationSpecs(denominationValues, options.symbolShapes || []);
@@ -30257,58 +30263,108 @@
         const xPositions = legendUnits.length === 4 ? [58, 176, 294, 412] : legendUnits.length === 3 ? [74, 235, 396] : legendUnits.length === 2 ? [150, 350] : [250];
         const legend = legendUnits.map(([unit, kind, shape], index) => {
           const x = xPositions[index];
-          return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY, kind, unit, false, shape)}${text(x + 15, legendY + 4, `${number(unit)}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
+          return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY, kind, unit, false, shape)}${text(x + 15, legendY + 4, `${unit}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
         }).join("");
         const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 22}" width="336" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${text(260, legendY + 41, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${layoutKind}" data-source61-graphs-e1-values="${values.join(",")}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${drawBody(legendUnits, rows)}${legend}${result}</svg>`;
+        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${layoutKind}" data-source61-graphs-e1-values="${values.join(",")}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 34, title, "font-size=\"13\" font-weight=\"900\"")}${drawBody(legendUnits, rows)}${legend}${result}</svg>`;
+      };
+      const rep = (index, count) => Array.from({ length: count }, () => index);
+      const perCounts = (value, legendUnits) => { let rest = value; return legendUnits.map(([unit]) => { const count = Math.floor(rest / unit); rest %= unit; return count; }); };
+      const L = (ids, extra = {}) => ({ ids, ...extra });
+      // 원본 그림의 줄 나눔대로 기호를 놓는다. lines: [{ ids: [범례 번호…], dx, dy, spacing }]
+      const placeLines = (value, legendUnits, solved, ax, ay, lines, align = "left", spacing = 16, rowGap = 18) => {
+        if (value === null) return "";
+        const per = perCounts(value, legendUnits);
+        const seen = legendUnits.map(() => 0);
+        lines.forEach(line => line.ids.forEach(id => { seen[id] += 1; }));
+        if (seen.some((count, index) => count !== per[index])) throw new Error(`그림그래프 값 ${value}의 줄 배치가 맞지 않습니다.`);
+        return lines.map((line, lineIndex) => {
+          const gap = line.spacing || spacing;
+          const width = (line.ids.length - 1) * gap;
+          const x0 = ax + (line.dx || 0) - (align === "center" ? width / 2 : 0);
+          const y0 = ay + (line.dy === undefined ? lineIndex * rowGap : line.dy);
+          return line.ids.map((id, index) => { const [unit, kind, shape] = legendUnits[id]; return icon(x0 + index * gap, y0, kind, unit, solved, shape); }).join("");
+        }).join("");
+      };
+      const areaLines = (label, per) => {
+        const [big, mid, small] = per;
+        if (poolIndex === 0 && label === "가") return [L(rep(0, big)), L([...rep(1, mid), ...rep(2, small)])];
+        if (poolIndex === 0 && label === "다") return [L(rep(0, big)), L(rep(1, mid)), L(rep(2, small))];
+        return [L([...rep(0, big), ...rep(1, mid)]), L(rep(2, small))];
       };
       const areaPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "four-area", 236, (legendUnits, areaRows) => {
-        const placements = [[65, 114, 72, 82], [280, 114, 448, 82], [280, 184, 448, 204], [65, 184, 72, 204]];
+        // 원본: 타원 안에 가(왼쪽)·나(위쪽 가운데)·다(오른쪽)·라(아래쪽 가운데) 네 구역
+        const placements = [{ label: [96, 104], anchor: [70, 126], align: "left" }, { label: [260, 80], anchor: [260, 99], align: "center" }, { label: [424, 104], anchor: [392, 126], align: "left" }, { label: [260, 154], anchor: [260, 175], align: "center" }];
         const content = areaRows.map((row, index) => {
-          const [symbolX, symbolY, labelX, labelY] = placements[index];
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(labelX, labelY, row.label, "font-size=\"12\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved)}</g>`;
+          const place = placements[index];
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(place.label[0], place.label[1], row.label, "font-size=\"12\" font-weight=\"900\"")}${placeLines(row.value, legendUnits, solved && row.solved, place.anchor[0], place.anchor[1], areaLines(row.label, perCounts(row.value, legendUnits)), place.align, 16, 17)}</g>`;
         }).join("");
-        return `<ellipse cx="260" cy="145" rx="218" ry="82" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M260 63V227M42 145H478" fill="none" stroke="#8d8d8d" stroke-width="1.7"/>${content}`;
+        return `<ellipse cx="260" cy="145" rx="218" ry="82" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M178 69C178 118 214 132 260 132C306 132 342 118 342 69M206 127L180 221M314 127L340 221" fill="none" stroke="#8d8d8d" stroke-width="1.7"/>${content}`;
       }, options);
+      const villageLines = (label, per) => {
+        const [big, small] = per;
+        if (label === "가") return [L(rep(0, big)), L(rep(1, small))];
+        if (label === "나") {
+          const lines = [];
+          for (let left = big; left > 0; left -= 3) lines.push(L(rep(0, Math.min(3, left))));
+          if (small) lines.push(L(rep(1, small)));
+          return lines;
+        }
+        const lines = [L(rep(0, big), { dy: 0 })];
+        for (let left = small, row = 0; left > 0; left -= 4, row += 1) lines.push(L(rep(1, Math.min(4, left)), { dx: big * 17 + 10, dy: -4 + row * 14, spacing: 13 }));
+        return lines;
+      };
       const villagePictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "three-region", 247, (legendUnits, villageRows) => {
-        const placements = [[74, 126, 78, 83], [308, 126, 442, 83], [188, 202, 260, 174]];
+        // 원본: 둥근 직사각형을 길(회색 띠)이 가(왼쪽 위)·나(오른쪽 위)·다(아래) 세 구역으로 나눈다.
+        const placements = [{ label: [78, 83], anchor: [62, 116], align: "left", gap: 17, row: 18 }, { label: [442, 83], anchor: [372, 112], align: "center", gap: 17, row: 18 }, { label: [262, 178], anchor: [150, 206], align: "left", gap: 17, row: 18 }];
         const content = villageRows.map((row, index) => {
-          const [symbolX, symbolY, labelX, labelY] = placements[index];
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(labelX, labelY, row.label, "font-size=\"12\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved)}</g>`;
+          const place = placements[index];
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(place.label[0], place.label[1], row.label, "font-size=\"12\" font-weight=\"900\"")}${placeLines(row.value, legendUnits, solved && row.solved, place.anchor[0], place.anchor[1], villageLines(row.label, perCounts(row.value, legendUnits)), place.align, place.gap, place.row)}</g>`;
         }).join("");
-        return `<rect x="38" y="62" width="444" height="168" rx="38" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M260 62V152M260 152L70 230M260 152L450 230" fill="none" stroke="#8d8d8d" stroke-width="1.7"/>${content}`;
+        return `<rect x="38" y="62" width="444" height="168" rx="38" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M262 62C262 100 258 130 256 152M256 152C200 168 120 190 70 228M256 152C330 168 400 200 452 228" fill="none" stroke="#8d8d8d" stroke-width="3.4"/>${content}`;
       }, options);
-      const pairedGradePictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "paired-grade", 239, (legendUnits, gradeRows) => {
+      const pairedGradePictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "paired-grade", 202, (legendUnits, gradeRows) => {
+        // 원본: 학년 칸(회색) 옆에 기호가 한 줄로 놓이고, 왼쪽 열은 1·2·3학년, 오른쪽 열은 4·5·6학년이다.
         const cells = gradeRows.map((row, index) => {
           const column = index < 3 ? 0 : 1;
           const rowIndex = index % 3;
-          const left = column ? 260 : 38;
-          const top = 58 + rowIndex * 54;
-          const symbolX = left + 75;
-          const symbolY = top + 20;
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="${left}" y="${top}" width="222" height="54" fill="${row.solved && solved ? "#efefef" : rowIndex % 2 ? "#fbfbfb" : "#f4f4f4"}" stroke="#8d8d8d" stroke-width="1"/>${text(left + 28, top + 29, row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved, { maxPerRow: 8, spacing: 13, rowGap: 16 })}</g>`;
+          const left = column ? 262 : 34;
+          const top = 56 + rowIndex * 40;
+          const ids = row.value === null ? [] : perCounts(row.value, legendUnits).flatMap((count, id) => rep(id, count));
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="${left}" y="${top}" width="52" height="40" fill="#dcdcdc" stroke="#8d8d8d" stroke-width="1"/><rect x="${left + 52}" y="${top}" width="170" height="40" fill="${row.solved && solved ? "#efefef" : "#ffffff"}" stroke="#8d8d8d" stroke-width="1"/>${text(left + 26, top + 25, row.label, "font-size=\"11\" font-weight=\"900\"")}${row.value === null ? "" : placeLines(row.value, legendUnits, solved && row.solved, left + 62, top + 20, [L(ids)], "left", 13)}</g>`;
         }).join("");
         return cells;
       }, options);
-      const factoryColumnPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "factory-columns", 226, (legendUnits, factoryRows) => {
+      const factoryLines = per => {
+        const ids = per.flatMap((count, id) => rep(id, count));
+        const first = Math.min(ids.length, Math.max(3, ids.length - 5));
+        return [L(ids.slice(0, first)), L(ids.slice(first))];
+      };
+      const factoryColumnPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "factory-columns", 196, (legendUnits, factoryRows) => {
+        // 원본: 맨 위 줄에 공장 가·나·다·라·마, 아래 줄에 「생산량」과 칸마다 기호(두 줄)
+        const head = `<rect x="30" y="52" width="60" height="26" fill="#dcdcdc" stroke="#8d8d8d" stroke-width="1"/>${text(60, 69, "공장", "font-size=\"11\" font-weight=\"900\"")}<rect x="30" y="78" width="60" height="72" fill="#fff" stroke="#8d8d8d" stroke-width="1"/>${text(60, 119, "생산량", "font-size=\"11\" font-weight=\"900\"")}`;
         const columns = factoryRows.map((row, index) => {
-          const left = 30 + index * 92;
-          const symbolY = 108;
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><rect x="${left}" y="58" width="92" height="146" fill="${index % 2 ? "#fbfbfb" : "#f4f4f4"}" stroke="#8d8d8d" stroke-width="1"/>${text(left + 46, 78, row.label, "font-size=\"11\" font-weight=\"900\"")}${row.note ? text(left + 46, 94, row.note, "font-size=\"8\"") : ""}${symbols(row.value, legendUnits, left + 20, symbolY, solved && row.solved, { maxPerRow: 4, spacing: 17, rowGap: 19 })}${row.displayValue ? text(left + 46, 190, row.displayValue, "font-size=\"7.5\"") : ""}</g>`;
+          const left = 90 + index * 80;
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><rect x="${left}" y="52" width="80" height="26" fill="#dcdcdc" stroke="#8d8d8d" stroke-width="1"/>${text(left + 40, 69, row.label, "font-size=\"11\" font-weight=\"900\"")}<rect x="${left}" y="78" width="80" height="72" fill="#fff" stroke="#8d8d8d" stroke-width="1"/>${placeLines(row.value, legendUnits, solved && row.solved, left + 40, 97, factoryLines(perCounts(row.value, legendUnits)), "center", 15, 27)}${row.displayValue ? text(left + 40, 166, row.displayValue, "font-size=\"8.5\"") : ""}</g>`;
         }).join("");
-        return columns;
+        return head + columns;
       }, options);
-      const districtPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "district-map", 315, (legendUnits, districtRows) => {
+      const districtPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "district-map", 362, (legendUnits, districtRows) => {
+        // 원본: 영등포구(위쪽 가운데)·구로구(왼쪽)·금천구(아래 가운데)·관악구(오른쪽 아래)가 이어진 지도 위에 기호를 놓는다. 큰 기호는 한 줄, 작은 기호는 줄을 바꿔 묶는다.
+        const P = points => points.map(([x, y]) => `${(70 + x * 0.4).toFixed(1)},${(50 + y * 0.4).toFixed(1)}`).join(" ");
         const regions = [
-          { points: "42,72 252,62 270,150 230,186 42,172", label: [92, 88], symbols: [58, 127] },
-          { points: "42,172 230,186 258,278 62,286", label: [100, 205], symbols: [64, 244] },
-          { points: "230,186 478,172 474,286 258,278", label: [320, 212], symbols: [274, 250] },
-          { points: "252,62 478,82 478,172 230,186 270,150", label: [390, 102], symbols: [288, 139] }
+          { points: P([[335, 120], [560, 200], [660, 320], [500, 330], [480, 440], [360, 455], [290, 310]]), label: [233, 130], anchor: [228, 158], bigGap: 20, perRow: 3 },
+          { points: P([[60, 320], [160, 330], [270, 320], [290, 440], [260, 525], [70, 530], [15, 420]]), label: [140, 190], anchor: [110, 220], bigGap: 28, perRow: 3 },
+          { points: P([[290, 310], [360, 455], [430, 490], [520, 640], [440, 730], [380, 700], [300, 610], [260, 525], [290, 440]]), label: [226, 262], anchor: [228, 296], bigGap: 28, perRow: 3 },
+          { points: P([[480, 440], [430, 490], [520, 640], [540, 700], [700, 690], [790, 620], [640, 430]]), label: [290, 235], anchor: [320, 266], bigGap: 20, perRow: 5 }
         ];
         return regions.map((region, index) => {
           const row = districtRows[index];
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><polygon points="${region.points}" fill="${index % 2 ? "#fbfbfb" : "#f1f1f1"}" stroke="#353535" stroke-width="1.8"/>${text(region.label[0], region.label[1], row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, region.symbols[0], region.symbols[1], solved && row.solved)}</g>`;
-        }).join("");
+          const [big, small] = perCounts(row.value, legendUnits);
+          const lines = [L(rep(0, big), { dy: 0, spacing: region.bigGap })];
+          for (let left = small, k = 0; left > 0; left -= region.perRow, k += 1) lines.push(L(rep(1, Math.min(region.perRow, left)), { dy: 24 + k * 16, spacing: 16 }));
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><polygon points="${region.points}" fill="${index % 2 ? "#fbfbfb" : "#f1f1f1"}" stroke="#8d8d8d" stroke-width="1.2" stroke-dasharray="3 2"/>${text(region.label[0], region.label[1], row.label, "font-size=\"10\" font-weight=\"900\"")}${placeLines(row.value, legendUnits, solved && row.solved, region.anchor[0], region.anchor[1], lines, "center", 16)}</g>`;
+        }).join("") + text(470, 362 + 19, "(출처: 등록외국인 현황, 국가 통계 포털, 2015.)", "font-size=\"7.5\" style=\"text-anchor:end\"");
       }, options);
       const inlineSymbolPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "inline-symbols", 184, (legendUnits, inlineRows) => inlineRows.map((row, index) => {
         const y = 86 + index * 52;
@@ -30328,7 +30384,7 @@
         const rows = ["가", "나", "다", "라"].map((label, index) => ({ label, value: index === 3 ? (null) : values[index], solved: index === 3, displayValue: index === 3 ? `평균보다 ${values[3]}가마 더 많음` : "" }));
         const promptVisual = pictograph("지역별 쌀 소비량", rows, 1000, "가마", values, false, "", { denominations: [1000, 100], symbolShapes: ["bag", "bag"], header: ["지역", "소비량"] });
         const answerVisual = pictograph("지역별 쌀 소비량", rows.map(row => ({ ...row, value: row.label === "라" ? missing : row.value, solved: row.label === "라" })), 1000, "가마", values, true, `라 ${number(missing)}가마`, { denominations: [1000, 100], symbolShapes: ["bag", "bag"] });
-        return fixedResult(`오른쪽 그림그래프는 지역별 쌀 소비량을 나타낸 것입니다. 라 지역의 쌀 소비량은 가, 나, 다 지역의 평균보다 ${values[3]}가마 많습니다. 그림그래프를 완성하세요.`, `라 ${number(missing)}가마`, `가, 나, 다 지역의 평균은 (${number(values[0])}+${number(values[1])}+${number(values[2])})÷3=${number(average)}가마입니다. 라 지역은 ${number(average)}+${values[3]}=${number(missing)}가마입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
+        return fixedResult(`오른쪽은 지역별 쌀 소비량을 나타낸 그림그래프입니다. 라 지역의 쌀 소비량은 가, 나, 다 지역의 평균 쌀 소비량보다 ${values[3]}가마 많습니다. 그림그래프를 완성하세요.`, `라 ${number(missing)}가마`, `가, 나, 다 지역의 평균은 (${number(values[0])}+${number(values[1])}+${number(values[2])})÷3=${number(average)}가마입니다. 라 지역은 ${number(average)}+${values[3]}=${number(missing)}가마입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
       }
 
       if (variant === 4) {
@@ -30340,7 +30396,7 @@
         const promptVisual = areaPictograph("동네별 하루 동안 캔 고구마의 양", rows, [100, 10, 1], "kg", values, false, "", { symbolShapes: ["leaf", "leaf", "leaf"] });
         const leastLabel = labels[values.slice(0, 4).indexOf(least)];
         const answerVisual = areaPictograph("동네별 하루 동안 캔 고구마의 양", rows, [100, 10, 1], "kg", values, true, `${leastLabel}의 이틀 동안 양 ${number(answerValue)}kg`, { symbolShapes: ["leaf", "leaf", "leaf"] });
-        return fixedResult(`가, 나, 다, 라 네 동네가 하루 동안 캔 고구마의 양을 나타낸 그림그래프입니다. 가장 적은 동네가 이튿날 고구마를 더 캤더니 네 동네가 캔 고구마 양은 전날보다 평균 ${values[4]}kg 많아졌습니다. 이튿날 고구마를 캔 동네는 어느 동네이고, 그 동네가 이틀 동안 캔 고구마는 모두 몇 kg인가요?`, `${leastLabel} ${number(answerValue)}kg`, `네 동네의 평균이 ${values[4]}kg 늘었으므로 전체 양은 ${values[4]}×4=${values[4] * 4}kg 늘었습니다. 가장 적은 ${leastLabel} 동네가 전날 ${least}kg을 캤으므로 이튿날 ${values[4] * 4}kg을 더 캐서 이틀 동안 ${least}+${values[4] * 4}=${answerValue}kg을 캤습니다.`, promptVisual, answerVisual, values, "ordered-tuple");
+        return fixedResult(`오른쪽은 가, 나, 다, 라 네 동네 주민들이 하루 동안 캔 고구마의 양을 나타낸 그림그래프입니다. 캔 고구마의 양이 가장 적은 동네가 다음 날 고구마를 더 캤더니 네 동네가 캔 고구마 양이 전날보다 평균 ${values[4]}kg 더 많아졌습니다. 이틀 동안 고구마를 캔 동네는 어느 동네이고, 그 동네가 캔 고구마는 몇 kg인가요?`, `${leastLabel} ${number(answerValue)}kg`, `풀이 기준: 가장 적은 동네가 이틀 동안 캔 고구마의 양을 구합니다. 네 동네의 평균이 ${values[4]}kg 늘었으므로 전체 양은 ${values[4]}×4=${values[4] * 4}kg 늘었습니다. 가장 적은 ${leastLabel} 동네가 전날 ${least}kg을 캤으므로 다음 날 ${values[4] * 4}kg을 더 캐서 이틀 동안 ${least}+${values[4] * 4}=${answerValue}kg을 캤습니다.`, promptVisual, answerVisual, values, "ordered-tuple");
       }
 
       if (variant === 5) {
@@ -30349,7 +30405,7 @@
         const rows = ["가", "나", "다"].map((label, index) => ({ label, value: values[index], solved: true }));
         const promptVisual = villagePictograph("마을별 초등학생 수", rows, [1000, 100], "명", values, false, "", { symbolShapes: ["face", "face"] });
         const answerVisual = villagePictograph("마을별 초등학생 수", rows, [1000, 100], "명", values, true, `합의 최댓값 ${number(answerValue)}명`, { symbolShapes: ["face", "face"] });
-        return fixedResult(`오른쪽은 세 마을의 초등학생 수를 백의 자리까지 반올림하여 나타낸 그림그래프입니다. 세 마을의 초등학생 수의 합은 최대 몇 명인가요?`, `${number(answerValue)}명`, `각 마을의 실제 학생 수는 그림의 수보다 작거나 같은 백 단위 범위입니다. 따라서 최댓값은 (${values.map(value => `${value}+49`).join(")+(")})=${number(answerValue)}명입니다.`, promptVisual, answerVisual, values);
+        return fixedResult(`오른쪽은 세 마을의 초등학생 수를 반올림하여 백의 자리까지 나타낸 그림그래프입니다. 세 마을의 초등학생 수의 합은 최대 몇 명인가요?`, `${number(answerValue)}명`, `각 마을의 실제 학생 수는 그림의 수보다 작거나 같은 백 단위 범위입니다. 따라서 최댓값은 (${values.map(value => `${value}+49`).join(")+(")})=${number(answerValue)}명입니다.`, promptVisual, answerVisual, values);
       }
 
       if (variant === 6) {
@@ -30361,7 +30417,7 @@
         const rows = labels.map((label, index) => ({ label, value: index === 1 || index === 4 ? null : full[index], solved: index === 1 || index === 4 }));
         const promptVisual = pairedGradePictograph("학년별 학생 수", rows, [100, 50, 10, 1], "명", values, false, "", { symbolShapes: ["diamond", "diamond", "diamond", "diamond"] });
         const answerVisual = pairedGradePictograph("학년별 학생 수", rows.map((row, index) => ({ ...row, value: full[index], solved: index === 1 || index === 4 })), [100, 50, 10, 1], "명", values, true, `2학년 ${number(second)}명 · 5학년 ${number(fifth)}명`, { symbolShapes: ["diamond", "diamond", "diamond", "diamond"] });
-        return fixedResult(`현규네 학교의 학년별 학생 수를 나타낸 그림그래프입니다. 2학년 학생 수는 1학년, 3학년, 4학년 학생 수의 평균과 같고, 5학년 학생 수는 2학년, 3학년, 6학년 학생 수의 평균과 같습니다. 그림그래프를 완성하세요.`, `2학년 ${number(second)}명, 5학년 ${number(fifth)}명`, `2학년은 (${values[0]}+${values[1]}+${values[2]})÷3=${second}명입니다. 5학년은 (${second}+${values[1]}+${values[3]})÷3=${fifth}명입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
+        return fixedResult(`다음은 현규네 학교의 학년별 학생 수를 나타낸 그림그래프입니다. 2학년 학생 수는 1학년, 3학년, 4학년 3개 학년 학생 수의 평균과 같고, 5학년 학생 수는 2학년, 3학년, 6학년 3개 학년 학생 수의 평균과 같을 때, 그림그래프를 완성하세요.`, `2학년 ${number(second)}명, 5학년 ${number(fifth)}명`, `2학년은 (${values[0]}+${values[1]}+${values[2]})÷3=${second}명입니다. 5학년은 (${second}+${values[1]}+${values[3]})÷3=${fifth}명입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
       }
 
       if (variant === 7) {
@@ -30372,7 +30428,7 @@
         const rows = ["가", "나", "다", "라"].map((label, index) => ({ label, value: [values[1], null, null, values[2]][index], solved: index === 1 || index === 2 }));
         const promptVisual = pictograph("마을별 학생 수", rows, 100, "명", values, false, "", { denominations: [100, 10], symbolShapes: ["face", "face"], header: ["마을", "학생 수"] });
         const answerVisual = pictograph("마을별 학생 수", rows.map(row => ({ ...row, value: row.label === "나" ? second : row.label === "다" ? third : row.value })), 100, "명", values, true, `나 ${number(second)}명 · 다 ${number(third)}명`, { denominations: [100, 10], symbolShapes: ["face", "face"] });
-        return fixedResult(`마을별 학생 수를 조사하여 나타낸 그림그래프입니다. 네 마을의 학생 수 평균은 ${values[0]}명이고, 가 마을은 ${values[1]}명, 라 마을은 ${values[2]}명입니다. 나는 다보다 ${values[3]}명 적을 때 그림그래프를 완성하세요.`, `나 ${number(second)}명, 다 ${number(third)}명`, `네 마을의 합은 ${values[0]}×4=${pairSum + values[1] + values[2]}명입니다. 나와 다의 합은 ${pairSum}명이고, 나가 다보다 ${values[3]}명 적으므로 나=${second}명, 다=${third}명입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
+        return fixedResult(`다음은 마을별 학생 수를 조사하여 나타낸 그림그래프입니다. 네 마을의 학생은 평균 ${values[0]}명이고, 나 마을의 학생이 다 마을의 학생보다 ${values[3]}명 더 적을 때 그림그래프를 완성하세요.`, `나 ${number(second)}명, 다 ${number(third)}명`, `네 마을의 합은 ${values[0]}×4=${pairSum + values[1] + values[2]}명입니다. 나와 다의 합은 ${pairSum}명이고, 나가 다보다 ${values[3]}명 적으므로 나=${second}명, 다=${third}명입니다.`, promptVisual, answerVisual, values, "ordered-tuple");
       }
 
       if (variant === 8) {
@@ -30384,7 +30440,7 @@
         const rows = ["가", "나", "다", "라", "마"].map((label, index) => ({ label, value: production[index], note: `${machines[index]}대`, solved: true }));
         const promptVisual = factoryColumnPictograph("공장별 연필 생산량", rows, [10000, 1000, 100], "자루", values, false, "", { symbolShapes: ["pencil", "pencil", "pencil"] });
         const answerVisual = factoryColumnPictograph("공장별 연필 생산량", rows.map((row, index) => ({ ...row, displayValue: `${number(rates[index])}자루` })), [10000, 1000, 100], "자루", values, true, `가장 큰 값과 가장 작은 값의 차 ${number(answerValue)}자루`, { symbolShapes: ["pencil", "pencil", "pencil"] });
-        return fixedResult(`어느 공업 단지의 공장별 연필 생산량입니다. 공장 가, 나, 다, 라, 마는 각각 ${machines.join(", ")}대의 기계를 사용합니다. 기계 한 대당 평균 생산량이 가장 많은 공장과 가장 적은 공장의 차를 구하세요.`, `${number(answerValue)}자루`, `기계 한 대당 생산량은 ${rates.map((rate, index) => `${["가", "나", "다", "라", "마"][index]} ${number(rate)}자루`).join(", ")}입니다. 따라서 차는 ${number(answerValue)}자루입니다.`, promptVisual, answerVisual, values);
+        return fixedResult(`다음은 어느 공업단지의 공장별 연필 생산량을 나타낸 그림그래프입니다. 공장 가, 나, 다, 라, 마는 각각 ${machines.map(m => `${m}대`).join(", ")}의 기계를 사용합니다. 기계 한 대당 평균 생산량이 가장 많은 기계와 가장 적은 기계의 생산량의 차를 구하세요.`, `${number(answerValue)}자루`, `기계 한 대당 생산량은 ${rates.map((rate, index) => `${["가", "나", "다", "라", "마"][index]} ${number(rate)}자루`).join(", ")}입니다. 따라서 차는 ${number(answerValue)}자루입니다.`, promptVisual, answerVisual, values);
       }
 
       if (variant === 9) {
@@ -30394,16 +30450,15 @@
         const rows = ["영등포구", "구로구", "금천구", "관악구"].map((label, index) => ({ label, value: values[index], solved: index === values.indexOf(Math.max(...values)) || index === values.indexOf(Math.min(...values)) }));
         const promptVisual = districtPictograph("구별 등록외국인 수", rows, [10000, 1000], "명", values, false, "", { symbolShapes: ["face", "face"] });
         const answerVisual = districtPictograph("구별 등록외국인 수", rows, [10000, 1000], "명", values, true, `(1) 차 ${number(difference)}명  (2) 평균 ${number(average)}명`, { symbolShapes: ["face", "face"] });
-        return fixedResult(`서울 어느 지역의 구별 등록외국인 수를 조사하여 나타낸 그림그래프입니다. (1) 가장 많은 구와 가장 적은 구의 차는 몇 명인가요? (2) 영등포구, 구로구, 금천구, 관악구의 등록외국인 수의 평균은 몇 명인가요?`, `(1) ${number(difference)}명, (2) ${number(average)}명`, `(1) 가장 많은 수 ${number(Math.max(...values))}명에서 가장 적은 수 ${number(Math.min(...values))}명을 빼면 ${number(difference)}명입니다. (2) 네 수의 합을 4로 나누면 ${number(average)}명입니다.`, promptVisual, answerVisual, values, "composite");
+        return fixedResult(`오른쪽은 서울 어느 지역의 구별 등록외국인 수를 조사하여 나타낸 그림그래프입니다. 물음에 답하세요.`, `(1) ${number(difference)}명, (2) ${number(average)}명`, `(1) 가장 많은 수 ${number(Math.max(...values))}명에서 가장 적은 수 ${number(Math.min(...values))}명을 빼면 ${number(difference)}명입니다. (2) 네 수의 합을 4로 나누면 ${number(average)}명입니다.`, `${promptVisual}<p>(1) 등록외국인 수가 가장 많은 구와 가장 적은 구의 차는 몇 명인가요?</p><p>(2) 영등포구, 구로구, 금천구, 관악구의 등록외국인 수의 평균은 몇 명인가요?</p>`, answerVisual, values, "composite");
       }
 
       if (variant === 10) {
         const values = [[35000, 24000], [47000, 23000], [53000, 27000]][poolIndex];
         const answerValue = (values[0] + 499) - (values[1] - 500);
         const rows = [{ label: "많은 사람", value: values[0], solved: true }, { label: "적은 사람", value: values[1], solved: true }];
-        const promptVisual = inlineSymbolPictograph("반올림한 사람 수", rows, [10000, 1000], "명", values, false, "", { symbolShapes: ["square", "circle"] });
-        const answerVisual = inlineSymbolPictograph("반올림한 사람 수", rows, [10000, 1000], "명", values, true, `차의 최댓값 ${number(answerValue)}명`, { symbolShapes: ["square", "circle"] });
-        return fixedResult(`그림그래프로 나타낼 때 1만 명은 큰 기호, 1천 명은 작은 기호로 정하고 천의 자리까지 반올림했습니다. ${number(values[0])}명으로 나타낸 사람 수와 ${number(values[1])}명으로 나타낸 사람 수의 실제 인원 차는 최대 몇 명인가요?`, `${number(answerValue)}명`, `첫 번째 수의 최댓값은 ${values[0]}+499=${values[0] + 499}명이고, 두 번째 수의 최솟값은 ${values[1]}-500=${values[1] - 500}명입니다. 따라서 차의 최댓값은 ${number(answerValue)}명입니다.`, promptVisual, answerVisual, values);
+                const answerVisual = inlineSymbolPictograph("반올림한 사람 수", rows, [10000, 1000], "명", values, true, `차의 최댓값 ${number(answerValue)}명`, { symbolShapes: ["square", "circle"] });
+        return fixedResult(`그림그래프로 나타낼 때 1만 명을 ■, 1천 명을 ●로 정합니다. 반올림하여 천의 자리까지 나타낸 것이 ${"■".repeat(Math.floor(values[0] / 10000))}${"●".repeat((values[0] % 10000) / 1000)}로 나타내는 사람 수와 ${"■".repeat(Math.floor(values[1] / 10000))}${"●".repeat((values[1] % 10000) / 1000)}로 나타내는 사람 수의 차는 최대 몇 명인가요?`, `${number(answerValue)}명`, `풀이 기준: 1만 명을 ■, 1천 명을 ●로 나타낸 수를 천의 자리까지 반올림한 값으로 읽습니다. 첫 번째 수의 최댓값은 ${values[0]}+499=${values[0] + 499}명이고, 두 번째 수의 최솟값은 ${values[1]}-500=${values[1] - 500}명입니다. 따라서 차의 최댓값은 ${number(answerValue)}명입니다.`, "", answerVisual, values);
       }
 
       if (variant === 11) {
@@ -30413,7 +30468,7 @@
         const rows = ["A동", "B동", "C동", "D동"].map((label, index) => ({ label, value: values[index], note: index === 1 ? `B의 ${values[4]}% 이동` : "", solved: true }));
         const promptVisual = pictograph("2008년 동별 인구", rows.map(row => ({ ...row, note: "" })), 1000, "명", values, false, "", { denominations: [1000, 100], symbolShapes: ["face", "face"], header: ["동", "인구"] });
         const answerVisual = pictograph("2008년 동별 인구", rows, 1000, "명", values, true, `평균 ${number(answerValue)}명`, { denominations: [1000, 100], symbolShapes: ["face", "face"] });
-        return fixedResult(`어느 마을의 2008년 동별 인구를 나타낸 그림그래프입니다. 2009년에 B동 인구의 ${values[4]}%가 A동, C동, D동으로 똑같이 나누어져 이사 갔습니다. 2010년에 각 동에서 ${values[5]}%씩 다른 마을로 이사 갔다면 2010년 이 마을의 동별 평균 인구는 몇 명인가요?`, `${number(answerValue)}명`, `2009년의 동별 이동은 마을 전체 인구의 합을 바꾸지 않습니다. 전체 ${number(total)}명의 ${values[5]}%가 빠져 ${number(total * (100 - values[5]) / 100)}명이 남으므로, 네 동의 평균은 ${number(total * (100 - values[5]) / 100)}÷4=${number(answerValue)}명입니다.`, promptVisual, answerVisual, values);
+        return fixedResult(`다음은 어느 마을의 2008년 동별 인구를 나타낸 그림그래프입니다. 2009년에 B동 인구의 ${values[4]}%가 A동, C동, D동으로 똑같이 나뉘어 이사를 갔습니다. 2010년에는 각 동에서 ${values[5]}%씩 다른 마을로 이사를 갔다면 2010년 이 마을의 동별 평균 인구는 몇 명인가요?`, `${number(answerValue)}명`, `2009년의 동별 이동은 마을 전체 인구의 합을 바꾸지 않습니다. 전체 ${number(total)}명의 ${values[5]}%가 빠져 ${number(total * (100 - values[5]) / 100)}명이 남으므로, 네 동의 평균은 ${number(total * (100 - values[5]) / 100)}÷4=${number(answerValue)}명입니다.`, promptVisual, answerVisual, values);
       }
     },
     sourceGrade6FractionDivisionE2({ rng, level, variant = 0 }) {
@@ -30692,9 +30747,9 @@
         if (pct && textWidth(pct) <= w - 4) return svgText(x + w / 2, y + 21, pct, 'font-size="8"');
         return "";
       };
-      const stripRow = ({ y, label, segments, solved = false, highlight = [], meta = "", annotations = [], dimensions = [], book = false }) => {
+      const stripRow = ({ y, label, segments, solved = false, highlight = [], meta = "", annotations = [], dimensions = [], book = false, heading = "", percentOnly = false, barLeft = 166, barWidth = 330 }) => {
         pctTotal(segments);
-        const left = 166, width = 330, height = 34;
+        const left = barLeft, width = barWidth, height = 34;
         let cumulative = 0;
         const bounds = [];
         const blocks = segments.map((segment, index) => {
@@ -30704,23 +30759,25 @@
           cumulative += segment.percent;
           const isHighlight = solved && highlight.includes(index);
           const labelInside = segment.displayValue && w >= 70 ? segment.displayValue : (segment.showPercent === false || w < 38 ? "" : `${segment.percent}%`);
-          const inside = book ? bookLabel(segment, x, w, y) : labelInside ? svgText(x + w / 2, y + 21, labelInside, `font-size="${w >= 34 ? 8 : 8}"`) : "";
+          const inside = percentOnly ? (segment.showPercent === false ? "" : svgText(x + w / 2, y + 21, `${segment.percent}%`, `font-size="${w < 30 ? 7 : 8}"`)) : book ? bookLabel(segment, x, w, y) : labelInside ? svgText(x + w / 2, y + 21, labelInside, `font-size="${w >= 34 ? 8 : 8}"`) : "";
           return `<rect class="source61-e2-segment${isHighlight ? " is-solved" : ""}" data-segment-index="${index}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${height}" fill="${isHighlight ? "#d8d8d8" : colors[index % colors.length]}" stroke="#353535" stroke-width="1"/>${inside}`;
         }).join("");
-        const metaMarkup = meta ? `<text class="source61-e2-row-meta" data-row-meta="${esc(meta)}" x="496" y="${y + 51}" text-anchor="end" fill="#666666" font-size="8">${esc(meta)}</text>` : "";
-        const annotationMarkup = annotations.map(annotation => svgText(annotation.x ?? 496, y + (annotation.yOffset ?? 51), annotation.text, `font-size="${annotation.fontSize ?? 8}" style="text-anchor:${annotation.anchor || "end"}"`)).join("");
+        const metaMarkup = meta ? `<text class="source61-e2-row-meta" data-row-meta="${esc(meta)}" x="${left + width}" y="${y + 51}" text-anchor="end" fill="#666666" font-size="8">${esc(meta)}</text>` : "";
+        const annotationMarkup = annotations.map(annotation => { const lines = Array.isArray(annotation.text) ? annotation.text : [annotation.text]; const textMarkup = lines.map((line, lineIndex) => svgText(annotation.x ?? 496, y + (annotation.yOffset ?? 51) + lineIndex * 10, line, `font-size="${annotation.fontSize ?? 8}" style="text-anchor:${annotation.anchor || "end"}"`)).join(""); const leader = annotation.leader ? `<polyline class="source61-e2-leader" points="${annotation.leader.map(point => `${point[0]},${y + point[1]}`).join(" ")}" fill="none" stroke="#353535" stroke-width=".9"/>` : ""; const arrow = annotation.arrowLeftTo ? `<line class="source61-e2-leader" x1="${annotation.arrowLeftTo.fromX}" y1="${y + annotation.arrowLeftTo.y}" x2="${annotation.arrowLeftTo.toX}" y2="${y + annotation.arrowLeftTo.y}" stroke="#353535" stroke-width=".9"/><polygon points="${annotation.arrowLeftTo.toX},${y + annotation.arrowLeftTo.y} ${annotation.arrowLeftTo.toX + 5},${y + annotation.arrowLeftTo.y - 2.5} ${annotation.arrowLeftTo.toX + 5},${y + annotation.arrowLeftTo.y + 2.5}" fill="#353535"/>` : ""; return textMarkup + leader + arrow; }).join("");
         const dimensionMarkup = dimensions.map(dimension => {
           const start = left + width * dimension.startPercent / 100;
           const end = left + width * dimension.endPercent / 100;
           const lineY = y + (dimension.yOffset ?? 51);
           return `<line class="source61-e2-measure-line" x1="${start.toFixed(2)}" y1="${lineY}" x2="${end.toFixed(2)}" y2="${lineY}"/><line class="source61-e2-measure-tick" x1="${start.toFixed(2)}" y1="${lineY - 4}" x2="${start.toFixed(2)}" y2="${lineY + 4}"/><line class="source61-e2-measure-tick" x1="${end.toFixed(2)}" y1="${lineY - 4}" x2="${end.toFixed(2)}" y2="${lineY + 4}"/>${svgText((start + end) / 2, lineY + (dimension.labelOffset ?? 12), dimension.label, `font-size="${dimension.fontSize ?? 8}"`)}`;
         }).join("");
-        return `<g class="source61-e2-strip-row" data-row-label="${esc(label)}" data-row-segments="${segments.map(segment => segment.percent).join(",")}">${svgText(80, y + 22, label, "font-size=\"11\" font-weight=\"900\"")}${blocks}${metaMarkup}${annotationMarkup}${dimensionMarkup}</g>`;
+        return `<g class="source61-e2-strip-row" data-row-label="${esc(label || heading)}" data-row-segments="${segments.map(segment => segment.percent).join(",")}">${label ? svgText(80, y + 22, label, "font-size=\"11\" font-weight=\"900\"") : ""}${heading ? svgText(left + width / 2, y - 9, heading, "font-size=\"10\" font-weight=\"900\"") : ""}${blocks}${metaMarkup}${annotationMarkup}${dimensionMarkup}</g>`;
       };
-      const stripSvg = ({ title, rows, values, solved = false, highlights = [], resultText = "", rowHeight = 72, showLegend: showLegendOption = true, emptyStrip = false, scale = false }) => {
+      const stripSvg = ({ title, rows, values, solved = false, highlights = [], resultText = "", rowHeight = 72, showLegend: showLegendOption = true, emptyStrip = false, scale = false, ruler = false, hideTitle = false, header = false, barLeft: barLeftOption, barWidth: barWidthOption, percentOnly = false }) => {
+        const noLabels = rows.every(row => !row.label);
+        const barLeft = barLeftOption ?? (noLabels ? 60 : 166), barWidth = barWidthOption ?? (noLabels ? 380 : 330);
         const book = !solved && !emptyStrip;
         const showLegend = showLegendOption && !book;
-        const top = book && !scale ? 52 : 82;
+        const top = header ? 78 : ruler ? 78 : rows.some(row => row.heading) ? 66 : book && !scale ? 52 : 82;
         const legendSegments = rows[0]?.segments || [];
         // 2026-11-24: 첫 줄과 항목이 다른 띠(예: 2반이 좋아하는 과일)는 legend:true일 때 그 줄 이름과 함께 범례를 하나 더 둔다.
         const extraLegends = rows.slice(1).filter(row => row.legend);
@@ -30729,11 +30786,12 @@
         const legendTop = top + rows.length * rowHeight + 4;
         const resultTop = legendTop + legendRows * 18 + 5;
         const height = resultTop + (solved && resultText ? 34 : 10);
-        const ticks = book && !scale ? "" : Array.from({ length: 6 }, (_, index) => {
+        const ticks = ruler ? Array.from({ length: 101 }, (_, index) => { const x = barLeft + barWidth * index / 100; const long = index % 10 === 0; return `<line class="source61-e2-ruler" x1="${x.toFixed(2)}" y1="${top - 8}" x2="${x.toFixed(2)}" y2="${top - (long ? 1 : 4)}" stroke="#353535" stroke-width="${long ? 1 : .6}"/>${long ? `<text class="source61-e2-tick" x="${x.toFixed(2)}" y="${top - 12}">${index}</text>` : ""}`; }).join("") + `<text class="source61-e2-tick" x="${barLeft + barWidth + 14}" y="${top - 12}" style="text-anchor:start">(%)</text>` : book && !scale ? "" : Array.from({ length: 6 }, (_, index) => {
           const x = 166 + 330 * index / 5;
           return `<line class="source61-e2-grid" x1="${x}" y1="61" x2="${x}" y2="${top + rows.length * rowHeight - 18}"/><text class="source61-e2-tick" x="${x}" y="51">${index * 20}</text>`;
         }).join("");
-        const rowsMarkup = rows.map((row, index) => stripRow({ y: top + index * rowHeight, label: row.label, segments: row.segments, solved, highlight: highlights[index] || [], meta: row.meta, annotations: row.annotations, dimensions: row.dimensions, book })).join("");
+        const headerMarkup = header ? (rows[0]?.segments || []).map((segment, index, all) => { const before = all.slice(0, index).reduce((sum, item) => sum + item.percent, 0); const x = barLeft + barWidth * before / 100, w = barWidth * segment.percent / 100; const last = index === all.length - 1 && w < 40; const lines = segment.headerLines || [segment.label]; const cx = last ? x + w + 2 : x + w / 2; return `<g class="source61-e2-header-cell"><rect x="${x.toFixed(2)}" y="${top - 38}" width="${w.toFixed(2)}" height="34" fill="#e4e4e4" stroke="#353535" stroke-width="1"/>${lines.map((line, lineIndex) => svgText(cx.toFixed(2), top - 38 + (lines.length === 1 ? 21 : 14 + lineIndex * 11), line, `font-size="${last ? 6.5 : 8}"`)).join("")}</g>`; }).join("") : "";
+        const rowsMarkup = headerMarkup + rows.map((row, index) => stripRow({ y: top + index * rowHeight, label: row.label, segments: row.segments, solved, highlight: highlights[index] || [], meta: row.meta, annotations: row.annotations, dimensions: row.dimensions, book, heading: row.heading, percentOnly: percentOnly || row.percentOnly, barLeft, barWidth })).join("");
         const legend = showLegend ? legendSegments.map((segment, index) => `<g><rect x="${34 + (index % 3) * 168}" y="${legendTop + Math.floor(index / 3) * 18}" width="9" height="9" fill="${colors[index % colors.length]}" stroke="#353535" stroke-width=".6"/>${svgText(48 + (index % 3) * 168, legendTop + 8 + Math.floor(index / 3) * 18, segment.legendValue || `${segment.label}${segment.showPercent === false ? "" : ` ${segment.percent}%`}`, "font-size=\"8\" style=\"text-anchor:start\"")}</g>`).join("") : "";
         let extraLine = Math.ceil(legendSegments.length / 3);
         const extraLegendMarkup = showLegend ? extraLegends.map(row => {
@@ -30744,7 +30802,7 @@
           return markup;
         }).join("") : "";
         const resultMarkup = solved && resultText ? `<rect class="source61-e2-result-box" data-final-answer="${esc(resultText)}" x="32" y="${resultTop}" width="476" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(270, resultTop + 18, `답: ${resultText}`, "font-size=\"9\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-structure="${esc(title)}" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-segment-order="${rows.map(row => row.segments.map(segment => segment.label).join("|")).join(";")}"${emptyStrip ? ` data-source61-e2-empty-strip="true"` : ""}${solved ? ` data-result-highlight="${esc(rows.flatMap((row, rowIndex) => row.segments.filter((_, index) => (highlights[rowIndex] || []).includes(index)).map(segment => segment.label).join(",")))}" data-final-answer="${esc(resultText)}"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 20}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(270, 31, title, "font-size=\"13\" font-weight=\"900\"")}${ticks}${book && !scale ? "" : svgText(166, 70, "백분율(%)", "font-size=\"9\" style=\"text-anchor:start\"")}${rowsMarkup}${legend}${extraLegendMarkup}${resultMarkup}</svg>`;
+        return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-structure="${esc(title)}" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-segment-order="${rows.map(row => row.segments.map(segment => segment.label).join("|")).join(";")}"${emptyStrip ? ` data-source61-e2-empty-strip="true"` : ""}${solved ? ` data-result-highlight="${esc(rows.flatMap((row, rowIndex) => row.segments.filter((_, index) => (highlights[rowIndex] || []).includes(index)).map(segment => segment.label).join(",")))}" data-final-answer="${esc(resultText)}"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 20}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${hideTitle ? "" : svgText(270, 31, title, "font-size=\"13\" font-weight=\"900\"")}${ticks}${ruler || header || (book && !scale) ? "" : svgText(166, 70, "백분율(%)", "font-size=\"9\" style=\"text-anchor:start\"")}${rowsMarkup}${legend}${extraLegendMarkup}${resultMarkup}</svg>`;
       };
       const facePictograph = ({ title, labels, values, solved = false }) => {
         const cellWidth = 226, cellHeight = 92, startX = 28, startY = 56, gapX = 14, gapY = 12;
@@ -30763,9 +30821,9 @@
         const height = startY + 2 * cellHeight + gapY + 54;
         return `<svg class="geometry-diagram source61-graphs-e2-pictograph" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-layout="pictograph-table-strip" data-source61-graphs-e2-pictograph-quadrants="2x2" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-symbols="10,1"${solved ? ` data-result-highlight="꽃별 학생 수"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 30}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(270, 37, title, "font-size=\"13\" font-weight=\"900\"")}${cells}${svgText(160, height - 25, "큰 얼굴 그림 10명", "font-size=\"9\"")}${svgText(380, height - 25, "작은 얼굴 그림 1명", "font-size=\"9\"")}</svg>`;
       };
-      const table = (headers, rows, className = "") => {
+      const table = (headers, rows, className = "", caption = "") => {
         const normalizedRows = Array.isArray(rows[0]) ? rows : [rows];
-        return `<table class="problem-table source61-e2-table ${className}" data-source61-e2-summary-table="student-and-percent"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${normalizedRows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        return `${caption ? `<p class="source61-e2-table-caption" style="text-align:center;font-weight:700;margin:10px 0 2px">${esc(caption)}</p>` : ""}<table class="problem-table source61-e2-table ${className}" data-source61-e2-summary-table="student-and-percent"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${normalizedRows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       };
       const frame = (visual, solved, resultText) => solved ? `${visual}<div class="solution-answer-caption">문제에 나온 자료를 같은 구조로 다시 확인한 답: ${esc(resultText)}</div>` : visual;
       const fixed = (prompt, answer, solution, promptVisual, answerVisual, values, resultContract = "single-value") => result(`${prompt}${promptVisual}${support("그래프의 기준과 구간을 먼저 확인하세요.")}${challenge}${evidence(values, "problem", resultContract)}`, answer, solution, { answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-graphs-e2-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}" data-source61-e2-visibility-contract="${esc(visibilityContracts[variant])}" data-source61-e2-answer-contract="${esc(answerContracts[variant])}" data-final-answer="${esc(answer)}">${evidence(values, "answer", resultContract)}${answerVisual}</div>`, generationMode: "fixed-verified-pool", verifiedPoolIndex: poolIndex, verifiedVariantCount: 3, sourceItemId, resultContract });
@@ -30780,7 +30838,7 @@
         const strip = stripSvg({ title: "좋아하는 꽃별 학생 백분율", rows: [{ label: "전체", segments: labels.map((label, index) => ({ label, percent: percents[index] })) }], values: percents, solved: true, highlights: [[0, 1, 2, 3]], resultText: answerText });
         const answerVisual = `${answerPictograph}${table(["꽃", ...labels, "합계"], [["학생 수(명)", ...values, values.reduce((sum, value) => sum + value, 0)], ["백분율(%)", ...percents, 100]])}${strip}`;
         const blankSegments = [{ label: "", percent: 100, showPercent: false }];
-        return fixed(`그림그래프를 보고 꽃별 학생 수 표를 완성하고, 띠그래프로 나타내세요.`, answerText, `얼굴 그림은 큰 그림 10명, 작은 그림 1명입니다. 따라서 ${values.join(", ")}명이고 전체는 200명입니다. 각 수를 200으로 나누어 백분율을 구하면 ${percents.join(", ")}%입니다.`, `${promptPictograph}${table(["꽃", ...labels, "합계"], [["학생 수(명)", ...labels.map(() => "□"), "□"], ["백분율(%)", ...labels.map(() => "□"), "□"]])}${stripSvg({ title: "완성할 띠그래프", rows: [{ label: "전체", segments: blankSegments }], values, showLegend: false, emptyStrip: true })}`, answerVisual, [...values, ...percents], "ordered-table-strip");
+        return fixed(`다음 미영이네 학교 학생들이 좋아하는 꽃을 조사하여 나타낸 그림그래프를 보고 표를 완성하고 띠그래프로 나타내세요.`, answerText, `얼굴 그림은 큰 그림 10명, 작은 그림 1명입니다. 따라서 ${values.join(", ")}명이고 전체는 200명입니다. 각 수를 200으로 나누어 백분율을 구하면 ${percents.join(", ")}%입니다.`, `${promptPictograph}${table(["꽃", ...labels, "합계"], [["학생 수(명)", ...labels.map(() => ""), ""], ["백분율(%)", ...labels.map(() => ""), ""]], "", "좋아하는 꽃별 학생 수")}${stripSvg({ title: "좋아하는 꽃별 학생 수", rows: [{ label: "", segments: blankSegments }], values, showLegend: false, emptyStrip: true, ruler: true })}`, answerVisual, [...values, ...percents], "ordered-table-strip");
       }
 
       if (variant === 1) {
@@ -30790,12 +30848,12 @@
           { a: [28, 22, 25, 25], b: [20, 25, 30, 25], totalA: 5200, totalB: 4000, priceA: 7000, priceB: 6500 }
         ][poolIndex];
         const labels = ["물냉면", "비빔냉면", "회냉면", "만두"];
-        const rows = [{ label: "가 식당", meta: `전체 ${num(pools.totalA)}그릇`, segments: labels.map((label, index) => ({ label, percent: pools.a[index] })) }, { label: "나 식당", meta: `전체 ${num(pools.totalB)}그릇`, segments: labels.map((label, index) => ({ label, percent: pools.b[index] })) }];
+        const rows = [{ label: "", meta: `(전체 ${pools.totalA}그릇)`, segments: labels.map((label, index) => ({ label, percent: pools.a[index] })) }, { label: "", meta: `(전체 ${pools.totalB}그릇)`, segments: labels.map((label, index) => ({ label, percent: pools.b[index] })) }];
         const countA = pools.totalA * pools.a[2] / 100, countB = pools.totalB * pools.b[2] / 100;
         const moneyA = countA * pools.priceA, moneyB = countB * pools.priceB, answer = Math.abs(moneyA - moneyB);
-        const resultText = `${moneyB > moneyA ? "나" : "가"} 식당, ${num(answer)}원 더 많음`;
-        const visual = solved => stripSvg({ title: "식당의 음식별 그릇 수", rows, values: [...pools.a, ...pools.b], solved, highlights: solved ? [[], [2]] : [[], []], resultText: solved ? resultText : "" });
-        return fixed(`가 식당과 나 식당에서 일주일 동안 판매한 음식별 그릇 수를 띠그래프로 나타냈습니다. 회냉면 한 그릇은 가 식당 ${num(pools.priceA)}원, 나 식당 ${num(pools.priceB)}원일 때 회냉면 판매 금액은 어느 식당이 얼마 더 많은지 구하세요.`, resultText, `가 식당 회냉면은 ${pools.totalA}×${pools.a[2]}%=${countA}그릇이므로 ${num(moneyA)}원입니다. 나 식당은 ${pools.totalB}×${pools.b[2]}%=${countB}그릇이므로 ${num(moneyB)}원입니다. 차는 ${num(answer)}원입니다.`, visual(false), visual(true), [pools.totalA, pools.totalB, pools.priceA, pools.priceB, ...pools.a, ...pools.b], "ordered-tuple");
+        const resultText = `${moneyB > moneyA ? "㉯" : "㉮"}식당, ${num(answer)}원 더 많음`;
+        const visual = solved => `<div class="source61-e2-pair" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${stripSvg({ title: "㉮ 식당의 음식별 그릇 수", rows: [rows[0]], values: pools.a, solved, highlights: solved ? [[2]] : [[]] })}${stripSvg({ title: "㉯ 식당의 음식별 그릇 수", rows: [rows[1]], values: pools.b, solved, highlights: solved ? [[2]] : [[]], resultText: solved ? resultText : "" })}</div>`;
+        return fixed(`다음은 두 식당에서 지난 일주일 동안 판매한 음식별 그릇 수를 조사하여 나타낸 띠그래프입니다. ㉮식당의 회냉면은 ${pools.priceA}원이고 ㉯식당의 회냉면은 ${pools.priceB}원일 때, 회냉면을 판매한 금액은 어느 식당이 얼마나 더 많은지 구하세요.`, resultText, `㉮식당 회냉면은 ${pools.totalA}×${pools.a[2]}%=${countA}그릇이므로 ${num(moneyA)}원입니다. ㉯식당은 ${pools.totalB}×${pools.b[2]}%=${countB}그릇이므로 ${num(moneyB)}원입니다. 차는 ${num(answer)}원입니다.`, visual(false), visual(true), [pools.totalA, pools.totalB, pools.priceA, pools.priceB, ...pools.a, ...pools.b], "ordered-tuple");
       }
 
       if (variant === 2) {
@@ -30805,13 +30863,14 @@
           { totals: [3600, 2800, 2400], rows: [[18, 42, 40], [25, 40, 35], [35, 40, 25]] }
         ][poolIndex];
           const labels = ["1시간 미만", "1시간 이상 2시간 미만", "2시간 이상"], years = ["2015년", "2016년", "2017년"];
-          const rows = years.map((label, index) => ({ label, meta: `전체 ${num(pools.totals[index])}명`, segments: labels.map((segment, segmentIndex) => ({ label: segment, percent: pools.rows[index][segmentIndex] })) }));
+          const headerLinesOf = ["1시간 미만", ["1시간 이상", "2시간 미만"], "2시간 이상"];
+          const rows = years.map((label, index) => ({ label, segments: labels.map((segment, segmentIndex) => ({ label: segment, percent: pools.rows[index][segmentIndex], headerLines: Array.isArray(headerLinesOf[segmentIndex]) ? headerLinesOf[segmentIndex] : [headerLinesOf[segmentIndex]] })) }));
           const answer = pools.totals.reduce((sum, total, index) => sum + total * (pools.rows[index][0] + pools.rows[index][1]) / 100, 0);
           const resultText = `${answer}명`;
-          const visual = solved => stripSvg({ title: "TV를 시청하는 시간별 학생 수", rows, values: [...pools.totals, ...pools.rows.flat()], solved, highlights: solved ? [[0, 1], [0, 1], [0, 1]] : [[], [], []], resultText: solved ? resultText : "" });
+          const visual = solved => stripSvg({ title: "TV를 시청하는 시간별 학생 수", rows, values: [...pools.totals, ...pools.rows.flat()], solved, highlights: solved ? [[0, 1], [0, 1], [0, 1]] : [[], [], []], resultText: solved ? resultText : "", header: true, percentOnly: true, rowHeight: 46 });
           const calculationTerms = pools.totals.map((total, index) => `${total}×(${pools.rows[index][0]}% + ${pools.rows[index][1]}%)`);
           const calculation = `<span class="solution-calculation">${calculationTerms.map((term, index) => `${index ? "<i>+</i>" : ""}<span>${term}</span>`).join("")}<i>=</i><strong>${answer}명</strong></span>`;
-          return fixed(`2015년부터 2017년까지 초등학교 6학년 학생들의 하루 TV 시청 시간을 조사했습니다. 조사한 전체 학생 수가 각각 ${pools.totals.join(", ")}명일 때, 2시간 미만인 학생은 모두 몇 명인지 구하세요.`, resultText, `2시간 미만은 첫째 구간과 둘째 구간입니다.${calculation}`, visual(false), visual(true), [...pools.totals, ...pools.rows.flat()]);
+          return fixed(`다음은 2015년부터 2017년까지 초등학교 6학년 학생들을 대상으로 하루 동안 TV를 시청하는 시간을 조사하여 나타낸 그래프입니다. 조사한 전체 학생 수가 2015년에는 ${pools.totals[0]}명, 2016년에는 ${pools.totals[1]}명, 2017년에는 ${pools.totals[2]}명일 때, 2015년부터 2017년까지 TV를 시청하는 시간이 2시간 미만인 학생은 모두 몇 명인가요?`, resultText, `2시간 미만은 첫째 구간과 둘째 구간입니다.${calculation}`, visual(false), visual(true), [...pools.totals, ...pools.rows.flat()]);
       }
 
       if (variant === 3) {
@@ -30821,11 +30880,12 @@
           { length: 30, rose: 9, other: 10, balmHalf: true, ratio: [2, 1], roseCount: 24, segments: [30, 30, 15, 15, 10], total: 80 }
         ][poolIndex];
         const labels = ["장미", "무궁화", "봉선화", "국화", "기타"];
-        const rows = [{ label: "꽃 종류", segments: labels.map((label, index) => ({ label, percent: pools.segments[index] })) }];
         const resultText = `${pools.total}송이`;
-        const rowsWithMeasures = [{ label: "꽃 종류", dimensions: [{ startPercent: 0, endPercent: 100, label: `전체 ${pools.length}cm`, yOffset: 48 }, { startPercent: 0, endPercent: pools.segments[0], label: `장미 ${pools.rose}cm`, yOffset: 66 }], annotations: [{ x: 496, yOffset: 66, text: `기타 ${pools.other}%`, anchor: "end" }], segments: labels.map((label, index) => ({ label, percent: pools.segments[index] })) }];
-        const visual = solved => stripSvg({ title: "화단에 심은 꽃의 종류별 비율", rows: rowsWithMeasures, values: [pools.length, pools.rose, pools.other, ...pools.segments], solved, highlights: solved ? [[1, 2, 3]] : [[]], resultText: solved ? resultText : "", rowHeight: 104 });
-        return fixed(`길이가 ${pools.length}cm인 띠그래프에서 장미는 ${pools.rose}cm이고 기타는 전체의 ${pools.other}%입니다. 봉선화 수는 장미 수의 ${fractionMarkup(1, 2)}이고, 무궁화와 국화의 수의 비는 ${pools.ratio[0]}:${pools.ratio[1]}입니다. 무궁화가 ${pools.roseCount}송이일 때 꽃은 모두 몇 송이인지 구하세요.`, resultText, `장미는 전체의 ${pools.segments[0]}%이고 봉선화는 ${pools.segments[2]}%입니다. 무궁화와 국화는 남은 ${pools.segments[1] + pools.segments[3]}%를 ${pools.ratio[0]}:${pools.ratio[1]}로 나누므로 무궁화는 ${pools.segments[1]}%입니다. ${pools.roseCount}송이가 ${pools.segments[1]}%이므로 전체는 ${pools.total}송이입니다.`, visual(false), visual(true), [pools.length, pools.rose, pools.other, ...pools.segments, ...pools.ratio, pools.roseCount]);
+        // 원본: 길이(cm)만 그림에 있고 비율(%)은 기타(5%)만 적혀 있다. 칸 안에는 이름만 쓴다.
+        const otherX = 60 + 380 * (100 - pools.segments[4] / 2) / 100;
+        const rowsWithMeasures = [{ label: "", heading: "", dimensions: [{ startPercent: 0, endPercent: pools.segments[0], label: `${pools.rose} cm`, yOffset: 46, labelOffset: 5 }], annotations: [{ x: otherX, yOffset: 56, text: ["기타", `(${pools.other}%)`], anchor: "middle", leader: [[otherX, 34], [otherX, 44]] }], segments: labels.map((label, index) => ({ label, percent: pools.segments[index], showPercent: false })) }];
+        const visual = solved => stripSvg({ title: "화단에 심은 꽃의 종류별 수", rows: rowsWithMeasures, values: [pools.length, pools.rose, pools.other, ...pools.segments], solved, highlights: solved ? [[1, 2, 3]] : [[]], resultText: solved ? resultText : "", rowHeight: 104, hideTitle: !solved && false });
+        return fixed(`다음은 정우네 화단에 심은 꽃의 종류별 수를 길이가 ${pools.length}cm인 띠그래프로 나타낸 것입니다. 무궁화와 국화 수의 비는 ${pools.ratio[0]}:${pools.ratio[1]}이고, 봉선화 수는 장미 수의 ${fractionMarkup(1, 2)}배입니다. 무궁화가 ${pools.roseCount}송이일 때 정우네 학교 화단에 심은 꽃은 모두 몇 송이인가요?`, resultText, `장미는 전체의 ${pools.segments[0]}%이고 봉선화는 ${pools.segments[2]}%입니다. 무궁화와 국화는 남은 ${pools.segments[1] + pools.segments[3]}%를 ${pools.ratio[0]}:${pools.ratio[1]}로 나누므로 무궁화는 ${pools.segments[1]}%입니다. ${pools.roseCount}송이가 ${pools.segments[1]}%이므로 전체는 ${pools.total}송이입니다.`, visual(false), visual(true), [pools.length, pools.rose, pools.other, ...pools.segments, ...pools.ratio, pools.roseCount]);
       }
 
       if (variant === 4) {
@@ -30835,11 +30895,13 @@
           { total: 300, classes: [20, 40, 25, 15], fruits: [28, 24, 22, 15, 11] }
         ][poolIndex];
         const classLabels = ["1반", "2반", "3반", "4반"], fruitLabels = ["바나나", "사과", "귤", "포도", "배"];
-        const makeRows = solved => [{ label: "6학년 반별", segments: classLabels.map((label, index) => ({ label, percent: pools.classes[index], showPercent: solved || index !== 1 })) }, { label: "2반이 좋아하는 과일", legend: true, segments: fruitLabels.map((label, index) => ({ label, percent: pools.fruits[index] })) }];
+        const lastNarrow = pools.fruits[4] < 8;
+        const lastX = 60 + 380 * (100 - pools.fruits[4] / 2) / 100;
+        const makeRows = solved => [{ label: "", heading: "6학년 반별 학생 수", segments: classLabels.map((label, index) => ({ label, percent: pools.classes[index], showPercent: solved || index !== 1 })) }, { label: "", heading: "2반 학생들이 좋아하는 과일", annotations: lastNarrow ? [{ x: lastX - 3, yOffset: 52, text: `${fruitLabels[4]} (${pools.fruits[4]}%)`, anchor: "end", leader: [[lastX, 34], [lastX, 48], [lastX - 2, 48]] }] : [], segments: fruitLabels.map((label, index) => ({ label: lastNarrow && index === 4 ? "" : label, percent: pools.fruits[index], showPercent: !(lastNarrow && index === 4) })) }];
         const classCount = pools.total * pools.classes[1] / 100, grapeCount = classCount * pools.fruits[3] / 100;
         const resultText = `포도 ${grapeCount}명`;
-        const visual = solved => stripSvg({ title: "반별 학생 수와 2반이 좋아하는 과일", rows: makeRows(solved), values: [pools.total, ...pools.classes, ...pools.fruits], solved, highlights: solved ? [[1], [3]] : [[], []], resultText: solved ? resultText : "" });
-        return fixed(`6학년 전체 학생이 ${pools.total}명일 때 두 띠그래프를 보고, 2반에서 포도를 좋아하는 학생 수를 구하세요.`, resultText, `2반은 ${pools.total}×${pools.classes[1]}%=${classCount}명입니다. 그중 포도는 ${classCount}×${pools.fruits[3]}%=${grapeCount}명입니다.`, visual(false), visual(true), [pools.total, ...pools.classes, ...pools.fruits]);
+        const visual = solved => stripSvg({ title: "반별 학생 수와 2반이 좋아하는 과일", rows: makeRows(solved), values: [pools.total, ...pools.classes, ...pools.fruits], solved, highlights: solved ? [[1], [3]] : [[], []], resultText: solved ? resultText : "", showLegend: false, hideTitle: !solved, rowHeight: 84 });
+        return fixed(`다음은 진형이네 학교 6학년 반별 학생 수와 2반 학생들이 좋아하는 과일을 조사하여 나타낸 띠그래프입니다. 6학년 전체 학생이 ${pools.total}명일 때, 포도를 좋아하는 2반 학생은 몇 명인가요?`, resultText, `2반은 ${pools.total}×${pools.classes[1]}%=${classCount}명입니다. 그중 포도는 ${classCount}×${pools.fruits[3]}%=${grapeCount}명입니다.`, visual(false), visual(true), [pools.total, ...pools.classes, ...pools.fruits]);
       }
 
       if (variant === 5) {
@@ -30849,11 +30911,11 @@
           { a: [14, 15, 16, 18, 19, 18], b: [10, 12, 16, 18, 19, 25], totals: [800, 600] }
         ][poolIndex];
         const labels = ["1학년", "2학년", "3학년", "4학년", "5학년", "6학년"];
-        const rows = [{ label: "민정이네 학교", segments: labels.map((label, index) => ({ label, percent: pools.a[index] })) }, { label: "소희네 학교", segments: labels.map((label, index) => ({ label, percent: pools.b[index] })) }];
+        const rows = [{ label: "", segments: labels.map((label, index) => ({ label, percent: pools.a[index] })) }, { label: "", segments: labels.map((label, index) => ({ label, percent: pools.b[index] })) }];
         const counts = [pools.totals[0] * pools.a[5] / 100, pools.totals[1] * pools.b[5] / 100], answer = Math.abs(counts[0] - counts[1]);
         const resultText = `${counts[0] >= counts[1] ? "민정이네" : "소희네"} 학교, ${answer}명 더 많음`;
-        const visual = solved => stripSvg({ title: "학교별 학년 학생 비율", scale: true, rows, values: [...pools.totals, ...pools.a, ...pools.b], solved, highlights: solved ? [[5], [5]] : [[], []], resultText: solved ? resultText : "" });
-        return fixed(`민정이네 학교와 소희네 학교의 학년별 학생 비율을 나타낸 띠그래프입니다. 두 학교의 학생 수가 각각 ${pools.totals[0]}명, ${pools.totals[1]}명일 때 6학년 학생 수가 어느 학교가 몇 명 더 많은지 구하세요.`, resultText, `6학년은 민정이네 ${pools.totals[0]}×${pools.a[5]}%=${counts[0]}명, 소희네 ${pools.totals[1]}×${pools.b[5]}%=${counts[1]}명입니다. 차는 ${answer}명입니다.`, visual(false), visual(true), [...pools.totals, ...pools.a, ...pools.b], "ordered-tuple");
+        const visual = solved => `<div class="source61-e2-pair" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${stripSvg({ title: "민정이네 학교의 학년별 학생 수", ruler: true, rows: [rows[0]], values: [pools.totals[0], ...pools.a], solved, highlights: solved ? [[5]] : [[]] })}${stripSvg({ title: "소희네 학교의 학년별 학생 수", ruler: true, rows: [rows[1]], values: [pools.totals[1], ...pools.b], solved, highlights: solved ? [[5]] : [[]], resultText: solved ? resultText : "" })}</div>`;
+        return fixed(`다음은 민정이네 학교와 소희네 학교의 학년별 학생 수를 조사하여 나타낸 띠그래프입니다. 민정이네 학교의 학생은 ${pools.totals[0]}명이고, 소희네 학교의 학생은 ${pools.totals[1]}명입니다. 6학년 학생은 누구네 학교가 몇 명 더 많은지 구하세요.`, resultText, `6학년은 민정이네 ${pools.totals[0]}×${pools.a[5]}%=${counts[0]}명, 소희네 ${pools.totals[1]}×${pools.b[5]}%=${counts[1]}명입니다. 차는 ${answer}명입니다.`, visual(false), visual(true), [...pools.totals, ...pools.a, ...pools.b], "ordered-tuple");
       }
 
       if (variant === 6) {
@@ -30864,10 +30926,11 @@
         ][poolIndex];
         const labels = ["140cm 미만", "140cm 이상 150cm 미만", "150cm 이상 160cm 미만", "160cm 이상"], years = ["2007년", "2012년", "2017년"];
         // 원문 그림: 연도별 전체 학생 수는 그래프에 없고, 160cm 이상 비율(5.6%, 8.5%, 10.4%)도 적혀 있습니다(좁은 칸이라 칸 아래에 씁니다).
-        const rows = years.map((label, index) => ({ label, annotations: [{ x: Number((166 + 330 * (100 - pools.rows[index][3] / 2) / 100).toFixed(2)), yOffset: 47, text: `${pools.rows[index][3]}%`, anchor: "middle" }], segments: labels.map((segment, segmentIndex) => ({ label: segment, percent: pools.rows[index][segmentIndex], legendValue: segment, ...(segmentIndex === 3 ? { showPercent: false } : {}) })) }));
+        const headerSplit = [["140 cm 미만"], ["140 cm 이상", "150 cm 미만"], ["150 cm 이상", "160 cm 미만"], ["160 cm", "이상"]];
+        const rows = years.map((label, index) => ({ label, segments: labels.map((segment, segmentIndex) => ({ label: segment, percent: pools.rows[index][segmentIndex], legendValue: segment, headerLines: headerSplit[segmentIndex] })) }));
         const answer = Math.abs(pools.totals[0] * pools.rows[0][3] / 100 - pools.totals[1] * pools.rows[1][3] / 100);
         const resultText = `${answer}명`;
-        const visual = solved => stripSvg({ title: "키별 학생 수", rows, values: [...pools.totals, ...pools.rows.flat()], solved, highlights: solved ? [[3], [3], []] : [[], [], []], resultText: solved ? resultText : "" });
+        const visual = solved => stripSvg({ title: "키별 학생 수", rows, values: [...pools.totals, ...pools.rows.flat()], solved, highlights: solved ? [[3], [3], []] : [[], [], []], resultText: solved ? resultText : "", header: true, percentOnly: true, rowHeight: 46 });
         return fixed(`다음은 2007년부터 2017년까지 하늘 초등학교 6학년 학생들의 키를 조사하여 나타낸 그래프입니다. 조사한 전체 학생 수가 2007년에는 ${pools.totals[0]}명, 2012년에는 ${pools.totals[1]}명일 때, 2007년과 2012년에 키가 160cm 이상인 학생 수의 차는 몇 명입니까?`, resultText, `2007년 160cm 이상은 ${pools.totals[0]}×${pools.rows[0][3]}%=${pools.totals[0] * pools.rows[0][3] / 100}명이고, 2012년은 ${pools.totals[1]}×${pools.rows[1][3]}%=${pools.totals[1] * pools.rows[1][3] / 100}명입니다. 차는 ${answer}명입니다.`, visual(false), visual(true), [...pools.totals, ...pools.rows.flat()]);
       }
 
@@ -30880,11 +30943,11 @@
           { total: 200, percent: [20, 28, 12, 40], rel: [5, 7] }
         ].map(pool => ({ ...pool, relation: `${fractionMarkup(pool.rel[0], pool.rel[1])}` }))[poolIndex];
         if (pools.percent[0] * pools.rel[1] !== pools.percent[1] * pools.rel[0] || pools.percent[3] !== 2 * pools.percent[0] || pools.percent.reduce((sum, value) => sum + value, 0) !== 100) throw new Error("6-1-u5-e2-mission-4: 계절 띠그래프 수치가 문장 조건과 맞지 않습니다.");
-        const labels = ["봄", "여름", "가을", "겨울"], makeRows = solved => [{ label: "태어난 계절", segments: labels.map((label, index) => ({ label, percent: pools.percent[index], showPercent: solved || index === 1 })) }];
+        const labels = ["봄", "여름", "가을", "겨울"], makeRows = solved => [{ label: "", heading: "태어난 계절별 학생 수", segments: labels.map((label, index) => ({ label, percent: pools.percent[index], showPercent: solved || index === 1 })) }];
         const answer = pools.total * pools.percent[2] / 100;
         const resultText = `${answer}명`;
-        const visual = solved => stripSvg({ title: "태어난 계절별 학생 수", rows: makeRows(solved), values: [pools.total, ...pools.percent], solved, highlights: solved ? [[2]] : [[]], resultText: solved ? resultText : "" });
-        return fixed(`6학년 학생 ${pools.total}명이 태어난 계절을 나타낸 띠그래프입니다. 봄에 태어난 학생 수는 여름에 태어난 학생 수의 ${pools.relation}이고, 겨울에 태어난 학생 수는 봄에 태어난 학생 수의 2배일 때 가을에 태어난 학생 수를 구하세요.`, resultText, `띠그래프에서 봄은 ${pools.percent[0]}%, 여름은 ${pools.percent[1]}%, 겨울은 ${pools.percent[3]}%입니다. 따라서 가을은 ${pools.percent[2]}%이고 ${pools.total}×${pools.percent[2]}%=${answer}명입니다.`, visual(false), visual(true), [pools.total, ...pools.percent]);
+        const visual = solved => stripSvg({ title: "태어난 계절별 학생 수", rows: makeRows(solved), values: [pools.total, ...pools.percent], solved, highlights: solved ? [[2]] : [[]], resultText: solved ? resultText : "", hideTitle: true });
+        return fixed(`다음은 서희네 학교 6학년 학생 ${pools.total}명이 태어난 계절을 조사하여 나타낸 띠그래프입니다. 봄에 태어난 학생 수는 여름에 태어난 학생 수의 ${pools.relation}이고, 겨울에 태어난 학생 수는 봄에 태어난 학생 수의 2배일 때 가을에 태어난 학생 수를 구하세요.`, resultText, `띠그래프에서 봄은 ${pools.percent[0]}%, 여름은 ${pools.percent[1]}%, 겨울은 ${pools.percent[3]}%입니다. 따라서 가을은 ${pools.percent[2]}%이고 ${pools.total}×${pools.percent[2]}%=${answer}명입니다.`, visual(false), visual(true), [pools.total, ...pools.percent]);
       }
 
       if (variant === 8) {
@@ -30903,12 +30966,12 @@
           { label: "도형", percent: geometryPercent, showPercent: solved },
           { label: "측정", percent: pools.measurement },
           { label: "규칙성", percent: pools.patterns },
-          { label: "자료와 가능성", percent: dataPercent, showPercent: false, legendValue: `자료와 가능성 (${pools.dataCount}문제)` }
+          { label: "", percent: dataPercent, showPercent: false, legendValue: `자료와 가능성 (${pools.dataCount}문제)` }
         ];
         const resultText = `${answer}문제`;
-        const rows = solved => [{ label: solved ? "서술형 문제 영역" : "", annotations: [{ x: 496, yOffset: 51, text: `자료와 가능성 (${pools.dataCount}문제)`, anchor: "end" }], segments: makeSegments(solved) }];
-        const visual = solved => stripSvg({ title: "영역별 서술형 문제 수", rows: rows(solved), values: [pools.total, pools.essay, pools.number, geometryPercent, pools.measurement, pools.patterns, pools.dataCount, pools.correct], solved, highlights: solved ? [[1]] : [[]], resultText: solved ? resultText : "" });
-        return fixed(`문제집에는 ${pools.total}문제가 있고 서술형 문제는 전체의 ${pools.essay}%입니다. 서술형 문제의 영역별 비율은 띠그래프로 나타내었고, 자료와 가능성 영역은 ${pools.dataCount}문제입니다. 도형 영역에서 ${pools.correct}문제를 맞혔다면 틀린 도형 영역 서술형 문제는 몇 문제인지 구하세요.`, resultText, `서술형은 ${pools.total}×${pools.essay}%=${essayCount}문제입니다. 수와 연산은 ${essayCount}×${pools.number}%=${essayCount * pools.number / 100}문제, 측정은 ${essayCount}×${pools.measurement}%=${essayCount * pools.measurement / 100}문제, 규칙성은 ${essayCount}×${pools.patterns}%=${essayCount * pools.patterns / 100}문제입니다. 자료와 가능성은 ${pools.dataCount}문제이므로 도형은 서술형의 나머지 ${geometryPercent}%이고, ${essayCount}-${essayCount * pools.number / 100}-${essayCount * pools.measurement / 100}-${essayCount * pools.patterns / 100}-${pools.dataCount}=${geometryCount}문제입니다. ${pools.correct}개를 맞혔으므로 ${answer}문제를 틀렸습니다.`, visual(false), visual(true), [pools.total, pools.essay, pools.number, geometryPercent, pools.measurement, pools.patterns, pools.dataCount, pools.correct]);
+        const rows = solved => [{ label: "", heading: "영역별 서술형 문제 수", annotations: [{ x: 372, yOffset: 12, text: ["자료와 가능성", `(${pools.dataCount}문제)`], anchor: "start", arrowLeftTo: { fromX: 370, toX: 60 + 300 - 3, y: 17 } }], segments: makeSegments(solved) }];
+        const visual = solved => stripSvg({ title: "영역별 서술형 문제 수", rows: rows(solved), values: [pools.total, pools.essay, pools.number, geometryPercent, pools.measurement, pools.patterns, pools.dataCount, pools.correct], solved, highlights: solved ? [[1]] : [[]], resultText: solved ? resultText : "", hideTitle: true, barLeft: 60, barWidth: 300 });
+        return fixed(`수학 문제집에 있는 문제는 ${pools.total}문제이고 그중 서술형 문제는 ${pools.essay}%입니다. 선우가 이 문제집을 모두 풀었더니 도형 영역의 서술형 문제를 ${pools.correct}문제 맞혔습니다. 서술형 문제를 영역별로 조사하여 나타낸 띠그래프가 다음과 같을 때 선우가 도형 영역에서 틀린 서술형 문제는 몇 문제인가요?`, resultText, `서술형은 ${pools.total}×${pools.essay}%=${essayCount}문제입니다. 수와 연산은 ${essayCount}×${pools.number}%=${essayCount * pools.number / 100}문제, 측정은 ${essayCount}×${pools.measurement}%=${essayCount * pools.measurement / 100}문제, 규칙성은 ${essayCount}×${pools.patterns}%=${essayCount * pools.patterns / 100}문제입니다. 자료와 가능성은 ${pools.dataCount}문제이므로 도형은 서술형의 나머지 ${geometryPercent}%이고, ${essayCount}-${essayCount * pools.number / 100}-${essayCount * pools.measurement / 100}-${essayCount * pools.patterns / 100}-${pools.dataCount}=${geometryCount}문제입니다. ${pools.correct}개를 맞혔으므로 ${answer}문제를 틀렸습니다.`, visual(false), visual(true), [pools.total, pools.essay, pools.number, geometryPercent, pools.measurement, pools.patterns, pools.dataCount, pools.correct]);
       }
 
       const pools = [
@@ -31058,19 +31121,17 @@
         const attrs = ` data-source61-graphs-e3-structure="${esc(title)}" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="${solved ? values.join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}`;
         return book.svg({ cls: "source61-graphs-e3-diagram", bbox: { left, right: Math.max(right, width - left), top, bottom }, label: title, attrs, body: `${groups}${final}` });
       };
-      const table = (headers, rows, solved = false) => `<table class="problem-table source61-e3-table" data-source61-e3-summary-table="student-and-percent" data-phase="${solved ? "answer" : "problem"}"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      const table = (headers, rows, solved = false, caption = "") => `${caption ? `<p class="source61-e3-table-caption" style="text-align:center;font-weight:700;margin:10px 0 2px">${esc(caption)}</p>` : ""}<table class="problem-table source61-e3-table" data-source61-e3-summary-table="student-and-percent" data-phase="${solved ? "answer" : "problem"}"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const blankCircle = () => {
-        const cx = 270;
-        const cy = 160;
-        const radius = 82;
-        const ticks = [
-          { label: "0", x: cx, y: cy - radius, tx: cx, ty: cy - radius - 9 },
-          { label: "25", x: cx + radius, y: cy, tx: cx + radius + 18, ty: cy + 4 },
-          { label: "50", x: cx, y: cy + radius, tx: cx, ty: cy + radius + 17 },
-          { label: "75", x: cx - radius, y: cy, tx: cx - radius - 18, ty: cy + 4 }
-        ];
-        const guides = ticks.map((tick, index) => `<line data-empty-circle-tick="${index}" x1="${cx}" y1="${cy}" x2="${tick.x}" y2="${tick.y}" stroke="#929292" stroke-width="1" stroke-dasharray="3 3"/><text x="${tick.tx}" y="${tick.ty}" text-anchor="middle" fill="#666666" font-size="10" font-weight="800">${tick.label}</text>`).join("");
-        return `<svg class="geometry-diagram source61-graphs-e3-diagram source61-e3-empty-chart" style="width:min(620px,100%);height:auto" viewBox="0 0 540 275" role="img" aria-label="0·25·50·75 눈금의 빈 원그래프" data-source61-graphs-e3-structure="empty-circle-grid" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="" data-phase="problem"><rect x="10" y="10" width="520" height="247" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/><text x="270" y="32" text-anchor="middle" fill="#353535" font-size="13" font-weight="900">0·25·50·75 눈금의 빈 원그래프</text><g data-empty-circle="true"><circle class="source61-e3-empty-circle-outline" cx="${cx}" cy="${cy}" r="${radius}" fill="#fff" stroke="#353535" stroke-width="2"/>${guides}<circle cx="${cx}" cy="${cy}" r="3" fill="#353535"/></g></svg>`;
+        // 원본: 제목 아래에 0·25·50·75 눈금이 있는 빈 원(둘레에 1%씩 눈금)과 0에서 중심으로 그은 선 하나.
+        const cx = 270, cy = 168, radius = 82;
+        const marks = Array.from({ length: 100 }, (_, index) => {
+          const angle = (index * 3.6 - 90) * Math.PI / 180;
+          const inner = radius - (index % 5 === 0 ? 7 : 4);
+          return `<line x1="${(cx + inner * Math.cos(angle)).toFixed(2)}" y1="${(cy + inner * Math.sin(angle)).toFixed(2)}" x2="${(cx + radius * Math.cos(angle)).toFixed(2)}" y2="${(cy + radius * Math.sin(angle)).toFixed(2)}" stroke="#353535" stroke-width="${index % 5 === 0 ? 1 : .6}"/>`;
+        }).join("");
+        const labelsMarkup = [["0", cx, cy - radius - 9], ["25", cx + radius + 14, cy + 4], ["50", cx, cy + radius + 17], ["75", cx - radius - 14, cy + 4]].map(([label, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#353535" font-size="11" font-weight="800">${label}</text>`).join("");
+        return `<svg class="geometry-diagram source61-graphs-e3-diagram source61-e3-empty-chart" style="width:min(620px,100%);height:auto" viewBox="0 0 540 290" role="img" aria-label="키우는 반려동물별 학생 수를 나타낼 빈 원그래프" data-source61-graphs-e3-structure="empty-circle-grid" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="" data-phase="problem"><text x="270" y="22" text-anchor="middle" fill="#353535" font-size="13" font-weight="900">키우는 반려동물별 학생 수</text><g data-empty-circle="true"><circle class="source61-e3-empty-circle-outline" cx="${cx}" cy="${cy}" r="${radius}" fill="#fff" stroke="#353535" stroke-width="1.4"/>${marks}<line data-empty-circle-tick="0" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - radius}" stroke="#353535" stroke-width="1.2"/>${labelsMarkup}</g></svg>`;
       };
       const fixed = (prompt, answer, solution, promptVisual, answerVisual, values, resultContract = "single-value") => result(`${prompt}${promptVisual}${support("원그래프의 전체를 360° 또는 100%로 보고, 같은 항목끼리 연결하세요.")}${challenge}${evidence(values, "problem", resultContract)}`, answer, solution, { answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-graphs-e3-answer" style="width:100%;justify-items:center" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}" data-source61-e3-visibility-contract="${esc(visibilityContracts[variant])}" data-source61-e3-answer-contract="${esc(answerContracts[variant])}" data-final-answer="${esc(answer)}">${evidence(values, "answer", resultContract)}${answerVisual}</div>`, generationMode: "fixed-verified-pool", verifiedPoolIndex: poolIndex, verifiedVariantCount: 3, sourceItemId, resultContract });
       const segment = (label, percent, problemText = "", answerText = problemText, options = {}) => ({ label, angle: percent * 3.6, problemText, answerText, ...options });
@@ -31084,12 +31145,12 @@
           const ears = kind === 1 ? `<path d="M ${x - 18} 59 L ${x - 8} 38 L ${x - 2} 60 M ${x + 18} 59 L ${x + 8} 38 L ${x + 2} 60"/>` : kind === 3 ? `<ellipse cx="${x - 9}" cy="43" rx="6" ry="20"/><ellipse cx="${x + 9}" cy="43" rx="6" ry="20"/>` : kind === 0 ? `<ellipse cx="${x - 22}" cy="62" rx="8" ry="18"/><ellipse cx="${x + 22}" cy="62" rx="8" ry="18"/>` : `<circle cx="${x - 18}" cy="52" r="8"/><circle cx="${x + 18}" cy="52" r="8"/>`;
           return `<g class="source61-e3-pet-icon" data-pet="${labels[kind]}" fill="#e9e9e9" stroke="#353535" stroke-width="2">${ears}<circle cx="${x}" cy="68" r="26"/><circle cx="${x - 9}" cy="64" r="2" fill="#353535"/><circle cx="${x + 9}" cy="64" r="2" fill="#353535"/><path d="M ${x - 7} 78 Q ${x} 84 ${x + 7} 78" fill="none"/></g><text x="${x}" y="108" text-anchor="middle" fill="#353535" font-size="10" font-weight="900">${labels[kind]} ${counts[kind]}명</text>`;
         };
-        const pets = `<svg class="geometry-diagram source61-e3-pets" style="width:min(620px,100%);height:auto" viewBox="0 0 540 125" role="img" aria-label="반려동물별 학생 수" data-source61-e3-pet-grid="4">${[75, 205, 335, 465].map((x, index) => petIcon(index, x)).join("")}</svg>`;
+        const pets = `<svg class="geometry-diagram source61-e3-pets" style="width:min(620px,100%);height:auto" viewBox="0 0 540 125" role="img" aria-label="키우는 반려동물" data-source61-e3-pet-grid="4"><text x="270" y="16" text-anchor="middle" fill="#353535" font-size="11" font-weight="800">키우는 반려동물</text>${[75, 205, 335, 465].map((x, index) => petIcon(index, x)).join("")}</svg>`;
         const charts = [{ title: "키우는 반려동물별 학생 수", ticks: true, segments: labels.map((label, index) => segment(label, percents[index], "", `${percents[index]}%`, { highlight: true })) }];
         const answer = `학생 수 ${counts.join(", ")}명, 백분율 ${percents.join(", ")}%`;
-        const promptVisual = `${pets}${table(["동물", ...labels, "합계"], [["학생 수(명)", ...labels.map(() => "□"), "□"], ["백분율(%)", ...labels.map(() => "□"), "□"]])}${blankCircle()}`;
+        const promptVisual = `${pets}${table(["동물", ...labels, "합계"], [["학생 수(명)", ...labels.map(() => ""), ""], ["백분율(%)", ...labels.map(() => ""), ""]], false, "키우는 반려동물별 학생 수")}${blankCircle()}`;
         const answerVisual = `${pets}${table(["동물", ...labels, "합계"], [["학생 수(명)", ...counts, total], ["백분율(%)", ...percents.map(value => `${value}%`), "100%"]], true)}${circleSet({ title: "완성한 원그래프", charts, values: [...counts, ...percents], solved: true, resultText: answer })}`;
-        return fixed("반려동물별 학생 수를 보고 표를 완성한 뒤 원그래프로 나타내세요.", answer, `전체는 ${total}명입니다. 각 학생 수를 ${total}으로 나누어 백분율을 구하면 ${percents.join("%, ")}%입니다.`, promptVisual, answerVisual, [...counts, ...percents], "ordered-table-circle");
+        return fixed("다음은 민주네 학교 학생들이 키우는 반려동물을 조사한 것입니다. 표를 완성하고 원그래프로 나타내세요.", answer, `전체는 ${total}명입니다. 각 학생 수를 ${total}으로 나누어 백분율을 구하면 ${percents.join("%, ")}%입니다.`, promptVisual, answerVisual, [...counts, ...percents], "ordered-table-circle");
       }
 
       if (variant === 1) {
@@ -31104,7 +31165,7 @@
         const values = [d.total, ...d.rates, d.part, answerCount];
         const make = solved => [{ title: "수목원의 종류별 나무 수", segments: labels.map((label, index) => segment(label, d.rates[index], index === 0 ? `${d.rates[index]}%` : index === 1 ? `${d.rates[index]}%` : index === 2 ? `${birchAngle}°` : "", `${d.rates[index]}%${index === 2 ? ` · ${birchAngle}°` : ""}`, { problemDegree: index === 2 ? birchAngle : undefined, highlight: index === 3, forceOutside: index === 2 })) }];
         const answer = `${answerCount}그루`;
-        return fixed(`수목원에 나무가 ${d.total}그루 있습니다. 원그래프에서 기타의 ${d.part}%가 밤나무라면 밤나무는 몇 그루인지 구하세요.`, answer, `벚나무 ${birchAngle}°는 ${d.rates[2]}%이고 기타는 100-${d.rates[0]}-${d.rates[1]}-${d.rates[2]}=${d.rates[3]}%입니다. 밤나무는 ${d.total}×${d.rates[3]}%×${d.part}%=${answerCount}그루입니다.`, circleSet({ title: "나무 종류별 원그래프", charts: make(false), values }), circleSet({ title: "나무 종류별 원그래프", charts: make(true), values, solved: true, resultText: answer }), values);
+        return fixed(`오른쪽은 수목원에 있는 나무 ${d.total}그루를 조사하여 나타낸 원그래프입니다. 기타의 ${d.part}%가 밤나무라면 밤나무는 몇 그루인가요?`, answer, `벚나무 ${birchAngle}°는 ${d.rates[2]}%이고 기타는 100-${d.rates[0]}-${d.rates[1]}-${d.rates[2]}=${d.rates[3]}%입니다. 밤나무는 ${d.total}×${d.rates[3]}%×${d.part}%=${answerCount}그루입니다.`, circleSet({ title: "나무 종류별 원그래프", charts: make(false), values }), circleSet({ title: "나무 종류별 원그래프", charts: make(true), values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 2) {
@@ -31124,7 +31185,7 @@
         ];
         const values = [d.men, ...d.male, ...d.female, d.gap, maleProfessional, femaleSelf, women, answerTotal];
         const answer = `${num(answerTotal)}명`;
-        return fixed(`남자가 ${num(d.men)}명인 나라의 하는 일별 원그래프입니다. 전문직 남자는 자영업 여자보다 ${num(d.gap)}명 더 많습니다. 남자와 여자는 모두 몇 명인지 구하세요.`, answer, `전문직 남자는 ${num(d.men)}×${d.male[3]}%=${num(maleProfessional)}명입니다. 자영업 여자는 ${num(femaleSelf)}명이고 이것이 여자의 ${d.female[1]}%이므로 여자는 ${num(women)}명입니다. 모두 ${num(answerTotal)}명입니다.`, circleSet({ title: "하는 일별 사람 수", charts: make(false), values }), circleSet({ title: "하는 일별 사람 수", charts: make(true), values, solved: true, resultText: answer }), values);
+        return fixed(`다음은 어느 나라에 살고 있는 우리나라 사람들이 하는 일을 나타낸 원그래프입니다. 이 나라에 살고 있는 우리나라 남자가 ${num(d.men)}명이고 전문직에 종사하는 남자가 자영업을 하는 여자보다 ${num(d.gap)}명 더 많을 때 남자와 여자는 모두 몇 명인가요?`, answer, `전문직 남자는 ${num(d.men)}×${d.male[3]}%=${num(maleProfessional)}명입니다. 자영업 여자는 ${num(femaleSelf)}명이고 이것이 여자의 ${d.female[1]}%이므로 여자는 ${num(women)}명입니다. 모두 ${num(answerTotal)}명입니다.`, circleSet({ title: "하는 일별 사람 수", charts: make(false), values }), circleSet({ title: "하는 일별 사람 수", charts: make(true), values, solved: true, resultText: answer }), values);
       }
 
       const preferenceCharts = ({ firstTitle, secondTitle, thirdTitle, firstAngle, secondAngle, thirdAngle, thirdMeansBoth, solved }) => [
@@ -31147,7 +31208,7 @@
         const values = [d.total, d.art, d.pe, d.nonBoth, both, neitherAngle, answerCount];
         const charts = solved => preferenceCharts({ firstTitle: "미술", secondTitle: "체육", thirdTitle: "미술과 체육", firstAngle: d.art, secondAngle: d.pe, thirdAngle: d.nonBoth, thirdMeansBoth: false, solved });
         const answer = `${answerCount}명`;
-        return fixed(`학생 ${num(d.total)}명의 미술과 체육 선호를 나타낸 원그래프입니다. 미술과 체육을 모두 좋아하지 않는 학생은 몇 명인지 구하세요.`, answer, `미술을 좋아하는 각 ${d.art}°와 체육을 좋아하는 각 ${d.pe}°를 더하면 둘 다 좋아하는 학생을 두 번 셉니다. 둘 다 좋아하는 각은 360-${d.nonBoth}=${both}°이므로 적어도 하나를 좋아하는 각은 ${d.art}+${d.pe}-${both}=${360 - neitherAngle}°입니다. 모두 좋아하지 않는 각은 ${neitherAngle}°이고 학생 수는 ${num(d.total)}×${neitherAngle}÷360=${answerCount}명입니다.`, circleSet({ title: "미술과 체육 선호", charts: charts(false), values }), circleSet({ title: "미술과 체육 선호", charts: charts(true), values, solved: true, resultText: answer }), values);
+        return fixed(`다음은 어느 초등학교에서 미술을 좋아하는 학생과 체육을 좋아하는 학생 수를 조사하여 나타낸 원그래프입니다. 전체 학생 수가 ${num(d.total)}명이라 할 때, 미술과 체육을 모두 좋아하지 않는 학생은 몇 명인가요?`, answer, `미술을 좋아하는 각 ${d.art}°와 체육을 좋아하는 각 ${d.pe}°를 더하면 둘 다 좋아하는 학생을 두 번 셉니다. 둘 다 좋아하는 각은 360-${d.nonBoth}=${both}°이므로 적어도 하나를 좋아하는 각은 ${d.art}+${d.pe}-${both}=${360 - neitherAngle}°입니다. 모두 좋아하지 않는 각은 ${neitherAngle}°이고 학생 수는 ${num(d.total)}×${neitherAngle}÷360=${answerCount}명입니다.`, circleSet({ title: "미술과 체육 선호", charts: charts(false), values }), circleSet({ title: "미술과 체육 선호", charts: charts(true), values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 4) {
@@ -31167,7 +31228,7 @@
         const answerGap = biography - novel;
         const values = [d.total, d.sumRate, d.difference, d.otherRate, fairy, biography, novel, other, answerGap];
         const answer = `${answerGap}권`;
-        return fixed(`도서관의 책은 ${num(d.total)}권입니다. 동화책과 위인전은 전체의 ${d.sumRate}%이고 동화책이 위인전보다 ${d.difference}권 많습니다. 원그래프를 보고 위인전은 소설책보다 몇 권 더 많은지 구하세요.`, answer, `동화책과 위인전은 ${pair}권입니다. 합과 차로 동화책 ${fairy}권, 위인전 ${biography}권을 구합니다. 기타는 ${other}권, 소설책은 ${novel}권이므로 차는 ${answerGap}권입니다.`, circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(false) }], values }), circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(true) }], values, solved: true, resultText: answer }), values);
+        return fixed(`다음은 도서관에 있는 책 ${num(d.total)}권을 조사하여 나타낸 원그래프입니다. 동화책과 위인전은 전체의 ${d.sumRate}%이고, 동화책이 위인전보다 ${d.difference}권 더 많습니다. 위인전은 소설책보다 몇 권 더 많은가요?`, answer, `동화책과 위인전은 ${pair}권입니다. 합과 차로 동화책 ${fairy}권, 위인전 ${biography}권을 구합니다. 기타는 ${other}권, 소설책은 ${novel}권이므로 차는 ${answerGap}권입니다.`, circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(false) }], values }), circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(true) }], values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 5) {
@@ -31204,7 +31265,7 @@
         ];
         const values = [...d.totals, ...d.a, ...d.b, ...beanCounts, answerRate];
         const answer = `${answerRate}%`;
-        return fixed(`선영이네 마을은 곡물 ${d.totals[0]}t, 기문이네 마을은 ${d.totals[1]}t을 생산합니다. 두 마을의 콩 생산량은 전체 곡물 생산량의 몇 %인지 구하세요.`, answer, `콩은 ${d.totals[0]}×${d.a[2]}%=${beanCounts[0]}t과 ${d.totals[1]}×${d.b[2]}%=${beanCounts[1]}t으로 모두 ${beanCounts[0] + beanCounts[1]}t입니다. 전체 ${d.totals[0] + d.totals[1]}t의 ${answerRate}%입니다.`, circleSet({ title: "마을별 곡물 생산량", charts: make(false), values }), circleSet({ title: "마을별 곡물 생산량", charts: make(true), values, solved: true, resultText: answer }), values);
+        return fixed(`다음은 선영이네 마을과 기문이네 마을의 곡물 생산량을 조사하여 나타낸 원그래프입니다. 선영이네 마을의 곡물 생산량은 ${d.totals[0]}t이고, 기문이네 마을의 곡물 생산량은 ${d.totals[1]}t입니다. 두 마을의 콩 생산량은 두 마을의 곡물 생산량 전체의 몇 %인가요?`, answer, `콩은 ${d.totals[0]}×${d.a[2]}%=${beanCounts[0]}t과 ${d.totals[1]}×${d.b[2]}%=${beanCounts[1]}t으로 모두 ${beanCounts[0] + beanCounts[1]}t입니다. 전체 ${d.totals[0] + d.totals[1]}t의 ${answerRate}%입니다.`, circleSet({ title: "마을별 곡물 생산량", charts: make(false), values }), circleSet({ title: "마을별 곡물 생산량", charts: make(true), values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 7) {
@@ -31213,16 +31274,18 @@
           { weight: 300, otherRate: 4, part: 25, need: 10 },
           { weight: 500, otherRate: 2, part: 20, need: 9 }
         ][poolIndex];
-        const rates = [100 - 7 - 2 - d.otherRate, 7, 2, d.otherRate];
-        const labels = ["수분", "탄수화물", "단백질", "기타"];
+        // 원본 순서: 0에서 시계 방향으로 기타(오른쪽 위), 수분, 탄수화물, 단백질(왼쪽 위)
+        const rates = [d.otherRate, 100 - 7 - 2 - d.otherRate, 7, 2];
+        const labels = ["기타", "수분", "탄수화물", "단백질"];
         const perFruit = d.weight * d.otherRate * d.part / 10000;
         const answerCount = Math.floor((d.need + perFruit - 1) / perFruit);
         const amountBeforeEnough = (answerCount - 1) * perFruit;
         const shortfall = d.need - amountBeforeEnough;
-        const segments = solved => labels.map((label, index) => segment(label, rates[index], `${rates[index]}%`, `${rates[index]}%${solved && index === 3 ? ` · 한 개에 칼륨 ${perFruit}g` : ""}`, { highlight: index === 3, outsideLines: index >= 2 ? [`${label}(${rates[index]}%)`] : undefined }));
-        const values = [d.weight, ...rates, d.part, d.need, perFruit, answerCount];
+        const segments = solved => labels.map((label, index) => segment(label, rates[index], `${rates[index]}%`, `${rates[index]}%${solved && index === 0 ? ` · 한 개에 칼륨 ${perFruit}g` : ""}`, { highlight: index === 0, outsideLines: index !== 1 ? [`${label}(${rates[index]}%)`] : undefined, nameLines: index === 1 ? ["수분"] : undefined }));
+        const values = [d.weight, rates[1], rates[2], rates[3], rates[0], d.part, d.need, perFruit, answerCount];
         const answer = `${answerCount}개`;
-        return fixed(`참외 1개의 무게는 ${d.weight}g이고, 원그래프의 기타 성분 가운데 ${d.part}%가 칼륨입니다. 칼륨의 하루 충분 섭취량 ${d.need}g을 참외만으로 채우려면 적어도 몇 개를 먹어야 하는지 구하세요.`, answer, `기타 성분은 ${d.weight}×${d.otherRate}%=${d.weight * d.otherRate / 100}g이고 그중 칼륨은 ${d.part}%인 ${perFruit}g입니다. 참외 ${answerCount - 1}개로는 ${amountBeforeEnough}g이어서 ${shortfall}g 부족하므로 ${answerCount}개가 필요합니다.`, circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(false) }], values }), circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(true) }], values, solved: true, resultText: answer }), values);
+        const melon = `<svg class="geometry-diagram source61-e3-melon" style="width:120px;height:auto" viewBox="0 0 130 110" role="img" aria-label="참외"><ellipse cx="50" cy="66" rx="40" ry="32" fill="#ececec" stroke="#353535" stroke-width="1.6"/><path d="M22 52C34 40 58 38 76 48M18 66C36 56 60 56 86 64M24 82C38 74 58 74 80 80" fill="none" stroke="#9a9a9a" stroke-width="1"/><ellipse cx="86" cy="66" rx="3.6" ry="6" fill="#353535"/><path d="M82 34C96 18 112 22 120 40" fill="none" stroke="#222" stroke-width="4"/><polygon points="120,34 126,48 113,45" fill="#222"/></svg>`;
+        return fixed(`다음은 참외의 성분을 나타낸 원그래프입니다. 참외 1개의 무게는 ${d.weight}g이고, 기타의 ${d.part}%가 칼륨입니다. 이 참외만으로 칼륨의 1일 충분섭취량을 충족하려면 참외는 적어도 몇 개를 먹어야 하나요? (단, 칼륨의 1일 충분섭취량은 ${d.need}g입니다.)`, answer, `기타 성분은 ${d.weight}×${d.otherRate}%=${d.weight * d.otherRate / 100}g이고 그중 칼륨은 ${d.part}%인 ${perFruit}g입니다. 참외 ${answerCount - 1}개로는 ${amountBeforeEnough}g이어서 ${shortfall}g 부족하므로 ${answerCount}개가 필요합니다.`, `<div class="source61-e3-melon-row" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px">${melon}${circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(false) }], values })}</div><p class="source61-e3-source" style="text-align:right;font-size:11px;margin:0">(출처: 농식품종합정보시스템)</p>`, circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(true) }], values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 8) {
@@ -31244,7 +31307,7 @@
         const winner = amountsA[4] >= amountsB[4] ? "A" : "B";
         const values = [...d.totals, ...d.a, ...d.b, ...amountsA, ...amountsB, gap];
         const answer = `${winner} 분식점, ${gap}만원 더 많음`;
-        return fixed(`A 분식점의 하루 매출은 ${d.totals[0]}만원, B 분식점은 ${d.totals[1]}만원입니다. 두 원그래프에서 순대 매출은 어느 분식점이 몇 만원 더 많은지 구하세요.`, answer, `표시된 금액·백분율·중심각을 각 분식점의 전체 매출에 맞게 바꾸면 순대 매출은 A ${amountsA[4]}만원, B ${amountsB[4]}만원입니다. 따라서 ${answer}입니다.`, circleSet({ title: "분식점별 매출액", charts: make(false), values }), circleSet({ title: "분식점별 매출액", charts: make(true), values, solved: true, resultText: answer }), values, "ordered-tuple");
+        return fixed(`다음은 A, B 두 분식점의 하루 매출액을 원그래프로 나타낸 것입니다. A 분식점은 총 수입이 ${d.totals[0]}만 원이고, B 분식점은 총 수입이 ${d.totals[1]}만 원입니다. A와 B 분식점 중에서 순대의 수입은 어디가 얼마나 더 많은가요?`, answer, `표시된 금액·백분율·중심각을 각 분식점의 전체 매출에 맞게 바꾸면 순대 매출은 A ${amountsA[4]}만원, B ${amountsB[4]}만원입니다. 따라서 ${answer}입니다.`, circleSet({ title: "분식점별 매출액", charts: make(false), values }), circleSet({ title: "분식점별 매출액", charts: make(true), values, solved: true, resultText: answer }), values, "ordered-tuple");
       }
 
       const d = [
@@ -31262,7 +31325,7 @@
         { title: "산과 바다", heading: "〈산과 바다〉", segments: [{ label: "둘 다 좋아하는 학생", nameLines: ["양쪽", "모두", "좋아", "하는", "학생"], angle: d.both, problemText: `${d.both}°`, answerText: `${d.both}° · ${d.total * d.both / 360}명`, problemDegree: d.both, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", nameLines: [], angle: 360 - d.both, problemText: "" }] }
       ];
       const answer = `${answerCount}명`;
-      return fixed(`학생 ${num(d.total)}명의 산과 바다 선호를 나타낸 원그래프입니다. 산과 바다를 모두 싫어하는 학생은 몇 명인지 구하세요.`, answer, `산을 좋아하는 각은 ${d.mountain}°, 바다를 좋아하는 각은 360-${d.seaDislike}=${sea}°, 둘 다 좋아하는 각은 ${d.both}°입니다. 둘 다 좋아하는 학생을 두 번 세었으므로 한 번 빼면 적어도 하나를 좋아하는 각은 ${d.mountain}+${sea}-${d.both}=${360 - neitherAngle}°입니다. 모두 싫어하는 각은 ${neitherAngle}°이고 ${num(d.total)}×${neitherAngle}÷360=${answerCount}명입니다.`, circleSet({ title: "산과 바다 선호", charts, values }), circleSet({ title: "산과 바다 선호", charts, values, solved: true, resultText: answer }), values);
+      return fixed(`다음은 은우네 학교에서 산과 바다를 좋아하는 학생 수를 조사하여 원그래프로 나타낸 것입니다. 전체 학생 수가 ${num(d.total)}명이라고 할 때, 산과 바다를 모두 싫어하는 학생은 몇 명인가요?`, answer, `산을 좋아하는 각은 ${d.mountain}°, 바다를 좋아하는 각은 360-${d.seaDislike}=${sea}°, 둘 다 좋아하는 각은 ${d.both}°입니다. 둘 다 좋아하는 학생을 두 번 세었으므로 한 번 빼면 적어도 하나를 좋아하는 각은 ${d.mountain}+${sea}-${d.both}=${360 - neitherAngle}°입니다. 모두 싫어하는 각은 ${neitherAngle}°이고 ${num(d.total)}×${neitherAngle}÷360=${answerCount}명입니다.`, circleSet({ title: "산과 바다 선호", charts, values }), circleSet({ title: "산과 바다 선호", charts, values, solved: true, resultText: answer }), values);
     },
     polygonPerimeterE1({ rng, level, variant = 0 }) {
       const sourceIds = [
@@ -32467,7 +32530,7 @@
         const surnameLabels = ["김씨", "이씨", "박씨", "기타"];
         const surnameSegments = surnameLabels.map((label, index) => ({ label, percent: d.surname[index], masked: index === 0, forceOutside: index === 1 || index === 2, side: index === 1 || index === 2 ? "right" : undefined }));
         const stripGraph = solved => strip({ title: "김씨의 본관별 사람 수", axis: true, solved, segments: [{ label: "김해 김씨", percent: d.branches[0], highlight: solved }, { label: "경주 김씨", percent: d.branches[1], forceOutside: true }, { label: "광산 김씨", percent: d.branches[2], highlight: solved, forceOutside: true }, { label: "기타", percent: d.branches[3] }] });
-        return fixed(`우리나라 사람은 약 ${d.totalMan}만 명입니다. 김씨 중 김해 김씨와 광산 김씨의 사람 수 차를 구하세요.`, answer, `김씨는 ${d.totalMan}만×${kim}%이고, 두 본관의 비율 차는 ${d.branches[0]}-${d.branches[2]}=${d.branches[0] - d.branches[2]}%입니다. 따라서 차는 ${answer}입니다.`, `${circle(surnameSegments)}${stripGraph(false)}`, `${circle(surnameSegments, true)}${stripGraph(true)}`, [d.totalMan, ...d.surname, ...d.branches], "population-difference", `김씨는 약 ${num(d.totalMan * kim / 100)}만 명입니다.`);
+        return fixed(`오른쪽은 우리나라 성씨별 사람 수를 조사하여 나타낸 원그래프와 김씨 성을 가진 사람들의 본관별 사람 수를 조사하여 나타낸 띠그래프입니다. 우리나라에 김해 김씨는 광산 김씨보다 약 몇만 명이 더 많은지 구하세요. (단, 우리나라 성씨를 가진 내국인은 약 ${d.totalMan}만 명입니다.)`, answer, `김씨는 ${d.totalMan}만×${kim}%이고, 두 본관의 비율 차는 ${d.branches[0]}-${d.branches[2]}=${d.branches[0] - d.branches[2]}%입니다. 따라서 차는 ${answer}입니다.`, `${circle(surnameSegments)}${stripGraph(false)}<p class="source61-e4-source" style="text-align:right;font-size:11px;margin:0">(출처: 성씨·본관별 인구, 국가 통계 포털, 2015.)</p>`, `${circle(surnameSegments, true)}${stripGraph(true)}`, [d.totalMan, ...d.surname, ...d.branches], "population-difference", `김씨는 약 ${num(d.totalMan * kim / 100)}만 명입니다.`);
       }
       if (variant === 3) {
         const d = [{ total: 600, male: 60, female: 40, maleRates: [25, 35, 40], femaleRates: [45, 25, 30] }, { total: 800, male: 55, female: 45, maleRates: [30, 30, 40], femaleRates: [40, 35, 25] }, { total: 500, male: 48, female: 52, maleRates: [20, 45, 35], femaleRates: [30, 30, 40] }][poolIndex];
@@ -32478,7 +32541,7 @@
         const solvedBars = `${strip({ title: "다니는 학원별 남학생 수", solved: true, segments: names.map((name, i) => ({ label: name, percent: d.maleRates[i], highlight: counts[i] === max })) })}${strip({ title: "다니는 학원별 여학생 수", solved: true, segments: names.map((name, i) => ({ label: name, percent: d.femaleRates[i], highlight: counts[i] === max })) })}`;
         const maleCount = d.total * d.male / 100, femaleCount = d.total * d.female / 100;
         const academySteps = names.map((name, i) => `${name} ${num(maleCount)}×${d.maleRates[i]}%+${num(femaleCount)}×${d.femaleRates[i]}%=${num(counts[i])}명`).join(", ");
-        return fixed(`다음은 어느 마을에서 피아노, 미술, 태권도 학원에 다니는 학생 ${d.total}명의 남녀 학생의 비율을 조사하여 나타낸 원그래프와 세 종류의 학원에 다니는 학생을 남학생과 여학생으로 나누어 조사하여 나타낸 띠그래프입니다. 이 마을에서 가장 많은 학생이 다니는 학원은 어느 학원인지 구하세요. (단, 학생들은 학원을 한 곳씩만 다닙니다.)`, answer, `남학생은 ${num(maleCount)}명, 여학생은 ${num(femaleCount)}명입니다. 학원별 학생 수는 ${academySteps}이므로 가장 많은 학생이 다니는 학원은 ${answer}입니다.`, `${student}${bars}`, `${pie({ title: "남녀 학생 수", solved: true, segments: [{ label: "남학생", percent: d.male }, { label: "여학생", percent: d.female }] })}${solvedBars}`, [d.total, d.male, d.female, ...d.maleRates, ...d.femaleRates, ...counts], "largest-category", `남학생은 ${num(d.total * d.male / 100)}명, 여학생은 ${num(d.total * d.female / 100)}명입니다.`);
+        return fixed(`오른쪽은 어느 마을에서 피아노, 미술, 태권도 학원에 다니는 학생 ${d.total}명의 남녀 학생의 비율을 조사하여 나타낸 원그래프와 세 종류의 학원에 다니는 학생을 남학생과 여학생으로 나누어 조사하여 나타낸 띠그래프입니다. 이 마을에서 가장 많은 학생이 다니는 학원은 어느 학원인지 구하세요. (단, 학생들은 학원을 한 곳씩만 다닙니다.)`, answer, `남학생은 ${num(maleCount)}명, 여학생은 ${num(femaleCount)}명입니다. 학원별 학생 수는 ${academySteps}이므로 가장 많은 학생이 다니는 학원은 ${answer}입니다.`, `${student}${bars}`, `${pie({ title: "남녀 학생 수", solved: true, segments: [{ label: "남학생", percent: d.male }, { label: "여학생", percent: d.female }] })}${solvedBars}`, [d.total, d.male, d.female, ...d.maleRates, ...d.femaleRates, ...counts], "largest-category", `남학생은 ${num(d.total * d.male / 100)}명, 여학생은 ${num(d.total * d.female / 100)}명입니다.`);
       }
       if (variant === 4) {
         const d = [{ before: [30, 25, 20, 15, 10] }, { before: [40, 20, 15, 15, 10] }, { before: [20, 30, 25, 15, 10] }][poolIndex];
@@ -32488,7 +32551,7 @@
         const original = pie({ title: "1학기 학급 문고의 종류별 권수", segments: names.map((label, i) => ({ label, percent: d.before[i], masked: i === 0 })) });
         const blank = strip({ title: "2학기 학급 문고의 종류별 권수", axis: true, segments: [], blank: true });
         const completed = strip({ title: "2학기 학급 문고의 종류별 권수", axis: true, solved: true, resultText: answer, segments: names.map((label, i) => ({ label, percent: after[i], highlight: i === 2 })) });
-        return fixed(`다음 그림은 시우네 학급 문고의 종류를 1학기에 조사하여 나타낸 원그래프입니다. 2학기에 소설책의 반을 위인전으로 교체했을 때, 2학기 학급 문고의 종류를 띠그래프로 나타내어 보세요. (단, 1학기와 2학기의 학급 문고의 수는 같습니다.)`, answer, `학급 문고의 수가 같으므로 비율로 계산합니다. 소설은 ${d.before[0]}%의 반인 ${after[0]}%가 되고, 위인전은 ${d.before[2]}%+${after[0]}%=${after[2]}%가 됩니다. 2학기 띠그래프는 ${answer}입니다.`, `${original}${blank}`, `${pie({ title: "1학기 학급 문고의 종류별 권수", solved: true, segments: names.map((label, i) => ({ label, percent: d.before[i] })) })}${completed}`, [...d.before, ...after], "ordered-percent-list", `소설 책에서 바꾼 비율은 전체의 ${after[0]}%입니다.`);
+        return fixed(`오른쪽 그림은 시우네 학급 문고의 종류를 1학기에 조사하여 나타낸 원그래프입니다. 2학기에 소설책의 반을 위인전으로 교체했을 때, 2학기 학급 문고의 종류를 띠그래프로 나타내어 보세요. (단, 1학기와 2학기의 학급 문고의 수는 같습니다.)`, answer, `학급 문고의 수가 같으므로 비율로 계산합니다. 소설은 ${d.before[0]}%의 반인 ${after[0]}%가 되고, 위인전은 ${d.before[2]}%+${after[0]}%=${after[2]}%가 됩니다. 2학기 띠그래프는 ${answer}입니다.`, `${original}${blank}`, `${pie({ title: "1학기 학급 문고의 종류별 권수", solved: true, segments: names.map((label, i) => ({ label, percent: d.before[i] })) })}${completed}`, [...d.before, ...after], "ordered-percent-list", `소설 책에서 바꾼 비율은 전체의 ${after[0]}%입니다.`);
       }
       if (variant === 5) {
         const d = [{ group: [62, 38], femaleAcademy: [35, 30, 20, 15] }, { group: [55, 45], femaleAcademy: [30, 20, 35, 15] }, { group: [64, 36], femaleAcademy: [40, 25, 20, 15] }][poolIndex];
@@ -32504,7 +32567,7 @@
         const giftNames = ["휴대전화", "게임기", "장난감", "기타"], toyNames = ["로봇", "팽이", "큐브", "기타"];
         const gifts = giftNames.map((label, index) => ({ label, percent: d.gifts[index], masked: index === 2, highlight: index === 2 }));
         const toys = toyNames.map((label, index) => ({ label, percent: d.toys[index], highlight: index === 1, forceOutside: index === 2 }));
-        return fixed(`팽이를 받고 싶은 학생이 ${d.count}명일 때 전체 학생 수를 구하세요.`, answer, `팽이는 전체의 ${d.gifts[2]}%×${d.toys[1]}%=${d.gifts[2] * d.toys[1] / 100}%입니다. 전체 학생 수는 ${d.count}÷${d.gifts[2] * d.toys[1] / 100}=${answer}입니다.`, `${strip({ title: "받고 싶은 선물별 학생 수", segments: gifts })}${pie({ title: "장난감 종류별 학생 수", segments: toys })}`, `${strip({ title: "받고 싶은 선물별 학생 수", solved: true, segments: gifts })}${pie({ title: "장난감 종류별 학생 수", solved: true, resultText: answer, segments: toys })}`, [...d.gifts, ...d.toys, d.count], "nested-percent-count", `팽이를 고른 학생은 전체의 ${d.gifts[2] * d.toys[1] / 100}%입니다.`);
+        return fixed(`다음은 진호네 학교 학생들이 받고 싶은 선물과 그중 장난감의 종류를 조사하여 나타낸 띠그래프와 원그래프입니다. 팽이를 받고 싶은 학생이 ${d.count}명일 때, 진호네 학교 학생은 모두 몇 명인가요?`, answer, `팽이는 전체의 ${d.gifts[2]}%×${d.toys[1]}%=${d.gifts[2] * d.toys[1] / 100}%입니다. 전체 학생 수는 ${d.count}÷${d.gifts[2] * d.toys[1] / 100}=${answer}입니다.`, `${strip({ title: "받고 싶은 선물별 학생 수", segments: gifts })}${pie({ title: "장난감 종류별 학생 수", segments: toys })}`, `${strip({ title: "받고 싶은 선물별 학생 수", solved: true, segments: gifts })}${pie({ title: "장난감 종류별 학생 수", solved: true, resultText: answer, segments: toys })}`, [...d.gifts, ...d.toys, d.count], "nested-percent-count", `팽이를 고른 학생은 전체의 ${d.gifts[2] * d.toys[1] / 100}%입니다.`);
       }
       if (variant === 7) {
         const pools = [
@@ -32529,8 +32592,8 @@
       const d = [{ male: 52, female: 48, maleItem: 104, femaleItem: 72, femaleRate: 24 }, { male: 55, female: 45, maleItem: 99, femaleItem: 54, femaleRate: 20 }, { male: 48, female: 52, maleItem: 72, femaleItem: 65, femaleRate: 25 }][poolIndex];
       const femaleTotal = d.femaleItem * 100 / d.femaleRate, total = femaleTotal * 100 / d.female, maleTotal = total * d.male / 100, answer = `${(d.maleItem * 100 / maleTotal).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`;
       const gender = solved => pie({ title: "남·여학생 수", heading: "〈남, 여 학생 수〉", solved, segments: [{ label: "남학생", percent: d.male }, { label: "여학생", percent: d.female, highlight: solved }] });
-      const products = solved => strip({ title: "여학생이 좋아하는 상표", heading: "〈여학생이 좋아하는 상표〉", solved, resultText: solved ? answer : "", segments: [{ label: "가 상표", percent: 34 }, { label: "나 상표", percent: d.femaleRate, masked: true, highlight: true }, { label: "다 상표", percent: 20 }, { label: "라 상표", percent: 12 }, { label: "기타", percent: 100 - 34 - d.femaleRate - 20 - 12 }] });
-      return fixed(`나 상표를 좋아하는 학생은 남학생 ${d.maleItem}명, 여학생 ${d.femaleItem}명입니다. 남학생 중 나 상표를 좋아하는 학생의 비율을 구하세요.`, answer, `여학생 전체는 ${d.femaleItem}÷${d.femaleRate}%=${num(femaleTotal)}명, 전체는 ${num(total)}명, 남학생은 ${num(maleTotal)}명입니다. 따라서 ${d.maleItem}÷${num(maleTotal)}×100=${answer}입니다.`, `${gender(false)}${products(false)}`, `${gender(true)}${products(true)}`, [d.male, d.female, d.maleItem, d.femaleItem, d.femaleRate, femaleTotal, total, maleTotal], "gender-nested-percent", `여학생은 ${num(femaleTotal)}명입니다.`);
+      const products = solved => strip({ title: "여학생이 좋아하는 상표", heading: "〈여학생이 좋아하는 상표〉", solved, resultText: solved ? answer : "", segments: [{ label: "㉮ 상표", percent: 34 }, { label: "㉯ 상표", percent: d.femaleRate, masked: true, highlight: true }, { label: "㉰ 상표", percent: 20 }, { label: "㉱ 상표", percent: 12 }, { label: "기타", percent: 100 - 34 - d.femaleRate - 20 - 12 }] });
+      return fixed(`다음은 진영이네 학교의 남, 여 학생 수와 좋아하는 상표를 조사하여 나타낸 그래프입니다. ㉯ 상표를 좋아하는 남학생이 ${d.maleItem}명이고, 여학생이 ${d.femaleItem}명입니다. 〈남학생이 좋아하는 상표〉라는 제목으로 원그래프를 그릴 때, ㉯ 상표가 차지하는 부분은 전체의 몇 %인가요?`, answer, `풀이 기준: 〈남학생이 좋아하는 상표〉 원그래프의 전체는 남학생 전체이므로, 남학생 중 ㉯ 상표를 좋아하는 학생의 비율을 구합니다. 여학생 전체는 ${d.femaleItem}÷${d.femaleRate}%=${num(femaleTotal)}명, 전체는 ${num(total)}명, 남학생은 ${num(maleTotal)}명입니다. 따라서 ${d.maleItem}÷${num(maleTotal)}×100=${answer}입니다.`, `${gender(false)}${products(false)}`, `${gender(true)}${products(true)}`, [d.male, d.female, d.maleItem, d.femaleItem, d.femaleRate, femaleTotal, total, maleTotal], "gender-nested-percent", `여학생은 ${num(femaleTotal)}명입니다.`);
     },
   };
 
