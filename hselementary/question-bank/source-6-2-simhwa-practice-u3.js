@@ -444,9 +444,30 @@
 
 
   // ================= 3단원 17~32번 (PDF 108~109쪽) =================
+  // 위층부터 6층 1개, 5층 4개, 4층 7개: 가운데 1개에 세 방향으로 한 개씩 늘어나는 팔(층 사이를 띄워 그림)
+  const L17 = [["6층", 0, 5.6], ["5층", 1, 2.8], ["4층", 2, 0]];
+  const cubes17 = []; L17.forEach(([, k, z]) => { cubes17.push([0, 0, z]); for (let i = 1; i <= k; i += 1) cubes17.push([i, 0, z], [0, i, z], [0, -i, z]); });
+  const fig17 = isoCubes(cubes17, {
+    s: 26, max: 300, padR: 70, label: "1층부터 6층까지 쌓은 쌓기나무 중 위 세 층",
+    extra: g => {
+      const dash = "stroke:#222;stroke-width:1px;stroke-dasharray:3 3";
+      let o = "";
+      L17.slice(0, 2).forEach(([, k, z], li) => { const zb = L17[li + 1][2] + 1;
+        const cells = [[0, 0]]; for (let i = 1; i <= k; i += 1) cells.push([i, 0], [0, i], [0, -i]);
+        cells.forEach(([r, c]) => [[r + 1, c], [r + 1, c + 1], [r, c + 1]].forEach(([a, b]) => { const p = g.P(a, b, z), q = g.P(a, b, zb); o += L(p[0], p[1], q[0], q[1], dash); }));
+      });
+      const d = g.P(1, 1, 0); o += L(d[0], d[1] + 4, d[0], d[1] + 46, "stroke:#222;stroke-width:2.4px;stroke-dasharray:2.4 5;stroke-linecap:round");
+      L17.forEach(([t, k, z]) => {
+        const q = g.P(0.5, k + 1, z + 0.5), y = q[1], x0 = g.W - 50;
+        o += L(x0, y, q[0] + 6, y, "stroke:#222;stroke-width:1.2px;stroke-dasharray:2 2") + `<polygon points="${f1(q[0] + 1)},${f1(y)} ${f1(q[0] + 9)},${f1(y - 3.5)} ${f1(q[0] + 9)},${f1(y + 3.5)}" style="fill:#222"/>` + T(g.W - 26, y + 5, t, "middle", 14);
+      });
+      return o;
+    }
+  });
   add(3, 17, 108, "같은 규칙으로 6층까지 쌓은 쌓기나무의 개수 구하기",
-    p("오른쪽과 같은 규칙으로 1층부터 6층까지 쌓기나무를 쌓았다. 사용한 쌓기나무는 모두 몇 개인가?"),
-    "51개", p("각 층의 쌓기나무가 위에서부터 1개, 4개, 7개, 10개, 13개, 16개로 3개씩 늘어난다면 모두 1 + 4 + 7 + 10 + 13 + 16 = 51 (개)입니다."), { hold: HOLD_FIG });
+    `<div style="display:flex;align-items:center;gap:14px;">` + `<div style="flex:1 1 0;min-width:0">` + p("오른쪽과 같은 규칙으로 1층부터 6층까지 쌓기나무를 쌓았다. 사용한 쌓기나무는 모두 몇 개인가?") + `</div><div style="flex:0 0 46%">${fig17}</div></div>`,
+    "51개",
+    p("6층은 1개, 5층은 가운데 1개에 세 방향으로 1개씩 붙인 4개, 4층은 세 방향으로 2개씩 붙인 7개입니다. 한 층 내려갈 때마다 세 방향으로 1개씩, 모두 3개씩 늘어납니다.") + p("3층은 10개, 2층은 13개, 1층은 16개입니다.") + p("따라서 사용한 쌓기나무는 1 + 4 + 7 + 10 + 13 + 16 = 51 (개)입니다."));
 
   const Lsh = n => { const h = []; for (let r = 0; r < 2 * n; r += 1) { h.push([]); for (let c = 0; c < 2 * n; c += 1) h[r].push(r >= n && c >= n ? 0 : n); } return h; };
   add(3, 18, 108, "규칙에 따라 만든 다섯 번째 도형의 쌓기나무 개수 구하기",
