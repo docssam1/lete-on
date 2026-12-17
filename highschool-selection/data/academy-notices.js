@@ -250,22 +250,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   ],
   "items": [
     {
-      "id": "dg-daechi-tests-a7e1d4fcd014",
-      "sourceId": "dg-daechi-tests",
-      "academy": "DG",
-      "branch": "대치",
-      "category": "test",
-      "title": "중2·중3 입학테스트",
-      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "publishedAt": null,
-      "eventDate": "2026-12-20",
-      "grades": [
-        "중2",
-        "중3"
-      ],
-      "scheduleText": "2026-12-20 · 13:00 / 15:30"
-    },
-    {
       "id": "wm-blog-224495081082-대치",
       "sourceId": "wm-blog",
       "academy": "WM",
@@ -360,21 +344,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "a6d7e218fb80799e"
-    },
-    {
-      "id": "ed-blog-224506503542-대치",
-      "sourceId": "ed-blog",
-      "academy": "ED",
-      "branch": "대치",
-      "category": "test",
-      "title": "[초등관] 중1-1과정 테스트 예약 안내 (12/7)",
-      "url": "https://blog.naver.com/edenmath/224506503542",
-      "publishedAt": "2026-12-06",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "8c7d1f1b0bcb08bc"
     },
     {
       "id": "sm-blog-224505554189-대치",
