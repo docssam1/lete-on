@@ -374,8 +374,8 @@
       const answer = `${total - kept}개`;
       const visual = solved
         ? `<div class="source61-surface-e1-answer">${voxelSvg(size, removed, true, answer, `작은 정육면체 ${kept}개가 남은 한 가지 방법`, { presentOverride: cells })}${layerMapSvg(cells, `남은 작은 정육면체 ${kept}개의 층별 위치`, size)}</div>`
-        : sized(voxelSvg(size, new Set(), false, answer, `작은 정육면체 ${total}개로 만든 ${size}×${size}×${size} 정육면체`), 230);
-      return { answer, visual, prompt: `${size}×${size}×${size} 정육면체를 만들고 일부 정육면체를 덜어 냅니다. 남은 정육면체는 각각 적어도 한 면이 다른 정육면체와 붙어 있고, 새 도형의 겉넓이는 처음과 같습니다. 덜어 낼 수 있는 정육면체는 최대 몇 개인가요? ${visual}`, solution: `${fewer}개를 남기면 모든 정육면체에 이웃이 있어야 하므로 맞닿은 면이 적어도 ${fewerContacts}곳입니다. 이때 겉넓이는 많아도 6×${fewer}-2×${fewerContacts}=${fewerMax}cm²이고, 더 적게 남기면 ${fewerMax}cm²보다 커질 수 없습니다. 답 그림처럼 ${kept}개를 남기면 맞닿은 면이 ${contacts}곳이고 겉넓이는 6×${kept}-2×${contacts}=${6 * kept - 2 * contacts}cm²입니다. 따라서 최대 ${total}-${kept}=${answer}를 덜어 낼 수 있습니다.` };
+        : sized(voxelSvg(size, new Set(), false, answer, `작은 정육면체 ${total}개로 만든 ${size}×${size}×${size} 정육면체`).replace(/(<svg[^>]*>)/, '$1<style>.source61-surface-e1-face{fill:#fff!important;stroke:#222!important;stroke-width:1!important}</style>'), 230);
+      return { answer, visual, prompt: `오른쪽 그림과 같이 크기가 같은 작은 정육면체 ${total}개로 만든 큰 정육면체에서 작은 정육면체 ㉠개를 덜어내어 새로운 도형을 만들었습니다. 새로 만든 도형의 겉넓이가 처음 정육면체의 겉넓이와 같을 때, ㉠은 최대 얼마입니까? (단, 남은 작은 정육면체들은 적어도 한 면이 이웃한 정육면체와 붙어 있습니다.) ${visual}`, solution: `${fewer}개를 남기면 모든 정육면체에 이웃이 있어야 하므로 맞닿은 면이 적어도 ${fewerContacts}곳입니다. 이때 겉넓이는 많아도 6×${fewer}-2×${fewerContacts}=${fewerMax}cm²이고, 더 적게 남기면 ${fewerMax}cm²보다 커질 수 없습니다. 답 그림처럼 ${kept}개를 남기면 맞닿은 면이 ${contacts}곳이고 겉넓이는 6×${kept}-2×${contacts}=${6 * kept - 2 * contacts}cm²입니다. 따라서 최대 ${total}-${kept}=${answer}를 덜어 낼 수 있습니다.` };
     }
     if (kind === "example-1") {
       const s = p.scale;
@@ -387,22 +387,22 @@
       const visual = solved
         ? `<div class="source61-surface-e1-comparison"><div><strong>가장 큰 경우</strong>${boxSvg(maxBoxes, true, `${num(max)}cm²`, "가장 큰 겉넓이가 되는 배치")}</div><div><strong>가장 작은 경우</strong>${boxSvg(minBoxes, true, `${num(min)}cm²`, "가장 작은 겉넓이가 되는 배치")}</div></div>`
         : sized(separateCubeSizesSvg(s, "서로 붙이기 전의 크기가 다른 정육면체 세 개"), 300);
-      return { answer, visual, prompt: `한 모서리의 길이가 ${s}cm, ${2 * s}cm, ${3 * s}cm인 정육면체가 각각 1개씩 있습니다. 면과 면이 맞닿도록 만들 때 겉넓이의 가장 큰 경우와 가장 작은 경우를 구하세요. ${visual}`, solution: `겉넓이의 합에서 맞닿은 면을 두 번씩 뺍니다. 가장 큰 경우는 넓이가 ${s * s}cm²인 면 2곳만 맞닿습니다. 가장 작은 경우는 넓이가 ${4 * s * s}cm²인 면 1곳과 넓이가 ${s * s}cm²인 면 2곳이 맞닿습니다. ${answer}입니다.` };
+      return { answer, visual, prompt: `오른쪽 그림과 같이 한 모서리의 길이가 ${s}cm, ${2 * s}cm, ${3 * s}cm인 정육면체가 각각 1개씩 있습니다. 3개의 정육면체를 면과 면이 맞닿도록 하여 새로운 입체도형을 만들었을 때, 겉넓이가 가장 큰 경우와 가장 작은 경우를 각각 구하세요. ${visual}`, solution: `겉넓이의 합에서 맞닿은 면을 두 번씩 뺍니다. 가장 큰 경우는 넓이가 ${s * s}cm²인 면 2곳만 맞닿습니다. 가장 작은 경우는 넓이가 ${4 * s * s}cm²인 면 1곳과 넓이가 ${s * s}cm²인 면 2곳이 맞닿습니다. ${answer}입니다.` };
     }
     if (kind === "example-2") {
       const boxes = triangularBoxes(p.side, p.lowerGap, p.middleGap);
       const surface = boxesSurface(boxes).surface;
       const answer = `${num(surface)}cm²`;
       const visual = solved ? boxSvg(boxes, solved, answer, "간격이 있는 정육면체 여섯 개") : sized(boxSvg(boxes, solved, answer, "간격이 있는 정육면체 여섯 개", gapLabels(p, false, 34)), 280);
-      return { answer, visual, prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체 6개를 그림과 같이 쌓았습니다. 아래층의 간격은 ${p.lowerGap}cm이고 가운데층의 간격은 ${p.middleGap}cm입니다. 겉넓이를 구하세요. ${visual}`, solution: `정육면체 6개를 따로 놓았을 때의 겉넓이에서 서로 맞닿은 부분을 두 번씩 뺍니다. 아래층과 가운데층은 4곳, 가운데층과 위층은 2곳이 맞닿고, 맞닿은 넓이의 합은 ${boxesSurface(boxes).contacts}cm²입니다. 따라서 겉넓이는 ${answer}입니다.` };
+      return { answer, visual, prompt: `한 변의 길이가 ${p.side}cm인 정육면체 6개를 오른쪽 그림과 같이 쌓았을 때, 겉넓이를 구하세요. ${visual}`, solution: `정육면체 6개를 따로 놓았을 때의 겉넓이에서 서로 맞닿은 부분을 두 번씩 뺍니다. 아래층과 가운데층은 4곳, 가운데층과 위층은 2곳이 맞닿고, 맞닿은 넓이의 합은 ${boxesSurface(boxes).contacts}cm²입니다. 따라서 겉넓이는 ${answer}입니다.` };
     }
     if (kind === "example-3") {
       const unit = p.side / 3;
       const area = 6 * p.side * p.side + 12 * p.side * unit - 18 * unit * unit;
       const answer = `${num(area)}cm²`;
       const visual = tunnelSvg(p.side, unit, solved, answer, `${p.side}cm 정육면체의 각 면 중심을 세 방향으로 관통한 ${unit}cm 정사각형 구멍`);
-      if (!solved) return { answer, visual: sized(visual, 280), prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체의 각 면 중심을 한 변 ${unit}cm인 정사각형 구멍으로 세 방향 관통했습니다. 겉넓이를 구하세요. ${sized(visual, 280)}` };
-      return { answer, visual, prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체의 각 면 중심을 한 변 ${unit}cm인 정사각형 구멍으로 세 방향 관통했습니다. 겉넓이를 구하세요. ${visual}`, solution: `바깥쪽 여섯 면에서 구멍 6개의 넓이를 빼고, 세 구멍의 안쪽 벽 넓이를 더합니다. 세 구멍이 가운데에서 겹치는 부분은 한 번만 세어 정리하면 6×${p.side}²+12×${p.side}×${unit}-18×${unit}²=${answer}입니다.` };
+      if (!solved) return { answer, visual: sized(visual, 280), prompt: `오른쪽 입체도형은 한 모서리의 길이가 ${p.side}cm인 정육면체 모양에서 그림과 같이 한 변이 ${unit}cm인 정사각형 모양의 굴이 각 면의 중앙을 관통하도록 파 놓은 것입니다. 이 입체도형의 겉넓이를 구하세요. ${sized(visual, 280)}` };
+      return { answer, visual, prompt: `오른쪽 입체도형은 한 모서리의 길이가 ${p.side}cm인 정육면체 모양에서 그림과 같이 한 변이 ${unit}cm인 정사각형 모양의 굴이 각 면의 중앙을 관통하도록 파 놓은 것입니다. 이 입체도형의 겉넓이를 구하세요. ${visual}`, solution: `바깥쪽 여섯 면에서 구멍 6개의 넓이를 빼고, 세 구멍의 안쪽 벽 넓이를 더합니다. 세 구멍이 가운데에서 겹치는 부분은 한 번만 세어 정리하면 6×${p.side}²+12×${p.side}×${unit}-18×${unit}²=${answer}입니다.` };
     }
     if (kind === "example-4") {
       const ratio = (p.nx + p.ny + p.nz) / 3;
@@ -410,7 +410,7 @@
       // 원본 예제 1-4: 옅은 회색 정육면체에 나눈 선을 점선으로 그린다.
       const visual = solved ? boxSvg([box(0, 0, 0, p.side, p.side, p.side, "partitioned-solid", [p.nx, p.ny, p.nz])], solved, answer, `정육면체를 ${p.nx}·${p.ny}·${p.nz}칸으로 나눈 모습`)
         : sized(boxSvg([{ ...box(0, 0, 0, p.side, p.side, p.side, "partitioned-solid", [p.nx, p.ny, p.nz]), shade: "light", gridStyle: "stroke:#333;stroke-width:1;stroke-dasharray:3 3" }], solved, answer, `정육면체를 ${p.nx}·${p.ny}·${p.nz}칸으로 나눈 모습`), 210);
-      return { answer, visual, prompt: `정육면체를 가로로 ${p.nx}등분, 세로로 ${p.ny}등분, 높이로 ${p.nz}등분하여 작은 직육면체로 나누었습니다. 작은 직육면체들의 겉넓이의 합은 처음 정육면체의 몇 배인가요? ${visual}`, solution: `가로·세로·높이 방향으로 생기는 면을 각각 세면, 작은 직육면체들의 겉넓이 합과 처음 겉넓이의 비는 (${p.nx}+${p.ny}+${p.nz})÷3=${ratio}입니다. 따라서 ${answer}입니다.` };
+      return { answer, visual, prompt: `오른쪽과 같은 정육면체 모양의 나무토막을 가로로 ${p.nx}등분, 세로로 ${p.ny}등분, 높이로 ${p.nz}등분하여 쪼개서 생기는 작은 직육면체들의 겉넓이의 합은 처음 정육면체의 겉넓이의 몇 배입니까? ${visual}`, solution: `가로·세로·높이 방향으로 생기는 면을 각각 세면, 작은 직육면체들의 겉넓이 합과 처음 겉넓이의 비는 (${p.nx}+${p.ny}+${p.nz})÷3=${ratio}입니다. 따라서 ${answer}입니다.` };
     }
     if (kind === "mission-1") {
       const maxCells = p.maxCells;
@@ -426,21 +426,21 @@
       const solution = edge === 1
         ? `가장 큰 경우는 8개를 한 줄로 붙여 맞닿은 면이 7개라서 48-2×7=34cm²입니다. 가장 작은 경우는 2×2×2 정육면체라서 24cm²입니다. ${answer}cm²입니다.`
         : `쌓기나무 한 면의 넓이는 ${edge}×${edge}=${faceArea}cm²입니다. 가장 큰 경우는 8개를 한 줄로 붙여 맞닿은 면이 7개라서 겉면은 48-2×7=34개이고 겉넓이는 34×${faceArea}=${max}cm²입니다. 가장 작은 경우는 2×2×2 정육면체 모양이라서 겉면은 24개이고 겉넓이는 24×${faceArea}=${min}cm²입니다. ${answer}cm²입니다.`;
-      return { answer, visual, prompt: `한 모서리의 길이가 ${edge}cm인 쌓기나무 8개를 모두 사용하여 겉넓이가 가장 큰 경우와 가장 작은 경우를 각각 구하세요. 면과 면은 맞닿아야 합니다. ${visual}`, solution };
+      return { answer, visual, prompt: `한 모서리의 길이가 ${edge}cm인 쌓기나무 8개를 모두 사용하여 만든 도형 중에서 겉넓이가 가장 큰 경우와 가장 작은 경우를 각각 구하세요. (단, 면과 면은 맞닿아야 합니다.) ${visual}`, solution };
     }
     if (kind === "mission-2") {
       const boxes = triangularBoxes(p.side, p.lowerGap, p.middleGap);
       const surface = boxesSurface(boxes).surface;
       const answer = `${num(surface)}cm²`;
       const visual = solved ? boxSvg(boxes, solved, answer, "간격과 부분 접촉이 있는 정육면체 여섯 개") : sized(boxSvg(boxes.map(item => ({ ...item, shade: "gray" })), solved, answer, "간격과 부분 접촉이 있는 정육면체 여섯 개", gapLabels(p, true, 32)), 300);
-      return { answer, visual, prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체 6개를 그림과 같이 쌓았습니다. 아래층의 두 간격은 각각 ${p.lowerGap}cm, 가운데층의 간격은 ${p.middleGap}cm입니다. 겉넓이를 구하세요. ${visual}`, solution: `아래층과 가운데층이 맞닿은 넓이는 4×((${p.side}-${p.lowerGap})÷2×${p.side})cm²이고, 가운데층과 위층이 맞닿은 넓이는 2×(((${p.side}-${p.middleGap})÷2)×${p.side})cm²입니다. 정육면체 6개의 겉넓이에서 이 넓이를 두 번씩 빼면 ${answer}입니다.` };
+      return { answer, visual, prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체를 다음 그림과 같이 쌓았을 때, 겉넓이는 몇 cm²입니까? ${visual}`, solution: `아래층과 가운데층이 맞닿은 넓이는 4×((${p.side}-${p.lowerGap})÷2×${p.side})cm²이고, 가운데층과 위층이 맞닿은 넓이는 2×(((${p.side}-${p.middleGap})÷2)×${p.side})cm²입니다. 정육면체 6개의 겉넓이에서 이 넓이를 두 번씩 빼면 ${answer}입니다.` };
     }
     if (kind === "mission-3") {
       const hole = p.side / 4;
       const area = 6 * p.side * p.side + 12 * p.side * hole - 18 * hole * hole;
       const answer = `${num(area)}cm²`;
       const visual = solved ? tunnelSvg(p.side, hole, solved, answer, `${p.side}cm 정육면체의 각 면 중심을 세 방향으로 관통한 ${hole}cm 정사각형 구멍`) : sized(tunnelSvg(p.side, hole, solved, answer, `${p.side}cm 정육면체의 각 면 중심을 세 방향으로 관통한 ${hole}cm 정사각형 구멍`, "mission"), 400);
-      return { answer, visual, prompt: `한 모서리의 길이가 ${p.side}cm인 정육면체의 각 면 중심을 한 변 ${hole}cm인 정사각형 구멍으로 세 방향 관통했습니다. 겉넓이를 구하세요. ${visual}`, solution: `바깥쪽 여섯 면에서 구멍 6개의 넓이를 빼고, 세 구멍의 안쪽 벽 넓이를 더합니다. 세 구멍이 가운데에서 겹치는 부분은 한 번만 세어 정리하면 6×${p.side}²+12×${p.side}×${hole}-18×${hole}²=${answer}입니다.` };
+      return { answer, visual, prompt: `〈그림 1〉은 정육면체의 각 면에 수직으로 사각기둥 모양의 구멍을 뚫은 입체도형이고 〈그림 2〉는 구멍 뚫린 정육면체의 여섯 면을 정면에서 보고 나타낸 것입니다. 〈그림 1〉의 입체도형의 겉넓이는 몇 cm²입니까? ${visual}`, solution: `바깥쪽 여섯 면에서 구멍 6개의 넓이를 빼고, 세 구멍의 안쪽 벽 넓이를 더합니다. 세 구멍이 가운데에서 겹치는 부분은 한 번만 세어 정리하면 6×${p.side}²+12×${p.side}×${hole}-18×${hole}²=${answer}입니다.` };
     }
     if (kind === "mission-4") {
       const unitRemoved = [];

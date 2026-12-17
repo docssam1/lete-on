@@ -118,11 +118,11 @@ assert(JSON.stringify(poolAnswers.exploration) === JSON.stringify(["16개", "44�
 assert(JSON.stringify(poolAnswers["mission-1"]) === JSON.stringify(["최대 34, 최소 24", "최대 136, 최소 96", "최대 306, 최소 216"]), `mission-1: pool answers ${poolAnswers["mission-1"]}`);
 for (const [variant, size] of [[1, 4], [2, 5]]) {
   const generated = generator.generate({ sourceItemId: "6-1-u6-e1-exploration", generatorKey: "sourceGrade6SurfaceE1", variant }, 1, 0, 1, variant);
-  assert(generated.prompt.startsWith(`${size}×${size}×${size} 정육면체를 만들고`), `exploration ${size}: prompt size`);
+  assert(generated.prompt.includes(`작은 정육면체 ${size ** 3}개로 만든 큰 정육면체`), `exploration ${size}: prompt size`);
   assert(generated.answerVisual.includes(`data-model="${size === 4 ? "four" : "five"}-layer-map"`), `exploration ${size}: layer map`);
 }
 const explorationGenerated = generator.generate({ sourceItemId: "6-1-u6-e1-exploration", generatorKey: "sourceGrade6SurfaceE1", variant: 0 }, 1, 0, 1, 0);
-assert(explorationGenerated.prompt.includes("최대 몇 개인가요"), "exploration: maximum wording missing");
+assert(explorationGenerated.prompt.includes("㉠은 최대 얼마입니까"), "exploration: maximum wording missing");
 assert(explorationGenerated.prompt.includes('data-model="voxel-grid"'), "exploration: initial cube visual missing");
 assert(explorationGenerated.answerVisual.includes('data-model="three-layer-map"'), "exploration: answer layer map missing");
 const e1Extrema = generator.generate({ sourceItemId: "6-1-u6-e1-example-1", generatorKey: "sourceGrade6SurfaceE1", variant: 0 }, 1, 0, 1, 0);

@@ -23129,20 +23129,31 @@
         return `${faces}${edges}${labelsMarkup}${solved ? text(notch[0] + 24, notch[1] - 12, `절단면 3개`, `class="source61-vs-e3-result-label" style="text-anchor:start"`) : ""}`;
       };
       const netBody = ({ a, b, c, givenA, givenSum, solved = false }) => {
-        // 2026-11-25: 원본 예제 3-1 전개도와 같게, 앞면 가로 a·높이 c, 옆면 가로 b, 윗면·아랫면 세로 b로 그린다.
-        // 파란 변(앞면 아래 a)과 주황 변(왼쪽 옆면 아래 b)이 한 줄로 이어지고, 두 변을 이은 길이(a+b)를 아래에 표시한다.
-        const scale = Math.min(10, 196 / (2 * b + c), 300 / (2 * a + 2 * b));
-        const aw = a * scale, bw = b * scale, ch = c * scale;
-        const x = 24 + bw, y = 8 + bw;
-        const rect = (rx, ry, width, height, face, fill) => `<rect class="source61-vs-e3-net-face ${fill}" x="${rx}" y="${ry}" width="${width}" height="${height}" data-net-face="${face}"/>`;
-        const faces = `${rect(x, y, aw, ch, "front", "source61-vs-e3-net-a")}${rect(x - bw, y, bw, ch, "left", "source61-vs-e3-net-b")}${rect(x + aw, y, bw, ch, "right", "source61-vs-e3-net-b")}${rect(x + aw + bw, y, aw, ch, "back", "source61-vs-e3-net-a")}${rect(x, y - bw, aw, bw, "top", "source61-vs-e3-net-c")}${rect(x, y + ch, aw, bw, "bottom", "source61-vs-e3-net-c")}`;
-        const baseY = y + ch, guideY = y + ch + bw + 10;
-        // 2026-11-30 원본 대조: 원본 예제 3-1 전개도에는 "같은 색 변을 대응시켜 접기" 글귀가 없어 문제 그림에서 뺐다.
-        const marks = `<line class="source61-vs-e3-net-edge is-b" data-net-edge="blue-a" x1="${x}" y1="${baseY}" x2="${x + aw}" y2="${baseY}"/><line class="source61-vs-e3-net-edge is-c" data-net-edge="orange-b" x1="${x - bw}" y1="${baseY}" x2="${x}" y2="${baseY}"/><line class="source61-vs-e3-dimension-guide" data-net-edge="sum-guide" x1="${x - bw}" y1="${guideY}" x2="${x + aw}" y2="${guideY}" stroke="#444444" stroke-width="1.2"/><line class="source61-vs-e3-dimension-guide" x1="${x - bw}" y1="${baseY}" x2="${x - bw}" y2="${guideY + 5}" stroke="#444444" stroke-width="1" stroke-dasharray="3 3"/><line class="source61-vs-e3-dimension-guide" x1="${x + aw}" y1="${baseY + bw}" x2="${x + aw}" y2="${guideY + 5}" stroke="#444444" stroke-width="1" stroke-dasharray="3 3"/>`;
+        // 2026-12-17 원본 재대조: 원본 예제 3-1 전개도(검은 선, 접는 선만 점선). 가운데 줄에 b×c·a×c·b×c 세 면, a×c 면 위에 a×b 면, 오른쪽 아래에 b×a·c×a 면이 이어진다.
+        const scale = Math.min(11, 300 / (2 * b + a + c), 168 / (b + c + a));
+        const bw = b * scale, aw = a * scale, ch = c * scale;
+        const x0 = 26, topY = 10 + 0, rowY = topY + bw;
+        const rowBottom = rowY + ch;
+        const xB = x0 + bw, xC = x0 + bw + aw;
+        const ink = `fill="none" stroke="#222" stroke-width="1.6"`;
+        const dash = `style="fill:none;stroke:#222;stroke-width:1.4;stroke-dasharray:4 3"`;
+        const ln = (x1, y1, x2, y2, st, face = "") => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${st}${face ? ` data-net-edge="${face}"` : ""}/>`;
+        const rc = (rx, ry, w, h, face) => `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" ${ink} data-net-face="${face}"/>`;
+        // 큰 면 두 장(b×c)과 좁은 면(a×c), 좁은 면 위의 a×b 면, 오른쪽 아래의 b×a 면과 c×a 면
+        const eX = x0 + bw + aw + bw;
+        const faces = rc(x0, rowY, bw, ch, "left") + rc(xB, rowY, aw, ch, "narrow") + rc(xC, rowY, bw, ch, "right")
+          + rc(xB, topY, aw, bw, "top") + rc(xC, rowBottom, bw, aw, "bottom") + rc(eX, rowBottom, ch, aw, "end");
+        const foldLines = [[xB, rowY, xB, rowBottom], [xC, rowY, xC, rowBottom], [xB, rowY, xC, rowY], [xC, rowBottom, xC + bw, rowBottom], [eX, rowBottom, eX, rowBottom + aw]];
+        const folds = foldLines.map(([x1, y1, x2, y2]) => ln(x1, y1, x2, y2, `style="fill:none;stroke:#fff;stroke-width:3.2"`)).join("") + foldLines.map(([x1, y1, x2, y2]) => ln(x1, y1, x2, y2, dash)).join("");
+        const _unused = ln(xB, rowY, xB, rowBottom, dash) + ln(xC, rowY, xC, rowBottom, dash) + ln(xB, rowY, xC, rowY, dash)
+          + ln(xC, rowBottom, xC + bw, rowBottom, dash) + ln(eX, rowBottom, eX, rowBottom + aw, dash);
+        const arcPath = (ax, ay, bx, by, bend) => `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${((ax + bx) / 2).toFixed(1)} ${(ay + bend).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#444" stroke-width="1" stroke-dasharray="3 3"/>`;
+        const arcs = arcPath(x0, rowBottom, xC, rowBottom, 26) + `<path d="M${(eX + ch + 4).toFixed(1)} ${rowBottom.toFixed(1)} Q${(eX + ch + 14).toFixed(1)} ${(rowBottom + aw / 2).toFixed(1)} ${(eX + ch + 4).toFixed(1)} ${(rowBottom + aw).toFixed(1)}" fill="none" stroke="#444" stroke-width="1" stroke-dasharray="3 3"/>`;
+        const marks = text(x0 + (bw + aw) / 2, rowBottom + 22, `${givenSum} cm`, `class="source61-vs-e3-measure"`) + text(eX + ch + 14, rowBottom + aw / 2 + 5, `${givenA} cm`, `class="source61-vs-e3-measure" style="text-anchor:start"`);
         const labels = solved
-          ? `${text(x + aw + bw + 4, y - bw / 2, `세 변 ${a}cm, ${b}cm, ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}${text(x + aw + bw + 4, baseY + bw / 2 + 4, `접은 뒤 ${a}cm × ${b}cm × ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}`
-          : `${text(x + aw / 2, baseY - 8, `${givenA}cm`, `class="source61-vs-e3-measure"`)}${text(x - bw / 2 + aw / 2, guideY + 16, `${givenSum}cm`, `class="source61-vs-e3-measure"`)}`;
-        return `${faces}${marks}${labels}`;
+          ? `${text(eX + ch + 14, rowY + 12, `세 변 ${a}cm, ${b}cm, ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}${text(eX + ch + 14, rowY + 34, `접은 뒤 ${a}cm × ${b}cm × ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}`
+          : "";
+        return `${faces}${folds}${arcs}${marks}${labels}`;
       };
       const chainBody = ({ a, b, c, s, solved = false }) => {
         const totalLength = 4 * a + 4 * s;
@@ -23288,7 +23299,7 @@
         const answer = d.a * d.b * d.c - d.cutVolume;
         const model = `${d.a},${d.b},${d.cutVolume},${d.surface}`;
         const visual = solved => wrap(cuboidBody({ ...d, solved, labels: true }), model, solved);
-        return fixed(`직육면체의 한 모서리에서 부피가 ${d.cutVolume}cm³인 정육면체를 잘라 냈습니다. 잘라 낸 뒤 겉넓이가 ${d.surface}cm²이고, 밑면의 두 변이 ${d.a}cm, ${d.b}cm일 때 남은 입체의 부피를 구하세요.`, `${answer}cm³`, `정육면체의 모서리는 ${d.cut}cm입니다. 모서리에서 잘라 냈으므로 겉넓이는 변하지 않습니다. 원래 높이는 (${d.surface}-2×${d.a}×${d.b})÷(2×${d.a}+2×${d.b})=${d.c}cm입니다. 원래 부피 ${d.a}×${d.b}×${d.c}에서 ${d.cutVolume}cm³를 빼면 ${answer}cm³입니다.`, visual(false), visual(true));
+        return fixed(`오른쪽 입체도형은 직육면체 모양에서 부피가 ${d.cutVolume}cm³인 정육면체 모양을 그림과 같이 잘라 낸 것입니다. 이 입체도형의 겉넓이가 ${d.surface}cm²일 때, 부피를 구하세요.`, `${answer}cm³`, `정육면체의 모서리는 ${d.cut}cm입니다. 모서리에서 잘라 냈으므로 겉넓이는 변하지 않습니다. 원래 높이는 (${d.surface}-2×${d.a}×${d.b})÷(2×${d.a}+2×${d.b})=${d.c}cm입니다. 원래 부피 ${d.a}×${d.b}×${d.c}에서 ${d.cutVolume}cm³를 빼면 ${answer}cm³입니다.`, visual(false), visual(true));
       }
       if (variant === 1) {
         const d = [{ a: 5, b: 7, c: 8, givenA: 5, givenSum: 12 }, { a: 6, b: 8, c: 9, givenA: 6, givenSum: 14 }, { a: 7, b: 9, c: 10, givenA: 7, givenSum: 16 }][poolIndex];
@@ -23296,14 +23307,14 @@
         const answer = d.a * d.b * d.c;
         const model = `${d.givenA},${d.givenSum},${surface}`;
         const visual = solved => wrap(netBody({ ...d, solved }), model, solved, "0 0 420 240");
-        return fixed(`오른쪽 전개도의 겉넓이는 ${surface}cm²입니다. 파란색으로 표시된 변은 ${d.givenA}cm이고, 파란색 변과 주황색 변을 이어 잰 길이는 ${d.givenSum}cm입니다. 같은 색 변을 대응시켜 접었을 때 직육면체의 부피를 구하세요.`, `${answer}cm³`, `파란색 변은 ${d.a}cm이므로 주황색 변은 ${d.givenSum}-${d.a}=${d.b}cm입니다. 겉넓이는 2×(${d.a}×${d.b}+${d.b}×높이+높이×${d.a})=${surface}cm²이므로 높이는 ${d.c}cm입니다. 부피는 ${d.a}×${d.b}×${d.c}=${answer}cm³입니다.`, visual(false), visual(true));
+        return fixed(`오른쪽 그림과 같은 전개도로 만든 직육면체의 겉넓이는 ${surface}cm²입니다. 전개도로 만든 직육면체의 부피는 몇 cm³입니까?`, `${answer}cm³`, `전개도에서 ${d.givenA}cm인 변이 직육면체의 한 모서리이고, 이 변을 포함해 잰 ${d.givenSum}cm에서 ${d.a}cm를 빼면 다른 모서리는 ${d.givenSum}-${d.a}=${d.b}cm입니다. 겉넓이는 2×(${d.a}×${d.b}+${d.b}×높이+높이×${d.a})=${surface}cm²이므로 높이는 ${d.c}cm입니다. 부피는 ${d.a}×${d.b}×${d.c}=${answer}cm³입니다.`, visual(false), visual(true));
       }
       if (variant === 2) {
         const d = [{ a: 8, b: 6, c: 12, s: 4 }, { a: 12, b: 9, c: 18, s: 6 }, { a: 16, b: 12, c: 24, s: 8 }][poolIndex];
         const single = d.a * d.b * d.c, answer = 4 * (2 * (d.a * d.b + d.b * d.c + d.c * d.a)) + 4 * 6 * d.s * d.s - 2 * 7 * d.s * d.s;
         const model = `${d.a},${d.b},${d.c},ratio-1/9`;
         const visual = solved => wrap(chainBody({ ...d, solved }), model, solved, solved ? "0 44 420 192" : "-46 40 470 168");
-        return fixed(`가로 ${d.a}cm, 세로 ${d.b}cm, 높이 ${d.c}cm인 직육면체 4개와, 그 부피의 1/9인 정육면체 4개를 번갈아 일렬로 붙였습니다. 입체도형의 겉넓이를 구하세요.`, `${answer}cm²`, `직육면체 한 개의 부피는 ${single}cm³이므로 작은 정육면체 한 개의 부피는 ${single}÷9=${d.s * d.s * d.s}cm³, 모서리는 ${d.s}cm입니다. 각 겉넓이의 합에서 7개의 공유 면을 두 번씩 빼면 4×${2 * (d.a * d.b + d.b * d.c + d.c * d.a)}+4×${6 * d.s * d.s}-2×7×${d.s * d.s}=${answer}cm²입니다.`, visual(false), visual(true));
+        return fixed(`오른쪽 그림과 같이 가로가 ${d.a}cm, 세로 ${d.b}cm, 높이 ${d.c}cm인 직육면체 ㉮ 4개와 정육면체 ㉯ 4개를 번갈아가며 붙여 놓아 입체도형을 만들었습니다. ㉯의 부피는 ㉮의 부피의 1/9일 때, 이 입체도형의 겉넓이를 구하세요.`, `${answer}cm²`, `직육면체 한 개의 부피는 ${single}cm³이므로 작은 정육면체 한 개의 부피는 ${single}÷9=${d.s * d.s * d.s}cm³, 모서리는 ${d.s}cm입니다. 각 겉넓이의 합에서 7개의 공유 면을 두 번씩 빼면 4×${2 * (d.a * d.b + d.b * d.c + d.c * d.a)}+4×${6 * d.s * d.s}-2×7×${d.s * d.s}=${answer}cm²입니다.`, visual(false), visual(true));
       }
       if (variant === 3) {
         const d = [{ sides: [8, 6, 14], areas: [48, 84, 112] }, { sides: [9, 6, 12], areas: [54, 72, 108] }, { sides: [10, 7, 14], areas: [70, 98, 140] }][poolIndex];
@@ -23315,7 +23326,7 @@
       if (variant === 4) {
         const faceArea = [4, 5, 6][poolIndex], painted = 72 * faceArea, answer = 108 * faceArea, model = `4,3,2,1,${painted}`;
         const visual = solved => solved ? wrap(stairBody({ faceArea, solved }), model, solved, "0 0 420 270") : wrap(stairBody({ faceArea, solved }), model, solved, "6 30 246 200", "width:min(240px,100%)");
-        return fixed(`같은 정육면체 30개를 4×4, 3×3, 2×2, 1×1 계단 모양으로 쌓고 겉면을 칠했습니다. 색칠한 면의 넓이가 ${painted}cm²일 때 색칠하지 않은 면의 넓이를 구하세요.`, `${answer}cm²`, `층별 단위 큐브 좌표를 세면 드러난 면은 72개이고 안쪽에서 서로 맞닿은 공유 면은 108개입니다. 한 면의 넓이는 ${painted}÷72=${faceArea}cm²이므로 색칠하지 않은 면은 108×${faceArea}=${answer}cm²입니다.`, visual(false), visual(true));
+        return fixed(`크기가 같은 정육면체 30개를 오른쪽 그림과 같이 쌓아 놓고 겉면에는 모두 빨간색 물감을 칠하였더니 색칠된 면의 겉넓이가 ${painted}cm²였습니다. 정육면체 30개의 각 면 중에서 색칠이 안 된 면의 넓이의 합은 몇 cm²입니까?`, `${answer}cm²`, `층별 단위 큐브 좌표를 세면 드러난 면은 72개이고 안쪽에서 서로 맞닿은 공유 면은 108개입니다. 한 면의 넓이는 ${painted}÷72=${faceArea}cm²이므로 색칠하지 않은 면은 108×${faceArea}=${answer}cm²입니다.`, visual(false), visual(true));
       }
       if (variant === 5) {
         // 원문(인쇄 59쪽 Mission 2): 부피 1512cm³ → 정육면체 한 모서리 6cm.
@@ -23338,7 +23349,7 @@
       }
       const side = 2, n = [12, 10, 8][poolIndex], target = side * side * n * (n + 5), model = `${target},cube-volume-8,one-cell-deep-stair`;
       const visual = solved => solved ? wrap(layerBody({ side, target, n, solved }), model, solved, "0 0 420 240") : wrap(bookStages(), model, solved, "0 0 268 92", "width:min(268px,100%)");
-      return fixed(`부피가 8cm³인 정육면체 모양 쌓기나무를 한 층에 1개로 시작하여 아래층에 한 개씩 더 놓습니다. 완성한 입체도형의 겉넓이가 ${target}cm²일 때 몇 층으로 쌓았는지 구하세요.`, `${n}층`, `정육면체의 모서리는 ${side}cm이고 한 면의 넓이는 ${side}×${side}=${side * side}cm²입니다. 한 칸 깊이 계단의 노출 면 수는 n(n+1)+4n입니다. ${side * side}×{n(n+1)+4n}=${target}를 만족하는 자연수는 n=${n}이므로 ${n}층입니다.`, visual(false), visual(true));
+      return fixed(`한 개의 부피가 8cm³인 정육면체 모양의 쌓기나무를 [보기]와 같은 규칙으로 쌓았습니다. 완성된 입체도형은 쌓기나무를 몇 층으로 쌓았는지 구하세요.<div class="source61-vs-e3-bogi" style="border:1.5px solid #333;border-radius:10px;padding:8px 14px;margin:10px 0;font-size:14px;line-height:1.7"><b>[보기]</b><br>① 1층에 쌓기나무를 하나 쌓습니다.<br>② 전 단계에서 쌓은 쌓기나무의 개수보다 하나 더 많은 쌓기나무를 아래층에 쌓습니다.<br>③ 입체도형의 겉넓이가 ${target}cm²가 될 때까지 ②를 반복합니다.</div>`, `${n}층`, `정육면체의 모서리는 ${side}cm이고 한 면의 넓이는 ${side}×${side}=${side * side}cm²입니다. 한 칸 깊이 계단의 노출 면 수는 n(n+1)+4n입니다. ${side * side}×{n(n+1)+4n}=${target}를 만족하는 자연수는 n=${n}이므로 ${n}층입니다.`, visual(false), visual(true));
     },
     sourceGrade6PrismsPyramidsE3({ rng, level, variant = 0 }) {
       const sourceIds = [

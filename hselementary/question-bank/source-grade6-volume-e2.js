@@ -1009,6 +1009,7 @@
 
   const promptFor = (kind, data, level) => {
     if (kind === "exploration") {
+      if (level === 1) return "다음과 같은 방법으로 만든 상자에 한 모서리의 길이가 1cm인 정육면체 모양의 블록을 빈틈없이 가득 채우면 모두 몇 개 쌓을 수 있습니까? (단, 상자의 두께는 생각하지 않습니다.)";
       const facts = explorationFacts(data);
       const condition = level === 0
         ? `가로 ${data.width}cm, 세로 ${data.height}cm인 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다. 접은 뒤 상자의 밑면은 가로 ${facts.baseWidth}cm, 세로 ${facts.baseHeight}cm입니다.`
@@ -1016,6 +1017,11 @@
           ? `둘레가 ${facts.paperPerimeter}cm이고 가로가 세로보다 ${facts.sideDifference}cm 더 긴 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다. 종이의 가로와 세로를 먼저 구하세요.`
           : `가로 ${data.width}cm, 세로 ${data.height}cm인 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다.`;
       return `${condition} 열린 상자에 1cm³ 정육면체는 몇 개 들어가는지 구하세요. (상자의 두께는 생각하지 않습니다.)`;
+    }
+    if ((kind === "example-1" || kind === "mission-1") && level === 1) {
+      return kind === "example-1"
+        ? `지민이는 한 모서리의 길이가 1cm인 정육면체 모양의 쌓기나무 ${data.cubes}개로 직육면체를 만들려고 합니다. 만들 수 있는 서로 다른 모양의 직육면체는 모두 몇 가지입니까? (단, 돌리거나 뒤집어서 같은 모양이 되는 것은 한 가지로 생각합니다.)`
+        : `한 변이 1cm인 정육면체 ${data.cubes}개를 모두 사용하여 직육면체를 만들려고 합니다. 만들 수 있는 모양은 모두 몇 가지입니까? (단, 돌리거나 뒤집어서 같은 모양이 되는 것은 한 가지로 생각합니다.)`;
     }
     if (kind === "example-1" || kind === "mission-1") {
       const facts = factorFacts(data);
@@ -1031,7 +1037,7 @@
       const dimensions = `전체 가로 ${data.totalLength}cm, 깊이 ${data.totalDepth}cm, 높이 ${data.totalHeight}cm`;
       if (level === 0) return `모양과 크기가 같은 직육면체 ${facts.blockCount}개를 그림처럼 계단 모양으로 쌓았습니다. ${dimensions}입니다. 앞에서 본 계단의 칸 수는 높은 쪽부터 ${data.columnHeights.join("칸, ")}칸이고 깊이 방향은 ${data.depthRows}줄입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
       if (level === 2) return `모양과 크기가 같은 직육면체를 그림처럼 계단 모양으로 쌓았습니다. ${dimensions}입니다. 사용한 직육면체의 수, 입체도형의 겉넓이와 부피를 모두 구하세요.`;
-      return `오른쪽 그림은 모양과 크기가 같은 직육면체 ${facts.blockCount}개를 쌓아 만든 입체도형입니다. ${dimensions}입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
+      return `오른쪽 그림은 모양과 크기가 같은 직육면체 ${facts.blockCount}개를 쌓아서 만든 입체도형입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
     }
     if (kind === "example-3") {
       const facts = earthworkFacts(data);
@@ -1039,6 +1045,7 @@
       const easy = level === 0 ? ` 비스듬한 부분의 가로 길이는 ${facts.slopeRun}m입니다.` : level === 2 ? ` 낮은 부분의 윗변의 길이는 ${lowTopGap ? `높은 부분의 윗변보다 ${lowTopGap}m 깁니다` : "높은 부분의 윗변의 길이와 같습니다"}.` : "";
       return `오른쪽 그림과 같이 흙이 쌓여 있습니다.${easy} 높은 부분의 흙을 깎아서 낮은 부분에 쌓아 흙의 높이를 같게 만들려고 합니다. 나중에 만드는 흙의 높이는 몇 m입니까?`;
     }
+    if (kind === "example-4" && level === 1) return "똑같은 상자를 묶는 데 필요한 끈의 길이가 각각 다음 그림과 같습니다. 이 상자의 부피는 몇 cm³입니까? (단, 매듭의 길이는 생각하지 않습니다.)";
     if (kind === "example-4") {
       const facts = twoLoopRopeFacts(data);
       const condition = level === 0
@@ -1048,6 +1055,7 @@
           : `세 끈의 길이는 그림과 같이 ${facts.ropeA}cm, ${facts.ropeB}cm, ${facts.ropeC}cm입니다.`;
       return `똑같은 직육면체 모양 상자를 그림처럼 묶었습니다. ${condition} 이 상자의 부피를 구하세요. (단, 매듭의 길이는 생각하지 않습니다.)`;
     }
+    if (kind === "mission-2" && level === 1) return `정육면체 모양 가 상자와 직육면체 모양 나 상자의 밑면은 서로 합동인 정사각형 모양입니다. 길이가 ${data.rope}cm인 끈 2개를 각각 한 개씩 사용하여 다음과 같이 둘러 묶었더니 남은 끈의 길이가 가 상자는 ${data.cubeLeft}cm, 나 상자는 ${data.cuboidLeft}cm였습니다. 나 상자의 부피는 몇 cm³인지 구하세요. (단, 매듭의 길이는 생각하지 않습니다.)`;
     if (kind === "mission-2") {
       const facts = ropeFacts(data);
       const condition = level === 0
@@ -1060,8 +1068,9 @@
     if (kind === "mission-4") {
       if (level === 0) return `그림과 같이 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm인 직사각형 모양 판에 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 나의 밑면은 가로 ${data.cuboidLength}cm, 세로 ${data.cuboidDepth}cm입니다. 흙을 모두 고르게 펴서 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm, 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
       if (level === 2) return `그림과 같이 판 위의 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었다가, 모두 고르게 펴서 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 가의 한 변이나 나의 밑면 넓이는 직접 알려주지 않았습니다. 표시된 그림의 길이를 이용하여 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
-      return `그림과 같이 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm인 직사각형 모양 판에 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 흙을 모두 고르게 펴서 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm, 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
+      return `도현이는 [그림 1]과 같이 가로가 ${data.boardLength}cm, 세로가 ${data.boardDepth}cm인 직사각형 모양의 판에 흙을 쌓아 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 그리고 이것을 다시 모두 평평하게 만들어 [그림 2]와 같이 높이가 ${data.flatHeight}cm인 직육면체 모양을 만들었습니다. 나의 흙이 쌓여 있던 높이는 몇 cm인지 구하세요.`;
     }
+    if (kind === "mission-5" && level === 1) return "같은 크기의 직육면체 모양 상자 3개를 다음 그림과 같이 끈으로 둘러 묶었더니 사용한 끈의 길이가 각각 다음과 같았습니다. 상자의 부피는 몇 cm³입니까? (단, 매듭의 길이는 생각하지 않습니다.)";
     if (kind === "mission-5") {
       const facts = threeRopeFacts(data);
       const condition = level === 0
@@ -1078,6 +1087,7 @@
         : level === 2
           ? "그림의 모서리 이름과 종이가 꺾인 자리를 이용하여 삼각형 종이를 한 평면에 펼쳐 생각하세요."
           : "";
+      if (level === 1) return `직육면체에서 모서리 ㄴㄷ의 길이는 모서리 ㄷㅅ의 길이의 4배이고 모서리 ㄷㄹ의 길이는 모서리 ㄷㅅ의 길이의 3배입니다. 이 직육면체의 겉면에 다음 그림과 같이 넓이가 ${facts.paperArea}cm²인 삼각형 모양의 종이 ㅈㅂㅅ을 붙였습니다. 이 직육면체의 부피는 몇 cm³입니까?`;
       return `직육면체에서 모서리 ㄴㄷ의 길이는 모서리 ㄷㅅ의 길이의 4배이고, 모서리 ㄷㄹ의 길이는 모서리 ㄷㅅ의 길이의 3배입니다. 이 직육면체의 겉면에 그림과 같이 넓이가 ${facts.paperArea}cm²인 삼각형 모양의 종이 한 장을 붙였습니다. ${condition} 이 직육면체의 부피는 몇 cm³인지 구하세요.`;
     }
     const easy = level === 0 ? ` 각 층의 높이는 모두 ${data.unit}cm입니다.` : level === 2 ? ` 계단의 한 층 높이와 계단 한 칸의 너비는 모두 같고, 바닥의 한 변 ${5 * data.unit}cm는 그 길이의 5배입니다.` : "";
@@ -1155,7 +1165,7 @@
     const challengeText = challengeFor(kind);
     const evidence = `<span hidden data-source-item="${type.sourceItemId}" data-pool-index="${poolIndex}" data-values="${esc(data.values.join(","))}" data-difficulty="${level}"></span>`;
     return {
-      prompt: `${problemPrompt}${support(level, help)}${challenge(level, challengeText)}${problem.visual}${evidence}`,
+      prompt: `${problemPrompt}${support(level, help)}${challenge(level, challengeText)}${kind === "exploration" && level === 1 ? `<div class="source61-volume-e2-makebox" style="border:1px dashed #555;border-radius:8px;padding:6px 14px 10px;margin:10px 0"><div style="font-size:14px;font-weight:700">◉ 상자 만들기</div>${problem.visual}<div style="font-size:14px">도화지의 네 모퉁이를 정사각형 모양으로 오려낸 후 접으면 뚜껑이 없는 직육면체 모양의 상자가 완성됩니다.</div></div>` : problem.visual}${evidence}`,
       answer: answer.answer,
       solution: answer.solution,
       answerVisual: `<div class="verified-answer-diagram source61-volume-e2-answer" data-answer-source="${type.sourceItemId}" data-verified-pool-index="${poolIndex}">${answer.visual}</div>`,
