@@ -1849,6 +1849,8 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 .question-prompt :is(.source61-math-board,div[class^="source62-"][class*="-board"]){border:0!important;background:none!important;box-shadow:none!important}
 .question-prompt :is(.source61-math-board,div[class^="source62-"][class*="-board"])>strong{display:none!important}
 .question-prompt :is(.source61-math-board,div[class^="source62-"][class*="-board"]) :is(div,li)[class*="-row"]{border:0!important;background:none!important}
+/* 원본에 상자 테두리가 있는 조건·식은 상자를 둔다(data-source-box). */
+.question-prompt div.source61-math-board.source61-math-board[data-source-box]{border:1px solid #111!important;padding:8px 16px;margin:10px auto 4px;width:min(380px,100%);box-sizing:border-box}
 /* 이름표가 붙은 줄(가·나·다, 조건 등)은 이름표와 식을 한 줄 가운데에 나란히 */
 .question-prompt :is(.source61-math-board,div[class^="source62-"][class*="-board"]) :is(div,li)[class*="-row"]{display:flex!important;justify-content:center;align-items:center;gap:14px}
 .question-prompt :is(.source61-math-board,div[class^="source62-"][class*="-board"]) :is(div,li)[class*="-row"]>span{font-size:inherit!important;font-weight:800!important}

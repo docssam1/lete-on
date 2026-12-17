@@ -411,7 +411,7 @@ function checkVariant(variant, generated, evidence) {
   if (variant === 7) {
     const [baseSides, pieceCount, minimumBaseSides, maximumEdgesPerPiece, minimumEdgesPerPiece, maximumTotal, minimumTotal, prismHeight] = values;
     const promptText = visibleText(prompt);
-    check(prompt.includes("밑면의 모양이 정육각형") && prompt.includes("합동인 각기둥 6개") && prompt.includes("가장 클 때와 가장 작을 때"), "원문의 정육각기둥 절단과 최대·최소 물음이 없습니다.");
+    check(prompt.includes("밑면의 모양이 정육각형") && prompt.includes("6개의 합동인 각기둥") && prompt.includes("최대일 때와 최소일 때"), "원문의 정육각기둥 절단과 최대·최소 물음이 없습니다.");
     check(!/(?:108|54)/.test(promptText), "문제에 최대 또는 최소 답이 노출되었습니다.");
     for (const markup of [prompt, answer]) {
       check(markup.includes('data-base-sides="6"') && markup.includes('data-piece-count="6"') && markup.includes('data-minimum-base-sides="3"'), "정육각형·여섯 조각·삼각형 최소 밑면 자료가 다릅니다.");
