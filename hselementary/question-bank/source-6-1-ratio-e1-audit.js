@@ -89,7 +89,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
         const expectedNumerator = values[1] * values[2];
         const expectedDenominator = values[0] * values[3];
         if (generated.answer !== fraction(expectedNumerator, expectedDenominator)) fail(`${label}: 같은 시간·같은 거리 조건을 독립 계산한 값과 다름`);
-        if (!generated.prompt.includes(`형이 ${values[0]}걸음을 걷는 동안 동생은 ${values[1]}걸음`) || !generated.prompt.includes(`형이 ${values[2]}걸음에 가는 거리를 동생은 ${values[3]}걸음`)) fail(`${label}: 원본의 같은 시간·같은 거리 조건 방향이 바뀜`);
+        if (!generated.prompt.includes(`형이 ${values[0]}걸음을 걸을 때 동생은 ${values[1]}걸음`) || !generated.prompt.includes(`형이 ${values[2]}걸음에 갈 수 있는 거리를 동생은 ${values[3]}걸음`)) fail(`${label}: 원본의 같은 시간·같은 거리 조건 방향이 바뀜`);
       }
       if (variant === 1) {
         if (!generated.prompt.includes('data-point-b-state="initial"') || generated.prompt.includes('data-point-b-state="moved"')) fail(`${label}: 문제 그림에서 점 ㅂ의 처음 위치와 옮긴 위치가 섞임`);
