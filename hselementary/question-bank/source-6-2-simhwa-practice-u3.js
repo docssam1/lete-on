@@ -722,7 +722,55 @@
     `<div style="display:flex;align-items:center;gap:14px;">` + `<div style="flex:1 1 0;min-width:0">` + p("쌓기나무 64개를 사용하여 오른쪽과 같이 정육면체 모양을 만들었다. 색칠된 10개의 면에서 반대쪽 면 끝까지 구멍을 뚫는다면 구멍이 뚫린 쌓기나무는 모두 몇 개인가?") + `</div><div style="flex:0 0 40%">${isoCubes(cube59, { s: 24, max: 220, color: (r, c, z) => (dark59.has(r + "," + c + "," + z) ? "bk" : "n"), label: "쌓기나무 64개로 만든 정육면체와 색칠된 면 10개" })}</div></div>`,
     "31개",
     p("윗면의 구멍 3개는 위에서 아래로 쌓기나무 4개씩, 앞면의 구멍 3개는 앞에서 뒤로 4개씩, 오른쪽 옆면의 구멍 4개는 오른쪽에서 왼쪽으로 4개씩 뚫습니다. 두 구멍이 함께 지나가는 쌓기나무는 한 번만 셉니다.") + p("층마다 위에서 본 모양으로 구멍이 뚫린 칸을 세면 맨 위층 3개, 셋째 층 9개, 둘째 층 10개, 맨 아래층 9개입니다.") + p("따라서 구멍이 뚫린 쌓기나무는 3 + 9 + 10 + 9 = 31 (개)입니다."));
-  holdShape(60, "보기의 조각으로 만든 모양에서 겉에 있는 면의 수 구하기", "보기의 조각을 모두 한 번씩만 사용하여 오른쪽과 같은 모양을 만들었다. 마 모양의 조각을 뺐을 때, 바닥을 포함하여 겉에 있는 면은 모두 몇 개인가? (단, 숫자의 방향은 생각하지 않는다.)", "56개");
+  // 60: 면마다 조각 번호가 적힌 쌓기나무 그림. 조각은 [r, c, z] (r: 뒤 → 앞, c: 왼쪽 → 오른쪽, z: 아래 → 위)
+  const numCubes = (cubes, opt) => {
+    opt = opt || {};
+    const s = opt.s || 28, w = s * 0.866, hs = s * 0.5;
+    const P = (r, c, z) => [(c - r) * w, (r + c) * hs - z * s];
+    const list = cubes.slice().sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]) || a[2] - b[2]);
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    list.forEach(([r, c, z]) => [[r, c, z + 1], [r + 1, c, z], [r, c + 1, z], [r + 1, c + 1, z]].forEach(q => { const p = P(...q); minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }));
+    const pad = 4, sh = q => { const p = P(...q); return [p[0] - minX + pad, p[1] - minY + pad]; };
+    const st = "stroke:#555;stroke-width:0.9px;stroke-dasharray:2 1.6;stroke-linejoin:round;";
+    const mid = pts => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+    const fz = s * 0.46;
+    let b = "";
+    list.forEach(([r, c, z, t]) => {
+      const top = [sh([r, c, z + 1]), sh([r, c + 1, z + 1]), sh([r + 1, c + 1, z + 1]), sh([r + 1, c, z + 1])];
+      const left = [sh([r + 1, c, z + 1]), sh([r + 1, c + 1, z + 1]), sh([r + 1, c + 1, z]), sh([r + 1, c, z])];
+      const right = [sh([r + 1, c + 1, z + 1]), sh([r, c + 1, z + 1]), sh([r, c + 1, z]), sh([r + 1, c + 1, z])];
+      [[top, "#fbfbfb"], [left, "#f0f0f0"], [right, "#e4e4e4"]].forEach(([pts, fill]) => { b += poly(pts, `fill:${fill};${st}`); const m = mid(pts); b += T(m[0], m[1] + fz * 0.36, t, "middle", fz); });
+    });
+    const W = maxX - minX + pad * 2;
+    return svg(W, maxY - minY + pad * 2, opt.label || "쌓기나무 조각", b, Math.min(opt.max || W, W));
+  };
+  const piece60 = {
+    "가": [[0, 0, 0], [0, 0, 1], [0, 0, 2], [1, 0, 0], [0, 1, 0]],
+    "나": [[1, 0, 0], [1, 1, 0], [1, 2, 0], [0, 1, 0]],
+    "다": [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 2, 0]],
+    "라": [[0, 0, 1], [0, 1, 1], [0, 1, 0]],
+    "마": [[0, 0, 0], [1, 0, 0], [2, 0, 0]],
+    "바": [[0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 1, 0]]
+  };
+  const num60 = { "가": 1, "나": 2, "다": 3, "라": 4, "마": 5, "바": 6 };
+  // 완성한 모양: 가 조각의 블록 하나(1, 0, 0)는 앞쪽 블록에 가려 보이지 않는다.
+  const built60 = {
+    "가": [[0, 1, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 1, 2]],
+    "나": [[2, 1, 0], [2, 2, 0], [2, 2, 1], [2, 3, 0]],
+    "다": [[0, 1, 1], [0, 2, 0], [0, 2, 1], [0, 3, 0]],
+    "라": [[1, 2, 0], [1, 2, 1], [1, 3, 0]],
+    "마": [[0, 3, 1], [1, 3, 1], [2, 3, 1]],
+    "바": [[2, 1, 1], [3, 1, 0], [3, 1, 1], [3, 2, 0]]
+  };
+  const all60 = []; Object.keys(built60).forEach(k => built60[k].forEach(q => all60.push([...q, num60[k]])));
+  const box60 = `<div style="position:relative;border:1px solid #888;border-radius:12px;padding:18px 10px 8px;margin:16px 0 4px"><span style="position:absolute;top:-11px;left:18px;background:#fff;border:1px solid #888;border-radius:10px;padding:0 12px;font-size:13px;line-height:20px">보기</span>` +
+    wrapRow(Object.keys(piece60).map(k => `<div style="display:flex;align-items:flex-start;gap:4px;flex:0 0 30%;justify-content:center"><span style="font-size:15px;margin-top:4px">${k}</span><div>${numCubes(piece60[k].map(q => [...q, num60[k]]), { s: 22, label: k + " 조각" })}</div></div>`)) + `</div>`;
+  add(3, 60, 113, "보기의 조각으로 만든 모양에서 겉에 있는 면의 수 구하기",
+    `<div style="display:flex;align-items:center;gap:14px;">` + `<div style="flex:1 1 0;min-width:0">` + p("보기의 조각을 모두 한 번씩만 사용하여 오른쪽과 같은 모양을 만들었다. 마 모양의 조각을 뺐을 때, 바닥을 포함하여 겉에 있는 면은 모두 몇 개인가? (단, 숫자의 방향은 생각하지 않는다.)") + `</div><div style="flex:0 0 42%">${numCubes(all60, { s: 26, max: 230, label: "보기의 조각 6개로 만든 모양" })}</div></div>` + box60,
+    "56개",
+    p("조각의 쌓기나무는 가 5개, 나 4개, 다 4개, 라 3개, 마 3개, 바 4개로 모두 23개입니다. 그림에서 보이는 쌓기나무는 22개이므로 1개는 가려져 있습니다. 가 조각은 3층 기둥의 맨 아래 블록 양옆에 블록이 하나씩 붙은 모양이므로, 1이 적힌 기둥의 맨 아래 블록 왼쪽에 보이지 않는 블록 1개가 더 있습니다.") +
+    p("마 조각 3개를 빼면 쌓기나무는 20개입니다. 쌓기나무 하나의 면은 6개이므로 모두 6 × 20 = 120 (개)이고, 두 쌓기나무가 맞닿은 곳은 32곳이며 한 곳마다 면 2개가 가려집니다.") +
+    p("따라서 겉에 있는 면은 120 − 32 × 2 = 56 (개)입니다."));
 
   const full5 = [];
   for (let r = 0; r < 5; r += 1) for (let c = 0; c < 5; c += 1) for (let z = 0; z < 5; z += 1) full5.push([r, c, z]);
