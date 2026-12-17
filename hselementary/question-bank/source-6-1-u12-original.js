@@ -147,7 +147,7 @@ function cutBox(dk,lt){const w=3,dp=2.4,h=7,B=prism([[0,dp],[w,dp],[w,0],[0,0]],
    if(ys.every(y=>y===0))return '#9c9c9c';if(xs.every(x=>x===0))return '#dcdcdc';return '#ffffff';},segs:segs.map(s=>Object.assign({st:s.vis?'stroke:#111;stroke-width:1.8px':'stroke:#111;stroke-width:1.6px;stroke-dasharray:5 3'},s))});
  return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',150);}
 function ex12(dk,lt){const n=2+dk.length+lt.length;return {
- prompt:P_([`그림과 같이 사각기둥 모양의 나무 도막에 선을 긋고, 그은 선을 따라 잘랐습니다. 잘라서 생긴 입체도형들의 면의 수, 모서리의 수, 꼭짓점의 수를 모두 더하면 몇 개입니까?`])+cutBox(dk,lt),
+ prompt:P_([`그림과 같이 사각기둥 모양의 나무 도막에 선을 긋고, 그 선을 따라 잘랐습니다. 잘라서 생긴 입체도형들의 면의 수, 모서리의 수, 꼭짓점의 수의 합은 몇 개입니까?`])+cutBox(dk,lt),
  answer:`${20*n}개`,
  solution:BASIS('먼저 윗면의 대각선을 따라 바닥까지 세로로 자르고, 옆면에 그은 가로선은 그 선이 그어진 조각만 밑면과 나란하게 자릅니다.')+ol([`윗면의 대각선을 따라 세로로 자르면 밑면이 삼각형인 삼각기둥 2개가 생깁니다.`,
   `진하게 칠한 조각은 가로선 ${dk.length}개를 따라 잘리므로 ${dk.length+1}개가 되고${lt.length?`, 옅게 칠한 조각은 가로선 ${lt.length}개를 따라 잘리므로 ${lt.length+1}개가 됩니다`:`, 옅게 칠한 조각은 그대로 1개입니다`}. 잘린 조각도 모두 삼각기둥이므로 삼각기둥은 모두 ${n}개입니다.`,
@@ -160,7 +160,7 @@ function pentPrismSvg(a,h){const base=regular(5,a,90),B=prism(base,h),P=B.P,F=B.
   dims:[{a:P[0],b:P[1],t:`${a} cm`},{a:P[1],b:P[6],t:`${h} cm`}]});
  return cv.svg(`밑면의 한 변이 ${a} cm, 높이가 ${h} cm인 오각기둥`,230);}
 function ex13(a,h){const tot=2*5*a+5*2*(a+h),mx_=4*h+2*a,mn_=6*a;return {
- prompt:P_([`그림의 오각기둥에서 밑면은 한 변이 ${a} cm인 정오각형이고, 높이는 ${h} cm입니다. 이 오각기둥의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 긴 것과 가장 짧은 것의 차는 몇 cm입니까?`])+pentPrismSvg(a,h),
+ prompt:P_([`그림의 오각기둥에서 밑면은 한 변이 ${a} cm인 정오각형이고, 높이는 ${h} cm입니다. 이 오각기둥의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 큰 것과 가장 작은 것의 차는 몇 cm입니까?`])+pentPrismSvg(a,h),
  answer:`${2*(mx_-mn_)} cm`,
  solution:ol([`전개도의 둘레는 모든 면의 둘레를 더한 길이에서, 서로 붙어 있는 변의 길이를 두 번씩 뺀 길이입니다.`,
   `모든 면의 둘레의 합은 밑면 2개 ${a} × 5 × 2 = ${10*a}(cm)와 옆면 5개 (${a} + ${h}) × 2 × 5 = ${10*(a+h)}(cm)를 더한 ${tot} cm입니다.`,
@@ -173,7 +173,7 @@ function ex13(a,h){const tot=2*5*a+5*2*(a+h),mx_=4*h+2*a,mn_=6*a;return {
 function rectSvg(a,h){const cv=canvas(),s=150/Math.max(a,h)*0.9,W=a*s,H=h*s,A=[0,0],B=[W,0],C=[W,H],D=[0,H];
  cv.poly([A,B,C,D],'fill:#dcdcdc;'+S);dimArc(cv,B,C,[W/2,H/2],`${h} cm`);dimArc(cv,D,C,[W/2,H/2],`${a} cm`);return cv.svg(`가로 ${a} cm, 세로 ${h} cm인 직사각형`,200);}
 function m13(a,h){const tot=2*6*a+6*2*(a+h),big=5*h+2*a,small=7*a;return {
- prompt:P_([`옆면의 모양이 모두 그림과 같은 직사각형 6개로 이루어진 각기둥이 있습니다. 이 각기둥의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 긴 것과 가장 짧은 것의 차는 몇 cm입니까?`])+rectSvg(a,h),
+ prompt:P_([`옆면의 모양이 그림과 같은 직사각형 6개로 이루어진 각기둥이 있습니다. 이 각기둥의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 큰 것과 가장 작은 것의 차는 몇 cm입니까?`])+rectSvg(a,h),
  answer:`${2*(big-small)} cm`,
  solution:ol([`옆면이 6개이므로 육각기둥이고, 밑면은 한 변이 ${a} cm인 육각형입니다.`,
   `모든 면의 둘레의 합은 밑면 2개 ${a} × 6 × 2 = ${12*a}(cm)와 옆면 6개 (${a} + ${h}) × 2 × 6 = ${12*(a+h)}(cm)를 더한 ${tot} cm이고, 면이 8개이므로 전개도에서 붙어 있는 변은 7군데입니다.`,
@@ -190,7 +190,7 @@ function cutPrismSvg(n,a0,i,j){const base=regular(n,1,a0),B=prism(base,1.7),P=B.
   segs:[{a:P[i],b:P[j],vis:true,st:'stroke:#222;stroke-width:1.6px'},{a:P[n+i],b:P[n+j],vis:false,st:HID}]});
  return cv.svg(`${PNAME[n]}과 자르는 면`,240);}
 function m14(n,a0,i,j){const a=j-i+1,b=n-(j-i)+1,s=m=>(m+2)+3*m+2*m;return {
- prompt:P_([`각기둥을 그림과 같이 색칠한 면을 따라 잘랐을 때, 만들어진 두 입체도형의 면의 수, 모서리의 수, 꼭짓점의 수를 모두 더하면 몇 개입니까?`])+cutPrismSvg(n,a0,i,j),
+ prompt:P_([`각기둥을 색칠한 면을 따라 잘랐을 때, 만들어진 두 입체도형의 면의 수, 모서리의 수, 꼭짓점의 수의 합을 구하세요.`])+cutPrismSvg(n,a0,i,j),
  answer:`${s(a)+s(b)}개`,
  solution:ol([`그림의 입체도형은 밑면이 ${KN[n]}각형인 ${PNAME[n]}입니다. 색칠한 면은 밑면의 두 꼭짓점을 이은 선을 따라 세로로 자르는 면입니다.`,
   `밑면의 ${KN[n]}각형이 ${KN[a]}각형과 ${KN[b]}각형으로 나뉘므로 ${PNAME[a]}과 ${PNAME[b]}이 생깁니다.`,
@@ -214,7 +214,7 @@ function hexNet(order,topAt,botAt,withPath){const P=HX.P,F=HX.F,cv=canvas(),tree
  net(cv,P,F,r,tree,{align:[r,fc[1],fc[0]],W:330,H:300,segs:withPath?hexPath().map(([k,a,b])=>({face:k,a,b})):[],labels:[{face:0,v:0,t:'ㄱ'},{face:0,v:1,t:'ㄴ'}]});
  return cv;}
 function e2exp(order,topAt,botAt){return {
- prompt:P_([`그림과 같이 육각기둥의 꼭짓점 ㄱ에서 시작하여 꼭짓점 ㄴ까지 이어지는 선을 그렸습니다. 육각기둥에 그려진 선을 아래 전개도 위에 그려 보시오.`])+hexSolidSvg()+hexNet(order,topAt,botAt,false).svg('선을 옮겨 그릴 육각기둥의 전개도',340),
+ prompt:P_([`그림과 같이 육각기둥의 꼭짓점 ㄱ에서 시작하여 꼭짓점 ㄴ까지 연결하는 선을 그렸습니다. 육각기둥에 그려진 선을 전개도 위에 그려 보세요.`])+hexSolidSvg()+hexNet(order,topAt,botAt,false).svg('선을 옮겨 그릴 육각기둥의 전개도',340),
  answer:'전개도의 윗면에 선분 2개, 앞 옆면에 선분 1개, 뒤쪽 옆면 3개에 걸친 곧은 선, 아랫면에 선분 1개',
  answerVisual:hexNet(order,topAt,botAt,true).svg('선을 옮겨 그린 육각기둥의 전개도',340),
  solution:BASIS('뒤쪽 옆면 세 개를 지나는 선은 두 세로 모서리를 각각 3등분한 점(점으로 표시)을 지나며, 세 옆면을 펼치면 한 직선이 됩니다.')+ol([`꼭짓점 ㄱ, ㄴ의 위치로 전개도의 윗면과 각 옆면이 입체의 어느 면인지 정합니다. 윗면과 맞닿은 옆면이 ㄱ, ㄴ과 마주 보는 앞 옆면입니다.`,
@@ -241,7 +241,7 @@ function trapNet(t,b,h,L,ans){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
   labels:[{face:0,v:4,t:'ㄱ',d:[-12,-6]},{face:0,v:5,t:'ㄹ',d:[10,-6]},{face:0,v:0,t:'ㄴ',d:[-12,8]},{face:0,v:1,t:'ㄷ',d:[10,10]}]});
  return cv;}
 function e2m3(t,b,h,L,sl){return {
- prompt:P_([`첫째 그림과 같은 사각기둥의 면 위에 선을 그었습니다. 이 사각기둥의 전개도가 둘째 그림과 같을 때, 전개도에 선이 지나간 자리를 그려 보시오.`])+trapSolidSvg(t,b,h,L,sl)+trapNet(t,b,h,L,false).svg('선분 ㄴㄹ이 그려진 사각기둥의 전개도',320),
+ prompt:P_([`위의 사각기둥의 면 위에 선을 그었습니다. 이 사각기둥의 전개도가 아래와 같을 때, 전개도에 선이 지나간 자리를 그려 보세요.`])+trapSolidSvg(t,b,h,L,sl)+trapNet(t,b,h,L,false).svg('선분 ㄴㄹ이 그려진 사각기둥의 전개도',320),
  answer:'뒤쪽 밑면에 ㄹ에서 ㄱ 아래 꼭짓점까지의 선분, 왼쪽 옆면에 그 꼭짓점에서 ㄴ까지의 선분',
  answerVisual:trapNet(t,b,h,L,true).svg('선이 지나간 자리를 그린 전개도',320),
  solution:ol([`입체에 그은 선은 윗면의 ㄴ에서 ㄹ까지, 뒤쪽 밑면의 ㄹ에서 ㄱ 바로 아래 꼭짓점까지, 왼쪽 옆면의 그 꼭짓점에서 ㄴ까지 이어진 세 선분입니다.`,
@@ -357,7 +357,7 @@ function rectPyrSvg(a,b,L){const hh=Math.sqrt(L*L-(a*a+b*b)/4),{P,F}=pyramid([[-
  solid(cv,P,F,{az:0.75,el:0.3,W:200,H:140,fill:k=>['#eee','#d4d4d4','#8c8c8c','#a9a9a9','#c4c4c4'][k],dims:[{a:P[3],b:P[2],t:`${a} cm`},{a:P[2],b:P[1],t:`${b} cm`},{a:P[1],b:P[4],t:`${L} cm`}]});
  return cv.svg(`밑면이 ${a} cm, ${b} cm인 직사각형이고 옆모서리가 ${L} cm인 사각뿔`,250);}
 function e3x33(a,b,L){const tot=2*(a+b)+2*(a+2*L)+2*(b+2*L),big=3*L+Math.max(a,b),small=2*a+2*b;return {
- prompt:P_([`그림의 사각뿔에서 밑면은 두 변이 ${a} cm, ${b} cm인 직사각형이고, 옆면의 모서리의 길이는 모두 ${L} cm입니다. 이 도형의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 긴 것과 가장 짧은 것의 차는 몇 cm입니까?`])+rectPyrSvg(a,b,L),
+ prompt:P_([`그림의 사각뿔에서 밑면은 두 변이 ${a} cm, ${b} cm인 직사각형이고, 옆면의 모서리의 길이는 모두 ${L} cm입니다. 이 도형의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 큰 것과 가장 작은 것의 차는 몇 cm입니까?`])+rectPyrSvg(a,b,L),
  answer:`${2*(big-small)} cm`,
  solution:ol([`전개도의 둘레는 모든 면의 둘레의 합에서 붙어 있는 변의 길이를 두 번씩 뺀 길이이고, 면이 5개이므로 붙어 있는 변은 4군데입니다.`,
   `모든 면의 둘레의 합은 밑면 (${a} + ${b}) × 2 = ${2*(a+b)}(cm), 옆면 (${a} + ${L} + ${L}) × 2 + (${b} + ${L} + ${L}) × 2 = ${2*(a+2*L)+2*(b+2*L)}(cm)이므로 ${tot} cm입니다.`,
@@ -381,7 +381,7 @@ function hexPyrSvg(a,L){const base=regular(6,a,0),R=a,hh=Math.sqrt(L*L-R*R),{P,F
  solid(cv,P,F,{az:0.1,el:0.22,W:190,H:170,fill:k=>k===4?'#cfcfcf':'#f6f6f6',dims:[{a:P[2],b:P[1],t:`${a} cm`},{a:P[6],b:P[0],t:`${L} cm`}]});
  return cv.svg(`밑면의 한 변이 ${a} cm, 옆모서리가 ${L} cm인 육각뿔`,240);}
 function e3m2(a,L){const tot=6*a+6*(a+2*L),big=5*L+a,small=6*a;return {
- prompt:P_([`다음 그림과 같은 육각뿔이 있습니다. 이 도형의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 긴 것과 가장 짧은 것의 차는 몇 cm입니까? (단, 밑면은 정육각형이고 옆면은 모두 이등변삼각형입니다.)`])+hexPyrSvg(a,L),
+ prompt:P_([`다음 그림과 같은 육각뿔이 있습니다. 이 도형의 전개도를 여러 가지 방법으로 그릴 때, 전개도의 둘레가 가장 큰 것과 가장 작은 것의 차는 몇 cm입니까? (단, 밑면은 정육각형이고 옆면은 모두 이등변삼각형입니다.)`])+hexPyrSvg(a,L),
  answer:`${2*(big-small)} cm`,
  solution:ol([`면이 7개이므로 전개도에서 붙어 있는 변은 6군데이고, 모든 면의 둘레의 합은 밑면 ${a} × 6 = ${6*a}(cm)와 옆면 (${a} + ${L} + ${L}) × 6 = ${6*(a+2*L)}(cm)를 더한 ${tot} cm입니다.`,
   `둘레가 가장 짧으려면 옆면 6개를 부채꼴 모양으로 이어 ${L} cm 변 5군데를 붙이고 밑면을 ${a} cm 변 한 군데로 붙입니다. 붙은 길이는 ${L} × 5 + ${a} = ${big}(cm)이므로 둘레는 ${tot} − ${big} × 2 = ${tot-2*big}(cm)입니다.`,
@@ -426,7 +426,7 @@ function ocNet(tree,root,al,ans){const P=OC.P,F=OC.F,cv=canvas();
  return cv;}
 const OCNETS=[[[[0,4],[4,5],[5,6],[6,2],[2,3],[0,1],[3,7]],0,[0,0,2],2],[[[0,1],[1,2],[2,3],[0,4],[1,5],[5,6],[3,7]],0,[0,0,2],2],[[[0,4],[4,5],[5,1],[1,2],[2,6],[6,7],[7,3]],0,[0,0,2],2]];
 function e4exp(tree,root,al,k){return {
- prompt:P_([`첫째 그림의 입체도형은 모든 모서리의 길이가 같은 사각뿔 2개를 밑면이 맞붙도록 붙인 것입니다. 이 입체도형으로 둘째 그림의 전개도를 만들 때, 색칠한 부분을 전개도에 나타내어 보시오. (단, 네 점 ㄷ, ㄹ, ㅁ, ㅂ은 모서리의 한가운데 점입니다.)`])+ocSolidSvg()+ocNet(tree,root,al,false).svg('색칠한 부분을 나타낼 전개도',340),
+ prompt:P_([`위의 입체도형은 모든 모서리의 길이가 같은 사각뿔 2개를 밑면이 맞붙도록 붙인 것입니다. 이 입체도형으로 아래 전개도를 만들 때, 색칠한 부분을 전개도에 나타내어 보세요. (단, 네 점 ㄷ, ㄹ, ㅁ, ㅂ은 모서리의 한가운데 점입니다.)`])+ocSolidSvg()+ocNet(tree,root,al,false).svg('색칠한 부분을 나타낼 전개도',340),
  answer:`전개도에서 점 ㄴ이 되는 꼭짓점 ${k}곳에서, 그 점에 모인 정삼각형마다 ㄴ과 두 모서리의 가운데 점을 이은 작은 삼각형 4개를 색칠`,
  answerVisual:ocNet(tree,root,al,true).svg('색칠한 부분을 나타낸 전개도',340),
  solution:ol([`색칠한 부분은 꼭짓점 ㄴ에 모인 면 4개에서, ㄴ과 ㄴ에서 나간 두 모서리의 한가운데 점을 이은 작은 삼각형 4개입니다.`,
@@ -473,7 +473,7 @@ function sqNet(tree,ans){const P=SQ.P,F=SQ.F,cv=canvas(),pt=sqPath();
   labels:[{face:0,v:0,t:'ㄴ'},{face:0,v:1,t:'ㄷ'}]});
  return cv;}
 function e4m3(tree){return {
- prompt:P_([`첫째 그림과 같은 사각뿔에서 두 점 ㅂ과 ㅅ은 각각 모서리 ㄱㄴ, ㄴㅁ의 한가운데에 있는 점입니다. 이 사각뿔의 겉면을 따라 점 ㅂ에서 점 ㅅ까지 모서리 ㄷㄹ을 지나는 가장 짧은 선을 그었습니다. 둘째 그림의 전개도에 이 선이 지나는 길을 그려 보시오.`])+sqSolidSvg()+sqNet(tree,false).svg('사각뿔의 전개도',340),
+ prompt:P_([`위의 사각뿔에서 두 점 ㅂ과 ㅅ은 각각 모서리 ㄱㄴ, ㄴㅁ의 한가운데에 있는 점입니다. 이 사각뿔의 겉면을 따라 점 ㅂ에서 점 ㅅ까지 모서리 ㄷㄹ을 지나는 가장 짧은 선을 그었습니다. 아래 전개도에 이 선이 지나는 길을 그려 보세요.`])+sqSolidSvg()+sqNet(tree,false).svg('사각뿔의 전개도',340),
  answer:'옆면 ㄱㄴㄷ의 ㅂ(ㄱㄴ의 가운데 점)에서 옆면 ㄱㄷㄹ을 지나 밑면의 ㅅ(ㄴㅁ의 가운데 점)까지 곧게 이은 선',
  answerVisual:sqNet(tree,true).svg('가장 짧은 선을 그린 전개도',340),
  solution:ol([`선은 옆면 ㄱㄴㄷ에서 출발하여 모서리 ㄱㄷ을 건너 옆면 ㄱㄷㄹ로, 모서리 ㄷㄹ을 건너 밑면으로 가서 ㅅ에 닿습니다.`,
