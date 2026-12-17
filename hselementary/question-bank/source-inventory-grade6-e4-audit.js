@@ -168,7 +168,7 @@ function expectedVisuals(variant, data) {
     return { problem: [segment("시험 결과", labels, values)], answer: [segment("시험 결과", labels, values)] };
   }
   const productValues = [34, data.femaleRate, 20, 12, 100 - 34 - data.femaleRate - 20 - 12];
-  const graphs = [segment("남·여학생 수", ["남학생", "여학생"], [data.male, data.female]), segment("여학생이 좋아하는 상표", ["가 상표", "나 상표", "다 상표", "라 상표", "기타"], productValues)];
+  const graphs = [segment("남·여학생 수", ["남학생", "여학생"], [data.male, data.female]), segment("여학생이 좋아하는 상표", ["㉮ 상표", "㉯ 상표", "㉰ 상표", "㉱ 상표", "기타"], productValues)];
   return { problem: graphs, answer: graphs };
 }
 

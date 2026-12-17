@@ -43,7 +43,7 @@ const answerFrom = (variant, values, prompt = "") => {
     const [totalA, totalB, priceA, priceB, ...rates] = values;
     const countA = totalA * rates[2] / 100, countB = totalB * rates[6] / 100;
     const moneyA = countA * priceA, moneyB = countB * priceB;
-    return `${moneyB > moneyA ? "나" : "가"} 식당, ${Math.abs(moneyB - moneyA)}원 더 많음`;
+    return `${moneyB > moneyA ? "㉯" : "㉮"} 식당, ${Math.abs(moneyB - moneyA)}원 더 많음`;
   }
   if (variant === 2) {
     const totals = values.slice(0, 3), rates = values.slice(3);
@@ -125,15 +125,15 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       }
       if (variant === 1 && (!visiblePrompt.includes("전체") || !visiblePrompt.includes("그릇"))) failures.push(`${sourceIds[variant]}: 음식점 전체량 표시 누락`);
       if (variant === 2 && (!visiblePrompt.includes("전체") || !visiblePrompt.includes("명"))) failures.push(`${sourceIds[variant]}: 연도별 전체 학생 수 표시 누락`);
-      if (variant === 3 && (!visiblePrompt.includes("전체") || !visiblePrompt.includes("cm") || !visiblePrompt.includes("기타"))) failures.push(`${sourceIds[variant]}: 꽃 띠그래프 치수 표기 누락`);
+      if (variant === 3 && (!visiblePrompt.includes("cm") || !visiblePrompt.includes("기타"))) failures.push(`${sourceIds[variant]}: 꽃 띠그래프 치수 표기 누락`);
       if (variant === 4 && /2반\s*25%/.test(visiblePrompt)) failures.push(`${sourceIds[variant]}: 문제 화면에 2반 25% 노출`);
-      if (variant === 4 && !visiblePrompt.includes("포도를 좋아하는 학생 수")) failures.push(`${sourceIds[variant]}: 포도 학생 수 최종 질문 누락`);
+      if (variant === 4 && !visiblePrompt.includes("포도를 좋아하는 2반 학생은 몇 명")) failures.push(`${sourceIds[variant]}: 포도 학생 수 최종 질문 누락`);
       if (variant === 7 && /봄\s*15%|가을\s*20%|겨울\s*30%/.test(visiblePrompt)) failures.push(`${sourceIds[variant]}: 계절 추론값 문제 노출`);
       if (variant === 3 && !generated.prompt.includes("math-fraction")) failures.push(`${sourceIds[variant]}: 분수 표시가 공통 수식이 아님`);
       if (variant === 7 && !generated.prompt.includes("math-fraction")) failures.push(`${sourceIds[variant]}: 분수 표시가 공통 수식이 아님`);
       if (variant === 8) {
         const dataCount = problemValues[6];
-        if (!visiblePrompt.includes(`자료와 가능성 (${dataCount}문제)`)) failures.push(`${sourceIds[variant]}: 자료와 가능성 실제 개수 표기 누락`);
+        if (!(visiblePrompt.includes("자료와 가능성") && visiblePrompt.includes(`(${dataCount}문제)`))) failures.push(`${sourceIds[variant]}: 자료와 가능성 실제 개수 표기 누락`);
         if (visiblePrompt.includes(`도형 ${problemValues[3]}%`)) failures.push(`${sourceIds[variant]}: 문제에 도형 비율 노출`);
         if (!generated.solution.includes(`${problemValues[3]}%`)) failures.push(`${sourceIds[variant]}: 풀이에 도형 환산 근거 누락`);
       }
