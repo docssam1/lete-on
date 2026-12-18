@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T03:35:26+09:00",
+  "generatedAt": "2026-12-17T23:47:50+09:00",
   "academies": [
     {
       "id": "soma",
@@ -680,25 +680,6 @@
       "title": "[고등/새진도] 9,10,11월 새진도 개강일정",
       "url": "https://blog.naver.com/wonmath563/224390323062",
       "publishedAt": "2026-08-26",
-      "checkedAt": "2026-12-17",
-      "stages": [
-        "elementary",
-        "middle"
-      ],
-      "events": [],
-      "scheduleText": "",
-      "dateStatus": "unconfirmed",
-      "origin": "shared-monitor"
-    },
-    {
-      "id": "shared-ed-blog-224506503542-대치",
-      "academy": "eden",
-      "branch": "대치",
-      "sourceId": "ed-blog",
-      "kind": "test",
-      "title": "[초등관] 중1-1과정 테스트 예약 안내 (12/7)",
-      "url": "https://blog.naver.com/edenmath/224506503542",
-      "publishedAt": "2026-12-06",
       "checkedAt": "2026-12-17",
       "stages": [
         "elementary",

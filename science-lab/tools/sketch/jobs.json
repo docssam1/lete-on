@@ -37,5 +37,9 @@
  {"name": "beach-clam", "set": "observe-beach", "spec": 0, "theta": 0.15, "phi": 0.12, "hide": [0]},
  {"name": "beach-scallop", "set": "observe-beach", "spec": 1, "theta": 0.15, "phi": 0.12, "hide": [0]},
  {"name": "beach-oyster", "set": "observe-beach", "spec": 2, "theta": 0.15, "phi": 0.12, "hide": [0]},
- {"name": "beach-snail", "set": "observe-beach", "spec": 3, "theta": 0.15, "phi": 0.12, "hide": [0]}
+ {"name": "beach-snail", "set": "observe-beach", "spec": 3, "theta": 0.15, "phi": 0.12, "hide": [0]},
+ {"name": "dfly-larva", "set": "observe-dragonfly", "spec": 0, "theta": 0.15, "phi": 0.12, "hide": [0]},
+ {"name": "dfly-damsel", "set": "observe-dragonfly", "spec": 1, "theta": 0.15, "phi": 0.12, "hide": [0]},
+ {"name": "dfly-exuvia", "set": "observe-dragonfly", "spec": 2, "theta": 0.15, "phi": 0.12, "hide": [0]},
+ {"name": "dfly-adult", "set": "observe-dragonfly", "spec": 3, "theta": 0.15, "phi": 0.12, "hide": [0]}
 ]

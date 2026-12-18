@@ -1,0 +1,106 @@
+/* 대회 날 모의(#/mock) — 종이색 바탕 + 깊은 초록 하나. 화면은 시계와 지금 할 일만 크게(쓰는 것은 종이에). */
+.mk-page { --mk-green: #2f6b3a; --mk-green-2: #3f8f3a; --mk-red: #c94f4f; padding: 26px 0 60px; }
+.mk-wrap { max-width: 880px; }
+.mk-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--mk-green); letter-spacing: .02em; }
+.mk-page h1 { margin: 0 0 10px; font-family: var(--serif); font-size: clamp(24px, 4vw, 34px); line-height: 1.25; }
+.mk-sub { margin: 0 0 20px; color: var(--ink-2); max-width: 62ch; }
+.mk-small { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; }
+.mk-link { border: 0; background: none; padding: 0; color: var(--mk-green); text-decoration: underline; font-size: 13px; }
+
+.mk-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; }
+.mk-btn:hover { background: var(--paper-2); }
+.mk-btn.main { background: var(--mk-green); border-color: var(--mk-green); color: #fff; }
+.mk-btn.main:hover { background: var(--mk-green-2); }
+.mk-btn:disabled { opacity: .5; cursor: default; }
+.mk-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* 시작: 시간 고르기 + 봉투 */
+.mk-pick { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.mk-pick button { display: grid; gap: 2px; min-width: 112px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); text-align: left; }
+.mk-pick b { font-size: 18px; } .mk-pick small { color: var(--ink-3); font-size: 12.5px; }
+.mk-pick button[aria-pressed="true"] { border-color: var(--mk-green); box-shadow: inset 0 0 0 2px var(--mk-green); }
+.mk-envelope { position: relative; display: grid; place-items: center; align-content: center; gap: 4px; width: min(420px, 100%); aspect-ratio: 16 / 10; border: 0; border-radius: 10px; background: #e9dcc0; box-shadow: 0 14px 34px rgba(60, 40, 10, .18); overflow: hidden; }
+.mk-envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 49.6%, rgba(120, 90, 40, .18) 50%, transparent 50.4%), linear-gradient(to top left, transparent 49.6%, rgba(120, 90, 40, .18) 50%, transparent 50.4%); }
+.mk-flap { position: absolute; left: 0; right: 0; top: 0; height: 52%; background: #dfcfae; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .6s ease; box-shadow: 0 2px 0 rgba(0, 0, 0, .05); }
+.mk-envelope b { position: relative; z-index: 1; margin-top: 18%; font-size: 20px; color: #3a2a10; }
+.mk-envelope small { position: relative; z-index: 1; color: #6a5530; }
+.mk-envelope:hover .mk-flap { transform: rotateX(25deg); }
+.mk-envelope.opening .mk-flap { transform: rotateX(180deg); }
+.mk-log { margin-top: 26px; }
+.mk-log h3 { margin: 0 0 8px; font-size: 15px; }
+.mk-log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mk-log li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+.mk-log li span { color: var(--ink-3); }
+
+/* 과제지(화면·인쇄 같은 꼴) */
+/* 종이처럼 밝은 칸은 어두운 화면(main.opened)의 밝은 글자색을 물려받지 않게 */
+.mk-task, .mk-now, .mk-judge > div, .mk-checks li, .mk-pick button, .mk-log li { --ink: #1f2a37; --ink-2: #4b5563; --ink-3: #6b7480; --line: #ddd4c2; --card: #fffdf8; color: var(--ink); }
+.mk-task { background: #fffdf6; border: 1px solid var(--line); border-radius: 6px; padding: 22px 26px; box-shadow: var(--shadow); }
+.mk-task header { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--mk-green, #2f6b3a); font-size: 13px; font-weight: 800; color: var(--mk-green, #2f6b3a); }
+.mk-task h2 { margin: 12px 0 6px; font-family: var(--serif); font-size: 22px; }
+.mk-task h3 { margin: 14px 0 4px; font-size: 14px; color: var(--mk-green, #2f6b3a); }
+.mk-task p, .mk-task li { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.mk-task ol, .mk-task ul { margin: 0; padding-left: 22px; }
+.mk-task .mk-lead { color: var(--ink-2); }
+.mk-task .mk-pre { white-space: pre-line; }
+
+/* 진행: 시계 · 지금 할 일 · 단계 */
+.mk-run { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.mk-clock { background: #1f2a24; color: #fff; border-radius: 16px; padding: 18px 20px; text-align: center; }
+.mk-clock small { color: #b9cdb9; font-weight: 700; }
+.mk-clock b { display: block; font-size: clamp(48px, 9vw, 68px); font-variant-numeric: tabular-nums; letter-spacing: .02em; line-height: 1.1; margin: 4px 0 10px; }
+.mk-clock.late b { color: #ffb4a8; } .mk-clock.paused b { opacity: .5; }
+.mk-track { display: block; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.mk-track i { display: block; height: 100%; width: 0; background: #8fd18a; transition: width .5s linear; }
+.mk-clock .mk-bar { justify-content: center; }
+.mk-clock .mk-btn:not(.main) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+.mk-now { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+.mk-now h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 24px; }
+.mk-now p:not(.mk-kicker) { margin: 0; font-size: 16px; }
+.mk-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mk-phases { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; counter-reset: ph; }
+.mk-phases li { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--paper-2); color: var(--ink-3); font-size: 13px; counter-increment: ph; }
+.mk-phases li b { display: block; font-size: 13px; } .mk-phases li b::before { content: counter(ph) ". "; }
+.mk-phases li.on { background: var(--mk-green); color: #fff; } .mk-phases li.past { color: var(--ink-2); text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .25); }
+.mk-taskbox { grid-column: 1 / -1; }
+.mk-taskbox summary { cursor: pointer; font-weight: 700; color: var(--mk-green); padding: 6px 0; }
+@media (max-width: 720px) { .mk-run { grid-template-columns: minmax(0, 1fr); } .mk-phases { flex-wrap: wrap; } .mk-phases li { flex: 1 1 40%; } }
+
+/* 심사위원 질문 */
+.mk-judge { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(20, 28, 22, .55); }
+.mk-judge[hidden] { display: none; }
+.mk-judge > div { width: min(520px, 100%); background: #fffdf6; border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); animation: mkIn .35s ease; }
+.mk-judge h2 { margin: 4px 0 10px; font-family: var(--serif); font-size: 22px; line-height: 1.4; }
+.mk-judge p:not(.mk-kicker) { margin: 0 0 16px; color: var(--ink-2); }
+@keyframes mkIn { from { transform: translateY(14px); opacity: 0; } }
+
+/* 내고 나서: 스스로 점검 */
+.mk-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: ck; }
+.mk-checks li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); counter-increment: ck; }
+.mk-checks li > span:first-child { flex: 1 1 260px; font-weight: 700; } .mk-checks li > span:first-child::before { content: counter(ck) ". "; color: var(--mk-green); }
+.mk-rate { display: inline-flex; gap: 6px; }
+.mk-rate button { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; }
+.mk-rate button[aria-pressed="true"] { background: var(--mk-green); border-color: var(--mk-green); color: #fff; }
+.mk-tip { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--ink-2); padding: 8px 12px; border-radius: 8px; background: #f3efe2; }
+
+/* 다른 화면에서 따라오는 시계 */
+.mk-chip { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #1f2a24; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.mk-chip b { font-variant-numeric: tabular-nums; }
+.mk-chip.late { background: #8a2f2f; }
+.mk-chip.ask { animation: mkAsk 1.2s ease-in-out infinite; }
+@keyframes mkAsk { 50% { box-shadow: 0 0 0 6px rgba(242, 193, 78, .55), 0 6px 18px rgba(0, 0, 0, .3); } }
+
+/* 대회 폴더의 입구 카드(탐험 카드 아래) */
+.ct-mock { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; padding: 14px 20px; border-radius: 14px; background: #1f2a24; color: #fff; text-decoration: none; box-shadow: 0 8px 26px rgba(0, 0, 0, .18); }
+.ct-mock b { font-size: 19px; }
+.ct-mock small { flex: 1 1 320px; font-size: 14px; line-height: 1.5; color: #d6e4d4; }
+.ct-mock i { font-style: normal; font-weight: 800; padding: 9px 20px; border-radius: 999px; background: #3f8f3a; }
+
+@media (prefers-reduced-motion: reduce) { .mk-flap, .mk-track i { transition: none; } .mk-judge > div, .mk-chip.ask { animation: none; } }
+@media print {
+  .mk-print-task { break-after: page; }
+  .mk-print-task .mk-task { box-shadow: none; border: 0; padding: 0; }
+  .mk-chip { display: none !important; }
+  /* 빈 양식이라 칸 안의 회색 예시 글(4학년 2반 등)은 인쇄하지 않는다 */
+  .mk-print-form ::placeholder { color: transparent !important; }
+}

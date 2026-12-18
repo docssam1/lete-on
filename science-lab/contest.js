@@ -24,7 +24,7 @@ export function renderContest($app, { topbar, footer }, id) {
       <p class="sub">${esc(G.lead)}</p>
       <div class="ct-jump">${sets.length ? Object.entries(STAGES).map(([k, st]) => { const xs = sets.filter((x) => x.stage === k); return `<a href="#/observe/${xs[0].id}">${st.icon} ${esc(st.title)} ${xs.length}개</a>`; }).join('') : ''}${units.length ? `<a href="#/contest/${C.id}" data-scroll="ct-practice">이 대회로 연습할 실험 ${units.length}개</a>` : ''}</div>
     </div>
-    ${C.id === 'nature' ? `<section class="wrap ct-park" aria-label="자연관찰 탐험"><a class="ct-explore" href="#/field"><img src="./assets/park/park-wide.webp" alt="" loading="lazy"><span><b>🗺 자연관찰 탐험 시작</b><small>공원 지도가 화면 가득 열려요. 「다음」만 눌러도 장소마다 관찰하고, 예시 보고서를 보며 인쇄한 양식에 따라 그려요.</small><i>시작 ▶</i></span></a></section>` : ''}
+    ${C.id === 'nature' ? `<section class="wrap ct-park" aria-label="자연관찰 탐험"><a class="ct-explore" href="#/field"><img src="./assets/park/park-wide.webp" alt="" loading="lazy"><span><b>🗺 자연관찰 탐험 시작</b><small>공원 지도가 화면 가득 열려요. 「다음」만 눌러도 장소마다 관찰하고, 예시 보고서를 보며 인쇄한 양식에 따라 그려요.</small><i>시작 ▶</i></span></a><a class="ct-mock" href="#/mock"><b>⏱ 대회 날 모의</b><small>그날 처음 받는 과제(봉투)로 120분 · 60분 · 30분 안에 관찰하고 보고서를 내요. 도중에 심사위원이 묻고, 끝나면 심사 기준으로 스스로 점검해요.</small><i>봉투 열기 ▶</i></a></section>` : ''}
     <div class="wrap ct-grid" id="ct-guide">
       <div class="ct-main">
         ${sheet('이 대회는', `${dl(G.names, 'names')}${dl(G.facts)}`)}
