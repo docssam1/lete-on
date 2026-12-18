@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-17",
+  "checkedAt": "2026-12-18",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-18",
       "status": "ok",
-      "lastSuccessAt": "2026-12-17"
+      "lastSuccessAt": "2026-12-18"
     }
   ],
   "calendarItems": [
@@ -246,6 +246,23 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "1/12(화) 오전 11:30~16:00",
       "revision": "ca0bb9976b048265"
+    },
+    {
+      "id": "wm-blog-224521986759-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[중등/정규반] 27, 2월 '중2-심화듀얼반' 편입테스트 안내",
+      "url": "https://blog.naver.com/wonmath563/224521986759",
+      "publishedAt": "2026-12-18",
+      "eventDate": "2027-01-26",
+      "eventDates": [
+        "2027-01-26"
+      ],
+      "grades": [],
+      "scheduleText": "1/26 (화), 오후13:00 ~ 15:40",
+      "revision": "dac5e3975e1986d6"
     }
   ],
   "items": [
@@ -329,6 +346,23 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "1/12(화) 오전 11:30~16:00",
       "revision": "ca0bb9976b048265"
+    },
+    {
+      "id": "wm-blog-224521986759-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[중등/정규반] 27, 2월 '중2-심화듀얼반' 편입테스트 안내",
+      "url": "https://blog.naver.com/wonmath563/224521986759",
+      "publishedAt": "2026-12-18",
+      "eventDate": "2027-01-26",
+      "eventDates": [
+        "2027-01-26"
+      ],
+      "grades": [],
+      "scheduleText": "1/26 (화), 오후13:00 ~ 15:40",
+      "revision": "dac5e3975e1986d6"
     },
     {
       "id": "wm-blog-224509289188-대치",
