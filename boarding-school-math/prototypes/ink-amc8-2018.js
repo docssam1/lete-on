@@ -416,7 +416,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
       prompt: ['마지막 점수로 가능한 값은 몇 개인가?', 'How many final scores are possible?', '最后一次成绩有几种可能？'],
       base: base,
       steps: [{ marks: s1, math: ['x=82+4k'] },
-              { marks: s2, math: ['82+4k≤100', 'k=1,2,3,4'] }]
+              { marks: s2, math: ['82+4k≤100 → ', 'k=1,2,3,4'] }]
     });
   })();
 
@@ -456,7 +456,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
     A.add(2018, 15, {
       prompt: ['색칠한 부분의 넓이는?', 'Find the area of the shaded part.', '求阴影部分的面积。'],
       base: base,
-      steps: [{ marks: s1, math: ['R=2r', 'R²=4r²'] },
+      steps: [{ marks: s1, math: ['R=2r, ', 'R²=4r²'] },
               { marks: s2, math: ['4·0.5=2', '2−1=1'] }]
     });
   })();

@@ -5,7 +5,7 @@
   const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
   // ANNUAL_INK_YEARS: the assembler appends each newly activated year to this single list.
   const annualInkYears=[2024,2025,2026,2022,2020,2019,2018];
-  for(const year of annualInkYears)amc8Files[year]=['ink-2023-core.js?v=20261204-1','ink-annual.js?v=20261204-4','ink-amc8-'+year+'.js?v='+(year===2024?'20261218-4':'20261204-1')];
+  for(const year of annualInkYears)amc8Files[year]=['ink-2023-core.js?v=20261204-1','ink-annual.js?v=20261204-4','ink-amc8-'+year+'.js?v=20261219-1'];
   const formVersions=Object.fromEntries('amc10-2019-a:25 amc12-2019-a:25 amc10-2019-b:26 amc12-2019-b:27 amc10-2020-a:23 amc12-2020-a:23 amc10-2020-b:24 amc12-2020-b:24 amc10-2021-a:33 amc12-2021-a:21 amc10-2021-b:23 amc12-2021-b:23 amc10-2021-c:19 amc12-2021-c:19 amc10-2021-d:20 amc12-2021-d:21 amc10-2022-a:1 amc10-2022-b:18 amc12-2022-a:12 amc12-2022-b:18 amc10-2023-a:13 amc10-2023-b:15 amc12-2023-a:14 amc12-2023-b:17 amc10-2024-a:2 amc10-2024-b:11 amc12-2024-a:2 amc12-2024-b:11 amc10-2025-a:28 amc12-2025-a:30 amc10-2025-b:29 amc12-2025-b:31 amc10-2026-a:36 amc12-2026-a:32 amc10-2026-b:37 amc12-2026-b:33'.split(' ').map(s=>s.split(':')));
   const base = document.currentScript.src;
   const scriptLoads = new Map();

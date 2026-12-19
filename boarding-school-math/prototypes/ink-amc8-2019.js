@@ -359,7 +359,7 @@
       prompt: ['수요일 값을 고친 뒤 평균과 중앙값 변화', 'Mean and median after fixing Wednesday', '修正周三人数后平均数和中位数的变化'],
       base: base,
       steps: [
-        { marks: s1, math: ['16,16,20,22,26 → 20', '16,20,21,22,26 → 21'] },
+        { marks: s1, math: ['16,16,20,22,26 → 20; ', '16,20,21,22,26 → 21'] },
         { marks: s2, math: ['+5', ',  ', ['5', '5'], '= 1'] }
       ]
     });
@@ -438,7 +438,7 @@
       base: base,
       steps: [
         { marks: m1, math: ['R : B, G, W, P'] },
-        { marks: m2, math: ['1 + 4 + 1 = 6', 'R ∥ A'] }
+        { marks: m2, math: ['1 + 4 + 1 = 6; ', 'R ∥ A'] }
       ]
     });
   })();
@@ -510,8 +510,8 @@
       prompt: ['첫 쿠폰은 무슨 요일?', 'On which weekday is coupon one used?', '第一张券在星期几使用？'],
       base: base,
       steps: [
-        { marks: m1, math: ['10 ≡ 3 (mod 7)', '0, 3, 6, 2, 5, 1'] },
-        { marks: m2, math: ['{0,…,6} ∖ {0,3,6,2,5,1} = {4}', '4 − 4 = 0'] }
+        { marks: m1, math: ['10 ≡ 3 (mod 7); ', '0, 3, 6, 2, 5, 1'] },
+        { marks: m2, math: ['{0,…,6} ∖ {0,3,6,2,5,1} = {4}; ', '4 − 4 = 0'] }
       ]
     });
   })();

@@ -110,6 +110,36 @@ test('amc8-2024 ink bundle registers all 25 items and verifies the Q4, Q16, and 
     'Q24 derives the overlap area as one half of (2h) times h');
 });
 
+// ---------- every year: handwritten math rows must not run two authored pieces together (pure Node, ink writer captured) ----------
+// The 2023 writer lays adjacent string parts out edge to edge. Two finished expressions authored as separate strings with no
+// separator therefore read as one run-on ("= 283a + n = 28", "(mod 7)0, 3, 6"). One-character connectors such as '−' or '=' are
+// deliberate token-by-token rows and are not joins.
+for (const year of YEARS) {
+  test('amc8-' + year + ' handwritten math rows never glue adjacent expressions together', () => {
+    const vm = require('node:vm');
+    const calls = [];
+    const win = { GFIELDInk2023: { write: (x, y, parts) => { calls.push(JSON.parse(JSON.stringify(parts))); return '<path d="M0 0L1 1"/>'; } } };
+    win.window = win;
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-amc8-' + year + '.js'), 'utf8'), win);
+    const registry = win['GFIELDProcess' + year], glued = [];
+    const endsOpen = /[\s+\-−×÷*\/=(\[{,;:→⇒<>≤≥≈≡∈∖·|∣^]$/, startsOpen = /^[\s+\-−×÷*\/=)\]},;:→⇒<>≤≥≈≡∈∖·|∣^²³%°]/;
+    for (let n = 1; n <= 25; n++) {
+      const render = registry[n], steps = render.stepCount;
+      for (let k = 1; k <= steps; k++) {
+        calls.length = 0;
+        render(k, 1, 0);
+        const parts = calls[calls.length - 1] || [];
+        for (let i = 1; i < parts.length; i++) {
+          const a = parts[i - 1], b = parts[i];
+          if (typeof a === 'string' && typeof b === 'string' && !endsOpen.test(a) && !startsOpen.test(b)) glued.push('q' + n + ' step ' + k + ': ' + JSON.stringify(a) + ' | ' + JSON.stringify(b));
+        }
+      }
+    }
+    assert.deepEqual(glued, [], 'adjacent expressions need a separator such as ", " "; " or " → "');
+  });
+}
+
 // ---------- browser fixture ----------
 let server, browser, base, baseHost;
 const external = [];

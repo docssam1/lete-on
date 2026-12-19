@@ -174,7 +174,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
       base: base,
       steps: [
         { marks: s1, math: ['21=4k+s ⇒ s≡1 (mod 4)'] },
-        { marks: s2, math: ['7 = 2a + 4b + s ⇒ s ≡ 1 (mod 2), s ≥ 1', 's₁ + s₂ + s₃ ≥ 3 × 1 = 3'] },
+        { marks: s2, math: ['7 = 2a + 4b + s ⇒ s ≡ 1 (mod 2), s ≥ 1 → ', 's₁ + s₂ + s₃ ≥ 3 × 1 = 3'] },
         { marks: s3, math: ['21 = 12 + 4 + 5'] }
       ]
     });

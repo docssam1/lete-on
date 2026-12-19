@@ -93,7 +93,7 @@
       prompt: ['24 cm 철사로 만들 수 있는 도형은?', 'Which shapes can the 24 cm wire form?', '这根24厘米的铁丝能围成哪些图形?'],
       base: base,
       steps: [
-        { marks: s1, math: ['6×5=30', '30>24'] },
+        { marks: s1, math: ['6×5=30, ', '30>24'] },
         { marks: s2, math: ['6²=36', '4×6=24'] },
         { marks: s3, math: ['6²+8²=10²', '6+8+10=24'] }
       ]

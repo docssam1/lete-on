@@ -631,7 +631,7 @@ steps:[
       prompt: ['숫자가 번갈아 나오는 다섯 자리 수 중 15의 배수의 개수', 'Count alternating five-digit numbers divisible by 15', '数字交替的五位数中，15的倍数有几个'],
       base: base,
       steps: [{ marks: s1, math: ['N = 5B5B5'] },
-              { marks: s2, math: ['15 + 2B ≡ 0 (mod 3)', 'B ∈ {0, 3, 6, 9}'] }]
+              { marks: s2, math: ['15 + 2B ≡ 0 (mod 3) → ', 'B ∈ {0, 3, 6, 9}'] }]
     });
   })();
 
@@ -722,8 +722,8 @@ steps:[
       prompt: ['P에서 Q까지 7번 이동하는 경로 수는?', 'Count 7-step paths from P to Q.', '从 P 到 Q 的 7 步路径有几条?'],
       base: base,
       steps: [
-        { marks: s1, math: ['P = 1', '1 , 1'] },
-        { marks: s2, math: ['3 = 1 + 2', '1 = 1 + 0'] },
+        { marks: s1, math: ['P = 1 → ', '1, 1'] },
+        { marks: s2, math: ['3 = 1 + 2, ', '1 = 1 + 0'] },
         { marks: s3, math: ['19 + 9 = 28'] }
       ]
     });

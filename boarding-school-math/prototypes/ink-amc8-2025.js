@@ -798,10 +798,10 @@ function dash(x1,y1,x2,y2,col,w){
       'There are 35 hooks. Count the possible numbers of coats if every gap, including both ends, has the same number of empty hooks.',
       '共有35个衣钩，若两端及外套之间每个空隙的空钩数都相同，求外套件数有多少种可能。'],
     base:base,
-    steps:[{marks:m1,math:['c ⇒ c+1','e, e, …, e (c+1)','c+1 = 6 (c=5)']},
-           {marks:m2,math:['c+e(c+1)=35','(c+1)(e+1)=36']},
+    steps:[{marks:m1,math:['c ⇒ c+1; ','e, e, …, e (c+1); ','c+1 = 6 (c=5)']},
+           {marks:m2,math:['c+e(c+1)=35 → ','(c+1)(e+1)=36']},
            {marks:m3,math:['c+1 ∈ {2,3,4,6,9,12,18}']},
-           {marks:m4,math:['c=1,2,3,5,8,11,17','7']}]});
+           {marks:m4,math:['c=1,2,3,5,8,11,17 → ','7']}]});
 })();
 
 /* ---------- 23 ---------- */
