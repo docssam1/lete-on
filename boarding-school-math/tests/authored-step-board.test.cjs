@@ -224,7 +224,13 @@ test('fallback uses quick draw and replay without advancing the authored step',a
 test('missing authored steps retain concept-only guidance, not a fake board',async t=>{
   const p=await browser.newPage({reducedMotion:'reduce'});t.after(()=>p.close());
   await p.goto(base+'/competition-paper-review.html?grade=9&program=amc10&year=2026&form=A&locale=en',{waitUntil:'networkidle'});
-  await p.evaluate(async()=>{const paper={program:'amc10',year:2026,form:'A'},pack=await fetch('./competition/paper-solutions/amc10-2026-a.json').then(r=>r.json());pack.items[0].versions.en.steps=[];GFIELDPaperTutor.sync(paper,pack,'en');});
+  // Fetch returns plain data only. Keeping the page-mutating sync() inside an async evaluate let Chromium collect the pending result promise (flaky "Resulting promise was garbage collected").
+  const paper={program:'amc10',year:2026,form:'A'};
+  const pack=await p.evaluate(()=>fetch('./competition/paper-solutions/amc10-2026-a.json').then(r=>r.json()));
+  pack.items[0].versions.en.steps=[];
+  await p.waitForFunction(()=>window.GFIELDPaperTutor&&document.getElementById('paper-tutor-open'));
+  await p.evaluate(([paper,pack])=>{GFIELDPaperTutor.sync(paper,pack,'en');},[paper,pack]);
+  await p.waitForFunction(()=>{const b=document.getElementById('paper-tutor-open');return b&&!b.hidden;});
   await p.locator('#paper-tutor-open').click();const d=p.locator('#paper-tutor[open]');assert.equal(await d.locator('.tutor-motion svg').count(),0);assert.equal(await d.locator('[data-action=next]').count(),0);
   await d.locator('[data-fold=ask] summary').click();await d.locator('[data-action=start]').click();assert.ok((await d.locator('.tutor-reply').textContent()).length>0);assert.equal(await d.locator('.tutor-motion svg').count(),0);
 });

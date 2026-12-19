@@ -58,7 +58,7 @@
         const tail = text(numbered[2], (depth || 0) + 1);
         if (!/[가-힣]/.test(tail)) return source.replace(trimmed, numbered[1] + tail);
       }
-      const counted = trimmed.match(/^(.+?) ([0-9]+(?:\.[0-9]+)?%?)$/);
+      const counted = trimmed.match(/^(.+?) ([0-9]+(?:\.[0-9]+)?%?|[0-9]+\/[0-9]+)$/);
       if (counted) {
         const label = text(counted[1], (depth || 0) + 1);
         if (!/[가-힣]/.test(label)) return source.replace(trimmed, label + " " + counted[2]);

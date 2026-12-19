@@ -960,6 +960,53 @@ test("AMC 10 and 12 show the report-constrained range for the selected A or B pa
   }
 });
 
+test("each competition has its own heading and AIME only exposes practice record settings", async function () {
+  const page = await browser.newPage();
+  try {
+    const contests = [
+      ["amc8", "", "AMC 8", 25, 40, 1, 0, 25],
+      ["amc10", "A", "AMC 10", 25, 75, 6, 1.5, 150],
+      ["amc12", "A", "AMC 12", 25, 75, 6, 1.5, 150],
+      ["aime", "I", "AIME", 15, 180, 1, 0, 15]
+    ];
+    for (const [program, form, title, itemCount, minutes, correct, blank, max] of contests) {
+      await page.goto(`${url}?grade=8&program=${program}&year=2026&form=${form}&locale=ko`);
+      const summary = page.locator("#review-extra-options > summary");
+      await summary.click();
+      assert.equal(await page.locator("#review-grade").isVisible(), program !== "aime");
+      assert.equal(await page.locator("#review-exam-date").isVisible(), true);
+      for (const [locale, heading, settings] of [
+        ["ko", `${title} 기출`, "풀이 기록 설정"],
+        ["en", `${title} past papers`, "Practice record settings"],
+        ["zh-Hans", `${title} 历年试题`, "练习记录设置"]
+      ]) {
+        await page.locator("[data-boarding-content-locale]").selectOption(locale);
+        assert.equal((await page.locator("#review-program-heading").textContent()).trim(), heading);
+        if (program === "aime") assert.equal((await summary.textContent()).trim(), settings);
+        const paperName = [2026, title, form].filter(Boolean).join(" ");
+        assert.equal(await page.locator("#original-exam-heading").textContent(), paperName);
+        const scoring = {
+          ko: `${itemCount}문항 · ${minutes}분 · 정답 ${correct}점 · 오답 0점 · 미응답 ${blank}점 · 만점 ${max}점`,
+          en: `${itemCount} questions · ${minutes} minutes · Correct ${correct} · Wrong 0 · Blank ${blank} · Max ${max}`,
+          "zh-Hans": `${itemCount} 题 · ${minutes} 分钟 · 答对 ${correct} · 答错 0 · 未作答 ${blank} · 满分 ${max}`
+        }[locale];
+        assert.equal(await page.locator("#original-exam-format").textContent(), scoring);
+      }
+    }
+    for (const [form, season] of [["B", "봄"], ["D", "가을"]]) {
+      await page.goto(`${url}?grade=8&program=amc10&year=2021&form=${form}&locale=ko`);
+      assert.equal(await page.locator("#original-exam-heading").textContent(), `2021 AMC 10 B · ${season}`);
+    }
+    for (const [form, includesAdjustment] of [["A", true], ["B", false]]) {
+      await page.goto(`${url}?grade=8&program=amc12&year=2025&form=${form}&locale=ko`);
+      const summary = await page.locator("#original-exam-format").textContent();
+      assert.equal(summary.includes("25번 전원 6점"), includesAdjustment);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("AIME review opens year/form archive, captures integer answers, and stays separate from roadmap diagnosis", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];

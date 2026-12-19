@@ -298,13 +298,14 @@
     const language = window.GFIELDContentI18n;
     const labels = kangarooLabels();
     const gradeText = reviewGradeLabel.firstChild;
+    const isAime = format?.id === "aime";
     if (paper) {
       reviewGradeLabel.hidden = true;
       gradeText.textContent = labels.grade;
       $("review-grade").setAttribute("aria-label", labels.grade);
     } else {
       if (reviewGradeLabel.parentElement !== reviewGradeHome) reviewGradeHome.prepend(reviewGradeLabel);
-      reviewGradeLabel.hidden = false;
+      reviewGradeLabel.hidden = isAime;
       gradeText.textContent = language?.text("학년별 비교") || "학년별 비교";
       $("review-grade").removeAttribute("aria-label");
     }
@@ -332,11 +333,14 @@
       button.setAttribute("aria-label", gradeName);
       button.setAttribute("aria-pressed", String(studentGrade === grade));
     });
-    setText("review-program-heading", paper ? "Math Kangaroo" : language?.text("AMC · AIME 기출") || "AMC · AIME 기출");
+    const archiveTitle = paperLibrary?.archiveFor(format?.id)?.title;
+    const pastPapersHeading = archiveTitle ? archiveTitle + " 기출" : "AMC · AIME 기출";
+    setText("review-program-heading", paper ? "Math Kangaroo" : language?.text(pastPapersHeading) || pastPapersHeading);
     setText("review-program-instructions", paper ? labels.instructions : language?.text("대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.") || "대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.");
     document.querySelector(".paper-library").hidden = Boolean(paper);
+    const settingsTitle = isAime ? "풀이 기록 설정" : "학년별 비교·풀이 기록 설정";
     document.querySelector("#review-extra-options > summary").textContent = paper ? labels.date
-      : language?.text("학년별 비교·풀이 기록 설정") || "학년별 비교·풀이 기록 설정";
+      : language?.text(settingsTitle) || settingsTitle;
     section.hidden = !paper;
     if (!paper) {
       const submit = document.querySelector(".review-form-actions button[type=submit]");
@@ -1449,7 +1453,8 @@
     setText("report-roadmap-note", result.level
       ? selectedFormat().id === "aime" ? "AIME 원본의 정답 수만 보여 줍니다. 학년별 순위·등급이나 AIME 자격 판단은 제공하지 않아요." : "원본 점수와 문항 구간은 이 시험지에서 확인한 실전 결과예요. 영역별 정답률은 직접 표시한 문항을 기준으로 읽어 주세요."
       : "문항 분류와 정답률은 학년 수준을 판정하지 않습니다.");
-    const reportTitle = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear}` : selectedFormat().title;
+    const reportTitle = kangarooPaper ? kangarooPaperTitle(kangarooPaper)
+      : paperLibrary?.paperTitle(selectedFormat().id, selectedYear, selectedForm) || selectedFormat().title;
     setText("report-title", `${reportTitle} · ${result.complete ? "전체 결과" : "입력한 결과"}`);
     const historicalName = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear} · ` : "";
     setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount - result.voidedCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다.${result.voidedCount ? ` 무효 ${result.voidedCount}문항은 분석에서 제외했습니다.` : ""} ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
