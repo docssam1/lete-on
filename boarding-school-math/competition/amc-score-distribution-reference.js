@@ -96,7 +96,7 @@
       "2025A": entry({ top1: 136.5, top2_5: 124.5, top5: 112.5, top10: 94.5, top25: 69, top50: 51, top75: 39, average: 57.12, standardDeviation: 25.86, students: 31600, schools: 1956, schoolYear: 2026, contestId: 81054 }),
       "2025B": entry({ top1: 133.5, top2_5: 120, top5: 105, top10: 87, top25: 66, top50: 51, top75: 42, average: 56.99, standardDeviation: 22.69, students: 25204, schools: 1715, schoolYear: 2026, contestId: 81055 }),
       "2026A": entry({ top1: 135, distinguishedHonorRoll: 112.5, top5: 99, top10: 78, top25: 57, top50: 42, highScore: 150, average: 62.39, standardDeviation: 25.95, students: 32786, schools: 2035, schoolYear: 2027, contestId: 134227 }),
-      "2026B": entry({ top1: 136.5, distinguishedHonorRoll: 112.5, top5: 97.5, top10: 70.5, top25: 51, top50: 39, highScore: 150, average: 57.33, standardDeviation: 26.40, students: 25692, schools: 1813, schoolYear: 2027, contestId: 134228 })
+      "2026B": entry({ top1: 136.5, distinguishedHonorRoll: 112.5, top5: 97.5, top10: 70.5, top25: 51, top50: 39, highScore: 150, average: 57.34, standardDeviation: 26.40, students: 25691, schools: 1813, schoolYear: 2027, contestId: 134228 })
     }),
     amc12: Object.freeze({
       "2000": entry({ average: 64.9, sourceLabel: "연도별 결과표 · 2차 자료 ↗", sourceNote: "연도별 통계 페이지에는 2000 AMC 12 전체 응시 평균 64.9로 기재되어 있고 MAA 공개 통계가 출처라고 설명합니다. 다만 페이지 자체가 제공 통계 파일을 옮긴 값 중 일부는 MAA 원보고서와 독립 대조하지 못했다고 밝힙니다. 평균 참고값만 표시하며 백분위·학년 규준으로 사용하지 않습니다.", sourceUrl: "https://mathgoldmedalist.com/competitions/amc-12", corroboratingSourceUrl: "https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6" }),
@@ -151,8 +151,8 @@
       "2024B": entry({ top1: 139.5, top2_5: 132, top5: 118.5, top10: 100.5, top25: 75, top50: 54, top75: 43.5, average: 61.72, standardDeviation: 26.32, students: 16522, schools: 1541, schoolYear: 2025, contestId: 53953 }),
       "2025A": entry({ top1: 150, top2_5: 141, top5: 127.5, top10: 106.5, top25: 78, top50: 55.5, top75: 45, average: 64.42, standardDeviation: 28.16, students: 20429, schools: 1838, schoolYear: 2026, contestId: 81057 }),
       "2025B": entry({ top1: 145.5, top2_5: 139.5, top5: 127.5, top10: 109.5, top25: 81, top50: 58.5, top75: 45, average: 65.96, standardDeviation: 28.66, students: 16432, schools: 1699, schoolYear: 2026, contestId: 81058 }),
-      "2026A": entry({ top1: 144, distinguishedHonorRoll: 123, top5: 105, top10: 78, top25: 52.5, top50: 39, highScore: 150, average: 60.97, standardDeviation: 29.62, students: 19490, schools: 1892, schoolYear: 2027, contestId: 134229 }),
-      "2026B": entry({ top1: 144, distinguishedHonorRoll: 121.5, top5: 105, top10: 78, top25: 51, top50: 37.5, highScore: 150, average: 60.49, standardDeviation: 29.76, students: 16421, schools: 1786, schoolYear: 2027, contestId: 134230 })
+      "2026A": entry({ top1: 144, distinguishedHonorRoll: 123, top5: 105, top10: 78, top25: 52.5, top50: 39, highScore: 150, average: 60.97, standardDeviation: 29.62, students: 19491, schools: 1892, schoolYear: 2027, contestId: 134229 }),
+      "2026B": entry({ top1: 144, distinguishedHonorRoll: 121.5, top5: 105, top10: 78, top25: 51, top50: 37.5, highScore: 150, average: 60.49, standardDeviation: 29.76, students: 16422, schools: 1786, schoolYear: 2027, contestId: 134230 })
     })
   });
   const bands = Object.freeze([

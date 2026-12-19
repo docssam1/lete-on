@@ -125,7 +125,7 @@ test("partial historical AMC count tables retain available comparisons without a
   }
 });
 
-test("2026 AMC 10 and 12 display attainable score ranges without implying a published distribution", async function () {
+test("2026 AMC 10 and 12 keep each published report separate from the attainable AIME score ranges", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
   try {
     for (const [program, correct, blank, low, high, cutoff] of [
@@ -141,7 +141,9 @@ test("2026 AMC 10 and 12 display attainable score ranges without implying a publ
         assert.equal(await page.locator("#amc-aime-attainable-below").textContent(), `0–${low}점`);
         assert.equal(await page.locator("#amc-aime-attainable-reached").textContent(), `${high}–150점`);
         assert.equal(await page.locator("#amc-aime-attainable-bands").isVisible(), true);
-        assert.equal(await page.locator(".paper-score-row").count(), 0);
+        const expectedTop25 = { amc10: { A: 57, B: 51 }, amc12: { A: 52.5, B: 51 } };
+        assert.equal(await page.locator('.paper-score-row[data-band="top25"]').getAttribute("data-threshold"), String(expectedTop25[program][form]));
+        assert.match(await page.locator(".paper-score-paper").textContent(), new RegExp(`2026 AMC ${program.slice(3)} ${form}`));
         assert.match(await page.locator("#amc-aime-cutoff-source").getAttribute("href"), /^https:\/\/maa\.org\//);
 
         await mark(page, correct, 25, blank + 1);
