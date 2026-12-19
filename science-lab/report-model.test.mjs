@@ -118,7 +118,7 @@ test('15실험 전부 보고서 설정(탐구 문제 또는 불편함·결과 �
   const s = reportCfg('seed', 'elem', 'nature'); assert.equal(s.obs.length, 4); assert.ok(!s.question, '자연관찰 양식에는 탐구 문제가 안 간다');
 });
 test('자연관찰 연습 세트: 보고서 설정·대회·표본 모듈이 갖춰져 있고, 빼는 칸은 양식에 있는 칸이다', () => {
-  assert.equal(OBSERVE_SETS.length, 10);
+  assert.equal(OBSERVE_SETS.length, 11);
   for (const S of OBSERVE_SETS) {
     assert.equal(S.unit.id, S.id); assert.ok(REPORTS[S.id]?.obs?.length, `${S.id} 설정`); assert.deepEqual(CONTEST_OF[S.id], ['nature'], S.id);
     assert.ok(['elem', 'mid'].includes(S.level) && REPORTS[S.id].level === S.level, `${S.id} 수준`);
@@ -220,4 +220,18 @@ test('줄기 세트: 예시 보고서 표·글의 굵기·껍질·둥근 줄 수
   assert.deepEqual(specs.map((s) => s.cm), ids.map((id) => st.MEAS[id].len));
   ids.forEach((id, i) => { const M = st.MEAS[id]; assert.ok(S.obs[i].text.includes(`굵기 ${M.d} cm`), `obs ${i} 굵기`); if (M.rings.length) assert.ok(S.obs[i].text.includes(`둥근 줄이 ${M.rings.length}개`), `obs ${i} 둥근 줄`); });
   assert.equal(S.tree.yes.items.join(), '①,②', '첫 기준(둥근 줄)으로 나무와 풀이 갈린다');
+});
+
+test('덩굴식물 세트: 예시 보고서 표의 물방울·휘는 정도가 표본 모듈(TRAITS)과 같고, 감는 방향이 ①과 ④에서 반대다', async () => {
+  const vn = await import('./scenes/specimens-vines.js'), { sampleFor } = await import('./data/observe-samples.js'), S = sampleFor('observe-vines');
+  const ids = ['twine', 'tendril', 'pad', 'hook', 'leaftip'];
+  assert.equal(S.table.length, ids.length);
+  S.table.forEach((row, i) => { const T = vn.TRAITS[ids[i]]; assert.equal(row[4], T.water === 'bead' ? '맺힘' : '퍼짐', `${row[0]} 물방울`); assert.equal(row[5], vn.FLEX_NAME[T.flex].slice(2), `${row[0]} 휘는 정도`); assert.ok(T.flex >= 1 && T.flex <= 4); });
+  ids.forEach((id, i) => { assert.ok(S.obs[i].text.includes(vn.FLEX_NAME[vn.TRAITS[id].flex]), `obs ${i} 휘는 정도`); assert.ok(S.obs[i].text.includes(vn.TRAITS[id].water === 'bead' ? '맺혔' : '퍼졌'), `obs ${i} 물방울`); });
+  const specs = vn.SPECIMENS.map((f) => f());
+  specs.forEach((sp) => { assert.ok(sp.notes.bend.includes(vn.FLEX_NAME[vn.TRAITS[sp.id].flex]), `${sp.no} 휘기 알림`); assert.equal(sp.notes.drop.includes('맺혔'), vn.TRAITS[sp.id].water === 'bead', `${sp.no} 물방울 알림`); });
+  assert.match(vn.TRAITS.twine.climb, /시계 반대/); assert.match(vn.TRAITS.hook.climb, /시계 방향/);
+  assert.match(S.obs[0].text, /시계 반대 방향/); assert.match(S.obs[3].text, /시계 방향/);
+  const bead = ids.filter((id) => vn.TRAITS[id].water === 'bead').map((id) => '①②③④⑤'[ids.indexOf(id)]);
+  assert.ok(S.extra[0].text.includes(`(${bead.join('·')})`), '물방울이 맺힌 잎 번호가 글과 같다');
 });
