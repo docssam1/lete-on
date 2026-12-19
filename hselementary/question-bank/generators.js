@@ -1723,27 +1723,366 @@
     return `<svg class="geometry-diagram source41-angle-five source41-angle-five-v${variant} ${source41AngleFiveVariantClass[variant] || ""}" viewBox="0 0 360 250" data-source41-angle-five-variant="${variant}" data-ray-origin="${origin[0].toFixed(1)},${origin[1].toFixed(1)}" data-ray-angles="${rays.map(angle => source41AngleFiveNormalize(angle).toFixed(3)).join(",")}" data-sector-angles="${sectors.map(angle => angle.toFixed(3)).join(",")}" data-target-angle="${targetAngle}" data-label-min-gap="${labelOutput.minimum.toFixed(2)}" ${attributes} aria-label="${aria}">${body}${labelOutput.markup}</svg>`;
   };
   const source41AngleFiveSourceAnchors = {
-    0: { large: 128, split: 44, answer: 142 },
+    0: { a: 128, b: 44, answer: 136 },
     2: { a: 30, rotation: 50, answer: 110 },
     3: { p: 24, c: 100, answer: 76 },
-    4: { t: 62, distractor: 56, answer: 146 },
+    4: { theta: 62, answer: 146 },
     5: { a: 45, b: 30, e: 110, answer: 125 },
     6: { outer: 30, inner: 45, answer: 165 },
     7: { shown: 58, answer: 32 },
     9: { gap: 30, answer: 105 },
     10: { gap: 25, answer: 80 }
   };
+  /* ---------- 접기 그림(개념탐구 5 · 예제 5-4 · Mission 5·6): 실제로 종이를 접은 좌표를 계산해 그린다 ----------
+     그림의 점은 모두 반사(접기)로 계산한다. 각 표시는 figure-kit.js 의 angleMark 로 그린다.
+     선은 data-seg 이름과 data-hidden(1=점선)을 달아 감사기(source-4-1-angle-5-audit.js)가 좌표에서 각을 다시 잰다. */
+  const source41FoldKit = () => {
+    if (!window.HSE_FIGURE_KIT && typeof require === "function") require("./figure-kit.js");
+    if (!window.HSE_FIGURE_KIT) throw new Error("figure-kit.js를 먼저 불러와야 합니다.");
+    return window.HSE_FIGURE_KIT;
+  };
+  const fv = {
+    add: (p, q) => [p[0] + q[0], p[1] + q[1]],
+    sub: (p, q) => [p[0] - q[0], p[1] - q[1]],
+    mul: (p, k) => [p[0] * k, p[1] * k],
+    dot: (p, q) => p[0] * q[0] + p[1] * q[1],
+    cross: (p, q) => p[0] * q[1] - p[1] * q[0],
+    len: p => Math.hypot(p[0], p[1]),
+    unit: p => { const n = Math.hypot(p[0], p[1]); return [p[0] / n, p[1] / n]; },
+    dir: degrees => [Math.cos(degrees * Math.PI / 180), -Math.sin(degrees * Math.PI / 180)],
+    deg: vector => ((Math.atan2(-vector[1], vector[0]) * 180 / Math.PI) % 360 + 360) % 360,
+    reflect: (point, origin, direction) => {
+      const along = fv.dot(fv.sub(point, origin), direction);
+      return fv.sub(fv.mul(fv.add(origin, fv.mul(direction, along)), 2), point);
+    },
+    meet: (p, d, q, e) => {
+      const denominator = fv.cross(d, e);
+      if (Math.abs(denominator) < 1e-12) return null;
+      return fv.add(p, fv.mul(d, fv.cross(fv.sub(q, p), e) / denominator));
+    },
+    area: polygon => polygon.reduce((sum, point, index) => {
+      const next = polygon[(index + 1) % polygon.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0) / 2
+  };
+  const foldInside = (point, polygon, margin = 1e-4) => {
+    const sign = fv.area(polygon) >= 0 ? 1 : -1;
+    return polygon.every((start, index) => {
+      const edge = fv.sub(polygon[(index + 1) % polygon.length], start);
+      return sign * fv.cross(edge, fv.sub(point, start)) > margin * fv.len(edge);
+    });
+  };
+  /* 선분을 위에 덮인 조각의 경계로 잘라, 덮인 구간은 hidden(점선), 아닌 구간은 보이는 선으로 나눈다 */
+  const foldParts = (start, end, covers = []) => {
+    const direction = fv.sub(end, start);
+    const stops = [0, 1];
+    for (const polygon of covers) {
+      polygon.forEach((a, index) => {
+        const edge = fv.sub(polygon[(index + 1) % polygon.length], a);
+        const denominator = fv.cross(direction, edge);
+        if (Math.abs(denominator) < 1e-12) return;
+        const between = fv.sub(a, start);
+        const t = fv.cross(between, edge) / denominator;
+        const u = fv.cross(between, direction) / denominator;
+        if (t > 1e-9 && t < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) stops.push(t);
+      });
+    }
+    stops.sort((x, y) => x - y);
+    const parts = [];
+    for (let index = 0; index < stops.length - 1; index += 1) {
+      if (stops[index + 1] - stops[index] < 1e-7) continue;
+      const mid = fv.add(start, fv.mul(direction, (stops[index] + stops[index + 1]) / 2));
+      const hidden = covers.some(polygon => foldInside(mid, polygon));
+      const a = fv.add(start, fv.mul(direction, stops[index]));
+      const b = fv.add(start, fv.mul(direction, stops[index + 1]));
+      const last = parts[parts.length - 1];
+      if (last && last.hidden === hidden) last.b = b; else parts.push({ a, b, hidden });
+    }
+    return parts;
+  };
+  /* 점들을 그림틀(가로 maxWidth·세로 maxHeight 안, 둘레 여백 margin = [왼, 위, 오른, 아래])에 맞추는 변환. 각도는 그대로(같은 비율) */
+  const foldFrame = (points, maxWidth, maxHeight, margin) => {
+    const xs = points.map(point => point[0]);
+    const ys = points.map(point => point[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const width = maxX - minX, height = maxY - minY;
+    const scale = Math.min((maxWidth - margin[0] - margin[2]) / width, (maxHeight - margin[1] - margin[3]) / height);
+    const viewWidth = Math.ceil(width * scale + margin[0] + margin[2]);
+    const viewHeight = Math.ceil(height * scale + margin[1] + margin[3]);
+    const offsetX = margin[0] + (viewWidth - margin[0] - margin[2] - width * scale) / 2;
+    const offsetY = margin[1] + (viewHeight - margin[1] - margin[3] - height * scale) / 2;
+    return { scale, view: [viewWidth, viewHeight], map: point => [(point[0] - minX) * scale + offsetX, (point[1] - minY) * scale + offsetY] };
+  };
+  const foldNumber = value => String(Math.round(value * 10) / 10);
+  const foldLineTag = (name, a, b, hidden) => `<line data-seg="${name}" data-hidden="${hidden ? 1 : 0}" x1="${foldNumber(a[0])}" y1="${foldNumber(a[1])}" x2="${foldNumber(b[0])}" y2="${foldNumber(b[1])}" style="${hidden ? "stroke:#333333;stroke-width:1.5;stroke-dasharray:4.5 3.5;stroke-linecap:butt" : "stroke:#222222;stroke-width:1.9;stroke-linecap:round"};fill:none"/>`;
+  /* 선 하나(이름)를 설계 좌표로 받아 화면 좌표(map)로 바꿔 그린다. hidden 이면 통째로 점선, covers 가 있으면 덮인 구간만 점선 */
+  const foldDraw = (map, name, a, b, { hidden = false, covers = [] } = {}) =>
+    (hidden ? [{ a, b, hidden: true }] : foldParts(a, b, covers)).map(part => foldLineTag(name, map(part.a), map(part.b), part.hidden)).join("");
+  const foldArrowHead = (tip, direction, size = 6.5) => {
+    const unit = fv.unit(direction);
+    const wing = turn => {
+      const c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180);
+      return [tip[0] - size * (unit[0] * c - unit[1] * s), tip[1] - size * (unit[0] * s + unit[1] * c)];
+    };
+    const first = wing(24), second = wing(-24);
+    return `<path d="M${foldNumber(tip[0])} ${foldNumber(tip[1])}L${foldNumber(first[0])} ${foldNumber(first[1])}L${foldNumber(second[0])} ${foldNumber(second[1])}Z" style="fill:#222222;stroke:none"/>`;
+  };
+  /* 꼭짓점 v 에서 반직선 p, q 사이의 각(value°) 표시. 호 방향은 반시계 한 가지로 고정해 figure-kit angleMark 에 맡긴다 */
+  const foldMarkDirections = (K, v, p, q, value) => {
+    const first = fv.deg(fv.sub(p, v)), second = fv.deg(fv.sub(q, v));
+    if (Math.abs(K.norm(second - first) - value) <= 1.5) return [first, second];
+    if (Math.abs(K.norm(first - second) - value) <= 1.5) return [second, first];
+    throw new Error(`각 표시 ${value}°가 그림의 두 변 사이 각과 다릅니다.`);
+  };
+  const foldMark = (K, v, p, q, value, label, options = {}) => {
+    const [from, to] = foldMarkDirections(K, v, p, q, value);
+    return K.angleMark({ v, from, to, label, font: /[㉠㉡]/.test(label) ? 14 : 12, ...options });
+  };
+  /* 숫자를 각 밖에 쓰고 가는 이음선(arrow 면 호 쪽에 짧은 화살촉)으로 호에 잇는다 */
+  const foldMarkOutside = (K, v, p, q, value, label, { at = null, r = 24, arrow = true, font = 12 } = {}) => {
+    const [from, to] = foldMarkDirections(K, v, p, q, value);
+    const middle = from + K.norm(to - from) / 2;
+    const bisector = fv.dir(middle);
+    const size = K.textSize(label, font);
+    let center = at;
+    if (!center) {
+      const extent = (size.w / 2) * Math.abs(bisector[0]) + (size.h / 2) * Math.abs(bisector[1]);
+      const distance = Math.max(K.fitDistance(size, from, to, 6), r + extent + 9);
+      center = fv.add(v, fv.mul(bisector, distance));
+    }
+    let leader = "";
+    const arcPoint = fv.add(v, fv.mul(bisector, r));
+    const toArc = fv.sub(arcPoint, center);
+    const length = fv.len(toArc);
+    if (length > 4) {
+      const unit = fv.unit(toArc);
+      const reach = Math.min((size.w / 2) / (Math.abs(unit[0]) || 1e-9), (size.h / 2) / (Math.abs(unit[1]) || 1e-9)) + 1.5;
+      if (length > reach + 3) {
+        const start = fv.add(center, fv.mul(unit, reach));
+        const end = arrow ? fv.sub(arcPoint, fv.mul(unit, 0.5)) : arcPoint;
+        leader = `<path d="M${foldNumber(start[0])} ${foldNumber(start[1])}L${foldNumber(end[0])} ${foldNumber(end[1])}" fill="none" stroke="#222" stroke-width=".8" stroke-linecap="round"/>${arrow ? foldArrowHead(end, unit, 5.5) : ""}`;
+      }
+    }
+    return K.angleMark({ v, from, to, label, font, r, labelAt: center }) + leader;
+  };
+  const foldTriangleIncircle = (a, b, c) => {
+    const sideA = fv.len(fv.sub(b, c)), sideB = fv.len(fv.sub(a, c)), sideC = fv.len(fv.sub(a, b));
+    const total = sideA + sideB + sideC;
+    const center = [(a[0] * sideA + b[0] * sideB + c[0] * sideC) / total, (a[1] * sideA + b[1] * sideB + c[1] * sideC) / total];
+    return { center, radius: 2 * Math.abs(fv.area([a, b, c])) / total };
+  };
+  /* 접는 방향을 보이는 굽은 화살표(접히는 조각 안쪽, 아래에서 위로) */
+  const foldBendArrow = (triangle, side) => {
+    const { center, radius } = foldTriangleIncircle(...triangle);
+    const k = radius;
+    const mirror = side === "right" ? -1 : 1;
+    const point = (x, y) => [center[0] + mirror * x * k, center[1] + y * k];
+    const start = point(-0.68, 0.52), control = point(0.46, 0.46), end = point(0.42, -0.68);
+    return `<path data-fold-arrow="${side}" d="M${foldNumber(start[0])} ${foldNumber(start[1])}Q${foldNumber(control[0])} ${foldNumber(control[1])} ${foldNumber(end[0])} ${foldNumber(end[1])}" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round"/>${foldArrowHead(end, fv.sub(end, control), 6.5)}`;
+  };
+  const foldRoot = ({ variant, view, points, attributes = "", aria, body }) =>
+    `<svg class="geometry-diagram source41-angle-five source41-angle-five-v${variant} source41-fold-figure" viewBox="0 0 ${view[0]} ${view[1]}" style="width:min(${view[0]}px,100%);aspect-ratio:${view[0]}/${view[1]}" data-source41-angle-five-variant="${variant}" data-fold-figure="1" data-fold-points='${JSON.stringify(points)}' ${attributes} role="img" aria-label="${aria}">${body}</svg>`;
+  const foldPointsJson = (points, map) => Object.fromEntries(Object.entries(points).map(([name, point]) => [name, map(point).map(value => Math.round(value * 10) / 10)]));
+  /* 개념탐구 5: 한 점에서 접은 선 네 개가 나는 직사각형. 오른쪽=펼친 그림, 왼쪽=그 접은 선대로 완전히 눌러 접은 모양 */
+  const source41FoldCreaseModel = ({ a, b, vx, vy, base }) => {
+    const width = 414, height = 273;
+    const V = [vx * width, vy * height];
+    const sectorAngles = [a, b, 180 - a, 180 - b];
+    const angles = [base + b + a, base + b, base, base - (180 - a)];
+    const dirs = angles.map(angle => fv.dir(angle));
+    const hits = dirs.map(direction => {
+      const tx = direction[0] > 0 ? (width - V[0]) / direction[0] : direction[0] < 0 ? -V[0] / direction[0] : Infinity;
+      const ty = direction[1] > 0 ? (height - V[1]) / direction[1] : direction[1] < 0 ? -V[1] / direction[1] : Infinity;
+      return tx < ty ? { point: fv.add(V, fv.mul(direction, tx)), side: direction[0] > 0 ? "right" : "left" } : { point: fv.add(V, fv.mul(direction, ty)), side: direction[1] > 0 ? "bottom" : "top" };
+    });
+    if (hits.map(hit => hit.side).join() !== "left,top,right,bottom") return null;
+    if (hits.some(hit => fv.len(fv.sub(hit.point, V)) < 52)) return null;
+    const norm = angle => ((angle % 360) + 360) % 360;
+    const corners = [[0, 0], [width, 0], [width, height], [0, height]];
+    const pieces = [0, 1, 2, 3].map(index => {
+      const inside = corners.map(corner => ({ corner, sweep: norm(angles[index] - fv.deg(fv.sub(corner, V))) }))
+        .filter(item => item.sweep > 1e-6 && item.sweep < sectorAngles[index] - 1e-6).sort((x, y) => x.sweep - y.sweep).map(item => item.corner);
+      return [V, hits[index].point, ...inside, hits[(index + 1) % 4].point];
+    });
+    const reflections = dirs.map(direction => point => fv.reflect(point, V, direction));
+    const transforms = [point => point, point => reflections[1](point), point => reflections[1](reflections[2](point)), point => reflections[0](point)];
+    const probe = [123.4, 57.9];
+    if (fv.len(fv.sub(reflections[1](reflections[2](reflections[3](probe))), reflections[0](probe))) > 1e-6) return null;
+    const folded = pieces.map((piece, index) => piece.map(transforms[index]));
+    /* 접은 선 하나(index)를 사이에 둔 두 조각(index-1, index) 사이에 다른 조각이 끼어들 수 없다 → 가능한 겹침 순서(아래→위)만 남긴다 */
+    const creaseProbes = [0, 1, 2, 3].map(index => fv.add(V, fv.mul(fv.unit(fv.sub(folded[index][1], V)), 5)));
+    const permutations = [];
+    const permute = (rest, chosen) => { if (!rest.length) permutations.push(chosen); rest.forEach((item, position) => permute([...rest.slice(0, position), ...rest.slice(position + 1)], [...chosen, item])); };
+    permute([0, 1, 2, 3], []);
+    const valid = permutations.filter(order => {
+      const position = piece => order.indexOf(piece);
+      return [0, 1, 2, 3].every(index => {
+        const first = position((index + 3) % 4), second = position(index);
+        return [0, 1, 2, 3].every(other => {
+          if (other === (index + 3) % 4 || other === index) return true;
+          if (!foldInside(creaseProbes[index], folded[other])) return true;
+          return !(position(other) > Math.min(first, second) && position(other) < Math.max(first, second));
+        });
+      });
+    });
+    if (!valid.length) return null;
+    const order = valid.find(candidate => candidate[3] === 0) || valid[0];
+    const flatBox = folded.flat();
+    const foldedX = flatBox.map(point => point[0]), foldedY = flatBox.map(point => point[1]);
+    const foldedWidth = Math.max(...foldedX) - Math.min(...foldedX), foldedHeight = Math.max(...foldedY) - Math.min(...foldedY);
+    if (foldedWidth > width * 1.32 || foldedHeight > height * 1.9) return null;
+    return { width, height, V, angles, dirs, hits, pieces, folded, order, validOrders: valid.length, foldedBox: [Math.min(...foldedX), Math.max(...foldedX), Math.min(...foldedY), Math.max(...foldedY)] };
+  };
   const source41AngleFiveDoubleFoldSvg = data => {
-    const origin = [180, 124];
-    const rays = [0, data.large, data.large + data.split, data.large + 90];
-    const sectors = [data.large, data.split, 90 - data.split, data.answerNumber];
-    const labels = [
-      source41AngleFiveLabel({ origin, start: rays[0], sector: sectors[0], radius: 69, text: `${data.large}°`, role: "large" }),
-      source41AngleFiveLabel({ origin, start: rays[1], sector: sectors[1], radius: 45, text: `${data.split}°`, role: "split" }),
-      source41AngleFiveLabel({ origin, start: rays[3], sector: sectors[3], radius: 82, text: "㉠", className: "source41-target-label", role: "target" })
-    ];
-    const body = `<rect x="52" y="26" width="256" height="194"/>${rays.map((angle, index) => source41AngleFiveRay(origin, angle, 103, `crease-${index + 1}`, "source41-fold-line", index)).join("")}${sectors.map((sector, index) => source41AngleFiveSectorArc(origin, rays[index], sector, [58, 38, 48, 70][index], ["large", "split", "right-complement", "target"][index], index === 3)).join("")}${source41AngleFiveRightMark(origin, rays[1], rays[3])}${source41AngleFiveFoldTick(origin, rays[1], 63, 1)}${source41AngleFiveFoldTick(origin, rays[2], 63, 2)}`;
-    return source41AngleFiveRoot({ variant: 0, origin, rays, sectors, targetAngle: data.answerNumber, labels, attributes: `data-large-angle="${data.large}" data-split-angle="${data.split}" data-right-sector="90"`, body, aria: "두 번 접은 직사각형의 네 실제 각" });
+    const K = source41FoldKit();
+    const model = source41FoldCreaseModel(data);
+    if (!model) throw new Error("접은 선 네 개가 의도한 변에 닿는 그림을 만들지 못했습니다.");
+    const { width, height, V, hits, folded, order } = model;
+    const gap = 78;
+    const shift = [-gap - model.foldedBox[1], height / 2 - (model.foldedBox[2] + model.foldedBox[3]) / 2];
+    const shiftPoint = point => fv.add(point, shift);
+    const allPoints = [[0, 0], [width, height], ...folded.flat().map(shiftPoint)];
+    const frame = foldFrame(allPoints, 560, 330, [18, 18, 18, 18]);
+    const m = frame.map;
+    const position = piece => order.indexOf(piece);
+    const mf = point => m(shiftPoint(point));
+    let lines = "";
+    for (let index = 0; index < 4; index += 1) {
+      const owners = [(index + 3) % 4, index];
+      const top = Math.max(...owners.map(position));
+      lines += foldDraw(mf, `fold-crease-${index + 1}`, V, folded[index][1], { covers: order.filter((_, rank) => rank > top).map(piece => folded[piece]) });
+      for (let edge = 1; edge < folded[index].length - 1; edge += 1) {
+        lines += foldDraw(mf, `fold-edge-${index + 1}-${edge}`, folded[index][edge], folded[index][edge + 1], { covers: order.filter((_, rank) => rank > position(index)).map(piece => folded[piece]) });
+      }
+    }
+    const rectangle = [[0, 0], [width, 0], [width, height], [0, height]];
+    ["unfold-top", "unfold-right", "unfold-bottom", "unfold-left"].forEach((name, index) => { lines += foldDraw(m, name, rectangle[index], rectangle[(index + 1) % 4]); });
+    hits.forEach((hit, index) => { lines += foldDraw(m, `unfold-crease-${index + 1}`, V, hit.point); });
+    const v = m(V), end = hits.map(hit => m(hit.point));
+    const marks = [
+      foldMark(K, v, end[0], end[1], data.a, `${data.a}°`, { r: 34 }),
+      foldMark(K, v, end[1], end[2], data.b, `${data.b}°`, { r: 34 }),
+      foldMark(K, v, end[2], end[3], 180 - data.a, "㉡", { arc: false, minD: 30 }),
+      foldMark(K, v, end[3], end[0], 180 - data.b, "㉠", { arc: false, minD: 30 })
+    ].join("");
+    const points = foldPointsJson({ V, c1: hits[0].point, c2: hits[1].point, c3: hits[2].point, c4: hits[3].point, TL: [0, 0], BR: [width, height] }, m);
+    points.foldedV = mf(V).map(value => Math.round(value * 10) / 10);
+    return foldRoot({ variant: 0, view: frame.view, points, attributes: `data-fold-a="${data.a}" data-fold-b="${data.b}" data-fold-order="${order.join("")}" data-target-angle="${data.answerNumber}"`, aria: "직사각형을 완전히 눌러 접은 모양과 접은 선을 따라 펼친 모양", body: `<g data-fold-lines>${lines}</g><g data-angle-marks>${marks}</g>` });
+  };
+
+  /* 예제 5-4: 정사각형을 중심을 지나는 선으로 접어 내린 모양 */
+  const source41FoldSquareGeometry = theta => {
+    const tangent = Math.tan(theta * Math.PI / 180);
+    const ry = (1 - 1 / tangent) / 2;
+    const TL = [0, 0], TR = [1, 0], BR = [1, 1], BL = [0, 1], R = [1, ry], L = [0, 1 - ry];
+    const direction = fv.unit(fv.sub(L, R));
+    const TLf = fv.reflect(TL, R, direction), TRf = fv.reflect(TR, R, direction);
+    const foldedEdge = fv.sub(TRf, TLf);
+    const Q = fv.meet(TLf, foldedEdge, R, [0, 1]);
+    const S = fv.meet(TLf, foldedEdge, BL, [1, 0]);
+    return { TL, TR, BR, BL, R, L, TLf, TRf, Q, S };
+  };
+  const source41AngleFiveFoldedSquareSvg = data => {
+    const K = source41FoldKit();
+    const g = source41FoldSquareGeometry(data.theta);
+    if (!(g.Q[1] > g.R[1] + 0.12 && g.Q[1] < 0.96 && g.S[0] > 0.04 && g.S[0] < 0.96)) throw new Error("접은 정사각형의 겹친 모양이 알맞지 않습니다.");
+    const frame = foldFrame([g.L, g.R, g.BL, g.BR, g.TLf, g.TRf, g.Q, g.S], 440, 330, [70, 20, 24, 20]);
+    const m = frame.map;
+    const piece = [g.L, g.TLf, g.TRf, g.R];
+    let lines = "";
+    const shade = `<polygon data-fold-shade="1" points="${[g.Q, g.BR, g.S].map(point => m(point).map(foldNumber).join(",")).join(" ")}" style="fill:#e4e4e4;stroke:none"/>`;
+    lines += foldDraw(m, "left-side", g.L, g.BL);
+    lines += foldDraw(m, "bottom", g.BL, g.BR, { covers: [piece] });
+    lines += foldDraw(m, "right-side", g.R, g.BR, { covers: [piece] });
+    lines += foldDraw(m, "fold-line", g.L, g.R);
+    lines += foldDraw(m, "folded-left", g.L, g.TLf);
+    lines += foldDraw(m, "folded-top", g.TLf, g.TRf);
+    lines += foldDraw(m, "folded-right", g.TRf, g.R);
+    const p = Object.fromEntries(Object.entries(g).map(([name, point]) => [name, m(point)]));
+    const marks = [
+      foldMark(K, p.R, p.BR, p.L, data.theta, `${data.theta}°`, { r: 30 }),
+      foldMarkOutside(K, p.L, p.BL, p.TLf, 180 - 2 * data.theta, `${180 - 2 * data.theta}°`, { at: [p.L[0] - 36, p.L[1] + 20], r: 20, arrow: false }),
+      foldMark(K, p.Q, p.R, p.TLf, data.answerNumber, "㉠", { r: 24 })
+    ].join("");
+    return foldRoot({ variant: 4, view: frame.view, points: foldPointsJson(g, m), attributes: `data-fold-theta="${data.theta}" data-target-angle="${data.answerNumber}"`, aria: "정사각형 종이를 접어 내린 모양", body: `${shade}<g data-fold-lines>${lines}</g><g data-angle-marks>${marks}</g>` });
+  };
+
+  /* Mission 5: 직사각형 양쪽을 아랫변의 한 점으로 접어 올린 모양 */
+  const source41FoldSideGeometry = ({ alpha, beta, rho }) => {
+    const tan = degrees => Math.tan(degrees * Math.PI / 180);
+    const TL = [0, 0], BL = [0, 1], P = [1 / tan(alpha), 1];
+    const W = P[0] + rho / tan(beta);
+    const TR = [W, 0], BR = [W, 1], R = [W, 1 - rho];
+    const A = fv.reflect(BL, TL, fv.unit(fv.sub(P, TL)));
+    const B = fv.reflect(BR, P, fv.unit(fv.sub(R, P)));
+    return { TL, TR, BL, BR, P, R, A, B };
+  };
+  const source41AngleFiveDoubleSideFoldSvg = data => {
+    const K = source41FoldKit();
+    const g = source41FoldSideGeometry(data);
+    const frame = foldFrame(Object.values(g), 460, 330, [22, 24, 22, 22]);
+    const m = frame.map;
+    const leftFlap = [g.TL, g.A, g.P], rightFlap = [g.P, g.B, g.R];
+    let lines = "";
+    lines += foldDraw(m, "left-side", g.TL, g.BL, { hidden: true });
+    lines += foldDraw(m, "bottom-left", g.BL, g.P, { hidden: true });
+    lines += foldDraw(m, "bottom-right", g.P, g.BR, { hidden: true });
+    lines += foldDraw(m, "right-lower", g.BR, g.R, { hidden: true });
+    lines += foldDraw(m, "crease-left", g.TL, g.P);
+    lines += foldDraw(m, "crease-right", g.P, g.R);
+    lines += foldDraw(m, "right-upper", g.R, g.TR);
+    lines += foldDraw(m, "top", g.TL, g.TR, { covers: [leftFlap, rightFlap] });
+    lines += foldDraw(m, "flap-left-1", g.TL, g.A);
+    lines += foldDraw(m, "flap-left-2", g.A, g.P);
+    lines += foldDraw(m, "flap-right-1", g.P, g.B);
+    lines += foldDraw(m, "flap-right-2", g.B, g.R);
+    const p = Object.fromEntries(Object.entries(g).map(([name, point]) => [name, m(point)]));
+    const arrows = foldBendArrow(leftFlap.map(point => m(point)), "left") + foldBendArrow(rightFlap.map(point => m(point)), "right");
+    const marks = [
+      foldMark(K, p.TL, p.BL, p.P, 90 - data.alpha, "㉠", { r: 26 }),
+      foldMark(K, p.R, p.BR, p.P, 90 - data.beta, "㉡", { r: 26 }),
+      foldMarkOutside(K, p.P, p.A, p.B, data.gap, `${data.gap}°`, { r: 30 })
+    ].join("");
+    return foldRoot({ variant: 9, view: frame.view, points: foldPointsJson(g, m), attributes: `data-fold-gap="${data.gap}" data-target-angle="${data.answerNumber}"`, aria: "직사각형 종이의 양쪽을 화살표 방향으로 접은 모양", body: `<g data-fold-lines>${lines}</g><g data-fold-arrows>${arrows}</g><g data-angle-marks>${marks}</g>` });
+  };
+
+  /* Mission 6: 긴 띠를 두 번 접은 모양 */
+  const source41FoldStripGeometry = ({ a, leftRatio, flapRatio }) => {
+    const tan = degrees => Math.tan(degrees * Math.PI / 180);
+    const T1 = [0, 0], TL = [-leftRatio, 0], BL = [-leftRatio, 1];
+    const X = [1 / tan(a), 1], B1 = [1 / tan(2 * a), 1];
+    const down = fv.dir(-2 * a), up = fv.dir(2 * a);
+    /* 띠의 끝은 띠 방향에 수직: X 쪽 가장자리 길이가 flapRatio, B1 쪽은 cot(2a)만큼 더 길다 */
+    const nearLength = flapRatio, farLength = flapRatio + 1 / tan(2 * a);
+    const F1 = fv.add(B1, fv.mul(down, farLength)), F2 = fv.add(X, fv.mul(down, nearLength));
+    const G1 = fv.add(B1, fv.mul(up, farLength)), G2 = fv.add(X, fv.mul(up, nearLength));
+    return { TL, BL, T1, B1, X, F1, F2, G1, G2 };
+  };
+  const source41AngleFiveTwiceFoldedRectangleSvg = data => {
+    const K = source41FoldKit();
+    const g = source41FoldStripGeometry(data);
+    const frame = foldFrame(Object.values(g), 460, 300, [24, 58, 24, 24]);
+    const m = frame.map;
+    const flap = [g.B1, g.X, g.G2, g.G1];
+    let lines = "";
+    lines += foldDraw(m, "strip-top", g.TL, g.T1);
+    lines += foldDraw(m, "strip-left", g.TL, g.BL);
+    lines += foldDraw(m, "strip-bottom", g.BL, g.X);
+    lines += foldDraw(m, "folded-edge", g.T1, g.B1);
+    lines += foldDraw(m, "fold-line", g.T1, g.X, { covers: [flap] });
+    lines += foldDraw(m, "before-left", g.B1, g.F1, { hidden: true });
+    lines += foldDraw(m, "before-end", g.F1, g.F2, { hidden: true });
+    lines += foldDraw(m, "before-right", g.F2, g.X, { hidden: true });
+    lines += foldDraw(m, "flap-left", g.B1, g.G1);
+    lines += foldDraw(m, "flap-end", g.G1, g.G2);
+    lines += foldDraw(m, "flap-right", g.G2, g.X);
+    const p = Object.fromEntries(Object.entries(g).map(([name, point]) => [name, m(point)]));
+    const unit = frame.scale;
+    const marks = [
+      foldMarkOutside(K, p.T1, p.B1, p.X, data.a, `${data.a}°`, { at: [p.T1[0] + 0.62 * unit, p.T1[1] - 0.2 * unit], r: Math.max(24, Math.min(40, 0.3 * unit)) }),
+      foldMark(K, p.B1, p.T1, p.G1, data.answerNumber, "㉠", { r: Math.max(22, Math.min(36, 0.22 * unit)) })
+    ].join("");
+    return foldRoot({ variant: 10, view: frame.view, points: foldPointsJson(g, m), attributes: `data-fold-a="${data.a}" data-target-angle="${data.answerNumber}"`, aria: "직사각형 모양의 종이를 두 번 접은 모양", body: `<g data-fold-lines>${lines}</g><g data-angle-marks>${marks}</g>` });
   };
   const source41AngleFiveRotatedRightTriangleSvg = data => {
     const origin = [138, 190];
@@ -1794,38 +2133,6 @@
     const body = `<polygon data-source-shape="original-fold-triangle" points="${source41PointsText([origin, cOrigin, pOrigin])}"/><polygon class="source41-turned-shape" data-source-shape="reflected-fold-triangle" points="${source41PointsText([origin, reflectedC, reflectedP])}"/>${source41AngleFiveRay(origin, 0, baseLength, "original-base", "", 0)}${source41AngleFiveRay(origin, triangleRay, sideLength, "original-triangle-side", "", 1, "main", 'data-reflection-pair="one" data-reflection-role="original"')}${source41AngleFiveRay(origin, creaseAngle, 174, "fold-axis", "source41-fold-line", 2, "main", 'data-fold-axis="vertical" data-reflection-axis="90" data-reflection-pair="one" data-reflection-role="crease"')}${source41AngleFiveRay(origin, reflectedRay, sideLength, "reflected-triangle-side", "source41-reflected-line", 3, "main", 'data-reflection-pair="one" data-reflection-role="reflected"')}${source41AngleFiveRay(origin, 180, baseLength, "base-extension", "source41-extension-line", 4)}${source41AngleFiveRay(cOrigin, 0, exteriorLength, "c-angle-extension", "source41-extension-line", 5, "helper")}${source41AngleFiveSectorArc(pOrigin, 360 - data.first, data.p, pArcRadius, "p-given")}${source41AngleFiveSectorArc(cOrigin, 0, data.c, 18, "c-given")}${source41AngleFiveSectorArc(origin, triangleRay, data.first, 31, "first", true)}${source41AngleFiveSectorArc(origin, triangleRay, data.second, 56, "second", true)}${source41AngleFiveEqualMark(origin, triangleRay, halfSecond, 44, 1)}${source41AngleFiveEqualMark(origin, creaseAngle, halfSecond, 44, 2)}${source41AngleFiveFoldTick(origin, creaseAngle, 68, 1)}`;
     return source41AngleFiveRoot({ variant: 3, origin, rays, sectors: [data.c, data.p, data.first, data.second], targetAngle: data.answerNumber, labels, attributes: `data-p="${data.p}" data-crossing-angle="${data.c}" data-first-angle="${data.first}" data-reflected-angle="${data.second}" data-target-difference="${data.answerNumber}" data-fold-axis="90"`, body, aria: "서로 다른 꼭짓점의 각과 접은 뒤 대칭인 삼각형의 각" });
   };
-  const source41AngleFiveFoldedSquareSvg = data => {
-    const origin = [170, 132];
-    const rays = [0, data.t, 2 * data.t, 2 * data.t + 90];
-    const sectors = [data.t, data.t, 90, data.answerNumber, data.distractor];
-    const square = [[72, 32], [268, 32], [268, 228], [72, 228]];
-    const squareEdgeLength = angle => {
-      const radians = source41AngleFiveNormalize(angle) * Math.PI / 180;
-      const dx = Math.cos(radians);
-      const dy = -Math.sin(radians);
-      const horizontal = dx > 0 ? (268 - origin[0]) / dx : (72 - origin[0]) / dx;
-      const vertical = dy > 0 ? (228 - origin[1]) / dy : (32 - origin[1]) / dy;
-      return Math.min(horizontal, vertical) * 0.92;
-    };
-    const rightFold = source41AngleFivePoint(origin, rays[0], squareEdgeLength(rays[0]));
-    const leftFold = source41AngleFivePoint(origin, rays[1], squareEdgeLength(rays[1]));
-    const upperFold = source41AngleFivePoint(origin, rays[2], squareEdgeLength(rays[2]));
-    const lowerFold = source41AngleFivePoint(origin, rays[3], squareEdgeLength(rays[3]));
-    const firstFoldedPiece = [origin, rightFold, leftFold];
-    const secondFoldedPiece = [origin, upperFold, lowerFold];
-    const distractorOrigin = square[3];
-    const distractorRay = 90 - data.distractor;
-    const distractorLength = 66;
-    const distractorVertical = source41AngleFivePoint(distractorOrigin, 90, distractorLength);
-    const distractorDiagonal = source41AngleFivePoint(distractorOrigin, distractorRay, distractorLength);
-    const labels = [
-      source41AngleFiveLabel({ origin, start: rays[0], sector: data.t, radius: 45, text: `${data.t}°`, role: "fold-one" }),
-      source41AngleFiveLabel({ origin: distractorOrigin, start: distractorRay, sector: data.distractor, radius: 28, text: `${data.distractor}°`, role: "distractor" }),
-      source41AngleFiveLabel({ origin, start: rays[3], sector: data.answerNumber, radius: 84, text: "㉠", className: "source41-target-label", role: "target" })
-    ];
-    const body = `<rect data-source-shape="square" x="72" y="32" width="196" height="196"/><polygon class="source41-turned-shape" data-source-shape="first-folded-square-piece" points="${source41PointsText(firstFoldedPiece)}"/><polygon class="source41-turned-shape" data-source-shape="second-folded-square-piece" points="${source41PointsText(secondFoldedPiece)}"/><polygon class="source41-turned-shape" data-source-shape="distractor-folded-corner" points="${source41PointsText([distractorOrigin, distractorVertical, distractorDiagonal])}"/>${rays.map((angle, index) => source41AngleFiveRay(origin, angle, [96, 112, 102, 108][index], ["square-edge", "first-crease", "second-crease", "square-right-edge"][index], index === 1 || index === 2 ? "source41-fold-line" : "", index, "main", index === 1 || index === 2 ? `data-fold-stage="${index}"` : "")).join("")}${source41AngleFiveRay(distractorOrigin, 90, distractorLength, "distractor-square-edge", "", 0, "helper")}${source41AngleFiveRay(distractorOrigin, distractorRay, distractorLength, "distractor-folded-edge", "source41-reflected-line", 1, "helper")}${source41AngleFiveSectorArc(distractorOrigin, distractorRay, data.distractor, 22, "distractor")}${source41AngleFiveSectorArc(origin, rays[0], data.t, 35, "fold-one")}${source41AngleFiveSectorArc(origin, rays[1], data.t, 55, "fold-two")}${source41AngleFiveSectorArc(origin, rays[2], 90, 43, "right")}${source41AngleFiveSectorArc(origin, rays[3], data.answerNumber, 72, "target", true)}${source41AngleFiveRightMark(origin, rays[2], rays[3])}${source41AngleFiveEqualMark(origin, rays[0], data.t, 26, 1)}${source41AngleFiveEqualMark(origin, rays[1], data.t, 26, 2)}${source41AngleFiveFoldTick(origin, rays[1], 72, 1)}${source41AngleFiveFoldTick(origin, rays[2], 72, 2)}`;
-    return source41AngleFiveRoot({ variant: 4, origin, rays, sectors, targetAngle: data.answerNumber, labels, attributes: `data-fold-angle="${data.t}" data-distractor-angle="${data.distractor}" data-right-sector="90" data-original-shape="square"`, body, aria: "정사각형을 접어 다른 꼭짓점의 각과 같은 두 각, 직각을 살펴 큰 각을 구하는 그림" });
-  };
   const source41AngleFiveOverlapRightTrianglesSvg = data => {
     const origin = [220, 210];
     const targetRay = data.answerNumber;
@@ -1871,52 +2178,6 @@
     ];
     const body = `${source41AngleFiveArrowDefinition()}<polygon data-shape="right-triangle" points="${source41PointsText([origin, base, top])}"/><line class="source41-reflected-line" data-ray-role="turned-side" data-ray-group="main" data-ray-index="1" data-ray-angle="${data.answerNumber.toFixed(3)}" x1="${origin[0]}" y1="${origin[1]}" x2="${turned[0].toFixed(1)}" y2="${turned[1].toFixed(1)}"/>${source41AngleFiveRay(origin, 0, 112, "base", "", 0)}${source41AngleFiveRay(origin, 90, 112, "upright", "", 2)}${source41AngleFiveSectorArc(origin, 0, data.answerNumber, 68, "target", true)}${source41AngleFiveSectorArc(origin, data.answerNumber, data.shown, 38, "shown")}${source41AngleFiveRightMark(origin, 0, 90)}<path class="source41-rotation-arrow" data-rotation-arrow="true" d="M${source41AngleFivePointText(source41AngleFivePoint(origin, 0, 102))} A102 102 0 0 0 ${source41AngleFivePointText(source41AngleFivePoint(origin, data.answerNumber, 102))}"/>`;
     return source41AngleFiveRoot({ variant: 7, origin, rays, sectors: [data.answerNumber, data.shown], targetAngle: data.answerNumber, labels, attributes: `data-shown-angle="${data.shown}" data-right-angle="90"`, body, aria: "직각삼각형 안에서 실제로 돌린 변" });
-  };
-  const source41AngleFiveDoubleSideFoldSvg = data => {
-    const origin = [180, 208];
-    const sideOffset = 112;
-    const leftCrease = 90 + data.leftCornerAngle;
-    const rightCrease = 90 - data.rightCornerAngle;
-    const leftFoldedEdge = 2 * data.leftCornerAngle;
-    const rightFoldedEdge = 180 - 2 * data.rightCornerAngle;
-    const leftLength = sideOffset / -Math.cos(leftCrease * Math.PI / 180);
-    const rightLength = sideOffset / Math.cos(rightCrease * Math.PI / 180);
-    const leftCorner = source41AngleFivePoint(origin, leftCrease, leftLength);
-    const rightCorner = source41AngleFivePoint(origin, rightCrease, rightLength);
-    const leftCornerRay = 270 + data.leftCornerAngle;
-    const rightCornerRay = 270 - data.rightCornerAngle;
-    const leftFoldSector = 90 - data.leftCornerAngle;
-    const rightFoldSector = 90 - data.rightCornerAngle;
-    const rays = [leftCrease, rightCrease, leftFoldedEdge, rightFoldedEdge];
-    const labels = [
-      source41AngleFiveLabel({ origin: leftCorner, start: 270, sector: data.leftCornerAngle, radius: 36, text: "㉠", className: "source41-target-label", role: "left-corner" }),
-      source41AngleFiveLabel({ origin: rightCorner, start: rightCornerRay, sector: data.rightCornerAngle, radius: 36, text: "㉡", className: "source41-target-label", role: "right-corner" }),
-      source41AngleFiveLabel({ origin, start: rightFoldedEdge, sector: data.gap, radius: 39, text: `${data.gap}°`, role: "central-gap" })
-    ];
-    const body = `<rect data-source-shape="original-rectangle" x="54" y="36" width="252" height="180"/>${source41AngleFiveRay(origin, 180, 112, "original-left-edge", "source41-extension-line", 0, "original", 'data-reflection-pair="left" data-reflection-role="original"')}${source41AngleFiveRay(origin, 0, 112, "original-right-edge", "source41-extension-line", 1, "original", 'data-reflection-pair="right" data-reflection-role="original"')}${source41AngleFiveRay(origin, leftCrease, leftLength, "left-fold", "source41-fold-line", 0, "main", 'data-fold-side="left" data-reflection-pair="left" data-reflection-role="crease"')}${source41AngleFiveRay(origin, rightCrease, rightLength, "right-fold", "source41-fold-line", 1, "main", 'data-fold-side="right" data-reflection-pair="right" data-reflection-role="crease"')}${source41AngleFiveRay(origin, leftFoldedEdge, 104, "left-reflected-edge", "source41-reflected-line", 2, "main", 'data-reflection="left" data-reflection-pair="left" data-reflection-role="reflected"')}${source41AngleFiveRay(origin, rightFoldedEdge, 104, "right-reflected-edge", "source41-reflected-line", 3, "main", 'data-reflection="right" data-reflection-pair="right" data-reflection-role="reflected"')}${source41AngleFiveRay(leftCorner, 270, Math.max(34, 216 - leftCorner[1]), "left-vertical-edge", "", 0, "left")}${source41AngleFiveRay(leftCorner, leftCornerRay, leftLength, "left-corner-to-center", "", 1, "left")}${source41AngleFiveRay(rightCorner, rightCornerRay, rightLength, "right-corner-to-center", "", 0, "right")}${source41AngleFiveRay(rightCorner, 270, Math.max(34, 216 - rightCorner[1]), "right-vertical-edge", "", 1, "right")}${source41AngleFiveSectorArc(leftCorner, 270, data.leftCornerAngle, 28, "left-corner", true)}${source41AngleFiveSectorArc(rightCorner, rightCornerRay, data.rightCornerAngle, 28, "right-corner", true)}${source41AngleFiveSectorArc(origin, rightFoldedEdge, data.gap, 30, "central-gap", false, 'data-gap-role="reflected-edge-gap"')}${source41AngleFiveEqualMark(origin, leftCrease, leftFoldSector, 46, 1)}${source41AngleFiveEqualMark(origin, leftFoldedEdge, leftFoldSector, 33, 1)}${source41AngleFiveEqualMark(origin, 0, rightFoldSector, 46, 2)}${source41AngleFiveEqualMark(origin, rightCrease, rightFoldSector, 33, 2)}${source41AngleFiveFoldTick(origin, leftCrease, 66, 1)}${source41AngleFiveFoldTick(origin, rightCrease, 66, 2)}`;
-    return source41AngleFiveRoot({ variant: 9, origin, rays, sectors: [data.leftCornerAngle, data.rightCornerAngle, data.gap, data.answerNumber], targetAngle: data.answerNumber, labels, attributes: `data-central-gap="${data.gap}" data-half-gap="${data.halfGap}" data-left-corner-angle="${data.leftCornerAngle}" data-right-corner-angle="${data.rightCornerAngle}" data-target-sum="${data.answerNumber}" data-gap-role="reflected-edge-gap"`, body, aria: "직사각형 양쪽을 접은 뒤 생긴 두 선 사이의 중앙 각과 두 모서리각" });
-  };
-  const source41AngleFiveTwiceFoldedRectangleSvg = data => {
-    const origin = [254, 164];
-    const rays = [0, data.gap, 2 * data.gap, 3 * data.gap, 4 * data.gap, 180];
-    const firstPiecePoints = [
-      origin,
-      source41AngleFivePoint(origin, rays[0], 84),
-      source41AngleFivePoint(origin, rays[2], 84),
-      source41AngleFivePoint(origin, rays[1], 56)
-    ];
-    const secondPiecePoints = [
-      origin,
-      source41AngleFivePoint(origin, rays[2], 84),
-      source41AngleFivePoint(origin, rays[4], 84),
-      source41AngleFivePoint(origin, rays[3], 56)
-    ];
-    const labels = [
-      source41AngleFiveLabel({ origin, start: 0, sector: data.gap, radius: 43, text: `${data.gap}°`, role: "shown-sector" }),
-      source41AngleFiveLabel({ origin, start: 4 * data.gap, sector: data.answerNumber, radius: 84, text: "㉠", className: "source41-target-label", role: "target" })
-    ];
-    const body = `<rect data-source-shape="rectangle" data-fold-role="original" x="38" y="34" width="164" height="174"/><line class="source41-fold-line" data-fold-role="crease" data-fold-stage="one" x1="94" y1="34" x2="94" y2="208"/><line class="source41-fold-line" data-fold-role="crease" data-fold-stage="two" x1="150" y1="34" x2="150" y2="208"/><polygon class="source41-turned-shape" data-source-shape="folded-piece" data-fold-role="folded-piece" data-fold-stage="one" points="${source41PointsText(firstPiecePoints)}"/><polygon class="source41-turned-shape" data-source-shape="folded-piece" data-fold-role="folded-piece" data-fold-stage="two" points="${source41PointsText(secondPiecePoints)}"/><line class="source41-extension-line" data-fold-role="original-outline" x1="${firstPiecePoints[1][0].toFixed(1)}" y1="${firstPiecePoints[1][1].toFixed(1)}" x2="${firstPiecePoints[3][0].toFixed(1)}" y2="${firstPiecePoints[3][1].toFixed(1)}"/><line class="source41-extension-line" data-fold-role="original-outline" x1="${secondPiecePoints[2][0].toFixed(1)}" y1="${secondPiecePoints[2][1].toFixed(1)}" x2="${secondPiecePoints[3][0].toFixed(1)}" y2="${secondPiecePoints[3][1].toFixed(1)}"/>${rays.slice(0, 5).map((angle, index) => source41AngleFiveRay(origin, angle, 84, `fold-${index + 1}`, "source41-fold-line", index, "main", `data-fold-role="folded-angle" data-fold-stage="${index + 1}"`)).join("")}${source41AngleFiveRay(origin, 180, 98, "straight-end", "", 5)}${[0, 1, 2, 3].map(index => source41AngleFiveSectorArc(origin, rays[index], data.gap, 24 + index * 8, `equal-${index + 1}`)).join("")}${source41AngleFiveSectorArc(origin, 4 * data.gap, data.answerNumber, 66, "target", true)}${[0, 1, 2, 3].map(index => source41AngleFiveEqualMark(origin, rays[index], data.gap, 17 + index * 6, index + 1)).join("")}${source41AngleFiveFoldTick(origin, rays[1], 58, 1)}${source41AngleFiveFoldTick(origin, rays[3], 58, 2)}`;
-    return source41AngleFiveRoot({ variant: 10, origin, rays, sectors: [data.gap, data.gap, data.gap, data.gap, data.answerNumber], targetAngle: data.answerNumber, labels, attributes: `data-shown-sector="${data.gap}" data-equal-sector-count="4" data-fold-role="twice-folded-rectangle"`, body, aria: "직사각형을 두 번 접은 전후 조각과 점선에서 가운데 각을 구하는 그림" });
   };
   const source41AngleSixNormalize = angle => ((angle % 360) + 360) % 360;
   const source41AngleSixTimeData = (hour, minute) => {
@@ -9170,15 +9431,20 @@
       const gridPick = (minimum, maximum, step = 1) => pick(rng, Array.from({ length: Math.floor((maximum - minimum) / step) + 1 }, (_, index) => minimum + index * step));
 
       if (variant === 0) {
-        const large = gridPick([118, 112, 106][level], [136, 146, 154][level], 2);
-        const split = gridPick([34, 28, 20][level], [54, 60, 68][level], 2);
-        const answerNumber = 270 - large;
-        if (answerNumber <= 0 || answerNumber >= 180) throw new Error("두 번 접은 직사각형의 각이 알맞은 범위를 벗어났습니다.");
-        const payload = { variant, level, large, split, rightSector: 90, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[0], complexity: (level + 1) * 1000 + Math.abs(large - 128) + split };
+        let selected = null;
+        for (let attempt = 0; attempt < 400 && !selected; attempt += 1) {
+          const a = gridPick([120, 118, 116][level], [136, 138, 140][level], 1);
+          const b = gridPick([40, 38, 36][level], [50, 53, 56][level], 1);
+          const layout = { vx: int(rng, 34, 48) / 100, vy: int(rng, 54, 70) / 100, base: int(rng, 2, 9) };
+          if (source41FoldCreaseModel({ a, b, ...layout })) selected = { a, b, ...layout };
+        }
+        if (!selected) throw new Error("완전히 눌러 접은 모양과 펼친 모양을 함께 만들지 못했습니다.");
+        const answerNumber = 180 - selected.b;
+        const payload = { variant, level, a: selected.a, b: selected.b, rightAngle: 180 - selected.a, answerNumber, vx: selected.vx, vy: selected.vy, base: selected.base, sourceAnchor: source41AngleFiveSourceAnchors[0], complexity: (level + 1) * 1000 + Math.abs(selected.a - 128) + selected.b };
         const answer = String(answerNumber);
         const evidence = source41Evidence("two-fold-rectangle-crease-angle", payload, answer);
-        const prompt = `직사각형을 두 번 접었다가 펼쳤습니다. 접은 선 사이의 한 각은 ${split}°이고, 다른 곳에는 직각이 표시되어 있습니다. 가운데의 큰 각이 ${large}°일 때 ㉠의 크기를 구하세요.${source41AngleFiveDoubleFoldSvg(payload)}${evidence}`;
-        const solution = `한 점 둘레의 각의 합은 360°입니다. 큰 각 ${large}°와 그림에 표시된 직각 90°를 빼면 ㉠입니다. 따라서 ㉠=360-${large}-90=${answer}°입니다.`;
+        const prompt = `다음 그림에서 왼쪽 그림은 직사각형 종이를 완전히 눌러 접은 모양이고 오른쪽 그림은 접은 선에 따라 펼쳐 놓은 모양입니다. 각 ㉠의 크기는 몇 도인가요?${source41AngleFiveDoubleFoldSvg(payload)}${evidence}`;
+        const solution = `종이를 완전히 눌러 접으면 한 점에 모인 네 각 가운데 서로 마주 보는 두 각(하나 건너 있는 두 각)의 합이 180°가 됩니다. ㉠은 ${selected.b}°와 마주 보는 각이므로 ㉠=180-${selected.b}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -9212,15 +9478,13 @@
       }
 
       if (variant === 4) {
-        const t = gridPick([52, 46, 38][level], [72, 76, 82][level], 2);
-        const distractor = gridPick([44, 38, 30][level], [64, 70, 80][level], 2);
-        const answerNumber = 360 - 90 - 2 * t;
-        if (answerNumber <= 30 || answerNumber >= 200) throw new Error("접은 정사각형의 큰 각을 만들지 못했습니다.");
-        const payload = { variant, level, t, distractor, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[4], complexity: (level + 1) * 1000 + t * 3 + distractor };
+        const theta = gridPick([56, 54, 50][level], [66, 70, 72][level], 1);
+        const answerNumber = 270 - 2 * theta;
+        const payload = { variant, level, theta, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[4], complexity: (level + 1) * 1000 + theta * 3 };
         const answer = String(answerNumber);
         const evidence = source41Evidence("folded-square-reflex-angle", payload, answer);
-        const prompt = `정사각형을 접었습니다. 왼쪽의 다른 접힌 모서리에는 ${distractor}°가 표시되어 있고, 목표 꼭짓점에서 같은 표시가 있는 두 각 중 한 각은 ${t}°입니다. 직각 표시를 이용하여 ㉠의 크기를 구하세요.${source41AngleFiveFoldedSquareSvg(payload)}${evidence}`;
-        const solution = `왼쪽의 ${distractor}°는 다른 꼭짓점에 있는 각입니다. ㉠이 있는 점 둘레의 각의 합 360°에서 직각 90°와 같은 두 각 ${t}°를 빼면 됩니다. 따라서 ㉠=360-90-2×${t}=${answer}°입니다.`;
+        const prompt = `다음 그림은 정사각형 모양의 종이를 접은 것입니다. 각 ㉠의 크기는 몇 도인가요?${source41AngleFiveFoldedSquareSvg(payload)}${evidence}`;
+        const solution = `접은 선과 오른쪽 변이 이루는 각이 ${theta}°이므로 접힌 모서리와 오른쪽 변이 이루는 각은 180-2×${theta}=${180 - 2 * theta}°입니다. 접힌 모서리의 각은 90°이므로 ㉠ 옆의 작은 각은 90-${180 - 2 * theta}=${2 * theta - 90}°이고, ㉠=180-${2 * theta - 90}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -9270,30 +9534,35 @@
       }
 
       if (variant === 9) {
-        const gap = gridPick([22, 18, 14][level], [42, 46, 52][level], 2);
-        const halfGap = gap / 2;
-        const answerNumber = 90 + halfGap;
-        const leftMinimum = Math.max([42, 38, 34][level], answerNumber - 72);
-        const leftMaximum = Math.min([58, 62, 66][level], answerNumber - 30);
-        const leftCornerAngle = gridPick(leftMinimum, leftMaximum, 2);
-        const rightCornerAngle = answerNumber - leftCornerAngle;
-        if (rightCornerAngle < 30 || rightCornerAngle > 72) throw new Error("양쪽 접기의 두 모서리각을 읽기 좋게 만들지 못했습니다.");
-        const payload = { variant, level, gap, halfGap, leftCornerAngle, rightCornerAngle, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[9], complexity: (level + 1) * 1000 + gap * 5 + Math.abs(leftCornerAngle - rightCornerAngle) };
+        let selected = null;
+        for (let attempt = 0; attempt < 400 && !selected; attempt += 1) {
+          const gap = gridPick([26, 22, 20][level], [38, 44, 50][level], 2);
+          const half = 90 - gap / 2;
+          const alpha = int(rng, Math.max(25, half - 50), Math.min(50, half - 25));
+          const beta = half - alpha;
+          const rho = int(rng, 38, 70) / 100;
+          const width = 1 / Math.tan(alpha * Math.PI / 180) + rho / Math.tan(beta * Math.PI / 180);
+          if (beta < 25 || beta > 50 || width > 3.3) continue;
+          selected = { gap, alpha, beta, rho };
+        }
+        if (!selected) throw new Error("양쪽 접기의 두 접은 각을 읽기 좋게 만들지 못했습니다.");
+        const answerNumber = 90 + selected.gap / 2;
+        const payload = { variant, level, ...selected, halfGap: selected.gap / 2, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[9], complexity: (level + 1) * 1000 + selected.gap * 5 + Math.abs(selected.alpha - selected.beta) };
         const answer = String(answerNumber);
         const evidence = source41Evidence("double-side-rectangle-fold-sum", payload, answer);
-        const prompt = `직사각형의 양쪽을 안으로 접었습니다. 아래 중앙에서 접힌 뒤 생긴 두 선 사이의 각은 ${gap}°입니다. 왼쪽 모서리의 ㉠과 오른쪽 모서리의 ㉡의 합을 구하세요.${source41AngleFiveDoubleSideFoldSvg(payload)}${evidence}`;
-        const solution = `접은 선에서는 접기 전의 선과 접힌 뒤의 선이 이루는 두 각의 크기가 같습니다. 양쪽 직각을 함께 보면 ㉠+㉡은 90°에 가운데 각의 절반을 더한 값입니다. 따라서 ㉠+㉡=90+${gap}÷2=90+${halfGap}=${answer}°입니다.`;
+        const prompt = `다음 그림은 직사각형 모양의 종이를 화살표 방향으로 접은 것입니다. 각 ㉠과 ㉡의 크기의 합을 구하세요.${source41AngleFiveDoubleSideFoldSvg(payload)}${evidence}`;
+        const solution = `접은 선을 기준으로 접기 전의 각과 접은 뒤의 각은 같습니다. 아랫변 위의 한 점에서 한 직선의 각은 180°이므로 (왼쪽 접은 각)×2+(오른쪽 접은 각)×2+${selected.gap}°=180°이고, 두 접은 각의 합은 (180-${selected.gap})÷2=${(180 - selected.gap) / 2}°입니다. 삼각형에서 ㉠=90-(왼쪽 접은 각), ㉡=90-(오른쪽 접은 각)이므로 ㉠+㉡=180-${(180 - selected.gap) / 2}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
-      const gap = gridPick([20, 18, 14][level], [30, 33, 36][level], 1);
-      const answerNumber = 180 - 4 * gap;
-      if (answerNumber <= 30) throw new Error("두 번 접은 직사각형의 가운데 각을 만들지 못했습니다.");
-      const payload = { variant, level, gap, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[10], complexity: (level + 1) * 1000 + gap * 8 };
+      const a = gridPick([26, 22, 20][level], [32, 34, 34][level], 1);
+      const answerNumber = 180 - 4 * a;
+      const layout = { leftRatio: int(rng, 100, 140) / 100, flapRatio: int(rng, 50, 75) / 100 };
+      const payload = { variant, level, a, ...layout, answerNumber, sourceAnchor: source41AngleFiveSourceAnchors[10], complexity: (level + 1) * 1000 + (34 - a) * 8 };
       const answer = String(answerNumber);
       const evidence = source41Evidence("twice-folded-rectangle-center-angle", payload, answer);
-      const prompt = `직사각형을 두 번 접었습니다. 같은 표시의 네 각이 모두 ${gap}°일 때 가운데 ㉠의 크기를 구하세요.${source41AngleFiveTwiceFoldedRectangleSvg(payload)}${evidence}`;
-      const solution = `한 직선 위의 각의 합은 180°입니다. 같은 네 각의 합은 ${gap}×4=${4 * gap}°이므로 ㉠=180-${4 * gap}=${answer}°입니다.`;
+      const prompt = `직사각형 모양의 종이를 다음 그림과 같이 두 번 접었을 때, 각 ㉠의 크기를 구하세요.${source41AngleFiveTwiceFoldedRectangleSvg(payload)}${evidence}`;
+      const solution = `첫 번째 접은 선을 기준으로 접기 전의 윗변과 접힌 선이 이루는 각은 같으므로, 접힌 선과 윗변 사이의 각은 ${a}×2=${2 * a}°입니다. 엇각이므로 이 선과 아랫변 사이의 각도 ${2 * a}°이고, 아랫변을 따라 두 번째로 접으면 반대쪽에도 ${2 * a}°가 생깁니다. 따라서 ㉠=180-${2 * a}-${2 * a}=${answer}°입니다.`;
       return result(prompt, answer, solution);
     },
     source41AngleSix({ rng, level, variant = 0 }) {
