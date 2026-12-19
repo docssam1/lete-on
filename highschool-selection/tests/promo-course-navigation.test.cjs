@@ -9,7 +9,7 @@ const programs = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs;
 
 test('all released editions remain reachable in exactly one advertised course', () => {
   const visible = programs.flatMap(p => p.courses.flatMap(c => nav.examsFor(p.code,c.id,mocks).map(e => e.id)));
-  assert.equal(visible.length,70);
+  assert.equal(visible.length,mocks.length);
   assert.equal(new Set(visible).size,visible.length);
   assert.deepEqual([...visible].sort(),mocks.map(e => e.id).sort());
 });
@@ -45,8 +45,8 @@ test('Dolpa keeps common1 and middle transfer papers in their own available cour
   assert.ok(transfer.every(e=>e.questionCount===30&&e.durationMinutes===150));
   assert.deepEqual(nav.selectionForExam(transfer[0].id),{program:'DP',course:'middle-transfer'});
   const middle11=nav.examsFor('DP','middle11-transfer',mocks);
-  assert.deepEqual(middle11.map(e=>e.id),['dp-11-a-transfer-r02','dp-11-s-transfer-r02','dp-11-a-transfer-r03','dp-11-s-transfer-r03']);
-  assert.deepEqual(middle11.map(e=>nav.roundLabel(e)),['2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판']);
+  assert.deepEqual(middle11.map(e=>e.id),['dp-11-a-transfer-r02','dp-11-s-transfer-r02','dp-11-a-transfer-r03','dp-11-s-transfer-r03','dp-11-a-transfer-r04','dp-11-s-transfer-r04','dp-11-a-transfer-final','dp-11-s-transfer-final']);
+  assert.deepEqual(middle11.map(e=>nav.roundLabel(e)),['2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판','4회 A판 · 쉬운 단계','4회 S판','최종(마무리) A판 · 쉬운 단계','최종(마무리) S판']);
   assert.ok(middle11.every(e=>e.scope.startsWith('중1-1 ·')&&e.questionCount===30&&e.durationMinutes===150));
   assert.deepEqual(nav.selectionForExam(middle11[0].id),{program:'DP',course:'middle11-transfer'});
 });
