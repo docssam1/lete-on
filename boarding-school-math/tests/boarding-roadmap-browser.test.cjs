@@ -1092,7 +1092,8 @@ test("cross-grade concept flows render as examples on phone, tablet, and desktop
       "./competition-paper-review.html?grade=9&program=amc10",
       "https://maa.org/student-programs/amc/",
       "https://maa.org/maa-invitational-competitions/",
-      "./competition-paper-review.html?grade=9&program=kangaroo&locale=ko"
+      "./competition-paper-review.html?grade=9&program=kangaroo&locale=ko",
+      "./kmo.html?locale=ko"
     ]);
     assert.equal(await studySequence.locator("li").count(), 4);
     assert.deepEqual(await studySequence.locator("h4").allInnerTexts(), ["목표 대회 원본을 풀어요", "공식 해설로 풀이를 분석해요", "지필드 모의고사로 약점을 찾아요", "개념을 보완하고 새 문제로 확인해요"]);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KMO 중등부 | G·MAP</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./academy-ui.css">
+  <link rel="stylesheet" href="./kmo.css">
+  <script defer src="./competition/kmo-papers.js"></script>
+  <script defer src="./competition/kmo-practice.js"></script>
+  <script defer src="./kmo.js"></script>
+</head>
+<body class="academy-page kmo-page">
+  <a class="skip-link" href="#main" data-text="skip">본문으로 바로가기</a>
+  <header class="kmo-header">
+    <a class="kmo-brand" id="home" href="./index.html">G·MAP</a>
+    <nav id="languages" aria-label="언어 선택">
+      <a href="?locale=ko" lang="ko" data-lang="ko">한국어</a>
+      <a href="?locale=en" lang="en" data-lang="en">English</a>
+      <a href="?locale=zh-Hans" lang="zh-Hans" data-lang="zh-Hans">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <h1 data-text="title">한국수학올림피아드 중등부</h1>
+    <nav id="rounds" class="kmo-rounds" aria-label="시험 단계"></nav>
+    <div class="kmo-layout">
+      <aside>
+        <h2 data-text="years">연도별 시험</h2>
+        <nav id="years" class="kmo-years"></nav>
+      </aside>
+      <div class="kmo-content">
+        <section id="exam" class="kmo-panel" aria-labelledby="exam-title"></section>
+        <section id="result" class="kmo-panel" aria-live="polite" hidden></section>
+        <section id="practice" class="kmo-panel" aria-labelledby="practice-title">
+          <h2 id="practice-title" data-text="practice">지필드 연습</h2>
+          <div id="practice-topics" class="kmo-switch"></div>
+          <div id="exercise"></div>
+        </section>
+      </div>
+    </div>
+    <footer class="kmo-footer"><a id="archive" data-text="archive">대한수학회 연도별 문제</a><a id="terms" data-text="copyright">기출 이용 안내</a></footer>
+  </main>
+  <section id="print-sheet" class="kmo-print"></section>
+</body>
+</html>

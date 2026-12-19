@@ -912,6 +912,11 @@
     kangarooLink.href = `./competition-paper-review.html?grade=${grade}&program=kangaroo&locale=${encodeURIComponent(locale)}`;
     kangarooLink.querySelector("span").textContent = kangarooLabel[0];
     kangarooLink.querySelector("strong").textContent = kangarooLabel[1];
+    const kmoLink = $("competition-kmo-route");
+    kmoLink.href = `./kmo.html?locale=${encodeURIComponent(locale)}`;
+    kmoLink.querySelector("strong").textContent = {
+      ko: "중등부 1차·2차", en: "Junior Division · Rounds 1 and 2", "zh-Hans": "初中组 · 第一轮和第二轮"
+    }[locale];
   }
   function render(historyMode) {
     const entry = data.getGrade(grade);

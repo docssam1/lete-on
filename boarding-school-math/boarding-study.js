@@ -8,6 +8,7 @@
   const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
   const scoreRange = window.GFIELDPaperScoreRange;
   const sasmoCatalog = window.GFIELDSASMOMockCatalog;
+  const kmoExams = window.GFIELDKMO?.exams || [];
   const paperState = window.GFIELDPaperStudyState;
   const localRecords = window.GFIELDLocalLearningRecord;
   const competitionDiagnosticHistoryKey = localRecords ? localRecords.VERSION + ":competition-diagnostic-history-v1" : "";
@@ -24,7 +25,7 @@
   const requestedRoadmapGrade = Number(params.get("grade"));
   const roadmapGrade = Number.isInteger(requestedRoadmapGrade) && requestedRoadmapGrade >= 3 && requestedRoadmapGrade <= 12 ? requestedRoadmapGrade : 7;
   const curriculumGrade = roadmapGrade === 6 ? 6 : 7;
-  const programNames = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME", kangaroo: "매쓰 캥거루", sasmo: "SASMO" };
+  const programNames = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME", kangaroo: "매쓰 캥거루", sasmo: "SASMO", kmo: "KMO" };
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
@@ -40,6 +41,12 @@
   }
   function studyTitle(item) {
     if (item.kind === "curriculum" && item.title && typeof item.title === "object") return item.title[language.current()] || item.title.en || item.title.ko;
+    if (item.program === "kmo") {
+      const locale = language.current();
+      return (locale === "ko" ? item.title : locale === "zh-Hans"
+        ? `KMO · ${item.year} · 第 ${item.round} 轮` : `KMO · ${item.year} · Round ${item.round}`)
+        + (item.formLabel ? ` · ${item.formLabel}` : "");
+    }
     if (item.kind === "notebook-question") {
       const locale = language.current();
       const number = locale === "ko" ? item.number + "번" : locale === "en" ? "Question " + item.number : "第" + item.number + "题";
@@ -138,6 +145,15 @@
       title: "SASMO · " + form.year + " · 6학년", label: "SASMO 원본 시험지", description: "원본 시험지 · 답 입력 · 결과와 풀이",
       href: "./sasmo-real-paper.html?year=" + form.year });
   });
+  kmoExams.forEach((exam) => exam.forms.forEach((form) => {
+    const id = ["kmo", exam.year, exam.round, form.id].join("-");
+    register({ id, kind: "contest", program: "kmo", year: exam.year, round: exam.round,
+      scoreKey: window.GFIELDKMO.attemptKey(exam.round, exam.year, form.id),
+      formLabel: form.id === "ga" ? "A" : form.id === "na" ? "B" : "", label: "KMO", title: `KMO · ${exam.year} · ${exam.round}차`,
+      href: `./kmo.html?year=${exam.year}&round=${exam.round}&form=${form.id}` });
+  }));
+  const kmoYears = [...new Set(kmoExams.filter((exam) => exam.forms.length).map((exam) => exam.year))];
+
   if (kangarooLibrary?.paperFor) {
     for (let schoolGrade = 3; schoolGrade <= 12; schoolGrade += 1) {
       kangarooLibrary.years.forEach(function (year) {
@@ -264,6 +280,13 @@
   function studyState(item, progress) {
     if (progress?.complete) return "complete";
     if (progress?.completedCount) return "started";
+    if (item.program === "kmo") {
+      try {
+        const summary = JSON.parse(localStorage.getItem(item.scoreKey + ":result") || "null");
+        const record = JSON.parse(localStorage.getItem(item.scoreKey) || "null");
+        if (summary?.complete && record && JSON.stringify(summary.record) === JSON.stringify(record)) return "complete";
+      } catch (_error) { /* The saved list can still show visits. */ }
+    }
     if (item.kind === "notebook-question") {
       if (notebook?.practiced(item, item.number, item.practiceVersion)) return "complete";
       return plan.opened[item.id] ? "started" : "new";
@@ -443,7 +466,7 @@
     const archive = library.archiveFor(program);
     const shortYears = program === "kangaroo"
       ? (kangarooLibrary?.years || []).filter(value => kangarooLibrary.paperFor(Number(filters.kangarooGrade), value))
-      : program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : null;
+      : program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : program === "kmo" ? kmoYears : null;
     $("study-grade-field").hidden = kind !== "curriculum";
     if (kind === "contest" && program === "kangaroo") $("study-grade-field").hidden = false;
     $("study-program-field").hidden = kind === "curriculum" || notebookSelected;
@@ -458,7 +481,7 @@
       if (item.program !== program) return false;
       if (kind === "topic") return !Array.isArray(item.gradeScope) || item.gradeScope.includes(roadmapGrade);
       if (program === "kangaroo") return item.id === "kangaroo" || item.grade === Number(filters.kangarooGrade) && (!year || item.year === Number(year));
-      if (program === "sasmo") return !year || item.year === Number(year);
+      if (program === "sasmo" || program === "kmo") return !year || item.year === Number(year);
       return year ? item.year === Number(year) && item.form === form : !item.year;
     });
     target.replaceChildren();
@@ -471,7 +494,7 @@
       titleLink.id = "study-resource-" + item.id;
       copy.append(titleLink);
       if (notebookSelected && studyState(item) === "complete") decorateStudy(copy, item, titleLink, "complete");
-      if (item.kind === "contest") copy.append(element("p", item.description, "study-muted"));
+      if (item.kind === "contest" && item.description) copy.append(element("p", item.description, "study-muted"));
       const actions = element("div", "", "study-actions");
       const inPlan = plan.items.includes(item.id);
       const addButton = button(inPlan ? "담았어요 · 목록 보기" : "내 공부에 담기", function () {
@@ -494,7 +517,7 @@
         return;
       }
       const empty = element("li", program === "sasmo" ? "SASMO 주제별 자료를 준비하고 있어요." : "이 대회의 주제별 자료를 준비하고 있어요.", "study-muted");
-      if (program !== "sasmo") empty.append(openLink(catalog.get("kangaroo"), "매쓰 캥거루 연습 열기"));
+      if (program !== "sasmo" && program !== "kmo") empty.append(openLink(catalog.get("kangaroo"), "매쓰 캥거루 연습 열기"));
       target.append(empty);
     }
   }
@@ -547,7 +570,7 @@
     const archive = library.archiveFor(filters.program);
     const years = filters.program === "kangaroo"
       ? (kangarooLibrary?.years || []).filter(value => kangarooLibrary.paperFor(Number(filters.kangarooGrade), value))
-      : filters.program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : archive?.years;
+      : filters.program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : filters.program === "kmo" ? kmoYears : archive?.years;
     holder.replaceChildren();
     if (!years) return;
     holder.append(radio("year", "", "회차 목록"));
