@@ -131,6 +131,8 @@ test("KMO opens from the competition card and can be added to My Study by round"
   await page.goto(baseUrl + "international.html?locale=zh-Hans");
   await page.locator('[data-program-entry="kmo"]').click();
   await page.waitForURL(/kmo\.html\?locale=zh-Hans/);
+  assert.equal(await page.locator("#practice").isVisible(), true);
+  await page.locator('#workspaces [data-view="exam"]').click();
   await page.locator("#years a", { hasText: "2025" }).click();
   await page.locator("#rounds a").nth(1).click();
   assert.match(await page.locator("#exam-title").innerText(), /2025.*第 2 轮/);
@@ -160,14 +162,16 @@ test("KMO round-specific scoring, localized follow-up and isolation by exam form
   await page.locator('#exam button[type="submit"]').click();
   assert.match(await page.locator("#result").innerText(), /입력한 문항 기준 · 4 \/ 8/);
   assert.match(await page.locator("#result").innerText(), /2 · 미응답/);
-  await page.locator("#result a[href='#practice']").click();
-  assert.match(await page.locator("#exercise").innerText(), /삼각형 ABC/);
-  const plot = page.locator("#exercise canvas");
+  await page.locator("#result .kmo-review-list a[href='#practice/geometry/2']").click();
+  await page.waitForFunction(() => /삼각형 ABC/.test(document.getElementById("exercise").innerText));
+  assert.match(await page.locator(".kmo-question-reference").innerText(), /2026.*2번/s);
+  const plot = page.locator("#exercise .kmo-proof canvas");
   const before = await plot.evaluate(canvas => canvas.toDataURL());
-  await page.locator("#exercise button").last().click();
-  assert.match(await page.locator("#exercise ol").innerText(), /1 : 2/);
+  await page.locator("#exercise .kmo-proof button.kmo-primary").click();
+  assert.match(await page.locator("#exercise ol.kmo-step").innerText(), /1 : 2/);
   assert.notEqual(await plot.evaluate(canvas => canvas.toDataURL()), before);
   await page.locator('[data-lang="en"]').click();
+  await page.locator('#workspaces [data-view="result"]').click();
   assert.match(await page.locator("#result").innerText(), /Marked questions only · 4 \/ 8/);
   assert.equal(await page.locator('[data-question="1"] [data-field="answer"]').inputValue(), "００７");
   assert.equal(await page.locator('[data-question="1"] [data-field="key"]').inputValue(), "");
@@ -209,6 +213,41 @@ test("KMO round-specific scoring, localized follow-up and isolation by exam form
   await page.locator('#exam button[type="submit"]').click();
   assert.match(await page.locator("#result").innerText(), /정답 수 1 \/ 1/);
   assert.doesNotMatch(await page.locator("#result").innerText(), /입력한 문항 기준/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("KMO function concept writes successive marks on the problem graph and checks its paired exercise", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const errors = errorsFor(page);
+  await page.goto(baseUrl + "kmo.html");
+  assert.equal(await page.locator("#practice-topics [data-concept]").count(), 9);
+  await page.locator("#concept-picker summary").click();
+  await page.locator('[data-concept="lines"]').click();
+  await page.waitForURL(/#practice\/lines/);
+  const board = page.locator("#exercise .kmo-proof canvas");
+  const ticks = page.locator("#exercise .kmo-proof button.kmo-primary");
+  const exposed = page.locator(".kmo-ink-lines li:visible");
+  const copy = page.locator("ol.kmo-step");
+  for (const [index, expected] of [/x \+ 1 = −x \+ 7/, /x = 3/, /\(3, 4\)/].entries()) {
+    const previous = await board.evaluate(canvas => canvas.toDataURL());
+    await ticks.click();
+    assert.equal(await exposed.count(), index + 1);
+    assert.match(await copy.innerText(), expected);
+    assert.notEqual(await board.evaluate(canvas => canvas.toDataURL()), previous);
+  }
+  const paired = page.locator("#kmo-similar");
+  const variantFigure = paired.locator("canvas");
+  const before = await variantFigure.evaluate(canvas => canvas.toDataURL());
+  await paired.locator("input").fill("7");
+  await paired.locator('button[type="submit"]').click();
+  assert.equal(await paired.locator('[data-correct="true"]').innerText(), "맞았어요.");
+  await page.waitForFunction(original => document.querySelector("#kmo-similar canvas").toDataURL() !== original, before);
+  await page.locator('[data-lang="zh-Hans"]').click();
+  await page.waitForURL(/locale=zh-Hans.*#practice\/lines/);
+  assert.match(await page.locator("#exercise h2").innerText(), /一次函数/);
+  assert.doesNotMatch(await page.locator("#practice").innerText(), /[가-힣]/);
+  assert.equal(await page.evaluate(() => innerWidth === document.documentElement.scrollWidth), true);
   assert.deepEqual(errors, []);
   await page.close();
 });

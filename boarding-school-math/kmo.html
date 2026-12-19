@@ -6,10 +6,11 @@
   <title>KMO 중등부 | G·MAP</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./kmo.css">
+  <link rel="stylesheet" href="./kmo.css?v=20261220-study">
   <script defer src="./competition/kmo-papers.js"></script>
   <script defer src="./competition/kmo-practice.js"></script>
-  <script defer src="./kmo.js"></script>
+  <script defer src="./competition/kmo-concepts.js"></script>
+  <script defer src="./kmo.js?v=20261220-study"></script>
 </head>
 <body class="academy-page kmo-page">
   <a class="skip-link" href="#main" data-text="skip">본문으로 바로가기</a>
@@ -23,19 +24,29 @@
   </header>
   <main id="main">
     <h1 data-text="title">한국수학올림피아드 중등부</h1>
+    <nav class="kmo-workspace-nav" id="workspaces" aria-label="학습 메뉴">
+      <a href="#practice" data-view="practice" data-text="concepts">개념 정리</a>
+      <a href="#exam" data-view="exam" data-text="examTab">기출·채점</a>
+      <a href="#result" data-view="result" data-text="diagnosis">복습 진단</a>
+    </nav>
     <nav id="rounds" class="kmo-rounds" aria-label="시험 단계"></nav>
     <div class="kmo-layout">
-      <aside>
+      <aside id="exam-years">
         <h2 data-text="years">연도별 시험</h2>
         <nav id="years" class="kmo-years"></nav>
       </aside>
       <div class="kmo-content">
         <section id="exam" class="kmo-panel" aria-labelledby="exam-title"></section>
         <section id="result" class="kmo-panel" aria-live="polite" hidden></section>
-        <section id="practice" class="kmo-panel" aria-labelledby="practice-title">
-          <h2 id="practice-title" data-text="practice">지필드 연습</h2>
-          <div id="practice-topics" class="kmo-switch"></div>
-          <div id="exercise"></div>
+        <section id="practice" aria-labelledby="practice-title">
+          <h2 id="practice-title" class="kmo-visually-hidden" data-text="concepts">개념 정리</h2>
+          <div class="kmo-concept-layout">
+            <details id="concept-picker" class="kmo-concept-picker" open>
+              <summary id="concept-picker-label" data-text="concepts">개념 정리</summary>
+              <nav id="practice-topics" class="kmo-concept-menu" aria-labelledby="concept-picker-label"></nav>
+            </details>
+            <div id="exercise" class="kmo-panel"></div>
+          </div>
         </section>
       </div>
     </div>

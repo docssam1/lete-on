@@ -3,6 +3,7 @@
 
   const api = window.GFIELDKMO;
   const practice = window.GFIELDKMOPractice;
+  const { lessons, examples, linkedConcept } = window.GFIELDKMOConcepts;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const locale = params.get("locale") === "en-SG" ? "en" : ["en", "zh-Hans"].includes(params.get("locale")) ? params.get("locale") : "ko";
@@ -24,6 +25,30 @@
     archive: ["대한수학회 연도별 문제", "KMS past-paper archive", "韩国数学会历年试题"],
     copyright: ["기출 이용 안내", "Past-paper use", "试题使用须知"],
     practice: ["지필드 연습", "GFIELD practice", "GFIELD 练习"],
+    concepts: ["개념 정리", "Concept library", "概念梳理"],
+    pickConcept: ["다른 개념 보기", "Choose a concept", "选择概念"],
+    examTab: ["기출·채점", "Papers & marking", "历年试卷与批改"],
+    diagnosis: ["복습 진단", "Review report", "复习分析"],
+    learning: ["학습 메뉴", "Study menu", "学习菜单"],
+    board: ["손글씨 풀이", "Handwritten solution", "手写解答"],
+    sample: ["지필드 예제", "GFIELD worked example", "GFIELD 例题"],
+    similar: ["같은 개념 문제", "Practice the same concept", "同概念练习"],
+    similarShort: ["유사문제 풀기", "Try a similar problem", "练习相似题"],
+    writeProof: ["답을 구한 근거도 써 보세요.", "Write the reasoning that supports your answer.", "请写出得出答案的理由。"],
+    proofCheck: ["수치 답 확인", "Check numerical answer", "核对数值答案"],
+    checkedRight: ["맞았어요.", "Correct.", "正确。"],
+    checkedWrong: ["한 번 더 풀어 보세요.", "Try once more.", "再试一次。"],
+    openReason: ["풀이 확인", "Review solution", "查看解答"],
+    switchExam: ["시험지 고르기", "Choose a paper", "选试卷"],
+    noReport: ["채점하면 이 회차의 복습 진단을 볼 수 있어요.", "Mark the paper to see what to review for this sitting.", "批改后可查看本次考试的复习分析。"],
+    all: ["전체", "All", "全部"],
+    retry: ["오답", "Incorrect", "答错"],
+    unfinished: ["부분점수", "Partial credit", "部分得分"],
+    zero: ["0점", "Zero points", "零分"],
+    analysis: ["영역별 결과", "Results by topic", "分领域结果"],
+    recommended: ["먼저 복습할 개념", "Start your review here", "先复习这些概念"],
+    assigned: ["같은 개념", "Same concept", "同一概念"],
+    areaReview: ["영역 개념", "Related topic", "相关领域"],
     algebra: ["대수", "Algebra", "代数"],
     number: ["정수", "Number theory", "数论"],
     geometry: ["기하", "Geometry", "几何"],
@@ -135,7 +160,37 @@
   $("archive").href = api.archive;
   $("terms").href = api.copyright;
 
-  function drawMidpoints(canvas, step) {
+  let hasReport = false;
+  function showWorkspace() {
+    const hash = location.hash.slice(1).split("/")[0];
+    const active = ["practice", "exam", "result"].includes(hash) ? hash
+      : params.has("round") || params.has("year") || params.has("study") ? "exam" : "practice";
+    document.body.dataset.workspace = active;
+    if (hash === "practice") {
+      const [, concept, number] = location.hash.slice(1).split("/");
+      const question = /^[1-9]\d*$/.test(number || "") && Number(number) <= exam.count && form ? Number(number) : null;
+      if (Object.hasOwn(lessons, concept) && (concept !== currentConcept || question !== currentQuestion)) {
+        renderPractice(concept, question);
+      }
+    }
+    $("workspaces").setAttribute("aria-label", t("learning"));
+    $("workspaces").querySelectorAll("[data-view]").forEach((link) => {
+      if (link.dataset.view === active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    $("practice").hidden = active !== "practice";
+    $("exam").hidden = active !== "exam";
+    $("result").hidden = active !== "result";
+    if (active === "result" && !hasReport) {
+      $("result").replaceChildren(make("h2", t("diagnosis")),
+        make("p", t("noReport")), make("a", t("switchExam"), { href: "#exam", class: "kmo-button" }));
+    }
+    $("languages").querySelectorAll("[data-lang]").forEach((link) => {
+      link.href = url({ locale: link.dataset.lang }) + location.hash;
+    });
+  }
+
+  function drawMidpoints(canvas, step, paired = false) {
     const ctx = canvas.getContext("2d");
     const a = [94, 24], b = [29, 129], c = [244, 129];
     const midpoint = (p, q) => [ (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 ];
@@ -161,44 +216,200 @@
       ["A", a, -4, -7], ["B", b, -8, 18], ["C", c, 1, 18], ["D", d, -17, -3], ["E", e, 6, -4]
     ]) ctx.fillText(label, x + offsetX, y + offsetY);
     ctx.fillStyle = "#2464a7";
-    if (step === 2) ctx.fillText("15", 96, 68);
-    if (step === 3) ctx.fillText("45", 130, 110);
+    if (step === 2) ctx.fillText(paired ? "18" : "15", 96, 68);
+    if (step === 3) ctx.fillText(paired ? "54" : "45", 130, 110);
   }
 
-  function renderPractice(topic = "algebra") {
-    const options = $("practice-topics");
+  let currentConcept = "algebra";
+  let currentQuestion = null;
+  const compactConceptPicker = matchMedia("(max-width: 540px)");
+  function sizeConceptPicker() { $("concept-picker").open = !compactConceptPicker.matches; }
+  compactConceptPicker.addEventListener("change", sizeConceptPicker);
+  sizeConceptPicker();
+  function renderPractice(id = "algebra", question = null) {
+    const item = lessons[id];
+    if (!item) return;
+    currentConcept = id;
+    currentQuestion = question;
+    $("concept-picker-label").textContent = t("pickConcept");
+    $("workspaces").querySelector('[data-view="practice"]').href = "#practice/" + id + (question ? "/" + question : "");
+    const menu = $("practice-topics");
     const exercise = $("exercise");
-    options.replaceChildren();
-    Object.keys(practice).forEach((name) => {
-      const button = make("button", t(name), { type: "button", "aria-pressed": name === topic });
-      button.addEventListener("click", () => { renderPractice(name); options.querySelector('[aria-pressed="true"]').focus(); });
-      options.append(button);
-    });
-    const [short, written, steps] = practice[topic][locale];
-    const stem = make("p", round === 1 ? short : written);
-    const figure = topic === "geometry" ? make("canvas", t("midpointFigure"),
-      { width: "560", height: "310", class: "kmo-diagram", role: "img", "aria-label": t("midpointFigure") }) : null;
-    const proved = make("ol", "", { class: "kmo-step", "aria-live": "polite", hidden: "" });
+    menu.replaceChildren();
+    for (const area of Object.keys(practice)) {
+      const heading = make("h3", t(area));
+      const group = make("div", "", { class: "kmo-concept-group" });
+      group.append(heading);
+      for (const [name, concept] of Object.entries(lessons)) {
+        if (concept.area !== area) continue;
+        const link = make("a", concept.title[languageIndex], { href: "#practice/" + name,
+          class: "kmo-concept-link", "data-concept": name });
+        if (id === name) link.setAttribute("aria-current", "page");
+        link.addEventListener("click", () => { if (compactConceptPicker.matches) $("concept-picker").open = false; });
+        group.append(link);
+      }
+      menu.append(group);
+    }
+
+    const entry = practice[id]?.[locale];
+    const sample = examples[id];
+    const title = make("h2", item.title[languageIndex], { class: "kmo-concept-title", tabindex: "-1" });
+    const principle = make("p", item.principle[languageIndex], { class: "kmo-principle" });
+    const stem = make("p", entry ? entry[round === 1 ? 0 : 1] : sample[0][languageIndex]);
+    const reasoning = entry ? entry[2] : sample.slice(1).map((step) => step[languageIndex]);
+    const proof = make("div", "", { class: "kmo-proof" });
+    proof.append(make("h3", t("sample")), stem);
+    const board = make("div", "", { class: "kmo-ink-board" });
+    board.append(make("h3", t("board")));
+    const figure = item.sketch ? make("canvas", t("topic"),
+      { width: "560", height: "310", class: "kmo-diagram", role: "img",
+        "aria-label": id === "geometry" ? t("midpointFigure") : item.title[languageIndex] }) : null;
+    const writing = make("ol", "", { class: "kmo-ink-lines" });
+    const explained = make("ol", "", { class: "kmo-step", "aria-live": "polite", hidden: "" });
+    if (figure) proof.append(figure);
+    board.append(writing);
     const moves = make("div", "", { class: "kmo-actions" });
     const prev = make("button", t("prev"), { type: "button", hidden: "" });
     const next = make("button", t("start"), { type: "button", class: "kmo-primary" });
+    const apply = make("a", t("similarShort"), { href: "#kmo-similar", class: "kmo-button" });
+    apply.addEventListener("click", (event) => {
+      event.preventDefault();
+      const target = $("kmo-similar-title");
+      target.scrollIntoView({ block: "start" });
+      target.focus({ preventScroll: true });
+    });
     let step = 0;
     function update() {
-      if (figure) drawMidpoints(figure, step);
-      proved.hidden = step === 0;
-      prev.hidden = step < 2;
-      next.disabled = step === steps.length;
+      if (figure) drawConcept(figure, item.sketch, step);
+      explained.hidden = step === 0;
+      prev.hidden = step === 0;
+      next.disabled = step === reasoning.length;
       next.textContent = step ? t("next") : t("start");
-      proved.replaceChildren(...steps.slice(0, step).map((line) => make("li", line)));
+      writing.querySelectorAll("li").forEach((line, index) => {
+        line.hidden = index >= step;
+        line.classList.toggle("is-current", index === step - 1);
+      });
+      explained.replaceChildren(...reasoning.slice(0, step).map((line) => make("li", line)));
     }
+    item.ink.forEach((line) => writing.append(make("li", line, { hidden: "" })));
     prev.addEventListener("click", () => { step -= 1; update(); if (prev.hidden) next.focus(); });
-    next.addEventListener("click", () => { step += 1; update(); if (next.disabled) prev.focus(); });
-    moves.append(prev, next);
-    exercise.replaceChildren(stem, ...(figure ? [figure] : []), proved, moves);
+    next.addEventListener("click", () => { step += 1; update(); if (next.disabled) apply.focus(); });
+    moves.append(prev, next, apply);
+    proof.append(moves);
+
+    const similar = make("section", "", { class: "kmo-similar", id: "kmo-similar", "aria-labelledby": "kmo-similar-title" });
+    const prompt = make("h3", t("similar"), { id: "kmo-similar-title", tabindex: "-1" });
+    const answerForm = make("form", "", { class: "kmo-actions kmo-paired-answer" });
+    const answer = make("input", "", { inputmode: "numeric", type: "text", autocomplete: "off",
+      pattern: "[0-9０-９]{1,9}", required: "", "aria-label": t("answer") });
+    const feedback = make("p", "", { class: "kmo-check", role: "status" });
+    const reason = make("details", "", { class: "kmo-paired-reason" });
+    reason.append(make("summary", t("openReason")), make("p", item.reasons[languageIndex]));
+    answerForm.append(answer, make("button", t("proofCheck"), { type: "submit", class: "kmo-primary" }));
+    answerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const correct = api.integer(answer.value) === item.answer;
+      feedback.textContent = t(correct ? "checkedRight" : "checkedWrong");
+      feedback.dataset.correct = String(correct);
+      if (correct) reason.open = true;
+    });
+    similar.append(prompt, make("p", item.tasks[languageIndex]));
+    if (item.sketch === "graph" || item.sketch === "triangle") {
+      const variantFigure = make("canvas", item.title[languageIndex], {
+        width: "560", height: "310", class: "kmo-diagram", role: "img", "aria-label": item.title[languageIndex]
+      });
+      drawConcept(variantFigure, item.sketch, 0, true);
+      reason.addEventListener("toggle", () => drawConcept(variantFigure, item.sketch, reason.open ? 3 : 0, true));
+      similar.append(variantFigure);
+    }
+    if (round === 2) similar.append(make("p", t("writeProof"), { class: "kmo-spec" }));
+    similar.append(answerForm, feedback, reason);
+
+    const spread = make("div", "", { class: "kmo-board-spread" });
+    spread.append(proof, board);
+    exercise.replaceChildren(title, principle, spread, explained, similar);
+    if (question) {
+      const reference = make("div", "", { class: "kmo-question-reference" });
+      const identifier = [question + "번", "Question " + question, "第 " + question + " 题"][languageIndex];
+      reference.append(make("span", examLabel + " · " + identifier),
+        source(t("source"), form.paperUrl), make("a", t("diagnosis"), { href: "#result" }));
+      title.before(reference);
+    }
     update();
   }
 
-  renderPractice();
+  function drawConcept(canvas, sketch, step, paired = false) {
+    if (sketch === "triangle") return drawMidpoints(canvas, step, paired);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 280, 155);
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.font = "italic 16px Georgia, serif";
+    function segment(a, b, color = "#365450", width = 2) {
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    }
+    function dot(x, y, label, dx, dy) {
+      ctx.beginPath(); ctx.arc(x, y, 3.3, 0, 2 * Math.PI);
+      ctx.fillStyle = "#254943"; ctx.fill();
+      ctx.fillText(label, x + dx, y + dy);
+    }
+    if (sketch === "graph") {
+      const xy = (x, y) => [48 + 14 * x, 135 - 10.5 * y];
+      const height = paired ? 10 : 8;
+      const value = paired ? 7 : 4;
+      for (let i = 0; i <= 8; i += 1) segment(xy(i, 0), xy(i, height), "#dbe5e1", 1);
+      for (let i = 0; i <= height; i += 1) segment(xy(0, i), xy(8, i), "#dbe5e1", 1);
+      segment(xy(0, 0), xy(8.6, 0));
+      segment(xy(0, 0), xy(0, height + .6));
+      ctx.fillStyle = "#274742";
+      ctx.fillText("x", ...xy(8.9, 0));
+      ctx.fillText("y", ...xy(-.7, height + .35));
+      ctx.fillText("0", ...xy(-.7, -1.2));
+      if (step) {
+        segment(xy(0, 1), xy(paired ? 4.5 : 7, height), "#167854", 2.7);
+        segment(xy(0, paired ? 10 : 7), xy(paired ? 8 : 7, paired ? 2 : 0), "#315db1", 2.7);
+        ctx.fillStyle = "#167854";
+        ctx.fillText(paired ? "y = 2x + 1" : "y = x + 1", 170, 34);
+        ctx.fillStyle = "#315db1";
+        ctx.fillText(paired ? "y = −x + 10" : "y = −x + 7", 170, 56);
+      }
+      if (step > 1) {
+        ctx.setLineDash([4, 4]);
+        segment(xy(3, 0), xy(3, value), "#315db1");
+        if (step === 3) segment(xy(0, value), xy(3, value), "#167854");
+        ctx.setLineDash([]);
+        ctx.fillText("3", ...xy(2.8, -1.2));
+        dot(...xy(3, value), step === 3 ? "(3, " + value + ")" : "", 8, -8);
+      }
+    } else if (sketch === "line") {
+      segment([22, 78], [258, 78]);
+      if (step) segment([70, 78], [210, 78], "#2e8b6b", 5);
+      if (step > 1) dot(127, 78, "x", -5, 26);
+      dot(70, 78, "2", -5, 25); dot(210, 78, "8", -5, 25);
+    } else if (sketch === "circle") {
+      const center = [100, 77], a = [118.5, 32.7], b = [118.5, 121.3], point = [225, 77];
+      ctx.beginPath(); ctx.arc(...center, 48, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#365450"; ctx.stroke();
+      segment(a, point); segment(b, point);
+      if (step) { segment(center, a, "#2e8b6b", 3); segment(center, b, "#2e8b6b", 3); }
+      if (step > 1) segment(center, point, "#1c638a", 3);
+      dot(...center, "O", -19, 6); dot(...a, "A", 2, -7); dot(...b, "B", 2, 19); dot(...point, "P", 8, 6);
+    } else {
+      const points = [[110, 27], [154, 52], [154, 101], [110, 126], [65, 101], [65, 52]];
+      if (step === 1) segment(points[0], points[3], "#1c638a", 4);
+      if (step > 1) points.forEach((point, index) => segment(point, points[(index + 1) % points.length], "#2e8b6b", 3));
+      points.forEach((point, index) => dot(...point, "ABCDEF"[index], 8, 5));
+    }
+  }
+
+  showWorkspace();
+  if (!$("exercise").childElementCount) renderPractice();
+  window.addEventListener("hashchange", () => {
+    showWorkspace();
+    if (location.hash.startsWith("#practice/")) $("exercise").querySelector("h2")?.focus();
+  });
 
   function optionalTimer(periods) {
     const timer = make("details", "", { class: "kmo-timer" });
@@ -389,7 +600,7 @@
 
   worksheet.addEventListener("input", (event) => {
     collect();
-    $("result").hidden = true;
+    hasReport = false;
     if (event.target instanceof HTMLInputElement) event.target.setCustomValidity("");
     try {
       localStorage.setItem(storageKey, JSON.stringify(rows.map(({ answer, weight, earned, topic }) =>
@@ -412,42 +623,85 @@
         result.append(make("p", t("correct") + " " + count("correct") + " / " + report.compared.length
           + " · " + t("incorrect") + " " + count("incorrect") + " · " + t("blank") + " " + count("blank")));
       }
-      const stats = make("ul", "", { class: "kmo-review-list" });
+      const stats = make("ul", "", { class: "kmo-score-map" });
       Object.keys(practice).forEach((topic) => {
         const scored = report.rated.filter((item) => item.topic === topic);
         const compared = report.compared.filter((item) => item.topic === topic);
-        if (scored.length) {
-          const total = scored.reduce((sum, item) => sum + item.earned, 0);
-          const max = scored.reduce((sum, item) => sum + item.max, 0);
-          stats.append(make("li", t(topic) + " · " + total + " / " + max));
-        } else if (compared.length) {
-          const correct = compared.filter((item) => item.state === "correct").length;
-          stats.append(make("li", t(topic) + " · " + t("correct") + " " + correct + " / " + compared.length));
-        }
+        if (!scored.length && !compared.length) return;
+        const numerator = scored.length ? scored.reduce((sum, item) => sum + item.earned, 0)
+          : compared.filter((item) => item.state === "correct").length;
+        const denominator = scored.length ? scored.reduce((sum, item) => sum + item.max, 0) : compared.length;
+        const topicName = t(topic);
+        const description = (scored.length ? "" : t("correct") + " ") + numerator + " / " + denominator;
+        const line = make("li", "");
+        const meter = make("meter", "", { min: 0, max: denominator, value: numerator, "aria-label": topicName + " · " + description });
+        line.append(make("span", topicName), meter, make("strong", description));
+        stats.append(line);
       });
-      if (stats.childElementCount) result.append(stats);
+      if (stats.childElementCount) result.append(make("h3", t("analysis")), stats);
       const review = roundOne ? report.compared.filter((item) => item.state !== "correct")
         : report.rated.filter((item) => item.earned < item.max);
       if (review.length) {
-        result.append(make("h3", t("review")));
-        const reviewList = make("ul", "", { class: "kmo-review-list" });
+        const getMatch = (item) => linkedConcept(exam, form, item.number);
+        const priority = make("div", "", { class: "kmo-review-priority" });
+        const groups = new Map();
         review.forEach((item) => {
-          const mark = roundOne ? t(item.state) : item.earned + " / " + item.max;
-          const line = make("li", item.number + " · " + mark);
-          if (item.topic in practice) {
-            const link = make("a", t(item.topic) + " · " + t("practice"), { href: "#practice" });
-            link.addEventListener("click", () => renderPractice(item.topic));
-            line.append(" · ", link);
-          }
-          reviewList.append(line);
+          const concept = getMatch(item) || item.topic;
+          if (Object.hasOwn(lessons, concept)) groups.set(concept, (groups.get(concept) || 0) + 1);
         });
-        result.append(reviewList);
+        if (groups.size) {
+          priority.append(make("h3", t("recommended")));
+          const ranked = [...groups].sort((a, b) => b[1] - a[1]).slice(0, 3);
+          ranked.forEach(([concept]) => priority.append(make("a", lessons[concept].title[languageIndex], {
+            href: "#practice/" + concept, class: "kmo-button"
+          })));
+          result.append(priority);
+        }
+        result.append(make("h3", t("review")));
+        const filter = make("div", "", { class: "kmo-actions kmo-review-filters" });
+        const reviewList = make("ul", "", { class: "kmo-review-list" });
+        const groupsForRound = roundOne ? ["all", "retry", "blank"] : ["all", "zero", "unfinished"];
+        function selectedItems(mode) {
+          if (mode === "all") return review;
+          if (roundOne) return review.filter((item) => item.state === (mode === "retry" ? "incorrect" : "blank"));
+          return review.filter((item) => (item.earned === 0) === (mode === "zero"));
+        }
+        function renderItems(mode) {
+          reviewList.replaceChildren(...selectedItems(mode).map((item) => {
+            const mark = roundOne ? t(item.state) : item.earned + " / " + item.max;
+            const line = make("li", item.number + " · " + mark);
+            const match = getMatch(item);
+            const concept = match || item.topic;
+            if (Object.hasOwn(lessons, concept)) {
+              const link = make("a", t(match ? "assigned" : "areaReview") + " · " + lessons[concept].title[languageIndex],
+                { href: "#practice/" + concept + "/" + item.number });
+              line.append(" · ", link);
+            }
+            return line;
+          }));
+        }
+        groupsForRound.forEach((mode) => {
+          const button = make("button", t(mode) + " " + selectedItems(mode).length, { type: "button", "aria-pressed": mode === "all" });
+          button.addEventListener("click", () => {
+            for (const control of filter.children) control.setAttribute("aria-pressed", control === button);
+            renderItems(mode);
+          });
+          filter.append(button);
+        });
+        renderItems("all");
+        result.append(filter, reviewList);
       }
     } else {
       result.append(make("p", t("noMarks")));
     }
-    result.hidden = false;
-    if (focus) result.querySelector("h2").focus();
+    hasReport = true;
+    if (focus) {
+      history.replaceState(null, "", "#result");
+      showWorkspace();
+      result.querySelector("h2").focus();
+    } else {
+      showWorkspace();
+    }
   }
 
   worksheet.addEventListener("submit", (event) => {
