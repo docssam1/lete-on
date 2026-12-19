@@ -68,7 +68,7 @@
     pageSlots.forEach((slot, index) => { types[slot] = pagedTypes[index]; });
   }
   function renderFilters(preferredGrade = choiceValue("gradeFilter"), preferredTerm = choiceValue("termFilter")) {
-    const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
+    const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && (s.term === 1 || s.term === 2))));
     const grades = [...new Set(available.map(s => s.grade))].sort((a,b) => a-b);
     $("gradeFilter").innerHTML = grades.map(grade => `<button class="choice-button" type="button" data-value="${grade}" aria-pressed="false">${grade}학년</button>`).join("");
     const preferred = available.find(s => s.grade === Number(preferredGrade) && s.term === Number(preferredTerm))
@@ -77,7 +77,7 @@
     setChoice("gradeFilter", preferred.grade); renderTerms(preferred.grade, preferred.term);
   }
   function renderTerms(grade, preferredTerm) {
-    const terms = (bank?.curriculum.semesters || []).filter(s => s.grade === Number(grade) && accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
+    const terms = (bank?.curriculum.semesters || []).filter(s => s.grade === Number(grade) && accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && (s.term === 1 || s.term === 2))));
     const activeTerm = terms.some(s => s.term === Number(preferredTerm)) ? preferredTerm : terms[0]?.term || 1;
     $("termFilter").innerHTML = terms.map(s => `<button class="choice-button" type="button" data-value="${s.term}" aria-pressed="false">${s.term}학기</button>`).join("");
     setChoice("termFilter", activeTerm); renderUnits();
@@ -94,7 +94,7 @@
     if (selectedType) { selectedType = null; currentQuestion = null; document.body.classList.remove("lesson-open"); $("activeLesson").hidden = true; $("emptyLesson").hidden = false; $("mobileBack").hidden = true; }
     if (!bank) return;
     const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter");
-    if (book === "ilpum" && (grade !== 4 || term !== 1)) { $("unitList").innerHTML = '<div class="empty-library">일품은 4학년 1학기 문항을 함께 공부해요.</div>'; return; }
+    if (book === "ilpum" && (grade !== 4 || (term !== 1 && term !== 2))) { $("unitList").innerHTML = '<div class="empty-library">일품은 4학년 1·2학기 문항을 함께 공부해요.</div>'; return; }
     if (!accessFor(grade, term)) { $("unitList").innerHTML = '<div class="empty-library">이 학기 문항은 아직 승인되지 않았습니다.</div>'; return; }
     const items = listTypes(grade, term), byUnit = new Map();
     for (const entry of items) { if (!byUnit.has(entry.unit.id)) byUnit.set(entry.unit.id, { unit: entry.unit, types: [] }); byUnit.get(entry.unit.id).types.push(entry.type); }
