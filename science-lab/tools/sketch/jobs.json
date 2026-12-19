@@ -50,5 +50,10 @@
  {"name": "vine-tendril", "set": "observe-vines", "spec": 1, "theta": 0.35, "phi": 1.3, "hide": [0]},
  {"name": "vine-pad", "set": "observe-vines", "spec": 2, "theta": 0.35, "phi": 1.3, "hide": [0]},
  {"name": "vine-hook", "set": "observe-vines", "spec": 3, "theta": 0.3, "phi": 1.3, "hide": [0]},
- {"name": "vine-leaftip", "set": "observe-vines", "spec": 4, "theta": 0.35, "phi": 1.3, "hide": [0]}
+ {"name": "vine-leaftip", "set": "observe-vines", "spec": 4, "theta": 0.35, "phi": 1.3, "hide": [0]},
+ {"name": "rock-granite", "set": "observe-rocks", "spec": 0, "theta": 0.5, "phi": 1.0, "hide": [0]},
+ {"name": "rock-basalt", "set": "observe-rocks", "spec": 1, "theta": 0.5, "phi": 1.0, "hide": [0]},
+ {"name": "rock-conglo", "set": "observe-rocks", "spec": 2, "theta": 0.5, "phi": 1.0, "hide": [0]},
+ {"name": "rock-sand", "set": "observe-rocks", "spec": 3, "theta": 0.5, "phi": 1.0, "hide": [0]},
+ {"name": "rock-mud", "set": "observe-rocks", "spec": 4, "theta": 0.5, "phi": 1.0, "hide": [0]}
 ]

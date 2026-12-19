@@ -9,6 +9,7 @@ import { PLACES as BP } from '../scenes/specimens-beach.js';
 import { PLACES as DP } from '../scenes/specimens-dragonfly.js';
 import { MEAS as SM } from '../scenes/specimens-stems.js';
 import { TRAITS as VT, FLEX_NAME } from '../scenes/specimens-vines.js';
+import { ROCKS as RK, HARD_NAME, WATER_NAME } from '../scenes/specimens-rocks.js';
 
 // 관찰그림 = 연필 스케치(원장 2026-10-25: 「스케치 느낌이 나야지」 — 도형으로 그린 그림을 거절).
 // 스케치 원본은 3D 표본 렌더(곤충은 실사 사진) → tools/sketch/build.py. 이름표·확대 원·자는 그 위에 연필 SVG로 더한다.
@@ -419,6 +420,50 @@ const vInvent = () => pencilSvg(400, 260, (d) => {
     d.label(338, 104, 300, 70, '줄기를 감는 고리', { size: 11 }), d.text(330, 252, '어린 모종 화분', { size: 11, anchor: 'middle' })];
 }, { seed: 97 });
 
+// ── 공원의 돌 5종: 3D 표본을 비스듬히 위에서 렌더한 스케치(rock-*) + 돋보기로 본 알갱이(연필로 손으로 그림) ──
+// 스케치는 윤곽만 남아 알갱이가 잘 안 보이므로, 오른쪽 아래 확대 원에 알갱이를 따로 그린다(아이 보고서도 그렇게 그린다).
+const rkRand = (seed) => { let t = seed * 9301 + 49297; return () => ((t = (t * 9301 + 49297) % 233280) / 233280); };
+const blob = (r, x, y, s, k = 6) => { let p = ''; for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + r() * 0.6, rr = s * (0.65 + r() * 0.45); p += `${i ? ' L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr * 0.85).toFixed(1)}`; } return p + ' Z'; };
+// 확대 원 안 그림(가운데 cx, cy · 반지름 R) — 돌마다 본 것만: 맞물린 세 가지 알갱이 · 구멍 · 둥근 자갈 · 모래알 · 얇은 층
+const GRAIN = {
+  granite: (d, cx, cy, R) => { const r = rkRand(7), out = []; let i = 0; for (let gy = -R; gy < R; gy += 15) for (let gx = -R + (gy / 15 % 2 ? 7 : 0); gx < R; gx += 15) { const x = cx + gx + (r() - 0.5) * 5, y = cy + gy + (r() - 0.5) * 5; if (Math.hypot(x - cx, y - cy) > R + 4) continue; const k = i++ % 3, path = blob(r, x, y, k ? 7.5 : 5); out.push(k === 0 ? d.hatch(path, 2) : k === 1 ? d.tone(path, 0.16) : '', d.line(path, { w: 0.8, dark: 0.7 })); } return out; },
+  basalt: (d, cx, cy, R) => { const r = rkRand(8), out = [d.tone(S.ellipse(cx, cy, R, R), 0.22)]; for (let i = 0; i < 60; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(`M${(cx + Math.cos(a) * q).toFixed(1)} ${(cy + Math.sin(a) * q).toFixed(1)} l0.6 0.4`, { w: 1, dark: 0.5 })); } [[-16, -14, 9], [14, -6, 12], [-6, 16, 7], [20, 20, 6], [-24, 6, 5]].forEach(([x, y, s]) => { const e = S.ellipse(cx + x, cy + y, s, s * 0.7); out.push(d.tone(e, 0.55), d.line(e, { w: 1.1 })); }); return out; },
+  conglo: (d, cx, cy, R) => { const r = rkRand(9), out = []; for (let i = 0; i < 90; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(S.ellipse(+(cx + Math.cos(a) * q).toFixed(1), +(cy + Math.sin(a) * q).toFixed(1), 0.9, 0.8), { w: 0.6, dark: 0.55 })); } [[-14, -12, 14, 10, 0.1], [16, -8, 11, 9, 0.3], [-4, 18, 13, 8, 0], [22, 18, 7, 6, 0.2]].forEach(([x, y, a, b, t]) => { const e = S.ellipse(cx + x, cy + y, a, b); out.push(t ? d.tone(e, t) : '', d.line(e, { w: 1.2 })); }); return out; },
+  sand: (d, cx, cy, R) => { const r = rkRand(10), out = []; for (let i = 0; i < 150; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(S.ellipse(+(cx + Math.cos(a) * q).toFixed(1), +(cy + Math.sin(a) * q).toFixed(1), 2.2, 1.8), { w: 0.6, dark: 0.6 })); } out.push(d.sketch(`M${cx - R} ${cy - 10} L${cx + R} ${cy - 13} M${cx - R} ${cy + 16} L${cx + R} ${cy + 13}`, 1.4)); return out; },
+  mud: (d, cx, cy, R) => { const out = [d.tone(S.ellipse(cx, cy, R, R), 0.12)]; for (let y = -R + 8; y < R; y += 9) out.push(d.line(`M${cx - R} ${cy + y} C${cx - R / 3} ${cy + y - 1.5}, ${cx + R / 3} ${cy + y + 1.5}, ${cx + R} ${cy + y}`, { w: 0.7, dark: 0.55 })); return out; },
+};
+// labels = [[px, py, 글 x, 글 y, 글, anchor?]] (스케치 픽셀 → 이름표), mag = [px, py, 확대 원 아래 글]
+// labels = [[px, py, 글]] (스케치 픽셀) — 오른쪽 한 줄로, 가리키는 자리가 위인 것부터(지시선이 서로 덜 엇갈리게). mag = [px, py, 확대 원 아래 글]
+const rockFig = (title, id, labels, mag, seed) => fig(title, `rock-${id}`, [12, 34, 226, 150], (d, P, dr) => {
+  const w = STROKES[`rock-${id}`].w * dr.s, cx = 328, cy = 236, R = 46, [fx, fy] = P(mag[0], mag[1]);
+  return [...[...labels].sort((a, b) => a[1] - b[1]).map(([px, py, t], i) => d.label(...P(px, py), 252, 46 + i * 25, t, { size: 11 })),
+    dim(d, dr.x, 204, +(dr.x + w).toFixed(1), 204), d.text(+(dr.x + w / 2).toFixed(1), 222, `가장 긴 곳 약 ${RK[id].cm} cm`, { size: 11, anchor: 'middle' }),
+    d.magnifier(cx, cy, R, GRAIN[id](d, cx, cy, R).join(''), [fx, fy, 7]), d.text(cx, 296, mag[2], { size: 10.5, anchor: 'middle' })];
+}, seed);
+const rGranite = () => rockFig('① 비스듬히 위에서 본 모습', 'granite', [[480, 60, '밝은 회색 바탕'], [600, 280, '검은 점이 고루 박힘'], [700, 380, '분홍 알갱이 · 반짝임'], [790, 470, '모가 난 깨진 면'], [560, 560, '못으로 긁어도 자국만']], [420, 330, '알갱이 3가지가 맞물림(5배)'], 101);
+const rBasalt = () => rockFig('② 비스듬히 위에서 본 모습', 'basalt', [[600, 60, '검은색 · 알갱이 안 보임'], [790, 390, '구멍 둘레가 매끈'], [595, 195, '작은 구멍이 많다'], [700, 520, '못으로 긁어도 자국만']], [540, 270, '구멍(5배) · 속이 비었다'], 102);
+const rConglo = () => rockFig('③ 비스듬히 위에서 본 모습', 'conglo', [[470, 40, '둥근 자갈이 박힘'], [650, 340, '자갈 색이 여러 가지'], [720, 440, '자갈 사이는 모래'], [560, 600, '긁으면 모래가 떨어짐']], [560, 520, '자갈(5배) · 모서리가 둥글다'], 103);
+const rSand = () => rockFig('④ 비스듬히 위에서 본 모습', 'sand', [[400, 80, '누런 갈색'], [600, 250, '모래알이 보인다'], [860, 330, '옆면에 줄무늬(층)'], [650, 480, '물이 금방 스며 얼룩']], [450, 250, '모래알(5배) · 크기가 고르다'], 104);
+const rMud = () => rockFig('⑤ 비스듬히 위에서 본 모습', 'mud', [[400, 40, '짙은 회색 · 매끈'], [600, 200, '알갱이가 안 보인다'], [860, 260, '옆면에 얇은 층'], [600, 390, '못으로 쉽게 긁혀 가루가 남']], [450, 220, '매끈한 면(5배) · 얇은 층만'], 105);
+const rOrder = ['granite', 'basalt', 'conglo', 'sand', 'mud'];
+// 보고서 글의 「확인한 것」(지난 일로) — 모형 값(HARD_NAME·WATER_NAME)과 같은 뜻
+const HARD_DID = ['', '쉽게 긁혀 가루가 남았다', '바탕이 긁혀 알갱이가 떨어졌다', '긁히지 않고 못 자국만 남았다'];
+const WATER_DID = { stay: '그대로 맺혀 있었다', slow: '천천히 스며들었다', fast: '금방 스며 어두운 얼룩이 졌다' };
+// 다섯 돌 견주기 표(알갱이 · 긁기 · 물)
+const GRAIN_SHORT = { granite: '크다 · 맞물림', basalt: '안 보임 · 구멍', conglo: '자갈 + 모래', sand: '모래알', mud: '안 보임' };
+const rCompare = () => pencilSvg(400, 230, (d) => {
+  const X = [24, 150, 262, 350], out = [d.text(14, 22, '다섯 돌 나란히', { size: 14 }), d.line('M20 52 L386 52', { w: 1.1 }), d.line('M112 32 L112 192 M206 32 L206 192 M312 32 L312 192', { w: 0.8 })];
+  ['알갱이', '쇠못 긁기', '물 한 방울'].forEach((t, i) => out.push(d.text(X[i + 1], 44, t, { size: 12, anchor: 'middle' })));
+  rOrder.forEach((id, i) => { const y = 72 + i * 26, R0 = RK[id]; out.push(d.text(X[0], y, `${'①②③④⑤'[i]} ${R0.color.split(' · ')[0]}`, { size: 11 }), d.text(X[1] + 9, y, GRAIN_SHORT[id], { size: 10.5, anchor: 'middle' }), d.text(X[2], y, ['', '쉽게 긁힘', '바탕이 긁힘', '자국만'][R0.hard], { size: 10.5, anchor: 'middle' }), d.text(X[3], y, { stay: '맺혀 있음', slow: '천천히 스밈', fast: '금방 스밈' }[R0.water], { size: 10.5, anchor: 'middle' })); });
+  out.push(d.text(200, 218, '알갱이 사이가 성긴 ③④는 물이 금방 스몄다', { size: 10.5, anchor: 'middle', dim: true }));
+  return out;
+}, { seed: 106 });
+// 옆에서 본 층 — ④ 모래알 층(두껍다)과 ⑤ 얇은 층
+const rLayers = () => pencilSvg(400, 220, (d) => {
+  const side = (x, w, h, n, label, mm) => { const top = 150 - h, out = [d.line(`M${x} 150 L${x + w} 150 L${x + w - 8} ${top + 6} C${x + w * 0.6} ${top - 4}, ${x + w * 0.3} ${top + 2}, ${x + 10} ${top + 4} Z`, { w: 1.4 })]; for (let i = 1; i < n; i++) { const y = 150 - (h * i) / n; out.push(d.line(`M${x + 3} ${y.toFixed(1)} C${x + w * 0.35} ${(y - 1.5).toFixed(1)}, ${x + w * 0.65} ${(y + 1.5).toFixed(1)}, ${x + w - 4} ${y.toFixed(1)}`, { w: 0.8, dark: 0.6 })); } out.push(d.text(x + w / 2, 176, label, { size: 11.5, anchor: 'middle' }), d.text(x + w / 2, 196, mm, { size: 10.5, anchor: 'middle', dim: true })); return out; };
+  return [d.text(14, 22, '옆에서 본 층(④와 ⑤)', { size: 14 }), ...side(30, 160, 72, 5, '④ 층 5개 · 두께가 고르지 않다', '한 층 약 3~5 mm'), ...side(222, 150, 44, 11, '⑤ 층이 아주 얇다', '한 층 약 1 mm'), d.label(110, 96, 140, 52, '층마다 모래알 크기가 조금 다르다', { size: 10.5 }), d.label(296, 122, 250, 72, '손톱으로 얇게 떨어짐', { size: 10.5 })];
+}, { seed: 107 });
+
 // ⑤~⑧(제25회 중학교 문제지는 8종) — 3D 표본 렌더 스케치(water-mars·cerat·alisma·typha)
 const waterMars = () => fig('⑤ 옆에서 본 모습', 'water-mars', [10, 34, 380, 230], (d, P, dr) => [
   d.label(...P(460, 40), 300, 44, '작은잎 4장이 십자로', { size: 12 }), d.label(...P(330, 300), 40, 128, '잎자루: 가늘고 길게 휨', { size: 12 }),
@@ -614,6 +659,28 @@ export const SAMPLES = {
     venn: { la: '② 덩굴손이 감기는 덩굴', lb: '⑤ 잎 끝이 덩굴손인 덩굴', a: '덩굴손이 잎이 붙은 마디 옆에서 나온다 · 손바닥 모양 잎 · 털이 많아 꺼칠 · 물방울이 퍼진다 · 노란 꽃 · 조금 휜다', both: '덩굴손이 용수철처럼 꼬인다 · 끝으로 그물·끈을 감는다 · 당기면 늘었다 줄어든다', b: '덩굴손이 겹잎 끝에서 나온다 · 작은 잎 2쌍과 큰 턱잎 · 매끈한 청록색 · 물방울이 맺혀 굴러떨어진다 · 흰 꽃 · 아주 잘 휜다' },
     adapt: '[감는 줄기(①·④)] 막대처럼 가는 것을 빙빙 감아 올라가 해가 드는 위쪽으로 잎을 펼 수 있을 것 같다. ④는 아래로 굽은 잔가시가 걸려 미끄러지지 않는다.\n[덩굴손(②·⑤)] 용수철 모양이라 바람에 흔들려도 늘었다 줄어들어 붙잡은 곳을 놓치지 않을 것 같다.\n[빨판(③)] 감을 것이 없는 돌담에서도 붙어 오를 수 있어, 벽이 많은 곳에서 살기에 좋을 것 같다.\n[물방울] ③·⑤처럼 물방울이 굴러떨어지는 잎은 비가 와도 덜 젖어 잎이 무거워지지 않을 것 같다.',
     next: '[덩굴손은 무엇에 닿으면 감기기 시작할까?] 같은 덩굴에서 아직 곧은 덩굴손 6개를 골라, 가는 막대·끈·유리 막대에 각각 두 개씩 살짝 닿게 하고(바꿀 것), 10분마다 감긴 바퀴 수를 센다(잴 것). 같은 시각·같은 덩굴·같은 높이의 덩굴손으로 한다(같게 할 것).\n[더 알아보고 싶은 것] ①과 ④는 감는 방향이 반대였다. 막대를 굵은 것으로 바꾸거나 거꾸로 감아 주면 방향이 바뀔까?',
+  },
+  'observe-rocks': {
+    who: { name: '유예시', grade: '5학년 4반', date: '2026-09-12' },
+    target: '장소: 공원 암석원 — 여러 곳에서 가져온 조경석을 모아 둔 화단\n대상: 화단 가장자리에 떨어져 있던 돌 조각 ①~⑤ (이름을 몰라 번호로 씀) · 큰 조경석은 그 자리에서만 보고 깨뜨리지 않음\n날씨: 흐림, 오후 2시 · 준비물: 돋보기, 쇠못, 스포이트, 자',
+    table: rOrder.map((id, i) => ['①②③④⑤'[i], RK[id].color, RK[id].grain, HARD_NAME[RK[id].hard], WATER_NAME[RK[id].water], RK[id].layers ? '층이 있다' : RK[id].holes ? '작은 구멍이 많다' : '없다']),
+    titles: { tableAsk: '쇠못은 같은 힘으로 한 번 긋고, 물은 스포이트로 평평한 곳에 한 방울. 손바닥에 묻은 가루도 함께 봤다.' },
+    obs: [
+      { label: '①', draw: rGranite, text: `[본 것] 밝은 회색 바탕에 검은 점이 고루 박혀 있고, 분홍빛 알갱이도 섞여 있다. 알갱이가 1~5 mm로 커서 맨눈으로도 보이고, 돋보기로 보니 세 가지 알갱이가 빈틈없이 맞물려 있었다. 비스듬히 비추면 반짝였다. 가장 긴 곳은 약 ${RK.granite.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.granite.hard]}. 물 한 방울은 ${WATER_DID[RK.granite.water]}.\n[추정] 알갱이가 크고 맞물려 있어 단단한 것 같다. 교과서에서 본 화강암과 닮았다(이름은 추정).` },
+      { label: '②', draw: rBasalt, text: `[본 것] 검은색이고 알갱이가 너무 작아 돋보기로도 잘 안 보인다. 겉에 작은 구멍이 많은데 크기가 제각각(1~6 mm)이고, 구멍 둘레는 매끈하다. 한쪽은 깨진 평평한 면이다. 가장 긴 곳은 약 ${RK.basalt.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.basalt.hard]}. 물 한 방울은 구멍이 없는 곳에서 ${WATER_DID[RK.basalt.water]}.\n[추정] 구멍은 돌이 굳을 때 속에 있던 공기가 빠져나간 자리일 것 같다. 교과서의 현무암과 닮았다(이름은 추정).` },
+      { label: '③', draw: rConglo, text: `[본 것] 회갈색 모래 바탕에 둥근 자갈(5~20 mm)이 박혀 있다. 자갈은 흰색·회색·붉은색 등 여러 가지이고, 모서리가 모두 둥글다. 가장 긴 곳은 약 ${RK.conglo.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.conglo.hard]}. 자갈은 긁히지 않았다. 물 한 방울은 ${WATER_DID[RK.conglo.water]}.\n[추정] 자갈이 둥근 것은 물에 오래 굴러 닳았기 때문인 것 같다. 교과서의 역암과 닮았다(이름은 추정).` },
+      { label: '④', draw: rSand, text: `[본 것] 누런 갈색이고 모래알(약 0.5 mm)이 맨눈으로 보인다. 돋보기로 보니 모래알 크기가 고르다. 옆면에 줄무늬가 있어 층이 5개쯤 보인다. 납작한 모양이고 가장 긴 곳은 약 ${RK.sand.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.sand.hard]}. 손으로 문지르니 모래알이 조금 묻어났다. 물 한 방울은 ${WATER_DID[RK.sand.water]}.\n[추정] 모래가 물에 실려 와 차례로 쌓여 굳은 것 같다. 교과서의 사암과 닮았다(이름은 추정).` },
+      { label: '⑤', draw: rMud, text: `[본 것] 짙은 회색이고 알갱이가 안 보이며 매끈하다. 옆면에 아주 얇은 층(약 1 mm)이 겹겹이 있다. 아주 납작하고 가장 긴 곳은 약 ${RK.mud.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.mud.hard]}. 손톱으로 모서리를 밀자 층을 따라 얇게 떨어졌다. 물 한 방울은 ${WATER_DID[RK.mud.water]}.\n[추정] 아주 고운 진흙이 조용한 물 밑에 천천히 쌓여 굳은 것 같다. 교과서의 이암과 닮았다(이름은 추정).` },
+    ],
+    extra: [
+      { title: '다섯 돌 견주기', text: '[긁기] 알갱이가 맞물린 ①과 구멍이 있는 ②는 긁히지 않았고, 알갱이가 안 보이는 ⑤가 가장 쉽게 긁혔다.\n[물] 모래알·자갈 사이가 성긴 ③④는 물이 금방 스몄고, ①②는 물방울이 그대로 맺혀 있었다.\n[알아낸 것] 알갱이 크기만으로는 단단함을 알 수 없다(알갱이가 안 보이는 ②는 단단했고 ⑤는 무르다).', draw: rCompare },
+      { title: '층 견주기 — ④와 ⑤를 옆에서', text: '[본 것] ④는 층이 5개쯤이고 두께가 3~5 mm로 고르지 않다. ⑤는 층이 1 mm쯤으로 아주 얇고 고르다.\n[추정] 굵은 모래는 물살이 셀 때, 고운 진흙은 물이 잔잔할 때 쌓였을 것 같다.', draw: rLayers },
+    ],
+    tree: { items: ['①', '②', '③', '④', '⑤'], q: '알갱이가 맨눈으로 보이는가?', yes: { items: ['①', '③', '④'], q: '자갈만큼 큰 알갱이가 있는가?', yes: { items: ['③'] }, no: { items: ['①', '④'], q: '알갱이가 맞물려 반짝이는가?', yes: { items: ['①'] }, no: { items: ['④'] } } }, no: { items: ['②', '⑤'], q: '작은 구멍이 많은가?', yes: { items: ['②'] }, no: { items: ['⑤'] } } },
+    classify: '첫 기준은 알갱이가 맨눈으로 보이는지로 정했다. 돋보기 없이도 누구나 같게 나눌 수 있기 때문이다. 보이는 돌은 알갱이 크기(자갈)와 반짝임으로, 안 보이는 돌은 구멍으로 나눴다. 색은 젖으면 달라 보여서 기준으로 쓰지 않았다.',
+    venn: { la: '① 맞물린 알갱이 돌', lb: '② 구멍 많은 돌', a: '밝은 회색 · 검은 점과 분홍 알갱이 · 알갱이가 크다(1~5 mm) · 반짝인다 · 구멍이 없다', both: '쇠못으로 긁히지 않는다 · 물방울이 그대로 맺힌다 · 층이 없다 · 깨진 면이 모가 나 있다', b: '검은색 · 알갱이가 안 보인다 · 작은 구멍이 많다 · 반짝이지 않는다 · 조금 더 가볍다' },
+    adapt: '[둥근 자갈(③)] 모서리가 닳아 둥근 것은 물에 실려 오래 굴렀다는 뜻 같다. 그래서 ③은 물가에서 생긴 돌로 추정된다.\n[층(④⑤)] 알갱이가 차례로 쌓여야 층이 생긴다. ④⑤도 물속에 쌓인 것이 굳어 생긴 것으로 추정된다.\n[맞물린 알갱이·구멍(①②)] 쌓인 흔적(층·둥근 자갈)이 없고 알갱이가 맞물리거나 구멍이 있다. 뜨거운 물질이 식어 굳은 돌로 추정된다. 구멍이 있는 ②는 공기가 빠져나갈 만큼 빨리 식은 것 같다.\n[주의] 여기서 본 것은 조경석 조각이라, 이 돌이 처음 어디서 생겼는지는 알 수 없다.',
+    next: '[돌에 물이 얼마나 스며들까?] ①·③·④·⑤를 비슷한 크기로 골라(같게 할 것: 크기·말린 시간·물 온도) 물에 10분 담근 뒤(바꿀 것: 돌의 종류) 담그기 전과 뒤의 무게를 저울로 잰다(잴 것). 늘어난 무게가 많을수록 물이 많이 스민 것이다.\n[더 알아보고 싶은 것] ③의 자갈은 원래 어떤 돌이었을까? 자갈마다 색과 알갱이를 ①·②와 견줘 본다.',
   },
   'observe-grow': {
     who: { name: '정예시', grade: '4학년 3반', date: '2026-04-29' },

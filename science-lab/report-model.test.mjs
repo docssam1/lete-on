@@ -118,7 +118,7 @@ test('15실험 전부 보고서 설정(탐구 문제 또는 불편함·결과 �
   const s = reportCfg('seed', 'elem', 'nature'); assert.equal(s.obs.length, 4); assert.ok(!s.question, '자연관찰 양식에는 탐구 문제가 안 간다');
 });
 test('자연관찰 연습 세트: 보고서 설정·대회·표본 모듈이 갖춰져 있고, 빼는 칸은 양식에 있는 칸이다', () => {
-  assert.equal(OBSERVE_SETS.length, 11);
+  assert.equal(OBSERVE_SETS.length, 12);
   for (const S of OBSERVE_SETS) {
     assert.equal(S.unit.id, S.id); assert.ok(REPORTS[S.id]?.obs?.length, `${S.id} 설정`); assert.deepEqual(CONTEST_OF[S.id], ['nature'], S.id);
     assert.ok(['elem', 'mid'].includes(S.level) && REPORTS[S.id].level === S.level, `${S.id} 수준`);
@@ -234,4 +234,17 @@ test('덩굴식물 세트: 예시 보고서 표의 물방울·휘는 정도가 �
   assert.match(S.obs[0].text, /시계 반대 방향/); assert.match(S.obs[3].text, /시계 방향/);
   const bead = ids.filter((id) => vn.TRAITS[id].water === 'bead').map((id) => '①②③④⑤'[ids.indexOf(id)]);
   assert.ok(S.extra[0].text.includes(`(${bead.join('·')})`), '물방울이 맺힌 잎 번호가 글과 같다');
+});
+
+test('돌 세트: 예시 보고서의 표·글이 표본 모듈(ROCKS) 값과 같고, 분류 나무가 끝까지 하나씩 갈린다', async () => {
+  const rk = await import('./scenes/specimens-rocks.js'), { sampleFor } = await import('./data/observe-samples.js'), S = sampleFor('observe-rocks');
+  const ids = ['granite', 'basalt', 'conglo', 'sand', 'mud'], DID = { stay: '맺혀 있었다', slow: '천천히 스며들었다', fast: '금방 스며' };
+  assert.equal(S.table.length, ids.length);
+  S.table.forEach((row, i) => { const R = rk.ROCKS[ids[i]]; assert.equal(row[3], rk.HARD_NAME[R.hard], `${row[0]} 긁기`); assert.equal(row[4], rk.WATER_NAME[R.water], `${row[0]} 물`); assert.equal(row[5] === '층이 있다', R.layers); });
+  ids.forEach((id, i) => { const R = rk.ROCKS[id]; assert.ok(S.obs[i].text.includes(`약 ${R.cm} cm`), `obs ${i} 크기`); assert.ok(S.obs[i].text.includes(DID[R.water]), `obs ${i} 물`); assert.ok(S.obs[i].text.includes(`${R.like}과 닮았다(이름은 추정)`), `obs ${i} 이름은 추정으로만`); });
+  const specs = rk.SPECIMENS.map((f) => f());
+  assert.deepEqual(specs.map((s) => s.cm), ids.map((id) => rk.ROCKS[id].cm));
+  specs.forEach((sp) => { const R = rk.ROCKS[sp.id]; assert.equal(/긁히지 않/.test(sp.notes.scratch), R.hard === 3, `${sp.no} 긁기 알림`); assert.equal(/맺/.test(sp.notes.drop), R.water === 'stay', `${sp.no} 물 알림`); });
+  const leaves = []; const walk = (n) => (n.yes ? (walk(n.yes), walk(n.no)) : leaves.push(...n.items)); walk(S.tree);
+  assert.deepEqual(leaves.sort(), ['①', '②', '③', '④', '⑤']); assert.ok(leaves.length === 5, '끝 칸마다 한 개');
 });
