@@ -41,5 +41,9 @@
  {"name": "dfly-larva", "set": "observe-dragonfly", "spec": 0, "theta": 0.15, "phi": 0.12, "hide": [0]},
  {"name": "dfly-damsel", "set": "observe-dragonfly", "spec": 1, "theta": 0.15, "phi": 0.12, "hide": [0]},
  {"name": "dfly-exuvia", "set": "observe-dragonfly", "spec": 2, "theta": 0.15, "phi": 0.12, "hide": [0]},
- {"name": "dfly-adult", "set": "observe-dragonfly", "spec": 3, "theta": 0.15, "phi": 0.12, "hide": [0]}
+ {"name": "dfly-adult", "set": "observe-dragonfly", "spec": 3, "theta": 0.15, "phi": 0.12, "hide": [0]},
+ {"name": "stem-bark", "set": "observe-stems", "spec": 0, "theta": 0, "phi": 1.25, "hide": [0]},
+ {"name": "stem-smooth", "set": "observe-stems", "spec": 1, "theta": 0, "phi": 1.25, "hide": [0]},
+ {"name": "stem-square", "set": "observe-stems", "spec": 2, "theta": 0, "phi": 1.25, "hide": [0]},
+ {"name": "stem-hollow", "set": "observe-stems", "spec": 3, "theta": 0, "phi": 1.25, "hide": [0]}
 ]

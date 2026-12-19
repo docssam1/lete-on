@@ -265,7 +265,7 @@ function observeScreen($app, spot) {
     else if (st.draw) {
       // 표본이 눕는 동안(0.7초) 기다렸다가 종이를 올리고 그린다 → 다 그리면 오른쪽 칸에도 채운다
       const key = st.draw, my = k, sp2 = st.obs != null ? specs[st.obs] : null;
-      timers.push(setTimeout(() => { if (k !== my) return; sheetOn(key, sp2 ? `${sp2.no || ''} 같이 그려요 — 위에서 본 모습` : '같이 그려요').then((ok) => { if (ok && k === my) D.show(key); }); }, 250));
+      timers.push(setTimeout(() => { if (k !== my) return; sheetOn(key, sp2 ? `${sp2.no || ''} 같이 그려요 — ${sp2.drawAs || '위에서 본 모습'}` : '같이 그려요').then((ok) => { if (ok && k === my) D.show(key); }); }, 250));
     }
     render();
   };

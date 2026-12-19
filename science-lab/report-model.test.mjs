@@ -118,7 +118,7 @@ test('15실험 전부 보고서 설정(탐구 문제 또는 불편함·결과 �
   const s = reportCfg('seed', 'elem', 'nature'); assert.equal(s.obs.length, 4); assert.ok(!s.question, '자연관찰 양식에는 탐구 문제가 안 간다');
 });
 test('자연관찰 연습 세트: 보고서 설정·대회·표본 모듈이 갖춰져 있고, 빼는 칸은 양식에 있는 칸이다', () => {
-  assert.equal(OBSERVE_SETS.length, 9);
+  assert.equal(OBSERVE_SETS.length, 10);
   for (const S of OBSERVE_SETS) {
     assert.equal(S.unit.id, S.id); assert.ok(REPORTS[S.id]?.obs?.length, `${S.id} 설정`); assert.deepEqual(CONTEST_OF[S.id], ['nature'], S.id);
     assert.ok(['elem', 'mid'].includes(S.level) && REPORTS[S.id].level === S.level, `${S.id} 수준`);
@@ -207,4 +207,17 @@ test('잠자리 세트: 예시 보고서 표·온도가 표본 모듈(PLACES)과
   assert.deepEqual(specs.map((s) => s.cm), [2.5, 2.2, 2.5, 4.5]);
   assert.match(S.obs[0].text, /약 2\.5 cm/); assert.match(S.obs[2].text, /약 2\.5 cm/); assert.match(S.obs[3].text, /약 4\.5 cm/);
   assert.match(S.extra[0].text, /\[가설\]/);
+});
+
+test('줄기 세트: 예시 보고서 표·글의 굵기·껍질·둥근 줄 수가 표본 모듈(MEAS)과 같고, 나무 둥근 줄의 폭을 더하면 자른 면 반지름이 된다', async () => {
+  const st = await import('./scenes/specimens-stems.js'), { sampleFor } = await import('./data/observe-samples.js'), S = sampleFor('observe-stems');
+  const ids = ['bark', 'smooth', 'square', 'hollow'];
+  S.table.forEach((row, i) => { const M = st.MEAS[ids[i]]; assert.equal(row[1], M.kind, `${row[0]} 나무/풀`); assert.equal(row[2], `${M.d} cm`, `${row[0]} 굵기`); assert.equal(row[5] === '없음', M.rings.length === 0, `${row[0]} 둥근 줄`); if (M.rings.length) assert.ok(row[5].startsWith(`${M.rings.length}개`)); });
+  for (const id of ['bark', 'smooth']) { const M = st.MEAS[id], sum = M.pith + M.rings.reduce((a, b) => a + b, 0) + M.barkMm; assert.ok(Math.abs(sum - M.d * 5) < 1e-9, `${id}: 심 + 둥근 줄 + 껍질 = 반지름(mm)`); }
+  assert.ok(st.MEAS.smooth.rings.every((w, i, a) => i === 0 || w <= a[i - 1]), '②는 안쪽 줄 사이가 넓고 바깥이 좁다');
+  assert.ok(st.MEAS.hollow.hollow && !st.MEAS.square.hollow);
+  const specs = st.SPECIMENS.map((f) => f());
+  assert.deepEqual(specs.map((s) => s.cm), ids.map((id) => st.MEAS[id].len));
+  ids.forEach((id, i) => { const M = st.MEAS[id]; assert.ok(S.obs[i].text.includes(`굵기 ${M.d} cm`), `obs ${i} 굵기`); if (M.rings.length) assert.ok(S.obs[i].text.includes(`둥근 줄이 ${M.rings.length}개`), `obs ${i} 둥근 줄`); });
+  assert.equal(S.tree.yes.items.join(), '①,②', '첫 기준(둥근 줄)으로 나무와 풀이 갈린다');
 });

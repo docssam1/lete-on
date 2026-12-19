@@ -28,6 +28,9 @@ export const PARK = {
     // 이 두 지점은 렌더(park-map.py)를 다시 돌리지 않고 지도 그림을 보며 자리를 잡았다 — 연못 둘레 물가와 갈대 덤불 자리. 지도를 다시 그리면 park-map.py SPOTS에도 넣을 것.
     { id: 'dfly-water', name: '연못가 물속 · 잠자리 유충', short: '유충', icon: '🫧', set: 'observe-dragonfly', secs: ['obs', 'env', 'table'], obs: [0, 1], wide: [53.6, 46.4], path: { wide: [[51.4, 54.4], [53, 49.6]] } },
     { id: 'dfly-reed', name: '갈대 · 허물과 잠자리', short: '잠자리', icon: '🪽', set: 'observe-dragonfly', secs: ['obs', 'x0', 'tree', 'venn', 'adapt', 'next'], obs: [2, 3], wide: [45.6, 36.4], path: { wide: [[39.8, 49.4], [40.6, 42.4], [42.6, 38.6]] } },
+    // 나무와 풀의 줄기(observe-stems)도 두 지점으로: 길가 나뭇가지 더미(나무 ①②, 자른 면 견주기) · 꽃밭 가장자리 풀(풀 ③④, 분류·벤). 원장 2026-12-18 「모두」. 렌더 없이 지도를 보며 잡은 자리.
+    { id: 'stem-wood', name: '길가 · 가지치기한 나뭇가지', short: '나뭇가지', icon: '🪵', set: 'observe-stems', secs: ['obs', 'table', 'x0'], obs: [0, 1], wide: [28.4, 46.6], path: { wide: [[39.8, 49.4], [35.4, 46.2], [30.2, 46.2]] } },
+    { id: 'stem-grass', name: '꽃밭 가장자리 · 풀 줄기', short: '풀 줄기', icon: '🌱', set: 'observe-stems', secs: ['obs', 'x1', 'tree', 'venn', 'adapt', 'next'], obs: [2, 3], wide: [70.6, 40.2], path: { wide: [[51.4, 54.4], [58.3, 53.8], [63.4, 51.6], [67.5, 48.6], [70.1, 45.6], [70.8, 42.2]] } },
     // 해변은 한 세트(observe-beach)를 두 지점으로 나눈다(원장 2026-10-28 「해변 관찰을 좀 분리하지?」): secs = 그 지점에서 하는 보고서 칸(관찰 장소와 대상은 둘 다)
     { id: 'sand', name: '해변 · 젖은 모래와 마른 모래', short: '모래', icon: '🏖️', set: 'observe-beach', secs: ['x1', 'env', 'table', 'next'], wide: [74.2, 82], path: { wide: [[43.8, 62.8], [43, 72.7], [42.6, 77.7], [48.4, 81.5], [62.8, 83.2], [73.7, 83.6]] } },
     { id: 'beach', name: '해변 · 조개껍데기', short: '조개껍데기', icon: '🐚', set: 'observe-beach', secs: ['obs', 'x0', 'tree', 'venn', 'adapt'], wide: [88.2, 81.4], path: { wide: [[43.8, 62.8], [43, 72.7], [42.6, 77.7], [48.4, 81.5], [62.8, 83.2], [77.3, 83.4], [87.6, 84.9]] } },

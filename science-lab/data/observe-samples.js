@@ -7,6 +7,7 @@ import { STROKES } from './sketch-strokes.js';
 import { PLACES as LP } from '../scenes/specimens-litter.js';
 import { PLACES as BP } from '../scenes/specimens-beach.js';
 import { PLACES as DP } from '../scenes/specimens-dragonfly.js';
+import { MEAS as SM } from '../scenes/specimens-stems.js';
 
 // 관찰그림 = 연필 스케치(원장 2026-10-25: 「스케치 느낌이 나야지」 — 도형으로 그린 그림을 거절).
 // 스케치 원본은 3D 표본 렌더(곤충은 실사 사진) → tools/sketch/build.py. 이름표·확대 원·자는 그 위에 연필 SVG로 더한다.
@@ -328,6 +329,68 @@ const dCompare = () => pencilSvg(400, 230, (d) => {
   return out;
 }, { seed: 75 });
 
+// ── 나무와 풀의 줄기: 겉면(3D 표본을 옆에서 렌더한 스케치, stem-*) + 자른 면(연필 SVG, MEAS 값으로 그림) ──
+// 자: 스케치 폭 = 토막 길이(MEAS.len cm). 나무 자른 면은 겉면 그림과 같은 비율, 풀 자른 면은 5배로 키움.
+const ringPath = (cx, cy, r) => S.ellipse(cx, cy, +r.toFixed(1), +r.toFixed(1));
+const treeX = (d, cx, cy, R, M, seed) => {
+  const mm = R / (M.d * 5), wood = R - M.barkMm * mm, out = [];
+  let rad = M.pith * mm; const edges = M.rings.map((w) => (rad += w * mm));
+  out.push(d.line(ringPath(cx, cy, R), { w: 1.4 }), d.line(ringPath(cx, cy, wood), { w: 1.1 }));
+  if (M.barkMm >= 2) { let p = ''; for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + seed; p += `M${(cx + Math.cos(a) * R).toFixed(1)} ${(cy + Math.sin(a) * R).toFixed(1)} L${(cx + Math.cos(a) * (R - M.barkMm * mm * 0.75)).toFixed(1)} ${(cy + Math.sin(a) * (R - M.barkMm * mm * 0.75)).toFixed(1)} `; } out.push(d.line(p, { w: 0.8, dark: 0.7 })); }
+  edges.slice(0, -1).forEach((e) => out.push(d.line(ringPath(cx, cy, e), { w: 0.8, dark: 0.75 })));
+  out.push(d.tone(ringPath(cx, cy, M.pith * mm), 0.6));
+  return { out, mm, wood, edges };
+};
+// 이름표 자리: 왼쪽 글은 오른쪽 끝(anchor end)에서, 아래 글은 글 머리에서 지시선이 닿게 둔다 — 선이 글자를 긋지 않게.
+const sideFig = (title, key, M, H, body, seed) => fig(title, key, [10, 30, 380, H], (d, P, dr) => body(d, P, dr, (dr.s * STROKES[key].w) / M.len), seed);
+const xTitle = (d, y, t) => d.text(14, y, t, { size: 12.5 });
+const stBark = () => sideFig('① 겉면(옆에서) · 자른 면', 'stem-bark', SM.bark, 92, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 228, R = (SM.bark.d / 2) * pxcm, x = treeX(d, cx, cy, R, SM.bark, 0.2), at = (rr, deg) => [+(cx + Math.cos((deg * Math.PI) / 180) * rr).toFixed(1), +(cy - Math.sin((deg * Math.PI) / 180) * rr).toFixed(1)];
+  const crack = 0.2 + (10 / 18) * Math.PI * 2;
+  return [d.label(...P(250, 80), 120, 140, '두꺼운 껍질 · 길게 갈라짐', { size: 11 }), d.label(...P(663, 147), 262, 158, '끈끈한 노란 방울', { size: 11 }), d.ruler(14, 134, +(pxcm * 2).toFixed(1), 2),
+    ...x.out, xTitle(d, 184, '자른 면(같은 비율)'),
+    d.label(+(cx + Math.cos(crack) * (R - 2)).toFixed(1), +(cy + Math.sin(crack) * (R - 2)).toFixed(1), 232, 200, '껍질의 곧은 금', { anchor: 'end', size: 11 }),
+    d.label(...at(R - x.mm * 1.5, 175), 232, 222, `껍질 약 ${SM.bark.barkMm} mm`, { anchor: 'end', size: 11.5 }),
+    d.label(...at(x.edges[2], 200), 232, 246, `둥근 줄 ${SM.bark.rings.length}개 · 간격이 고름`, { anchor: 'end', size: 11 }),
+    d.label(cx, cy, 232, 270, '가운데 작은 심', { anchor: 'end', size: 11.5 })];
+}, 81);
+const stSmooth = () => sideFig('② 겉면(옆에서) · 자른 면', 'stem-smooth', SM.smooth, 92, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 228, R = (SM.smooth.d / 2) * pxcm, x = treeX(d, cx, cy, R, SM.smooth, 0), at = (rr, deg) => [+(cx + Math.cos((deg * Math.PI) / 180) * rr).toFixed(1), +(cy - Math.sin((deg * Math.PI) / 180) * rr).toFixed(1)];
+  return [d.label(...P(200, 90), 110, 140, '매끈하고 붉은 밤색', { size: 11.5 }), d.label(...P(640, 150), 268, 158, '둘레 방향 짧은 점무늬', { size: 11 }), d.ruler(14, 134, +(pxcm * 2).toFixed(1), 2),
+    ...x.out, xTitle(d, 184, '자른 면(같은 비율)'),
+    d.label(...at(R - x.mm * 0.5, 160), 236, 204, `껍질이 아주 얇다(약 ${SM.smooth.barkMm} mm)`, { anchor: 'end', size: 11 }),
+    d.label(...at((x.edges[0] + x.edges[1]) / 2, 180), 236, 228, '안쪽 줄 사이가 넓다', { anchor: 'end', size: 11 }),
+    d.label(...at((x.edges[3] + x.edges[4]) / 2, 215), 236, 252, '바깥쪽 줄 사이는 좁다', { anchor: 'end', size: 11 }),
+    d.label(cx, cy, 236, 276, `가운데 심 · 둥근 줄 ${SM.smooth.rings.length}개`, { anchor: 'end', size: 11 })];
+}, 82);
+const stSquare = () => sideFig('③ 겉면(옆에서) · 자른 면(5배)', 'stem-square', SM.square, 50, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 220, h = (SM.square.d / 2) * pxcm * 5, r = h * 0.3, q = (k) => `M${cx - k + r} ${cy - k} L${cx + k - r} ${cy - k} Q${cx + k} ${cy - k} ${cx + k} ${cy - k + r} L${cx + k} ${cy + k - r} Q${cx + k} ${cy + k} ${cx + k - r} ${cy + k} L${cx - k + r} ${cy + k} Q${cx - k} ${cy + k} ${cx - k} ${cy + k - r} L${cx - k} ${cy - k + r} Q${cx - k} ${cy - k} ${cx - k + r} ${cy - k} Z`;
+  let dots = ''; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) dots += S.ellipse(cx + a * h * 0.74, cy + b * h * 0.74, 5, 5) + ' ';
+  for (let i = 0; i < 4; i++) for (let k = 1; k < 4; k++) { const t = -1 + k / 2, pt = [[t, -1], [1, t], [t, 1], [-1, t]][i]; dots += S.ellipse(cx + pt[0] * h * 0.8, cy + pt[1] * h * 0.8, 2.2, 2.2) + ' '; }
+  return [d.label(...P(150, 40), 60, 104, '모서리마다 굵은 줄', { size: 11.5 }), d.label(...P(420, 8), 185, 104, '잔털이 많다', { size: 11.5 }), d.ruler(296, 96, +(pxcm * 2).toFixed(1), 2),
+    d.line(q(h), { w: 1.4 }), d.line(q(h * 0.84), { w: 0.8, dark: 0.6 }), d.tone(dots, 0.8), xTitle(d, 150, '자른 면(5배로 키움)'),
+    d.label(cx - h * 0.74, cy - h * 0.74, 226, 182, '모서리 4곳에 굵은 점', { anchor: 'end', size: 11 }), d.label(cx - h * 0.8, cy, 226, 210, '가장자리에 작은 점', { anchor: 'end', size: 11 }),
+    d.label(cx - 6, cy + 14, 226, 240, '속이 하얗게 차 있다', { anchor: 'end', size: 11.5 }), d.text(226, 274, '둥근 줄(나이테) 없음', { anchor: 'end', size: 11 })];
+}, 83);
+const stHollow = () => sideFig('④ 겉면(옆에서) · 자른 면(5배)', 'stem-hollow', SM.hollow, 44, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 220, R = (SM.hollow.d / 2) * pxcm * 5, ri = R * 0.72, mid = (R + ri) / 2;
+  let dots = ''; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; dots += S.ellipse(cx + Math.cos(a) * mid, cy + Math.sin(a) * mid, 2.2, 2.2) + ' '; }
+  const dot = (k) => [+(cx + Math.cos((k / 16) * Math.PI * 2) * mid).toFixed(1), +(cy + Math.sin((k / 16) * Math.PI * 2) * mid).toFixed(1)];
+  return [d.label(...P(270, 30), 110, 100, '줄기를 감싼 잎', { size: 11.5 }), d.label(...P(440, 44), 205, 100, '볼록한 마디', { size: 11.5 }), d.ruler(296, 92, +(pxcm * 2).toFixed(1), 2),
+    d.line(ringPath(cx, cy, R), { w: 1.4 }), d.line(ringPath(cx, cy, ri), { w: 1.1 }), d.tone(dots, 0.8), xTitle(d, 150, '자른 면(5배로 키움)'),
+    d.label(...dot(10), 236, 186, '벽에 작은 점이 고리 모양으로', { anchor: 'end', size: 10.5 }), d.label(cx - 12, cy, 236, 216, '속이 비었다(빨대처럼)', { anchor: 'end', size: 11.5 }),
+    d.label(...dot(7), 236, 246, '벽이 얇다', { anchor: 'end', size: 11.5 }), d.text(236, 274, '둥근 줄(나이테) 없음', { anchor: 'end', size: 11 })];
+}, 84);
+// 견주기 표 — 값은 MEAS에서
+const cmpTable = (title, cols, rows, foot, seed) => pencilSvg(400, 230, (d) => {
+  const out = [d.text(14, 22, title, { size: 14 }), d.text(195, 44, cols[0], { size: 12.5, anchor: 'middle' }), d.text(315, 44, cols[1], { size: 12.5, anchor: 'middle' }), d.line('M20 52 L380 52', { w: 1.1 }), d.line('M130 32 L130 206 M258 32 L258 206', { w: 0.8 })];
+  rows.forEach(([k, a, b], i) => { const y = 70 + i * 22; out.push(d.text(24, y, k, { size: 11.5 }), d.text(195, y, a, { size: 11, anchor: 'middle' }), d.text(315, y, b, { size: 11, anchor: 'middle' })); });
+  out.push(d.text(200, 224, foot, { size: 10.5, anchor: 'middle', dim: true }));
+  return out;
+}, { seed });
+const stTrees = () => cmpTable('①과 ② 나란히(나무끼리)', ['① 거친 껍질', '② 매끈한 껍질'], [['굵기(지름)', `${SM.bark.d} cm`, `${SM.smooth.d} cm`], ['껍질 두께', `약 ${SM.bark.barkMm} mm`, `약 ${SM.smooth.barkMm} mm`], ['둥근 줄', `${SM.bark.rings.length}개`, `${SM.smooth.rings.length}개`], ['줄 간격', '고르다', '안쪽 넓고 바깥 좁다'], ['껍질 벗기기', '두꺼운 조각으로', '얇게 말리며'], ['구부리기', '거의 안 휨', '거의 안 휨'], ['가운데', '심이 있다', '심이 있다']], '둘 다 둥근 줄과 심이 있고 단단하다', 85);
+const stHerbs = () => cmpTable('③과 ④ 나란히(풀끼리)', ['③ 네모난 줄기', '④ 마디 줄기'], [['굵기(지름)', `${SM.square.d} cm`, `${SM.hollow.d} cm`], ['자른 면 모양', '네모', '둥근 고리'], ['속', '하얗게 차 있다', '비어 있다'], ['겉', '잔털 · 모서리 줄', '매끈 · 마디와 감싼 잎'], ['둥근 줄', '없다', '없다'], ['구부리기', '잘 휨 · 모서리가 꺾임', '아주 잘 휨 · 다시 펴짐'], ['누르기', '초록 물이 나옴', '납작해짐(마디는 단단)']], '둘 다 초록이고 둥근 줄이 없으며 잘 휜다', 86);
+
 // ⑤~⑧(제25회 중학교 문제지는 8종) — 3D 표본 렌더 스케치(water-mars·cerat·alisma·typha)
 const waterMars = () => fig('⑤ 옆에서 본 모습', 'water-mars', [10, 34, 380, 230], (d, P, dr) => [
   d.label(...P(460, 40), 300, 44, '작은잎 4장이 십자로', { size: 12 }), d.label(...P(330, 300), 40, 128, '잎자루: 가늘고 길게 휨', { size: 12 }),
@@ -480,6 +543,27 @@ export const SAMPLES = {
     venn: { la: '① 유충', lb: '④ 잠자리', a: '물속에 산다 · 등 위 날개싹 2쌍 · 아랫입술이 앞으로 펴진다 · 배가 넓적하다 · 꼬리 끝 가시 5개', both: '다리 6개가 모두 가슴에 · 배 10마디 · 머리 양옆에 큰 눈 · 머리·가슴·배로 나뉜다', b: '갈대 근처를 난다 · 날개 4장 · 배가 가늘고 길다 · 빨갛다 · ①보다 훨씬 길다(4.5 cm)' },
     adapt: '[아랫입술(①·②)] 접혀 있다가 쭉 펴져서, 가만히 있다가도 가까이 온 먹이를 멀리서 잡을 수 있을 것 같다.\n[배 끝(①) · 꼬리 끝 잎(②)] ①은 배 끝으로 물을 내뿜어 쏙 달아나고, ②는 잎 세 장으로 물을 밀며 헤엄친다. 둘 다 물속에서 숨 쉬고 움직이기에 좋을 것 같다.\n[날개와 눈(④)] 날개 4장이 따로 움직여 방향을 잘 바꿀 것 같고, 큰 눈으로 사방을 볼 수 있어 날면서 먹이를 찾기에 좋을 것 같다.\n[사는 곳] 같은 잠자리라도 어릴 때는 물속, 다 자라서는 물 위 하늘에 사는 것으로 추정된다. 그래서 연못과 물가 풀이 함께 있어야 할 것 같다.',
     next: '[가설을 확인할 방법] 날개싹이 긴 유충 몇 마리를 연못 물과 함께 수조에 넣고, 물 밖으로 나온 갈대 막대를 꽂아 둔다(볼 것: 날마다 같은 시각에 유충이 막대에 올라왔는지, 등이 갈라지는지, 남은 껍질이 ③과 같은 모양인지). 물·온도·먹이는 연못과 같게 한다(같게 할 것). 다 보고 나면 연못에 돌려보낸다.\n[더 알아보고 싶은 것] ④는 ③보다 훨씬 긴데, 껍질에서 나온 뒤 몸이 어떻게 길어질까? 나온 직후부터 1시간마다 배 길이를 잰다.',
+  },
+  'observe-stems': {
+    who: { name: '윤예시', grade: '5학년 1반', date: '2026-09-19' },
+    target: '장소 A: 공원 산책로 옆, 가지치기한 나뭇가지를 쌓아 둔 곳 — 선생님이 미리 토막 냄\n장소 B: 같은 공원 화단 가장자리 풀밭 — 꺾어도 되는 풀만\n대상: 나무 줄기 ①② · 풀 줄기 ③④ (이름을 몰라 번호로 씀)\n날씨: 흐림, 오후 2시 · 흰 쟁반 위에서 돋보기로 봄',
+    table: [['①', SM.bark.kind, `${SM.bark.d} cm`, '원 · 껍질 두꺼움', '차 있음(가운데 심)', `${SM.bark.rings.length}개 · 고름`], ['②', SM.smooth.kind, `${SM.smooth.d} cm`, '원 · 껍질 얇음', '차 있음(가운데 심)', `${SM.smooth.rings.length}개 · 안쪽이 넓음`], ['③', SM.square.kind, `${SM.square.d} cm`, '네모', '하얗게 차 있음', '없음'], ['④', SM.hollow.kind, `${SM.hollow.d} cm`, '둥근 고리', '비어 있음(마디는 막힘)', '없음']],
+    titles: { tableAsk: '굵기는 자른 면을 자에 대고 가장 넓은 곳을 잼. 둥근 줄은 돋보기로 안쪽부터 셈.' },
+    obs: [
+      { label: '①', draw: stBark, text: `[본 것] 길이 ${SM.bark.len} cm, 굵기 ${SM.bark.d} cm인 토막. 짙은 갈색 껍질이 줄기 길이 방향으로 깊게 갈라져 두꺼운 판처럼 보인다. 겉에 노랗고 끈끈한 방울이 몇 개 맺혀 있다.\n[자른 면] 바깥에 두꺼운 껍질(약 ${SM.bark.barkMm} mm), 그 안은 연한 노란 나무, 가운데에 작은 심. 둥근 줄이 ${SM.bark.rings.length}개 있고 간격이 거의 같다. 자른 면에도 노란 방울이 배어 나왔다.\n[확인한 것] 두 손으로 구부려도 거의 휘지 않았다. 껍질은 두꺼운 조각으로 쉽게 들렸고 안쪽이 축축했다.\n[추정] 둥근 줄이 한 해에 하나씩 생긴다면 이 가지는 ${SM.bark.rings.length}년쯤 자란 것 같다. 간격이 고르니 해마다 비슷하게 굵어진 것 같다.` },
+      { label: '②', draw: stSmooth, text: `[본 것] 길이 ${SM.smooth.len} cm, 굵기 ${SM.smooth.d} cm. 껍질이 매끈하고 붉은 밤색이며 윤이 난다. 둘레 방향(가로)으로 짧은 점 줄무늬가 흩어져 있다.\n[자른 면] 껍질이 아주 얇다(약 ${SM.smooth.barkMm} mm). 가운데 심이 있고 둥근 줄이 ${SM.smooth.rings.length}개 — 안쪽 줄 사이는 넓고 바깥으로 갈수록 좁다.\n[확인한 것] ①처럼 단단해서 거의 휘지 않았다. 껍질은 얇게 둘레 방향으로 말리며 벗겨졌고 바로 밑이 초록빛이었다.\n[추정] 어릴 때는 빨리 굵어지다가 나중에는 천천히 굵어진 것 같다.` },
+      { label: '③', draw: stSquare, text: `[본 것] 길이 ${SM.square.len} cm, 굵기 ${SM.square.d} cm. 줄기를 돌려 보니 모서리가 4개인 네모 줄기다. 모서리마다 굵은 줄이 길게 있고 잔털이 많다.\n[자른 면] 네모 모양. 겉은 초록이고 속은 하얗게 차 있다. 모서리 4곳에 굵은 점, 가장자리를 따라 작은 점이 있다. 둥근 줄은 없다.\n[확인한 것] 나무 가지보다 훨씬 잘 휘고, 많이 구부리니 모서리 쪽이 꺾였다. 꾹 누르니 초록 물이 배어 나왔다.\n[추정] 줄기에 물이 많아 부드럽고, 모서리의 굵은 줄이 줄기를 버티게 하는 것 같다.` },
+      { label: '④', draw: stHollow, text: `[본 것] 길이 ${SM.hollow.len} cm, 굵기 ${SM.hollow.d} cm. 둥글고 매끈한 연두색 줄기에 볼록한 마디가 있고, 마디 아래쪽은 잎이 줄기를 감싸고 있다.\n[자른 면] 둥근 고리 모양. 벽이 얇고 속이 비었다(빨대처럼). 벽에 작은 점이 고리 모양으로 늘어서 있다. 둥근 줄은 없다.\n[확인한 것] 아주 잘 휘고 놓으면 다시 곧게 펴졌다. 마디 사이를 누르면 납작해졌지만 마디는 단단해서 잘 눌리지 않았다.\n[추정] 속이 비어 가볍고, 마디가 중간중간 막혀 있어 꺾이지 않고 버티는 것 같다.` },
+    ],
+    extra: [
+      { title: '나무끼리 견주기 — ①과 ②', text: '[같은 점] 둘 다 자른 면이 원이고 둥근 줄과 가운데 심이 있다. 둘 다 단단해서 거의 휘지 않았다.\n[다른 점] ①은 껍질이 두껍고 세로로 갈라졌으며 둥근 줄 간격이 고르다. ②는 껍질이 얇고 매끈하며 안쪽 줄 사이가 넓고 바깥이 좁다.', draw: stTrees },
+      { title: '풀끼리 견주기 — ③과 ④', text: '[같은 점] 둘 다 초록이고 둥근 줄이 없으며 나무 가지보다 훨씬 잘 휜다.\n[다른 점] ③은 자른 면이 네모이고 속이 차 있으며 잔털이 있다. ④는 자른 면이 둥근 고리이고 속이 비었으며 마디가 있다.', draw: stHerbs },
+    ],
+    tree: { items: ['①', '②', '③', '④'], q: '자른 면에 둥근 줄(나이테)이 있는가?', yes: { items: ['①', '②'], q: '껍질이 두꺼운 조각으로 일어나는가?', yes: { items: ['①'] }, no: { items: ['②'] } }, no: { items: ['③', '④'], q: '자른 면의 속이 비어 있는가?', yes: { items: ['④'] }, no: { items: ['③'] } } },
+    classify: '첫 기준은 자른 면에 둥근 줄이 있는지로 정했다. 돋보기로 보면 누구나 같게 나눌 수 있고, 나무와 풀이 바로 갈린다. 나무는 껍질이 두꺼운 조각으로 일어나는지, 풀은 속이 비었는지로 나눴다. 색은 같은 줄기도 마른 정도에 따라 달라서 기준으로 쓰지 않았다.',
+    venn: { la: '나무 줄기(①②)', lb: '풀 줄기(③④)', a: '자른 면에 둥근 줄(나이테) · 껍질이 있다 · 가운데 심 · 단단해 거의 안 휨 · 더 굵다(2 cm 넘음)', both: '자른 면이 둥글거나 각이 진 한 덩어리 · 겉과 속이 다르게 생김 · 위로 곧게 뻗는다 · 자른 면에서 물기가 배어 나옴', b: '둥근 줄 없음 · 초록 겉 · 잘 휜다 · 가늘다(1 cm 안 됨) · 속이 하얗게 차거나 비어 있다' },
+    adapt: '[껍질(①②)] 두꺼운 껍질은 안쪽 나무를 감싸 다치거나 마르지 않게 하는 것 같다. ①처럼 껍질이 갈라져도 판이 겹쳐 있어 속이 드러나지 않는다.\n[둥근 줄(①②)] 나무 줄기는 해마다 바깥에 새 층이 더해져 굵어지는 것 같다. 그래서 여러 해 동안 단단하게 서 있을 수 있다.\n[빈 속과 마디(④)] 속이 비어 가볍고, 마디가 막고 있어 바람에 휘어도 부러지지 않고 다시 펴지는 것 같다.\n[모서리 줄(③)] 네모 줄기 모서리의 굵은 줄이 기둥처럼 줄기를 받쳐 주는 것 같다.',
+    next: `[둥근 줄 간격은 무엇에 따라 달라질까?] ②는 안쪽 간격이 넓고 바깥이 좁았다. 가지치기한 같은 나무의 가지 5개를 골라(같게 할 것: 나무 종류·자른 높이) 해가 잘 드는 쪽과 그늘진 쪽의 가지로 나누고(바꿀 것), 자른 면의 둥근 줄 간격을 자로 잰다(잴 것).\n[더 알아보고 싶은 것] ④의 마디는 왜 속이 막혀 있을까? 마디가 있는 토막과 없는 토막에 같은 무게를 매달아 얼마나 휘는지 견준다.`,
   },
   'observe-grow': {
     who: { name: '정예시', grade: '4학년 3반', date: '2026-04-29' },
