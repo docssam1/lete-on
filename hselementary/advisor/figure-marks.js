@@ -133,8 +133,11 @@
     targets.forEach((svg, n) => {
       const g = mk('g', { class: 'ad-layer', 'pointer-events': 'none' }, svg);
       const f = fig && !n ? fig : parse(svg);
+      // solo 단계: 그 뒤에 그림 표시가 있는 단계가 나오면 지운다(개수 세기처럼 단계마다 그 단계 표시만 보이게).
+      const lastShown = steps.reduce((m, s, i) => (i <= index && s && s.ops && s.ops.length ? i : m), -1);
       steps.forEach((st, k) => {
         if (k > index || !st || !st.ops) return;
+        if (st.solo && k < lastShown) return;
         const ops = st.ops.filter(op => (op.on || 0) === n); if (!ops.length) return;
         const cls = k < index ? 'is-old is-static' : (finished ? 'is-static' : 'is-now');
         const grp = mk('g', { class: cls }, g);
