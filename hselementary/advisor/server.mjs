@@ -30,6 +30,7 @@ boardFiles.add("/boards-o-62s-u2-p.js");
 boardFiles.add("/boards-o-62s-u6-p.js");
 boardFiles.add("/boards-o-62s-u4-p.js");
 boardFiles.add("/boards-o-draw-u4.js");
+boardFiles.add("/boards-o-ilpum42-u3.js");
 boardFiles.add("/boards-o-draw-u2.js");
 boardFiles.add("/boards-o-draw-ilpum-u2.js");
 boardFiles.add("/boards-o-draw-ilpum-u4.js");
