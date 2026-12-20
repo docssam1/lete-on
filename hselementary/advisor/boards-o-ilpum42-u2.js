@@ -605,6 +605,46 @@
       st('모두 세어요.', '이등변삼각형 = 1 + 1 + 1 + 1 = 4(가지)', [])], answerStep: finish };
   };
 
+  /* 25쪽 Mission 8: 3개·2개·3개로 놓인 8개의 점 — 이웃한 점 사이가 같은 정삼각형 점 배치로 읽는다 */
+  ORIG[PRE + 'p25-mission-8'] = ({ question, svg }) => {
+    if (!svg || flat(question?.answer) !== '22개') return null;
+    const cs = [...svg.querySelectorAll('circle')].map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
+    if (cs.length !== 8) return null;
+    const ys = cs.map(q => q[1]).sort((a, b) => a - b), cut1 = (ys[2] + ys[3]) / 2, cut2 = (ys[4] + ys[5]) / 2;
+    const rowOf = q => (q[1] < cut1 ? 0 : q[1] < cut2 ? 1 : 2);
+    const rows = [0, 1, 2].map(r => cs.filter(q => rowOf(q) === r).sort((a, b) => a[0] - b[0]));
+    if (rows[0].length !== 3 || rows[1].length !== 2 || rows[2].length !== 3) return null;
+    const P = [], L = [];                         // L: 정삼각형 점 배치에서의 자리(가로 2칸 = 이웃한 점 사이)
+    rows.forEach((row, r) => row.forEach((q, i) => { P.push(q); L.push([r === 1 ? 1 + 2 * i : 2 * i, r * Math.sqrt(3)]); }));
+    const d2 = (a, b) => Math.round(((L[a][0] - L[b][0]) ** 2 + (L[a][1] - L[b][1]) ** 2) * 1000) / 1000;
+    const groups = { s: [], o: [], t: [], b: [] };
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) {
+      const e = [d2(a, b), d2(b, c), d2(a, c)].sort((x, y) => x - y);
+      const area = Math.abs((L[b][0] - L[a][0]) * (L[c][1] - L[a][1]) - (L[c][0] - L[a][0]) * (L[b][1] - L[a][1]));
+      if (area < 1e-6 || !(e[0] === e[1] || e[1] === e[2])) continue;
+      const k = e[2] === 4 ? 's' : e[2] === 12 && e[0] === 4 ? 'o' : e[0] === 12 ? 't' : e[0] === 16 ? 'b' : null;
+      if (!k) return null;
+      groups[k].push([P[a], P[b], P[c]]);
+    }
+    if (groups.s.length !== 6 || groups.o.length !== 12 || groups.t.length !== 2 || groups.b.length !== 2) return null;
+    const small = groups.s.map((v, i) => [shade(v, B, 0.16, 1.4), hand(centroid(v), i + 1, B, 4.6)]).flat();
+    const same = (u, v) => u.some(p => v.some(q => p[0] === q[0] && p[1] === q[1]));
+    const o2 = groups.o.find(v => !same(v, groups.o[0])) || groups.o[groups.o.length - 1];
+    const obt = [groups.o[0], o2].map((v, i) => triOp(v[0], v[1], v[2], i ? R : G));
+    const tilt = groups.t.map((v, i) => triOp(v[0], v[1], v[2], i ? G : R));
+    const big = groups.b.map((v, i) => triOp(v[0], v[1], v[2], i ? B : R));
+    const steps = [
+      st('이웃한 점 사이의 거리가 모두 같아요. 정삼각형도 두 변의 길이가 같으니 이등변삼각형이에요.', '이등변삼각형 = 두 변의 길이가 같은 삼각형(정삼각형도 포함)', []),
+      st('이웃한 세 점을 이은 작은 정삼각형을 모두 찾아 세어요.', '작은 정삼각형 = 6개', small),
+      st('한 점에서 이웃한 두 점으로 같은 길이의 두 변을 그은 둔각 이등변삼각형을 찾아요. 보기를 표시하고 모두 세어요.', '둔각 이등변삼각형 = 12개', obt),
+      st('가운데 줄의 점 하나와 왼쪽 또는 오른쪽 끝 점 2개를 이은 기울어진 정삼각형을 찾아요.', '기울어진 정삼각형 = 2개', tilt),
+      st('한 변이 작은 정삼각형 변의 2배인 큰 정삼각형을 찾아요.', '큰 정삼각형 = 2개', big)
+    ];
+    steps.slice(1).forEach(x => { x.solo = true; });
+    steps.push(st('찾은 개수를 모두 더해요.', '이등변삼각형 = 6 + 12 + 2 + 2 = 22(개)', []));
+    return { given: ['일정한 간격으로 놓인 점 8개'], ask: '만들 수 있는 이등변삼각형의 수', steps, answerStep: finish };
+  };
+
   /* 점판 그리기: 문제은행의 답 그림(answerVisual)에서 새로 생긴 선·도형을 펜으로 그린다 */
   const drawn = (id, answer, say, work) => {
     ORIG[PRE + id] = ({ question, svg }) => {
