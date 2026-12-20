@@ -2,6 +2,7 @@
   "use strict";
 
   const api = window.GFIELDKMO;
+  const questionMap = window.GFIELDKMOQuestionMap;
   const practice = window.GFIELDKMOPractice;
   const { lessons, examples, linkedConcept } = window.GFIELDKMOConcepts;
   const $ = (id) => document.getElementById(id);
@@ -49,6 +50,7 @@
     recommended: ["먼저 복습할 개념", "Start your review here", "先复习这些概念"],
     assigned: ["같은 개념", "Same concept", "同一概念"],
     areaReview: ["영역 개념", "Related topic", "相关领域"],
+    learnQuestionConcept: ["개념 풀이", "Study concept", "学习概念"],
     algebra: ["대수", "Algebra", "代数"],
     number: ["정수", "Number theory", "数论"],
     geometry: ["기하", "Geometry", "几何"],
@@ -211,7 +213,7 @@
     if (step === 3) polygon([d, b, c, e], "#206348", "#d1e8d9");
     polygon([a, d, e], step ? "#2464a7" : "#788592", step === 2 ? "#d2e3f7" : null);
     ctx.fillStyle = "#102638";
-    ctx.font = "italic 15px Georgia, serif";
+    ctx.font = "700 18px 'Gaegu KMO', cursive";
     for (const [label, [x, y], offsetX, offsetY] of [
       ["A", a, -4, -7], ["B", b, -8, 18], ["C", c, 1, 18], ["D", d, -17, -3], ["E", e, 6, -4]
     ]) ctx.fillText(label, x + offsetX, y + offsetY);
@@ -291,7 +293,9 @@
       });
       explained.replaceChildren(...reasoning.slice(0, step).map((line) => make("li", line)));
     }
-    item.ink.forEach((line) => writing.append(make("li", line, { hidden: "" })));
+    const inkLines = Array.isArray(item.ink) ? item.ink
+      : item.ink[locale] || item.ink.ko;
+    inkLines.forEach((line) => writing.append(make("li", line, { hidden: "" })));
     prev.addEventListener("click", () => { step -= 1; update(); if (prev.hidden) next.focus(); });
     next.addEventListener("click", () => { step += 1; update(); if (next.disabled) apply.focus(); });
     moves.append(prev, next, apply);
@@ -314,7 +318,7 @@
       if (correct) reason.open = true;
     });
     similar.append(prompt, make("p", item.tasks[languageIndex]));
-    if (item.sketch === "graph" || item.sketch === "triangle") {
+    if (item.sketch) {
       const variantFigure = make("canvas", item.title[languageIndex], {
         width: "560", height: "310", class: "kmo-diagram", role: "img", "aria-label": item.title[languageIndex]
       });
@@ -341,14 +345,22 @@
   function drawConcept(canvas, sketch, step, paired = false) {
     if (sketch === "triangle") return drawMidpoints(canvas, step, paired);
     const ctx = canvas.getContext("2d");
+    const label = (ko, en, zh) => [ko, en, zh][languageIndex];
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 280, 155);
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
-    ctx.font = "italic 16px Georgia, serif";
+    ctx.font = "700 17px 'Gaegu KMO', cursive";
     function segment(a, b, color = "#365450", width = 2) {
       ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    }
+    function polygon(points, color = "#365450", fill = null) {
+      ctx.beginPath(); ctx.moveTo(...points[0]);
+      points.slice(1).forEach((point) => ctx.lineTo(...point));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
     }
     function dot(x, y, label, dx, dy) {
       ctx.beginPath(); ctx.arc(x, y, 3.3, 0, 2 * Math.PI);
@@ -383,6 +395,31 @@
         ctx.fillText("3", ...xy(2.8, -1.2));
         dot(...xy(3, value), step === 3 ? "(3, " + value + ")" : "", 8, -8);
       }
+    } else if (sketch === "intercepts") {
+      const xy = (x, y) => [44 + 27 * x, 124 - 15 * y];
+      const xMax = paired ? 7 : 7;
+      for (let x = 0; x <= xMax; x += 1) segment(xy(x, 0), xy(x, paired ? 3 : 6), "#e1e9e5", 1);
+      for (let y = paired ? -4 : 0; y <= (paired ? 3 : 6); y += 1) segment(xy(0, y), xy(7, y), "#e1e9e5", 1);
+      segment(xy(0, 0), xy(7.5, 0));
+      segment(xy(0, paired ? -4.5 : 6.5), xy(0, paired ? 3.5 : -1));
+      ctx.fillStyle = "#274742"; ctx.fillText("x", ...xy(7.55, 0)); ctx.fillText("y", ...xy(0, paired ? 3.5 : 6.5));
+      const interceptX = paired ? 2 : 3;
+      const interceptY = paired ? -4 : 6;
+      const pointA = paired ? [1, -2] : [1, 4];
+      const pointB = paired ? [3, 2] : [3, 0];
+      if (step) {
+        segment(xy(0, interceptY), xy(paired ? 4.5 : 4, paired ? 5 : -2), "#315db1", 2.8);
+        dot(...xy(...pointA), "A", 4, -6); dot(...xy(...pointB), "B", 4, 13);
+        ctx.fillStyle = "#176f56"; ctx.fillText(paired ? "m = 2" : "m = −2", 192, 27);
+      }
+      if (step > 1) {
+        dot(...xy(interceptX, 0), paired ? "a" : "B=a", 5, 14); dot(...xy(0, interceptY), "b", -15, 0);
+        ctx.fillStyle = "#bd493d"; ctx.fillText(paired ? "y = 2x − 4" : "y = −2x + 6", 142, 50);
+      }
+      if (step > 2) {
+        polygon([xy(0, 0), xy(interceptX, 0), xy(0, interceptY)], "#bd493d", "rgba(195,78,61,.14)");
+        ctx.fillStyle = "#176f56"; ctx.fillText(paired ? "S = 4" : "S = 9", 145, 145);
+      }
     } else if (sketch === "line") {
       segment([22, 78], [258, 78]);
       if (step) segment([70, 78], [210, 78], "#2e8b6b", 5);
@@ -396,6 +433,64 @@
       if (step) { segment(center, a, "#2e8b6b", 3); segment(center, b, "#2e8b6b", 3); }
       if (step > 1) segment(center, point, "#1c638a", 3);
       dot(...center, "O", -19, 6); dot(...a, "A", 2, -7); dot(...b, "B", 2, 19); dot(...point, "P", 8, 6);
+      if (step) {
+        ctx.fillStyle = "#bd493d";
+        ctx.fillText(step === 1 ? label("r ⟂ 접선", "r ⟂ tangent", "r ⟂ 切线") : "PA = PB", 145, 28);
+      }
+      if (step > 2) { ctx.fillStyle = "#176f56"; ctx.fillText("OP² = r² + PA²", 145, 48); }
+    } else if (sketch === "trapezoid") {
+      const a = [42, 120], b = [238, 120], c = [190, 42], d = [88, 42];
+      polygon([a, b, c, d], "#355b54", "#f7fbf8");
+      const midpoint = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      const m = midpoint(a, d), n = midpoint(b, c);
+      if (step) segment(m, n, "#176f56", 3);
+      if (step > 1) {
+        segment([d[0], d[1]], [d[0], a[1]], "#c34e3d", 2);
+        segment([c[0], c[1]], [c[0], b[1]], "#c34e3d", 2);
+        ctx.fillStyle = "#176f56"; ctx.fillText("MN ∥ AB ∥ DC", 115, 25);
+      }
+      [a,b,c,d,m,n].forEach((p,i)=>dot(...p, ["A","B","C","D","M","N"][i], 4, i<4?14:-5));
+      if (step > 1) { ctx.fillStyle="#bd493d"; ctx.fillText("MN = (AB + DC) ÷ 2", 78, 148); }
+      if (step > 2) { ctx.beginPath();ctx.arc(...m,5,0,2*Math.PI);ctx.strokeStyle="#bd493d";ctx.stroke();ctx.beginPath();ctx.arc(...n,5,0,2*Math.PI);ctx.stroke();ctx.fillStyle="#176f56";ctx.fillText(label("중점 연결선", "midpoint segment", "中点连线"),138,38); }
+    } else if (sketch === "altitude") {
+      const a=[38,125], b=[242,125], c=[174,27], h=[174,125];
+      polygon([a,b,c], "#355b54", "#fbfcf9");
+      if (step) segment(c,h,"#176f56",4);
+      if (step>1) {
+        segment([174,113],[186,113],"#bd493d",2); segment([186,113],[186,125],"#bd493d",2);
+        ctx.fillStyle="#176f56";ctx.fillText("CH ⟂ AB",188,78);
+      }
+      [a,b,c,h].forEach((p,i)=>dot(...p,["A","B","C","H"][i], i===1?5:-12, i===2?-8:18));
+      if (step>1) { ctx.fillStyle="#bd493d";ctx.fillText("CH² = AC² − AH²",82,150); }
+      if (step>2) { ctx.beginPath();ctx.arc(...h,7,0,2*Math.PI);ctx.strokeStyle="#bd493d";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#176f56";ctx.fillText(label("높이", "altitude", "高"),182,99); }
+    } else if (sketch === "grid") {
+      const left=40,top=28,w=176,h=96,cols=4,rows=3;
+      ctx.fillStyle=step>1?"#d7e9df":"#fff";ctx.fillRect(left,top,w,h);
+      ctx.strokeStyle="#365450";ctx.lineWidth=2;ctx.strokeRect(left,top,w,h);
+      for(let i=1;i<cols;i++) segment([left+i*w/cols,top],[left+i*w/cols,top+h],"#9fb6ad",1);
+      for(let i=1;i<rows;i++) segment([left,top+i*h/rows],[left+w,top+i*h/rows],"#9fb6ad",1);
+      if(step) { ctx.fillStyle="rgba(31,119,87,.34)";ctx.fillRect(left+w/cols,top+h/rows,w/cols,h/rows); }
+      if(step>1) { ctx.fillStyle="#176f56";ctx.fillText(label("행 × 열", "row × column", "行 × 列"),222,73);ctx.fillText(label("개수", "count", "数量"),222,96); }
+      if(step>2) { ctx.fillStyle="#bd493d";ctx.fillText(label("겹치는 경우 빼기", "subtract overlap", "减去重复情况"),135,148); }
+    } else if (sketch === "numberline") {
+      segment([27,87],[253,87],"#355b54",2);
+      for(let i=0;i<=10;i++) { const x=32+i*21.5; segment([x,81],[x,93],"#355b54",1); if(i%2===0){ctx.fillStyle="#355b54";ctx.fillText(String(i),x-3,111);} }
+      if(step) { segment([74,73],[139,73],"#176f56",4); ctx.fillStyle="#176f56";ctx.fillText("⌊x⌋",78,58); }
+      if(step>1) { segment([139,102],[204,102],"#bd493d",3);ctx.fillStyle="#bd493d";ctx.fillText("⌈x⌉",155,126); }
+      if(step>2) { ctx.fillStyle="#176f56";ctx.fillText(label("내림값 ≤ x ≤ 올림값", "floor ≤ x ≤ ceiling", "向下取整 ≤ x ≤ 向上取整"),88,146); }
+    } else if (sketch === "ring") {
+      const cx=140,cy=78,r=48;
+      ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.strokeStyle="#355b54";ctx.stroke();
+      for(let i=0;i<8;i++) { const a=-Math.PI/2+i*Math.PI/4,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;dot(x,y,String(i+1),4,4); }
+      if(step) segment([140,30],[174,44],"#176f56",3);
+      if(step>1) { ctx.fillStyle="#bd493d";ctx.fillText(label("전체 쌍 − 이웃한 쌍", "all pairs − adjacent pairs", "全部点对 − 相邻点对"),70,145); }
+      if(step>2) { ctx.fillStyle="#176f56";ctx.fillText(label("순서 있는 쌍은 2로 나누기", "divide ordered pairs by 2", "有序点对除以 2"),64,21); }
+    } else if (sketch === "line") {
+      segment([22, 78], [258, 78]);
+      if (step) segment([70, 78], [210, 78], "#2e8b6b", 5);
+      if (step > 1) dot(127, 78, "x", -5, 26);
+      dot(70, 78, "2", -5, 25); dot(210, 78, "8", -5, 25);
+      if (step > 2) { ctx.fillStyle="#bd493d";ctx.fillText("distance = 6",92,48); }
     } else {
       const points = [[110, 27], [154, 52], [154, 101], [110, 126], [65, 101], [65, 52]];
       if (step === 1) segment(points[0], points[3], "#1c638a", 4);
@@ -491,6 +586,7 @@
 
   const roundOne = round === 1;
   const storageKey = api.attemptKey(round, exam.year, form.id);
+  const topicFor = (index, row = {}) => questionMap?.get(exam, form, index + 1)?.area || form.topics?.[index] || row.topic || "";
   const rows = Array.from({ length: exam.count }, () => ({}));
   // Student entries are local. Asking for the key again avoids retaining a copy of it.
   try {
@@ -572,8 +668,13 @@
     }
     line.append(exam.weights ? make("td", exam.weights[index]) : numericCell("weight", "points", row, index, 1));
     const topicCell = make("td", "");
-    const topic = form.topics?.[index];
-    if (topic) {
+    const questionMeta = questionMap?.get(exam, form, index + 1);
+    const topic = questionMeta?.area || form.topics?.[index];
+    if (questionMeta && lessons[questionMeta.skill]) {
+      topicCell.append(make("span", t(topic)), make("a",
+        t("learnQuestionConcept") + " · " + lessons[questionMeta.skill].title[languageIndex],
+        { href: "#practice/" + questionMeta.skill + "/" + (index + 1), class: "kmo-question-concept" }));
+    } else if (topic) {
       topicCell.textContent = t(topic);
     } else {
       const choice = make("select", "", { "aria-label": (index + 1) + " · " + t("topic"), "data-field": "topic" });
@@ -718,7 +819,7 @@
       invalid.reportValidity();
       return;
     }
-    const report = api.summarize(exam, form, rows);
+    const report = api.summarize(exam, { ...form, topics: rows.map((row, index) => topicFor(index, row)) }, rows);
     showResult(report);
     if (!report.rated.length && !report.compared.length) return;
     try {
@@ -741,7 +842,7 @@
         const saved = raw.earned[index];
         const scored = Number.isInteger(max) && max > 0 && Number.isInteger(saved?.earned) && saved.earned >= 0 && saved.earned <= max;
         const state = ["correct", "incorrect", "blank"].includes(saved?.state) ? saved.state : "";
-        return { number: index + 1, topic: form.topics?.[index] || row.topic, max,
+        return { number: index + 1, topic: topicFor(index, row), max,
           earned: scored && (!roundOne || state) ? saved.earned : null, state };
       });
       showResult(api.reportFor(items, !exam.weights && items.every((item) => item.earned === null)), false);

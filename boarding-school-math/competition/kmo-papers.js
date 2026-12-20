@@ -52,7 +52,7 @@
     short(2021, [75, 75], 20, null, [
       { id: "standard", paperUrl: earlier("1kmo_2021_mid_with_sol.pdf"), includesKey: true }
     ]),
-    written(2021, [180, 180], written8, download("2021kmo2_m.pdf", "3537553923_8c0fc917_2021kmo2_m.pdf")),
+    written(2021, [120], Array(6).fill(7), download("2021kmo2_m.pdf", "3537553923_8c0fc917_2021kmo2_m.pdf")),
     short(2020, [180], 25, short25, [
       { id: "standard", paperUrl: earlier("1kmo_2020_mid_with_sol.pdf"), includesKey: true }
     ]),

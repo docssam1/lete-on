@@ -151,12 +151,14 @@
     ]
   };
 
-  // Only reviewed matches are assigned an individual concept.
-  const matches = {
-    "2026:1:ga": { 2: "geometry", 3: "number", 5: "absolute", 12: "tangent" }
-  };
+  Object.entries(window.GFIELDKMOSkillLessons || {}).forEach(([id, item]) => {
+    lessons[id] = lesson(item.area, item.title, item.principle, item.inkLocales || item.ink, item.answer,
+      item.tasks, item.reasons, item.sketch);
+    examples[id] = item.worked;
+  });
+
   function linkedConcept(exam, form, question) {
-    return matches[[exam.year, exam.round, form.id].join(":")]?.[question];
+    return window.GFIELDKMOQuestionMap?.linkedConcept(exam, form, question) || null;
   }
 
   window.GFIELDKMOConcepts = { lessons, examples, linkedConcept };
