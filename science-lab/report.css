@@ -573,3 +573,48 @@ body.fw-on .observe-page { padding-bottom: 58vh; }
 .a4-body .rp-venn-zone.both { padding: 18px 2px 10px; }
 .a4-body .rp-venn-zone.both .rp-view { font-size: 12.5px; line-height: 1.6; }
 .a4-body .rp-venn-zone.a { padding-right: 16px; } .a4-body .rp-venn-zone.b { padding-left: 16px; }
+
+/* ── 발명 연습 세트(#/invent, invent.js) — 관찰 세트 틀(.ob-*)에 보라 강조 ── */
+.invent-page .ob-steps li { background: rgba(201, 166, 240, .14); color: #ece0fb; border-color: rgba(201, 166, 240, .4); }
+.invent-page .ob-steps li b { background: #c9a6f0; color: #2a1846; }
+.invent-page .crumb .inv-folder { background: #7b54b8; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; text-decoration: none; }
+.inv-viewer button[aria-pressed="true"] { background: #5b3d99; color: #fff; border-color: #5b3d99; }
+.inv-picks { display: flex; gap: 6px; flex-wrap: wrap; }
+.inv-picks button { font-weight: 700; }
+.inv-test { background: #2c6fb3 !important; color: #fff !important; border-color: #2c6fb3 !important; font-weight: 800; }
+.inv-how { color: #5b6472; font-size: 12px; line-height: 1.45; flex: 1 1 220px; }
+.invent-page .ob-note { color: #1f5f9a; }
+.inv-card { background: #fff; border: 1px solid #e2dccd; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; }
+.inv-card p { margin: 6px 0; }
+.inv-card ul { margin: 6px 0 0; padding-left: 18px; color: #3c4655; }
+.inv-card-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.inv-chip { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #5b3d99; color: #fff; margin: 0 4px; }
+.inv-chip.plain { background: #e9e3d4; color: #3a3326; }
+.inv-chip.warn { background: #c2452d; }
+.inv-minus { background: #fff5e6; border-radius: 8px; padding: 6px 8px; }
+.inv-minus b { color: #a2521b; margin-right: 4px; }
+.inv-tech h3 { margin: 6px 0 4px; font-size: 15px; }
+.inv-tech h3 small { display: block; font-weight: 400; font-size: 12px; color: #5b6472; margin-top: 2px; }
+.inv-gate { margin: 4px 0 8px; font-size: 13px; background: #f3eefb; border: 1px dashed #b9a2de; border-radius: 8px; padding: 6px 9px; color: #3b2a5c; }
+.inv-techs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.inv-techs button { display: grid; gap: 2px; text-align: left; padding: 7px 9px; }
+.inv-techs button b { font-size: 13.5px; }
+.inv-techs button small { font-size: 11.5px; color: inherit; opacity: .75; line-height: 1.35; }
+.inv-talk { margin: 22px auto 30px; background: #fbf8f1; color: #1f2a37; border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.inv-talk h2 { margin: 0 0 10px; font-size: 18px; }
+.inv-talk h2 small { display: block; font-size: 12.5px; font-weight: 400; color: #5b6472; margin-top: 3px; }
+.inv-talk-grid { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, .9fr); gap: 14px; align-items: start; }
+.inv-clock { display: grid; gap: 6px; justify-items: start; }
+.inv-clock b { font-size: 40px; font-variant-numeric: tabular-nums; color: #5b3d99; line-height: 1; }
+.inv-clock b.low { color: #c2452d; }
+.inv-clock small { font-size: 12px; color: #5b6472; }
+.inv-talk button { border: 1px solid #cfc8b8; background: #fff; color: #1f2a37; border-radius: 9px; padding: 6px 11px; font-size: 13.5px; cursor: pointer; margin-right: 4px; }
+.inv-talk button[data-clock-go], .inv-talk button[data-q] { background: #5b3d99; color: #fff; border-color: #5b3d99; font-weight: 700; }
+.inv-cues { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.inv-cues details { font-size: 13px; color: #3c4655; }
+.inv-cues summary { cursor: pointer; color: #5b3d99; font-size: 12px; }
+.inv-cues p { margin: 4px 0 0; }
+.inv-q p { font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+.inv-q small { color: #5b6472; }
+.invent-shelf h3 span { color: #c9a6f0; }
+@media (max-width: 860px) { .inv-talk-grid { grid-template-columns: 1fr; } }

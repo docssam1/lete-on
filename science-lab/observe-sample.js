@@ -59,9 +59,10 @@ export function secsOnly(root, secs, obs) {
   if (obs) root.querySelectorAll('.rp-obs-row[data-obs]').forEach((r) => { if (!obs.includes(+r.dataset.obs)) r.style.display = 'none'; });
   root.querySelectorAll('section.rp-cell[data-sec]').forEach((el) => { if (!keep.has(el.dataset.sec)) { el.style.display = 'none'; return; } const h = el.querySelector('h3'); if (h?.firstChild?.nodeType === 3) h.firstChild.nodeValue = h.firstChild.nodeValue.replace(/^\d+\./, `${++n}.`); });
 }
-export async function printSampleA4(set, { secs, obs } = {}) {
+// html·form을 주면 다른 대회의 예시(발명 설명서 등)도 같은 방법으로 A4에 나눈다
+export async function printSampleA4(set, { secs, obs, html: given, form = 'nature' } = {}) {
   document.querySelectorAll('.a4-print').forEach((e) => e.remove());
-  const html = sampleArticle(set); if (!html) return;
+  const html = given || sampleArticle(set); if (!html) return;
   const parse = () => { const d = document.createElement('div'); d.innerHTML = html; const a = d.firstElementChild; if (secs) { secsOnly(a, secs, obs); a.querySelectorAll('section.rp-cell[data-sec], .rp-obs-row').forEach((el) => { if (el.style.display === 'none') el.remove(); }); } return a; };
   const art0 = parse();
   const title = art0.querySelector('.rp-head h1')?.textContent || '', name = art0.querySelector('.rp-who i')?.textContent || '';
@@ -75,7 +76,7 @@ export async function printSampleA4(set, { secs, obs } = {}) {
     let body = null;
     const newPage = () => {
       const pg = document.createElement('section'); pg.className = 'a4-page' + ($root.children.length ? '' : ' first');
-      pg.innerHTML = `<div class="a4-run"><b>${esc(title)} · 예시 보고서</b><span>이름 ${esc(name)}</span></div><div class="a4-body rp-sheet form-nature sample"></div><div class="a4-foot"><span>${esc(foot)}</span><span class="a4-no"></span></div>`;
+      pg.innerHTML = `<div class="a4-run"><b>${esc(title)} · 예시 보고서</b><span>이름 ${esc(name)}</span></div><div class="a4-body rp-sheet form-${form} sample"></div><div class="a4-foot"><span>${esc(foot)}</span><span class="a4-no"></span></div>`;
       $root.appendChild(pg); body = pg.querySelector('.a4-body');
     };
     newPage();

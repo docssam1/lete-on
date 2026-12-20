@@ -3,6 +3,8 @@ import { UNITS, unitById, DOMAINS, ORDERED, domainOf, LEVELS, levelOf, CONTESTS,
 import { Stage, Player } from './engine.js';
 import { renderReport } from './report.js';
 import { renderObserve } from './observe.js';
+import { renderInvent } from './invent.js';
+import { INVENT_SETS } from './data/invent-sets.js';
 import { OBSERVE_SETS, STAGES } from './data/observe-sets.js';
 import { CONTEST_GUIDE } from './data/contests.js';
 import { renderMock, mountMockChip } from './mock.js';
@@ -32,6 +34,7 @@ function route() {
   if (/^mock\b/.test(h)) reportOff = renderMock($app, { topbar, footer }).destroy;
   else if (/^field\b/.test(h)) reportOff = renderField($app, h.replace(/^field\/?/, '')).destroy;
   else if (/^contest\//.test(h)) reportOff = renderContest($app, { topbar, footer }, h.split('/')[1] || '').destroy;
+  else if (/^invent\b/.test(h)) reportOff = renderInvent($app, { topbar, footer }, h.split('/')[1] || '').destroy;
   else if (/^observe\b/.test(h)) reportOff = renderObserve($app, { topbar, footer }, h.split('/')[1] || '').destroy;
   else if (m && unitById(m[1]) && m[2]) reportOff = renderReport(unitById(m[1]), $app, { topbar, footer, contest: (h.match(/[?&]ct=(\w+)/) || [])[1] || '' }).destroy;
   else if (m && unitById(m[1])) renderUnit(unitById(m[1])); else renderHome();
@@ -116,14 +119,14 @@ function stampsHtml(s) {
   return `<span class="stamps"><span class="stamp ${s.videoDone ? 'on' : ''}">${s.videoDone ? '3D 실험 봄' : '3D 실험 전'}</span><span class="stamp ${s.quizBest >= 2 ? 'gold' : s.quizBest != null ? 'on' : ''}">${quiz}</span></span>`;
 }
 // 첫 화면 카드 묶음의 항목: 실험(unit) · 자연관찰 연습 세트(observe) · 대회 안내(guide, 대회 폴더를 열었을 때 맨 앞 장)
-const ITEMS = [...ORDERED.map((u) => ({ kind: 'unit', id: u.id, u })), ...OBSERVE_SETS.map((s) => ({ kind: 'observe', id: s.id, s }))];
-const itemContests = (it) => it.kind === 'unit' ? contestsOf(it.u) : it.kind === 'observe' ? CONTESTS.filter((c) => c.id === 'nature') : [it.c];
-const itemLevel = (it) => it.kind === 'unit' ? levelOf(it.u).id : it.kind === 'observe' ? it.s.level : '';
+const ITEMS = [...ORDERED.map((u) => ({ kind: 'unit', id: u.id, u })), ...OBSERVE_SETS.map((s) => ({ kind: 'observe', id: s.id, s })), ...INVENT_SETS.map((s) => ({ kind: 'invent', id: s.id, s }))];
+const itemContests = (it) => it.kind === 'unit' ? contestsOf(it.u) : it.kind === 'observe' ? CONTESTS.filter((c) => c.id === 'nature') : it.kind === 'invent' ? CONTESTS.filter((c) => c.id === 'invent') : [it.c];
+const itemLevel = (it) => it.kind === 'unit' ? levelOf(it.u).id : it.kind === 'observe' || it.kind === 'invent' ? it.s.level : '';
 const itemDomain = (it) => it.kind === 'unit' ? domainOf(it.u).id : it.kind === 'observe' ? 'life' : '';
-const itemHref = (it) => it.kind === 'unit' ? `#/u/${it.id}` : it.kind === 'observe' ? `#/observe/${it.id}` : `#/contest/${it.c.id}`;
-const itemText = (it) => it.kind === 'unit' ? `${it.u.title} ${it.u.sub} ${it.u.activity.title} ${domainOf(it.u).title}` : it.kind === 'observe' ? `${it.s.title} ${it.s.short} 자연관찰 연습 ${it.s.lead}` : '';
+const itemHref = (it) => it.kind === 'unit' ? `#/u/${it.id}` : it.kind === 'observe' ? `#/observe/${it.id}` : it.kind === 'invent' ? `#/invent/${it.id}` : `#/contest/${it.c.id}`;
+const itemText = (it) => it.kind === 'unit' ? `${it.u.title} ${it.u.sub} ${it.u.activity.title} ${domainOf(it.u).title}` : it.kind === 'observe' ? `${it.s.title} ${it.s.short} 자연관찰 연습 ${it.s.lead}` : it.kind === 'invent' ? `${it.s.title} ${it.s.short} 발명 연습 ${it.s.lead}` : '';
 // 폴더 순서: 자연관찰 폴더는 연습 세트가 먼저(대회 과제 그대로 연습), 나머지는 실험이 먼저
-const folderOrder = (ct) => ct === 'nature' ? [...ITEMS.filter((it) => it.kind === 'observe'), ...ITEMS.filter((it) => it.kind === 'unit')] : ITEMS;
+const folderOrder = (ct) => ct === 'nature' ? [...ITEMS.filter((it) => it.kind === 'observe'), ...ITEMS.filter((it) => it.kind === 'unit')] : ct === 'invent' ? [...ITEMS.filter((it) => it.kind === 'invent'), ...ITEMS.filter((it) => it.kind !== 'invent')] : ITEMS;
 const contestTabs = (cs) => `<div class="ac-tabs" aria-hidden="true">${cs.map((c, i) => `<span class="ac-tab ${c.id}${i ? ' sub' : ''}">${CONTEST_GUIDE[c.id].icon} ${esc(i ? c.short : c.title)}</span>`).join('')}</div>`;
 function renderHome() {
   const done = UNITS.filter((u) => store.unit(u.id).quizBest >= 2).length;
@@ -144,8 +147,9 @@ function renderHome() {
     </section></div>
     <section class="wrap arch-index" aria-label="전체 실험 목록">
       <h2>대회 폴더 <small>대회마다 하는 일·심사에서 보는 것·연습할 곳을 한 폴더에 모았어요</small></h2>
-      <div class="arch-folders">${CONTESTS.map((c) => { const G = CONTEST_GUIDE[c.id], n = ITEMS.filter((it) => itemContests(it).includes(c)); return `<a class="arch-folder ${c.id}" href="#/contest/${c.id}"><span class="af-tab">${G.icon} ${esc(c.title)}</span><b>${esc(c.sub)}</b><span class="af-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</span><span class="af-n">${n.filter((it) => it.kind === 'observe').length ? `연습 ${n.filter((it) => it.kind === 'observe').length} · ` : ''}실험 ${n.filter((it) => it.kind === 'unit').length} · 대회 안내 →</span></a>`; }).join('')}</div>
+      <div class="arch-folders">${CONTESTS.map((c) => { const G = CONTEST_GUIDE[c.id], n = ITEMS.filter((it) => itemContests(it).includes(c)); return `<a class="arch-folder ${c.id}" href="#/contest/${c.id}"><span class="af-tab">${G.icon} ${esc(c.title)}</span><b>${esc(c.sub)}</b><span class="af-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</span><span class="af-n">${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length ? `연습 ${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length} · ` : ''}실험 ${n.filter((it) => it.kind === 'unit').length} · 대회 안내 →</span></a>`; }).join('')}</div>
       <div class="arch-shelf nature-shelf" style="--tab:#8fd18a"><h3><span>NATURE OBSERVATION</span>자연관찰 연습 <small>세트 ${OBSERVE_SETS.length}개 · 3D 표본과 실사 사진으로 관찰하고 보고서 쓰기</small></h3><ol>${OBSERVE_SETS.map((x) => `<li><a href="#/observe/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">${STAGES[x.stage].icon} ${esc(STAGES[x.stage].short)}</span><span class="stamp">${x.mod.SPECIMENS.length}종</span></span></a></li>`).join('')}</ol></div>
+      <div class="arch-shelf nature-shelf invent-shelf" style="--tab:#c9a6f0"><h3><span>INVENTION PRACTICE</span>발명 연습 <small>세트 ${INVENT_SETS.length}개 · 불편 찾기 → 내 생각 → 발명 기법으로 바꿔 보기 → 시험 → 설명서 · 3분 설명</small></h3><ol>${INVENT_SETS.map((x) => `<li><a href="#/invent/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">💡 연습 주제</span><span class="stamp">기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지</span></span></a></li>`).join('')}</ol></div>
       <h2>실험 목록 <small>실험 ${UNITS.length}건 · 출처 『2009 초등학교 과학탐구토론 지도자료』(서울특별시과학전시관)</small></h2>
       ${DOMAINS.map((d) => { const us = ORDERED.filter((u) => domainOf(u) === d); return `<div class="arch-shelf" style="--tab:${d.color}"><h3><span>${d.en}</span>${esc(d.title)} <small>실험 ${us.length}건</small></h3>${us.length ? `<ol>${us.map((u) => `<li><a href="#/u/${u.id}"><span class="no">${esc(levelOf(u).title)}</span><b>${esc(u.title)}</b><span class="exp">${esc(u.activity.title)}</span>${stampsHtml(store.unit(u.id))}</a></li>`).join('')}</ol>` : '<p class="arch-empty">준비 중 — 지구와 우주 영역의 탐구 실험을 채울 자리예요.</p>'}</div>`; }).join('')}
     </section>
@@ -160,14 +164,19 @@ function renderHome() {
       <h3>${esc(c.title)}</h3><p class="ac-sub">${esc(c.sub)}</p><p class="ac-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</p>
       <dl class="ac-facts">${G.facts.slice(0, 3).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v.split(/(?<=[요다]\.)\s/)[0])}</dd>`).join('')}</dl>
       ${pct ? `<div class="ac-judge" aria-label="심사 비율(${esc(G.judge.src)})">${G.judge.rows.map(([k, v]) => `<span style="flex:${parseFloat(v)}"><b>${esc(v)}</b>${esc(k)}</span>`).join('')}</div>` : `<p class="ac-judge-line"><b>심사</b>${esc(G.judge.rows.map((r) => r[0]).join(' · '))}</p>`}
-      <div class="ac-foot"><span class="ac-exp"><b>이 폴더</b>${inFolder.filter((it) => it.kind === 'observe').length ? `연습 세트 ${inFolder.filter((it) => it.kind === 'observe').length} · ` : ''}실험 ${inFolder.filter((it) => it.kind === 'unit').length}</span><a class="ac-open" href="#/contest/${c.id}">대회 안내 전부 보기 →</a></div>
+      <div class="ac-foot"><span class="ac-exp"><b>이 폴더</b>${inFolder.filter((it) => it.kind === 'observe' || it.kind === 'invent').length ? `연습 세트 ${inFolder.filter((it) => it.kind === 'observe' || it.kind === 'invent').length} · ` : ''}실험 ${inFolder.filter((it) => it.kind === 'unit').length}</span><a class="ac-open" href="#/contest/${c.id}">대회 안내 전부 보기 →</a></div>
     </article>`; };
   const obsHtml = (x) => `<article class="arch-card obs" data-id="${x.id}" style="--tab:#5fae7e">${contestTabs(CONTESTS.filter((c) => c.id === 'nature'))}
       <div class="ac-meta"><span><i></i>${x.stage === 'report' ? '자연관찰 사전 탐구보고서 · LONG-TERM' : '자연관찰 현장 관찰 · FIELD'}</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>OBS-${String(OBSERVE_SETS.indexOf(x) + 1).padStart(2, '0')}</span></div>
       <h3>${esc(x.title)}</h3><p class="ac-sub">${esc(x.steps.slice(0, 4).join(' → '))}</p><p class="ac-lead">${esc(x.lead)}</p>
       <div class="ac-foot"><span class="ac-exp"><b>표본</b>${x.mod.SPECIMENS.length}종 · 3D 모형 · 실사 사진 · 예시 보고서</span><a class="ac-open" href="#/observe/${x.id}">연습 열기 →</a></div>
     </article>`;
-  const cardHtml = (it) => { if (it.kind === 'guide') return guideHtml(it.c); if (it.kind === 'observe') return obsHtml(it.s);
+  const invHtml = (x) => `<article class="arch-card obs inv" data-id="${x.id}" style="--tab:#9b74d8">${contestTabs(CONTESTS.filter((c) => c.id === 'invent'))}
+      <div class="ac-meta"><span><i></i>발명 연습 · INVENTION PRACTICE</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>INV-${String(INVENT_SETS.indexOf(x) + 1).padStart(2, '0')}</span></div>
+      <h3>${esc(x.title)}</h3><p class="ac-sub">${esc(x.steps.slice(0, 4).join(' → '))}</p><p class="ac-lead">${esc(x.lead)}</p>
+      <div class="ac-foot"><span class="ac-exp"><b>설계</b>기존 물건 + 발명 기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지 · 3D 시험 · 예시 설명서</span><a class="ac-open" href="#/invent/${x.id}">연습 열기 →</a></div>
+    </article>`;
+  const cardHtml = (it) => { if (it.kind === 'guide') return guideHtml(it.c); if (it.kind === 'observe') return obsHtml(it.s); if (it.kind === 'invent') return invHtml(it.s);
     const u = it.u, d = domainOf(u), s = store.unit(u.id);
     return `<article class="arch-card" data-id="${u.id}" style="--tab:${d.color}">${contestTabs(contestsOf(u))}
       <div class="ac-meta"><span><i></i>${esc(d.title)} · ${d.en}</span><span class="ac-src"><em class="ac-level ${levelOf(u).id}">${esc(levelOf(u).title)}</em>EXP-${String(ORDERED.indexOf(u) + 1).padStart(2, '0')}</span></div>

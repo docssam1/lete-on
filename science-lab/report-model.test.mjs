@@ -165,7 +165,7 @@ test('예시 보고서: 세트마다 있고, 관찰그림 수 = 표본 수, 그�
 
 test('한 줄 코드 뒤에 // 주석을 붙여 줄 나머지가 주석이 된 곳이 없다(세 번 겪은 사고)', () => {
   const dir = path.dirname(fileURLToPath(import.meta.url));
-  const files = ['observe.js', 'observe-sample.js', 'report.js', 'sketch.js', 'app.js', ...fs.readdirSync(path.join(dir, 'scenes')).filter((f) => /^(_|specimens-)/.test(f)).map((f) => 'scenes/' + f), ...fs.readdirSync(path.join(dir, 'data')).filter((f) => /^(observe|pencil|reports|invent|curriculum)/.test(f)).map((f) => 'data/' + f)];
+  const files = ['observe.js', 'observe-sample.js', 'report.js', 'sketch.js', 'app.js', 'invent.js', 'contest.js', ...fs.readdirSync(path.join(dir, 'scenes')).filter((f) => /^(_|specimens-|invent-)/.test(f)).map((f) => 'scenes/' + f), ...fs.readdirSync(path.join(dir, 'data')).filter((f) => /^(observe|pencil|reports|invent|curriculum)/.test(f)).map((f) => 'data/' + f)];
   const bad = [];
   // 네 번째 사고(곰팡이 색이 검게): 주석 뒤에 `col[i * 3] = …`가 있었는데 옛 꼴은 이걸 못 잡았다
   for (const f of files) fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((line, i) => { const k = line.indexOf('// '); if (k < 0 || /https?:\/\//.test(line)) return; const tail = line.slice(k + 3); if ((/[;{}]\s*(const|let|var|if|else|for|return|[A-Za-z_$][\w$]*\s*[(.=])/.test(tail) || /[)\s][A-Za-z_$][\w$]*(\[[^\]]*\])+\s*=[^=]/.test(tail) || /;\s*[A-Za-z_$]/.test(tail)) && !/^\s*\/\//.test(line)) bad.push(`${f}:${i + 1}`); });
@@ -264,4 +264,29 @@ test('씨앗 세트: 예시 보고서의 표·글이 표본 모듈(TRAITS) 값�
   assert.ok(specs[3].notes.touch && specs[4].notes.cut, '꼬투리 건드리기·열매 가르기');
   const leaves = []; const walk = (n) => (n.yes ? (walk(n.yes), walk(n.no)) : leaves.push(...n.items)); walk(S.tree);
   assert.deepEqual(leaves.sort(), ['①', '②', '③', '④', '⑤']);
+});
+
+test('발명 우산 세트: 기법 8가지가 하나씩 설계로 있고, 시험 값(세 번 평균)과 예시 설명서·3분 설명의 숫자가 모형과 같다', async () => {
+  const um = await import('./scenes/invent-umbrella.js'), { INVENT_SETS } = await import('./data/invent-sets.js'), { inventSampleFor, TALK_QUESTIONS } = await import('./data/invent-samples.js');
+  const D = um.DESIGNS, avg = (a) => Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10;
+  assert.deepEqual(um.ORDER.slice().sort(), Object.keys(D).sort());
+  assert.deepEqual(um.ORDER.map((k) => D[k].tech).filter(Boolean).sort(), TECHNIQUES.map((t) => t.id).sort(), '기법마다 설계 하나');
+  for (const k of um.ORDER) { const d = D[k]; assert.equal(d.trials.length, 3, k); assert.equal(avg(d.trials), d.floor, `${k} 평균`); assert.ok(d.floor > 0 && d.floor < um.WET_ML, k); assert.ok(d.what && d.minus && d.more && d.think.length, k); }
+  assert.ok(D.ring.floor < D.lean.floor && um.ORDER.filter((k) => D[k].tech).every((k) => D[k].floor < D.ring.floor), '기법 설계는 기존 꽂이보다 바닥 물이 적다');
+  const set = INVENT_SETS.find((s) => s.id === 'invent-umbrella'); assert.ok(set && set.mod === um);
+  assert.deepEqual(CONTEST_OF['invent-umbrella'], ['invent']); assert.equal(primaryContest('invent-umbrella'), 'invent');
+  const cfg = reportCfg('invent-umbrella', 'elem', 'invent'); assert.ok(cfg.problem && cfg.table.rows.includes('기존 고리 꽂이'));
+  assert.ok(emptyReport(set.unit, cfg, 'elem', 'invent').cells.motive.includes('우산'), '불편했던 점 미리 채움');
+  const X = inventSampleFor('invent-umbrella');
+  assert.deepEqual(X.table[0].slice(1, 4).map(Number), D.ring.trials); assert.equal(Number(X.table[0][4]), D.ring.floor);
+  assert.deepEqual(X.table[2].slice(1, 4).map(Number), D.use.trials); assert.equal(Number(X.table[2][4]), D.use.floor);
+  X.table.forEach((r) => assert.equal(Number(r[4]), avg(r.slice(1, 4).map(Number)), `${r[0]} 평균`));
+  assert.ok(X.result.includes(`${D.ring.floor} mL`) && X.result.includes(`${D.use.floor} mL`));
+  assert.ok(X.talk.some(([, t]) => t.includes(`${D.ring.floor} mL`) && t.includes(`${D.use.floor} mL`)), '3분 설명 숫자');
+  for (const f of [X.motiveDraw, X.designDraw, X.improveDraw]) assert.ok(!/NaN|undefined/.test(f()), '연필 그림');
+  const keys = new Set(formTemplate('invent', 'elem').cells.map((c) => c.key));
+  for (const q of TALK_QUESTIONS) assert.ok(keys.has(q.cell), `질문 → 칸 ${q.cell}`);
+  assert.deepEqual([...new Set(TALK_QUESTIONS.map((q) => q.judge))].sort(), ['경제성', '노력도', '실용성', '창의성', '탐구성'].sort());
+  assert.equal(X.who.name, '예시', '예시 설명서에는 실제 학생 이름을 쓰지 않는다');
+  assert.ok(!/필즈|\bFC\b/.test(JSON.stringify([D, X.motive, X.think, X.borrow, X.idea, X.talk])), '회사 이름 없음');
 });

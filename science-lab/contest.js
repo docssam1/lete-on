@@ -4,6 +4,7 @@
 import { CONTESTS, ORDERED, contestsOf, levelOf, domainOf } from './data/curriculum.js';
 import { CONTEST_GUIDE } from './data/contests.js';
 import { OBSERVE_SETS, STAGES, setsOf } from './data/observe-sets.js';
+import { INVENT_SETS } from './data/invent-sets.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -22,7 +23,7 @@ export function renderContest($app, { topbar, footer }, id) {
       <h1>${esc(C.title)}</h1>
       <p class="ct-sub">${esc(C.sub)}</p>
       <p class="sub">${esc(G.lead)}</p>
-      <div class="ct-jump">${sets.length ? Object.entries(STAGES).map(([k, st]) => { const xs = sets.filter((x) => x.stage === k); return `<a href="#/observe/${xs[0].id}">${st.icon} ${esc(st.title)} ${xs.length}개</a>`; }).join('') : ''}${units.length ? `<a href="#/contest/${C.id}" data-scroll="ct-practice">이 대회로 연습할 실험 ${units.length}개</a>` : ''}</div>
+      <div class="ct-jump">${C.id === 'invent' ? INVENT_SETS.slice(0, 1).map((x) => `<a href="#/invent/${x.id}">💡 발명 연습 세트 ${INVENT_SETS.length}개</a>`).join('') : ''}${sets.length ? Object.entries(STAGES).map(([k, st]) => { const xs = sets.filter((x) => x.stage === k); return `<a href="#/observe/${xs[0].id}">${st.icon} ${esc(st.title)} ${xs.length}개</a>`; }).join('') : ''}${units.length ? `<a href="#/contest/${C.id}" data-scroll="ct-practice">이 대회로 연습할 실험 ${units.length}개</a>` : ''}</div>
     </div>
     ${C.id === 'nature' ? `<section class="wrap ct-park" aria-label="자연관찰 탐험"><a class="ct-explore" href="#/field"><img src="./assets/park/park-wide.webp" alt="" loading="lazy"><span><b>🗺 자연관찰 탐험 시작</b><small>공원 지도가 화면 가득 열려요. 「다음」만 눌러도 장소마다 관찰하고, 예시 보고서를 보며 인쇄한 양식에 따라 그려요.</small><i>시작 ▶</i></span></a><a class="ct-mock" href="#/mock"><b>⏱ 대회 날 모의</b><small>그날 처음 받는 과제(봉투)로 120분 · 60분 · 30분 안에 관찰하고 보고서를 내요. 도중에 심사위원이 묻고, 끝나면 심사 기준으로 스스로 점검해요.</small><i>봉투 열기 ▶</i></a></section>` : ''}
     <div class="wrap ct-grid" id="ct-guide">
@@ -41,6 +42,7 @@ export function renderContest($app, { topbar, footer }, id) {
       </div>
       <aside class="ct-side" id="ct-practice" aria-label="이 대회로 연습할 곳">
         ${sets.length ? Object.entries(STAGES).map(([k, st]) => `<div class="ct-box"><h3>${st.icon} ${esc(st.title)} <small>${esc(st.sub)}</small></h3><ol class="ct-links">${sets.filter((x) => x.stage === k).map(setLi).join('')}</ol></div>`).join('') : ''}
+        ${C.id === 'invent' ? `<div class="ct-box"><h3>💡 발명 연습 세트 <small>불편 찾기 → 내 생각 → 발명 기법으로 바꿔 보기(3D) → 같은 방법으로 시험 → 설명서 · 3분 설명</small></h3><ol class="ct-links">${INVENT_SETS.map((x) => `<li><a href="#/invent/${x.id}"><span class="lv">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><small>연습 주제 · 기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지 · ${esc(x.steps.slice(0, 3).join(' → '))} …</small></a></li>`).join('')}</ol></div>` : ''}
         <div class="ct-box"><h3>🧪 ${C.id === 'nature' ? '사전 탐구보고서 주제로 해 볼 실험' : '이 대회로 연습할 실험'} <small>「보고서 →」는 ${esc(C.title)} 양식으로 열려요(처음 쓸 때)</small></h3><ol class="ct-links">${units.map(unitLi).join('')}</ol></div>
       </aside>
     </div>
