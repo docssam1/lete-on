@@ -35,6 +35,8 @@
     sample: ["지필드 예제", "GFIELD worked example", "GFIELD 例题"],
     similar: ["같은 개념 문제", "Practice the same concept", "同概念练习"],
     similarShort: ["유사문제 풀기", "Try a similar problem", "练习相似题"],
+    newVariant: ["다른 문제", "Another problem", "换一道题"],
+    generatedPractice: ["개념별 연습", "Skill practice", "按知识点练习"],
     writeProof: ["답을 구한 근거도 써 보세요.", "Write the reasoning that supports your answer.", "请写出得出答案的理由。"],
     proofCheck: ["수치 답 확인", "Check numerical answer", "核对数值答案"],
     checkedRight: ["맞았어요.", "Correct.", "正确。"],
@@ -305,29 +307,50 @@
     const prompt = make("h3", t("similar"), { id: "kmo-similar-title", tabindex: "-1" });
     const answerForm = make("form", "", { class: "kmo-actions kmo-paired-answer" });
     const answer = make("input", "", { inputmode: "numeric", type: "text", autocomplete: "off",
-      pattern: "[0-9０-９]{1,9}", required: "", "aria-label": t("answer") });
+      pattern: "-?[0-9０-９]{1,9}(?:\\.[0-9０-９]+)?(?:/[0-9０-９]{1,9})?", required: "", "aria-label": t("answer") });
     const feedback = make("p", "", { class: "kmo-check", role: "status" });
     const reason = make("details", "", { class: "kmo-paired-reason" });
-    reason.append(make("summary", t("openReason")), make("p", item.reasons[languageIndex]));
+    reason.append(make("summary", t("openReason")));
     answerForm.append(answer, make("button", t("proofCheck"), { type: "submit", class: "kmo-primary" }));
+    const bankHeader = make("div", "", { class: "kmo-bank-header" });
+    const bankLabel = make("span", t("generatedPractice"), { class: "kmo-bank-label" });
+    const another = make("button", t("newVariant"), { type: "button", class: "kmo-button kmo-bank-next" });
+    bankHeader.append(bankLabel, another);
+    const generatedStem = make("p", "", { class: "kmo-bank-stem" });
+    const generatedIndex = make("span", "", { class: "kmo-bank-index" });
+    let variantSeed = 0;
+    try { variantSeed = Math.max(0, Number(localStorage.getItem("gfield-kmo-bank-" + id)) || 0); } catch {}
+    let variant;
+    function renderVariant() {
+      variant = window.GFIELDKMOBank.generate(id, variantSeed, locale);
+      generatedStem.textContent = variant.stem;
+      generatedIndex.textContent = "#" + (variantSeed + 1);
+      answer.value = "";
+      feedback.textContent = "";
+      delete feedback.dataset.correct;
+      reason.replaceChildren(make("summary", t("openReason")), ...variant.steps.map((line) => make("p", line)));
+      reason.open = false;
+    }
+    another.addEventListener("click", () => {
+      variantSeed += 1;
+      try { localStorage.setItem("gfield-kmo-bank-" + id, String(variantSeed)); } catch {}
+      renderVariant();
+      answer.focus();
+    });
     answerForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const correct = api.integer(answer.value) === item.answer;
+      const normalized = answer.value.replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10));
+      const [numerator, denominator = "1"] = normalized.split("/");
+      const parsed = Number(numerator) / Number(denominator);
+      const [targetNumerator, targetDenominator = "1"] = String(variant.answer).split("/");
+      const expected = Number(targetNumerator) / Number(targetDenominator);
+      const correct = denominator !== "0" && targetDenominator !== "0" && Number.isFinite(parsed)
+        && Number.isFinite(expected) && Math.abs(parsed - expected) < 1e-10;
       feedback.textContent = t(correct ? "checkedRight" : "checkedWrong");
       feedback.dataset.correct = String(correct);
       if (correct) reason.open = true;
     });
-    similar.append(prompt, make("p", item.tasks[languageIndex]));
-    if (item.sketch) {
-      const variantFigure = make("canvas", item.title[languageIndex], {
-        width: "560", height: "310", class: "kmo-diagram", role: "img", "aria-label": item.title[languageIndex]
-      });
-      drawConcept(variantFigure, item.sketch, 0, true);
-      reason.addEventListener("toggle", () => drawConcept(variantFigure, item.sketch, reason.open ? 3 : 0, true));
-      similar.append(variantFigure);
-    }
-    if (round === 2) similar.append(make("p", t("writeProof"), { class: "kmo-spec" }));
-    similar.append(answerForm, feedback, reason);
+    similar.append(prompt, bankHeader, generatedIndex, generatedStem, answerForm, feedback, reason);
 
     const spread = make("div", "", { class: "kmo-board-spread" });
     spread.append(proof, board);
@@ -339,6 +362,7 @@
         source(t("source"), form.paperUrl), make("a", t("diagnosis"), { href: "#result" }));
       title.before(reference);
     }
+    renderVariant();
     update();
   }
 
