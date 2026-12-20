@@ -1,5 +1,6 @@
 // 발명 연습 — #/invent/<세트>. 원장 2026-12-20 「이제 발명대회를 하고 싶어」 → 「우산 세트부터 만들기」.
-// 왼쪽: 3D 현관. 「불편한 장면」 → 「기존 물건」 → 발명 기법 8가지 단추(누르면 3D 물건이 그 기법으로 바뀐 설계가 됨) → 「같은 방법으로 시험하기」(바닥에 떨어진 물, 모형 값).
+// 왼쪽: 3D 장면. 「불편한 장면」 → 「기존 물건」 → 발명 기법 8가지 단추(누르면 3D 물건이 그 기법으로 바뀐 설계가 됨) → 「같은 방법으로 시험하기」(세트마다 잰 것은 모듈 META, 모형 값).
+// 세트 모듈(scenes/invent-*.js)이 내보내는 것: DESIGNS · ORDER(첫째 = 불편한 장면, 둘째 = 기존 물건) · TEST.how · META · VIEWS · mountDesign.
 // 오른쪽: 발명 설명서(report-model.js INVENT). 기법 단추는 설명서의 「내가 먼저 떠올린 아이디어」 칸을 쓴 뒤에 열린다(원장 2026-10-23 「우선 생각하게 하고 아이디어를 얻도록」 — 수상작 보기와 같은 문).
 // 아래: 3분 설명 연습(대회 면담 = 학생 발표 3분 + 질문 10분) — 순서 카드 · 3분 시계 · 질문 카드(어느 칸을 보고 답하는지).
 import { Stage } from './engine.js';
@@ -19,7 +20,7 @@ export function inventArticle(set) {
   const T = formTemplate('invent', set.level), titleOf = (k) => T.cells.find((c) => c.key === k)?.title || k;
   let n = 0; const sec = (key, body) => `<section class="rp-cell kind-text" data-sec="${key}"><h3>${++n}. ${esc(titleOf(key))}</h3><div class="rp-body">${body}</div></section>`;
   const view = (t) => `<div class="rp-view sv">${para(t)}</div>`, pic = (k, f) => `<div class="pz-wrap wide" data-draw="${k}">${f()}</div>`;
-  const cols = ['대상', '1회(mL)', '2회(mL)', '3회(mL)', '평균(mL)'], chart = chartData({ columns: ['대상', '평균'], rows: X.table.map((r) => [r[0], r[4]]) });
+  const u = set.mod.META.unit, cols = ['대상', `1회(${u})`, `2회(${u})`, `3회(${u})`, `평균(${u})`], chart = chartData({ columns: ['대상', '평균'], rows: X.table.map((r) => [r[0], r[4]]) });
   return `<article class="rp-sheet form-invent sample" id="rp-sample-sheet">
       <header class="rp-head"><div><div class="kind">발명대회 · 초등 발명 설명서 · 예시</div><h1>${esc(X.title)}</h1></div>
         <div class="rp-who"><span>이름</span><i>${esc(X.who.name)}</i><span>학년</span><i>${esc(X.who.grade)}</i><span>날짜</span><i>${esc(X.who.date)}</i></div></header>
@@ -30,7 +31,7 @@ export function inventArticle(set) {
       ${sec('design', pic('design', X.designDraw) + view(X.design))}
       ${sec('materials', view(X.materials))}
       ${sec('steps', view(X.steps))}
-      ${sec('result', `<div class="rp-table-wrap"><table class="rp-table"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${X.table.map((r) => `<tr>${r.map((v, j) => `<td class="${j === 4 ? 'mean' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="rp-cap">10분 뒤 바닥에 떨어진 물(세 번 잰 값) — 그림 속 숫자는 연습용 모형 값이에요.</p>${chart ? `<div class="rp-chart">${chartSvg(chart)}</div>` : ''}${view(X.result)}`)}
+      ${sec('result', `<div class="rp-table-wrap"><table class="rp-table"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${X.table.map((r) => `<tr>${r.map((v, j) => `<td class="${j === 4 ? 'mean' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="rp-cap">${esc(set.mod.META.measure)}(세 번 잰 값) — 그림 속 숫자는 연습용 모형 값이에요.</p>${chart ? `<div class="rp-chart">${chartSvg(chart)}</div>` : ''}${view(X.result)}`)}
       ${sec('improve', pic('fix', X.improveDraw) + view(X.improve))}
       ${sec('use', view(X.use))}
       <div class="rp-foot"><span>GFIELD · 발명대회 연습 · 예시 발명 설명서</span><span>그림·글 모두 지필드가 새로 쓴 예시입니다</span></div>
@@ -61,7 +62,7 @@ function openInventSample(set) {
 
 export function renderInvent($app, { topbar, footer }, setId) {
   const S = inventSet(setId), M = S.mod, X = inventSampleFor(S.id);
-  let stage = null, cur = null, design = 'lean', view = 'angle', ruler = false, tested = false;
+  let stage = null, cur = null, design = M.ORDER[0], view = 'angle', ruler = false, tested = false;
   const techDesign = (t) => M.ORDER.find((k) => M.DESIGNS[k].tech === t);
   $app.innerHTML = `${topbar('#/')}
   <main class="opened observe-page invent-page" style="--tab:#7b54b8">
@@ -74,7 +75,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
     <div class="wrap ob-grid">
       <section class="ob-viewer inv-viewer" aria-label="3D 현관">
         <div class="inv-picks" role="group" aria-label="장면 고르기">
-          <button type="button" data-design="lean">① 불편한 장면</button><button type="button" data-design="ring">② 기존 물건</button>
+          <button type="button" data-design="${M.ORDER[0]}">① 불편한 장면</button><button type="button" data-design="${M.ORDER[1]}">② 기존 물건</button>
         </div>
         <div class="ob-stage"><canvas aria-label="3D 현관 — 끌어서 돌리기, Ctrl+휠·두 손가락으로 확대"></canvas></div>
         <div class="ob-row ob-views">${Object.entries(M.VIEWS).map(([k, v]) => `<button type="button" data-view="${k}">${esc(v.name)}</button>`).join('')}<span class="sp"></span><button type="button" data-tg="ruler">📏 자 대기</button></div>
@@ -82,7 +83,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
         <p class="ob-note" aria-live="polite"></p>
         <div class="inv-card" aria-live="polite"></div>
         <div class="inv-tech">
-          <h3>③ 발명 기법으로 바꿔 보기 <small>기존 고리 꽂이를 기법 하나로 바꾼 설계예요. 정답이 아니라 힌트예요.</small></h3>
+          <h3>③ 발명 기법으로 바꿔 보기 <small>${esc(M.META.baseName)}을(를) 기법 하나로 바꾼 설계예요. 정답이 아니라 힌트예요.</small></h3>
           <p class="inv-gate" data-gate></p>
           <div class="inv-techs">${TECHNIQUES.map((t) => { const k = techDesign(t.id); return k ? `<button type="button" data-design="${k}" data-tech="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.ask)}</small></button>` : ''; }).join('')}</div>
         </div>
@@ -112,7 +113,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
     $app.querySelector('[data-tg="ruler"]').setAttribute('aria-pressed', String(ruler));
     $gate.innerHTML = open ? '✅ 내 생각을 먼저 썼어요. 기법을 하나씩 눌러 3D로 보고, 시험해서 기존 물건과 숫자로 비교해요.' : `🔒 먼저 오른쪽 설명서의 <b>「내가 먼저 떠올린 아이디어」</b> 칸에 내 생각을 써요(${GATE_MIN}자 이상). 그러면 기법 8가지가 열려요.`;
     const tech = TECHNIQUES.find((t) => t.id === D.tech);
-    $card.innerHTML = `<div class="inv-card-head">${tech ? `<span class="inv-chip">${esc(tech.name)}</span>` : design === 'lean' ? '<span class="inv-chip plain">불편 찾기</span>' : '<span class="inv-chip plain">기존 물건</span>'}<b>${esc(D.name)}</b>${D.known ? '<span class="inv-chip warn">이미 있는 물건</span>' : ''}</div>
+    $card.innerHTML = `<div class="inv-card-head">${tech ? `<span class="inv-chip">${esc(tech.name)}</span>` : design === M.ORDER[0] ? '<span class="inv-chip plain">불편 찾기</span>' : '<span class="inv-chip plain">기존 물건</span>'}<b>${esc(D.name)}</b>${D.known ? '<span class="inv-chip warn">이미 있는 물건</span>' : ''}</div>
       <p>${esc(D.what)}</p>
       ${tested ? `<p class="inv-minus"><b>시험해 보니 아쉬운 점</b> ${esc(D.minus)}</p>` : ''}
       <ul>${D.think.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -120,8 +121,8 @@ export function renderInvent($app, { topbar, footer }, setId) {
   const load = (k) => { cur?.dispose?.(); design = k; tested = false; ruler = false; view = 'angle'; if (stage) cur = M.mountDesign(stage, k); $note.textContent = ''; draw(); };
   $app.querySelectorAll('[data-design]').forEach((b) => { b.onclick = () => { if (b.disabled) return; load(b.dataset.design); }; });
   $app.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { view = b.dataset.view; cur?.setView(view); draw(); }; });
-  $app.querySelector('[data-tg="ruler"]').onclick = () => { ruler = !ruler; cur?.toggle('ruler', ruler); if (ruler) $note.textContent = '자를 꽂이 앞에 댔어요. 차지하는 폭을 재 보고, 기존 고리 꽂이(30 cm)와 비교해요.'; draw(); };
-  $app.querySelector('[data-act="test"]').onclick = () => { const D = M.DESIGNS[design], t = cur ? cur.run('test') : `10분 뒤 바닥에 떨어진 물: ${D.trials.join(' · ')} mL, 평균 ${D.floor} mL(모형 값). ${D.more}.`; tested = true; $note.textContent = t + ' 결과를 설명서 「시험해 보기」 표에 옮겨 적어요.'; draw(); };
+  $app.querySelector('[data-tg="ruler"]').onclick = () => { ruler = !ruler; cur?.toggle('ruler', ruler); if (ruler) $note.textContent = M.META.rulerNote; draw(); };
+  $app.querySelector('[data-act="test"]').onclick = () => { const D = M.DESIGNS[design], t = cur ? cur.run('test') : `${M.META.measure}: ${D.trials.join(' · ')} ${M.META.unit}, 평균 ${D.floor} ${M.META.unit}(모형 값). ${D.more}.`; tested = true; $note.textContent = t + ' 결과를 설명서 「시험해 보기」 표에 옮겨 적어요.'; draw(); };
   $app.querySelector('#inv-report').addEventListener('input', (e) => { if (e.target?.dataset?.cell === 'think') draw(); });
   let sample = null; $app.querySelector('[data-sample]')?.addEventListener('click', () => { sample?.close?.(); sample = openInventSample(S); });
   // 3분 시계 · 질문 카드
@@ -136,6 +137,6 @@ export function renderInvent($app, { topbar, footer }, setId) {
     const Q = TALK_QUESTIONS[qi], T = formTemplate('invent', S.level), at = T.cells.findIndex((c) => c.key === Q.cell);
     $app.querySelector('[data-q-text]').innerHTML = `<b>「${esc(Q.q)}」</b><span class="inv-chip">${esc(Q.judge)}</span><br><small>내 설명서 ${at + 1}번 「${esc(T.cells[at]?.title || '')}」 칸을 보고 답해요.</small>`;
   });
-  load('lean');
+  load(M.ORDER[0]);
   return { destroy() { stop(); sample?.close?.(); cur?.dispose?.(); rep.destroy(); stage?.dispose(); stage = null; } };
 }

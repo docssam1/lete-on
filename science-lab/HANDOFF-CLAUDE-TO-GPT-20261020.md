@@ -231,3 +231,4 @@
 - 드라이브의 학생 출품 서류(요약서·3분 대본)는 **양식만** 참고했다. 학생 이름·학교·글은 저장소·테스트·커밋 어디에도 쓰지 않는다.
 - 다음 세트 후보(연습 주제): 학교 가방 고리 · 문 손가락 끼임 · 칫솔컵 물 고임 · 페트병 부피 · 할머니 약 확인. 같은 틀: scenes/invent-<id>.js(DESIGNS·ORDER·TEST·VIEWS·mountDesign) + INVENT_SETS 한 줄 + reports.js + CONTEST_OF + invent-samples.js.
 - 확인: `node --test science-lab/report-model.test.mjs` 25/25. bank/body·weather 테스트 2개는 이번 변경 전부터 실패(「AI 실사형」 문구, 이번 파일과 무관).
+- 2026-12-20 둘째 세트 `#/invent/invent-door` 「바람에 꽝 닫히는 문 — 손가락이 끼지 않게」(`scenes/invent-door.js`): 방문 + 선풍기 바람, 시험 = 손잡이 쪽 문틀에 붙인 점토 손가락(20 mm)이 눌린 깊이(mm). 기존 물건 = 바닥 고무 쐐기. 예시 설명서 = 주사기 공기 쿠션으로 천천히 닫히는 문(빌리기 + 더하기). 화면·설명서에 「진짜 손가락은 절대 넣지 않아요」. 세트 모듈마다 `META`(measure·unit·base·baseName·rulerNote)를 내보내고 invent.js는 그것만 쓴다 — 새 세트도 META를 꼭 넣는다. 테스트 「발명 세트 공통」이 모든 세트를 돈다.

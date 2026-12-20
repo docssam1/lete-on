@@ -290,3 +290,25 @@ test('발명 우산 세트: 기법 8가지가 하나씩 설계로 있고, 시험
   assert.equal(X.who.name, '예시', '예시 설명서에는 실제 학생 이름을 쓰지 않는다');
   assert.ok(!/필즈|\bFC\b/.test(JSON.stringify([D, X.motive, X.think, X.borrow, X.idea, X.talk])), '회사 이름 없음');
 });
+
+test('발명 세트 공통: 세트마다 기법 8가지 설계·불편한 장면·기존 물건이 있고, 예시 설명서 표가 모형 값과 같으며 이름 없는 예시다', async () => {
+  const { INVENT_SETS } = await import('./data/invent-sets.js'), { inventSampleFor } = await import('./data/invent-samples.js');
+  const avg = (a) => Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10;
+  assert.ok(INVENT_SETS.length >= 2);
+  for (const set of INVENT_SETS) {
+    const M = set.mod, D = M.DESIGNS;
+    for (const k of ['DESIGNS', 'ORDER', 'TEST', 'META', 'VIEWS', 'mountDesign']) assert.ok(M[k], `${set.id} ${k}`);
+    assert.equal(D[M.ORDER[0]].tech, null, `${set.id} 첫째 = 불편한 장면`); assert.equal(M.ORDER[1], M.META.base, `${set.id} 둘째 = 기존 물건`);
+    assert.deepEqual(M.ORDER.map((k) => D[k].tech).filter(Boolean).sort(), TECHNIQUES.map((t) => t.id).sort(), `${set.id} 기법마다 설계 하나`);
+    for (const k of M.ORDER) { assert.equal(avg(D[k].trials), D[k].floor, `${set.id} ${k} 평균`); assert.ok(D[k].what && D[k].minus && D[k].more && D[k].think.length, `${set.id} ${k}`); }
+    assert.ok(M.ORDER.filter((k) => D[k].tech).every((k) => D[k].floor < D[M.META.base].floor) && D[M.META.base].floor < D[M.ORDER[0]].floor, `${set.id} 기존 < 불편, 기법 < 기존`);
+    assert.deepEqual(CONTEST_OF[set.id], ['invent']); const cfg = reportCfg(set.id, 'elem', 'invent'); assert.ok(cfg.problem && cfg.table.columns.every((c, j) => !j || c.includes(M.META.unit)), `${set.id} 표 단위`);
+    const X = inventSampleFor(set.id); assert.ok(X, `${set.id} 예시`); assert.equal(X.who.name, '예시');
+    assert.deepEqual(X.table[0].slice(1, 4).map(Number), D[M.META.base].trials, `${set.id} 기존 줄`);
+    X.table.forEach((r) => assert.equal(Number(r[4]), avg(r.slice(1, 4).map(Number)), `${set.id} ${r[0]} 평균`));
+    const last = X.table[X.table.length - 1].slice(1, 4).map(Number); assert.ok(M.ORDER.some((k) => JSON.stringify(D[k].trials) === JSON.stringify(last)), `${set.id} 고친 뒤 = 설계 하나의 값`);
+    assert.ok(X.talk.length === 6 && X.talk.some(([, t]) => t.includes(`${D[M.META.base].floor} ${M.META.unit}`)), `${set.id} 3분 설명 숫자`);
+    for (const f of [X.motiveDraw, X.designDraw, X.improveDraw]) assert.ok(!/NaN|undefined/.test(f()), `${set.id} 연필 그림`);
+  }
+  const door = INVENT_SETS.find((s) => s.id === 'invent-door'); assert.match(door.mod.TEST.how, /진짜 손가락은 절대/); assert.match(door.lead, /진짜 손가락은 절대/);
+});

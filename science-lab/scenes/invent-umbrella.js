@@ -23,6 +23,8 @@ export const DESIGNS = {
 };
 export const ORDER = ['lean', 'ring', 'add', 'sub', 'shape', 'size', 'material', 'use', 'reverse', 'borrow'];
 export const TEST = { how: '물 60 mL를 머금은 젖은 우산을 꽂고, 10분 뒤 바닥에 떨어진 물을 키친타월로 닦아 무게를 재요(1 g = 1 mL). 같은 방법으로 세 번.', unit: 'mL' };
+// 화면(invent.js)이 세트마다 다르게 쓰는 말: 무엇을 재나 · 단위 · 기존 물건 이름 · 자 대기 안내
+export const META = { measure: '10분 뒤 바닥에 떨어진 물', unit: 'mL', base: 'ring', baseName: '기존 고리 꽂이', rulerNote: '자를 꽂이 앞에 댔어요. 차지하는 폭을 재 보고, 기존 고리 꽂이(30 cm)와 비교해요.' };
 export const VIEWS = { angle: { theta: 0.62, phi: 1.12, name: '비스듬히' }, front: { theta: 0, phi: 1.42, name: '앞에서' }, top: { theta: 0.2, phi: 0.2, name: '위에서' } };
 
 const WATER = () => new THREE.MeshPhysicalMaterial({ color: 0x7fb6e6, roughness: 0.05, metalness: 0, transmission: 0.5, transparent: true, opacity: 0.72, thickness: 0.05, depthWrite: false });
