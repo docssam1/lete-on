@@ -1916,3 +1916,13 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
   .composition-pane>label[for="studentNameInput"]{order:2}
   .composition-pane>.switch-row{order:3}
 }
+
+.composition-total{display:grid;gap:6px;padding-top:7px;border-top:1px dashed #c9d6d3}
+.composition-total-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.composition-total-toggle input{width:17px;height:17px;margin:0;accent-color:#2f7d8a}
+.composition-total-control{display:grid;gap:6px;padding-left:27px}
+.composition-total-control .count-input{grid-template-columns:1fr 82px;color:#41585c}
+.composition-total-control .input-number{min-height:34px;text-align:center;font-weight:900}
+.composition-total.is-off .composition-total-control,.composition-total.is-off .composition-total-note{opacity:.45}
+.composition-total-note{margin:0;padding-left:27px;color:#5f7275;font-size:11px;line-height:1.45}
+@media screen and (max-width:700px){.composition-total-control,.composition-total-note{padding-left:0}}

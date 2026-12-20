@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f4">
   <title>LETE-ON | 황소 초등 문제은행</title>
-  <link rel="stylesheet" href="./styles.css?v=20261217-sim61-g1">
+  <link rel="stylesheet" href="./styles.css?v=20261220-total-count-1">
   <link rel="stylesheet" href="./worksheet-tools.css?v=bank-20261015j">
   <link rel="stylesheet" href="./typography.css?v=bank-20260924a">
   <link rel="stylesheet" href="./source-5-2-u3-page25-mission2-copy-synthetic.css?v=grade52-u3-mission23-copy-20261030">
@@ -282,7 +282,15 @@
             <div class="composition-config" aria-label="학습지 문항 구성">
               <p class="composition-sentence"><span class="composition-step">1)</span><span>대상 문제의 원본 문제</span><label class="sr-only" for="compositionOriginalCount">원본 문제 개수</label><select id="compositionOriginalCount" class="input-select"><option value="1" selected>1</option><option value="0">0</option></select><span>개와</span></p>
               <p class="composition-sentence"><span class="composition-step">2)</span><span>유사문제</span><label class="sr-only" for="compositionSimilarCount">유사문제 개수</label><select id="compositionSimilarCount" class="input-select"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="150">150</option></select><span>개로 학습지를 만듭니다.</span></p>
-              <p class="composition-sentence"><span class="composition-step">3)</span><span>유사문제 난이도는</span><label class="sr-only" for="compositionDifficulty">유사문제 난이도</label><select id="compositionDifficulty" class="input-select"><option value="-1">더 쉽게</option><option value="0" selected>그대로</option><option value="1">더 어렵게</option></select><span>출제합니다.</span></p>
+              <div class="composition-total" id="compositionTotalRow">
+                <p class="composition-sentence"><span class="composition-step">3)</span><label class="composition-total-toggle" for="compositionTotalToggle"><input id="compositionTotalToggle" type="checkbox" checked><span>전체 문항 수를 정합니다</span></label></p>
+                <div class="composition-total-control">
+                  <label class="count-range" for="questionCountRange"><span class="sr-only">전체 문항 수 슬라이더</span><input id="questionCountRange" type="range" min="20" max="60" step="1" value="20"><span class="count-range-scale" aria-hidden="true"><i>20</i><i>30</i><i>40</i><i>50</i><i>60</i></span></label>
+                  <label class="count-input" for="questionCountInput"><span>문항 수 (20~60)</span><input id="questionCountInput" class="input-number" type="number" min="20" max="60" step="1" value="20" inputmode="numeric"></label>
+                </div>
+                <p class="composition-total-note" id="compositionTotalNote">유사문제는 전체 문항 수에 맞춰 선택한 유형에 고르게 나눕니다.</p>
+              </div>
+              <p class="composition-sentence"><span class="composition-step">4)</span><span>유사문제 난이도는</span><label class="sr-only" for="compositionDifficulty">유사문제 난이도</label><select id="compositionDifficulty" class="input-select"><option value="-1">더 쉽게</option><option value="0" selected>그대로</option><option value="1">더 어렵게</option></select><span>출제합니다.</span></p>
             </div>
             <p id="compositionNotice" class="composition-notice" role="status" aria-live="polite" hidden></p>
             <details class="difficulty-support-details" id="difficultySupportDetails">
@@ -1383,6 +1391,6 @@
   <script defer src="./source-6-1-simhwa-practice-p7.js?v=20261217-sim61-1"></script>
   <script defer src="./source-6-1-simhwa-practice-p8.js?v=20261217-sim61-1"></script>
   <script defer src="./source-6-1-simhwa-practice.js?v=20261217-sim61-1"></script>
-  <script defer src="./app.js?v=20261213-sil62-u5-batch4"></script>
+  <script defer src="./app.js?v=20261220-total-count-1"></script>
 </body>
 </html>

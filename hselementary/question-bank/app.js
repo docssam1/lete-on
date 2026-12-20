@@ -128,6 +128,8 @@
     closedSearchUnits: new Set(),
     originalCount: 1,
     similarCount: 1,
+    totalMode: true,
+    totalCount: 20,
     questions: [],
     view: "problem",
     solutionViewerIndex: 0,
@@ -472,28 +474,76 @@
     } catch (error) { return []; }
   }
 
+  const TOTAL_MIN = 20;
+  const TOTAL_MAX = 60;
+  function clampTotal(value) {
+    const number = Math.round(Number(value));
+    return Number.isFinite(number) ? Math.max(TOTAL_MIN, Math.min(TOTAL_MAX, number)) : TOTAL_MIN;
+  }
+
+  function similarCapacity(type) {
+    const actualDifficulty = effectiveDifficulty(type, Number(state.difficulty));
+    const curatedCount = actualDifficulty === 0 ? textbookSimilars(type).length : 0;
+    return type.generationMode === "fixed-verified-pool"
+      ? curatedCount + (Number(type.verifiedVariantCount) || 0)
+      : type.generationMode === "fixed-textbook-original" ? curatedCount : Infinity;
+  }
+
+  // 유형별로 실을 원본·유사문제 수를 정한다.
+  // 전체 문항 수를 정하면 원본을 먼저 넣고, 남은 수를 유사문제로 유형마다 고르게(한 개씩 돌아가며) 나눈다.
+  function compositionPlan(targets) {
+    const originals = new Set();
+    const quotas = new Map();
+    if (!state.totalMode) {
+      for (const type of targets) {
+        if (state.originalCount && textbookOriginal(type)) originals.add(type.id);
+        quotas.set(type.id, state.similarCount);
+      }
+      return { originals, quotas, requestedOriginals: targets.length * state.originalCount, requestedSimilars: targets.length * state.similarCount };
+    }
+    const total = clampTotal(state.totalCount);
+    if (state.originalCount) {
+      for (const type of targets) {
+        if (originals.size >= total) break;
+        if (textbookOriginal(type)) originals.add(type.id);
+      }
+    }
+    let remaining = total - originals.size;
+    const capacities = new Map(targets.map(type => [type.id, similarCapacity(type)]));
+    for (const type of targets) quotas.set(type.id, 0);
+    let progressed = true;
+    while (remaining > 0 && progressed) {
+      progressed = false;
+      for (const type of targets) {
+        if (remaining <= 0) break;
+        const quota = quotas.get(type.id);
+        if (quota >= capacities.get(type.id)) continue;
+        quotas.set(type.id, quota + 1);
+        remaining -= 1;
+        progressed = true;
+      }
+    }
+    return { originals, quotas, requestedOriginals: originals.size, requestedSimilars: total - originals.size };
+  }
+
   function compositionSummary(selected) {
     const targets = distinctQuestionPools(selected);
-    const requestedOriginals = targets.length * state.originalCount;
-    const requestedSimilars = targets.length * state.similarCount;
+    const plan = compositionPlan(targets);
+    const { requestedOriginals, requestedSimilars } = plan;
     const missingOriginals = [];
     const unsupportedTypes = [];
     let estimatedCount = 0;
     for (const type of targets) {
       if (state.originalCount) {
-        if (textbookOriginal(type)) estimatedCount += 1;
-        else missingOriginals.push(type);
+        if (!textbookOriginal(type)) missingOriginals.push(type);
+        else if (plan.originals.has(type.id)) estimatedCount += 1;
       }
-      if (!state.similarCount) continue;
+      const quota = plan.quotas.get(type.id) || 0;
+      if (!quota) continue;
       const requestedDifficulty = Number(state.difficulty);
       const actualDifficulty = effectiveDifficulty(type, requestedDifficulty);
       if (requestedDifficulty !== 0 && actualDifficulty === 0) unsupportedTypes.push(type);
-      const curatedCount = actualDifficulty === 0 ? textbookSimilars(type).length : 0;
-      const capacity = type.generationMode === "fixed-verified-pool"
-        ? curatedCount + (Number(type.verifiedVariantCount) || 0)
-        : type.generationMode === "fixed-textbook-original" ? curatedCount : Infinity;
-      const expected = Math.min(state.similarCount, capacity);
-      estimatedCount += expected;
+      estimatedCount += Math.min(quota, similarCapacity(type));
     }
     return {
       requestedOriginals,
@@ -518,7 +568,8 @@
     if (summary.missingOriginals.length) notices.push(`원본 기록이 없는 유형 ${summary.missingOriginals.length}개는 원본 문제를 싣지 않습니다.`);
     if (summary.unsupportedTypes.length) notices.push(`난이도 변경 미지원 ${summary.unsupportedTypes.length}개 유형은 그대로 출제합니다.`);
     if (summary.duplicatePoolCount) notices.push(`같은 원문 문항 묶음으로 연결된 유형 ${summary.duplicatePoolCount}개는 한 번만 구성합니다.`);
-    if (state.originalCount === 0 && state.similarCount === 0) notices.push("원본 문제와 유사문제를 모두 0개로 만들 수는 없습니다.");
+    if (!state.totalMode && state.originalCount === 0 && state.similarCount === 0) notices.push("원본 문제와 유사문제를 모두 0개로 만들 수는 없습니다.");
+    if (state.totalMode && state.originalCount && summary.compositionTypeCount > clampTotal(state.totalCount)) notices.push(`선택한 유형이 전체 문항 수보다 많아 앞의 ${clampTotal(state.totalCount)}개 유형의 원본만 싣습니다.`);
     $("compositionNotice").hidden = notices.length === 0;
     $("compositionNotice").textContent = notices.join(" ");
     const capacityNotice = $("selectionCapacityNotice");
@@ -528,8 +579,9 @@
       ...notices,
       isShort ? `요청한 ${summary.requestedCount}문항 중 현재 만들 수 있는 것으로 확인된 문항은 ${summary.estimatedCount}문항입니다.` : ""
     ].filter(Boolean).join(" ");
-    const hasOutput = summary.estimatedCount > 0 && (state.originalCount > 0 || state.similarCount > 0);
-    $("generateButton").disabled = !selected.length || !hasOutput || (state.originalCount === 0 && state.similarCount === 0);
+    const zeroRequest = !state.totalMode && state.originalCount === 0 && state.similarCount === 0;
+    const hasOutput = summary.estimatedCount > 0 && !zeroRequest;
+    $("generateButton").disabled = !selected.length || !hasOutput;
     $("selectedTypeList").innerHTML = selected.length ? selected.map(type =>
       '<div><span><b>' + escapeHtml(type.subunitName) + ' · ' + escapeHtml(typeDisplayName(type)) + '</b><small>' + type.grade + '학년 ' + type.term + '학기 · ' + type.unitNumber + '단원 ' + escapeHtml(type.unitName) + ' · ' + difficultyBandLabel(type) + (type.generationMode === "fixed-verified-pool" ? ' · 검증 문항 ' + type.verifiedVariantCount + '개' : '') + '</small></span>' +
       '<button type="button" data-remove-type="' + type.id + '" aria-label="' + escapeHtml(typeDisplayName(type)) + ' 선택 해제">×</button></div>'
@@ -650,7 +702,7 @@
     const selected = selectedQuestionTypes().filter(type => type?.generator && !type.reviewLocked && bankAccess.canAccess(type.grade, type.term));
     const targets = distinctQuestionPools(selected);
     if (!selected.length || !targets.length) return;
-    if (state.originalCount === 0 && state.similarCount === 0) {
+    if (!state.totalMode && state.originalCount === 0 && state.similarCount === 0) {
       alert("원본 문제와 유사문제를 모두 0개로 만들 수는 없습니다.");
       return;
     }
@@ -665,8 +717,8 @@
     const insufficientSimilars = [];
     const unsupportedTypes = [];
     const generationErrors = [];
-    const requestedOriginals = targets.length * state.originalCount;
-    const requestedSimilars = targets.length * state.similarCount;
+    const plan = compositionPlan(targets);
+    const { requestedOriginals, requestedSimilars } = plan;
     const appendQuestion = (generated, type, compositionRole, difficulty, fromGenerator = false) => {
       if (!generated || typeof generated.prompt !== "string" || !generated.prompt.trim()
         || generated.answer === undefined || generated.answer === null || !String(generated.answer).trim()
@@ -708,18 +760,19 @@
     };
     try {
       for (const [typeIndex, type] of targets.entries()) {
-        if (state.originalCount) {
+        if (state.originalCount && (!state.totalMode || plan.originals.has(type.id) || !textbookOriginal(type))) {
           const original = textbookQuestion(type, 0);
           if (!original || !appendQuestion(original, type, "original", 0)) missingOriginals.push(type);
         }
-        if (!state.similarCount) continue;
+        const quota = plan.quotas.get(type.id) || 0;
+        if (!quota) continue;
         const requestedDifficulty = Number(state.difficulty);
         const difficulty = effectiveDifficulty(type, requestedDifficulty);
         if (requestedDifficulty !== 0 && difficulty === 0) unsupportedTypes.push(type);
         let actualSimilarCount = 0;
         if (difficulty === 0) {
           for (const candidate of textbookSimilars(type)) {
-            if (actualSimilarCount >= state.similarCount) break;
+            if (actualSimilarCount >= quota) break;
             if (appendQuestion(candidate, type, "similar", difficulty)) actualSimilarCount += 1;
           }
         }
@@ -727,15 +780,15 @@
         const attemptLimit = fixedPool
           ? Math.max(0, Number(type.verifiedVariantCount) || 0)
           : type.generationMode === "fixed-textbook-original" ? 0
-            : Math.max(32, Math.min(2048, state.similarCount * 20));
-        for (let attempt = 0; actualSimilarCount < state.similarCount && attempt < attemptLimit; attempt += 1) {
+            : Math.max(32, Math.min(2048, quota * 20));
+        for (let attempt = 0; actualSimilarCount < quota && attempt < attemptLimit; attempt += 1) {
           const seed = (baseSeed + typeIndex * 7919 + attempt * 104729 + hash(type.id)) >>> 0;
           let candidate;
           try { candidate = generatorApi.generate(type, level.rank, difficulty, seed, attempt); }
           catch (error) { generationErrors.push(type); break; }
           if (appendQuestion(candidate, type, "similar", difficulty, true)) actualSimilarCount += 1;
         }
-        if (actualSimilarCount < state.similarCount) insufficientSimilars.push({ type, requested: state.similarCount, actual: actualSimilarCount });
+        if (actualSimilarCount < quota) insufficientSimilars.push({ type, requested: quota, actual: actualSimilarCount });
       }
     } catch (error) {
       alert(error?.message || "검증 문항을 구성하지 못했습니다. 이전 문제는 그대로 유지됩니다.");
@@ -1431,6 +1484,9 @@
   function updateCompositionSettings() {
     state.originalCount = $("compositionOriginalCount").value === "1" ? 1 : 0;
     state.similarCount = Math.max(0, Math.min(150, Number($("compositionSimilarCount").value) || 0));
+    state.totalMode = $("compositionTotalToggle").checked;
+    state.totalCount = clampTotal($("questionCountRange").value);
+    syncTotalControls();
     const difficulty = Number($("compositionDifficulty").value);
     state.difficulty = [-1, 0, 1].includes(difficulty) ? difficulty : 0;
     renderSummary();
@@ -1438,6 +1494,34 @@
   $("compositionOriginalCount").addEventListener("change", updateCompositionSettings);
   $("compositionSimilarCount").addEventListener("change", updateCompositionSettings);
   $("compositionDifficulty").addEventListener("change", updateCompositionSettings);
+  function syncTotalControls() {
+    $("compositionTotalRow").classList.toggle("is-off", !state.totalMode);
+    $("questionCountRange").disabled = !state.totalMode;
+    $("questionCountInput").disabled = !state.totalMode;
+    $("compositionSimilarCount").disabled = state.totalMode;
+    $("compositionTotalNote").textContent = state.totalMode
+      ? "유사문제는 전체 문항 수에 맞춰 선택한 유형에 고르게 나눕니다. 2)의 유형별 개수는 쓰지 않습니다."
+      : "끄면 2)의 유형별 유사문제 개수대로 만듭니다.";
+  }
+  $("compositionTotalToggle").addEventListener("change", updateCompositionSettings);
+  $("questionCountRange").addEventListener("input", event => {
+    $("questionCountInput").value = String(clampTotal(event.target.value));
+    updateCompositionSettings();
+  });
+  // 숫자를 칠 때는 칸을 바로 고치지 않고, 범위 안의 값이면 슬라이더만 따라가게 한다. 칸을 벗어나면 20~60으로 맞춘다.
+  $("questionCountInput").addEventListener("input", event => {
+    const value = Number(event.target.value);
+    if (Number.isFinite(value) && value >= TOTAL_MIN && value <= TOTAL_MAX) {
+      $("questionCountRange").value = String(Math.round(value));
+      updateCompositionSettings();
+    }
+  });
+  $("questionCountInput").addEventListener("change", event => {
+    const value = clampTotal(event.target.value);
+    event.target.value = String(value);
+    $("questionCountRange").value = String(value);
+    updateCompositionSettings();
+  });
   $("difficultySupportDetails").addEventListener("toggle", () => {
     if ($("difficultySupportDetails").open) renderDifficultySupportStats();
   });
@@ -1665,12 +1749,15 @@
     state.selected.add(reviewType.id);
     state.originalCount = 0;
     state.similarCount = 3;
+    state.totalMode = false;
     $("compositionOriginalCount").value = "0";
     $("compositionSimilarCount").value = "3";
+    $("compositionTotalToggle").checked = false;
     refreshSegments("gradeFilter", "grade", state.grade);
     refreshSegments("termFilter", "term", state.term);
     updateApprovalButtons();
   }
+  syncTotalControls();
   ensurePreviewPopover();
   renderUnitOptions();
   renderCatalog();
