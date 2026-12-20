@@ -32,6 +32,8 @@ export const PARK = {
     { id: 'stem-wood', name: '길가 · 가지치기한 나뭇가지', short: '나뭇가지', icon: '🪵', set: 'observe-stems', secs: ['obs', 'table', 'x0'], obs: [0, 1], wide: [28.4, 46.6], path: { wide: [[39.8, 49.4], [35.4, 46.2], [30.2, 46.2]] } },
     { id: 'stem-grass', name: '꽃밭 가장자리 · 풀 줄기', short: '풀 줄기', icon: '🌱', set: 'observe-stems', secs: ['obs', 'x1', 'tree', 'venn', 'adapt', 'next'], obs: [2, 3], wide: [70.6, 40.2], path: { wide: [[51.4, 54.4], [58.3, 53.8], [63.4, 51.6], [67.5, 48.6], [70.1, 45.6], [70.8, 42.2]] } },
     // 덩굴식물(observe-vines)은 한 지점: 아래 산책로 옆 울타리(생울타리) — 다섯 종을 한자리에서 견주고 분류·발명까지. 원장 2026-12-18 「모두」. 렌더 없이 지도를 보며 잡은 자리.
+    // 씨앗(observe-seeds)은 가운데 길 왼쪽 큰 나무 아래 풀밭 가장자리 — 땅에 떨어진 씨·열매 다섯. 원장 2026-12-19 「더 만들어」·「진행」. 연습 주제(초등 과학의 씨가 퍼지는 방법).
+    { id: 'seeds', name: '큰 나무 아래 · 떨어진 씨앗', short: '씨앗', icon: '🌰', set: 'observe-seeds', secs: ['obs', 'table', 'x0', 'tree', 'venn', 'adapt', 'next'], wide: [36, 61], path: { wide: [[43.8, 62.8], [40.5, 62.5], [37.4, 61.7]] } },
     // 돌(observe-rocks)은 왼쪽 위 암석원 — 조경석 화단 가장자리의 떨어진 조각 다섯. 원장 2026-12-19 「더 만들어」. 연습 주제(캠프 과제 분야에 암석이 있었다는 기사뿐).
     { id: 'rocks', name: '암석원 · 돌', short: '돌', icon: '🪨', set: 'observe-rocks', secs: ['obs', 'table', 'x0', 'x1', 'tree', 'venn', 'adapt', 'next'], wide: [17.5, 39], path: { wide: [[39.8, 49.4], [35.4, 46.2], [30.2, 46.2], [24, 45], [19.5, 42.5]] } },
     { id: 'vines', name: '울타리 · 덩굴식물', short: '덩굴', icon: '🌿', set: 'observe-vines', secs: ['obs', 'table', 'x0', 'tree', 'venn', 'adapt', 'x1', 'next'], wide: [29.6, 70.4], path: { wide: [[43.8, 62.8], [43, 72.7], [36.2, 74.2], [30.2, 73.8]] } },

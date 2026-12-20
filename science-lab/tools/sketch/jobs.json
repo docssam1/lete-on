@@ -55,5 +55,10 @@
  {"name": "rock-basalt", "set": "observe-rocks", "spec": 1, "theta": 0.5, "phi": 1.0, "hide": [0]},
  {"name": "rock-conglo", "set": "observe-rocks", "spec": 2, "theta": 0.5, "phi": 1.0, "hide": [0]},
  {"name": "rock-sand", "set": "observe-rocks", "spec": 3, "theta": 0.5, "phi": 1.0, "hide": [0]},
- {"name": "rock-mud", "set": "observe-rocks", "spec": 4, "theta": 0.5, "phi": 1.0, "hide": [0]}
+ {"name": "rock-mud", "set": "observe-rocks", "spec": 4, "theta": 0.5, "phi": 1.0, "hide": [0]},
+ {"name": "seed-wing", "set": "observe-seeds", "spec": 0, "theta": 0.2, "phi": 0.35, "hide": [0]},
+ {"name": "seed-para", "set": "observe-seeds", "spec": 1, "theta": 0.15, "phi": 1.25, "hide": [0]},
+ {"name": "seed-hook", "set": "observe-seeds", "spec": 2, "theta": 0.35, "phi": 1.1, "hide": [0]},
+ {"name": "seed-pod", "set": "observe-seeds", "spec": 3, "theta": 0.35, "phi": 1.05, "hide": [0]},
+ {"name": "seed-berry", "set": "observe-seeds", "spec": 4, "theta": 0.3, "phi": 1.15, "hide": [0]}
 ]

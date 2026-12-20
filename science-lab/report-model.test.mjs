@@ -118,7 +118,7 @@ test('15실험 전부 보고서 설정(탐구 문제 또는 불편함·결과 �
   const s = reportCfg('seed', 'elem', 'nature'); assert.equal(s.obs.length, 4); assert.ok(!s.question, '자연관찰 양식에는 탐구 문제가 안 간다');
 });
 test('자연관찰 연습 세트: 보고서 설정·대회·표본 모듈이 갖춰져 있고, 빼는 칸은 양식에 있는 칸이다', () => {
-  assert.equal(OBSERVE_SETS.length, 12);
+  assert.equal(OBSERVE_SETS.length, 13);
   for (const S of OBSERVE_SETS) {
     assert.equal(S.unit.id, S.id); assert.ok(REPORTS[S.id]?.obs?.length, `${S.id} 설정`); assert.deepEqual(CONTEST_OF[S.id], ['nature'], S.id);
     assert.ok(['elem', 'mid'].includes(S.level) && REPORTS[S.id].level === S.level, `${S.id} 수준`);
@@ -247,4 +247,21 @@ test('돌 세트: 예시 보고서의 표·글이 표본 모듈(ROCKS) 값과 �
   specs.forEach((sp) => { const R = rk.ROCKS[sp.id]; assert.equal(/긁히지 않/.test(sp.notes.scratch), R.hard === 3, `${sp.no} 긁기 알림`); assert.equal(/맺/.test(sp.notes.drop), R.water === 'stay', `${sp.no} 물 알림`); });
   const leaves = []; const walk = (n) => (n.yes ? (walk(n.yes), walk(n.no)) : leaves.push(...n.items)); walk(S.tree);
   assert.deepEqual(leaves.sort(), ['①', '②', '③', '④', '⑤']); assert.ok(leaves.length === 5, '끝 칸마다 한 개');
+});
+
+test('씨앗 세트: 예시 보고서의 표·글이 표본 모듈(TRAITS) 값과 같고, 털옷에 붙는 것은 ③뿐이며 분류 나무가 끝까지 갈린다', async () => {
+  const sd = await import('./scenes/specimens-seeds.js'), { sampleFor } = await import('./data/observe-samples.js'), S = sampleFor('observe-seeds');
+  const ids = ['wing', 'para', 'hook', 'pod', 'berry'];
+  assert.equal(S.table.length, ids.length);
+  S.table.forEach((row, i) => { const T = sd.TRAITS[ids[i]]; assert.equal(row[2], `약 ${T.fall}초`, `${row[0]} 시간`); assert.equal(row[3], sd.BLOW_NAME(T.blow), `${row[0]} 불기`); assert.equal(row[4], T.cloth ? '붙는다' : '안 붙는다', `${row[0]} 털옷`); });
+  ids.forEach((id, i) => { const T = sd.TRAITS[id]; assert.ok(S.obs[i].text.includes(`${T.fall}초`), `obs ${i} 시간`); });
+  assert.deepEqual(ids.filter((id) => sd.TRAITS[id].cloth), ['hook']);
+  assert.ok(S.obs[3].text.includes(`약 ${sd.TRAITS.pod.burst} cm`), '꼬투리 튕긴 거리');
+  const longest = ids.reduce((a, b) => (sd.TRAITS[a].fall > sd.TRAITS[b].fall ? a : b)); assert.equal(longest, 'para'); assert.match(S.obs[1].text, /가장 오래/);
+  const specs = sd.SPECIMENS.map((f) => f());
+  assert.deepEqual(specs.map((s) => s.cm), ids.map((id) => sd.TRAITS[id].cm));
+  specs.forEach((sp) => { const T = sd.TRAITS[sp.id]; assert.ok(sp.notes.drop.includes(`${T.fall}초`), `${sp.no} 떨어뜨리기 알림`); assert.equal(/걸려|들려/.test(sp.notes.cloth), T.cloth, `${sp.no} 털옷 알림`); });
+  assert.ok(specs[3].notes.touch && specs[4].notes.cut, '꼬투리 건드리기·열매 가르기');
+  const leaves = []; const walk = (n) => (n.yes ? (walk(n.yes), walk(n.no)) : leaves.push(...n.items)); walk(S.tree);
+  assert.deepEqual(leaves.sort(), ['①', '②', '③', '④', '⑤']);
 });
