@@ -1,7 +1,7 @@
 // 2026-12-21: 일품 6-2 소단원 틀(일품 4-2 틀을 6-2용으로 고침). 데이터 파일(source-6-2-ilpum-*.js)이 window.HSE_ILPUM62["6-2i-uU-pP-section-N"] = { unit, pdfPage, printedPage, label, section, group, name, prompt, answer, solution, answerVisual?, hold?, copyOf?, similarOf? } 를 채운다.
 // 일품 6-2 는 출판사 답지가 없다. 답·풀이는 직접 풀어 만든다(independentAnswerVerified). copyOf = 실력·심화 6-2 의 같은 문제(원문·답·풀이·유사문제를 그대로 씀).
 // similarOf = 실력·심화 6-2 의 비슷한 문제 유형 id. 원문·답·풀이는 일품 것을 쓰고, 유사문제만 그 유형의 원문·유사문제·생성기에서 가져온다.
-// 이 파일은 데이터 파일 뒤, app.js 앞에서 실행되어 6-2 학기에 book: "ilpum" 단원(항목이 있는 단원만)을 만든다.
+// 이 파일은 데이터 파일 뒤, app.js 바로 앞(실력·심화 6-2 확인학습 유형이 모두 만들어진 뒤)에서 실행되어 6-2 학기에 book: "ilpum" 단원(항목이 있는 단원만)을 만든다.
 // 단원 id 는 4-2 일품과 같은 모양(6-2i-u1), 유형 id 는 항목 키 그대로. 본책은 개념탐구 제목(group)별, 확인학습은 단원 끝 「확인학습」 한 묶음.
 // 인쇄 쪽은 항목의 printedPage(쪽 아래 숫자를 직접 읽은 값)를 쓴다. 유사문제는 copyOf·similarOf 로 연결한 유형에서만 나온다.
 (function (root) {
@@ -62,7 +62,8 @@
         types: group.entries.map(({ id, item, section, pdfPage }, order) => {
           const original = item.copyOf ? typeFor(item.copyOf) : null;
           const linked = Boolean(original) && !original.reviewLocked && original.sourceVerified !== false;
-          const similar = !item.copyOf && item.similarOf ? typeFor(item.similarOf) : null;
+          // copyOf 와 similarOf 를 함께 쓰면 원문·답·풀이는 copyOf, 유사문제는 similarOf 에서 온다(같은 문제 유형에 유사문제가 없을 때).
+          const similar = item.similarOf ? typeFor(item.similarOf) : null;
           const borrows = Boolean(similar) && !similar.reviewLocked && similar.sourceVerified !== false;
           const held = Boolean(item.hold) || (item.copyOf ? !linked : !complete(item));
           const label = item.label || (section === "exploration" ? `개념탐구 ${item.number}` : section === "example" ? `예제 ${item.number}` : section === "mission" ? `Mission ${item.number}` : `확인학습 ${item.number}번`);
@@ -77,9 +78,9 @@
             fixedOriginalOnly: true,
             ...(linked && !held ? { copyOfTypeId: original.id, copyRelation: "same" } : {}),
             ...(borrows && !held ? { similarOfTypeId: similar.id, similarRelation: "similar" } : {}),
-            generationMode: held ? "review-locked" : linked ? original.generationMode : borrows ? similar.generationMode : "fixed-textbook-original",
-            verifiedVariantCount: held ? 0 : linked ? original.verifiedVariantCount : borrows ? similar.verifiedVariantCount : 0,
-            verifiedVariantTarget: held ? 0 : linked ? original.verifiedVariantTarget ?? original.verifiedVariantCount ?? 0 : borrows ? similar.verifiedVariantTarget ?? similar.verifiedVariantCount ?? 0 : 0,
+            generationMode: held ? "review-locked" : borrows ? similar.generationMode : linked ? original.generationMode : "fixed-textbook-original",
+            verifiedVariantCount: held ? 0 : borrows ? similar.verifiedVariantCount : linked ? original.verifiedVariantCount : 0,
+            verifiedVariantTarget: held ? 0 : borrows ? similar.verifiedVariantTarget ?? similar.verifiedVariantCount ?? 0 : linked ? original.verifiedVariantTarget ?? original.verifiedVariantCount ?? 0 : 0,
             answerVisualRequired: linked ? Boolean(original.answerVisualRequired) : Boolean(item.answerVisual), answerVisualStatus: held ? "locked" : linked ? original.answerVisualStatus || "not-required" : item.answerVisual ? "verified" : "not-required",
             problemVisualRequired: false
           };
@@ -92,12 +93,12 @@
   const relabel = (question, type) => question && ({ ...question, typeId: type.id, sourceItemId: type.sourceItemId || type.id });
   generators.generatorKey = typeOrName => {
     if (!isIlpum62(typeOrName)) return previousKey(typeOrName);
-    const original = linkedOf(typeOrName) || similarOf(typeOrName);
+    const original = similarOf(typeOrName) || linkedOf(typeOrName);
     return original ? previousKey(original) : registry[typeOrName.id]?.copyOf ? "" : "fixed-textbook-original";
   };
   generators.generate = (type, ...rest) => {
     if (!isIlpum62(type)) return previousGenerate(type, ...rest);
-    const original = linkedOf(type) || similarOf(type);
+    const original = similarOf(type) || linkedOf(type);
     return original ? relabel(previousGenerate(original, ...rest), type) : null;
   };
   generators.textbookOriginal = type => {
@@ -122,13 +123,16 @@
   };
   generators.textbookSimilars = type => {
     if (!isIlpum62(type)) return previousSimilars ? previousSimilars(type) : [];
-    const original = linkedOf(type);
-    if (original) return previousSimilars ? (previousSimilars(original) || []).map(question => relabel(question, type)) : [];
     const other = similarOf(type);
-    if (!other) return [];
+    if (!other) {
+      const original = linkedOf(type);
+      return original && previousSimilars ? (previousSimilars(original) || []).map(question => relabel(question, type)) : [];
+    }
     // 비슷한 문제 유형의 원문도 이 일품 문항의 유사문제로 쓴다(교재가 달라 원문이 겹치지 않음).
-    const otherOriginal = previousOriginal ? previousOriginal(other) : null;
-    return [otherOriginal, ...((previousSimilars && previousSimilars(other)) || [])].filter(Boolean).map(question => relabel(question, type));
+    const safe = fn => { try { return fn(); } catch (error) { return null; } };
+    const otherOriginal = previousOriginal ? safe(() => previousOriginal(other)) : null;
+    const otherSimilars = previousSimilars ? safe(() => previousSimilars(other)) || [] : [];
+    return [otherOriginal, ...otherSimilars].filter(Boolean).map(question => relabel(question, type));
   };
   Object.defineProperty(generators, "__ilpum62", { value: true });
 })(typeof window !== "undefined" ? window : globalThis);
