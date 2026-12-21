@@ -9,6 +9,7 @@
   const questionKinds = ['original', 'twin', 'transfer'];
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false, tipOpen: false };
+  const printSelection = new Set();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pack;
   let academy = '';
@@ -37,7 +38,7 @@
 
   function inlineMath(expression) {
     if (expression.length > 500) return esc(expression);
-    const inline = expression.replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
+    const inline = normalizeUnicodeRoots(expression).replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
       .replace(/\\(dfrac|tfrac|frac)(\d)(\d)(?!\d)/g, (_, command, n, d) => '\\' + command + '{' + n + '}{' + d + '}')
       .replace(/(?<![\w./])(\d{1,6})\/(\d{1,6})(?![\w./])/g, '\\frac{$1}{$2}');
     const tokens = inline.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[a-zA-Z]|[가-힣]+|[\s\S]/gu) || [];
@@ -116,6 +117,42 @@
     return '<math class="mm math-inline">' + row(sequence()) + '</math>';
   }
 
+  // A Unicode radical is only a glyph. Convert its radicand to MathML so the
+  // overbar stretches across the whole expression on every supported font.
+  function normalizeUnicodeRoots(value) {
+    const text = String(value);
+    let output = '';
+    for (let index = 0; index < text.length; index += 1) {
+      if (text[index] !== '√') {
+        output += text[index];
+        continue;
+      }
+      let start = index + 1;
+      while (/\s/.test(text[start] || '')) start += 1;
+      if (text[start] === '(') {
+        let depth = 1;
+        let end = start + 1;
+        for (; end < text.length && depth; end += 1) {
+          if (text[end] === '(') depth += 1;
+          else if (text[end] === ')') depth -= 1;
+        }
+        if (depth === 0) {
+          output += '\\sqrt{' + text.slice(start + 1, end - 1) + '}';
+          index = end - 1;
+          continue;
+        }
+      }
+      const operand = text.slice(start).match(/^(?:[A-Za-z]\w*|\d+(?:\.\d+)?)/u)?.[0];
+      if (operand) {
+        output += '\\sqrt{' + operand + '}';
+        index = start + operand.length - 1;
+      } else {
+        output += text[index];
+      }
+    }
+    return output;
+  }
+
   function formatMatrix(segment) {
     const rawRows = segment.startsWith('[')
       ? [...segment.matchAll(/\[([^\[\]]+)\]/g)].map(match => match[1].split(','))
@@ -152,8 +189,8 @@
         }
         return formatMatrix(segment);
       }
-      if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(segment)) {
-        return inlineMath(segment);
+      if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(normalizeUnicodeRoots(segment))) {
+        return inlineMath(normalizeUnicodeRoots(segment));
       }
       return segment.split(/\$([^$\n]+)\$/).map((part, group) => {
         if (group % 2) return inlineMath(part);
@@ -182,6 +219,42 @@
       return false;
     }
     return true;
+  }
+  const printKey = (family, kind) => `${family.id}\u0000${kind}`;
+  function initializeWrongPrintSelection() {
+    printSelection.clear();
+    if (!wrongMode || !pack) return;
+    for (const family of pack.exams) {
+      printSelection.add(printKey(family, 'original'));
+      if (family.twin?.prompt) printSelection.add(printKey(family, 'twin'));
+    }
+  }
+  function wrongPrintPanel() {
+    if (!wrongMode || !pack.exams.length) return '';
+    const families = pack.exams.map(family => `<fieldset class="wrong-print-family">
+      <legend>${esc(family.original.number)}번 · ${esc(family.original.unit)}</legend>
+      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="original"${printSelection.has(printKey(family, 'original')) ? ' checked' : ''}>오답 원문</label>
+      ${family.twin?.prompt ? `<label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="twin"${printSelection.has(printKey(family, 'twin')) ? ' checked' : ''}>같은 방법 문제</label>` : ''}
+      ${family.transfer?.prompt ? `<label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="transfer"${printSelection.has(printKey(family, 'transfer')) ? ' checked' : ''}>조건을 바꾼 문제</label>` : ''}
+    </fieldset>`).join('');
+    const selectedCount = printSelection.size;
+    return `<section class="wrong-print panel" aria-labelledby="wrong-print-title">
+      <div class="wrong-print-heading"><div><h2 id="wrong-print-title">오답과 유사문제 인쇄</h2>
+        <p>오답 원문과 같은 방법 문제를 담았습니다. 조건을 바꾼 문제는 필요한 문항만 추가하세요.</p></div>
+        <strong><span data-print-count>${selectedCount}</span>문항 선택</strong></div>
+      <div class="wrong-print-controls">
+        ${button('전체 선택', 'print-select-all', 'ghost')}
+        ${button('선택 해제', 'print-clear', 'ghost')}
+        ${button('문제지만 인쇄', 'print-selected', 'secondary', `data-print-answers="false"${selectedCount ? '' : ' disabled'}`)}
+        ${button('정답·풀이까지 인쇄', 'print-selected', '', `data-print-answers="true"${selectedCount ? '' : ' disabled'}`)}
+      </div>
+      <div class="wrong-print-list">${families}</div>
+    </section>`;
+  }
+  function syncWrongPrintControls() {
+    const count = root.querySelector('[data-print-count]');
+    if (count) count.textContent = String(printSelection.size);
+    for (const control of root.querySelectorAll('[data-action="print-selected"]')) control.disabled = printSelection.size === 0;
   }
   function rectangleGrowthHtml(meta, marks) {
     const captions = [meta.width, meta.addWidth, meta.height, meta.addHeight];
@@ -593,6 +666,7 @@
     root.innerHTML = `<h1 class="page-title" tabindex="-1">${wrongMode ? '오답 복습' : '바로 학습'}</h1>
       ${entries}
       ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
+      ${wrongPrintPanel()}
       ${queue}
       ${wrongMode || focusedExam ? '' : filters}
       <p data-study-status role="status" hidden></p>
@@ -664,6 +738,41 @@
       <h1>${sheetTitle}</h1>
       <p>${esc(family.title)} · ${esc(family.original.number)}번 · ${esc(family.original.unit)}</p>
     </header><div class="print-questions${columns}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
+    printRoot.hidden = false;
+    window.addEventListener('afterprint', clear, { once: true });
+    window.print();
+  }
+
+  function printWrongCollection(withAnswers) {
+    const entries = pack.exams.flatMap(family => questionKinds
+      .filter(kind => printSelection.has(printKey(family, kind)) && family[kind]?.prompt)
+      .map(kind => ({ family, kind, item: family[kind] })));
+    if (!entries.length) return;
+    const wide = entries.some(({ item }) => item.figure || item.prompt.length > 220);
+    const sections = entries.map(({ family, kind, item }, index) => {
+      const frames = item.board?.frames || [];
+      const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
+      const label = kind === 'original' ? '오답 원문' : kind === 'twin' ? '같은 방법 문제' : '조건을 바꾼 문제';
+      const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
+        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
+      ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
+      const diagram = figureHtml(item.figure, marks, false);
+      return `<article class="print-question">
+        <h2>${index + 1}. ${esc(family.original.number)}번 · ${label}</h2>
+        <p class="printed-prompt">${mathText(item.prompt)}</p>
+        ${withAnswers && diagram ? `<div class="printed-solution">${diagram}<div>${notes}</div></div>` : diagram + notes}
+      </article>`;
+    }).join('');
+    const clear = () => {
+      printRoot.hidden = true;
+      printRoot.replaceChildren();
+    };
+    const originalCount = entries.filter(entry => entry.kind === 'original').length;
+    printRoot.innerHTML = `<header class="printed-heading">
+      <b>LETE-ON · 오답 복습</b>
+      <h1>${withAnswers ? '오답·유사문제 정답과 풀이' : '오답·유사문제 연습지'}</h1>
+      <p>${esc(pack.review?.title || entries[0].family.title)} · 오답 원문 ${originalCount}문항 · 전체 ${entries.length}문항</p>
+    </header><div class="print-questions${wide ? ' wide' : ''}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
     printRoot.hidden = false;
     window.addEventListener('afterprint', clear, { once: true });
     window.print();
@@ -783,6 +892,15 @@
   }
 
   root.addEventListener('change', event => {
+    if (event.target.matches('[data-print-family][data-print-kind]')) {
+      const family = pack.exams.find(item => item.id === event.target.dataset.printFamily);
+      if (!family) return;
+      const key = printKey(family, event.target.dataset.printKind);
+      if (event.target.checked) printSelection.add(key);
+      else printSelection.delete(key);
+      syncWrongPrintControls();
+      return;
+    }
     if (event.target.id !== 'academy-filter') return;
     academy = event.target.value;
     renderHome();
@@ -801,6 +919,24 @@
     if (action.startsWith('open:')) {
       const entry = pack.exams.find(family => family.id === action.slice(5));
       if (entry) await openStudyItem(entry, Number(control.dataset.kind || 0), control);
+      return;
+    }
+    if (action === 'print-select-all') {
+      for (const family of pack.exams) {
+        for (const kind of questionKinds) if (family[kind]?.prompt) printSelection.add(printKey(family, kind));
+      }
+      renderHome();
+      root.querySelector('[data-action="print-select-all"]').focus();
+      return;
+    }
+    if (action === 'print-clear') {
+      printSelection.clear();
+      renderHome();
+      root.querySelector('[data-action="print-clear"]').focus();
+      return;
+    }
+    if (action === 'print-selected') {
+      printWrongCollection(control.dataset.printAnswers === 'true');
       return;
     }
     if (!selected.family) return;
@@ -900,6 +1036,7 @@
   loadStudy()
     .then(data => {
       pack = data;
+      initializeWrongPrintSelection();
       renderHome();
       if (wrongMode && route.has('number')) {
         const number = Number(route.get('number'));

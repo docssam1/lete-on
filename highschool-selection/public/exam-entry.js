@@ -477,7 +477,7 @@
   r=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.prepare(r)||r;
   reportExamId=r.exam.id;const self=r.gradingMethod==='self-reported',status={correct:self?'O':'정답',wrong:self?'X':'오답',blank:self?'미확인':'미응시',review:'풀이 확인 필요'};
   const reviewUrl=reportAttemptId?'./study/#attempt='+encodeURIComponent(reportAttemptId):'';
-  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습</a>`:''}<a class="study-link study-link-secondary" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a></nav>`;
+  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습·인쇄</a>`:''}<a class="study-link study-link-secondary" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a></nav>`;
   const reviewItem=(i,fromPlan=false)=>i.state==='wrong'&&reviewUrl?`<a class="${fromPlan?'recovery-link':'review-item-link'}" href="${reviewUrl}&amp;number=${encodeURIComponent(i.number)}" aria-label="${esc(i.number)}번 ${fromPlan?'복습 시작':'다시 풀기'}">다시 풀기</a>`:'';
   $('report-reopen').hidden=!r.exam.answerPageCount;
   const domains=Array.isArray(r.domains)?r.domains:[];

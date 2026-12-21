@@ -69,7 +69,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.locator('[name="ox-2"][value="X"]').check({force:true});
   await page.locator('#submit-responses').click();
   await page.locator('#confirm-save').click();
-  await page.getByRole('link',{name:'오답 복습',exact:true}).click();
+  await page.getByRole('link',{name:'오답 복습·인쇄',exact:true}).click();
   await page.getByText('오답 1문항 · 판서 1문항',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
   await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).click();
