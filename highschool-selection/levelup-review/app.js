@@ -633,11 +633,19 @@
       const choices = families.map(family =>
         button(`${esc(family.original.number)}번 · ${esc(family.original.unit)}`, `open:${esc(family.id)}`, 'secondary')
       ).join('');
-      return `<article class="exam-card"><h2>${esc(exam.title)}</h2>
-        <p>${esc(exam.scope || '')}</p>
-        ${families.some(family => family.candidate) ? '<p class="draft-label">검수용 판서</p>' : ''}
-        ${families.length > 1 && !wrongMode ? `<details name="study-round"${focusedExam ? ' open' : ''}><summary>문항 ${families.length}개 보기</summary><div class="actions">${choices}</div></details>`
-          : choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
+      const academyName = academies[exam.programId] || '';
+      return `<article class="exam-row">
+        <div class="exam-row-count" aria-hidden="true"><strong>${families.length || '—'}</strong><span>문항</span></div>
+        <div class="exam-row-main"><div class="exam-row-heading">
+          <div>${academyName ? `<p class="exam-academy">${esc(academyName)}</p>` : ''}<h2>${esc(exam.title)}</h2></div>
+          ${families.length ? `<span class="exam-row-total">${families.length}문항</span>` : ''}
+        </div>
+        ${exam.scope ? `<p class="exam-scope">${esc(exam.scope)}</p>` : ''}
+        ${families.some(family => family.candidate) ? '<span class="draft-label">검수용 판서</span>' : ''}
+        ${families.length > 1 && !wrongMode ? `<details class="study-round" name="study-round"${focusedExam ? ' open' : ''}><summary>문항 선택</summary><div class="actions question-picks">${choices}</div></details>`
+          : choices ? `<div class="actions question-picks">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}
+        </div>
+      </article>`;
     }).join('');
     const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
       <select id="academy-filter"><option value="">전체 학원</option>${options}</select></div>` : '';
@@ -672,7 +680,7 @@
       ${queue}
       ${wrongMode || focusedExam ? '' : filters}
       <p data-study-status role="status" hidden></p>
-      ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : focusedExam
+      ${cards ? `<div class="exam-list">${cards}</div>` : wrongMode ? '' : focusedExam
         ? '<p class="empty">이 회차에서 열 수 있는 학습 자료가 아직 없습니다.</p>'
         : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
   }
@@ -816,6 +824,9 @@
     const family = selected.family;
     const kind = questionKinds[selected.kind];
     const item = family[kind];
+    const siblings = pack.exams.filter(entry => (entry.examId || entry.id) === (family.examId || family.id)
+      && (!wrongMode || questionKinds.some(questionKind => readMarks(entry)[questionKind] === 'review')))
+      .sort((a, b) => a.original.number - b.original.number);
     const hints = item.hints || (item.hint ? [item.hint] : []);
     const frames = item.board?.frames || [];
     const tip = selected.kind === 0 && selected.frame > 0 ? globalThis.LETE_PROBLEM_TIPS?.forItem(item) : null;
@@ -826,12 +837,24 @@
     </div>` : '';
 
     root.innerHTML = `<nav class="crumb">${button(wrongMode ? '오답 목록' : '학습 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
+      <p class="study-loading" data-study-status role="status" hidden></p>
       <div class="review-layout">
         <aside class="side">
-          <div class="q-number">${esc(family.original.number)}번</div>
-          <span class="pill">${wrongMode ? '오답 복습' : '바로 학습'}</span>
+          <p class="side-kicker">${wrongMode ? '오답 복습' : '바로 학습'}</p>
+          <h2 class="side-title">${esc(family.title)}</h2>
+          <div class="q-number">${esc(family.original.number)}<span>번</span></div>
           <div class="q-meta"><span class="tag">${esc(family.original.unit)}</span></div>
           ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
+          ${siblings.length > 1 ? `<nav class="question-rail" aria-label="문항 번호">
+            <p>문항 이동 <span>${siblings.length}문항</span></p>
+            <div class="question-rail-grid" tabindex="0" aria-label="문항 번호 목록">${siblings.map(entry => {
+              const current = entry.id === family.id;
+              const marks = readMarks(entry);
+              const hasWrong = questionKinds.some(questionKind => marks[questionKind] === 'review');
+              return button(String(entry.original.number), `open:${esc(entry.id)}`, current ? 'current' : hasWrong ? 'marked-wrong' : 'number',
+                `aria-label="문항 ${esc(entry.original.number)}번${hasWrong ? ', 다시 볼 문항' : ''}"${current ? ' aria-current="step"' : ''}`);
+            }).join('')}</div>
+          </nav>` : ''}
         </aside>
         <section class="content">
           <div class="step-head"><h1 tabindex="-1">${!wrongMode && selected.kind === 0 ? '문제 풀기' : titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
@@ -840,7 +863,6 @@
           </div></div>
           <div class="actions">
             ${selected.hints < hints.length ? button(selected.hints ? '힌트 하나 더' : '힌트 보기', 'hint', 'ghost') : ''}
-            ${!selected.frame && frames.length ? button('판서 풀이 보기', 'board-next', 'secondary') : ''}
           </div>
           ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${mathText(hint)}</li>`).join('')}</ol>` : ''}
           ${selected.frame ? boardMarkup(frames, item) : ''}
@@ -893,7 +915,9 @@
 
   function showQuestion(kind) {
     stopPlayback();
-    Object.assign(selected, { kind, hints: 0, frame: 0, answer: false, tipOpen: false });
+    const item = selected.family?.[questionKinds[kind]];
+    const frame = item?.board?.frames?.length ? 1 : 0;
+    Object.assign(selected, { kind, hints: 0, frame, answer: false, tipOpen: false });
     renderItem('question');
   }
 
