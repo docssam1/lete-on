@@ -48,12 +48,17 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.locator('#exam-list .exam-study-entry').click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('exam'),'ui-workspace');
-  assert.equal(await page.locator('.exam-card details').getAttribute('open'),'');
+  assert.equal(await page.locator('.exam-row details').getAttribute('open'),'');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.getByRole('link',{name:'모든 학습 회차 보기',exact:true}).click();
-  await page.getByText('문항 2개 보기',{exact:true}).click();
+  await page.getByText('문항 선택',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
   await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
+  assert.equal(await page.locator('.question-rail-grid [aria-current="step"]').innerText(),'1');
+  assert.equal(await page.getByRole('button',{name:'문항 2번',exact:true}).count(),1);
+  await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  if(output)await page.screenshot({path:path.join(output,'study-navigation-'+width+'.png'),fullPage:true});
+  assert.equal(await page.locator('.ink-frame').count(),1);
   assert.deepEqual(await page.getByRole('group',{name:'연립방정식'}).locator('.math-cases-rows .math-inline').allTextContents(),['x+y=5','x−y=1']);
   assert.deepEqual(await page.locator('.problem-content mfrac > *').allTextContents(),['32','x']);
   assert.deepEqual(await page.locator('.problem-content msup > *').allTextContents(),['cm','2']);
@@ -73,8 +78,8 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.getByText('오답 1문항 · 판서 1문항',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
   await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).click();
-  await page.getByRole('button',{name:'판서 풀이 보기',exact:true}).click();
   await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  assert.equal(await page.locator('.ink-frame').count(),1);
   assert.equal(await page.locator('.cell-grid-step').count(),1);
   assert.equal(await page.locator('.ink-frame p').count(),0);
   await page.getByRole('button',{name:'같은 방법으로 풀기',exact:true}).click();
@@ -143,9 +148,9 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
   await page.goto(staged.base+'study/#exam=unavailable');
   await page.getByText('이 회차에서 열 수 있는 학습 자료가 아직 없습니다.',{exact:true}).waitFor();
-  assert.equal(await page.locator('.exam-card').count(),0);
+  assert.equal(await page.locator('.exam-row').count(),0);
   await page.getByRole('link',{name:'모든 학습 회차 보기',exact:true}).click();
-  await page.getByText('문항 2개 보기',{exact:true}).waitFor();
+  await page.getByText('문항 선택',{exact:true}).waitFor();
  } finally {
   await page.close();
   await staged.close();
