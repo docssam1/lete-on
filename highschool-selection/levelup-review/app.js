@@ -10,6 +10,7 @@
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false, tipOpen: false };
   const printSelection = new Set();
+  let printPreparing = false;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pack;
   let academy = '';
@@ -226,7 +227,7 @@
     if (!wrongMode || !pack) return;
     for (const family of pack.exams) {
       printSelection.add(printKey(family, 'original'));
-      if (family.twin?.prompt) printSelection.add(printKey(family, 'twin'));
+      printSelection.add(printKey(family, 'twin'));
     }
   }
   function wrongPrintPanel() {
@@ -234,8 +235,8 @@
     const families = pack.exams.map(family => `<fieldset class="wrong-print-family">
       <legend>${esc(family.original.number)}번 · ${esc(family.original.unit)}</legend>
       <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="original"${printSelection.has(printKey(family, 'original')) ? ' checked' : ''}>오답 원문</label>
-      ${family.twin?.prompt ? `<label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="twin"${printSelection.has(printKey(family, 'twin')) ? ' checked' : ''}>같은 방법 문제</label>` : ''}
-      ${family.transfer?.prompt ? `<label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="transfer"${printSelection.has(printKey(family, 'transfer')) ? ' checked' : ''}>조건을 바꾼 문제</label>` : ''}
+      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="twin"${printSelection.has(printKey(family, 'twin')) ? ' checked' : ''}>같은 방법 문제</label>
+      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="transfer"${printSelection.has(printKey(family, 'transfer')) ? ' checked' : ''}>조건을 바꾼 문제</label>
     </fieldset>`).join('');
     const selectedCount = printSelection.size;
     return `<section class="wrong-print panel" aria-labelledby="wrong-print-title">
@@ -248,13 +249,14 @@
         ${button('문제지만 인쇄', 'print-selected', 'secondary', `data-print-answers="false"${selectedCount ? '' : ' disabled'}`)}
         ${button('정답·풀이까지 인쇄', 'print-selected', '', `data-print-answers="true"${selectedCount ? '' : ' disabled'}`)}
       </div>
+      <p class="wrong-print-status" data-print-status role="status" aria-live="polite"></p>
       <div class="wrong-print-list">${families}</div>
     </section>`;
   }
   function syncWrongPrintControls() {
     const count = root.querySelector('[data-print-count]');
     if (count) count.textContent = String(printSelection.size);
-    for (const control of root.querySelectorAll('[data-action="print-selected"]')) control.disabled = printSelection.size === 0;
+    for (const control of root.querySelectorAll('[data-action="print-selected"]')) control.disabled = printSelection.size === 0 || printPreparing;
   }
   function rectangleGrowthHtml(meta, marks) {
     const captions = [meta.width, meta.addWidth, meta.height, meta.addHeight];
@@ -743,8 +745,8 @@
     window.print();
   }
 
-  function printWrongCollection(withAnswers) {
-    const entries = pack.exams.flatMap(family => questionKinds
+  function printWrongCollection(withAnswers, families) {
+    const entries = families.flatMap(family => questionKinds
       .filter(kind => printSelection.has(printKey(family, kind)) && family[kind]?.prompt)
       .map(kind => ({ family, kind, item: family[kind] })));
     if (!entries.length) return;
@@ -776,6 +778,38 @@
     printRoot.hidden = false;
     window.addEventListener('afterprint', clear, { once: true });
     window.print();
+  }
+
+  async function prepareWrongCollection(withAnswers) {
+    if (printPreparing) return;
+    const selectedFamilies = pack.exams.filter(family =>
+      questionKinds.some(kind => printSelection.has(printKey(family, kind))));
+    if (!selectedFamilies.length) return;
+    printPreparing = true;
+    const status = root.querySelector('[data-print-status]');
+    if (status) status.textContent = '선택한 문제와 풀이를 불러오고 있습니다.';
+    syncWrongPrintControls();
+    try {
+      const loaded = [];
+      for (let start = 0; start < selectedFamilies.length; start += 4) {
+        const batch = selectedFamilies.slice(start, start + 4);
+        const results = await Promise.all(batch.map(async entry => {
+          const response = await loadStudy(entry);
+          const family = response?.family;
+          if (!family || family.id !== entry.id || family.version !== entry.version ||
+              family.original?.number !== entry.original.number) throw new Error('invalid study item');
+          return family;
+        }));
+        loaded.push(...results);
+      }
+      if (status) status.textContent = '인쇄할 문항을 준비했습니다.';
+      printWrongCollection(withAnswers, loaded);
+    } catch {
+      if (status) status.textContent = '인쇄 자료를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.';
+    } finally {
+      printPreparing = false;
+      syncWrongPrintControls();
+    }
   }
 
   function renderItem(focusAction) {
@@ -923,7 +957,7 @@
     }
     if (action === 'print-select-all') {
       for (const family of pack.exams) {
-        for (const kind of questionKinds) if (family[kind]?.prompt) printSelection.add(printKey(family, kind));
+        for (const kind of questionKinds) printSelection.add(printKey(family, kind));
       }
       renderHome();
       root.querySelector('[data-action="print-select-all"]').focus();
@@ -936,7 +970,7 @@
       return;
     }
     if (action === 'print-selected') {
-      printWrongCollection(control.dataset.printAnswers === 'true');
+      await prepareWrongCollection(control.dataset.printAnswers === 'true');
       return;
     }
     if (!selected.family) return;
