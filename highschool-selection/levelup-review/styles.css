@@ -180,3 +180,5 @@ math.math-inline { margin: 0 0.05em; max-width: 100%; white-space: normal; overf
   .printed-answer { margin: 3mm 0 0; border-top: 0.6pt solid #a2aca4; padding-top: 2mm; }
 }
 @media(max-width:720px){.wrong-print{padding:15px}.wrong-print-heading{display:block}.wrong-print-heading>strong{display:inline-flex;margin-top:10px}.wrong-print-controls>.button{flex:1 1 calc(50% - 8px)}.wrong-print-list{grid-template-columns:1fr;gap:7px}.wrong-print-family label{min-height:44px}}
+
+.wrong-print-status { min-height: 1.5em; margin: 8px 0 0; color: var(--deep); font-size: 13px; }

@@ -18,10 +18,16 @@ test('wrong review lets students collect wrong questions with selected similar p
     transfer: { prompt: '√(a+8)−√a>2를 만족하는 자연수 a의 범위를 구하시오.', answer: '1≤a≤2', hints: [],
       board: { frames: [{ write: ['√(a+8)>√a+2', 'a<2'], note: '두 양수의 크기를 제곱해 비교한다.' }] } },
   };
-  const pack = { catalog: [{ id: 'sample-round', title: family.title, scope: '제곱근의 계산' }], exams: [family],
+  const metadata = { id: family.id, examId: family.examId, version: family.version, title: family.title,
+    scope: '제곱근의 계산', original: { number: 1, unit: '제곱근의 계산' } };
+  const pack = { catalog: [{ id: 'sample-round', title: family.title, scope: '제곱근의 계산' }], exams: [metadata],
     review: { title: family.title, count: 1, unavailable: [] } };
   try {
-    await page.route('**/private-pack?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(pack) }));
+    await page.route('**/private-pack?*', route => {
+      const url = new URL(route.request().url());
+      const payload = url.searchParams.has('exam') ? { family } : pack;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) });
+    });
     await page.addInitScript(() => { window.print = () => { window.printCount = (window.printCount || 0) + 1; }; });
     await page.goto(server.base + 'levelup-review/#attempt=sample-attempt');
     const panel = page.getByRole('region', { name: '오답과 유사문제 인쇄' });
@@ -39,6 +45,8 @@ test('wrong review lets students collect wrong questions with selected similar p
     assert.equal(await panel.locator('[data-print-kind]:checked').count(), 3);
 
     await page.getByRole('button', { name: '문제지만 인쇄' }).click();
+    await page.waitForFunction(() => window.printCount === 1);
+    assert.match(await panel.locator('[data-print-status]').innerText(), /인쇄할 문항을 준비했습니다/);
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.locator('#study-print .print-question').count(), 3);
     assert.equal(await page.locator('#study-print .printed-answer').count(), 0);
@@ -47,6 +55,7 @@ test('wrong review lets students collect wrong questions with selected similar p
 
     await page.emulateMedia({ media: 'screen' });
     await page.getByRole('button', { name: '정답·풀이까지 인쇄' }).click();
+    await page.waitForFunction(() => window.printCount === 2);
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.locator('#study-print .print-question').count(), 3);
     assert.equal(await page.locator('#study-print .printed-answer').count(), 3);
