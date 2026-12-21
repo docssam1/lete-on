@@ -1,4 +1,4 @@
-// 2026-12-21: 일품 6-2 소단원 틀(일품 4-2 틀을 6-2용으로 고침). 데이터 파일(source-6-2-ilpum-*.js)이 window.HSE_ILPUM62["6-2i-uU-pP-section-N"] = { unit, pdfPage, printedPage, label, section, group, name, prompt, answer, solution, answerVisual?, hold?, copyOf?, similarOf? } 를 채운다.
+// 2026-12-21: 일품 6-2 소단원 틀(일품 4-2 틀을 6-2용으로 고침). 데이터 파일(source-6-2-ilpum-*.js)이 window.HSE_ILPUM62["6-2i-uU-pP-section-N"] = { unit, pdfPage, printedPage, label, section, group, name, prompt, answer, solution, answerVisual?, hold?, copyOf?, similarOf?, similars? } 를 채운다.
 // 일품 6-2 는 출판사 답지가 없다. 답·풀이는 직접 풀어 만든다(independentAnswerVerified). copyOf = 실력·심화 6-2 의 같은 문제(원문·답·풀이·유사문제를 그대로 씀).
 // similarOf = 실력·심화 6-2 의 비슷한 문제 유형 id. 원문·답·풀이는 일품 것을 쓰고, 유사문제만 그 유형의 원문·유사문제·생성기에서 가져온다.
 // 이 파일은 데이터 파일 뒤, app.js 바로 앞(실력·심화 6-2 확인학습 유형이 모두 만들어진 뒤)에서 실행되어 6-2 학기에 book: "ilpum" 단원(항목이 있는 단원만)을 만든다.
@@ -121,18 +121,33 @@
       independentAnswerVerified: true
     };
   };
+  // similars: 일품 항목에 직접 만든 유사문제 [{ prompt, answer, solution, answerVisual? }] (실력·심화에 비슷한 유형이 없을 때). 빌려 온 유사문제보다 먼저 쓴다.
+  const ownSimilars = type => {
+    const item = registry[type.id];
+    if (!item || item.hold || !Array.isArray(item.similars)) return [];
+    const id = type.sourceItemId || type.id;
+    return item.similars.filter(complete).map((entry, index) => ({
+      prompt: `<div class="ilpum62-similar" data-source-item-id="${id}" data-pool-index="${index + 1}">${entry.prompt}</div>`,
+      answer: entry.answer, solution: `<div class="ilpum62-similar" data-source-item-id="${id}" data-pool-index="${index + 1}">${entry.solution}</div>`,
+      ...(entry.answerVisual ? { answerVisual: entry.answerVisual, answerKeyVisual: true } : {}),
+      automaticGrading: false, resultContract: "single-value", sourceItemId: id, typeId: type.id,
+      generator: "textbookSimilar", generationMode: "textbook-similar", verifiedPoolIndex: index + 1,
+      independentAnswerVerified: true
+    }));
+  };
   generators.textbookSimilars = type => {
     if (!isIlpum62(type)) return previousSimilars ? previousSimilars(type) : [];
+    const own = ownSimilars(type);
     const other = similarOf(type);
     if (!other) {
       const original = linkedOf(type);
-      return original && previousSimilars ? (previousSimilars(original) || []).map(question => relabel(question, type)) : [];
+      return [...own, ...(original && previousSimilars ? (previousSimilars(original) || []).map(question => relabel(question, type)) : [])];
     }
     // 비슷한 문제 유형의 원문도 이 일품 문항의 유사문제로 쓴다(교재가 달라 원문이 겹치지 않음).
     const safe = fn => { try { return fn(); } catch (error) { return null; } };
     const otherOriginal = previousOriginal ? safe(() => previousOriginal(other)) : null;
     const otherSimilars = previousSimilars ? safe(() => previousSimilars(other)) || [] : [];
-    return [otherOriginal, ...otherSimilars].filter(Boolean).map(question => relabel(question, type));
+    return [...own, ...[otherOriginal, ...otherSimilars].filter(Boolean).map(question => relabel(question, type))];
   };
   Object.defineProperty(generators, "__ilpum62", { value: true });
 })(typeof window !== "undefined" ? window : globalThis);
