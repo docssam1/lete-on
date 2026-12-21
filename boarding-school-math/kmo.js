@@ -59,6 +59,7 @@
     midpointFigure: ["삼각형 ABC에서 D, E는 각각 AB, AC의 중점", "Triangle ABC with D and E at the midpoints of AB and AC", "三角形 ABC，D 和 E 分别是 AB 和 AC 的中点"],
     counting: ["조합", "Combinatorics", "组合数学"],
     source: ["기출 시험지", "Past paper", "历年试卷"],
+    openOriginal: ["원문 시험지 열기", "Open original paper", "打开原始试卷"],
     sourceWithKey: ["기출 시험지·정답", "Past paper and answers", "历年试卷与答案"],
     answerKey: ["공식 정답표", "Official answer key", "官方答案"],
     print: ["A4 답안지 인쇄", "Print A4 answer sheet", "打印 A4 答题纸"],
@@ -355,11 +356,14 @@
     const spread = make("div", "", { class: "kmo-board-spread" });
     spread.append(proof, board);
     exercise.replaceChildren(title, principle, spread, explained, similar);
-    if (question) {
+    if (form?.paperUrl) {
       const reference = make("div", "", { class: "kmo-question-reference" });
-      const identifier = [question + "번", "Question " + question, "第 " + question + " 题"][languageIndex];
-      reference.append(make("span", examLabel + " · " + identifier),
-        source(t("source"), form.paperUrl), make("a", t("diagnosis"), { href: "#result" }));
+      const identifier = question
+        ? [question + "번", "Question " + question, "第 " + question + " 题"][languageIndex]
+        : "";
+      reference.append(make("span", [examLabel, identifier].filter(Boolean).join(" · ")),
+        source(t("openOriginal"), form.paperUrl));
+      if (question) reference.append(make("a", t("diagnosis"), { href: "#result" }));
       title.before(reference);
     }
     renderVariant();
