@@ -3,6 +3,7 @@
   const course = window.GFIELDMathCourse || window.GFIELDAlgebra1Course;
   const host = document.getElementById("workbook-pages");
   const unitSelect = document.getElementById("unit-select");
+  const materialSelect = document.getElementById("material-select");
   const editionSelect = document.getElementById("edition-select");
   const printButton = document.getElementById("print-workbook");
   const status = document.getElementById("workbook-status");
@@ -111,6 +112,15 @@
     element.setAttribute("aria-label", className === "cover-page" ? "교재 표지" : "교재 본문");
     return element;
   }
+  function contentLocale() {
+    const locale = window.GFIELDContentI18n?.current() || document.documentElement.lang;
+    return locale === "en" || locale === "en-SG" ? "en" : locale === "zh-SG" || locale === "zh-Hans" ? "zhHans" : "ko";
+  }
+  function lessonChallenge(unit, lessonIndex) {
+    return (window.GFIELDAlgebra1Advanced || []).find(function (entry) {
+      return entry.unitId === unit.id && entry.lesson === lessonIndex + 1;
+    })?.locales?.[contentLocale()];
+  }
   function labelPage(sheet) {
     const labels = [sheet.querySelector(".running-label"), sheet.querySelector("h2")];
     const ids = labels.map(function (label, index) {
@@ -120,14 +130,20 @@
     sheet.removeAttribute("aria-label");
     sheet.setAttribute("aria-labelledby", ids.join(" "));
   }
-  function addCover(units, edition) {
+  function addCover(units, edition, challengeOnly) {
     const cover = page("cover-page");
+    const locale = contentLocale();
+    const challengeCopy = {
+      ko: { title: "Algebra 1 심화 문제집", subtitle: "각 차시에서 익힌 개념을 새로운 문제에 연결해요.", count: "32개 심화 문항", material: "심화 문제", student: "학생용", teacher: "교사용 풀이 포함" },
+      en: { title: "Algebra 1 Challenge Book", subtitle: "Apply each lesson’s ideas to a new problem.", count: "32 challenge problems", material: "Challenge problems", student: "Student edition", teacher: "Teacher solutions" },
+      zhHans: { title: "代数一进阶题集", subtitle: "把每课学到的概念运用到新的问题中。", count: "32道进阶题", material: "进阶题", student: "学生用书", teacher: "教师解答" }
+    }[locale];
     cover.append(node("p", "series-mark", "GFIELD MATH · 지필드 자체 과정"));
-    cover.append(node("p", "course-label", course.shortTitle || course.title));
-    cover.append(node("h1", "", units.length === 1 ? units[0].title : workbookTitle));
-    cover.append(node("p", "cover-subtitle", units.length === 1 ? units[0].question : course.scope));
+    cover.append(node("p", "course-label", challengeOnly ? challengeCopy.material : course.shortTitle || course.title));
+    cover.append(node("h1", "", challengeOnly ? challengeCopy.title : units.length === 1 ? units[0].title : workbookTitle));
+    cover.append(node("p", "cover-subtitle", challengeOnly ? challengeCopy.subtitle : units.length === 1 ? units[0].question : course.scope));
     const count = units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
-    cover.append(node("p", "cover-count", units.length + "개 단원 · " + count + "차시 · " + (edition === "teacher" ? "교사용 풀이 포함" : "연습 공간 포함")));
+    cover.append(node("p", "cover-count", challengeOnly ? challengeCopy.count + " · " + (edition === "teacher" ? challengeCopy.teacher : challengeCopy.student) : units.length + "개 단원 · " + count + "차시 · " + (edition === "teacher" ? "교사용 풀이 포함" : "연습 공간 포함")));
     const fields = node("div", "student-fields");
     ["이름", "반", "날짜"].forEach(function (label) {
       const field = node("div", ""); field.append(node("span", "", label), node("i", "")); fields.append(field);
@@ -178,11 +194,71 @@
         target.scrollIntoView({ block: "start", behavior: "instant" });
       });
       sheet.append(practiceLink);
+      const challengeTargetId = `challenge-${unit.id}-${lessonIndex + 1}`;
+      const challengeLink = node("button", "workbook-practice-link workbook-challenge-link screen-only", "도전 문제 풀기");
+      challengeLink.type = "button";
+      challengeLink.addEventListener("click", function () {
+        const target = document.getElementById(challengeTargetId);
+        if (!target) return;
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      sheet.append(challengeLink);
     }
     labelPage(sheet);
     host.append(sheet);
-    if (edition === "student") addPracticePage(unit, unitIndex, lesson, lessonIndex);
-    else addTeacherKeyPage(unitIndex, lesson, lessonIndex);
+    if (edition === "student") {
+      addPracticePage(unit, unitIndex, lesson, lessonIndex);
+      addChallengePage(unit, unitIndex, lesson, lessonIndex);
+    } else {
+      addTeacherKeyPage(unitIndex, lesson, lessonIndex);
+      addChallengeAnswerPage(unit, unitIndex, lesson, lessonIndex);
+    }
+  }
+  function challengePageCopy() {
+    return {
+      ko: { unit: "단원", lesson: "차시", challenge: "도전", challengeLabel: "심화 문제", work: "풀이와 근거", teacher: "교사용 도전 풀이", answer: "답", solution: "풀이" },
+      en: { unit: "Unit", lesson: "Lesson", challenge: "Challenge", challengeLabel: "Challenge problem", work: "Show your work and reasoning", teacher: "Challenge solution", answer: "Answer", solution: "Solution" },
+      zhHans: { unit: "第", lesson: "课", challenge: "挑战", challengeLabel: "进阶题", work: "写出过程与理由", teacher: "进阶题解答", answer: "答案", solution: "解答" }
+    }[contentLocale()];
+  }
+  function addChallengePage(unit, unitIndex, lesson, lessonIndex) {
+    const challenge = lessonChallenge(unit, lessonIndex);
+    if (!challenge) return;
+    const labels = challengePageCopy();
+    const unitNumber = String(unitIndex + 1).padStart(2, "0");
+    const lessonNumber = String(lessonIndex + 1).padStart(2, "0");
+    const running = contentLocale() === "zhHans" ? labels.unit + unitNumber + "单元 · 第" + lessonNumber + labels.lesson + " · " + labels.challenge : labels.unit + " " + unitNumber + " · " + labels.lesson + " " + lessonNumber + " · " + labels.challenge;
+    const sheet = page("challenge-page");
+    sheet.id = `challenge-${unit.id}-${lessonIndex + 1}`;
+    sheet.append(node("p", "running-label", running));
+    sheet.append(node("h2", "challenge-title", lesson.title));
+    sheet.append(node("p", "challenge-label", labels.challengeLabel));
+    sheet.append(node("p", "challenge-prompt", challenge.prompt));
+    sheet.append(node("p", "challenge-work-label", labels.work));
+    sheet.append(node("div", "challenge-workspace", ""));
+    labelPage(sheet);
+    host.append(sheet);
+  }
+  function addChallengeAnswerPage(unit, unitIndex, lesson, lessonIndex) {
+    const challenge = lessonChallenge(unit, lessonIndex);
+    if (!challenge) return;
+    const labels = challengePageCopy();
+    const unitNumber = String(unitIndex + 1).padStart(2, "0");
+    const lessonNumber = String(lessonIndex + 1).padStart(2, "0");
+    const running = contentLocale() === "zhHans" ? labels.unit + unitNumber + "单元 · 第" + lessonNumber + labels.lesson + " · " + labels.teacher : labels.unit + " " + unitNumber + " · " + labels.lesson + " " + lessonNumber + " · " + labels.teacher;
+    const sheet = page("challenge-answer-page");
+    sheet.append(node("p", "running-label", running));
+    sheet.append(node("h2", "challenge-title", lesson.title));
+    sheet.append(node("p", "challenge-label", labels.challengeLabel));
+    sheet.append(node("p", "challenge-prompt", challenge.prompt));
+    const answer = node("section", "challenge-solution");
+    answer.append(node("h3", "", labels.answer), node("p", "", challenge.answer));
+    answer.append(node("h3", "", labels.solution), node("p", "", challenge.solution));
+    sheet.append(answer);
+    labelPage(sheet);
+    host.append(sheet);
   }
   function addPracticePage(unit, unitIndex, lesson, lessonIndex) {
     const sheet = page("practice-page");
@@ -237,25 +313,54 @@
   function render() {
     const units = unitSelect.value === "all" ? course.units : course.units.filter(function (unit) { return unit.id === unitSelect.value; });
     const edition = editionSelect.value;
+    const challengeOnly = materialSelect.value === "challenge";
+    const locale = contentLocale();
+    const materialCopy = {
+      ko: { label: "자료 범위", all: "전체 차시 교재", challenge: "심화 문제집", title: "Algebra 1 심화 문제집" },
+      en: { label: "Book content", all: "Complete lesson book", challenge: "Challenge problems only", title: "Algebra 1 Challenge Book" },
+      zhHans: { label: "教材内容", all: "完整课程教材", challenge: "仅进阶题", title: "代数一进阶题集" }
+    }[locale];
+    document.getElementById("material-label").textContent = materialCopy.label;
+    materialSelect.options[0].textContent = materialCopy.all;
+    materialSelect.options[1].textContent = materialCopy.challenge;
     host.replaceChildren();
-    addCover(units, edition);
+    addCover(units, edition, challengeOnly);
     units.forEach(function (unit) {
       const unitIndex = course.units.indexOf(unit);
       addUnitPage(unit, unitIndex);
-      unit.lessons.forEach(function (lesson, lessonIndex) { addLessonPage(unit, unitIndex, lesson, lessonIndex, edition); });
+      unit.lessons.forEach(function (lesson, lessonIndex) {
+        if (challengeOnly) {
+          if (edition === "student") addChallengePage(unit, unitIndex, lesson, lessonIndex);
+          else addChallengeAnswerPage(unit, unitIndex, lesson, lessonIndex);
+        } else addLessonPage(unit, unitIndex, lesson, lessonIndex, edition);
+      });
     });
     const lessonCount = units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
     const questionCount = units.reduce(function (sum, unit) { return sum + unit.lessons.reduce(function (subtotal, lesson) { return subtotal + lesson.practice.length; }, 0); }, 0);
-    status.textContent = units.length + "개 단원 · " + lessonCount + "차시 · 연습 " + questionCount + "문항 · A4";
+    const challengeCount = units.reduce(function (sum, unit) { return sum + unit.lessons.filter(function (_lesson, index) { return Boolean(lessonChallenge(unit, index)); }).length; }, 0);
+    const count = challengeOnly ? challengeCount + " challenge problems" : lessonCount + " lessons · " + questionCount + " practice questions · " + challengeCount + " challenge questions";
+    status.textContent = challengeOnly ? ({
+      ko: units.length + "개 단원 · 심화 " + challengeCount + "문항 · A4",
+      en: units.length + " units · " + count + " · A4",
+      zhHans: units.length + "个单元 · " + challengeCount + "道进阶题 · A4"
+    })[locale] : ({
+      ko: units.length + "개 단원 · " + lessonCount + "차시 · 연습 " + questionCount + "문항 · 심화 " + challengeCount + "문항 · A4",
+      en: units.length + " units · " + count + " · A4",
+      zhHans: units.length + "个单元 · " + lessonCount + "课 · " + questionCount + "道练习题 · " + challengeCount + "道进阶题 · A4"
+    })[locale];
+    if (challengeOnly) heading.textContent = materialCopy.title;
     document.body.dataset.edition = edition;
     document.body.dataset.courseId = course.id || "algebra-1";
     const url = new URL(location.href);
     if (unitSelect.value === "all") url.searchParams.delete("unit"); else url.searchParams.set("unit", unitSelect.value);
+    if (challengeOnly) url.searchParams.set("material", "challenge"); else url.searchParams.delete("material");
     url.searchParams.set("edition", edition);
     if (url.hash.startsWith("#lesson-") && !linkedLesson()) url.hash = "";
     history.replaceState({}, "", url);
-    document.title = (units.length === 1 ? units[0].title : workbookTitle) + " · " + (edition === "teacher" ? "교사용" : "학생용") + " · GFIELD Math";
-    printButton.textContent = edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
+    document.title = (challengeOnly ? materialCopy.title : units.length === 1 ? units[0].title : workbookTitle) + " · " + (edition === "teacher" ? "교사용" : "학생용") + " · GFIELD Math";
+    printButton.textContent = challengeOnly
+      ? ({ ko: edition === "teacher" ? "심화 풀이 인쇄 · PDF 저장" : "심화 문제 인쇄 · PDF 저장", en: edition === "teacher" ? "Print challenge solutions · Save PDF" : "Print challenge problems · Save PDF", zhHans: edition === "teacher" ? "打印进阶题解答 · 保存 PDF" : "打印进阶题 · 保存 PDF" })[locale]
+      : edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
     printButton.disabled = false;
     if (checkReturn) (linkedLesson() || document.querySelector(".workbook-controls")).prepend(checkReturn);
     if (practiceReturn && edition === "student") {
@@ -271,7 +376,9 @@
   });
   if (course.units.some(function (unit) { return unit.id === query.get("unit"); })) unitSelect.value = query.get("unit");
   if (["student", "teacher"].includes(query.get("edition"))) editionSelect.value = query.get("edition");
+  if (query.get("material") === "challenge") materialSelect.value = "challenge";
   unitSelect.addEventListener("change", render);
+  materialSelect.addEventListener("change", render);
   editionSelect.addEventListener("change", render);
   printButton.addEventListener("click", function () { window.print(); });
   host.addEventListener("change", function (event) {
@@ -286,7 +393,10 @@
     }
     renderCourseProgress();
   });
-  document.querySelector("[data-boarding-language-buttons]")?.addEventListener("click", renderCourseProgress);
+  document.querySelector("[data-boarding-language-buttons]")?.addEventListener("click", function (event) {
+    renderCourseProgress();
+    if (event.target.closest("button[data-locale]")) requestAnimationFrame(render);
+  });
   window.addEventListener("pageshow", refreshCourseProgress);
   window.addEventListener("storage", function (event) {
     if (progressCourseId && (event.key === progressModel.courseProgressKey(progressCourseId) || event.key === null)) refreshCourseProgress();

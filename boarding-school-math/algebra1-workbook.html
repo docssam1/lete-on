@@ -8,23 +8,23 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260906-1">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./algebra1-workbook.css?v=20261214-3">
+  <link rel="stylesheet" href="./algebra1-workbook.css?v=20261221-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <style>
     [hidden] {display:none!important}
-    .revision {max-width:1060px;margin:0 auto;padding:clamp(14px,4vw,32px);font:1rem/1.55 system-ui,sans-serif;color:#122b40}
+    .revision {max-width:1060px;margin:0 auto;padding:clamp(14px,4vw,32px);font:1rem/1.55 system-ui,sans-serif;color:#2a241c}
     .revision h1 {margin:.15em 0 .2em;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15}
-    .revision header {border:1px solid #d6e4e2;border-left:5px solid #16775d;border-radius:14px;padding:clamp(15px,3vw,26px);background:#f3faf7}
-    .revision .brand {margin:0;color:#166650;font-weight:700;font-size:.87rem;letter-spacing:.03em}
+    .revision header {border:1px solid #ded7c8;border-left:4px solid #2f6b4a;border-radius:4px;padding:clamp(15px,3vw,26px);background:#fdfbf5}
+    .revision .brand {margin:0;color:#1e4631;font-weight:650;font-size:.87rem}
     .revision .filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;margin:18px 0}
     .revision label {display:grid;gap:4px;font-weight:650}
-    .revision select,.revision .actions a {min-height:44px;border:1px solid #658c84;border-radius:8px;padding:8px 11px;background:#fff;color:#143842;font:inherit;min-width:0}
+    .revision select,.revision .actions a {min-height:44px;border:1px solid #c9bda2;border-radius:4px;padding:8px 11px;background:#fdfbf5;color:#1e4631;font:inherit;min-width:0}
     .revision .actions {display:flex;flex-wrap:wrap;gap:9px}
     .revision .actions a {text-decoration:none}
-    .revision .actions a:first-child {background:#125b4a;color:#fff}
-    .revision :focus-visible {outline:3px solid #c85a15;outline-offset:3px}
-    .revision .hint {margin:.55em 0 1em;color:#344e61}
-    .revision iframe {width:100%;height:clamp(430px,75vh,1050px);border:1px solid #cadbd8;border-radius:9px;background:#f0f5f6}
+    .revision .actions a:first-child {background:#2f6b4a;color:#fff}
+    .revision :focus-visible {outline:3px solid #a87c22;outline-offset:3px}
+    .revision .hint {margin:.55em 0 1em;color:#6e6659}
+    .revision iframe {width:100%;height:clamp(430px,75vh,1050px);border:1px solid #ded7c8;border-radius:4px;background:#fdfbf5}
     @media (max-width:600px) {.revision iframe {height:60vh}}
   </style>
 </head>
@@ -49,6 +49,7 @@
       <a id="rev-open" target="_blank" rel="noopener"></a>
       <a id="rev-download" download></a>
       <a id="rev-practice"></a>
+      <a id="rev-challenge"></a>
     </div>
     <p class="hint" id="rev-hint"></p>
     <iframe id="rev-preview" title="Algebra 1 개정판 미리보기"></iframe>
@@ -69,6 +70,7 @@
       <p><a id="back-to-revised" href="?">개정판 본책·홈워크북으로</a></p>
       <div class="controls-row">
         <label for="unit-select">출력할 단원<select id="unit-select"><option value="all">전체 과정</option></select></label>
+        <label for="material-select"><span id="material-label">자료 범위</span><select id="material-select"><option value="all">전체 차시 교재</option><option value="challenge">심화 문제집</option></select></label>
         <label for="edition-select">자료 종류<select id="edition-select"><option value="student">학생용 · 풀이 공간</option><option value="teacher">교사용 · 정답과 풀이</option></select></label>
         <button id="print-workbook" type="button" disabled>준비 중…</button>
       </div>
@@ -78,11 +80,12 @@
   </main>
   </div>
   <script type="text/plain" src="./curriculum/algebra-1-course.js?v=20261213-1"></script>
+  <script type="text/plain" src="./curriculum/algebra-1-advanced.js?v=20261221-1"></script>
   <script type="text/plain" src="./shared/boarding-content-translations.js?v=20261218-4"></script>
   <script type="text/plain" src="./shared/boarding-content-i18n.js?v=20261211-1"></script>
   <script type="text/plain" src="./shared/math-inline.js?v=20261103-17"></script>
   <script type="text/plain" src="./shared/boarding-study-plan.js?v=20261213-1"></script>
-  <script type="text/plain" src="./algebra1-workbook.js?v=20261214-2"></script>
+  <script type="text/plain" src="./algebra1-workbook.js?v=20261221-1"></script>
   <script type="text/plain" src="./shared/boarding-study-return.js?v=20261217-4"></script>
 <script>
   (() => {
@@ -127,7 +130,7 @@
         course: "← Algebra 1 과정", fields: ["언어","단원","교재","자료 종류"],
         units: ["전체 교재","문자와 식, 방정식과 부등식","일차함수","연립일차방정식과 부등식","지수법칙과 다항식","이차방정식과 이차함수"],
         books: ["본책","홈워크북"], editions: ["학생용","교사용 정답지"],
-        open: "PDF 열기 · 인쇄", download: "전체 PDF 다운로드", practice: "웹 학습·진도 기록",
+        open: "PDF 열기 · 인쇄", download: "전체 PDF 다운로드", practice: "웹 학습·진도 기록", challenge: "심화 문제집 · A4 인쇄",
         pages: (a,b) => "PDF " + a + "–" + b + "쪽",
         hint: r => "이 단원만 인쇄하려면 PDF 인쇄 창에서 페이지 범위를 " + r + "로 지정하세요.",
         allHint: "PDF를 열고 뷰어의 인쇄 버튼을 누르세요."
@@ -138,7 +141,7 @@
         course: "← Algebra 1 course", fields: ["Language","Unit","Book","Edition"],
         units: ["Complete book","Expressions, Equations, and Inequalities","Linear Functions","Systems of Linear Equations and Inequalities","Exponent Rules and Polynomials","Quadratic Equations and Functions"],
         books: ["Course Book","Homework Workbook"], editions: ["Student Edition","Teacher Answer Key"],
-        open: "Open PDF / Print", download: "Download complete PDF", practice: "Online practice & progress",
+        open: "Open PDF / Print", download: "Download complete PDF", practice: "Online lessons & progress", challenge: "Challenge book · A4 print",
         pages: (a,b) => "PDF pages " + a + "–" + b,
         hint: r => "To print only this unit, enter " + r + " as the page range in the PDF print dialog.",
         allHint: "Open the PDF and use the viewer’s print button."
@@ -149,7 +152,7 @@
         course: "← 返回代数一课程", fields: ["语言","单元","教材","版本"],
         units: ["整本教材","代数式、方程与不等式","一次函数","联立一次方程与不等式","指数定律与多项式","二次方程与二次函数"],
         books: ["主教材","课后练习册"], editions: ["学生用书","教师参考答案"],
-        open: "打开 PDF / 打印", download: "下载完整 PDF", practice: "在线练习与学习进度",
+        open: "打开 PDF / 打印", download: "下载完整 PDF", practice: "在线学习与进度", challenge: "进阶题集 · A4 打印",
         pages: (a,b) => "PDF 第 " + a + "–" + b + " 页",
         hint: r => "如只打印此单元，请在 PDF 的打印设置中输入页码范围 " + r + "。",
         allHint: "打开 PDF，再使用阅读器的打印按钮。"
@@ -211,6 +214,10 @@
       online.searchParams.set("edition","student");
       el("rev-practice").href = online.href;
       txt("rev-practice",c.practice);
+      const challengeURL = new URL(online.href);
+      challengeURL.searchParams.set("material","challenge");
+      el("rev-challenge").href = challengeURL.href;
+      txt("rev-challenge",c.challenge);
     }
     controls.forEach((select,i) => select.addEventListener("change",() => {
       state[group[i]] = select.value;
