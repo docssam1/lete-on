@@ -30,6 +30,20 @@
       "publishedAt": "2026-08-28",
       "checkedAt": "2026-11-06"
     },
+    "WM-M21-JAN-2027-OFFICIAL": {
+      title: "원수학 대치 2027년 1월 중2-1 기본반 신입 입학테스트 공지",
+      url: "https://blog.naver.com/wonmath563/224495081082",
+      grade: "A",
+      publishedAt: "2026-11-27",
+      checkedAt: "2026-12-21"
+    },
+    "WM-M21-JAN-2027-MIRROR": {
+      title: "원수학 2027년 1월 중2-1 기본반 시험 구성·합격 기준 안내 미러",
+      url: "https://www.gangmom.kr/news/6b1bca092a0c2cb91e93ef98",
+      grade: "B",
+      publishedAt: "2026-12-10",
+      checkedAt: "2026-12-21"
+    },
     "WM-CM1-DEC-2026-OFFICIAL": {
       "title": "원수학 대치 12월 공통수학1 기본반 신입 입학테스트(수정)",
       "url": "https://blog.naver.com/wonmath563/224443076138",
@@ -58,6 +72,13 @@
       "publishedAt": "2026-09-09",
       "checkedAt": "2026-11-06"
     },
+    "SM-CM1-JAN-2027-MIRROR": {
+      title: "생각하는수학학원 예비중1 공통수학1 2027년 1월 개강·선발 안내 미러",
+      url: "https://www.gangmom.kr/news/6b14cda77aef4bf294b10701",
+      grade: "B",
+      publishedAt: "2026-12-06",
+      checkedAt: "2026-12-21"
+    },
     "ED-CM1-BASIC-OFFICIAL-2026-12": {
       title: "이든수학 공식 공통수학1 기본반 12월 개강·입반시험 안내",
       url: "https://blog.naver.com/edenmath/224434054175",
@@ -71,6 +92,13 @@
       grade: "A",
       publishedAt: "2026-08-04",
       checkedAt: "2026-11-06"
+    },
+    "ED-MIDDLE1-DEC-2026-MIRROR": {
+      title: "이든수학 초등관 중1-1 과정 2026년 12월 입반 테스트 공지 미러",
+      url: "https://www.gangmom.kr/news/6b15b8aa49b963f995fedbf0",
+      grade: "B",
+      publishedAt: "2026-12-06",
+      checkedAt: "2026-12-21"
     },
     "ED-FAQ-OFFICIAL": {
       title: "이든수학 공식 교육철학 및 FAQ · 과정별 입학시험 범위 예시",
@@ -92,6 +120,20 @@
       grade: "A",
       publishedAt: "2025-07-22",
       checkedAt: "2026-08-22"
+    },
+    "SH-MIDDLE-DEC-2026-DISTRIBUTION": {
+      title: "생각하는황소 2026년 12월 중등과정 입학시험 성적분포",
+      url: "https://www.thinking-bull.com/notice/?bmode=view&idx=175574322&q=YToyOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjtzOjQ6InBhZ2UiO2k6MTt9&t=board",
+      grade: "A",
+      publishedAt: "2026-11-11",
+      checkedAt: "2026-12-21"
+    },
+    "SH-MIDDLE-DEC-2026-CUTOFF-MIRROR": {
+      title: "생각하는황소 2026년 12월 중등 신입생 레벨별 커트라인 미러",
+      url: "https://www.gangmom.kr/news/6af6b9e6c1ba64f1c742be39",
+      grade: "B",
+      publishedAt: "2026-11-13",
+      checkedAt: "2026-12-21"
     },
     "SH-WIRYE-2026-06-MIRROR": {
       title: "생각하는황소 위례점 2026년 6월 고등과정 시작반 결과 미러",
@@ -263,7 +305,7 @@
         branch: null, course: null, round: null, sourceIds: []
       },
       style: "중등 수·식, 함수·좌표, 평면·입체도형, 경우의 수·확률을 한 회차에 누적 배치합니다.",
-      caveat: "우리 제작·보유 시험지를 기준으로 하며 공식 기출로 표시하지 않습니다. 대치 고등 시작반 시험시간은 원장 확인으로 110분이며 모의고사에도 같은 시간을 적용합니다. 공식 공개 안내의 문항 수와 레벨별 커트라인은 별도 확인합니다. 과거 기본정석 교재 6권과 퀵테스트 후기는 2026년 교재 개편 전 자료이므로 현행 교재 안내에 쓰지 않습니다."
+      caveat: "우리 제작·보유 시험지를 기준으로 하며 공식 기출로 표시하지 않습니다. 대치 고등 시작반 시험시간은 원장 확인으로 110분이며 모의고사에도 같은 시간을 적용합니다. 2026년 12월 황소 중등 시작반의 전국 레벨 기준은 공개됐지만 고등 선발과 다른 전형이므로 이 과정의 합격선으로 옮겨 쓰지 않았습니다. 고등 시작반에 해당하는 최신 공개 커트라인은 확인되지 않았습니다. 과거 기본정석 교재 6권과 퀵테스트 후기는 2026년 교재 개편 전 자료이므로 현행 교재 안내에 쓰지 않습니다."
     },
     {
       code: "DP",
@@ -282,10 +324,13 @@
         { label: "실출제 경향", value: "후반 변별형·조건 분기·그래프/조합 결합", state: "observed", sourceIds: [] }
       ],
       cutline: {
-        state: "needs-review", display: "확인 필요",
-        context: "대치 2026년 12월 개강 공지: 커트라인 추후 발표. 분당 정규반의 20/30 기준과 구분.",
+        state: "needs-review", display: "2026년 12월 대치 중등관 커트라인 발표 대기",
+        context: "공지에 커트라인 추후 발표로 기재됐습니다. 분당 정규반의 기준과 합치지 않습니다.",
         branch: null, course: null, round: null, sourceIds: ["DP-DAECHI-DEC-2026-OFFICIAL"]
       },
+      roundProfiles: [
+        { id: "DP-CM1-BASIC-ENTRY-2026-12", course: "공통수학1 기본 입반 · 대치 중등관", round: "2026-12", questionCount: 30, durationMinutes: 150, selectionMethod: "pending", selectionDisplay: "커트라인 추후 발표", state: "verified", sourceIds: ["DP-DAECHI-DEC-2026-OFFICIAL"] }
+      ],
       style: "초반 기본 정확도와 후반 복합 조건을 함께 보며, 공통수학1 실출제 원본은 별도 프로필로 관리합니다.",
       caveat: "공개 수치는 2026년 특정 지점·반 공지 기준입니다. 원본 시험지는 문항 원천으로 보존하되, 현재 지원 과정의 범위 밖 문항과 원본이 아닌 대체 문항은 새 시험 구성에서 제외합니다."
     },
@@ -297,9 +342,9 @@
       facts: [
         { label: "중등과정", value: "중2·중3 각 기본 2+2개월 뒤 심화듀얼 2.5개월", state: "verified", sourceIds: ["WM-MIDDLE-LAUNCH-2025", "WM-MIDDLE-QA-2026-08"] },
         { label: "기본반 목적", value: "해당 학기를 처음 배우거나 개념을 처음부터 재정비", state: "verified", sourceIds: ["WM-M31-JULY-2026"] },
-        { label: "중2-1 기본반 현행 구조", value: "중1 대수 25 + 중1 기하 25 · 각 70분 · 통계 제외", state: "verified", sourceIds: ["WM-M21-OCT-2026-OFFICIAL"] },
+        { label: "중2-1 기본반 현행 구조", value: "중1 대수 25 + 중1 기하 25 · 각 70분 · 통계 제외", state: "verified", sourceIds: ["WM-M21-JAN-2027-OFFICIAL"] },
         { label: "공수1 결과분석 사례", value: "중등대수 30 + 중등 기하·종합 30 · 문항별 유형표", state: "observed", sourceIds: [] },
-        { label: "중2-1 최신 전형 창", value: "2026년 10월 개강 · 시험 140분 + 휴식 20분", state: "verified", sourceIds: ["WM-M21-OCT-2026-OFFICIAL"] },
+        { label: "중2-1 최신 전형 창", value: "2027년 1월 개강 · 시험 140분 + 휴식 20분", state: "verified", sourceIds: ["WM-M21-JAN-2027-OFFICIAL"] },
         { label: "공통수학1 기본반 최신 규격", value: "2026년 12월 개강 · 중2·중3 대수25·기하25(확률 포함) · 각90분 + 휴식20분", state: "verified", sourceIds: ["WM-CM1-DEC-2026-OFFICIAL"] },
         { label: "중2-1 공지 변경 이력", value: "2026년 1월 20+20 정정 · 7월 20+20 · 10월 25+25", state: "verified", sourceIds: ["WM-M21-INITIAL-2025", "WM-M21-CHANGE-2025"] },
         { label: "2025 공수1 난이도 후기", value: "대수·기하 25+25 · 극심화보다 심화 문제의 정확도 중심", state: "observed", sourceIds: ["WM-ENTRY-2025-REVIEW"] },
@@ -309,13 +354,14 @@
       cutline: {
         state: "verified",
         display: "35 / 50문항 · 대수 17미만/기하 15미만 과락 · 32이상 풀이 검토",
-        context: "대치 · 2026년 10월 중2-1 기본반 신입",
+        context: "대치 · 2027년 1월 중2-1 기본반 신입",
         branch: "대치",
         course: "중2-1 기본반 신입",
-        round: "2026-10",
-        sourceIds: ["WM-M21-OCT-2026-OFFICIAL"]
+        round: "2027-01",
+        sourceIds: ["WM-M21-JAN-2027-OFFICIAL", "WM-M21-JAN-2027-MIRROR"]
       },
       roundProfiles: [
+        { id: "WM-M21-BASIC-ENTRY-2027-01", course: "중2-1 기본 신입", round: "2027-01", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [70, 70], breakMinutes: 20, minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "verified", sourceIds: ["WM-M21-JAN-2027-OFFICIAL", "WM-M21-JAN-2027-MIRROR"] },
         { id: "WM-M21-BASIC-ENTRY-2026-10", course: "중2-1 기본 신입", round: "2026-10", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [70, 70], breakMinutes: 20, minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "verified", sourceIds: ["WM-M21-OCT-2026-OFFICIAL"] },
         { id: "WM-CM1-BASIC-ENTRY-2026-12", course: "공통수학1 기본 입학", round: "2026-12", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [90, 90], breakMinutes: 20, minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "verified", sourceIds: ["WM-CM1-DEC-2026-OFFICIAL"] },
         { id: "WM-CM1-BASIC-ENTRY-2025-09", course: "공통수학1 기본 입학", round: "2025-09", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [90, 90], minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "verified", sourceIds: ["WM-ENTRY-2025-MIRROR", "WM-ENTRY-2025-REVIEW"] },
@@ -325,7 +371,7 @@
         { id: "WM-M31-BASIC-TRANSFER-2026-07", course: "중3-1 기본 편입", round: "2026-07", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [70, 70], minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "verified", sourceIds: ["WM-M31-JULY-2026"] },
         { id: "WM-M32-BASIC-TRANSFER-2026-06", course: "중3-2 기본 편입", round: "2026-06", questionCount: 50, sectionCounts: [25, 25], sectionMinutes: [70, 70], minimum: 35, sectionMinimums: [17, 15], reviewFrom: 32, state: "superseded", sourceIds: ["WM-M32-JUNE-2026", "WM-M31-JULY-2026"] }
       ],
-      style: "대수와 기하를 따로 진단하고 전체 점수뿐 아니라 영역별 누적 공백과 시간 안배를 설명합니다.",
+      style: "총점, 대수·기하 영역 점수, 영역별 최소 기준, 풀이 검토 구간을 함께 보여 주고 오답 유형과 재점검 순서로 연결합니다.",
       caveat: "모든 수치는 과정·회차별 참고 기준이며 자동 합격 판정에는 쓰지 않습니다. 중등 심화듀얼과 고등 실력공수 듀얼을 섞지 않고, 2026년 6월 중3-2 편입 사례는 7월의 편입 중단 정책으로 대체된 이력으로 표시합니다."
     },
     {
@@ -354,6 +400,7 @@
         sourceIds: ["ED-CM1-BASIC-OFFICIAL-2026-12"]
       },
       roundProfiles: [
+        { id: "ED-M11-ENTRY-2026-12", course: "중1-1 시작 · 초등관", round: "2026-12", questionCount: 30, durationMinutes: 100, minimum: 21, sectionMinimumPercentages: [{ label: "초5 과정", minimum: 70 }, { label: "초6 과정", minimum: 70 }], state: "verified", sourceIds: ["ED-MIDDLE1-DEC-2026-MIRROR"] },
         { id: "ED-CM1-BASIC-ENTRY-2026-12", course: "공통수학1 기본반", round: "2026-12", questionCount: 30, durationMinutes: 100, sectionCounts: [20,10], minimum: 21, state: "verified", sourceIds: ["ED-CM1-BASIC-OFFICIAL-2026-12"] }
       ],
       style: "공통수학1 기본반 대비 2회는 대수 1~20번·기하 21~30번으로 구분하고 풀이 과정도 확인합니다.",
@@ -394,17 +441,20 @@
         { label: "현행 난도 보정", value: "사용자 관찰을 반영해 조건 결합과 풀이 단계를 강화", state: "confirmed", sourceIds: [] }
       ],
       cutline: {
-        state: "needs-review", display: "확인 필요",
-        context: "대치 본관 · 2026년 10월 예비중1 공통수학1 기본반은 전체 응시생 성적순 선발. 고정 20/30 기준 미적용.",
-        branch: null, course: null, round: null, sourceIds: ["SM-CM1-OCT-2026-OFFICIAL"]
+        state: "verified", display: "고정 점수선 없음 · 전체 응시자 성적순 선발",
+        context: "대치 본관 · 2027년 1월 예비중1 공통수학1 기본반 모집 공지",
+        branch: "대치 본관", course: "예비중1 공통수학1 기본반", round: "2027-01", sourceIds: ["SM-CM1-JAN-2027-MIRROR"]
       },
+      roundProfiles: [
+        { id: "SM-CM1-ENTRY-2027-01", course: "예비중1 공통수학1 기본반", round: "2027-01", durationMinutes: 180, examWindow: "12월 26~27일 · 오전 10시~오후 2시 도착", selectionMethod: "rank", selectionDisplay: "고정 점수선 없이 전체 응시자 성적순 선발", state: "verified", sourceIds: ["SM-CM1-JAN-2027-MIRROR"] }
+      ],
       style: "대수와 기하를 15문항씩 맞추고, 구판의 쉬운 단일 적용형은 조건 결합·표현 전환·역추론이 필요한 문제로 높입니다.",
       caveat: "구판 모의 참고지는 현행 공식 기출이 아닙니다. 최신 실제 원본을 확보하기 전까지 대표 시험은 생수형 공통수학1 입반 대비 추정 구성으로 표시합니다."
     }
   ];
 
   root.HIGHSELECT_PUBLIC_PROFILES = {
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-21",
     evidencePolicy: "A=공식 원문, B=공식 게시물 미러, C=독립 정리, 관찰=사용자 제공 원본/익명 결과, 운영 확정=우리 모의고사 설정. 외부 수치는 해당 회차에만 적용.",
     sources,
     profiles

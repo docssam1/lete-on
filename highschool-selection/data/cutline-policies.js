@@ -63,6 +63,44 @@
       usage: "reference-only"
     },
     {
+      id: "CL-WM-DC-2027-01-M21B",
+      programId: "WM",
+      branchId: "WM-BR-DC",
+      courseId: "WM-M21-BASIC-ENTRY",
+      roundId: "2027-01",
+      curriculumVersion: "2022-revised",
+      rule: {
+        kind: "composite-correct-count",
+        minimum: 35,
+        denominator: 50,
+        sectionMinimums: [{ sectionId: "ALG", minimum: 17 }, { sectionId: "GEO", minimum: 15 }],
+        reviewFrom: 32
+      },
+      evidenceId: "WM-M21-JAN-2027-MIRROR",
+      evidenceStatus: "verified",
+      usage: "reference-only"
+    },
+    {
+      id: "CL-ED-DC-2026-12-M11",
+      programId: "ED",
+      branchId: "ED-BR-DC-ELEMENTARY",
+      courseId: "ED-M11-ENTRY",
+      roundId: "2026-12",
+      curriculumVersion: "2022-revised",
+      rule: {
+        kind: "composite-correct-count",
+        minimum: 21,
+        denominator: 30,
+        sectionMinimumPercentages: [
+          { sectionId: "GRADE5", minimumPercent: 70 },
+          { sectionId: "GRADE6", minimumPercent: 70 }
+        ]
+      },
+      evidenceId: "ED-MIDDLE1-DEC-2026-MIRROR",
+      evidenceStatus: "verified",
+      usage: "reference-only"
+    },
+    {
       id: "CL-WM-DC-2026-05-M22B",
       programId: "WM",
       branchId: "WM-BR-DC",
@@ -150,7 +188,17 @@
     { examId: "sm-common1-entry", policyId: null, status: "reference-available-not-operational", approvedBy: null, approvedAt: null },
     { examId: "sm-common2-basic-r01", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
     { examId: "sm-common2-basic-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
-    { examId: "sm-common2-basic-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null }
+    { examId: "sm-common2-basic-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-entry-r01", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-entry-r01", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-transfer-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-transfer-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-transfer-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-transfer-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-entry-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-entry-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-entry-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-entry-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null }
   ];
 
   function resolveAssignedPolicy(examId) {
@@ -161,7 +209,7 @@
   }
 
   root.HIGHSELECT_CUTLINE_POLICIES = {
-    updatedAt: "2026-08-24",
+    updatedAt: "2026-12-21",
     policy: "학원·지점·과정·회차가 모두 일치하고 사용자가 시험별로 승인한 규칙만 판정에 사용합니다.",
     referenceCutlines,
     examAssignments,

@@ -21,7 +21,7 @@ test('the original 40-question form and current 50-question form retain separate
   const archive = build({...exam,questionCount:40,sectionMinutes:{ALG:50,GEO:50},breakMinutes:0},areas(20,20));
   assert.deepEqual(Array.from(current.reference.sections, d=>d.minimum),[17,15]);
   assert.equal(current.reference.minimum,35);
-  assert.equal(current.reference.round,'2026-10');
+  assert.equal(current.reference.round,'2027-01');
   assert.deepEqual(Array.from(archive.reference.sections,d=>d.minimum),[13,12]);
   assert.equal(archive.reference.minimum,28);
   assert.equal(archive.reference.round,'2026-07');
@@ -42,6 +42,9 @@ test('Eden attaches its 21/30 threshold only to the December common-math basic f
   assert.equal(build({...eden,id:'ed-middle1-authored-r04'},areas(20,10)).reference,null);
   const rank=build({id:'sm-pre-middle-common1-r01',programId:'SM',questionCount:30},areas(15,15)).reference;
   assert.match(rank.note,/성적순/);
+  assert.equal(rank.round,'2027-01');
+  assert.equal(rank.durationMinutes,180);
+  assert.match(rank.url,/6b14cda77aef4bf294b10701/);
   assert.equal(rank.minimum,undefined);
 });
 

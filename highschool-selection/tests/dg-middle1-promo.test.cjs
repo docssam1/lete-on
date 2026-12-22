@@ -7,6 +7,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 require("../data/academy-engagement.js");
 require("../data/official-exam-specs.js");
+require("../data/public-exam-profiles.js");
 const engagement = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT;
 const policy = require("../data/standard-exam-policy.js");
 const navigation = require("../promo/course-navigation.js");
@@ -26,7 +27,7 @@ function promo(hash = "#academy=DG") {
     return nodes.get(id);
   };
   const context = vm.createContext({
-    HIGHSELECT_PUBLIC_PROFILES: { profiles: [], sources: {}, updatedAt: "", evidencePolicy: "" },
+    HIGHSELECT_PUBLIC_PROFILES: globalThis.HIGHSELECT_PUBLIC_PROFILES,
     HIGHSELECT_ACADEMY_ENGAGEMENT: engagement,
     HIGHSELECT_STANDARD_EXAM_POLICY: policy,
     HIGHSELECT_CATALOG: { exams: [] },
@@ -103,4 +104,30 @@ test("each chosen course opens only its own rounds while academy view stays on c
   const chosen = promo("#academy=DP&course=common1-basic").stage;
   assert.match(chosen, /exam=dp-common1-v14-pilot/);
   assert.doesNotMatch(chosen, /class="course-banner-grid"/);
+});
+
+test("academy evidence lists every Won cutoff by course and round, including superseded notices", () => {
+  const { context } = promo("#academy=WM");
+  const cards = context.document.getElementById("program-grid").innerHTML;
+  assert.match(cards, /과정·회차별 공개 합격 기준 9건/);
+  assert.match(cards, /2026-12 · 공통수학1 기본 입학/);
+  assert.match(cards, /2026-09 · 중2-2 기본 편입/);
+  assert.match(cards, /이전 공지 기준/);
+  assert.match(cards, /대수 17개 이상 \/ 기하 15개 이상/);
+});
+
+test("course evidence distinguishes announced thresholds, rank selection and pending results", () => {
+  const eden = promo("#academy=ED").context.document.getElementById("program-grid").innerHTML;
+  assert.match(eden, /초5 과정 70% 이상 \/ 초6 과정 70% 이상/);
+  assert.match(eden, /2026-12 · 중1-1 시작 · 초등관/);
+
+  const saengsu = promo("#academy=SM").context.document.getElementById("program-grid").innerHTML;
+  assert.match(saengsu, /고정 점수선 없이 전체 응시자 성적순 선발/);
+  assert.match(saengsu, /2027-01 · 예비중1 공통수학1 기본반/);
+  assert.match(saengsu, /180분/);
+  assert.doesNotMatch(saengsu, /21 \/ 30문항 이상/);
+
+  const dolpa = promo("#academy=DP").context.document.getElementById("program-grid").innerHTML;
+  assert.match(dolpa, /발표 대기/);
+  assert.match(dolpa, /2026-12 · 공통수학1 기본 입반 · 대치 중등관/);
 });
