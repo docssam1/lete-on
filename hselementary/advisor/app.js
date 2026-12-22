@@ -1,5 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const ILPUM_SEMESTERS = new Set(["4-1", "4-2", "6-2"]);
   const BOOKS = { ilpum: { title: "일품" }, silryeok: { title: "실력" }, simwha: { title: "심화" } };
   const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
   const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습", "creative-practice": "창작 연습" };
@@ -68,7 +69,7 @@
     pageSlots.forEach((slot, index) => { types[slot] = pagedTypes[index]; });
   }
   function renderFilters(preferredGrade = choiceValue("gradeFilter"), preferredTerm = choiceValue("termFilter")) {
-    const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && (s.term === 1 || s.term === 2))));
+    const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || ILPUM_SEMESTERS.has(`${s.grade}-${s.term}`)));
     const grades = [...new Set(available.map(s => s.grade))].sort((a,b) => a-b);
     $("gradeFilter").innerHTML = grades.map(grade => `<button class="choice-button" type="button" data-value="${grade}" aria-pressed="false">${grade}학년</button>`).join("");
     const preferred = available.find(s => s.grade === Number(preferredGrade) && s.term === Number(preferredTerm))
@@ -77,7 +78,7 @@
     setChoice("gradeFilter", preferred.grade); renderTerms(preferred.grade, preferred.term);
   }
   function renderTerms(grade, preferredTerm) {
-    const terms = (bank?.curriculum.semesters || []).filter(s => s.grade === Number(grade) && accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && (s.term === 1 || s.term === 2))));
+    const terms = (bank?.curriculum.semesters || []).filter(s => s.grade === Number(grade) && accessFor(s.grade, s.term) && (book !== "ilpum" || ILPUM_SEMESTERS.has(`${s.grade}-${s.term}`)));
     const activeTerm = terms.some(s => s.term === Number(preferredTerm)) ? preferredTerm : terms[0]?.term || 1;
     $("termFilter").innerHTML = terms.map(s => `<button class="choice-button" type="button" data-value="${s.term}" aria-pressed="false">${s.term}학기</button>`).join("");
     setChoice("termFilter", activeTerm); renderUnits();
@@ -94,7 +95,7 @@
     if (selectedType) { selectedType = null; currentQuestion = null; document.body.classList.remove("lesson-open"); $("activeLesson").hidden = true; $("emptyLesson").hidden = false; $("mobileBack").hidden = true; }
     if (!bank) return;
     const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter");
-    if (book === "ilpum" && (grade !== 4 || (term !== 1 && term !== 2))) { $("unitList").innerHTML = '<div class="empty-library">일품은 4학년 1·2학기 문항을 함께 공부해요.</div>'; return; }
+    if (book === "ilpum" && !ILPUM_SEMESTERS.has(`${grade}-${term}`)) { $("unitList").innerHTML = '<div class="empty-library">일품은 4학년 1·2학기와 6학년 2학기 문항을 함께 공부해요.</div>'; return; }
     if (!accessFor(grade, term)) { $("unitList").innerHTML = '<div class="empty-library">이 학기 문항은 아직 승인되지 않았습니다.</div>'; return; }
     const items = listTypes(grade, term), byUnit = new Map();
     for (const entry of items) { if (!byUnit.has(entry.unit.id)) byUnit.set(entry.unit.id, { unit: entry.unit, types: [] }); byUnit.get(entry.unit.id).types.push(entry.type); }
@@ -244,8 +245,13 @@
   /* ---------- 힌트 먼저 보기 (레벨업처럼 하나씩 연다) ---------- */
   let hintItems = [], hintShown = 0, solveStarted = false;
   const askSentence = text => { const parts = String(text || "").replace(/\s+/gu, " ").split(/(?<=[.?!])\s+/u).map(t => t.trim()).filter(Boolean); return [...parts].reverse().find(t => /구하|몇|얼마|무엇|어느|어떤|쓰세요|쓰시오|찾아|나타내|그리|고르|설명/u.test(t)) || ""; };
+  /* 실력·심화의 같은 문제에 연결된 문항(copyOfTypeId)은 자기 판서가 없으면 연결된 문제의 판서를 쓴다 */
+  function boardFor(prompt) {
+    const build = id => window.AdvisorBoards?.build(id, currentQuestion, prompt, { practice: currentPractice }) || null;
+    return build(selectedType.id) || (selectedType.copyOfTypeId ? build(selectedType.copyOfTypeId) : null);
+  }
   function buildHints() {
-    const prompt = $("questionPrompt"), spec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, prompt, { practice: currentPractice }) || null;
+    const prompt = $("questionPrompt"), spec = boardFor(prompt);
     const auto = window.FigureMarks ? window.FigureMarks.autoNote(prompt) : { ask: "", given: [] };
     const plain = (() => { const box = prompt.cloneNode(true); box.querySelectorAll("svg,.ad-question-marks").forEach(n => n.remove()); return window.FigureMarks ? window.FigureMarks.plainOf(box) : (box.textContent || ""); })();
     const ask = spec?.ask || auto.ask || askSentence(plain), given = spec?.given || auto.given || [];
@@ -318,7 +324,7 @@
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
-    const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"), { practice: currentPractice });
+    const boardSpec = boardFor($("questionPrompt"));
     if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
     if (book === "silryeok") { appendSolutionFigures(); paintSteps(savedSteps, expectedAnswer, "문제은행에 저장된 풀이예요."); return; }   // 원장 지시(2026-12-08): 실력도 풀이를 보여 준다. 저장된 풀이를 그대로 쓴다
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
