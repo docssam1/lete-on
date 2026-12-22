@@ -7,6 +7,7 @@ import * as umbrella from '../scenes/invent-umbrella.js';
 import * as door from '../scenes/invent-door.js';
 import * as cup from '../scenes/invent-cup.js';
 import * as bag from '../scenes/invent-bag.js';
+import * as pet from '../scenes/invent-pet.js';
 
 export const INVENT_SETS = [
   {
@@ -47,6 +48,16 @@ export const INVENT_SETS = [
       id: 'invent-bag', title: '책상 옆 가방 고리 — 가방이 떨어지지 않게', reportSkip: [],
       activity: { title: '부딪혀도 가방이 떨어지지 않고 통로로 덜 튀어나오는 가방 고리 만들기', materials: ['책 넣은 가방(3 kg)', '모래주머니 추(500 g)와 줄 1 m', '스탠드(추 거는 대)', '자(30 cm)', '기존 책상 고리', '철사·고무관·용수철(만들기 재료)'],
         steps: ['가방에 책을 넣어 3 kg으로 맞추고 고리에 건다.', '통로 쪽에 추를 매달고, 추를 30 cm 높이까지 당겼다 놓아 가방 옆을 친다.', '20번 치면서 가방이 떨어진 횟수를 센다(떨어지면 다시 건다).', '기존 고리와 내 발명품으로 같은 방법을 되풀이한다.', '세 번씩 재어 평균을 내고, 통로로 튀어나온 폭도 잰다.'] },
+    },
+  },
+  {
+    id: 'invent-pet', title: '분리수거 상자를 가득 채우는 페트병 — 부피를 줄이게', short: '페트병', scene: 'env', level: 'elem', mod: pet,
+    lead: '빈 페트병을 그대로 넣으면 병 속 공기 때문에 동그란 채라 분리수거 상자가 금방 가득 차요. 불편한 장면을 보고, 내 생각을 먼저 쓴 뒤, 발명 기법 8가지로 바꾼 설계를 3D로 보고, 모두 같은 방법으로 시험해 병 10개가 상자에서 차지한 부피를 숫자로 비교해요. (연습 주제)',
+    steps: ['불편한 장면 보기', '내 생각 먼저 쓰기', '발명 기법 8가지로 바꿔 보기', '설계 그림 그리기', '같은 방법으로 시험해 숫자로 비교', '고칠 점 → 3분 설명 연습'],
+    unit: {
+      id: 'invent-pet', title: '분리수거 상자를 가득 채우는 페트병 — 부피를 줄이게', reportSkip: [],
+      activity: { title: '빈 페트병의 부피를 줄여 다시 부풀지 않게 하는 도구 만들기', materials: ['빈 500 mL 페트병 10개(라벨을 뗌)', '바닥 25 × 20 cm 상자', '자(30 cm)', '초시계', '기존 캔 압착기', '나무판·경첩·막대(만들기 재료)'],
+        steps: ['빈 페트병 10개를 정해진 방법으로 줄인다.', '1시간 둔다(다시 부푸는지 보려고).', '바닥 25 × 20 cm 상자에 넣고 쌓인 높이를 잰다(높이 2 cm = 1 L).', '기존 압착기와 내 발명품으로 같은 방법을 되풀이한다.', '세 번씩 재어 평균을 내고, 병 하나에 걸린 시간도 적는다.'] },
     },
   },
 ];
