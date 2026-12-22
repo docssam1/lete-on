@@ -1,6 +1,6 @@
 /* Study desk: navy canvas, white problem pane, quiet grey explanation pane. */
 #paper-tutor {
-  --ink:#1d2433;--faint:#f1f3f6;--accent:#2b5fb4;--rule:#d5dae3;--navy:#14213d;
+  --ink:#1d2433;--faint:#f1f3f6;--accent:var(--ui-blue,#2056b8);--rule:var(--ui-line,#d3dfef);--navy:var(--ui-navy,#122b4a);
   box-sizing:border-box;width:min(1480px,98vw);max-width:98vw;height:min(94dvh,960px);max-height:96dvh;margin:auto;padding:0;
   border:4px solid var(--navy);border-radius:6px;background:#fff;color:var(--ink);
   box-shadow:0 20px 75px #0a122633;font:inherit;overflow:hidden;overscroll-behavior:contain;
@@ -26,6 +26,8 @@
 .tutor-stage-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 #tutor-stage h3{margin:0;font-size:1.15rem;line-height:1.4}
 .tutor-stage-prompt{margin:12px 0 6px;font-size:1rem;line-height:1.6}
+.tutor-prompt{max-width:62ch;margin:16px 0;font-size:1.05rem;line-height:1.7;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.tutor-prompt:lang(zh){word-break:normal}
 .tutor-art{margin:12px 0}.tutor-art .tutor-figure{margin:0}
 .tutor-art-empty{display:flex;align-items:center;justify-content:center;padding:28px 12px;border:1px dashed #9fb3d6;border-radius:4px;background:#fafbfd}
 .tutor-original{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
@@ -52,10 +54,10 @@
 .tutor-question.tutor-secondary input{min-height:38px}.tutor-source{color:var(--accent);font-size:.85rem;text-underline-offset:3px}
 .tutor-observation{color:#714324;font-size:.85rem}.tutor-tabs{margin:20px 0 15px;padding-top:14px;border-top:1px solid var(--rule)}
 #paper-tutor .tutor-chips button,#paper-tutor .tutor-tabs button{font-size:.9rem}
-#paper-tutor input{min-height:44px;padding:8px 10px;border:1px solid #a99eb5;border-radius:6px;min-width:0;color:var(--ink);background:white;font:inherit}
+#paper-tutor input{min-height:44px;padding:8px 10px;border:1px solid #9fb3d6;border-radius:6px;min-width:0;color:var(--ink);background:white;font:inherit}
 .tutor-question input{flex:1 1 10em}.tutor-question{margin-bottom:11px}
 .tutor-practice-figure{margin:0}
-.tutor-practice-figure svg{display:block;width:100%;height:clamp(130px,52dvh,280px)}
+.tutor-practice-figure svg{display:block;margin-inline:auto;width:100%;height:clamp(130px,52dvh,280px)}
 .tutor-practice-work{white-space:pre-line}
 .tutor-answer{align-items:flex-end;margin:15px 0 6px}.tutor-answer label{display:grid;gap:4px;font-size:.88rem}.tutor-answer input{width:9em;max-width:100%}
 .tutor-reply{padding:10px 14px;background:#fff;border:1px solid var(--rule);border-inline-start:3px solid var(--accent);margin:12px 0;line-height:1.65}.tutor-reply ol{padding-inline-start:1.5em;margin:.3em 0}.tutor-reply li+li{margin-top:7px}.tutor-key{display:block;margin-top:8px}
@@ -143,8 +145,6 @@
 @media(min-width:1000px){.tutor-current-text{font-size:1.08rem}}
 @media(max-width:650px){
   .tutor-current{padding:10px 12px}.tutor-current-text{font-size:1rem;line-height:1.7;max-width:none}
-  #tutor-board .tutor-steps{position:sticky;bottom:0;z-index:1;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--faint);box-shadow:0 -6px 10px -8px #0a122655}
-  #paper-tutor .tutor-steps [data-action=next]{flex-basis:100%;order:3}
   .tutor-question{flex-direction:column;align-items:stretch}.tutor-question input{flex:none;width:100%}
   #paper-tutor .tutor-question button{width:100%}
 }
@@ -197,8 +197,19 @@
 #paper-tutor .tutor-practice-bar [data-action=askMode]{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:700}
 #paper-tutor .tutor-practice-bar [data-action=askMode]:hover{background:#244f98}
 @media(max-width:650px) and (not ((orientation:landscape) and (min-width:540px) and (max-height:600px))){
+  /* Anchor to the dialog, outside the scrolling question. A long prompt cannot push Next off screen. */
+  #paper-tutor .tutor-layout:has(.tutor-steps){margin-bottom:calc(61px + env(safe-area-inset-bottom))}
+  #paper-tutor .tutor-layout:has(.tutor-practice-entry){margin-bottom:calc(111px + env(safe-area-inset-bottom))}
+  #tutor-board .tutor-steps{position:absolute;inset:auto 0 0;z-index:1;gap:6px;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--faint);box-shadow:0 -6px 10px -8px #0a122655}
+  #paper-tutor .tutor-steps button,#paper-tutor .tutor-steps [data-action=next]{min-height:44px;padding:6px 9px;font-size:.88rem;flex:1 1 0;white-space:nowrap}
+  #paper-tutor .tutor-steps .tutor-step-count{font-size:.8rem;margin:0;text-align:center;white-space:nowrap}
   #paper-tutor .tutor-steps .tutor-practice-entry{order:4;flex:1 1 100%;margin-inline-start:0}
   #paper-tutor .tutor-practice-bar [data-action=askMode]{flex:1 1 100%}
+  #tutor-stage:has(.tutor-practice-sheet),#tutor-board:has(.tutor-practice-bar){padding-block:8px}
+  .tutor-prompt{font-size:1rem;line-height:1.5;margin:8px 0}
+  .tutor-practice-sheet .tutor-art{margin-block:6px}
+  .tutor-practice-figure svg{max-height:23dvh}
+  #tutor-board:has(.tutor-practice-bar) .tutor-answer{margin-top:0}
 }
 /* Taller short-landscape dialogs (tablet 1280x656): use the viewport and a compact header. */
 @media(orientation:landscape) and (min-width:1000px) and (max-height:700px){
@@ -226,6 +237,12 @@
   .tutor-stage-prompt{position:absolute;z-index:3;left:10px;right:10px;top:var(--ptop);margin:0;max-height:calc(100cqh + 12px - var(--ptop) - 6px);overflow-y:auto;
     padding:10px 12px;background:#fff;border:1px solid var(--accent);border-radius:6px;box-shadow:0 6px 18px #0a122633;font-size:.95rem;line-height:1.55;overscroll-behavior:contain}
   .tutor-art{margin:0}.tutor-art .tutor-figure{margin:0}
+  #tutor-stage:has(.tutor-practice-sheet) .tutor-stage-head{height:32px}
+  .tutor-practice-sheet:has(.tutor-art){display:flex;flex-direction:column;min-height:calc(100cqh - 32px)}
+  .tutor-practice-sheet .tutor-art{display:flex;flex:1}
+  .tutor-practice-sheet .tutor-practice-figure{width:100%;position:relative;min-height:144px}
+  .tutor-practice-sheet svg{position:absolute;inset:0;height:100%!important}
+  .tutor-prompt{margin:7px 0;font-size:.95rem;line-height:1.45}
   .tutor-figure-action{height:44px;margin:0 0 4px}
   #paper-tutor .tutor-figure-action button{min-height:44px;padding:6px 12px}
   .tutor-motion{display:block}
@@ -265,8 +282,8 @@
   #paper-tutor .tutor-numbers button{min-width:44px;width:44px;min-height:44px}
   #tutor-stage{padding:4px 6px}
   #tutor-board{padding:0 max(8px,env(safe-area-inset-right)) 8px 8px}
-  #tutor-board .tutor-current{margin:4px 0 6px;padding:8px 9px}
-  #tutor-board .tutor-current-text{font-size:15px;line-height:1.42}
+  #tutor-board .tutor-current{margin:0 0 6px;padding:5px}
+  #tutor-board .tutor-current-text{font-size:15px;line-height:1.38;margin:0;word-break:normal}
   #tutor-board p{margin:5px 0}
   #tutor-board .tutor-steps,#paper-tutor #tutor-board .tutor-steps{flex-wrap:nowrap;gap:4px;margin:0 -8px 4px;padding:3px 8px}
   #paper-tutor #tutor-board .tutor-steps button[data-action=prev],

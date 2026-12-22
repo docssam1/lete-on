@@ -33,7 +33,7 @@ test("mixed plan persists, reorders, keeps visits after removal, and synchronize
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
-  await page.goto(base + "/boarding-roadmap.html?grade=7");
+  await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
   await page.locator("#my-study").waitFor({ state: "visible" });
   await page.locator('[id="study-add-7.NS.A"]').click();
   await page.locator("#study-filter-kind-contest").check();
@@ -42,7 +42,7 @@ test("mixed plan persists, reorders, keeps visits after removal, and synchronize
   await page.locator("#study-filter-kind-topic").check();
   await page.locator("#study-add-amc8-counting").click();
   const peer = await context.newPage();
-  await peer.goto(base + "/boarding-roadmap.html");
+  await peer.goto(base + "/boarding-roadmap.html#my-study");
   await page.locator("#study-queue li").nth(2).getByRole("button", { name: "먼저 하기", exact: true }).click();
   assert.deepEqual(await page.locator(".study-item-title").allTextContents(), ["경우의 수와 확률", "유리수의 연산", "AMC 8 · 2023"]);
   await peer.waitForFunction(function () { return document.querySelector(".study-item-title").textContent === "경우의 수와 확률"; });
@@ -88,7 +88,7 @@ test("learner studies school and contest items, returns to the ordered plan and 
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
-  await page.goto(base + "/boarding-roadmap.html?grade=7");
+  await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
   await page.locator('[id="study-add-7.NS.A"]').click();
   await page.locator("#study-filter-kind-topic").check();
   await page.locator("#study-add-amc8-counting").click();
@@ -169,7 +169,10 @@ test("My Study resumes the exact probability mock and opens its submitted result
     await page.locator("#mock-submit").click();
     const score = await page.locator("#mock-results-score strong").innerText();
     await page.locator("#study-return-link").click();
+    await page.waitForURL(target => target.pathname.endsWith("/boarding-roadmap.html") && target.hash === "#my-study");
+    assert.equal(await examLink.innerText(), "모의고사 결과 보기");
     await page.locator("#study-locale").selectOption("en");
+    assert.equal(new URL(page.url()).searchParams.get("locale"), "en");
     assert.equal(await examLink.innerText(), "View mock exam results");
     const peer = await context.newPage();
     await peer.goto(entry);
@@ -187,7 +190,7 @@ test("the mixed list reads completion from the exact paper and workbook", async 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    const roadmap = base + "/boarding-roadmap.html?grade=7";
+    const roadmap = base + "/boarding-roadmap.html?grade=7#my-study";
     await page.goto(roadmap);
     await page.locator('[id="study-add-7.NS.A"]').click();
     await page.locator("#study-filter-kind-contest").check();
@@ -292,7 +295,7 @@ test("Kangaroo and SASMO original papers share the ordered study list with schoo
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.goto(base + "/boarding-roadmap.html?grade=7");
+    await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
     await page.locator('[id="study-add-7.NS.A"]').click();
     await page.locator("#study-filter-kind-contest").check();
     await page.locator("#study-filter-program-kangaroo").check();
@@ -311,8 +314,15 @@ test("Kangaroo and SASMO original papers share the ordered study list with schoo
     ]);
     await page.locator("#study-current .study-primary").click();
     await page.waitForURL(/sasmo-real-paper\.html/);
-    const alternate = new URL(await page.locator('#paper-rounds a[href*="year=2020"]').getAttribute("href"), page.url());
+    const activeRound = page.locator('#paper-rounds a[aria-current="page"]');
+    assert.equal(await activeRound.innerText(), "2023");
+    const anotherRound = page.locator('#paper-rounds a[href*="year=2020"]');
+    const alternate = new URL(await anotherRound.getAttribute("href"), page.url());
     assert.deepEqual([alternate.searchParams.get("study"), alternate.searchParams.get("studyGrade")], ["1", "7"]);
+    await anotherRound.click();
+    await page.waitForURL(alternate.href);
+    assert.equal(await activeRound.innerText(), "2020");
+    assert.match(await page.locator("#selected-round").innerText(), /^2020/);
     await page.locator("#study-return-link").click();
     await page.locator("#my-study").waitFor();
     await page.locator("#study-queue li").last().locator(".study-item-title").click();
@@ -331,7 +341,7 @@ test("phone layouts retain usable controls and paper form selection", async func
   for (const width of [320, 390, 768]) {
     const context = await browser.newContext({ viewport: { width: width, height: 850 } });
     const page = await context.newPage();
-    await page.goto(base + "/boarding-roadmap.html?grade=7");
+    await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
     await page.locator('[id="study-add-7.RP.A"]').click();
     await page.getByRole("link", { name: "경시", exact: true }).click();
     await page.locator("#study-filter-program-amc10").check();
@@ -353,7 +363,7 @@ test("language changes preserve the mixed study plan, paper selection and workbo
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
-  await page.goto(base + "/boarding-roadmap.html?grade=7");
+  await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
   await page.locator('[id="study-add-7.NS.A"]').click();
   await page.locator("#study-filter-kind-contest").check();
   await page.locator("#study-filter-program-amc10").check();
@@ -413,7 +423,7 @@ test("stored IDs cannot inject a destination and stale tabs edit the latest orde
 test("first visit starts in the catalogue and older paper selections survive language changes", async function () {
   const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
   const page = await context.newPage();
-  await page.goto(base + "/boarding-roadmap.html?grade=7");
+  await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
   assert.equal(await page.locator("#study-queue-panel").isVisible(), false);
   assert.equal(await page.locator("#study-current").isVisible(), false);
   assert.equal(await page.locator("#study-recent").isVisible(), false);
@@ -439,6 +449,15 @@ test("first visit starts in the catalogue and older paper selections survive lan
   await context.close();
 });
 
+// The locale button updates immediately, then the workbook rebuilds its lesson picker
+// and pages in the next animation frame. Check content only after that render.
+async function waitForWorkbookLocale(page, locale) {
+  const label = { ko: "차시 선택", en: "Choose a lesson", "zh-Hans": "选择课程" }[locale];
+  await page.locator('#lesson-picker[aria-label="' + label + '"] .lesson-library').waitFor();
+  assert.equal(await page.locator("#lesson-picker h2").textContent(), label);
+  assert.equal(new URL(await page.locator("#lesson-picker .lesson-library").getAttribute("href"), page.url()).searchParams.get("locale"), locale);
+}
+
 test("Algebra 1 workbook switches all pages between three languages and keeps the edition and unit", async function () {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -449,10 +468,12 @@ test("Algebra 1 workbook switches all pages between three languages and keeps th
   const unit = page.locator("#unit-select");
   const edition = page.locator("#edition-select");
   const sheets = page.locator(".print-page");
-  assert.equal(await sheets.count(), 70);
+  await page.locator("#workbook-pages .lesson-page").first().waitFor({ state: "attached" });
+  assert.equal(await sheets.count(), 102);
   for (const locale of ["en", "zh-Hans", "ko"]) {
     const button = buttons.locator('[data-locale="' + locale + '"]');
     await button.click();
+    await waitForWorkbookLocale(page, locale);
     assert.equal(await button.getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     const text = await page.locator("body").evaluate(function (body) {
@@ -479,19 +500,31 @@ test("Algebra 1 workbook switches all pages between three languages and keeps th
     const englishOrChinese = locale === "en" ? /Print student edition/ : /打印学生版/;
     if (locale !== "ko") assert.match(await page.locator("#print-workbook").textContent(), englishOrChinese);
     assert.equal(new URL(await page.locator("#study-return-link").getAttribute("href")).searchParams.get("locale"), locale);
-    assert.equal(await sheets.count(), 70);
+    assert.equal(await sheets.count(), 102);
+    assert.equal(await page.locator(".lesson-page").count(), 32);
+    assert.equal(await page.locator(".practice-page").count(), 32);
+    assert.equal(await page.locator(".workbook-challenge-link").count(), 32);
+    assert.equal(await page.locator(".challenge-page .challenge-prompt").count(), 32);
+    assert.equal(await page.locator(".challenge-answer-page").count(), 0);
   }
   const selected = "systems-inequalities";
   await unit.selectOption(selected);
   await edition.selectOption("teacher");
   await buttons.locator('[data-locale="zh-Hans"]').click();
+  await waitForWorkbookLocale(page, "zh-Hans");
   assert.equal(await unit.inputValue(), selected);
   assert.equal(await edition.inputValue(), "teacher");
-  assert.ok(await page.locator(".teacher-feedback").count());
-  assert.equal(await page.locator(".math-fraction").count(), 2);
-  assert.equal(await page.locator(".math-fraction").first().getAttribute("aria-label"), "3分之8");
+  assert.equal(await page.locator(".answer-page .teacher-feedback").count(), 12);
+  assert.equal(await page.locator(".challenge-answer-page .challenge-solution").count(), 6);
+  assert.equal(await page.locator(".challenge-page").count(), 0);
+  const fractionLabels = section => page.locator(section + " .math-fraction").evaluateAll(
+    fractions => fractions.map(node => node.getAttribute("aria-label"))
+  );
+  assert.deepEqual(await fractionLabels(".answer-page"), ["3分之8", "3分之14"]);
+  assert.deepEqual(await fractionLabels(".challenge-answer-page"), Array(9).fill("3分之7"));
   assert.doesNotMatch(await page.locator("#workbook-pages").textContent(), /[가-힣]/);
   await page.reload();
+  await waitForWorkbookLocale(page, "zh-Hans");
   assert.equal(await unit.inputValue(), selected);
   assert.equal(await edition.inputValue(), "teacher");
   assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
@@ -508,11 +541,14 @@ test("each US math workbook has three languages in both print editions", async f
   page.on("pageerror", function (error) { errors.push(error.message); });
   for (const [name, sheets] of Object.entries(books)) {
     await page.goto(base + "/" + name + "-workbook.html?study=1&studyGrade=7&locale=ko&view=practice");
+    await page.locator("#workbook-pages .lesson-page").first().waitFor({ state: "attached" });
     assert.equal(await page.locator(".print-page").count(), sheets, name);
+    assert.equal(await page.locator(".workbook-challenge-link").count(), 0, name);
     for (const edition of ["student", "teacher"]) {
       await page.locator("#edition-select").selectOption(edition);
       for (const locale of ["en", "zh-Hans", "ko"]) {
         await page.locator('[data-boarding-language-buttons] [data-locale="' + locale + '"]').click();
+        await waitForWorkbookLocale(page, locale);
         const printable = await page.locator("#workbook-pages").textContent();
         assert.equal(await page.locator("html").getAttribute("lang"), locale);
         if (locale === "ko") assert.match(printable, /[가-힣]/);
@@ -523,6 +559,10 @@ test("each US math workbook has three languages in both print editions", async f
           assert.deepEqual([...new Set(korean)], [], [name, edition, locale].join(" "));
         }
         assert.equal(await page.locator(".print-page").count(), sheets);
+        const lessons = await page.locator(".lesson-page").count();
+        assert.ok(lessons > 0);
+        assert.equal(await page.locator(".practice-page").count(), edition === "student" ? lessons : 0);
+        assert.equal(await page.locator(".answer-page").count(), edition === "teacher" ? lessons : 0);
         assert.match(await page.locator("#study-return-link").getAttribute("href"), new RegExp("locale=" + locale));
       }
     }
@@ -536,7 +576,7 @@ test("saved question notes join My Study without copying note text; queue edits 
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(base + "/boarding-roadmap.html?grade=8");
+  await page.goto(base + "/boarding-roadmap.html?grade=8#my-study");
   await page.locator('[id="study-add-7.NS.A"]').click();
   await page.evaluate(function () {
     return GFIELDPaperStudyState.create(localStorage, GFIELDAMCOriginalPaperLibrary, GFIELDAMCOriginalAnswerKeyReference)
@@ -679,7 +719,7 @@ test("the four Grade 6 concept workbooks are available through the SASMO topic p
   page.on("pageerror", error => errors.push(error.message));
   const clusters = ["contest-alternating-row-numbering", "contest-decimal-rounding-boundaries", "contest-exposed-cube-faces", "contest-balance-weight-differences"];
   try {
-    await page.goto(base + "/boarding-roadmap.html?grade=6");
+    await page.goto(base + "/boarding-roadmap.html?grade=6#my-study");
     await page.locator("#my-study").waitFor({ state: "visible" });
     await page.locator("#study-filter-kind-topic").check();
     await page.locator("#study-filter-program-sasmo").check();

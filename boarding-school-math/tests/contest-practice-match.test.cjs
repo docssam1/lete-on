@@ -394,14 +394,19 @@ for (const [program, form] of [['amc8', ''], ['amc10', 'A'], ['amc12', 'B'], ['a
   });
 }
 
-async function checkLandscapePractice(drawing, prompt, answer, submit){
+async function checkLandscapePractice(drawing, prompt, answer, submit, layout){
   const [art, text, field, button] = await Promise.all(
     [drawing, prompt, answer, submit].map(locator => locator.boundingBox())
   );
   for(const box of [art,text,field,button]){
     assert.ok(box&&box.y>=0&&box.y+box.height<=390,JSON.stringify(box));
   }
-  assert.ok(art.x+art.width<=text.x&&text.y+text.height<=field.y);
+  if(layout==='tutor'){
+    assert.ok(text.y+text.height<=art.y,'the practice prompt sits above its drawing');
+    assert.ok(Math.max(art.x+art.width,text.x+text.width)<=field.x,'answer controls are to the right of both');
+  }else{
+    assert.ok(art.x+art.width<=text.x&&text.y+text.height<=field.y);
+  }
   assert.ok(field.height>=44&&button.height>=44);
 }
 
@@ -425,7 +430,7 @@ test('the updated 2022 AIME II trapezoid practice keeps old work and shares new 
     assert.match(await prompt.textContent(),/√313/);
     const drawing=d.locator('#tutor-stage .tutor-practice-figure svg[role=img]');
     assert.equal(await drawing.count(),1);
-    await checkLandscapePractice(drawing,prompt,d.locator('.tutor-answer input'),d.locator('.tutor-answer button[type=submit]'));
+    await checkLandscapePractice(drawing,prompt,d.locator('.tutor-answer input'),d.locator('.tutor-answer button[type=submit]'),'tutor');
     await d.locator('[data-action=askMode]').click();
   }
 

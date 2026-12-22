@@ -318,6 +318,7 @@
     const another = make("button", t("newVariant"), { type: "button", class: "kmo-button kmo-bank-next" });
     bankHeader.append(bankLabel, another);
     const generatedStem = make("p", "", { class: "kmo-bank-stem" });
+    const variantFigure = make("canvas", "", { width: "640", height: "320", class: "variant-figure", role: "img" });
     const generatedIndex = make("span", "", { class: "kmo-bank-index" });
     let variantSeed = 0;
     try { variantSeed = Math.max(0, Number(localStorage.getItem("gfield-kmo-bank-" + id)) || 0); } catch {}
@@ -325,6 +326,11 @@
     function renderVariant() {
       variant = window.GFIELDKMOBank.generate(id, variantSeed, locale);
       generatedStem.textContent = variant.stem;
+      variantFigure.hidden = !variant.diagram;
+      if (variant.diagram) {
+        variantFigure.setAttribute("aria-label", variant.stem);
+        drawVariant(variantFigure, variant.diagram, false);
+      }
       generatedIndex.textContent = "#" + (variantSeed + 1);
       answer.value = "";
       feedback.textContent = "";
@@ -350,8 +356,12 @@
       feedback.textContent = t(correct ? "checkedRight" : "checkedWrong");
       feedback.dataset.correct = String(correct);
       if (correct) reason.open = true;
+      if (variant.diagram) drawVariant(variantFigure, variant.diagram, correct || reason.open);
     });
-    similar.append(prompt, bankHeader, generatedIndex, generatedStem, answerForm, feedback, reason);
+    reason.addEventListener("toggle", () => {
+      if (variant.diagram) drawVariant(variantFigure, variant.diagram, reason.open || feedback.dataset.correct === "true");
+    });
+    similar.append(prompt, bankHeader, generatedIndex, generatedStem, variantFigure, answerForm, feedback, reason);
 
     const spread = make("div", "", { class: "kmo-board-spread" });
     spread.append(proof, board);
@@ -368,6 +378,72 @@
     }
     renderVariant();
     update();
+  }
+
+  // The original worked example and a generated practice item can have different givens.
+  function drawVariant(canvas, d, reveal) {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ink = "#163764", blue = "#1a61bc", red = "#b23d23";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.font = "600 24px system-ui";
+    const line = (color, ...points) => {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.stroke();
+    };
+    const text = (s, x, y) => { ctx.fillStyle = ink; ctx.fillText(s, x, y); };
+    const dot = ([x,y], label, ox, oy) => {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(x,y,5,0,2*Math.PI);
+      ctx.fill();
+      text(label,x+ox,y+oy);
+    };
+    if (d.kind === "coordinateSlope") {
+      const { dx, dy, ell } = d;
+      const a=[106,259], b=[528,43], c=[106,259-216*ell/dy], e=[106+422/dx,259];
+      line("#9aafc2",[106,16],a,[590,259]);
+      line(blue,a,b);
+      line(red,c,e);
+      if (reveal) {
+        ctx.setLineDash([7,6]);
+        line(blue,a,[528,259],b);
+        line(red,c,a,e);
+        ctx.setLineDash([]);
+      }
+      dot(a,"A",-30,32); dot(b,"B",9,0); dot(c,"C",-30,0); dot(e,"D",-8,32);
+    } else if (d.kind === "gridRectangles") {
+      const size=Math.min(255/d.rows,545/d.cols), x=(640-size*d.cols)/2, y=(320-size*d.rows)/2;
+      for (let i=0;i<=d.rows;i++) line(ink,[x,y+i*size],[640-x,y+i*size]);
+      for (let j=0;j<=d.cols;j++) line(ink,[x+j*size,y],[x+j*size,320-y]);
+      if (reveal) {
+        ctx.lineWidth=6;
+        line(blue,[x,y],[x+2*size,y],[x+2*size,y+size],[x,y+size],[x,y]);
+        ctx.lineWidth=3;
+      }
+    } else if (d.kind === "trapezoidMidsegment") {
+      const scale=245/Math.max(d.a,d.b), h=d.a*scale, k=d.b*scale;
+      line(ink,[320-h,55],[320+h,55],[320+k,255],[320-k,255],[320-h,55]);
+      text(String(d.a),310,39); text(String(d.b),310,288);
+      const left=[320-(h+k)/2,155], right=[320+(h+k)/2,155];
+      line(reveal?red:blue,left,right);
+      dot(left,"M",-34,5); dot(right,"N",14,5);
+    } else if (d.kind === "altitudeCoordinate") {
+      const {u,v}=d, scale=Math.min(250/u,205/v);
+      const a=[320-u*scale,260], b=[320+u*scale,260], c=[320,260-v*scale];
+      line(ink,a,b,c,a);
+      dot(a,"A",-16,32);dot(b,"B",-8,32);dot(c,"C",-8,-10);
+      if (reveal) {
+        const rise=Math.min(233,u*u/v*scale);
+        line(red,a,[a[0]+rise*v/u,260-rise]);
+        ctx.setLineDash([6,6]);
+        line(blue,[320,30],[320,260]);
+        ctx.setLineDash([]);
+      }
+    }
   }
 
   function drawConcept(canvas, sketch, step, paired = false) {

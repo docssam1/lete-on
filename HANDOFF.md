@@ -1,3 +1,11 @@
+### 2026-12-22 · 보딩스쿨과 안쌤 학습 화면 검수 16건
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 OpenAI Codex(GPT-6)가 보딩 14건과 안쌤 2건을 분담해 수정하고 통합 검수했다. UI/UX Pro Max와 지필드 디자인 기준을 참고했다. 요청에 따라 Mac Hermes의 OpenAI API `gpt-6-luna`가 마지막 검토와 시험·판서 검사의 WebKit 선택 코드를 작성했고 Codex가 대조·적용했다.
+- 보딩은 새 시험과 이어 풀기를 나누고 초기화·부분 제출 확인을 추가했다. 2023 AMC 8의 1번과 24번만 응답했을 때 제출 결과와 이력에서 답안 2/25, 정답 1, 오답 1, 미응답 23을 확인했다. 질문 도우미의 회차별 위치 복원, 회전 뒤 그림과 현재 풀이 배치, 유사문제와 오답 연결을 확인했다.
+- 학년 주소는 성장 지도로, KMO의 회차 선택은 기출 화면으로 연결된다. AMC 8 최근 8회 일정과 원본 언어를 선택 전에 안내한다. 홈의 순서 편집, 유형 연습, 교재실과 온라인 학습을 정리하고 다른 네 과정의 수업 진입 오류도 고쳤다. 한국어·영어·싱가포르 중국어 교재 PDF 경로 84개를 대조했다. 번역 원고·기출·교재 PDF 자체는 바꾸지 않았다.
+- 안쌤 경시사고력은 별도 저장소 `anssaem-geometry-advisor`의 `15efbea`와 `d07768a`로 배포했다. 미채점, 모두 정답, 한 문제 오답을 구분한다. 가로 판서와 채점 흐름을 운영 주소에서 320·390·844·1280px, Chromium·WebKit으로 확인했다.
+- 보딩은 Chromium 402건 통과 후 568×320 영어·중국어 검사를 추가했다. 최종 판서 24건, WebKit 선별 31건 통과. `boarding-school-math/tests` 안의 `boarding-navigation-browser`, `competition-paper-review-browser`, `tutor-landscape`는 `GFIELD_NAV_QA_ENGINE=webkit` 설정을 지원한다. 운영 배포 후 `GFIELD_NAV_QA_BASE`로 화면 경로를 다시 확인한다. 휴대폰 실기기와 카카오톡 인앱 브라우저는 미확인이다.
+
 ### 2026-12-22 · 모의고사 진단지와 오답 학습 연결
 
 - Mac 외장 작업본 `codex/diagnostic-similar-fractions-20261222`에서 OpenAI Codex(GPT-6)가 학생 화면, 학습 도우미, 수식, 배포 파일 구성을 나눠 구현하고 통합 검수했다. frontend-design, ui-ux-pro-max 및 지필드 디자인 시스템을 참고했다.

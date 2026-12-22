@@ -641,7 +641,7 @@
   placeQueue();
   function showView() {
     const hash = location.hash;
-    const home = !hash || ["#my-study", "#study-add"].includes(hash);
+    const home = ["#my-study", "#study-add"].includes(hash);
     const contests = hash === "#study-contests";
     $("my-study").hidden = !home;
     $("study-contests").hidden = !contests;

@@ -16,6 +16,33 @@
   const figure=(label,content)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" role="img" aria-label="'+label+'" style="display:block;width:100%;max-width:440px;height:auto;background:#fff;font:14px system-ui,sans-serif"><title>'+label+'</title>'+content+'</svg>';
   const label=(x,y,t,color='#223947',size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'">'+t+'</text>';
   const line=(x,y,X,Y,c='#99a9ae',th=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+th+'"/>';
+  function rectangleLines(lang,worked){
+    const X=x=>36+20*x,Y=y=>192-20*y;
+    let grid='',marks='';
+    for(let x=0;x<=14;x++){
+      grid+=line(X(x),Y(0),X(x),Y(9),x?'#d7dfe9':'#263b52',x?1:2);
+      if(x%2===0)marks+=label(X(x),Y(0)+20,x);
+    }
+    for(let y=0;y<=9;y++){
+      grid+=line(X(0),Y(y),X(14),Y(y),y?'#d7dfe9':'#263b52',y?1:2);
+      if(y&&y%2===0)marks+=label(X(0)-16,Y(y)+5,y);
+    }
+    marks+=label(X(14)+15,Y(0)+4,'x')+label(X(0)-16,Y(9)+3,'y');
+    marks+='<rect x="'+X(8)+'" y="'+Y(5)+'" width="80" height="60" fill="#dbeafe" fill-opacity=".65" stroke="#294975" stroke-width="2.5"/>';
+    // Show only the given pairs before solving. The extensions and boundary points belong to the worked solution.
+    for(const [b,m,color] of [[1,.5,'#086758'],[8,-.5,'#a34218']]){
+      const end=worked?14:4;
+      marks+=line(X(0),Y(b),X(end),Y(b+m*end),color,2.5);
+      for(const x of [0,4])marks+='<circle cx="'+X(x)+'" cy="'+Y(b+m*x)+'" r="4.5" fill="'+color+'" stroke="white"/>';
+    }
+    if(worked)for(const [x,y] of [[8,5],[8,4],[12,2]]){
+      marks+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="6" fill="white" stroke="#bd2435" stroke-width="3"/>';
+    }
+    const title=worked
+      ?trio('두 직선과 직사각형의 둘레가 만나는 점','Intersections of the two lines with the rectangle boundary','两条直线与长方形边界的交点')
+      :trio('좌표평면 위의 직사각형과 두 직선이 지나는 두 쌍의 점','The rectangle and the two pairs of given points on the coordinate plane','坐标平面上的长方形和已知的两对点');
+    return figure(title[locale(lang)],grid+marks);
+  }
   function fold(lang){ const l=locale(lang);
     return figure(trio('접은 종이에서 만나는 두 접힌 선과 자르는 선','Two folded edges meeting at the cut corner','两条折边和剪切线')[l],
       '<rect x="88" y="32" width="160" height="160" fill="#f1faf8" stroke="#556d77" stroke-width="2"/>'+
@@ -94,7 +121,7 @@
       trio('0을 밑에 놓을 때와 지수에 놓을 때를 나누어 보세요.','Compare using 0 as a base with using it as an exponent.','分别考虑 0 作底数和作指数的情况。'),
       trio('0을 밑에 놓으면 곱은 0이에요. 지수에 놓으면 그 거듭제곱은 1이므로 다른 쪽을 최대화해요. 밑이 2, 3, 4일 때 가능한 최댓값은 차례로 2⁴ = 16, 3⁴ = 81, 4³ = 64예요. 따라서 3⁴ × 2⁰ = 81이 가장 커요.','A zero base gives a product of 0. A zero exponent gives a factor of 1. For the remaining power, the greatest possible values with bases 2, 3 and 4 are respectively 2⁴ = 16, 3⁴ = 81 and 4³ = 64. Thus 3⁴ × 2⁰ = 81 is maximal.','若 0 作底数，乘积为 0。若 0 作指数，这一项等于 1，只需让另一项尽量大。另一项以 2、3、4 为底数时，能取到的最大值分别是 2⁴ = 16、3⁴ = 81、4³ = 64。最大乘积是 3⁴ × 2⁰ = 81。')),
     7: {
-      direct: true, answer: '3',
+      direct: true, answer: '3', draw: rectangleLines,
       version: {
         ko: {
           prompt: '좌표평면에서 네 변이 좌표축과 평행한 직사각형의 마주 보는 두 꼭짓점은 (8, 2)와 (12, 5)예요. 한 직선은 (0, 1)과 (4, 3)을 지나고, 다른 직선은 (0, 8)과 (4, 6)을 지나요. 직사각형의 둘레 위에 있으면서 두 직선 중 적어도 하나에 속하는 점은 모두 몇 개인가요?',

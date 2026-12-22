@@ -416,6 +416,26 @@
     if (!boardLink.hidden) setKangarooBoardLink(boardLink, 1, kangarooReviewLocale());
     renderKangarooKeyControls();
   }
+  function inLanguage(ko, en, zh) {
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    return locale.startsWith("en") ? en : locale.startsWith("zh") ? zh : ko;
+  }
+  function syncPaperHeading() {
+    const program = selectedFormat()?.id;
+    if (!paperLibrary?.archiveFor(program)) return;
+    const years = paperLibrary.studyYearsFor(program);
+    const recent = years.includes(Number($("archive-year").value));
+    const single = program === "amc8";
+    setText("paper-choice-title", !recent ? inLanguage("연도별 기출", "Papers by year", "历年试卷")
+      : single ? inLanguage(`최근 ${years.length}회 기출`, `Last ${years.length} contests`, `最近${years.length}届试题`)
+      : inLanguage(`최근 ${years.length}개년 기출`, `Past ${years.length} years`, `近${years.length}年试题`));
+    setText("paper-choice-language", inLanguage("원본 시험지 · 영어", "Original paper · English", "原版试卷 · 英文"));
+    $("paper-choice-schedule").hidden = !single || !years.includes(2020);
+    setText("paper-choice-schedule", inLanguage(
+      "일정 변경으로 2020년 11월 다음 시험은 2022년 1월에 열렸어요.",
+      "The schedule changed. The next AMC 8 after November 2020 was in January 2022.",
+      "因考试日期调整，2020年11月之后的下一届 AMC 8 于2022年1月举行。"));
+  }
   function renderOfficialPaperSources(format) {
     renderKangarooPaperSources(format);
     const section = $("official-paper-sources");
@@ -433,6 +453,7 @@
       const requestedYear = Number(params.get("year"));
       yearSelect.value = archive.years.includes(requestedYear) ? String(requestedYear) : String(archive.years[0]);
       const syncArchiveActions = function () {
+        syncPaperHeading();
         const year = Number(yearSelect.value);
         const form = formSelect.value;
         const label = paperLibrary.paperTitle(format.id, year, form);
@@ -664,6 +685,9 @@
     const locale = window.GFIELDContentI18n?.current();
     if (locale === archiveLabelLocale) return;
     archiveLabelLocale = locale;
+    syncPaperHeading();
+    if (lastDiagnostic) renderReportIntro(lastDiagnostic);
+    savedSummaries.forEach(syncResponseSummary);
     const format = selectedFormat();
     if (format && paperLibrary?.archiveFor(format.id)) syncArchiveLabels(format);
     renderKangarooPaperSources(format);
@@ -1224,12 +1248,48 @@
     $("history-export").disabled = scoreHistory.length === 0;
     $("history-clear").disabled = scoreHistory.length === 0;
   }
+  // An unanswered question has been graded, but it is not an attempted question.
+  // Use the same counts for a live result and for earlier saved summaries.
+  function responseSummary(counts, itemCount, voided) {
+    const { correct, wrong, blank, unmarked } = counts;
+    const attempted = correct + wrong;
+    const answers = attempted + "/" + (itemCount - voided);
+    const parts = [
+      inLanguage("답안 " + answers, "Answered " + answers, "已作答 " + answers),
+      inLanguage("정답 " + correct, "Correct " + correct, "答对 " + correct),
+      inLanguage("오답 " + wrong, "Incorrect " + wrong, "答错 " + wrong),
+      inLanguage("미응답 " + blank, "Unanswered " + blank, "未作答 " + blank)
+    ];
+    if (unmarked) parts.push(inLanguage("미채점 " + unmarked, "Ungraded " + unmarked, "未评分 " + unmarked));
+    if (voided) parts.push(inLanguage("무효 " + voided, "Voided " + voided, "作废 " + voided));
+    return parts.join(" · ");
+  }
+  function renderReportIntro(result) {
+    const text = responseSummary(result.counts, result.itemCount, result.voidedCount);
+    const label = $("review-paper-label");
+    const memo = label.value.trim();
+    setText("report-intro", memo && memo !== label.dataset.archiveDefault ? text + " · " + memo : text);
+  }
+  const savedSummaries = new Map();
+  function syncResponseSummary(record, node) {
+    const { summary, grade, officialPercentile } = record;
+    const total = summary.itemCount - (summary.voided || 0);
+    const { domainClassified } = summary;
+    node.querySelector("[data-response-summary]").textContent = responseSummary(summary, summary.itemCount, summary.voided || 0);
+    const notes = [];
+    if (domainClassified < total) notes.push(inLanguage(
+      `영역 분류 ${domainClassified}문항`, `Classified by topic: ${domainClassified}`, `已按知识点分类 ${domainClassified} 题`));
+    if (officialPercentile != null) notes.push(inLanguage(
+      `성적표 Grade ${grade} 전국 백분위 ${officialPercentile}%`, `Grade ${grade} national percentile: ${officialPercentile}%`, `${grade} 年级全国百分位：${officialPercentile}%`));
+    node.querySelector("[data-response-note]").textContent = notes.length ? " · " + notes.join(" · ") : "";
+  }
   function renderSavedDiagnosticHistory() {
     const section = $("saved-diagnostic-history");
     const host = $("saved-diagnostic-list");
     if (!localRecords) { section.hidden = true; return; }
     const history = localRecords.storage.loadCompetitionDiagnosticHistory();
     section.hidden = history.length === 0;
+    savedSummaries.clear();
     host.replaceChildren();
     history.forEach(function (record) {
       const card = document.createElement("article"); card.className = "saved-diagnostic-entry";
@@ -1239,9 +1299,15 @@
       const date = document.createElement("time"); date.textContent = `응시 날짜 · ${record.examDate || "날짜 미입력"}`; if (record.examDate) date.dateTime = record.examDate;
       heading.append(title, date);
       const meta = document.createElement("p");
-      const gradableCount = record.summary.itemCount - (record.programId === "kangaroo" ? record.summary.voided || 0 : 0);
-      const completion = record.summary.unmarked ? `일부 입력 ${gradableCount - record.summary.unmarked}/${gradableCount} · ` : `전체 입력 ${gradableCount}/${gradableCount} · `;
-      meta.textContent = `${completion}정답 ${record.summary.correct} · 오답 ${record.summary.wrong} · 미응답 ${record.summary.blank} · 표시 안 함 ${record.summary.unmarked} · 영역 분류 ${record.summary.domainClassified}/${gradableCount}${record.officialPercentile == null ? "" : ` · 성적표 Grade ${record.grade} 전국 백분위 ${record.officialPercentile}%`}`;
+      const summary = document.createElement("span");
+      summary.dataset.contentOriginal = "";
+      summary.dataset.responseSummary = "";
+      const note = document.createElement("span");
+      note.dataset.contentOriginal = "";
+      note.dataset.responseNote = "";
+      meta.append(summary, note);
+      savedSummaries.set(meta, record);
+      syncResponseSummary(record, meta);
       const savedPaper = record.paper;
       const archived = savedPaper && record.programId === "kangaroo" ? kangarooLibrary?.paperFor(record.grade, savedPaper.year) : null;
       const defaultNames = archived ? [archived.title, ...Object.values(kangarooCopy).map(copy => {
@@ -1456,8 +1522,7 @@
     const reportTitle = kangarooPaper ? kangarooPaperTitle(kangarooPaper)
       : paperLibrary?.paperTitle(selectedFormat().id, selectedYear, selectedForm) || selectedFormat().title;
     setText("report-title", `${reportTitle} · ${result.complete ? "전체 결과" : "입력한 결과"}`);
-    const historicalName = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear} · ` : "";
-    setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount - result.voidedCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다.${result.voidedCount ? ` 무효 ${result.voidedCount}문항은 분석에서 제외했습니다.` : ""} ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
+    renderReportIntro(result);
     renderAnswerKeyNote(autoGradeSummary, Boolean(kangarooPaper));
 
     $("score-estimate").hidden = !result.scoreEstimate;
@@ -2288,7 +2353,8 @@
     if (!$("save-diagnostic").disabled) $("diagnostic-save-status").textContent = "";
     document.querySelector(".review-report").hidden = false;
     document.querySelector(".review-layout").classList.remove("is-empty");
-    $("report-title").focus();
+    $("report-title").focus({ preventScroll: true });
+    $("report-title").scrollIntoView({ block: "start" });
     document.dispatchEvent(new CustomEvent("gfield:paper-study-result", { detail: { complete: Boolean(result.complete && lastAutoGradeSummary && (result.attempted > 0 || window.GFIELDOriginalPaperExam && window.GFIELDOriginalPaperExam.isSubmitted())), score: result.complete && result.scoreEstimate ? { points: result.scoreEstimate.points, max: result.scoreEstimate.max } : null } }));
   }
   const countRangeCopy = {
@@ -2689,6 +2755,14 @@
       "成绩和需复习的题号已保存在此设备。"
     ];
   }
+  document.addEventListener("gfield:original-exam-started", function () {
+    // Continuing an attempt must keep the answer fields and their tab draft.
+    lastAutoGradeSummary = null;
+    lastAutoGradeScope = null;
+    clearAutomaticMarks();
+    updateProgress();
+    resetReport();
+  });
   document.addEventListener("gfield:paper-answers-restored", function () { syncChoiceButtons(); updateProgress(); });
   $("review-exam-date").addEventListener("change", function () { if (!document.querySelector(".review-report").hidden) refreshScoreOverview(); });
   function changeReviewGrade(nextGrade) {

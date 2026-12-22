@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 let server,browser,base;test.before(async()=>{const root=path.resolve(__dirname,'..');server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;const file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({headless:true,executablePath:process.env.GFIELD_CHROME_EXECUTABLE});});test.after(async()=>{await browser.close();await new Promise(r=>server.close(r));});
 test('available course units open their real workbook and preserve explicit study completion',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/us-math.html',{waitUntil:'networkidle'});
- assert.equal(await page.locator('[data-course]').count(),5);assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.us-unit').count(),4);assert.equal(await page.locator('a[data-course-diagnostic]').count(),3);assert.equal(await page.locator('[data-course-lecture]').isDisabled(),true);
+ assert.equal(await page.locator('[data-course]').count(),5);assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.us-unit').count(),4);assert.equal(await page.locator('a[data-course-diagnostic]').count(),4);assert.equal(await page.locator('[data-course-lecture]').isDisabled(),true);
  const unit=page.locator('.us-unit').first(),unitId=await unit.getAttribute('data-unit');await unit.locator('a').click();assert.equal(new URL(page.url()).pathname,'/prealgebra-workbook.html');assert.equal(new URL(page.url()).searchParams.get('unit'),unitId);await page.goBack({waitUntil:'networkidle'});
  assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'started');await page.locator('.us-unit').first().getByRole('button').click();assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');const colour=await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor),colour);
  await page.locator('[data-course="algebra-2"]').click();assert.equal(await page.locator('[data-course-diagnostic]').getAttribute('href'),base+'/us-math-check.html?course=algebra-2&locale=ko');assert.equal(await page.locator('.us-unit').count(),5);assert.deepEqual(errors,[]);await page.close();
@@ -15,7 +15,7 @@ test('course buttons, ready/pending actions and progress remain readable in all 
 test('the US curriculum preserves the selected language in the workbook and the unit diagnostic', async () => {
  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
  await page.goto(base + '/us-math.html?locale=zh-Hans&course=pre-algebra');
- await page.locator('[data-course-diagnostic]').last().click();
+ await page.locator('[data-course-diagnostic][href*="grade7-rp-a"]').click();
  await page.waitForURL(/grade7-rp-a-mock-exam/);
  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans');
  await page.goBack();
@@ -154,7 +154,7 @@ test('student workbook practice reveals translated worked solutions and keeps th
   url.hash = 'lesson-' + firstUnit.id + '-1';
   await page.goto(url.href, { waitUntil: 'networkidle' });
   const concept = page.locator('.lesson-page').first();
-  const practiceLink = concept.locator('.workbook-practice-link');
+  const practiceLink = concept.locator('.workbook-practice-link:not(.workbook-challenge-link)');
   assert.equal(await practiceLink.innerText(), '연습문제 풀기');
   const originalHash = new URL(page.url()).hash;
   await practiceLink.click();

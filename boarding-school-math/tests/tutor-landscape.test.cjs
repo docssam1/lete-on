@@ -2,7 +2,8 @@
 const {before,after,test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), http=require('node:http'), path=require('node:path');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const engine=process.env.GFIELD_NAV_QA_ENGINE==='webkit'?webkit:chromium;
 let browser,server,base=process.env.GFIELD_TUTOR_BASE_URL;
 before(async()=>{
   if(!base){
@@ -15,7 +16,7 @@ before(async()=>{
     });
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
   }
-  browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
+  browser=await engine.launch(engine===chromium?{executablePath:process.env.GFIELD_CHROME_EXECUTABLE}:{});
 });
 after(async()=>{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}});
 function pageFor(t){
@@ -226,6 +227,7 @@ async function coreInView(locator,{minHeight=1}={}){
     const r=e.getBoundingClientRect();let left=0,top=0,right=innerWidth,bottom=innerHeight;
     for(let a=e.parentElement;a;a=a.parentElement){
       const s=getComputedStyle(a),q=a.getBoundingClientRect();
+      if(s.display==='contents')continue; // Portrait workspace has no box to clip its children.
       if(/auto|scroll|hidden|clip/.test(s.overflowY)){top=Math.max(top,q.top+a.clientTop);bottom=Math.min(bottom,q.top+a.clientTop+a.clientHeight);}
       if(/auto|scroll|hidden|clip/.test(s.overflowX)){left=Math.max(left,q.left+a.clientLeft);right=Math.min(right,q.left+a.clientLeft+a.clientWidth);}
     }
@@ -235,7 +237,7 @@ async function coreInView(locator,{minHeight=1}={}){
   assert.ok(m.width>0&&m.height>=minHeight&&m.x>=m.left-2&&m.right<=m.clipRight+2&&m.y>=m.top-2,message);
   assert.ok(m.bottom<=m.clipBottom+2,message);
 }
-for(const [locale,w,h] of [['ko',768,392],['en',768,392],['zh-Hans',768,392],['ko',568,320],['ko',844,390],['ko',1280,656]]){
+for(const [locale,w,h] of [['ko',768,392],['en',768,392],['zh-Hans',768,392],['ko',568,320],['en',568,320],['zh-Hans',568,320],['ko',844,390],['ko',1280,656]]){
   test('entire Q7 diagram, step text and controls share one landscape viewport '+[locale,w,h],async t=>{
     const p=await pageFor(t);await resize(p,{width:w,height:h});
     await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale='+locale+'#amc8-2023-q7',{waitUntil:'domcontentloaded'});
@@ -287,3 +289,82 @@ test('all eight AMC 8 years open their own multilingual practice and return to t
     assert.equal(await d.locator('.tutor-current-text[aria-current=step]').innerText(),step,year+' '+locale+' returns to the same step');
   }
 });
+
+for(const locale of ['ko','en','zh-Hans']){
+  test('Q25 resumes its visible step and Q7 keeps its practice on the stage in '+locale,async t=>{
+    const p=await pageFor(t);
+    const errors=[];
+    p.on('pageerror',error=>errors.push(error.message));
+    const route=base+'/competition-paper-review.html?grade=7&program=amc8&locale='+locale+'&year=';
+    await p.goto(route+'2023',{waitUntil:'domcontentloaded'});
+    const tutor=p.locator('#paper-tutor[open]');
+    const next=tutor.locator('[data-action=next]');
+    const current=tutor.locator('.tutor-current-text');
+    await resize(p,{width:844,height:390});
+    await p.locator('#paper-tutor-open').click();
+    await tutor.locator('[data-number="25"]').click();
+    await next.click();
+    await tutor.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+    const explanation=await current.innerText();
+    await resize(p,{width:390,height:844});
+    await coreInView(current);
+    await coreInView(tutor.locator('.tutor-motion svg').first());
+    const close=tutor.locator('#tutor-close');
+    for(const width of [390,320]){
+      await resize(p,{width,height:width===390?844:640});
+      await close.click();
+      await p.locator('#paper-tutor-open').click();
+      assert.equal(await tutor.locator('.tutor-numbers [aria-current=true]').getAttribute('data-number'),'25');
+      assert.equal(await current.innerText(),explanation);
+      // Fixed controls must be fully visible and hit-testable without scrolling to them.
+      for(const control of [next,tutor.locator('[data-action=prev]')]){
+        assert.ok(await control.evaluate(el=>{
+          const b=el.getBoundingClientRect();
+          return b.top>=0&&b.bottom<=innerHeight&&b.height>=44&&document.elementFromPoint(b.x+b.width/2,b.y+22)===el;
+        }));
+      }
+    }
+    await close.click();
+    await p.goto(route+'2025',{waitUntil:'domcontentloaded'});
+    await p.locator('#paper-tutor-open').click();
+    assert.equal(await tutor.locator('.tutor-numbers [aria-current=true]').getAttribute('data-number'),'1');
+    assert.equal(await current.count(),0);
+    await p.goto(route+'2023',{waitUntil:'domcontentloaded'});
+    await p.locator('#paper-tutor-open').click();
+    assert.equal(await current.innerText(),explanation);
+    await resize(p,{width:844,height:390});
+    await tutor.locator('[data-number="7"]').click();
+    await next.click();
+    const q7=await current.innerText();
+    await tutor.locator('[data-action=practice]').click();
+    const prompt=tutor.locator('#tutor-stage .tutor-prompt');
+    const chart=tutor.locator('#tutor-stage .tutor-practice-figure svg');
+    const answer=tutor.locator('#tutor-board .tutor-answer input');
+    await coreInView(prompt);
+    await coreInView(chart);
+    await coreInView(answer);
+    assert.equal(await tutor.locator('#tutor-board .tutor-prompt').count(),0);
+    assert.equal(await chart.locator('circle').count(),4,'only the four supplied points');
+    assert.ok((await prompt.boundingBox()).x<(await answer.boundingBox()).x);
+    await tutor.locator('[data-action=hint]').click();
+    assert.equal(await chart.locator('circle').count(),4);
+    await answer.fill('3');
+    await tutor.locator('[data-action=grade]').click();
+    assert.equal(await chart.locator('circle').count(),7,'the three boundary contacts appear only with the working');
+    await tutor.locator('[data-action=askMode]').click();
+    assert.equal(await current.innerText(),q7);
+    assert.equal(await tutor.locator('.tutor-motion').getAttribute('data-stage'),'1');
+    await tutor.locator('[data-number="1"]').click();
+    await tutor.locator('[data-action=practice]').click();
+    await coreInView(prompt);
+    assert.equal(await chart.count(),0,'a text-only exercise does not reuse another diagram');
+    await close.click();
+    await p.locator('[data-field="answer"][data-question="24"]').selectOption('A',{force:true});
+    await p.locator('#apply-answer-key').click();
+    await p.locator('.review-form-actions button[type="submit"]').click();
+    await p.locator('[data-open-tutor="23"]').click();
+    assert.equal(await tutor.locator('[aria-current=true]').getAttribute('data-number'),'23','a report link takes priority over a saved position');
+    assert.equal(await current.count(),0);
+    assert.deepEqual(errors,[]);
+  });
+}

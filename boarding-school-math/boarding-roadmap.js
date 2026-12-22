@@ -66,13 +66,26 @@
         activate(link.dataset.roadmapTarget);
       });
     });
-    if (!("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(function (entries) {
-      const visible = entries.filter(function (entry) { return entry.isIntersecting; })
-        .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
-      if (visible[0]) activate(visible[0].target.id);
-    }, { rootMargin: "-72px 0px -62% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75] });
-    targets.forEach(function (target) { observer.observe(target); });
+    // Use all visible sections, not only the entries that crossed a threshold.
+    const bar = links[0]?.closest("nav");
+    let pending = false;
+    function syncCurrent() {
+      pending = false;
+      const edge = Math.max(bar?.getBoundingClientRect().bottom || 0,
+        parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0) + 2;
+      const visible = targets.filter(node => node.getClientRects().length);
+      const current = visible.filter(node => node.getBoundingClientRect().top <= edge).pop() || visible[0];
+      if (current) activate(current.id);
+    }
+    function schedule() {
+      if (!pending) requestAnimationFrame(syncCurrent);
+      pending = true;
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("pageshow", schedule);
+    schedule();
   }
   function updateUrl(mode) {
     const url = new URL(location.href);
@@ -161,7 +174,7 @@
         linkList.className = "annual-plan-resource-links";
         links.map(localizedResource).forEach(function (resource) {
           const link = document.createElement("a");
-          link.href = resource.url;
+          link.href = resource.url === "./algebra1-workbook.html" ? resource.url + "?view=practice" : resource.url;
           if (/^https?:/.test(resource.url)) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";

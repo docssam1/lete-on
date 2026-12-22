@@ -1,0 +1,83 @@
+/* Shared screen controls. Book pages, diagrams, results and printed editions keep their own styles. */
+:root {
+  --ui-navy:#122b4a;
+  --ui-blue:#2056b8;
+  --ui-muted:#4d6179;
+  --ui-wash:#f1f6ff;
+  --ui-line:#d3dfef;
+  --review-accent:var(--ui-blue);
+  --review-accent-strong:#133f88;
+  --review-accent-soft:#e7efff;
+  --review-accent-tint:var(--ui-wash);
+}
+body.academy-page,body.page-library,body.algebra1-workbook-page,body.gfield-ui {
+  --academy-ink:var(--ui-navy);
+  --academy-sheet:#fff;
+  --academy-paper:#fff;
+  --academy-rule:var(--ui-line);
+  --entry-ink:var(--ui-navy);
+  --entry-plum:var(--ui-blue);
+  --entry-muted:var(--ui-muted);
+  --entry-line:var(--ui-line);
+  --entry-paper:white;
+  --study-ink:var(--ui-navy);
+  --study-purple:var(--ui-blue);
+  --study-muted:var(--ui-muted);
+  --study-rule:var(--ui-line);
+  --study-wash:var(--ui-wash);
+  --kmo-accent:var(--ui-blue);
+  --kmo-soft:var(--ui-wash);
+  color:var(--ui-navy);
+  background:#fff;
+}
+body :is(.entry-brand,.us-header .brand,.kmo-header .kmo-brand,.site-header .brand) { color:var(--ui-navy); }
+.entry-brand .entry-brand-sign::before,.entry-brand .entry-brand-sign::after { background:var(--ui-blue); }
+body :is(a,button,input,select,summary):focus-visible { outline:3px solid #2464c4; outline-offset:2px; }
+.page-boarding-roadmap :is(.boarding-header nav,.roadmap-shortcuts) a[aria-current] { color:var(--ui-blue); border-bottom-color:var(--ui-blue); }
+.page-boarding-roadmap :is(.boarding-kicker,.map-head h2,.grade-map h3,.algebra1-course h2) { color:var(--ui-navy); }
+.page-boarding-roadmap .algebra1-course-actions { flex-wrap:wrap; }
+.page-boarding-roadmap .algebra1-workbook-link { color:white; background:var(--ui-blue); }
+.page-us-math :is(.us-course-buttons, .us-header nav, .us-course-actions) :is(button,a),
+.page-us-math .us-unit a { color:var(--ui-navy); background:white; border-color:var(--ui-line); box-shadow:none; }
+.page-us-math .us-course-panel { background:#fff; border-color:var(--ui-line); }
+.page-us-math :is(.us-course-buttons, .us-header nav) button[aria-pressed="true"],
+.page-us-math .us-course-actions a[data-course-diagnostic] { background:var(--ui-blue); border-color:var(--ui-blue); color:white; box-shadow:none; }
+.page-us-math .us-course-actions button[disabled] { color:var(--ui-muted); background:#f5f7fa; }
+.page-us-math .us-unit.is-complete a { background:#eff9f6; border-color:#80ad9e; }
+.algebra1-workbook-page .revision { color:var(--ui-navy); }
+.revision header,.revision iframe,.revision .filters select,.revision .actions a { background:white; border-color:var(--ui-line); color:var(--ui-navy); }
+.revision header { border-left-color:var(--ui-blue); }
+.revision .brand,.revision .hint { color:var(--ui-muted); }
+.revision header a,#lesson-picker a { color:var(--ui-blue); text-underline-offset:3px; }
+.revision .actions a:first-child { background:var(--ui-blue); }
+#lesson-picker { padding:18px 0; max-width:100%; }
+#lesson-picker h2 { margin:0 0 12px; font:700 22px/1.6 system-ui,sans-serif; }
+#lesson-picker details { border-top:1px solid var(--ui-line); }
+#lesson-picker summary { padding:14px 0; font-weight:700; cursor:pointer; }
+#lesson-picker a { display:flex; align-items:center; gap:12px; min-height:44px; padding:6px 14px; }
+#lesson-picker .lesson-library { float:right; }
+#lesson-picker a span:first-child { flex-shrink:0; font-variant-numeric:tabular-nums; color:var(--ui-muted); }
+#lesson-picker a:hover { background:var(--ui-wash); }
+@media(max-width:600px) {
+  .page-us-math .us-header { padding:10px 12px; flex-wrap:wrap; gap:6px; }
+  .page-us-math .us-header button { padding-inline:8px; }
+  .page-us-math .us-header nav { gap:4px; }
+}
+
+
+.kmo-page .kmo-workspace-nav a:not([aria-current]) { color:var(--ui-muted); }
+.kmo-page .variant-figure { display:block; width:min(100%,460px); height:auto; margin:8px auto 18px; }
+.page-us-math .us-unit { background:white; border-color:var(--ui-line); box-shadow:none; }
+.page-us-math .us-unit.is-started,.page-us-math .us-unit.is-started a { background:var(--ui-wash); border-color:#a3bae3; }
+.page-us-math .us-unit.is-complete { background:#eff9f6; }
+.page-us-math .us-header nav { max-width:none; }
+.page-us-math .us-unit button { color:var(--ui-blue); border-color:var(--ui-line); }
+.page-us-math .us-shell :is(h1,h2) { font-family:inherit; color:var(--ui-navy); }
+.page-us-math .us-learning-flow li::after { color:var(--ui-muted); }
+#lesson-picker { width:min(100% - 32px,1000px); margin:auto; }
+.workbook-header .workbook-language button[aria-pressed="true"] { color:white; background:var(--ui-blue); }
+.workbook-header .workbook-language button[aria-pressed=false],.workbook-header a { color:var(--ui-navy); }
+@media(max-width:400px) {
+  .page-us-math .us-header nav { width:100%; justify-content:flex-start; }
+  .page-us-math .us-header button { font-size:13px; }
+}

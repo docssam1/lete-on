@@ -71,7 +71,15 @@
   };
   function misconceptionText(id){const row=misconceptionCopy[id];return row?localized(row):id;}
   function coachHint(candidate){const row=coachHintCopy[candidate.id];if(row)return localized(row);return state.locale.startsWith("en")?"Mark the given information and the target, then connect them with one verified relationship.":state.locale==="zh-Hans"?"先标出已知条件和所求量，再写出连接它们的一条关系。":"주어진 조건과 구하려는 것을 표시하고, 둘을 잇는 관계를 한 줄로 적어 보세요.";}
-  function updateUrl(){const next=new URL(location.href);next.searchParams.set("program",state.programId);next.searchParams.set("audience",state.audience);next.searchParams.set("locale",state.locale);history.replaceState(null,"",next);}
+  function updateUrl(){const next=new URL(location.href);if(next.hash.startsWith("#problem-")&&!document.getElementById(next.hash.slice(1)))next.hash="";next.searchParams.set("program",state.programId);next.searchParams.set("audience",state.audience);next.searchParams.set("locale",state.locale);history.replaceState(null,"",next);}
+  function practiceLabels(){
+    const count=currentRows().length;
+    return {
+      ko:{title:"경시 유형 연습",lede:"지필드가 만든 연습문제 "+count+"개입니다.",tried:"시도한 문제",correct:"맞힌 문제",info:"문항 안내",first:"첫 문제 풀기"},
+      en:{title:"Competition practice",lede:count+" original GFIELD practice problems.",tried:"Attempted",correct:"Correct",info:"About these problems",first:"Start practice"},
+      "zh-Hans":{title:"竞赛题型练习",lede:"共 "+count+" 道 GFIELD 原创练习题。",tried:"已作答",correct:"答对",info:"试题说明",first:"开始练习"}
+    }[contentLocale()];
+  }
   function copy(){
     if(state.locale==="en-SG"&&state.programId==="sasmo-g6"&&allowSasmoFoundationPreview)return{kicker:"INTERNAL FOUNDATION PREVIEW · PRIMARY 6",title:"Review the retired foundation set.",lede:"This local-only screen preserves the retired GFIELD-authored items for regression checks. It is not a SASMO paper, diagnosis, or workbook.",student:"Student",teacher:"Teacher",print:"Print review",solved:"Completed",correct:"Correct. Explain why the other choices do not work.",wrong:"Not yet. Recheck the conditions and try again.",answer:"Answer",misconception:"Common error",slogan:"From school mathematics to competitions",home:"Home",curriculum:"US curriculum",pastPapers:"Original paper",language:"Language / region",releaseTitle:"Local regression material",releaseCopy:"This retired GFIELD-authored set is available only on localhost or file preview. It is not a copied SASMO paper or a diagnostic source.",choose:"Choose a local review set",chooseCopy:"The SASMO-labelled foundation set remains here only for regression checks.",sourceTitle:"Scope reference",sourceLink:"Open source reference ↗",workspace:"Retired practice types",returnHome:"Return to the full learning pathway",typeCount:"10 types"};
     if(state.locale.startsWith("en"))return{kicker:"GFIELD FOUNDATION PRACTICE · GRADE 6",title:"Practice GFIELD foundation types.",lede:"Solve GFIELD-authored practice items and use the local question coach. These items are separate from original contest-paper diagnosis.",student:"Student",teacher:"Teacher",print:"Print",solved:"Solved",correct:"Correct. Explain why the other choices fail.",wrong:"Not yet. Check the conditions and try again.",answer:"Answer",misconception:"Watch for",slogan:"From concepts to competitions",home:"Home",curriculum:"US curriculum",pastPapers:"Original papers",language:"Language",releaseTitle:"GFIELD-authored foundation practice",releaseCopy:"We use only official scope and format as references. These are not copied contest questions and are not diagnostic or score-prediction evidence.",choose:"Choose a practice set",chooseCopy:"Each set is separate from the verified original-paper route.",sourceTitle:"Official scope reference",sourceLink:"Open official source ↗",workspace:"Foundation practice",returnHome:"Return to the full learning path",typeCount:"10 types"};
@@ -150,7 +158,7 @@
     boundary.textContent=c.boundary;
     status.textContent=summary.complete?c.complete:c.collecting;
     status.dataset.state=summary.complete?"complete":"collecting";
-    document.getElementById("results-jump-label").textContent=c.jump;
+    document.getElementById("results-jump-label").textContent=practiceLabels().tried;
     document.getElementById("results-jump-count").textContent=summary.attempted+" / "+summary.itemCount;
 
     if(summary.attempted===0){
@@ -162,8 +170,8 @@
     const itemRows=summary.itemEvidence.map(function(evidence){
       const item=byId.get(evidence.itemId);
       const result=resultText(evidence,c);
-      const attemptText=evidence.attempted?evidence.attemptCount+" "+c.attemptUnit:c.notTried;
-      return '<li data-item-id="'+escapeHtml(evidence.itemId)+'"><a href="#problem-'+escapeHtml(item.id)+'"><span>'+String(evidence.questionNumber).padStart(2,"0")+'</span> '+escapeHtml(text(item.typeTitle))+'</a><span class="practice-item-result">'+escapeHtml(result)+' · '+escapeHtml(attemptText)+'</span></li>';
+      const attemptText=evidence.attempted?" · "+evidence.attemptCount+" "+c.attemptUnit:"";
+      return '<li data-item-id="'+escapeHtml(evidence.itemId)+'"><a href="#problem-'+escapeHtml(item.id)+'"><span>'+String(evidence.questionNumber).padStart(2,"0")+'</span> '+escapeHtml(text(item.typeTitle))+'</a><span class="practice-item-result">'+escapeHtml(result+attemptText)+'</span></li>';
     }).join("");
     target.innerHTML='<div class="diagnostic-overview"><article><span>'+escapeHtml(c.firstAccuracy)+'</span><strong>'+summary.firstCorrect+' / '+summary.attempted+'</strong><small>'+escapeHtml(c.practiceOnly)+'</small></article><article><span>'+escapeHtml(c.eventual)+'</span><strong>'+summary.solved+' / '+summary.itemCount+'</strong><small>'+escapeHtml(summary.complete?c.complete:c.collecting)+'</small></article></div><section class="practice-response-list"><h3>'+escapeHtml(c.questionRecord)+'</h3><p>'+escapeHtml(c.coach)+'</p><ol class="practice-item-list">'+itemRows+'</ol><button type="button" id="diagnostic-reset">'+escapeHtml(c.reset)+'</button></section>';
     document.getElementById("diagnostic-reset").addEventListener("click",function(){
@@ -314,14 +322,14 @@
     title.textContent=solved.length?c.nextPrefix+" · "+text(next.typeTitle):c.studentStart;
     detail.textContent=c.studentStartCopy;
     link.href="#problem-"+next.id;
-    link.innerHTML=escapeHtml(solved.length?c.next:c.first)+' <span aria-hidden="true">↓</span>';
+    link.innerHTML=escapeHtml(solved.length?c.next:practiceLabels().first)+' <span aria-hidden="true">↓</span>';
   }
   function updateProgress(){
     const rows=currentRows();
     const count=rows.filter(function(row){return state.correct.has(row.id);}).length;
     const c=copy();
     document.getElementById("progress-label").textContent=count+" / "+rows.length;
-    document.getElementById("progress-copy").textContent=c.solved;
+    document.getElementById("progress-copy").textContent=practiceLabels().correct;
     persistStudentAttempts();
     renderGuidance();
     renderDiagnostic();
@@ -338,8 +346,13 @@
       button.tabIndex=selected?0:-1;
       button.textContent=button.dataset.audience==="student"?c.student:c.teacher;
     });
-    document.getElementById("page-title").innerHTML=state.locale==="ko"?'대회 이름이 아니라,<br><span>'+c.title+'</span>':'<span>'+c.title+'</span>';
-    document.getElementById("page-lede").textContent=c.lede;
+    const labels=practiceLabels();
+    const preview=state.programId==="sasmo-g6" && allowSasmoFoundationPreview;
+    document.getElementById("page-title").textContent=preview?c.title:labels.title;
+    document.getElementById("page-lede").textContent=preview?c.lede:labels.lede;
+    document.getElementById("practice-info").textContent=labels.info;
+    document.getElementById("release-note").open=preview||state.audience==="teacher";
+    document.getElementById("results-jump").title=diagnosticCopy().jump;
     document.getElementById("page-kicker").textContent=c.kicker;
     document.getElementById("brand-slogan").textContent=c.slogan;
     document.getElementById("print-button").textContent=c.print;
@@ -397,6 +410,12 @@
   document.getElementById("program-list").addEventListener("keydown",moveProgramTab);
   document.getElementById("locale-select").addEventListener("change",function(event){state.locale=event.target.value;render();});
   document.getElementById("print-button").addEventListener("click",function(){window.print();});
+  const header=document.querySelector(".site-header");
+  function measureHeader(){
+    document.documentElement.style.setProperty("--practice-offset", (Math.ceil(header.getBoundingClientRect().height)+14)+"px");
+  }
   restoreStudentAttempts();
   render();
+  measureHeader();
+  if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(header);
 })();

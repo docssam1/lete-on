@@ -18,7 +18,7 @@
     const chinese = locale === "zh-Hans";
     if (chinese) {
       const copy = {
-        title: "想学习什么？", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
+        title: "想学习什么？", library: "教材库", books: "教材与练习册", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
         papers: "数学竞赛", directory: "按年级或单元查找资源",
         curriculumDescription: "按年级学习数学概念，完成单元练习",
         curriculumAction: "选择单元", amcDescription: "练习 AMC 8、10 和 12 的历届试题，并查看逐步解答。",
@@ -87,6 +87,31 @@
           saved.forEach(function (id) { if (byId.has(id)) list.appendChild(byId.get(id)); });
         }
       } catch (_) {}
+      const edit = document.getElementById("entry-edit-order");
+      const hint = document.getElementById("entry-paper-order-hint");
+      const editLabels = chinese ? ["调整顺序", "完成"] : locale === "ko" ? ["순서 편집", "완료"] : ["Edit order", "Done"];
+      function setEditing(active) {
+        edit.hidden = false;
+        edit.textContent = editLabels[Number(active)];
+        edit.setAttribute("aria-pressed", String(active));
+        hint.hidden = !active;
+        list.classList.toggle("editing", active);
+        cards().forEach(item => {
+          item.draggable = active;
+          item.querySelector(".entry-card-controls").hidden = !active;
+        });
+      }
+      setEditing(false);
+      edit.addEventListener("click", () => {
+        setEditing(!list.classList.contains("editing"));
+        edit.focus({preventScroll:true});
+      });
+      list.addEventListener("keydown", event => {
+        if (event.key === "Escape" && list.classList.contains("editing")) {
+          setEditing(false);
+          edit.focus();
+        }
+      });
       refreshControls();
       list.querySelectorAll("[data-entry-move]").forEach(function (button) {
         const item = button.closest("[data-entry-paper-item]");
@@ -106,12 +131,13 @@
           animatePositions(previous);
           rememberOrder();
           refreshControls(item);
+          (button.disabled ? item.querySelector("[data-entry-move]:not(:disabled)") : button)?.focus();
         });
       });
       let draggedItem = null;
       list.addEventListener("dragstart", function (event) {
         const item = event.target.closest("[data-entry-paper-item]");
-        if (!item || event.target.closest(".entry-card-controls")) { event.preventDefault(); return; }
+        if (!item || !item.draggable || event.target.closest(".entry-card-controls")) { event.preventDefault(); return; }
         draggedItem = item;
         item.classList.add("is-dragging");
         if (event.dataTransfer) {
@@ -141,7 +167,7 @@
         refreshControls(item);
       });
     }
-    document.querySelectorAll("[data-program-entry], [data-entry-study]").forEach(function (link) {
+    document.querySelectorAll("[data-program-entry], [data-entry-study], [data-library]").forEach(function (link) {
       const url = new URL(link.getAttribute("href"), location.href);
       url.searchParams.set("locale", locale);
       link.setAttribute("href", "./" + url.pathname.split("/").pop() + url.search + url.hash);

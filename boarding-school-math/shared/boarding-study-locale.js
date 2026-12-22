@@ -209,6 +209,11 @@
     document.querySelectorAll(".boarding-header .entry-brand, [data-study-site-home]").forEach(link => { link.href = home; });
     document.getElementById("study-language-label").textContent = text("언어");
     document.getElementById("study-locale").value = locale;
+    const library = document.getElementById("course-library");
+    if (library) {
+      library.href = "./print-library.html?locale=" + locale + "#algebra1";
+      library.textContent = {ko:"교재실", en:"Library", "zh-Hans":"教材库"}[locale];
+    }
   }
   function set(value) {
     if (!supported.includes(value)) return;

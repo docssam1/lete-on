@@ -192,7 +192,7 @@
     motionRequest=key;
     motionLoader.ensure(paper).then(()=>{
       if(motionRequest===key)motionRequest='';
-      if(dlg.open&&pack&&paperKey(pack.paper)===key)render();
+      if(dlg.open&&pack&&paperKey(pack.paper)===key){render();revealStep();}
     });
   }
   function specificSceneFor(no,stepCount){
@@ -299,7 +299,7 @@
     if(srcKey!==key){srcKey=key;srcHost=el('div','tutor-source-host');srcMounted=false;}
     srcItem=item.number;
     stageEl.replaceChildren();
-    const head=el('div','tutor-stage-head'),heading=el('h3','',tab==='practice'?t('practice'):(v?.title||copy.domains[item.domain]||labelQ(n)));heading.id='tutor-topic';
+    const head=el('div','tutor-stage-head'),heading=el('h3','',tab==='practice'?practiceName(n):(v?.title||copy.domains[item.domain]||labelQ(n)));heading.id='tutor-topic';
     const prompt=tab==='practice'?null:found?.scene?.render.prompt?.[['ko','en','zh-Hans'].indexOf(lang)];
     head.append(heading);
     if(prompt&&compactMQ.matches){
@@ -308,7 +308,7 @@
       head.append(pb);
     }
     const practiceDrawing=tab==='practice'&&twin&&bank[n].draw;
-    if(!prompt&&!practiceDrawing){
+    if(!prompt&&tab!=='practice'){
       const link=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
       const paper=pack.paper;
       const chineseLink=lang==='zh-Hans'
@@ -339,8 +339,15 @@
     const body=el('div','tutor-original-body');body.id='tutor-source-body';body.hidden=!sourceOpen;body.append(srcHost);
     drawer.append(toggle,body);
     stageEl.append(head);
+    if(tab==='practice'&&twin){
+      const sheet=el('div','tutor-practice-sheet');
+      sheet.append(math(el('p','tutor-prompt'),twin.prompt));
+      if(practiceDrawing)sheet.append(art);
+      stageEl.append(sheet);
+    }
     if(prompt){const pe=math(el('p','tutor-stage-prompt'),prompt);pe.id='tutor-stage-prompt';pe.hidden=!promptShown();stageEl.append(pe);}
-    stageEl.append(art,drawer);
+    if(tab!=='practice'&&art.childElementCount)stageEl.append(art);
+    stageEl.append(drawer);
     ensureSource();
     return mounted;
   }
@@ -367,10 +374,7 @@
       act('next',b);(board.querySelector('[data-action="next"]:not(:disabled)')||board).focus();
     }else if(b.dataset.action==='practice'){
       act('practice',b);
-      // Show and focus the practice surface (its return control) right away, also in the stacked portrait layout.
-      const target=board.querySelector('[data-action="askMode"]')||board;
-      target.focus({preventScroll:true});
-      (board.querySelector('.tutor-practice-bar')||target).scrollIntoView({block:'start',inline:'nearest'});
+      (board.querySelector('[data-action="askMode"]')||board).focus({preventScroll:true});
     }
   });
   stageEl?.addEventListener('keydown',e=>{
@@ -379,7 +383,13 @@
     const pe=$('tutor-stage-prompt'),tb=stageEl.querySelector('.tutor-prompt-toggle');
     if(pe)pe.hidden=true;if(tb){tb.setAttribute('aria-expanded','false');tb.focus();}
   });
-  compactMQ.addEventListener('change',()=>{if(dlg.open&&pack&&!locked())render();});
+  compactMQ.addEventListener('change',()=>{
+    if(dlg.open&&pack&&!locked()){
+      render();
+      resetReading();
+      revealStep();
+    }
+  });
   function deskLink(item){
     const p=pack.paper,a=el('a','tutor-desk',t('desk')+' ↗'),q=encodeURIComponent;
     a.href='./prototypes/study-desk.html?board=review&program='+q(p.program)+'&year='+q(p.year)+'&form='+q(p.form||'')+'&number='+q(item.number)+'&locale='+q(lang)+'&explain=1';
@@ -460,7 +470,7 @@
     const compact=compactMQ.matches;
     if(compact)promptOpen=false;
     render();
-    if(compact)resetReading();
+    if(compact)resetReading();else revealStep();
     if(playing)schedule(v);
     if(had)(board.querySelector('[data-action="'+had+'"]:not(:disabled)')||board.querySelector('[data-action="prev"]:not(:disabled)')||board).focus({preventScroll:compact});
   }
@@ -475,6 +485,19 @@
     stageEl.focus({preventScroll:true});
     resetReading();
     revealCurrent();
+    revealStep();
+  }
+  // In portrait the problem and explanation share one scroll area. Bring the current
+  // calculation into view while keeping the top of the drawing on screen.
+  function revealStep(){
+    const layout=dlg.querySelector('.tutor-layout');
+    if(!step||tab!=='ask'||getComputedStyle(layout).display!=='block')return;
+    const ink=stageEl.querySelector('.tutor-motion .sb-visual');
+    const current=board.querySelector('.tutor-current-text');
+    if(!ink||!current)return;
+    const viewport=layout.getBoundingClientRect();
+    const offset=current.getBoundingClientRect().bottom+12-viewport.bottom;
+    layout.scrollTop+=Math.min(Math.max(0,offset),ink.getBoundingClientRect().top-viewport.top-4);
   }
   // Keeps the selected number inside the independently scrolling rail without moving any other scroller.
   function revealCurrent(){
@@ -484,7 +507,38 @@
     if(r.top<p.top)nav.scrollTop-=p.top-r.top+8;else if(r.bottom>p.bottom)nav.scrollTop+=r.bottom-p.bottom+8;
   }
   window.addEventListener('resize',()=>{if(dlg.open)revealCurrent();});
-  function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);listExpanded=false;resetItem();records=restore();render();if(!dlg.open)dlg.showModal();focusProblem();}
+  // On rotation WebKit may resize the reading area again after the media query fires.
+  // Keep the ink and calculation together without moving an active answer field.
+  if(typeof ResizeObserver==='function'){
+    new ResizeObserver(()=>{
+      if(dlg.open&&!compactMQ.matches&&!dlg.querySelector('input:focus,textarea:focus'))revealStep();
+    }).observe(dlg.querySelector('.tutor-layout'));
+  }
+  // Remember the reading position only. Never persist the question text, answer drafts or playback state.
+  const positionKey=()=> 'gfield-paper-tutor:v1:'+id;
+  function savedPosition(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(positionKey()));
+      if(Number.isInteger(saved?.n)&&pack?.items[saved.n-1])return saved;
+    }catch{}
+    return null;
+  }
+  function open(number, fromReport=false){
+    if(!pack||locked())return;
+    // A review link or a deep link always names the question to open.
+    const saved=number===undefined?savedPosition():null;
+    const target=number??saved?.n??1;
+    if(!pack.items[target-1])return;
+    n=target;missedOnly=fromReport&&evidence().has(n);listExpanded=false;
+    resetItem();
+    if(Number.isInteger(saved?.step)&&saved.step>0){
+      step=Math.min(saved.step,solution()?.steps.length||0);
+      if(Number.isInteger(saved.boardPage)&&saved.boardPage>0)boardPage=saved.boardPage;
+    }
+    records=restore();render();
+    if(!dlg.open)dlg.showModal();
+    focusProblem();
+  }
   function close(){stopPlay();if(dlg.open)dlg.close();}
   dlg.addEventListener('close',()=>{stopPlay();dlg.dataset.art='false';});
   let syncVersion = 0;
@@ -727,7 +781,6 @@
     }else{
       if(!bank[n].draw)board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
       if(!direct&&practiceInfo[n]){const basis=el('p','tutor-practice-basis',basisText(n));basis.dataset.practiceBasis=practiceInfo[n].status;board.append(basis);}
-      board.append(math(el('p','tutor-prompt'),twin.prompt));
       const form=el('form','tutor-answer');form.dataset.grade='';const label=el('label','',t('my'));const input=el('input');input.name='answer';input.inputMode=String(bank[n].answer).includes('/')?'text':'numeric';input.autocomplete='off';input.maxLength=20;input.value=draft;input.disabled=feedback==='yes';label.append(input);
       const grade=button('grade',t('submit'));grade.type='submit';grade.disabled=feedback==='yes';form.append(label,grade);board.append(form);
       const status=el('p','tutor-feedback',feedback?t(feedback):'');status.setAttribute('role','status');board.append(status);
@@ -759,7 +812,9 @@
     const seasons={en:{'가을':'Fall','봄':'Spring'},'zh-Hans':{'가을':'秋季','봄':'春季'}};
     $('tutor-paper').textContent=name.replace(/ · (가을|봄)$/,(_,season)=>' · '+(seasons[lang]?.[season]||season));
     $('tutor-item').textContent=labelQ(n);stageEl?.setAttribute('aria-label',t('fig'));
-    $('tutor-heading').textContent=t('title');$('tutor-close').textContent=t('close');drawNav(rows);drawBoard(rows);}
+    $('tutor-heading').textContent=t('title');$('tutor-close').textContent=t('close');drawNav(rows);drawBoard(rows);
+    try{sessionStorage.setItem(positionKey(),JSON.stringify({n,step,boardPage}));}catch{}
+  }
   function act(action,b){
     if(!pack||locked()){close();return;}
     if(action==='pausePlay'){stopPlay(false);window.GFIELDProcessPlayer?.pause();render();return;}
@@ -797,7 +852,8 @@
     if(stageNav)promptOpen=false;
     render();
     // On compact stages, stepping returns the reading panes to the top so the new explanation is not left off screen.
-    if(stageNav)resetReading();
+    if(stageNav||action==='practice'||action==='askMode'||(action==='prev'&&!step))resetReading();
+    if(['next','prev','continue','askMode'].includes(action))revealStep();
     if(action==='continue'&&playing)schedule(solution());
   }
   function questionTerms(text) {
@@ -867,6 +923,8 @@
     const worked=board.querySelector('.tutor-practice-work');
     worked?.focus({preventScroll:true});
     if(worked&&compactMQ.matches){
+      // A long stem on a short phone may leave part of the worked drawing below the fold.
+      stageEl.querySelector('.tutor-practice-figure')?.scrollIntoView({block:'nearest'});
       // Keep the sticky return controls above the first line of the explanation.
       board.scrollTop+=worked.getBoundingClientRect().top-board.querySelector('.tutor-practice-bar').getBoundingClientRect().bottom-8;
     }else worked?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -875,7 +933,7 @@
     if(a==='notebookAdd'){saveNotebookQuestion(b);return;}
     act(a,b);if(a==='nextQ'){focusProblem();return;}
     if(a==='worked'&&showWork&&bank[n]?.draw){focusPracticeWork();return;}
-    if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
+    if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});return;}}
     const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus({preventScroll:true});});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
     if(e.target.hasAttribute('data-ask')){
@@ -885,7 +943,7 @@
       const action=intent(text);
       act(action);
       if(tab==='practice'){
-        (board.querySelector('[data-action="askMode"]')||board).focus();
+        (board.querySelector('[data-action="askMode"]')||board).focus({preventScroll:true});
         return;
       }
       if(['explain','next','prev'].includes(action)){

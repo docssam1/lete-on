@@ -103,7 +103,7 @@ test("English and Singapore Chinese retain the same seven study programmes and l
   await page.goto(baseUrl+'international.html?locale='+locale,{waitUntil:'networkidle'});
   const links=page.locator('[data-program-entry]');assert.equal(await links.count(),7);
   assert.equal(await links.filter({has:page.getByRole('heading',{name:'KMO',exact:true})}).count(),1);
-  assert.equal(await links.nth(0).locator('h2').textContent(),'U.S. Math Curriculum');assert.equal(await links.nth(2).locator('h3').textContent(),'AIME');
+  assert.equal(await links.nth(0).locator('h2').textContent(),'U.S. Math Curriculum');assert.equal(await page.locator('[data-program-entry="aime"] h3').textContent(),'AIME');
   assert.doesNotMatch(await page.locator('.program-entry').innerText(),/[가-힣]/);
   for(const link of await links.all())assert.equal(new URL(await link.getAttribute('href'),baseUrl).searchParams.get('locale'),locale);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -131,8 +131,8 @@ test("KMO opens from the competition card and can be added to My Study by round"
   await page.goto(baseUrl + "international.html?locale=zh-Hans");
   await page.locator('[data-program-entry="kmo"]').click();
   await page.waitForURL(/kmo\.html\?locale=zh-Hans/);
-  assert.equal(await page.locator("#practice").isVisible(), true);
-  await page.locator('#workspaces [data-view="exam"]').click();
+  assert.equal(await page.locator("#exam").isVisible(), true);
+  assert.equal(await page.locator("#rounds").isVisible(), true);
   await page.locator("#years a", { hasText: "2025" }).click();
   await page.locator("#rounds a").nth(1).click();
   assert.match(await page.locator("#exam-title").innerText(), /2025.*第 2 轮/);
@@ -248,7 +248,10 @@ test("KMO function concept writes successive marks on the problem graph and chec
   const paired = page.locator("#kmo-similar");
   const variantFigure = paired.locator("canvas");
   const before = await variantFigure.evaluate(canvas => canvas.toDataURL());
-  await paired.locator("input").fill("7");
+  const generated = await page.evaluate(() => window.GFIELDKMOBank.generate("lines", 0, "ko"));
+  assert.equal(await paired.locator(".kmo-bank-stem").innerText(), generated.stem);
+  const {dx, dy, ell} = generated.diagram;
+  await paired.locator("input").fill(String(-dy * ell / dx));
   await paired.locator('button[type="submit"]').click();
   assert.equal(await paired.locator('[data-correct="true"]').innerText(), "맞았어요.");
   await page.waitForFunction(original => document.querySelector("#kmo-similar canvas").toDataURL() !== original, before);
@@ -277,7 +280,7 @@ test("KMO geometry lessons add handwritten highlights to their diagrams at each 
     }
     assert.equal(await page.locator("#kmo-similar canvas").count(), 1, `${concept} similar exercise has an independent diagram`);
     await page.locator("#kmo-similar details summary").click();
-    assert.ok((await page.locator("#kmo-similar details p").innerText()).length > 30, `${concept} has a worked explanation`);
+    assert.ok((await page.locator("#kmo-similar details").innerText()).length > 30, `${concept} has a worked explanation`);
   }
   for (const [locale, titlePattern] of [["ko", /사다리꼴/], ["en", /Midsegments/], ["zh-Hans", /梯形/]]) {
     await page.goto(baseUrl + "kmo.html?year=2026&round=1&locale=" + locale + "#practice/geometry.trapezoid-midsegments/2");

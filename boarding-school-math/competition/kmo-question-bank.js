@@ -15,9 +15,9 @@
     return d === 1 ? String(n) : `${n}/${d}`;
   };
   const tr = (locale, lines) => lines[localeIndex[locale] ?? 0];
-  const output = (locale, stem, steps, answer, skillId, seed) => ({
+  const output = (locale, stem, steps, answer, skillId, seed, _difficulty, diagram) => ({
     locale, stem: tr(locale, stem), steps: steps.map((line) => tr(locale, line)),
-    answer, skillId, seed
+    answer, skillId, seed, ...(diagram ? { diagram } : {})
   });
   const val = (seed, min, span) => min + mod(seed * 7 + Math.floor(seed / 3) * 5, span);
 
@@ -159,7 +159,7 @@
         [`사다리꼴의 중점선 길이는 두 밑변 길이의 평균입니다.`, `A trapezoid's midsegment is the average of its base lengths.`, `梯形中位线的长度等于两底边长度的平均值。`],
         [`(${a}+${b})÷2=${answer}입니다.`, `(${a}+${b})÷2=${answer}.`, `(${a}+${b})÷2=${answer}。`],
         [`따라서 길이는 ${answer}입니다.`, `The length is ${answer}.`, `所以长度为 ${answer}。`]
-      ], answer, id, seed, difficulty);
+      ], answer, id, seed, difficulty, { kind: "trapezoidMidsegment", a, b });
     },
     coordinateSlope(seed, locale, difficulty, id) {
       const dx = val(seed, 2, 5), k = val(seed + 1, 1, 4), ell = val(seed + 2, 1, 4), dy = dx * k;
@@ -172,7 +172,7 @@
         [`기울기는 각각 Δy/Δx로 계산합니다.`, `Compute each slope as Δy/Δx.`, `分别用 Δy/Δx 计算斜率。`],
         [`m₁=${dy}/${dx}=${k}, m₂=(0−${ell})/(1−0)=−${ell}입니다.`, `m₁=${dy}/${dx}=${k}, m₂=(0−${ell})/(1−0)=−${ell}.`, `m₁=${dy}/${dx}=${k}，m₂=(0−${ell})/(1−0)=−${ell}。`],
         [`곱은 ${k}×(−${ell})=${answer}입니다.`, `Their product is ${k}×(−${ell})=${answer}.`, `乘积为 ${k}×(−${ell})=${answer}。`]
-      ], answer, id, seed, difficulty);
+      ], answer, id, seed, difficulty, { kind: "coordinateSlope", dx, dy, ell });
     },
     powerRemainder(seed, locale, difficulty, id) {
       const base = val(seed, 2, 7), exp = val(seed + 1, 3, 7), rawDivisor = val(seed + 2, 5, 7);
@@ -213,7 +213,7 @@
         [`가로 경계선 ${rows + 1}개 중 2개, 세로 경계선 ${cols + 1}개 중 2개를 고릅니다.`, `Choose 2 of ${rows + 1} horizontal grid lines and 2 of ${cols + 1} vertical grid lines.`, `从 ${rows + 1} 条横线中选 2 条，从 ${cols + 1} 条竖线中选 2 条。`],
         [`선택한 가로선과 세로선이 직사각형 하나를 정합니다.`, `Each such choice determines one rectangle.`, `每组横线和竖线唯一确定一个矩形。`],
         [`C(${cols + 1},2)×C(${rows + 1},2)=${answer}개입니다.`, `C(${cols + 1},2)×C(${rows + 1},2)=${answer}.`, `C(${cols + 1},2)×C(${rows + 1},2)=${answer}。`]
-      ], answer, id, seed, difficulty);
+      ], answer, id, seed, difficulty, { kind: "gridRectangles", rows, cols });
     },
     sequenceCount(seed, locale, difficulty, id) {
       const first = val(seed, 1, 5), step = val(seed + 1, 2, 5), last = first + step * val(seed + 2, 7, 12);
@@ -331,7 +331,7 @@
         [`BC의 기울기는 (${v}−0)/(${u}−${2 * u})=−${v}/${u}입니다.`, `The slope of BC is (${v}−0)/(${u}−${2 * u})=−${v}/${u}.`, `BC 的斜率为 (${v}−0)/(${u}−${2 * u})=−${v}/${u}。`],
         [`A에서 BC에 내린 높이의 기울기는 ${u}/${v}입니다.`, `The altitude from A has slope ${u}/${v}.`, `从 A 向 BC 作高线的斜率为 ${u}/${v}。`],
         [`높이의 식은 y=(${u}/${v})x이므로 x=${u}일 때 y=${answerText}입니다.`, `The altitude is y=(${u}/${v})x, so at x=${u}, y=${answerText}.`, `高线方程为 y=(${u}/${v})x，因此 x=${u} 时 y=${answerText}。`]
-      ], answer, id, seed, difficulty);
+      ], answer, id, seed, difficulty, { kind: "altitudeCoordinate", u, v });
     },
     squareMultiplier(seed, locale, difficulty, id) {
       const a = val(seed, 1, 4), b = val(seed + 1, 1, 4), needA = a % 2, needB = b % 2;

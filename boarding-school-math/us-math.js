@@ -17,6 +17,11 @@
   $('us-course-buttons').replaceChildren();courses.forEach(c=>{const el=button(c.title);el.id='us-course-'+c.id;el.dataset.course=c.id;el.setAttribute('aria-pressed',String(c.id===course.id));el.onclick=()=>{course=c;render();};$('us-course-buttons').append(el);});
   $('us-course-title').textContent=course.title;$('us-course-actions').replaceChildren();
   const actions = $("us-course-actions");
+  const library = document.createElement("a");
+  library.id = "course-library";
+  library.href = studyHref("./print-library.html#" + course.id.replace("-", ""));
+  library.textContent = {ko:"교재실",en:"Library","zh-Hans":"教材库"}[locale];
+  actions.append(library);
   if (course.diagnostics.length) {
    course.diagnostics.forEach(function (diagnostic) {
     const link = document.createElement("a");
@@ -32,7 +37,7 @@
    actions.append(pending);
   }
   const lecture=button(copy.lecture);lecture.disabled=true;lecture.dataset.courseLecture='';actions.append(lecture);$('us-unit-buttons').replaceChildren();
-  course.units.forEach(u=>{const id=course.id+':'+u.id,state=progress[id]||'new',card=document.createElement('article'),link=document.createElement('a'),title=document.createElement('strong'),status=document.createElement('small');card.className='us-unit is-'+state;card.dataset.unit=u.id;card.dataset.studyState=state;title.textContent=u.title[locale];status.textContent=(state==='complete'?'✓ ':'')+copy.states[state];if(state==='complete')status.className='us-complete-badge';link.id='us-unit-link-'+course.id+'-'+u.id;link.href=studyHref(u.href);link.append(title,status);link.onclick=()=>{if(state==='new'){save(id,'started');card.className='us-unit is-started';card.dataset.studyState='started';status.textContent=copy.states.started;}};card.append(link);if(state!=='new'){const done=button(state==='complete'?copy.undo:copy.finish);done.id='us-unit-toggle-'+course.id+'-'+u.id;done.onclick=()=>{save(id,state==='complete'?'started':'complete');render();};card.append(done);}$('us-unit-buttons').append(card);});
+  course.units.forEach(u=>{const id=course.id+':'+u.id,state=progress[id]||'new',card=document.createElement('article'),link=document.createElement('a'),title=document.createElement('strong'),status=document.createElement('small');card.className='us-unit is-'+state;card.dataset.unit=u.id;card.dataset.studyState=state;title.textContent=u.title[locale];status.textContent=(state==='complete'?'✓ ':'')+copy.states[state];if(state==='complete')status.className='us-complete-badge';link.id='us-unit-link-'+course.id+'-'+u.id;const lesson=new URL(studyHref(u.href));lesson.searchParams.set('view','practice');link.href=lesson.href;link.append(title,status);link.onclick=()=>{if(state==='new'){save(id,'started');card.className='us-unit is-started';card.dataset.studyState='started';status.textContent=copy.states.started;}};card.append(link);if(state!=='new'){const done=button(state==='complete'?copy.undo:copy.finish);done.id='us-unit-toggle-'+course.id+'-'+u.id;done.onclick=()=>{save(id,state==='complete'?'started':'complete');render();};card.append(done);}$('us-unit-buttons').append(card);});
   const url=new URL(location.href);url.searchParams.set('locale',locale);url.searchParams.set('course',course.id);history.replaceState(null,'',url);
   if(focusedId&&/^(?:us-course-|us-unit-)/.test(focusedId)){const focus=document.getElementById(focusedId);if(focus)focus.focus({preventScroll:true});}
  }

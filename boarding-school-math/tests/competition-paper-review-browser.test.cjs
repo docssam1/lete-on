@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const test = require("node:test");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
+const engine = process.env.GFIELD_NAV_QA_ENGINE === "webkit" ? webkit : chromium;
 const root = path.resolve(__dirname, "..", "..");
 let server;
 let browser;
@@ -22,8 +23,8 @@ test.before(async function () {
   await new Promise(function (resolve) { server.listen(0, "127.0.0.1", resolve); });
   url = `http://127.0.0.1:${server.address().port}/boarding-school-math/competition-paper-review.html`;
   const launchOptions = { headless: true };
-  if (process.env.GFIELD_CHROME_EXECUTABLE) launchOptions.executablePath = process.env.GFIELD_CHROME_EXECUTABLE;
-  browser = await chromium.launch(launchOptions);
+  if (engine === chromium && process.env.GFIELD_CHROME_EXECUTABLE) launchOptions.executablePath = process.env.GFIELD_CHROME_EXECUTABLE;
+  browser = await engine.launch(launchOptions);
 });
 test.after(async function () { if (browser) await browser.close(); if (server) await new Promise(function (resolve) { server.close(resolve); }); });
 
@@ -91,8 +92,10 @@ test("2023 AMC 8 supports inline printing and the official booklet preserves ans
       assert.equal(await start.isEnabled(), true);
       await start.click();
       assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);
-      await page.locator('.paper-mark-row:has([data-question="7"]) [data-omr-choice="B"]').click();
+      assert.equal(await answer.inputValue(), "B");
       await page.locator('#paper-review-form button[type="submit"]:visible').click();
+      assert.match(await page.locator("#exam-confirm-title").innerText(), /24/);
+      await page.locator("#exam-confirm-action").click();
       assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isSubmitted()), true);
       assert.equal(await page.locator('.paper-mark-row[data-state="correct"]').count(), 1);
       await page.locator("#archive-year").selectOption("2022", { force: true });
@@ -700,7 +703,7 @@ test("users can save an answer-free AMC review summary without turning it into r
   assert.ok(Math.max(...desktopDomainRows.map((entry) => entry.y)) - Math.min(...desktopDomainRows.map((entry) => entry.y)) < 2 && desktopDomainRows.every((entry) => entry.width >= 150), `all six saved areas share a readable desktop row: ${JSON.stringify(desktopDomainRows)}`);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.locator("#saved-diagnostic-list").getAttribute("aria-live"), null);
-  assert.match(await page.locator(".saved-diagnostic-entry").innerText(), /일부 입력 3\/25/);
+  assert.match(await page.locator(".saved-diagnostic-entry").innerText(), /답안 2\/25 · 정답 1 · 오답 1 · 미응답 1 · 미채점 22/);
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.equal(await page.locator("#save-diagnostic").isDisabled(), true);
   assert.match(await page.locator("#diagnostic-save-status").innerText(), /복습 요약을 이 기기에 저장했어요/);
@@ -775,7 +778,7 @@ test("Grade 7 paper marks yield partial learning review and no score estimate", 
   assert.equal(await page.locator("#mark-progress").innerText(), "3 / 25문제 채점 확인 · 답 입력 1문제");
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.match(await page.locator("#report-title").innerText(), /입력한 결과/);
-  assert.match(await page.locator("#report-intro").innerText(), /22문제는 표시하지 않았습니다/);
+  assert.match(await page.locator("#report-intro").innerText(), /답안 2\/25 · 정답 1 · 오답 1 · 미응답 1 · 미채점 22/);
   assert.match(await page.locator("#score-estimate-note").innerText(), /원본 점수는 모든 문항을 표시한 뒤 계산해요/);
   assert.match(await page.locator("#report-metrics").innerText(), /1\/2/);
   assert.match(await page.locator("#report-domains h3").innerText(), /풀이 영역 · 3\/25문항/);
@@ -1552,7 +1555,7 @@ test('original-paper test preserves the deadline and answers on reload, grades a
  assert.equal(await page.locator('.review-report').isVisible(),true);assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
  const paper=page.locator('[data-paper-year="2025"]');assert.match(await paper.textContent(),/25 \/ 25/);assert.match(await paper.textContent(),/상위 1% 점수 구간/);assert.match(await paper.textContent(),/✓ 완료/);
  assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('[data-review-program="amc10"]').isEnabled(),true);
- await page.reload({waitUntil:'networkidle'});assert.match(await page.locator('[data-paper-year="2025"]').textContent(),/25 \/ 25/);await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);assert.equal(await page.locator('.review-report').isVisible(),false);assert.deepEqual(errors,[]);await page.close();
+ await page.reload({waitUntil:'networkidle'});assert.match(await page.locator('[data-paper-year="2025"]').textContent(),/25 \/ 25/);await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();await page.locator('#exam-confirm-action').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);assert.equal(await page.locator('.review-report').isVisible(),false);assert.deepEqual(errors,[]);await page.close();
 });
 
 test('a submitted blank original test receives the real blank score, while ordinary empty answer comparison remains blocked',async()=>{
@@ -1560,7 +1563,7 @@ test('a submitted blank original test receives the real blank score, while ordin
  await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
  await page.goto(`${url}?program=amc10&year=2026&form=B`,{waitUntil:'networkidle'});await page.locator('#apply-answer-key').click();assert.match(await page.locator('#answer-key-action-status').textContent(),/먼저 답을 하나 이상/);
  await page.locator('[data-paper-year="2026"][data-paper-form="B"]').click();await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();await page.locator('#book-tab-answers').click();
- await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isSubmitted()),true);
+ await page.locator('.review-form-actions button[type=submit]').click();assert.match(await page.locator('#exam-confirm-title').innerText(),/25/);await page.locator('#exam-confirm-action').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isSubmitted()),true);
  const paper=page.locator('[data-paper-year="2026"][data-paper-form="B"]');assert.match(await paper.textContent(),/37\.5 \/ 150/);assert.match(await paper.textContent(),/공개 기준 점수 미만/);assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
 });
@@ -2323,4 +2326,97 @@ test("answer-only submissions regrade edits and clear stale results when the las
   } finally {
     await page.close();
   }
+});
+
+test("the AMC 8 date gap and original paper language are visible before opening a paper", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(url + "?program=amc8&year=2023&locale=ko");
+    for (const [code, title, language] of [
+      ["ko", "최근 8회 기출", "원본 시험지 · 영어"],
+      ["en", "Last 8 contests", "Original paper · English"],
+      ["zh-Hans", "最近8届试题", "原版试卷 · 英文"]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(code);
+      assert.equal(await page.locator("#paper-choice-title").innerText(), title);
+      assert.equal(await page.locator("#paper-choice-language").innerText(), language);
+      assert.match(await page.locator("#paper-choice-schedule").innerText(), /2020.*2022/);
+      assert.deepEqual(await page.locator(".paper-choice").evaluateAll(nodes => nodes.map(n => n.dataset.paperYear)),
+        ["2026", "2025", "2024", "2023", "2022", "2020", "2019", "2018"]);
+      for (const [width, height] of [[320,640], [390,844], [844,390], [1366,850]]) {
+        await page.setViewportSize({ width, height });
+        const fits = await page.locator("#paper-choice-language").evaluate(node => {
+          const r = node.getBoundingClientRect();
+          return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth;
+        });
+        assert.ok(fits, code + " / " + width);
+      }
+    }
+    await page.locator('[data-review-program="amc10"]').click();
+    assert.equal(await page.locator("#paper-choice-schedule").isVisible(), false);
+    assert.equal(await page.locator('[data-paper-year="2021"]').count(), 4);
+  } finally { await page.close(); }
+});
+
+test("draft answers survive cancellation, an untimed start and reload; a partial submission counts actual answers and opens the wrong question", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    const pdf = require("./paper-pdf-fixture.cjs")(3);
+    await page.route("**/images/past-contests/pdf/**", r => r.fulfill({
+      contentType: "application/pdf", headers: { "access-control-allow-origin": "*" }, body: pdf
+    }));
+    await page.goto(url + "?grade=7&program=amc8&year=2023&locale=ko");
+    await page.locator('[data-paper-year="2023"]').tap();
+    const ready = () => page.waitForFunction(() => document.querySelector("#paper-book").dataset.renderState === "ready");
+    await ready();
+    await page.locator("#book-tab-answers").tap();
+    const [right, wrong] = await page.evaluate(() => {
+      const key = n => GFIELDAMCOriginalAnswerKeyReference.answerFor("amc8", 2023, "", n).correctAnswer;
+      return [key(1), key(24) === "A" ? "B" : "A"];
+    });
+    const answer = n => page.locator('[data-question="' + n + '"][data-field="answer"]');
+    for (const [n, choice] of [[1, right], [24, wrong]]) {
+      await page.locator('.paper-mark-row:has([data-question="' + n + '"]) [data-omr-choice="' + choice + '"]').tap();
+    }
+    assert.equal(await page.locator("#original-exam-start").innerText(), "이어서 풀기");
+    for (const button of ["#clear-marks", "#original-exam-restart"]) {
+      await page.locator(button).tap();
+      assert.ok(await page.locator("#exam-confirm").isVisible());
+      await page.locator("#exam-confirm-cancel").tap();
+      assert.equal(await answer(1).inputValue(), right);
+      assert.equal(await answer(24).inputValue(), wrong);
+    }
+    await page.locator("#exam-timed").uncheck();
+    await page.locator("#original-exam-start").tap();
+    await page.reload();
+    await ready();
+    assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);
+    assert.ok(await page.locator("#original-exam-clock").isHidden());
+    assert.equal(await answer(1).inputValue(), right);
+    assert.equal(await answer(24).inputValue(), wrong);
+    await page.locator("#book-tab-answers").tap();
+    const submit = page.locator(".review-form-actions button[type=submit]");
+    await submit.tap();
+    assert.match(await page.locator("#exam-confirm-title").innerText(), /23/);
+    await page.locator("#exam-confirm-cancel").tap();
+    assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);
+    assert.equal(await page.locator(".saved-diagnostic-entry").count(), 0);
+    await submit.tap();
+    await page.locator("#exam-confirm-action").tap();
+    for (const [code, summary] of [
+      ["ko", "답안 2/25 · 정답 1 · 오답 1 · 미응답 23"],
+      ["en", "Answered 2/25 · Correct 1 · Incorrect 1 · Unanswered 23"],
+      ["zh-Hans", "已作答 2/25 · 答对 1 · 答错 1 · 未作答 23"]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(code);
+      assert.equal(await page.locator("#report-intro").innerText(), summary);
+      assert.equal(await page.locator(".saved-diagnostic-entry [data-response-summary]").innerText(), summary);
+    }
+    assert.equal(await page.locator("#report-review-items-list").evaluate(el => getComputedStyle(el).listStyleType), "none");
+    const button = page.locator("#tutor-report-open");
+    const box = await button.boundingBox();
+    assert.ok(box && box.height >= 44);
+    await button.tap();
+    await page.locator('#paper-tutor[open] [data-number="24"][aria-current="true"]').waitFor({ state: "attached" });
+  } finally { await page.close(); }
 });

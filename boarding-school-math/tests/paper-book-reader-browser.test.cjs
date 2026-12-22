@@ -32,7 +32,7 @@ test('reader loads only on request, navigates and zooms while answers survive re
  await page.reload();await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(),'unmarked');
  await page.locator('#apply-answer-key').click();await page.locator('.review-form-actions button[type=submit]').click();await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-17');await page.locator('#save-diagnostic').click();const stored=await page.evaluate(()=>localStorage.getItem('gmap-local-learning-record-v1:competition-diagnostic-history-v1'));assert.doesNotMatch(stored,/"answers"|"responses"|"questionNumber"/);
  await page.locator('#archive-year').selectOption('2024', { force: true });assert.equal(await page.locator('#book-sheet canvas').count(),0);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');assert.equal(await page.locator('#book-open').isVisible(),true);
- await page.locator('#archive-year').selectOption('2025', { force: true });await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');await page.locator('#clear-marks').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');await page.reload();assert.equal(await page.locator('#book-open').isVisible(),true);
+ await page.locator('#archive-year').selectOption('2025', { force: true });await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');await page.locator('#clear-marks').click();await page.locator('#exam-confirm-action').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');await page.reload();assert.equal(await page.locator('#book-open').isVisible(),true);
  assert.deepEqual(errors,[]);await context.close();
 });
 
@@ -102,3 +102,43 @@ test('load errors allow retry without losing answers and switching papers cannot
 async function openReviewOptions(page) {
   if (await page.locator("#review-extra-options").getAttribute("open") === null) await page.locator("#review-extra-options > summary").click();
 }
+
+test('returning to answers, rotating and reloading keep the response in view per paper',async t=>{
+ const {page,context,errors}=await setup(3,390);
+ t.after(()=>context.close());
+ page.setDefaultTimeout(6000);
+ const tab=name=>page.locator('#book-tab-'+name).click();
+ const answer=page.locator('.paper-mark-row:nth-child(25) [data-omr-choice="B"]');
+ async function checkCursor(){
+   await page.waitForFunction(()=>{
+     const target=document.querySelector('.paper-mark-row:nth-child(25) [data-omr-choice="B"]');
+     const r=target.getBoundingClientRect();
+     return target.getAttribute('aria-pressed')==='true'&&r.top>document.querySelector('#book-tab-answers').getBoundingClientRect().bottom&&r.bottom<=innerHeight;
+   });
+ }
+ await open(page);
+ await page.locator('#book-next').click();
+ await ready(page,2);
+ await tab('answers');
+ await page.locator('.paper-mark-row:nth-child(1) [data-omr-choice="A"]').click();
+ await answer.click();
+ for(const locale of ['ko','en','zh-Hans']){
+   await page.locator('[data-boarding-content-locale]').selectOption(locale);
+   await page.evaluate(()=>GFIELDContentI18n.refresh());
+   await tab('paper');
+   await ready(page,2);
+   await tab('answers');
+   await checkCursor();
+   await page.setViewportSize({width:844,height:390});
+   await checkCursor();
+   await page.setViewportSize({width:390,height:844});
+   await checkCursor();
+ }
+ await page.reload();await ready(page,2);await tab('answers');await checkCursor();
+ await page.locator('#archive-year').selectOption('2024',{force:true});
+ await page.locator('#book-open').click();await ready(page);
+ await tab('answers');
+ assert.equal(await answer.getAttribute('aria-pressed'),'false');
+ assert.ok(await page.locator('.paper-mark-row:first-child').evaluate(row=>row.contains(document.activeElement)));
+ assert.deepEqual(errors,[]);
+});
