@@ -245,10 +245,50 @@
   const rr = (pts, r) => { const n = pts.length; let d = ""; for (let i = 0; i < n; i++) { const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n]; const u = [p0[0] - p1[0], p0[1] - p1[1]], v = [p2[0] - p1[0], p2[1] - p1[1]]; const lu = Math.hypot(...u), lv = Math.hypot(...v); const a1 = [p1[0] + u[0] / lu * r, p1[1] + u[1] / lu * r], a2 = [p1[0] + v[0] / lv * r, p1[1] + v[1] / lv * r]; d += (i ? "L" : "M") + f(a1[0]) + " " + f(a1[1]) + "Q" + f(p1[0]) + " " + f(p1[1]) + " " + f(a2[0]) + " " + f(a2[1]); } return d + "Z"; };
   const rpoly = (pts, r, fill) => `<path d="${rr(pts, r)}" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>`;
   const f15 = (() => {
-    const b = rpoly([[150, 70], [182, 42], [182, 142], [150, 170]], 10, "#bdbdbd") + rpoly([[40, 70], [150, 70], [150, 170], [40, 170]], 14, "#f2f2f2") + rpoly([[40, 70], [150, 70], [182, 42], [72, 42]], 12, "#fff") +
-      [[62, 98], [112, 92], [84, 124], [128, 130], [70, 152]].map(c => T(c[0], c[1] + 4, "★", 14)).join("") +
-      lead([172, 40], [196, 24]) + T(214, 28, "2 cm", 13) + Q([186, 44], [186, 144], 12) + T(214, 98, "10 cm", 13);
-    return sv(260, 190, "풀 4개를 포장지로 둘러싼 모양", b, 260);
+    // 반지름 2인 원기둥 4개(2줄×2개)를 포장지로 둘러싼 모양: 곧은 면 4곳 + 둥근 모서리 4곳, 윗면에 풀 4개의 원이 보인다.
+    const r = 2, Hh = 10, s = 13, k = 0.38, th = 0.42, cx = 118, by = 186;
+    const rot = (x, y) => [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)];
+    const P = (x, y, z) => { const [X, Y] = rot(x, y); return [cx + X * s, by - z * s - Y * k * s]; };
+    // 둘러싼 선(밑면): 모서리 원의 중심 (±r,±r), 바깥쪽 1/4 원을 차례로 잇는다(바깥 법선 각도 a).
+    const ring = []; const C4 = [[r, -r, -90], [r, r, 0], [-r, r, 90], [-r, -r, 180]];
+    C4.forEach(([x, y, a0]) => { for (let i = 0; i <= 18; i++) { const a = (a0 + i * 5) * Math.PI / 180; ring.push({ x: x + r * Math.cos(a), y: y + r * Math.sin(a), a }); } });
+    const pts = z => ring.map(q => P(q.x, q.y, z));
+    // 보이는 옆면: 바깥 법선이 앞(-y 방향, 회전 후)을 향하는 부분
+    const facing = ring.map(q => { const [, ny] = rot(Math.cos(q.a), Math.sin(q.a)); return ny < 0; });
+    const pl = a => a.map(p => f(p[0]) + "," + f(p[1])).join(" ");
+    let b = "", front = [];
+    const n = ring.length;
+    // 앞쪽 연속 구간 찾기
+    let st = facing.findIndex((v, i) => v && !facing[(i + n - 1) % n]);
+    for (let i = 0; i < n; i++) { const j = (st + i) % n; if (!facing[j]) break; front.push(j); }
+    for (let t = 0; t < front.length - 1; t++) {
+      const i = front[t], j = front[t + 1], q = ring[i];
+      const [nx, ny] = rot(Math.cos(q.a), Math.sin(q.a));
+      const lum = Math.max(0, Math.min(1, 0.55 * (-ny) + 0.45 * (-nx) + 0.35));
+      const g = Math.round(140 + 110 * lum), col = `rgb(${g},${g},${g})`;
+      b += `<polygon points="${pl([P(q.x, q.y, Hh), P(ring[j].x, ring[j].y, Hh), P(ring[j].x, ring[j].y, 0), P(q.x, q.y, 0)])}" fill="${col}" stroke="${col}" stroke-width=".6"/>`;
+    }
+    const top = pts(Hh);
+    b += `<polygon points="${pl(top)}" fill="#d9d9d9" stroke="${INK}" stroke-width="1.4"/>`;
+    // 풀 4개의 윗면 원
+    [[r, -r], [r, r], [-r, r], [-r, -r]].forEach(([x, y]) => { const c = []; for (let i = 0; i < 36; i++) { const a = i * 10 * Math.PI / 180; c.push(P(x + r * 0.96 * Math.cos(a), y + r * 0.96 * Math.sin(a), Hh)); } b += `<polygon points="${pl(c)}" fill="none" stroke="#555" stroke-width=".9"/>`; });
+    // 테두리: 양 끝 세로선과 아래 앞쪽 곡선
+    const L0 = front[0], L1 = front[front.length - 1];
+    const bot = front.map(i => P(ring[i].x, ring[i].y, 0));
+    b += `<polyline points="${pl(bot)}" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
+    b += `<path d="M${pl([P(ring[L0].x, ring[L0].y, Hh)])}L${pl([P(ring[L0].x, ring[L0].y, 0)])}M${pl([P(ring[L1].x, ring[L1].y, Hh)])}L${pl([P(ring[L1].x, ring[L1].y, 0)])}" stroke="${INK}" stroke-width="1.4"/>`;
+    // 별 무늬
+    const xl = bot[0][0], xr = bot[bot.length - 1][0], yb = x => bot.reduce((m, q) => (Math.abs(q[0] - x) < Math.abs(m[0] - x) ? q : m))[1];
+    [[0.14, 0.2], [0.26, 0.52], [0.12, 0.84], [0.7, 0.22], [0.84, 0.52], [0.68, 0.86]].forEach(([u, v]) => {
+      const x = xl + u * (xr - xl), y = yb(x) - Hh * s * (1 - v);
+      b += T(x, y + 5, "★", 15);
+    });
+    // 2 cm(모서리 원의 반지름), 10 cm(높이)
+    const tr = P(ring[L1].x, ring[L1].y, Hh), br = P(ring[L1].x, ring[L1].y, 0);
+    const corner = P(r + r * Math.cos(-0.6), -r + r * Math.sin(-0.6), Hh);
+    b += lead([tr[0] - 4, tr[1] - 6], [tr[0] + 20, tr[1] - 24]) + T(tr[0] + 42, tr[1] - 20, "2 cm", 13);
+    b += Q([tr[0] + 3, tr[1]], [br[0] + 3, br[1]], 9) + T(br[0] + 32, (tr[1] + br[1]) / 2 + 4, "10 cm", 13);
+    return sv(260, 210, "원기둥 모양의 풀 4개를 포장지로 둥글게 둘러싼 모양", b, 260);
   })();
   put(171, 15, "원기둥 모양의 풀 4개를 포장지로 둘러쌌을 때 포장지의 넓이",
     p("오른쪽 그림과 같이 밑면의 반지름이 2cm이고 높이가 10cm인 원기둥 모양의 풀 4개를 포장지로 겹쳐진 부분 없이 둘러쌌습니다. 사용한 포장지의 넓이는 몇 cm²인가요? (원주율: 3.14)") + f15,
