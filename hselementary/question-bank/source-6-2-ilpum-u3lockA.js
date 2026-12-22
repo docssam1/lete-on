@@ -259,17 +259,17 @@
   }
 
   // 두 입체 그림이 같은 방향에서 똑같이 보이는지(보이는 면이 같은지) 검산: 화면에 그린 면 목록을 비교
+  // 면마다 삼각형 두 개로 나누어 시선 방향 (1, -1, 1) 으로 따라가 본다(면의 절반만 가려지는 경우까지 구별)
   const visibleFaces = (H, shift = [0, 0]) => {
     const n = rowsOf(H), occ = new Set(), cubes = [];
     H.forEach((r, i) => r.forEach((v, j) => { for (let z = 0; z < v; z++) { const c = [j + shift[0], n - 1 - i + shift[1], z]; cubes.push(c); occ.add(c.join()); } }));
-    // 시선 방향 (1, -1, 1) 쪽으로 가장 앞에 있는 쌓기나무만 보인다 → 보이는 면을 (x - z, d + z) 자리와 면 종류로 적는다
     const out = new Set();
-    for (const [x, d, z] of cubes) {
-      const faces = [["t", [0, 0, 1]], ["f", [0, -1, 0]], ["r", [1, 0, 0]]];
-      for (const [k, v] of faces) {
+    for (const [x, d, z] of cubes) for (const a of [1 / 3, 2 / 3]) {
+      for (const [k, v, c] of [["t", [0, 0, 1], [x + a, d + a, z + 1]], ["f", [0, -1, 0], [x + a, d, z + 1 - a]], ["r", [1, 0, 0], [x + 1, d + a, z + a]]]) {
         if (occ.has([x + v[0], d + v[1], z + v[2]].join())) continue;
-        let hid = false; for (let t = 1; t < 8 && !hid; t++) { const q = [x + t, d - t, z + t]; if (occ.has(q.join())) hid = true; }
-        if (!hid) out.add([k, x - z, d + z].join());
+        let hid = false;
+        for (let t = 0.02; t < 12 && !hid; t += 0.04) if (occ.has([Math.floor(c[0] + t), Math.floor(c[1] - t), Math.floor(c[2] + t)].join())) hid = true;
+        if (!hid) out.add([k, Math.round((c[0] - c[2]) * 3), Math.round((c[1] + c[2]) * 3)].join());
       }
     }
     return [...out].sort().join(";");
@@ -331,28 +331,12 @@
     });
   }
 
-  // 면 하나하나를 시선 방향으로 따라가 가려지는지 보는 검산(면 일부만 가려지는 경우까지)
-  const visibleFaces2 = H => {
-    const n = H.length, occ = new Set(), cubes = [];
-    H.forEach((r, i) => r.forEach((v, j) => { for (let z = 0; z < v; z++) { const c = [j, n - 1 - i, z]; cubes.push(c); occ.add(c.join()); } }));
-    const out = new Set();
-    for (const [x, d, z] of cubes) {
-      for (const [k, v, c] of [["t", [0, 0, 1], [x + .5, d + .5, z + 1]], ["f", [0, -1, 0], [x + .5, d, z + .5]], ["r", [1, 0, 0], [x + 1, d + .5, z + .5]]]) {
-        if (occ.has([x + v[0], d + v[1], z + v[2]].join())) continue;
-        let hid = false;
-        for (let t = 0.02; t < 9 && !hid; t += 0.04) if (occ.has([Math.floor(c[0] + t), Math.floor(c[1] - t), Math.floor(c[2] + t)].join())) hid = true;
-        if (!hid) out.add([k, x - z, d + z].join());
-      }
-    }
-    return [...out].sort().join(";");
-  };
-
   // ================= PDF 34쪽 Mission 3 =================
   {
     // 뒷줄→앞줄, 왼쪽→오른쪽. 바닥 12칸(①~⑫). ④(가운데 줄 둘째 칸)은 앞의 4층 기둥에 가려 보이지 않음
     const Hof = h => [[0, 4, 0, 4, 0], [2, h, 4, 3, 3], [1, 2, 4, 3, 2]];
-    const seen = visibleFaces2(Hof(1));
-    const ok = [1, 2, 3, 4].filter(h => visibleFaces2(Hof(h)) === seen);
+    const seen = visibleFaces(Hof(1));
+    const ok = [1, 2, 3, 4].filter(h => visibleFaces(Hof(h)) === seen);
     const lo = total(Hof(Math.min(...ok))), hi = total(Hof(Math.max(...ok)));
     let lo2 = 1e9, hi2 = 0; // 검산: 보이는 칸의 합 + 가려진 칸 1~3
     const vis = [1, 2, 2, 4, 4, 4, 3, 3, 4, 2, 3].reduce((a, b) => a + b, 0);
@@ -371,10 +355,31 @@
     });
   }
 
-  // ================= PDF 34쪽 Mission 1 (보류) =================
-  R["6-2i-u3-p34-mission-1"] = held(meta(34, "mission", "Mission 1", G3, "입체 모양을 만드는 데 사용된 쌓기나무의 최대 개수"),
-    "다음 모양을 만들기 위해서 사용된 쌓기나무는 최대 몇 개인가?",
-    "원본 그림의 명암과 아래 윤곽이 가운데가 안쪽으로 꺾인 계단 모양이라 가려진 칸이 없어 보이고, 문제의 '최대'와 맞는 가려진 칸의 범위를 정할 수 없어 보류");
+  // ================= PDF 34쪽 Mission 1 =================
+{
+    // 뒷줄→앞줄. 보이는 5칸(가운데 기둥에서 앞쪽 두 방향으로 3·2·1개)과, 그 뒤에 완전히 가려질 수 있는 4칸
+    const seenH = [[3, 2, 1], [2, 0, 0], [1, 0, 0]];
+    const maxHs = [[1, 0, 0, 0, 0], [0, 2, 1, 0, 0], [0, 1, 3, 2, 1], [0, 0, 2, 0, 0], [0, 0, 1, 0, 0]];
+    const wide = maxHs.map((r, i) => r.map((v, j) => (i >= 2 && j >= 2 ? v : 0)));
+    // 검산: 뒤쪽을 채워도 보이는 면이 그대로이고, 어느 칸이든 하나 더 쌓으면 그림이 달라진다
+    const pad2 = H => [Array(9).fill(0), Array(9).fill(0), ...H.map(r => [0, 0, ...r, 0, 0]), Array(9).fill(0), Array(9).fill(0)];
+    const base = visibleFaces(pad2(wide)), full = pad2(maxHs);
+    const layer = z => maxHs.flat().filter(v => v > z).length;
+    if (total(seenH) !== 9 || total(maxHs) !== 14 || layer(0) + layer(1) + layer(2) !== 14 || visibleFaces(full) !== base) throw new Error("p34 Mission 1 계산 불일치");
+    full.forEach((r, i) => r.forEach((v, j) => { const T = full.map(q => q.slice()); T[i][j] += 1; if (visibleFaces(T) === base) throw new Error("p34 Mission 1 최대 아님"); }));
+    put("6-2i-u3-p34-mission-1", {
+      ...meta(34, "mission", "Mission 1", G3, "입체 모양을 만드는 데 사용된 쌓기나무의 최대 개수"),
+      prompt: p("다음 모양을 만들기 위해서 사용된 쌓기나무는 최대 몇 개입니까?") + isoFig(seenH, { U: 34, max: 230, aria: "쌓기나무로 쌓은 모양" }),
+      answer: "14개",
+      solution: p(`보이는 기둥은 가운데가 3개이고, 앞쪽 두 방향으로 2개, 1개씩입니다. 위층 쌓기나무 아래에는 반드시 쌓기나무가 있으므로 ${eq("3+2+1+2+1=9")}(개)입니다.`)
+        + p("가장 많이 사용하려면 앞의 쌓기나무에 완전히 가려져 보이지 않는 뒤쪽 자리에도 쌓기나무를 놓습니다.")
+        + p("3개짜리 가운데 기둥의 바로 뒤 칸에는 2개까지, 그 뒤 칸에는 1개까지 가려집니다. 2개짜리 두 기둥의 바로 뒤 칸에는 1개씩 가려집니다.")
+        + p("위에서 본 칸마다 가장 많이 쌓은 개수를 쓰면 다음과 같습니다(위쪽이 뒷줄).")
+        + rowC([numTable(maxHs.map(r => r.map(v => v || null)))])
+        + p(`보이지 않는 쌓기나무는 ${eq("2+1+1+1=5")}(개)이므로 최대 ${eq("9+5=14")}(개)입니다. 층별로 세어도 1층 9개, 2층 4개, 3층 1개로 ${eq("9+4+1=14")}(개)입니다.`),
+      similarOf: "6-2s-u3-t21"
+    });
+  }
 
   // ================= PDF 29쪽 개념탐구 1 (보류) =================
   R["6-2i-u3-p29-exploration-1"] = held(meta(29, "exploration", "개념탐구 1", G1, "한 방향에서 본 쌓기나무 모양의 개수"),
