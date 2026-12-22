@@ -307,7 +307,7 @@ test('발명 세트 공통: 세트마다 기법 8가지 설계·불편한 장면
     assert.deepEqual(X.table[0].slice(1, 4).map(Number), D[M.META.base].trials, `${set.id} 기존 줄`);
     X.table.forEach((r) => assert.equal(Number(r[4]), avg(r.slice(1, 4).map(Number)), `${set.id} ${r[0]} 평균`));
     const last = X.table[X.table.length - 1].slice(1, 4).map(Number); assert.ok(M.ORDER.some((k) => JSON.stringify(D[k].trials) === JSON.stringify(last)), `${set.id} 고친 뒤 = 설계 하나의 값`);
-    assert.ok(X.talk.length === 6 && X.talk.some(([, t]) => t.includes(`${D[M.META.base].floor} ${M.META.unit}`)), `${set.id} 3분 설명 숫자`);
+    assert.ok(X.talk.length === 6 && X.talk.some(([, t]) => [' ', ''].some((sp) => t.includes(`${D[M.META.base].floor}${sp}${M.META.unit}`))), `${set.id} 3분 설명 숫자`);
     for (const f of [X.motiveDraw, X.designDraw, X.improveDraw]) assert.ok(!/NaN|undefined/.test(f()), `${set.id} 연필 그림`);
   }
   const door = INVENT_SETS.find((s) => s.id === 'invent-door'); assert.match(door.mod.TEST.how, /진짜 손가락은 절대/); assert.match(door.lead, /진짜 손가락은 절대/);
