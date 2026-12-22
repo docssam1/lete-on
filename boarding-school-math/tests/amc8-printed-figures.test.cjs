@@ -1,0 +1,37 @@
+// Offline regression of the original drawing layer, independent of a viewer.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+for (const year of [2018, 2019, 2020, 2022, 2023, 2024, 2025, 2026]) {
+  test('AMC 8 ' + year + ' — print layer precedes the pen in every language', () => {
+    const context = vm.createContext({window:{}, console});
+    const modules = ['motion-ink', 'motion-handwriting', 'ink-2023-core'];
+    if (year === 2023) {
+      modules.push('motion-2023-first', 'motion-2023-geometry', 'motion-2023-middle', 'motion-2023-last');
+      for (let i = 1; i <= 8; i++) modules.push('ink-2023-set' + i);
+    } else {
+      modules.push('ink-annual', 'ink-amc8-' + year);
+    }
+    for (const name of modules) {
+      const filename = path.join(__dirname, '..', 'prototypes', name + '.js');
+      vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
+    }
+    const drawings = context.window['GFIELDProcess' + year];
+    for (let n = 1; n <= 25; n++) {
+      const render = drawings[n];
+      for (const lang of [0, 1, 2]) {
+        const what = 'Q' + n + ' / locale ' + lang;
+        const base = render.base(lang);
+        assert.match(base, /<(?:path|line|text|rect|polygon|circle)\b/, what);
+        assert.doesNotMatch(base, /NaN|undefined|data-ink-step=|ink-working|handwritten/, what);
+        for (const [, width] of base.matchAll(/stroke-width="([^"]+)"/g)) {
+          assert.ok(Number(width) >= 0 && Number(width) <= 2, what + ' stroke ' + width);
+        }
+        assert.ok(render(1, 1, lang).includes(base), what + ' first step keeps the complete printed layer');
+      }
+    }
+  });
+}

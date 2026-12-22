@@ -3,7 +3,10 @@ import { responseContext, downloadStudyAsset } from '../highselect-exams/storage
 
 const attemptId = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
-export function createStudyHandler({ db, pack, readExamAPI }) {
+// The transfer paper service uses the same student session, but owns only these four editions.
+const transferId = /^dp-11-[as]-transfer-(?:r04|final)$/;
+
+export function createStudyHandler({ db, pack, readExamAPI, readTransferGrants }) {
   return async request => {
     const ctx = responseContext(request);
     if (!ctx.originAllowed) return ctx.fail('origin_not_allowed');
@@ -29,11 +32,30 @@ export function createStudyHandler({ db, pack, readExamAPI }) {
         if (saved.status===404) return ctx.fail('attempt_not_found',404);
         if (!saved.ok) return ctx.fail('study_unavailable',503);
         const result = await saved.json();
-        if (result.report?.exam?.id !== result.exam_id || !Array.isArray(result.report.items) || !exams.some(exam=>exam.id===result.exam_id)) {
+        if (!result.exam_id || result.report?.exam?.id !== result.exam_id || !Array.isArray(result.report.items)) {
           return ctx.fail('attempt_not_found',404);
         }
         report = result.report;
       }
+      const target = report?.exam.id || examId;
+      const granted = new Set(exams.map(exam => exam.id));
+      if (readTransferGrants && (!target || (transferId.test(target) && !granted.has(target)))) {
+        try {
+          const response = await readTransferGrants(authorization);
+          if (!response.ok) throw new Error('transfer_grants_unavailable');
+          const extra = (await response.json()).exams;
+          if (!Array.isArray(extra)) throw new Error('invalid_transfer_grants');
+          for (const exam of extra) {
+            if (!transferId.test(exam?.id) || granted.has(exam.id) || !exam.version) continue;
+            exams.push(exam);
+            granted.add(exam.id);
+          }
+        } catch {
+          // A secondary outage must not make unrelated study sessions unavailable.
+          if (target) return ctx.fail('study_unavailable',503);
+        }
+      }
+      if (report && !granted.has(report.exam.id)) return ctx.fail('attempt_not_found',404);
       if (!detail) return ctx.json(selectStudy(pack,exams,report));
       const match = selectStudyEntry(pack,exams,report,{examId,number:Number(digits)});
       if (!match?.source.asset) return ctx.fail('study_item_not_found',404);

@@ -148,6 +148,24 @@
   const noteLabel = (k, l) => tr(['메모 ' + k, 'Note ' + k, '笔记 ' + k], l);
   const toSvg = out => out == null ? '' : String(out);
 
+  // Pen widths are in a 500-unit drawing. Preserve the hierarchy of grid,
+  // contour and emphasized path, including intentional zero-width fills.
+  function printWidth(w) {
+    return r2(w <= 1 ? w * .8 : w <= 2 ? .8 + (w - 1) * .4 : Math.min(2, 1.2 + (w - 2) * .3));
+  }
+  // The 2023 authors supply SVG fragments rather than annual shape records.
+  // Format only their static primitives; never rewrite the handwriting paths.
+  function printBase(svg) {
+    return svg.replace(/stroke-width="([\d.]+)"/g, (_, w) => 'stroke-width="' + printWidth(Number(w)) + '"')
+      .replace(/<text\b([^>]*)>([^<]*)<\/text>/g, (_, attrs, label) => {
+        const letter = /^[A-Za-z]$/.test(label);
+        const math = letter || /^[\d.,+\u2212×÷=?!%° ]+$/.test(label);
+        const style = math ? 'font-family="Times New Roman, Times, serif"' + (letter ? ' font-style="italic"' : '') : '';
+        return '<text' + attrs.replace(/font-weight="\d+"/, 'font-weight="' + (math ? 400 : 500) + '"') +
+          (style && !attrs.includes('font-family=') ? ' ' + style : '') + '>' + label + '</text>';
+      });
+  }
+
   function register(no, spec) {
     if (no === 20) { warn('question 20 is not re-registered; its board stays unchanged'); return processMap()[20] || null; }
     if (!Number.isInteger(no) || no < 1 || no > 25 || !spec || !validPrompt(spec.prompt) || typeof spec.base !== 'function' || !Array.isArray(spec.steps) || !spec.steps.length || !spec.steps.every(f => typeof f === 'function')) {
@@ -156,8 +174,11 @@
     const map = processMap(), previous = map[no];
     const steps = spec.steps.slice(), n = steps.length, userBase = spec.base;
     const baseLabel = l => tr(['문제 그림', 'Problem figure', '题目图形'], l);
+    const originals = new Map();
     const base = l => {
-      const out = toSvg(userBase(locale(l)));
+      l = locale(l);
+      if (!originals.has(l)) originals.set(l, printBase(toSvg(userBase(l))));
+      const out = originals.get(l);
       return wrappedBase.test(out) ? out : '<g data-ink="problem-geometry" role="group" aria-label="' + esc(baseLabel(l)) + '"><title>' + esc(baseLabel(l)) + '</title>' + out + '</g>';
     };
     // One call renders base + completed steps at p=1 + the current step at p. Nothing is cached between calls.
@@ -202,5 +223,5 @@
     return render;
   }
 
-  window.GFIELDInk2023 = Object.freeze({write, ring, swipe, stroke, register, enhance, esc, colors:COLORS, viewBox:Object.freeze({legacy:LEGACY_VIEWBOX, notes:NOTES_VIEWBOX})});
+  window.GFIELDInk2023 = Object.freeze({write, ring, swipe, stroke, register, enhance, esc, printWidth, colors:COLORS, viewBox:Object.freeze({legacy:LEGACY_VIEWBOX, notes:NOTES_VIEWBOX})});
 })();

@@ -36,7 +36,7 @@
   function s16a(p, l) {
     let o = stk(colRect(38.5), part(p, 0, .3), C.teal, 2);
     o += stk('M 43 27 Q 95 6 148 27', part(p, .25, .7), C.blue, 2.2) + stk('M 142 20 L 149 28 L 140 30', part(p, .68, .8), C.blue, 2.2);
-    if (p > .3) o += tx(96, 8,T(l, '3열 복사', 'copy column 3', '复制第3列'), 11, C.blue);
+    if (p > .3) o += tx(205, 23, T(l, '3열 복사', 'copy column 3', '复制第3列'), 11, C.blue);
     let g = '';
     for (let row = 0; row < 20; row++) { const i = (row + 2) % 3; g += path('M148 ' + cellY(row) + 'h5v5h-5z', fills[i], dark[i], .8); }
     o += fade(part(p, .5, .9), g);

@@ -1,4 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),layout=require('../shared/paper-edition-layout.js'),keys=require('../competition/amc-original-answer-key-reference.js');
+test('AMC 8 2019 Q25 is complete only with the exact standalone source note',()=>{
+ const url='https://live.poshenloh.com/past-contests/amc8/2019/solutions';
+ const page=(...text)=>({items:text.map(text=>({text}))});
+ const note=page('Solutions:',url);
+ assert.equal(layout.endsWithSourceNote([note],url),true);
+ assert.equal(layout.endsWithSourceNote([note],url.replace('2019','2020')),false);
+ assert.equal(layout.endsWithSourceNote([page('E','380','Solutions:',url)],url),false);
+ assert.equal(layout.endsWithSourceNote([page('more choices'),note],url),false);
+ assert.equal(layout.endsWithSourceNote([],url),false);
+});
 function page(numbers){return {width:612,height:792,items:numbers.map((number,i)=>({text:number+'.',x:40,top:50+i*100}))};}
 test('question map discards incomplete cover instructions and preserves exact source numbers and continuation boundaries',()=>{const map=layout.questionMap([page([1,2,3]),page([1,2]),page([3]),page([4,5])],5);assert.equal(map.length,5);assert.equal(map[0].segments[0].page,2);assert.equal(map[1].segments.length,2);assert.equal(map[1].segments[1].bottom,42);assert.equal(map[4].segments.length,1);assert.equal(map[4].number,5);});
 test('incomplete, duplicated full papers and inconsistent columns fail instead of guessing question locations',()=>{assert.throws(()=>layout.questionMap([page([1,2,4])],4));assert.throws(()=>layout.questionMap([page([1,2]),page([1,2])],2));const p=page([1,2]);p.items[1].x=75;assert.throws(()=>layout.questionMap([p],2));});

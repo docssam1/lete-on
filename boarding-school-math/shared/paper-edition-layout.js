@@ -19,6 +19,10 @@
   for(const item of items){const content=Number(item.heightMm);if(!(content>0&&content<1000))throw Error('invalid-item-height');const work=Number.isFinite(item.minWorkMm)?Math.max(12,Math.min(minWork,item.minWorkMm)):minWork;const needed=content+9+(kind==='solutions'?3:work);if(needed>room)throw Error('question-too-tall');if(page.length&&(page.length>=perPage||height+needed>room)){pages.push(page);page=[];height=0;}page.push(item);height+=needed;}
   if(page.length)pages.push(page);return pages;
  }
+ function endsWithSourceNote(trailingPages, url){
+  return Boolean(url) && trailingPages.length===1 &&
+   trailingPages[0].items.map(item=>item.text.trim()).filter(Boolean).join(' ')==='Solutions: '+url;
+ }
  function worksheetSegments(region, pages, isLastQuestion){
   if(!isLastQuestion)return region.segments;
   const segments=[];
@@ -130,5 +134,5 @@
   if(!languages.length)throw Error('incomplete-language');
   return {languages};
  }
- return Object.freeze({questionMap,paginate,worksheetSegments,choiceTop,splitStemMath,validatePack,validateSolutions});
+ return Object.freeze({questionMap,paginate,endsWithSourceNote,worksheetSegments,choiceTop,splitStemMath,validatePack,validateSolutions});
 });

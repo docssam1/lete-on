@@ -19,8 +19,8 @@ before(async()=>{
   browser=await engine.launch(engine===chromium?{executablePath:process.env.GFIELD_CHROME_EXECUTABLE}:{});
 });
 after(async()=>{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}});
-function pageFor(t){
-  return browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}).then(p=>{t.after(()=>p.close());p.setDefaultTimeout(6500);return p;});
+function pageFor(t,options={}){
+  return browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',...options}).then(p=>{t.after(()=>p.close());p.setDefaultTimeout(6500);return p;});
 }
 async function resize(p,size){
   await p.setViewportSize(size);
@@ -44,8 +44,11 @@ for(const locale of ['ko','en','zh-Hans']){
     assert.equal(await d.locator('#tutor-board > .tutor-note').count(),0,'rendered base diagram has no load-failure notice');
     assert.equal(await panel.isVisible(),false);await toggle.click();assert.equal(await panel.isVisible(),true);
     for(const [w,h] of [[568,320],[844,390],[768,1024],[1360,900]]){
-      await resize(p,{width:w,height:h});await leftOf(rail,stage);
-      assert.equal(await panel.isVisible(),true);await fits(p,'#paper-tutor');await fits(p,'#tutor-stage');
+      await resize(p,{width:w,height:h});
+      // The portrait tablet stage uses display:contents. Measure the rendered drawing instead.
+      const content=w===768?'#tutor-stage .tutor-motion svg':'#tutor-stage';
+      await leftOf(rail,p.locator(content));
+      assert.equal(await panel.isVisible(),true);await fits(p,'#paper-tutor');await fits(p,content);
       const q=panel.locator('[data-number="25"]');assert.equal(await q.count(),1);
       if(h<600){const r=await q.boundingBox();assert.ok(r.width>=44&&r.height>=44,'44px question target');}
     }
@@ -252,18 +255,19 @@ for(const [locale,w,h] of [['ko',768,392],['en',768,392],['zh-Hans',768,392],['k
     assert.equal(await next.isDisabled(),true);
   });
 }
-test('question disclosure and rotation preserve the Q7 drawing and written step',async t=>{
+test('question emphasis and rotation preserve the full Q7 prompt, drawing and written step',async t=>{
   const p=await pageFor(t);await resize(p,{width:768,height:392});
   await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=en#amc8-2023-q7',{waitUntil:'domcontentloaded'});
-  const d=p.locator('#paper-tutor[open]'),show=d.getByRole('button',{name:'Show question'}),stem=d.locator('.tutor-stage-prompt');
-  await show.waitFor();assert.equal(await stem.isVisible(),false);
-  await show.focus();await p.keyboard.press('Enter');assert.equal(await show.getAttribute('aria-expanded'),'true');assert.equal(await stem.isVisible(),true);
-  await p.keyboard.press('Escape');assert.equal(await stem.isVisible(),false);assert.equal(await d.isVisible(),true);
+  const d=p.locator('#paper-tutor[open]'),show=d.locator('.tutor-prompt-toggle[data-action=prompt]'),stem=d.locator('#tutor-stage-prompt');
+  await show.waitFor();await coreInView(stem);
+  assert.equal(await show.getAttribute('aria-pressed'),'false');
+  await show.focus();await p.keyboard.press('Enter');assert.equal(await show.getAttribute('aria-pressed'),'true');await coreInView(stem);
+  await p.keyboard.press('Escape');assert.equal(await show.getAttribute('aria-pressed'),'false');await coreInView(stem);assert.equal(await d.isVisible(),true);
   await show.click();
   await d.locator('[data-action=next]').click();await d.locator('.tutor-motion[data-stage="1"] svg').waitFor();
-  assert.equal(await stem.isVisible(),false,'stepping reveals the ink after reading the question');
-  await resize(p,{width:390,height:844});assert.equal(await stem.isVisible(),true);
-  await resize(p,{width:768,height:392});await show.waitFor();assert.equal(await stem.isVisible(),false);
+  await coreInView(stem);
+  await resize(p,{width:390,height:844});await coreInView(stem);
+  await resize(p,{width:768,height:392});await show.waitFor();await coreInView(stem);
   await coreInView(d.locator('.tutor-motion[data-stage="1"] svg').first(),{minHeight:95});
   await d.locator('[data-fold="ask"] summary').click();
   await d.locator('input[name="question"]').scrollIntoViewIfNeeded();
@@ -272,6 +276,115 @@ test('question disclosure and rotation preserve the Q7 drawing and written step'
   await coreInView(d.locator('.tutor-current-text'));
 });
 
+
+// Take one snapshot without scrolling. A visible paragraph can have clipped lines,
+// and an otherwise visible SVG can be covered by the old question overlay.
+async function readingSnapshot(dialog,phase){
+  const result=await dialog.evaluate(async d=>{
+    await document.fonts.ready;
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    const vv=visualViewport,errors=[],boxes=[];
+    function inspect(name,selector,minHeight,text=false,minWidth=1){
+      const el=d.querySelector(selector);
+      if(!el||!el.getClientRects().length||el.closest('[hidden]')){errors.push(name+' hidden');return;}
+      const box=el.getBoundingClientRect();
+      if(box.height<minHeight||box.width<minWidth)errors.push(name+' too small: '+box.width+' × '+box.height);
+      for(const [other,b] of boxes){
+        if(Math.min(box.right,b.right)-Math.max(box.left,b.left)>2&&Math.min(box.bottom,b.bottom)-Math.max(box.top,b.top)>2)
+          errors.push(name+' overlaps '+other);
+      }
+      boxes.push([name,box]);
+      let left=vv.offsetLeft,top=vv.offsetTop,right=left+vv.width,bottom=top+vv.height;
+      for(let a=el;a;a=a.parentElement){
+        const s=getComputedStyle(a);
+        if(s.visibility==='hidden'||+s.opacity===0){errors.push(name+' invisible');break;}
+        if(s.display==='contents')continue;
+        if(a!==el||text){
+          const r=a.getBoundingClientRect();
+          if(s.overflowX!=='visible'){left=Math.max(left,r.left+a.clientLeft);right=Math.min(right,r.left+a.clientLeft+a.clientWidth);}
+          if(s.overflowY!=='visible'){top=Math.max(top,r.top+a.clientTop);bottom=Math.min(bottom,r.top+a.clientTop+a.clientHeight);}
+        }
+        // The portrait controls can be anchored to the dialog outside the scrolling pane.
+        if(s.position==='fixed'||(s.position==='absolute'&&a.offsetParent===d))break;
+      }
+      let rects=[box];
+      if(text){
+        const range=new Range();range.selectNodeContents(el);
+        rects=[...range.getClientRects()].filter(r=>r.width>1&&r.height>1);
+        if(!rects.length||!el.textContent.trim())errors.push(name+' empty');
+      }
+      for(const r of rects){
+        if(r.left<left-2||r.top<top-2||r.right>right+2||r.bottom>bottom+2){
+          errors.push(name+' clipped: '+JSON.stringify({x:r.left,y:r.top,endX:r.right,endY:r.bottom,left,top,right,bottom}));return;
+        }
+        for(const x of [.1,.5,.9])for(const y of text?[.5]:[.1,.5,.9]){
+          const hit=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y);
+          if(!hit||(!el.contains(hit)&&!hit.contains(el))){errors.push(name+' covered by '+hit?.tagName+'#'+hit?.id);return;}
+        }
+      }
+    }
+    inspect('question','#tutor-stage-prompt',1,true);
+    inspect('ink','.tutor-motion svg',95);
+    inspect('explanation','.tutor-current-text',1,true);
+    inspect('previous','.tutor-steps [data-action=prev]',44);
+    inspect('next','.tutor-steps [data-action=next]',44);
+    if(vv.width>vv.height){
+      const selected='#tutor-list .tutor-numbers button[aria-current=true]';
+      inspect('selected question',selected,44,false,44);
+      if(d.querySelector(selected)?.getBoundingClientRect().right>d.querySelector('.tutor-motion svg')?.getBoundingClientRect().left+2)
+        errors.push('selected question must stay left of the drawing');
+    }
+    return {errors,number:d.querySelector('.tutor-numbers [aria-current=true]')?.dataset.number,
+      step:d.querySelector('.tutor-motion')?.dataset.stage,language:d.querySelector('[data-tutor-lang][aria-pressed=true]')?.dataset.tutorLang,
+      question:d.querySelector('#tutor-stage-prompt')?.textContent,explanation:d.querySelector('.tutor-current-text')?.textContent};
+  });
+  const {errors,...reading}=result;
+  assert.deepEqual(errors,[],phase+' '+JSON.stringify(dialog.page().viewportSize()));
+  return reading;
+}
+
+// 2 questions × 3 languages × 4 size pairs × 4 views × 2 engines = 192 snapshots.
+for(const locale of ['ko','en','zh-Hans'])for(const [number,step] of [[7,3],[25,1]]){
+  test('full Q'+number+' reading stays in view on rotation in '+locale,async t=>{
+    const p=await pageFor(t,{isMobile:true,hasTouch:true,deviceScaleFactor:2});
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale='+locale+'#amc8-2023-q'+number,{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),toggle=d.locator('.tutor-prompt-toggle[data-action=prompt]');
+    for(let i=1;i<=step;i++){
+      await d.locator('.tutor-steps [data-action=next]').tap();
+      await d.locator('.tutor-motion[data-stage="'+i+'"] svg').waitFor();
+    }
+    const expected={number:String(number),step:String(step),language:locale,
+      question:await d.locator('#tutor-stage-prompt').textContent(),explanation:await d.locator('.tutor-current-text').textContent()};
+    for(const [w,h,lw,lh] of [[390,844,844,390],[390,680,844,270],[320,640,568,320],[690,720,914,468]]){
+      await resize(p,{width:w,height:h});
+      assert.deepEqual(await readingSnapshot(d,'portrait'),expected);
+      await resize(p,{width:lw,height:lh});
+      assert.deepEqual(await readingSnapshot(d,'landscape'),expected);
+      await toggle.tap();
+      assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await readingSnapshot(d,'emphasis'),expected);
+      await toggle.tap();
+      assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+      await resize(p,{width:w,height:h});
+      assert.deepEqual(await readingSnapshot(d,'back to portrait'),expected);
+    }
+  });
+}
+
+test('667×300 rotation keeps Q7 visible without horizontal page overflow',async t=>{
+  const p=await pageFor(t,{isMobile:true,hasTouch:true,deviceScaleFactor:2,viewport:{width:375,height:667}});
+  await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+  const d=p.locator('#paper-tutor[open]');
+  await d.locator('.tutor-steps [data-action=next]').tap();
+  await d.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+  const reading=await readingSnapshot(d,'initial portrait');
+  assert.equal(reading.number,'7');
+  for(const [width,height] of [[667,300],[375,667]]){
+    await resize(p,{width,height});
+    assert.deepEqual(await readingSnapshot(d,'rotation '+width),reading);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page width at '+width);
+  }
+});
 
 test('all eight AMC 8 years open their own multilingual practice and return to the same written step',async t=>{
   const p=await pageFor(t);

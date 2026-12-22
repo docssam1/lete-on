@@ -457,32 +457,24 @@ test('ink-annual separates distinct equations in a math row but leaves continuat
 });
 
 // ---------- annual renderer: Unicode vulgar fractions become real tuples (pure Node, ink writer captured) ----------
-test('ink-annual writes vulgar fractions as stacked tuples in labels and math rows, not in localized prose', () => {
+test('ink-annual stacks printed fractions in diagrams and handwritten fractions in math rows, not in localized prose', () => {
   const vm = require('node:vm');
   const calls = [];
   const win = { GFIELDInk2023: { write: (x, y, parts, q, o) => { calls.push({ x, y, parts: JSON.parse(JSON.stringify(parts)), size: o.size }); return '<path d="M0 0L1 1"/>'; } } };
   win.window = win;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
   const reg = (no, base, math) => win.GFIELDAnnualInk.add(2024, no, { prompt: ['a', 'b', 'c'], base, steps: [{ marks: [['r', 10, 10, 20, 20]], math }] });
-  // Numeric diagram label: one tuple at the authored marker position, same size as the equivalent explicit tuple.
-  const labelCalls = (no, label, x = 100, y = 60) => {
-    const render = reg(no, [['t', x, y, label, 17, '#344b60']], ['1']);
-    assert.ok(render, 'registered');
-    calls.length = 0;
-    const out = render.base(0);
-    assert.equal(calls.length, 1, 'one pen-written label');
-    assert.ok(!/[½¼⅓]/.test(out), 'no vulgar glyph survives in the markup');
-    return calls[0];
+  const label = (no, value, x = 100) => {
+    const board = reg(no, [['t', x, 60, value, 17, '#344b60']], ['1']);
+    const out = board.base(0);
+    assert.equal(calls.length, 0, 'the original figure uses print, not pen strokes');
+    assert.doesNotMatch(out, /[½¼⅓]/);
+    assert.match(out, /<line .*y1="60" y2="60"/);
+    return out;
   };
-  const q = labelCalls(1, '¼');
-  assert.deepEqual(q.parts, [['1', '4']]);
-  assert.equal(q.x, 100);
-  assert.equal(q.y, 60);
-  assert.equal(q.size, 17);
-  assert.deepEqual(labelCalls(2, '⅓ AB').parts, [['1', '3'], ' AB']);
-  // A label near the edge is normalized the same way (marker x/size come from the same fit path).
-  const edge = labelCalls(3, '¼', 30, 60), edgeExplicit = (() => { const r = win.GFIELDAnnualInk.add(2024, 4, { prompt: ['a', 'b', 'c'], base: [['t', 30, 60, '¼', 17]], steps: [{ marks: [['r', 10, 10, 20, 20]], math: ['1'] }] }); calls.length = 0; r.base(0); return calls[0]; })();
-  assert.deepEqual(edge.parts, edgeExplicit.parts);
+  assert.match(label(1, '¼'), /x="100".*>1<.*<line .*x="100".*>4</);
+  assert.match(label(2, '⅓ AB'), />1<.*<line .*>3<.*> AB</);
+  assert.match(label(3, '¼', 30), /x="30".*>1<.*<line .*x="30".*>4</);
   // Localized prose keeps ½ as text, drawn as one UI-font run and never pen-written.
   const prose = reg(5, [['t', 100, 60, ['절반 ½', 'half ½', '一半 ½'], 17]], ['1']);
   calls.length = 0;

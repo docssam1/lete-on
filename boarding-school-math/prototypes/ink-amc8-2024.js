@@ -23,7 +23,7 @@ for(var i=1;i<=5;i++)s1.push(['c',X(0),Y(i),12,red,'none',2]);
 var s2=[L('M356,52 H362 V140 H356',red,2),L('M362,96 H385',red,2),
 T(430,96,'5×2=10',18,red),
 ['c',330,167,13,grn,'none',2],T(330,167,'2',22,grn)];
-A.add(2024,1,{prompt:['일의 자리와 자리값의 관계','Track the ones digit','个位数字与其他数位的关系'],base:base,
+A.add(2024,1,{prompt:["그림의 뺄셈식에서 결과의 일의 자리를 구하시오.", "What is the ones digit of the result of the subtraction shown?", "图中减法算式的结果个位数字是多少？"],base:base,
 steps:[{marks:s1,math:['10k≡0 (mod 10)']},{marks:s2.concat([L('M316,184 Q330,192 344,184',grn,3)]),math:['2−5·2=−8 , −8≡2 (mod 10)']}]});
 })();
 
@@ -41,7 +41,7 @@ T(225,118,'5',18,grn),L('M212,128 H238',grn),T(225,144,'2',18,grn),T(275,131,'=2
 var s2=[['e',400,71,42,30,red,'none',2],T(455,54,'÷11',13,red),
 L('M400,100 V114',red),T(400,131,'=0.04',20,red),
 L('M70,148 V153 H430 V148',red),T(250,167,'6.54',16,red)];
-A.add(2024,2,{prompt:['분수의 합과 소수 표현','Fractions and decimal form','分数和的十进制表示'],base:base,
+A.add(2024,2,{prompt:["그림의 세 분수의 합을 소수로 나타내시오.", "Write the sum of the three fractions shown as a decimal.", "把图中三个分数的和写成小数。"],base:base,
 steps:[{marks:s1,math:[['44','11'],'=4 ,  ',['110','44'],'=',['5','2'],'=2.5']},
 {marks:s2.concat([L('M380,150 Q400,158 420,150',red,3)]),math:[['44','1100'],'=0.04 ,  4+2.5+0.04=6.54']}]});
 })();
@@ -56,7 +56,7 @@ L('M184,60 H290',red),T(345,48,'10²−9²',18,red),T(345,72,'100−81=19',16,re
 var s2=[['p','M108,150 H144 V66 H60 V102 H108 Z',blu,'rgba(41,128,185,0.5)',2],
 L('M148,110 H290',blu),T(345,100,'7²−4²',18,blu),T(345,122,'49−16=33',16,blu),
 T(345,150,'19+33=52',20,grn)];
-A.add(2024,3,{prompt:['겹친 정사각형의 넓이','Areas of nested squares','嵌套正方形面积的差与和'],base:base,
+A.add(2024,3,{prompt:["한 변의 길이가 각각 10, 9, 7, 4인 정사각형이 그림과 같이 겹쳐 있다. 색칠한 두 부분의 넓이의 합은 얼마인가?", "The squares shown have side lengths 10, 9, 7 and 4. What is the total area of the two shaded regions?", "图中四个正方形的边长分别为10、9、7和4。两个涂色部分的面积之和是多少？"],base:base,
 steps:[{marks:s1,math:['10²−9²=19']},{marks:s2,math:['7²−4²=33 ,  19+33=52']}]});
 })();
 
@@ -74,7 +74,7 @@ s1.push(['r',c(4)-23,94,46,42,red,'none',3]);
 var s2=[['r',60,146,400,8,grn,'rgba(46,139,87,0.25)',2],L('M60,150 H460',grn,2)];
 for(var n=36;n<=44;n++){var x=60+50*(n-36);s2.push(L('M'+x+',146 V154',grn,2),T(x,162,String(n),12));}
 s2.push(['c',60,161,10,red,'none',2],T(60,141,'6²',11,red));
-A.add(2024,4,{prompt:['빠진 수와 완전제곱수의 관계','The missing integer and a square','遗漏的整数与平方数'],base:base,
+A.add(2024,4,{prompt:["1부터 9까지의 수 중 하나를 빼고 나머지 합이 완전제곱수가 되게 하려면, 어떤 수를 빼야 하는가?", "Which integer from 1 through 9 must be removed so the sum of the remaining integers is a perfect square?", "从1到9中去掉哪个数，剩下各数的和才是完全平方数？"],base:base,
 steps:[{marks:s1,math:['4·10+5=45']},{marks:s2,math:['36≤45−k≤44, 6²=36, 7²=49>44, k=9']}]});
 })();
 
@@ -95,14 +95,14 @@ var s2=[],pr=[[2,1,5],[1,2,5],[2,3,7],[3,2,7]];
 pr.forEach(function(p){s2.push(['r',x0+q*p[1],y0+q*p[0],q,q,grn,'rgba(46,139,87,0.3)',2],T(cx(p[1]),cyy(p[0]),String(p[2]),12,grn));});
 s2.push(['c',320,100,8,grn,'none',2],['c',360,100,8,grn,'none',2],
 L('M333,93 L347,107 M347,93 L333,107',red,3));
-A.add(2024,5,{prompt:['주사위 곱의 배수 조건','Divisibility with two dice','两个骰子的乘积整除性'],base:base,
+A.add(2024,5,{prompt:["두 주사위를 던졌더니 두 눈의 곱이 6의 배수였다. 5, 6, 7, 8, 9 중 두 눈의 합이 될 수 없는 수는?", "Two standard dice show a product divisible by 6. Which sum is impossible among 5, 6, 7, 8 and 9?", "掷两枚普通骰子，点数的积是6的倍数。5、6、7、8、9中，哪个数不可能是点数之和？"],base:base,
 steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6∉{5,7}']}]});
 })();
 })();
 
 (function () {
   var A = window.GFIELDAnnualInk.add;
-  var INK = '#233a4d', GR = '#2a9a4a', OR = '#e07a2a', RD = '#d03a3a', BU = '#2a7ab8', LT = '#9aa8b5', PU = '#a9acec';
+  var INK = '#233a4d', GR = '#2a9a4a', OR = '#e07a2a', RD = '#d03a3a', BU = '#2a7ab8', LT = '#9aa8b5', PU = '#6654b5';
   function P(d, s, w, f) { return ['p', d, s || INK, f || 'none', w || 2]; }
 
   /* ---------- 6 ---------- */
@@ -119,7 +119,11 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     }
     function diagX(i) { return 'M' + a1(i) + ',54L' + b1(i) + ',114M' + b1(i) + ',54L' + a1(i) + ',114'; }
     function zig(i) { var a = a1(i), b = b1(i); return 'M' + a + ',54L' + b + ',84L' + a + ',114M' + b + ',54L' + a + ',84L' + b + ',114'; }
-    function chordsR(i) { var a = a1(i), b = b1(i); return 'M' + a + ',54L' + (b - 5) + ',22L' + b + ',54M' + b + ',114L' + (a + 5) + ',146L' + a + ',114'; }
+    // Both turns lie on the course: 21² + 28² = 35².
+    function chordsR(i) {
+      var a = a1(i), b = b1(i);
+      return 'M' + a + ',54L' + (b - 14) + ',26L' + b + ',54M' + b + ',114L' + (a + 14) + ',142L' + a + ',114';
+    }
     for (i = 0; i < 4; i++) {
       var a = X0[i], b = a + 80;
       base.push(P('M' + a + ',54A40,40 0 0 1 ' + b + ',54L' + b + ',114A40,40 0 0 1 ' + a + ',114Z', INK, 2));
@@ -127,10 +131,10 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     }
     base.push(P('M' + a1(0) + ',54A35,35 0 0 1 ' + b1(0) + ',54L' + b1(0) + ',114A35,35 0 0 1 ' + a1(0) + ',114Z', PU, 3));
     base.push(P(arcs(1, 35, 0) + zig(1), PU, 3));
-    base.push(P('M' + a1(2) + ',54L' + (b1(2) - 5) + ',22L' + b1(2) + ',54L' + b1(2) + ',114L' + (a1(2) + 5) + ',146L' + a1(2) + ',114Z', PU, 3));
+    base.push(P(chordsR(2) + sides(2, 0), PU, 3));
     base.push(P(arcs(3, 35, 0) + diagX(3), PU, 3));
     A(2024, 6, {
-      prompt: ['네 경로의 길이를 서로 비교', 'Compare route lengths', '四条路径的长度比较方法'],
+      prompt: ["그림의 보라색 경로 P, Q, R, S를 길이가 짧은 순서대로 나열하시오.", "List the purple paths P, Q, R and S from shortest to longest.", "按长度从短到长排列图中四条紫色路线P、Q、R、S。"],
       base: base,
       steps: [
         { marks: [P(sides(0, 0), GR, 4), P(sides(2, 0), GR, 4), P(arcs(0, 35, 0), OR, 4), P(chordsR(2), OR, 4), ['t', 310, 84, 'R<P', 13, OR]],
@@ -170,7 +174,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
       s3.push(['t', sg[k][0] + 20, sg[k][1] + 20, '1', 14, RD]);
     }
     A(2024, 7, {
-      prompt: ['타일 덮기와 단위 타일 수', 'Tiling and unit-square count', '铺砖与单位方格数量'],
+      prompt: ["1×1, 2×2, 1×4 타일로 7×3 격자를 빈틈이나 겹침 없이 덮을 때, 1×1 타일은 최소 몇 개 필요한가?", "Tile a 7×3 grid with 1×1, 2×2 and 1×4 tiles without gaps or overlaps. What is the minimum number of 1×1 tiles?", "用1×1、2×2和1×4的砖铺满7×3的方格，不留空隙也不重叠。至少需要几块1×1的砖？"],
       base: base,
       steps: [
         { marks: s1, math: ['21=4k+s ⇒ s≡1 (mod 4)'] },
@@ -203,7 +207,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     }
     s3.push(['t', 470, 96, '6', 22, RD]);
     A(2024, 8, {
-      prompt: ['날짜별 가능한 금액의 목록', 'Possible amounts by day', '每天可能得到的金额'],
+      prompt: ["월요일에 2달러가 있다. 다음 날부터 매일 한 번씩 전날 금액에 3달러를 더하거나 금액을 2배로 만든다. 목요일에 가능한 금액은 몇 가지인가?", "Start with 2 dollars on Monday. Each day after that, either add 3 dollars or double the previous amount, once. How many different amounts are possible on Thursday?", "星期一有2元。从星期二起，每天把前一天的金额增加3元或翻倍，二选一。星期四可能有多少种不同的金额？"],
       base: base,
       steps: [
         { marks: s1, math: ['2+3=5,  2×2=4'] },
@@ -234,7 +238,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     var s2 = row(114).concat(row(136), row(158), [P('M240,106L248,106L248,166L240,166', RD, 2), ['t', 272, 136, '×4', 16, RD], ['t', 340, 125, '28', 26, RD],
       P('M232,92L248,92', RD, 2), ['t', 272, 92, '7', 16, RD]]);
     A(2024, 9, {
-      prompt: ['세 색 구슬의 개수 사이의 비', 'Ratio of three marble colors', '三种颜色弹珠的数量比'],
+      prompt: ["초록 구슬은 빨간 구슬의 2배이고 파란 구슬은 초록 구슬의 2배이다. 세 색 구슬의 총개수로 가능한 수는 24, 25, 26, 27, 28 중 어느 것인가?", "There are twice as many green marbles as red and twice as many blue as green. Which total is possible for these three colors among 24, 25, 26, 27 and 28?", "绿弹珠的数量是红弹珠的2倍，蓝弹珠的数量是绿弹珠的2倍。24、25、26、27、28中，哪个可能是三种弹珠的总数？"],
       base: base,
       steps: [
         { marks: s1, math: ['R : G : B = 1 : 2 : 4'] },
@@ -268,7 +272,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s2.push(['c', 460, 100, 9, RD, 'none', 2]);
     s2.push(['t', 466, 60, '≈414', 15, RD]);
     A(2024, 10, {
-      prompt: ['50년 동안의 누적 변화', 'Accumulated change over 50 years', '二氧化碳浓度的五十年累计变化'],
+      prompt: ["1980년 1월에 338 ppm이던 이산화탄소 농도가 매년 1.515 ppm씩 증가한다. 2030년 1월의 농도를 가장 가까운 정수로 나타내시오.", "The carbon dioxide level was 338 ppm in January 1980 and rises by 1.515 ppm each year. Find the level in January 2030 to the nearest whole ppm.", "1980年1月的二氧化碳浓度为338 ppm，此后每年增加1.515 ppm。求2030年1月的浓度，四舍五入到整数。"],
       base: base,
       steps: [
         { marks: s1, math: ['50 × 1.515 = 75.75'] },
@@ -285,27 +289,26 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
 
   /* ---------- 11 : coordinate triangle ---------- */
   (function () {
-    function px(x) { return 40 + 24 * x; }
-    function py(y) { return 168 - 22 * (y - 6); }
+    // One coordinate unit is 24 SVG units on both axes.
     var base = [
-      ['p', 'M112 58 L160 146 L304 146 Z', LINE, 'none', 2],
-      ['c', 112, 58, 3.5, LINE, '#fff', 1.5],
+      ['p', 'M112 50 L160 146 L304 146 Z', LINE, 'none', 2],
+      ['c', 112, 50, 3.5, LINE, '#fff', 1.5],
       ['c', 160, 146, 3.5, LINE, '#fff', 1.5],
       ['c', 304, 146, 3.5, LINE, '#fff', 1.5],
-      T(88, 48, 'C(3,y)', 13), T(152, 170, 'A(5,7)', 13), T(322, 170, 'B(11,7)', 13),
+      T(88, 36, 'C(3,y)', 13), T(152, 170, 'A(5,7)', 13), T(322, 170, 'B(11,7)', 13),
       T(415, 40, ['넓이 12', 'area 12', '面积 12'], 16),
       T(415, 70, 'y>7', 16)
     ];
     G.add(2024, 11, {
-      prompt: ['삼각형의 넓이와 높이', 'Triangle area and altitude', '三角形面积与底边上的高'],
+      prompt: ["그림의 삼각형에서 C의 y좌표를 구하시오.", "What is the y-coordinate of C in the triangle shown?", "求图中三角形顶点C的y坐标。"],
       base: base,
       steps: [
         { marks: [['p', 'M160 146 H304', RED, 'none', 4], ['p', 'M160 152 V157 H304 V152', RED, 'none', 2], T(232, 169, '6', 16, RED)],
           math: ['11−5=6'] },
-        { marks: [['p', 'M112 58 L160 146 L304 146 Z', GRN, 'rgba(255,224,130,0.45)', 2],
-                  ['p', 'M112 58 V146', RED, 'none', 2],
+        { marks: [['p', 'M112 50 L160 146 L304 146 Z', GRN, 'rgba(255,224,130,0.45)', 2],
+                  ['p', 'M112 50 V146', RED, 'none', 2],
                   ['p', 'M112 134 H124 V146', RED, 'none', 1.5],
-                  ['c', 112, 58, 4, RED, RED, 2],
+                  ['c', 112, 50, 4, RED, RED, 2],
                   T(98, 102, '4', 16, RED), T(168, 46, 'y=11', 14, RED)],
           math: ['h=', ['12×2', '6'], '=4, y=7+4=11'] }
       ]
@@ -336,7 +339,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s2.push(['p', 'M432 50 H438 V150 H432', RED, 'none', 2]);
     s2.push(T(462, 100, '26', 20, RED));
     G.add(2024, 12, {
-      prompt: ['수조별 개체 수의 차이', 'Differences between tank counts', '鱼缸数量的连续差值'],
+      prompt: ["네 수조의 구피는 모두 90마리이다. 두 번째 수조부터 바로 앞 수조보다 각각 1마리, 2마리, 3마리 더 많다. 네 번째 수조에는 몇 마리가 있는가?", "Four tanks hold 90 guppies in all. Tanks 2, 3 and 4 have 1, 2 and 3 more guppies, respectively, than the tank just before them. How many are in tank 4?", "四个鱼缸里共有90条孔雀鱼。第二、三、四缸分别比前一缸多1条、2条、3条。第四缸里有多少条？"],
       base: base,
       steps: [
         { marks: s1, math: ['0+1+3+6=10'] },
@@ -363,7 +366,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
       else s2.push(['p', 'M463 ' + y + ' l5 6 l11 -13', GRN, 'none', 2.5]);
     }
     G.add(2024, 13, {
-      prompt: ['위아래 이동 순서 세기', 'Counting up-down sequences', '上下跳步序列的计数'],
+      prompt: ["한 번에 한 단계씩 위아래로 뛰어 6번 이동한다. 지면에서 시작하고 끝내며 지면 아래로 내려가지 않는 순서는 몇 가지인가?", "A jumper makes six one-step moves up or down, starts and ends at ground level, and never goes below ground. How many sequences are possible?", "每次向上或向下跳一级，共跳六次；从地面出发并回到地面，且不落到地面以下，共有多少种顺序？"],
       base: base,
       steps: [
         { marks: [['p', 'M30 90 L75 66', BLUE, 'none', 3.5], ['p', 'M255 66 L300 90', BLUE, 'none', 3.5],
@@ -408,7 +411,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
              [245, 140, '14'], [355, 76, '17'], [388, 140, '10'], [320, 169, '25']];
     W.forEach(function (w) { base.push(T(w[0], w[1], w[2], 14)); });
     G.add(2024, 14, {
-      prompt: ['유향 그래프의 최단 경로', 'Shortest path in a weighted directed graph', '有向加权图中的最短路径'],
+      prompt: ["화살표 방향으로만 이동할 때 A에서 Z까지 가는 최단 경로의 길이는 몇 km인가?", "Following the arrows, what is the shortest distance from A to Z in kilometres?", "只能沿箭头方向走。从A到Z的最短路程是多少千米？"],
       base: base,
       steps: [
         { marks: [hl('A', 'X'), hl('X', 'M'), T(101, 32, '5', 16, RED), T(160, 160, '7', 16, RED),
@@ -449,7 +452,7 @@ steps:[{marks:s1,math:['6+k → 7,…,12']},{marks:s2,math:['3+2=5 , 3+4=7 , 6�
     s3 = s3.concat(digs('123123', 20, GRN), digs('984984', 164, GRN));
     s3.push(['p', 'M395 130 l7 9 l14 -18', GRN, 'none', 3], T(450, 150, '1107', 22, GRN));
     G.add(2024, 15, {
-      prompt: ['반복된 세 자리 수의 곱셈 관계', 'Repeated three-digit blocks', '重复三位数块之间的乘法关系'],
+      prompt: ["8 × FLYFLY = BUGBUG에서 서로 다른 문자는 서로 다른 숫자를 나타낸다. FLYFLY가 가장 클 때 두 세 자리 수 FLY와 BUG의 합은?", "In 8 × FLYFLY = BUGBUG, different letters stand for different digits. When FLYFLY is as large as possible, what is the sum of the numbers FLY and BUG?", "在8 × FLYFLY = BUGBUG中，不同字母代表不同数字。当FLYFLY最大时，三位数FLY和BUG的和是多少？"],
       base: base,
       steps: [
         { marks: s1, math: ['1001·8·FLY=1001·BUG'] },
@@ -471,7 +474,7 @@ function grid(ox,oy,s,n){var o=[['r',ox,oy,s*n,s*n,K,'none',2]];for(var i=1;i<n;
 var ox=20,oy=14,s=17,dots=[];
 for(var i=0;i<5;i++){for(var j=0;j<6;j++){if(i<4||(i===4&&j<3))dots.push(['c',ox+8.5+s*j,oy+8.5+s*i,4,G,G,1]);}}
 add(2024,16,{
-prompt:['행·열 교차점의 배수 배치','Multiples at row-column intersections','行列交点中的倍数布局'],
+prompt:["1부터 81까지의 정수를 9×9 격자에 한 번씩 놓을 때, 3의 배수가 놓인 행과 열 수의 합의 최솟값은 얼마인가?", "Place the integers 1 through 81 once each in a 9-by-9 grid. What is the least possible sum of the number of rows and columns containing multiples of 3?", "将1至81的整数各放入9×9方格一次。含有3的倍数的行数与列数之和最少是多少？"],
 base:grid(ox,oy,s,9).concat([['t',390,26,'9 × 9',16]]),
 steps:[
 {marks:[['r',ox,oy,153,68,B,'rgba(47,109,181,0.15)',2],['r',ox,oy,51,153,B,'rgba(47,109,181,0.15)',2],['t',188,48,'r',18,B],['t',45,125,'c',18,B],['t',390,60,'r × c ≥ 27',16,B]],math:['r × c ≥ 27']},
@@ -500,7 +503,7 @@ for(var j=0;j<3;j++){p=cc(2,2,j);m2.push(['c',p[0],p[1],5,G,G,1]);}
 p=cc(2,0,1);m2.push(['c',p[0],p[1],11,Rd,'#fff',2]);m2.push(['t',p[0],p[1]+1,'W',13,Rd]);
 m2.push(['t',oxs[2]+54,162,'3',16,G]);m2.push(['t',440,120,'4 × 3 = 12',15,G]);m2.push(['t',440,150,'20+12=32',16,B]);
 add(2024,17,{
-prompt:['왕의 이동과 안전한 칸','King moves and safe squares','王的攻击范围与安全格计数'],
+prompt:["3×3 체스판에 흰 왕과 검은 왕을 한 개씩 놓는다. 두 칸이 서로 다르고 변이나 꼭짓점을 공유하지 않도록 놓는 방법은 몇 가지인가?", "Place a white king and a black king on different squares of a 3×3 board. How many placements are possible if their squares cannot share an edge or a corner?", "在3×3的棋盘上放一个白王和一个黑王。两者所在的格子不能相同、共边或共顶点。共有多少种放法？"],
 base:base,
 steps:[{marks:m1,math:['4 × 5 = 20']},{marks:m2,math:['4 × 3 = 12, 20 + 12 = 32']}]});
 })();
@@ -512,7 +515,7 @@ function pt(r,d){var a=d*Math.PI/180;return [+(cx+r*Math.cos(a)).toFixed(1),+(cy
 var a=pt(48,90),b=pt(72,90),c=pt(72,-18),d=pt(48,-18),e=pt(16,90),f=pt(16,-18);
 var sector='M'+a+'L'+b+'A72 72 0 0 1 '+c+'L'+d+'A48 48 0 0 0 '+a+'Z';
 add(2024,18,{
-prompt:['원환의 넓이와 중심각','Annular area and central angle','圆环面积与圆心角的比例关系'],
+prompt:["반지름이 1, 2, 3인 동심원에서 가운데 고리 전체와 바깥 고리의 일부만 칠하니 전체 넓이의 절반이 되었다. 바깥 고리에서 칠한 부분의 중심각은?", "Concentric circles have radii 1, 2 and 3. The middle ring and part of the outer ring together cover half the disk. What central angle does that outer part span?", "三个同心圆的半径为1、2、3。中间圆环全部涂色，再涂最外层圆环的一部分，恰好占大圆面积的一半。最外层涂色部分的圆心角是多少度？"],
 base:[['c',cx,cy,72,K,'none',2],['c',cx,cy,48,K,'rgba(47,109,181,0.25)',2],['c',cx,cy,24,K,'#fff',2],['c',cx,cy,2,K,K,1],ln(cx,cy,78,cy,K,1),['t',138,85,'1',12],['t',114,85,'2',12],['t',90,85,'3',12],['t',141,103,'O',12],['t',390,16,['전체 원의 절반이 색칠됨','Half of the disk is shaded','整个圆的一半被涂色'],12]],
 steps:[
 {marks:[['p','M150 108L150 114L174 114L174 108',B,'none',2.5],['p','M174 108L174 114L198 114L198 108',G,'none',2.5],['p','M198 108L198 114L222 114L222 108',O,'none',2.5],['t',162,92,'π',13,B],['t',186,92,'3π',13,B],['t',212,92,'5π',13,B],['t',390,36,'π·1² = π',14],['t',390,62,'π·2² = 4π',14],['t',390,88,'π·3² = 9π',14]],math:['4π − π = 3π, 9π − 4π = 5π']},
@@ -534,7 +537,7 @@ m1.push(['t',390,122,['로탑 ≤ 5','low ≤ 5','低帮 ≤ 5'],14,G]);
 m2.push(['r',36,66,158,38,Rd,'none',3]);
 m2.push(['t',390,152,['빨강 하이 4','red high 4','红高帮 4'],14,Rd]);
 add(2024,19,{
-prompt:['색과 신발 형태의 최소 교집합','Minimum color-style overlap','颜色与鞋型的最小交集'],
+prompt:["운동화 15켤레 중 9켤레가 빨간색이고 10켤레가 하이톱이다. 전체에서 빨간색 하이톱이 차지하는 비율의 최솟값은?", "Of 15 pairs of sneakers, 9 are red and 10 are high-tops. What is the smallest possible fraction of all pairs that are red high-tops?", "15双运动鞋中有9双红色的，10双高帮的。红色高帮鞋占全部运动鞋的比例最小是多少？"],
 base:base,
 steps:[{marks:m1,math:['9 − 5 = 4']},{marks:m2,math:[['4','15']]}]});
 })();
@@ -547,7 +550,7 @@ var base=[e(Pp,Q),e(Q,V),e(V,W),e(W,Pp),e(S,R),e(R,U),e(U,T),e(T,S),e(Pp,S),e(Q,
 ['t',108,52,'P',15],['t',232,66,'Q',15],['t',228,168,'V',15],['t',108,164,'W',15],['t',154,26,'S',15],['t',266,32,'R',15],['t',268,140,'U',15],['t',166,150,'T',15]];
 function dot(p){return ['c',p[0],p[1],5,G,G,1];}
 add(2024,20,{
-prompt:['정육면체 꼭짓점 사이의 거리','Distances between cube vertices','正方体顶点间的距离'],
+prompt:["정육면체의 꼭짓점을 이용해 P를 꼭짓점으로 하는 정삼각형을 몇 개 만들 수 있는가?", "How many equilateral triangles with P as a vertex can be formed using the cube's vertices?", "利用正方体的顶点，可以组成多少个以P为顶点的等边三角形？"],
 base:base,
 steps:[
 {marks:[e(Pp,Q,B,3.5),e(Pp,V,G,3.5),e(Pp,U,Rd,3.5),ln(300,40,330,40,B,3.5),ln(300,70,330,70,G,3.5),ln(300,100,330,100,Rd,3.5),['t',400,40,'a',16,B],['t',400,70,'a√2',16,G],['t',400,100,'a√3',16,Rd]],math:['a < a√2 < a√3']},
@@ -576,7 +579,7 @@ steps:[
     base.push(K(140, 63, '3 : 1', 15), K(120, 125, '4 : 1', 15));
     base.push(K(330, 96, ['노랑 +3, −5', 'yellow +3, −5', '黄 +3, −5'], 13));
     add(21, {
-      prompt: ['총수를 고정한 비율 변화', 'Changing ratios with a fixed total', '总数不变时的比值变化'],
+      prompt: ["초록 개구리 3마리는 노란색으로, 노란 개구리 5마리는 초록색으로 변했다. 초록과 노랑의 마릿수 비가 3∶1에서 4∶1로 바뀌었다면 지금 초록 개구리가 몇 마리 더 많은가?", "Three green frogs turn yellow and five yellow frogs turn green. The green-to-yellow ratio changes from 3∶1 to 4∶1. How many more green than yellow frogs are there now?", "3只绿蛙变成黄色，5只黄蛙变成绿色。绿蛙与黄蛙的数量比从3∶1变为4∶1。现在绿蛙比黄蛙多几只？"],
       base: base,
       steps: [
         { marks: cat([[L('M390 80L399 107'), L('M399 107L393 100'), L('M399 107L402 98'), K(466, 93, '−2', 14, RED)], F(466, 62, '1', '4', BLU), F(466, 124, '1', '5', BLU)]),
@@ -593,7 +596,7 @@ steps:[
   (function () {
     var cx = 120, cy = 91;
     add(22, {
-      prompt: ['원환 단면적과 펼친 길이', 'Annular cross-section and unrolled length', '圆环横截面积与展开长度'],
+      prompt: ["두께가 0.015인치인 테이프를 빈틈없이 감았다. 안지름은 2인치, 바깥지름은 4인치이다. 길이를 인치로 구하여 백의 자리까지 반올림하시오.", "A tightly wound roll of tape has inner and outer diameters of 2 and 4 inches. The tape is 0.015 inches thick. Find its length to the nearest hundred inches.", "厚0.015英寸的胶带紧密卷成一卷，内径和外径分别是2英寸和4英寸。求胶带的长度，以英寸为单位，四舍五入到百位。"],
       base: [['c', cx, cy, 76, INK, '#d8e6f2', 2], ['c', cx, cy, 38, INK, '#ffffff', 2], K(cx, 32, 'd=4', 13), K(cx, 78, 'd=2', 13),
         K(350, 30, ['두께 0.015', 'thickness 0.015', '厚 0.015'], 14)],
       steps: [
@@ -627,7 +630,7 @@ steps:[
     [[360, 160], [384, 120], [408, 80], [432, 40]].forEach(function (p) { g3.push(['c', p[0], p[1], 4, RED, '#fff', 2]); });
     g3.push(K(390, 142, '7', 12), K(414, 102, '7', 12), K(438, 62, '7', 12), K(458, 124, '7000', 17, GRN));
     add(23, {
-      prompt: ['격자 선분과 단위 정사각형', 'A lattice segment and unit squares', '格点线段与单位方格'],
+      prompt: ["두 점 (2000, 3000)과 (5000, 8000)을 잇는 선분이 내부를 지나는 단위 정사각형은 몇 개인가?", "How many unit squares have their interiors crossed by the segment from (2000, 3000) to (5000, 8000)?", "连接(2000, 3000)和(5000, 8000)的线段穿过多少个单位正方形的内部？"],
       base: base,
       steps: [
         { marks: g1, math: ['(3000,5000) = 1000·(3,5)'] },
@@ -640,7 +643,7 @@ steps:[
   /* ---------- 24 ---------- */
   (function () {
     add(24, {
-      prompt: ['45° 직각삼각형의 겹친 넓이', 'Overlap of 45-degree triangles', '45°等腰直角三角形的重叠面积'],
+      prompt: ["그림에서 기울어진 네 변은 각각 밑변과 45°의 각을 이룬다. 두 봉우리의 높이가 8피트와 12피트이고 넓이가 183제곱피트일 때, 밑변에서 골짜기까지의 높이는?", "All slopes make a 45° angle with the base. The peaks are 8 and 12 feet high. If the area is 183 square feet, how high is the valley above the base?", "图中各斜边与底边的夹角都是45°。两个峰高分别为8英尺和12英尺，图形面积为183平方英尺。谷底距底边多高？"],
       base: [['p', 'M40 165H460', INK, 'none', 2],
         ['p', 'M70 165L166 69L202 105L286 21L430 165Z', INK, '#cfe0f0', 2.5],
         L('M158 77L166 85L174 77', INK, 1.5), L('M278 29L286 37L294 29', INK, 1.5),
@@ -688,7 +691,7 @@ steps:[
     }
     m3.push(L('M215 168V172H443V168', BLU, 2.5), L('M329 172V176', BLU, 2.5), L('M325 172L329 176L333 172', BLU, 2.5));
     add(25, {
-      prompt: ['좌석 배치의 여사건 세기', 'Complementary counting for seats', '座位排列的补集计数'],
+      prompt: ["그림의 12석 중 빈자리 4개를 무작위로 고른다. 같은 줄에 좌우로 붙어 있는 빈자리가 적어도 한 쌍 있을 확률은?", "Four of the 12 seats shown are chosen uniformly at random to be empty. What is the probability that at least two empty seats are side by side in the same row?", "从图中12个座位随机选4个作为空位。同一排中至少有一对左右相邻的空位的概率是多少？"],
       base: base,
       steps: [
         { marks: m1, math: ['C(12,4) = 495'] },

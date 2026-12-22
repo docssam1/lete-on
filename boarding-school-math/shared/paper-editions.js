@@ -59,24 +59,38 @@
   }
   const regions=layout.questionMap(pages,format.itemCount),last=regions[regions.length-1],lastPage=last.segments[0].page,tail=pages[lastPage-1].items.filter(i=>i.top>=last.segments[0].top).map(i=>i.text).join('').replace(/\s/g,'');
   const trailingPages = pages.slice(lastPage);
-  const solutionsLine = 'Solutions: ' + window.GFIELDAMCOriginalPaperLibrary.solutionsRoute(p.program,p.year,p.form);
-  const endsWithSourceNote = trailingPages.length === 1 &&
-    trailingPages[0].items.map(item => item.text.trim()).filter(Boolean).join(' ') === solutionsLine;
+  const endsWithSourceNote = layout.endsWithSourceNote(trailingPages,window.GFIELDAMCOriginalPaperLibrary.solutionsRoute(p.program,p.year,p.form));
   if(trailingPages.length && !endsWithSourceNote &&
      (p.program==='aime'||!['A','B','C','D','E'].every(letter=>tail.includes('('+letter+')'))))throw Error('unmapped-questions');
-  const items=[];let pageCanvas=null,canvasPage=0;
+  const items=[];let pageCanvas=null,canvasPage=0,scale=2;
+  const pageCount=new Set(regions.flatMap(r=>r.segments.map(s=>s.page))).size;
   async function crop(seg,region,fullWidth){
     if(version!==token)throw Error('changed-paper');
-    if(canvasPage!==seg.page){if(pageCanvas){pageCanvas.width=0;pageCanvas.height=0;}const page=await pdf.getPage(seg.page),viewport=page.getViewport({scale:2});pageCanvas=document.createElement('canvas');pageCanvas.width=Math.ceil(viewport.width);pageCanvas.height=Math.ceil(viewport.height);await page.render({canvasContext:pageCanvas.getContext('2d'),viewport,background:'rgb(255,255,255)'}).promise;canvasPage=seg.page;}
-    const x=Math.max(0,Math.floor(seg.left*2)),y=Math.max(0,Math.floor(seg.top*2)),width=Math.min(pageCanvas.width-x,Math.ceil((seg.right-seg.left)*2)),height=Math.min(pageCanvas.height-y,Math.ceil((seg.bottom-seg.top)*2));
-    if(width<1||height<1)return null;const pixels=pageCanvas.getContext('2d',{willReadFrequently:true}).getImageData(x,y,width,height).data;let first=height,last=-1;
+    if(canvasPage!==seg.page){
+      if(pageCanvas)pageCanvas.width=pageCanvas.height=0;
+      const page=await pdf.getPage(seg.page);
+      if(p.program==='amc8')scale=reader.amc8RasterScale(pages[seg.page-1],!permissions||permissions.includes(2048)?4:2,pageCount);
+      const viewport=page.getViewport({scale});
+      pageCanvas=document.createElement('canvas');pageCanvas.width=Math.ceil(viewport.width);pageCanvas.height=Math.ceil(viewport.height);
+      await page.render({canvasContext:pageCanvas.getContext('2d',{willReadFrequently:true}),viewport,background:'rgb(255,255,255)'}).promise;
+      canvasPage=seg.page;
+    }
+    // Regions are in PDF points. Keep margins, choice sizes and split gaps in
+    // the same units regardless of the resolution of the source raster.
+    const pad=Math.round(4*scale),x=Math.max(0,Math.floor(seg.left*scale)),y=Math.max(0,Math.floor(seg.top*scale));
+    const width=Math.min(pageCanvas.width-x,Math.ceil((seg.right-seg.left)*scale)),height=Math.min(pageCanvas.height-y,Math.ceil((seg.bottom-seg.top)*scale));
+    if(width<1||height<1)return null;const pixels=pageCanvas.getContext('2d').getImageData(x,y,width,height).data;let first=height,last=-1;
     for(let row=0;row<height;row++){let ink=0;for(let col=0;col<width;col+=2){const i=(row*width+col)*4;if(pixels[i+3]>64&&Math.min(pixels[i],pixels[i+1],pixels[i+2])<235){ink++;if(ink>=2)break;}}if(ink>=2){first=Math.min(first,row);last=row;}}
-    if(last<first)return null;first=Math.max(0,first-8);last=Math.min(height-1,last+8);let left=width,right=0;
+    if(last<first)return null;first=Math.max(0,first-pad);last=Math.min(height-1,last+pad);let left=width,right=0;
     for(let row=first;row<=last;row+=2)for(let col=0;col<width;col+=2){const i=(row*width+col)*4;if(pixels[i+3]>64&&Math.min(pixels[i],pixels[i+1],pixels[i+2])<235){left=Math.min(left,col);right=Math.max(right,col);}}
-    left=Math.max(0,left-8);right=Math.min(width-1,right+8);if(fullWidth){left=Math.max(0,Math.min(left,Math.floor(region.columnLeft*2-8)));right=Math.min(width-1,Math.max(right,left+Math.floor(region.columnWidth*2+16)-1));}
-    const image=document.createElement('canvas');image.width=right-left+1;image.height=last-first+1;image.getContext('2d').drawImage(pageCanvas,x+left,y+first,image.width,image.height,0,0,image.width,image.height);
-    const result={url:image.toDataURL('image/png'),width:image.width,height:image.height,widthMm:fullWidth?180:Math.min(180,image.width/2/region.columnWidth*180)};image.width=0;image.height=0;return result;
+    left=Math.max(0,left-pad);right=Math.min(width-1,right+pad);if(fullWidth){left=Math.max(0,Math.min(left,Math.floor(region.columnLeft*scale-pad)));right=Math.min(width-1,Math.max(right,left+Math.floor(region.columnWidth*scale+2*pad)-1));}
+    const image=document.createElement('canvas');image.width=right-left+1;image.height=last-first+1;
+    try{
+      image.getContext('2d').drawImage(pageCanvas,x+left,y+first,image.width,image.height,0,0,image.width,image.height);
+      return {url:image.toDataURL('image/png'),width:image.width,height:image.height,scale,widthMm:fullWidth?180:Math.min(180,image.width/scale/region.columnWidth*180)};
+    }finally{image.width=image.height=0;}
   }
+  try{
   for(const region of regions){
    const segments=layout.worksheetSegments(region,pages,region===last);
    const points=segments.flatMap(seg=>pages[seg.page-1].items.filter(i=>i.top>=seg.top&&i.top<seg.bottom).map(i=>Object.assign({page:seg.page},i)));
@@ -92,14 +106,16 @@
    if(!pieces.length||options.length&&choices.length!==5)throw Error('unmapped-questions');
    items.push({number:region.number,pieces,choices,accessibleText:points.map(i=>i.text).join(' ')});
   }
-  if(pageCanvas){pageCanvas.width=0;pageCanvas.height=0;}if(version!==token)throw Error('changed-paper');cache={key:key(),items};return items;
+  }finally{if(pageCanvas)pageCanvas.width=pageCanvas.height=0;}
+  if(version!==token)throw Error('changed-paper');cache={key:key(),items};return items;
  }
  async function splitLargePiece(piece){
   if(piece.height/piece.width*180<=190)return [piece];
   const image=new Image();image.src=piece.url;await image.decode();const canvas=document.createElement('canvas');canvas.width=piece.width;canvas.height=piece.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data,parts=[];let start=0;
+  const margin=Math.round(piece.scale*8),gap=Math.round(piece.scale*4);
   while((canvas.height-start)/canvas.width*180>190){const limit=Math.min(canvas.height-1,start+Math.floor(canvas.width*180/180));let cut=-1,run=0;
-   for(let row=start+16;row<=limit;row++){let ink=false;for(let col=0;col<canvas.width;col+=2){const i=(row*canvas.width+col)*4;if(pixels[i+3]>64&&Math.min(pixels[i],pixels[i+1],pixels[i+2])<235){ink=true;break;}}run=ink?0:run+1;if(run>=8)cut=row-4;}
-   if(cut<=start+16)break;const part=document.createElement('canvas');part.width=canvas.width;part.height=cut-start;part.getContext('2d').drawImage(canvas,0,start,part.width,part.height,0,0,part.width,part.height);parts.push({url:part.toDataURL('image/png'),width:part.width,height:part.height,widthMm:180});part.width=0;part.height=0;start=cut;
+   for(let row=start+margin;row<=limit;row++){let ink=false;for(let col=0;col<canvas.width;col+=2){const i=(row*canvas.width+col)*4;if(pixels[i+3]>64&&Math.min(pixels[i],pixels[i+1],pixels[i+2])<235){ink=true;break;}}run=ink?0:run+1;if(run>=gap)cut=row-Math.floor(gap/2);}
+   if(cut<=start+margin)break;const part=document.createElement('canvas');part.width=canvas.width;part.height=cut-start;part.getContext('2d').drawImage(canvas,0,start,part.width,part.height,0,0,part.width,part.height);parts.push({url:part.toDataURL('image/png'),width:part.width,height:part.height,widthMm:180});part.width=0;part.height=0;start=cut;
   }
   if(start){const part=document.createElement('canvas');part.width=canvas.width;part.height=canvas.height-start;part.getContext('2d').drawImage(canvas,0,start,part.width,part.height,0,0,part.width,part.height);parts.push({url:part.toDataURL('image/png'),width:part.width,height:part.height,widthMm:180});part.width=0;part.height=0;}canvas.width=0;canvas.height=0;return parts.length?parts:[piece];
  }
