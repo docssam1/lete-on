@@ -7,6 +7,8 @@
   const dialogImage = figureDialog.querySelector('.figure-dialog-image');
   const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
+  const tabNames = ['원문', '유사문제', '응용문제'];
+  const progress = new Map();
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false, tipOpen: false };
   const printSelection = new Set();
@@ -39,9 +41,8 @@
 
   function inlineMath(expression) {
     if (expression.length > 500) return esc(expression);
-    const inline = normalizeUnicodeRoots(expression).replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
-      .replace(/\\(dfrac|tfrac|frac)(\d)(\d)(?!\d)/g, (_, command, n, d) => '\\' + command + '{' + n + '}{' + d + '}')
-      .replace(/(?<![\w./])(\d{1,6})\/(\d{1,6})(?![\w./])/g, '\\frac{$1}{$2}');
+    const inline = globalThis.LETE_STUDY_MATH_MARKUP.normalizeSimpleFractions(normalizeUnicodeRoots(expression)).replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
+      .replace(/\\(dfrac|tfrac|frac)(\d)(\d)(?!\d)/g, (_, command, n, d) => '\\' + command + '{' + n + '}{' + d + '}');
     const tokens = inline.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[a-zA-Z]|[가-힣]+|[\s\S]/gu) || [];
     let position = 0;
     const row = content => '<mrow>' + content + '</mrow>';
@@ -190,16 +191,7 @@
         }
         return formatMatrix(segment);
       }
-      if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(normalizeUnicodeRoots(segment))) {
-        return inlineMath(normalizeUnicodeRoots(segment));
-      }
-      return segment.split(/\$([^$\n]+)\$/).map((part, group) => {
-        if (group % 2) return inlineMath(part);
-        const prose = part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
-          .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command);
-        return prose.split(/((?<![\w/])(?:(?:y|[fg]\(x\))\s*=\s*[−-]?(?:\d{1,6}|[ak])\/x|\d{1,6}\/\d{1,6}|[A-Za-z]_[A-Za-z0-9]|[A-Za-z0-9]\^[A-Za-z0-9]+)(?![\w/]))/u)
-          .map((chunk, index) => index % 2 ? graphFormulaHtml(chunk) : esc(chunk)).join('');
-      }).join('');
+      return globalThis.LETE_STUDY_MATH_MARKUP.renderText(segment, inlineMath, esc, mathSymbols);
     }).join('');
   }
   const button = (label, action, style = '', attributes = '') =>
@@ -230,33 +222,57 @@
       printSelection.add(printKey(family, 'twin'));
     }
   }
-  function wrongPrintPanel() {
+  function wrongPrintPanel(expanded = false) {
     if (!wrongMode || !pack.exams.length) return '';
+    const quantities = Array.from({ length: pack.exams.length + 1 }, (_, i) =>
+      `<option value="${i}">${i}개</option>`).join('');
     const families = pack.exams.map(family => `<fieldset class="wrong-print-family">
       <legend>${esc(family.original.number)}번 · ${esc(family.original.unit)}</legend>
-      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="original"${printSelection.has(printKey(family, 'original')) ? ' checked' : ''}>오답 원문</label>
-      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="twin"${printSelection.has(printKey(family, 'twin')) ? ' checked' : ''}>같은 방법 문제</label>
-      <label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="transfer"${printSelection.has(printKey(family, 'transfer')) ? ' checked' : ''}>조건을 바꾼 문제</label>
+      ${questionKinds.map((kind, i) => `<label><input type="checkbox" data-print-family="${esc(family.id)}" data-print-kind="${kind}"${printSelection.has(printKey(family, kind)) ? ' checked' : ''}>${tabNames[i]}</label>`).join('')}
     </fieldset>`).join('');
-    const selectedCount = printSelection.size;
-    return `<section class="wrong-print panel" aria-labelledby="wrong-print-title">
-      <div class="wrong-print-heading"><div><h2 id="wrong-print-title">오답과 유사문제 인쇄</h2>
-        <p>오답 원문과 같은 방법 문제를 담았습니다. 조건을 바꾼 문제는 필요한 문항만 추가하세요.</p></div>
-        <strong><span data-print-count>${selectedCount}</span>문항 선택</strong></div>
-      <div class="wrong-print-controls">
-        ${button('전체 선택', 'print-select-all', 'ghost')}
-        ${button('선택 해제', 'print-clear', 'ghost')}
-        ${button('문제지만 인쇄', 'print-selected', 'secondary', `data-print-answers="false"${selectedCount ? '' : ' disabled'}`)}
-        ${button('정답·풀이까지 인쇄', 'print-selected', '', `data-print-answers="true"${selectedCount ? '' : ' disabled'}`)}
-      </div>
-      <p class="wrong-print-status" data-print-status role="status" aria-live="polite"></p>
-      <div class="wrong-print-list">${families}</div>
-    </section>`;
+    return `<details class="print-fold"${expanded ? ' open' : ''}>
+      <summary>오답·유사문제 인쇄 <span data-fold-count>${printSelection.size}문항</span></summary>
+      <section class="wrong-print" aria-labelledby="wrong-print-title">
+        <div class="wrong-print-heading"><h2 id="wrong-print-title">인쇄할 문제 종류</h2>
+          <strong aria-live="polite"><span data-print-count>${printSelection.size}</span>문항 선택</strong></div>
+        <fieldset class="print-kinds" aria-labelledby="wrong-print-title">
+          ${questionKinds.map((kind,i) => `<div>
+            <label><input type="checkbox" data-batch-kind="${kind}">${i ? tabNames[i] : '오답 원문'}</label>
+            <select data-kind-count="${kind}" aria-label="${tabNames[i]} 수량">${quantities}</select>
+          </div>`).join('')}
+        </fieldset>
+        <p class="quantity-note">수량을 바꾸면 앞 번호부터 담습니다.</p>
+        <div class="wrong-print-controls">
+          ${button('전체 선택', 'print-select-all', 'ghost')}
+          ${button('선택 해제', 'print-clear', 'ghost')}
+        </div>
+        <details class="print-picks"><summary>번호별로 고르기</summary><div class="wrong-print-list">${families}</div></details>
+        <div class="wrong-print-controls print-now">
+          ${button('문제지만 인쇄', 'print-selected', 'secondary', 'data-print-answers="false"')}
+          ${button('정답·풀이까지 인쇄', 'print-selected', '', 'data-print-answers="true"')}
+        </div>
+        <p class="wrong-print-status" data-print-status role="status"></p>
+      </section>
+    </details>`;
   }
   function syncWrongPrintControls() {
-    const count = root.querySelector('[data-print-count]');
-    if (count) count.textContent = String(printSelection.size);
-    for (const control of root.querySelectorAll('[data-action="print-selected"]')) control.disabled = printSelection.size === 0 || printPreparing;
+    const panel = root.querySelector('.print-fold');
+    if (!panel) return;
+    panel.querySelector('[data-fold-count]').textContent = printSelection.size + '문항';
+    panel.querySelector('[data-print-count]').textContent = String(printSelection.size);
+    for (const input of panel.querySelectorAll('[data-print-kind]')) {
+      input.checked = printSelection.has(printKey({id: input.dataset.printFamily}, input.dataset.printKind));
+    }
+    for (const kind of questionKinds) {
+      const count = pack.exams.filter(f => printSelection.has(printKey(f, kind))).length;
+      const box = panel.querySelector(`[data-batch-kind="${kind}"]`);
+      box.indeterminate = count > 0 && count < pack.exams.length;
+      box.checked = count === pack.exams.length;
+      panel.querySelector(`[data-kind-count="${kind}"]`).value = String(count);
+    }
+    for (const control of panel.querySelectorAll('input, select, button')) {
+      control.disabled = printPreparing || (control.dataset.action === 'print-selected' && !printSelection.size);
+    }
   }
   function rectangleGrowthHtml(meta, marks) {
     const captions = [meta.width, meta.addWidth, meta.height, meta.addHeight];
@@ -551,9 +567,7 @@
   }
 
   function graphFormulaHtml(value) {
-    return inlineMath(String(value)
-      .replace(/\((\d+)\/(\d+)\)/g, (_, n, d) => '\\frac{' + n + '}{' + d + '}')
-      .replace(/([−-]?)(\d+|k)\/x/g, (_, sign, n) => sign + '\\frac{' + n + '}{x}'));
+    return inlineMath(globalThis.LETE_STUDY_MATH_MARKUP.normalizeSimpleFractions(String(value)));
   }
 
   function axesRectangleHtml(meta, marks) {
@@ -611,7 +625,9 @@
     </svg><figcaption class="coordinate-formulas"><span>${graphFormulaHtml(inverseFormula)}</span><span>${graphFormulaHtml(directFormula)}</span></figcaption></figure>`;
   }
 
-  function renderHome() {
+  function renderHome(printOpen = false) {
+    rememberProgress();
+    delete root.dataset.type;
     stopPlayback();
     itemRequest += 1;
     selected.family = null;
@@ -661,28 +677,29 @@
     </section>` : '';
     const markedProblems = pack.exams.filter(family => !focusedExam || family.examId === focusedExam).flatMap(family => {
       const marks = readMarks(family);
-      return questionKinds.slice(1).flatMap((kind,index) => marks[kind] === 'review'
-        ? [{ family, index: index + 1 }]
+      return questionKinds.flatMap((kind,index) => marks[kind] === 'review'
+        ? [{ family, index }]
         : []);
     });
     const queue = markedProblems.length ? `<details class="study-queue">
       <summary>다시 풀 문제 ${markedProblems.length}개</summary>
       <ul>${markedProblems.map(({family,index}) => `<li>
         <span>${esc(family.title)} · ${esc(family.original.number)}번</span>
-        ${button(index === 1 ? '같은 방법 문제' : '조건을 바꾼 문제', `open:${esc(family.id)}`, 'secondary',
+        ${button(['원문', '같은 방법 문제', '조건을 바꾼 문제'][index], `open:${esc(family.id)}`, 'secondary',
           `data-kind="${index}"`)}
       </li>`).join('')}</ul>
     </details>` : '';
     root.innerHTML = `<h1 class="page-title" tabindex="-1">${wrongMode ? '오답 복습' : '바로 학습'}</h1>
       ${entries}
       ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
-      ${wrongPrintPanel()}
+      ${wrongPrintPanel(printOpen)}
       ${queue}
       ${wrongMode || focusedExam ? '' : filters}
       <p data-study-status role="status" hidden></p>
       ${cards ? `<div class="exam-list">${cards}</div>` : wrongMode ? '' : focusedExam
         ? '<p class="empty">이 회차에서 열 수 있는 학습 자료가 아직 없습니다.</p>'
         : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
+    syncWrongPrintControls();
   }
 
   function frameNoteMarkup(frame) {
@@ -707,6 +724,9 @@
         <h2 id="board-title">판서 풀이</h2>
         <span class="board-count" aria-live="polite">${selected.frame} / ${frames.length} 단계</span>
       </div>
+      <div class="board-sheet${drawing ? ' with-figure' : ''}">
+        ${drawing}<ol class="ink-trail">${lines}</ol>
+      </div>
       <div class="board-actions">
         ${button('이전 단계', 'board-back', 'ghost', selected.frame <= 1 ? 'disabled' : '')}
         ${button('다음 단계', 'board-next', 'secondary', complete ? 'disabled' : '')}
@@ -714,9 +734,6 @@
           `aria-pressed="${selected.playing}"${complete ? ' disabled' : ''}`)}
         ${button('처음부터', 'board-reset', 'ghost')}
         ${complete && !selected.answer ? button('정답 확인', 'answer', 'secondary') : ''}
-      </div>
-      <div class="board-sheet${drawing ? ' with-figure' : ''}">
-        ${drawing}<ol class="ink-trail">${lines}</ol>
       </div>
       ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${mathText(item.answer)}</p>` : ''}
     </section>`;
@@ -762,7 +779,7 @@
     const sections = entries.map(({ family, kind, item }, index) => {
       const frames = item.board?.frames || [];
       const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
-      const label = kind === 'original' ? '오답 원문' : kind === 'twin' ? '같은 방법 문제' : '조건을 바꾼 문제';
+      const label = kind === 'original' ? '오답 원문' : kind === 'twin' ? '유사문제' : '응용문제';
       const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
         `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
       ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
@@ -790,10 +807,14 @@
 
   async function prepareWrongCollection(withAnswers) {
     if (printPreparing) return;
+    stopPlayback();
+    const request = itemRequest;
     const selectedFamilies = pack.exams.filter(family =>
       questionKinds.some(kind => printSelection.has(printKey(family, kind))));
     if (!selectedFamilies.length) return;
     printPreparing = true;
+    const play = root.querySelector('[data-action="board-play"]');
+    if (play) { play.setAttribute('aria-pressed', 'false'); play.textContent = '이어서 보기'; }
     const status = root.querySelector('[data-print-status]');
     if (status) status.textContent = '선택한 문제와 풀이를 불러오고 있습니다.';
     syncWrongPrintControls();
@@ -805,9 +826,11 @@
           const response = await loadStudy(entry);
           const family = response?.family;
           if (!family || family.id !== entry.id || family.version !== entry.version ||
-              family.original?.number !== entry.original.number) throw new Error('invalid study item');
+              family.original?.number !== entry.original.number ||
+              questionKinds.some(kind => printSelection.has(printKey(entry, kind)) && !family[kind]?.prompt)) throw new Error('invalid study item');
           return family;
         }));
+        if (request !== itemRequest) return;
         loaded.push(...results);
       }
       if (status) status.textContent = '인쇄할 문항을 준비했습니다.';
@@ -821,51 +844,71 @@
   }
 
   function renderItem(focusAction) {
+    const panel = root.querySelector('.print-fold');
+    const oldRail = root.querySelector('.question-rail-grid');
+    const railOffset = oldRail?.scrollTop || 0;
     const family = selected.family;
     const kind = questionKinds[selected.kind];
     const item = family[kind];
-    const siblings = pack.exams.filter(entry => (entry.examId || entry.id) === (family.examId || family.id)
-      && (!wrongMode || questionKinds.some(questionKind => readMarks(entry)[questionKind] === 'review')))
+    const siblings = pack.exams.filter(entry => (entry.examId || entry.id) === (family.examId || family.id))
       .sort((a, b) => a.original.number - b.original.number);
+    const currentIndex = siblings.findIndex(entry => entry.id === family.id);
+    const stepLink = (offset, label) => {
+      const entry = siblings[currentIndex + offset];
+      return button(label, entry ? 'open:' + esc(entry.id) : 'end', 'ghost',
+        entry ? `data-kind="${selected.kind}"` : 'disabled');
+    };
     const hints = item.hints || (item.hint ? [item.hint] : []);
     const frames = item.board?.frames || [];
     const tip = selected.kind === 0 && selected.frame > 0 ? globalThis.LETE_PROBLEM_TIPS?.forItem(item) : null;
     const mark = readMarks(family)[kind];
-    const markers = selected.kind ? `<div class="status-row" aria-label="복습 표시">
+    const markers = `<div class="status-row" aria-label="복습 표시">
       ${button(mark === 'understood' ? '이해했어요 ✓' : '이해했어요', 'understood', 'secondary', `aria-pressed="${mark === 'understood'}"`)}
       ${button(mark === 'review' ? '다시 볼래요 ✓' : '다시 볼래요', 'review', 'ghost', `aria-pressed="${mark === 'review'}"`)}
-    </div>` : '';
+    </div>`;
 
-    root.innerHTML = `<nav class="crumb">${button(wrongMode ? '오답 목록' : '학습 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
+    root.innerHTML = `<nav class="crumb" aria-label="학습 이동">
+        ${button(wrongMode ? '오답 목록' : '학습 목록', 'home', 'ghost')}
+        <a href="${esc(backLink)}">${wrongMode ? '응시 결과로' : '내 모의고사로'}</a>
+        ${focusedExam ? '<a href="./">모든 학습 회차 보기</a>' : ''}
+      </nav>
       <p class="study-loading" data-study-status role="status" hidden></p>
-      <div class="review-layout">
+      <div class="desk">
+        <div class="desk-header"><h2 class="side-title">${esc(family.title)}</h2>
+          <span class="side-kicker">${wrongMode ? '오답 복습' : '바로 학습'}</span>
+        </div>
+        <div class="print-slot"></div>
+        <div class="review-layout">
         <aside class="side">
-          <p class="side-kicker">${wrongMode ? '오답 복습' : '바로 학습'}</p>
-          <h2 class="side-title">${esc(family.title)}</h2>
-          <div class="q-number">${esc(family.original.number)}<span>번</span></div>
-          <div class="q-meta"><span class="tag">${esc(family.original.unit)}</span></div>
           ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
-          ${siblings.length > 1 ? `<nav class="question-rail" aria-label="문항 번호">
-            <p>문항 이동 <span>${siblings.length}문항</span></p>
+          <nav class="question-rail" aria-label="문항 번호">
+            <p>${wrongMode ? '틀린 문제' : '문항 선택'} <span>${wrongMode ? `오답 ${esc(pack.review?.count ?? siblings.length)}문항 · 판서 ${siblings.length}문항` : siblings.length+'문항'}</span></p>
             <div class="question-rail-grid" tabindex="0" aria-label="문항 번호 목록">${siblings.map(entry => {
               const current = entry.id === family.id;
               const marks = readMarks(entry);
               const hasWrong = questionKinds.some(questionKind => marks[questionKind] === 'review');
-              return button(String(entry.original.number), `open:${esc(entry.id)}`, current ? 'current' : hasWrong ? 'marked-wrong' : 'number',
-                `aria-label="문항 ${esc(entry.original.number)}번${hasWrong ? ', 다시 볼 문항' : ''}"${current ? ' aria-current="step"' : ''}`);
+              return button(String(entry.original.number), `open:${esc(entry.id)}`, (current ? 'current' : 'number') + (hasWrong ? ' marked-wrong' : ''),
+                `data-kind="${selected.kind}" aria-label="문항 ${esc(entry.original.number)}번${hasWrong ? ', 다시 볼 문항' : ''}"${current ? ' aria-current="step"' : ''}`);
             }).join('')}</div>
-          </nav>` : ''}
+          </nav>
+          ${wrongMode && pack.review?.unavailable?.length ? `<p class="unavailable">판서 준비 중 · ${pack.review.unavailable.map(number => esc(number)+'번').join(', ')}</p>` : ''}
         </aside>
         <section class="content">
-          <div class="step-head"><h1 tabindex="-1">${!wrongMode && selected.kind === 0 ? '문제 풀기' : titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
+          <div class="kind-tabs" role="group" aria-label="문제 종류">${tabNames.map((label, i) =>
+            button(label, 'kind:' + i, 'ghost', `aria-pressed="${selected.kind === i}"`)).join('')}</div>
+          <div class="step-head">
+            <h1 tabindex="-1">${!wrongMode && selected.kind === 0 ? '문제 풀기' : titles[selected.kind]}</h1>
+            <strong class="q-number">${esc(family.original.number)}<span>번</span></strong>
+            <span class="q-meta">${esc(family.original.unit)}</span>
+          </div>
           <div class="problem"><div class="problem-content"><p>${mathText(item.prompt)}</p>
             ${selected.frame ? '' : figureHtml(item.figure)}
           </div></div>
-          <div class="actions">
+          <div class="actions hints">
             ${selected.hints < hints.length ? button(selected.hints ? '힌트 하나 더' : '힌트 보기', 'hint', 'ghost') : ''}
           </div>
           ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${mathText(hint)}</li>`).join('')}</ol>` : ''}
-          ${selected.frame ? boardMarkup(frames, item) : ''}
+          ${selected.frame ? boardMarkup(frames, item) : `<div class="board-empty">${selected.answer ? '정답 ' + mathText(item.answer) : item.answer != null ? button('정답 확인', 'answer', 'secondary') : '판서 준비 중'}</div>`}
           ${tip ? `<div class="study-tip">
             ${button('풀이 팁 · ' + esc(tip.title), 'tip', 'ghost', `aria-expanded="${selected.tipOpen}" aria-controls="study-tip-content"`)}
             <div class="study-tip-body" id="study-tip-content"${selected.tipOpen ? '' : ' hidden'}>
@@ -884,7 +927,29 @@
           </div>
           <p class="notice" data-review-message role="status"></p>
         </section>
+        </div>
+        ${siblings.length > 1 ? `<nav class="sequence" aria-label="문항 이동">
+          ${stepLink(-1, wrongMode ? '이전 오답' : '이전 문항')}
+          ${button(esc(family.original.number) + '번 · 번호 선택', 'pick-number', 'secondary')}
+          ${stepLink(1, wrongMode ? '다음 오답' : '다음 문항')}
+        </nav>` : ''}
       </div>`;
+    if (wrongMode) {
+      if (panel) root.querySelector('.print-slot').append(panel);
+      else {
+        root.querySelector('.print-slot').innerHTML = wrongPrintPanel();
+        syncWrongPrintControls();
+      }
+    }
+    const rail = root.querySelector('.question-rail-grid');
+    rail.scrollTop = railOffset;
+    const target = rail.querySelector('[aria-current]');
+    if (target) {
+      const delta = target.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+      if (delta < 0 || delta + target.offsetHeight > rail.clientHeight) {
+        rail.scrollTop += delta - (rail.clientHeight - target.offsetHeight) / 2;
+      }
+    }
     root.dataset.type = kind;
     if (focusAction) {
       const nextFocus = [...root.querySelectorAll('button[data-action]')].find(target =>
@@ -896,6 +961,16 @@
   function stopPlayback() {
     clearTimeout(timer);
     selected.playing = false;
+  }
+
+  function revealInk() {
+    const last = root.querySelector('.board-answer') || root.querySelector('.ink-frame.latest');
+    if (!last) return;
+    const rect = last.getBoundingClientRect();
+    const bottom = innerHeight - (root.querySelector('.sequence')?.offsetHeight || 0) - 12;
+    if (rect.bottom > bottom || rect.top < 62) {
+      window.scrollBy(0, Math.min(rect.top - 72, rect.bottom - bottom));
+    }
   }
 
   function queueStep() {
@@ -910,35 +985,58 @@
         renderItem(focusAction);
         queueStep();
       }
+      revealInk();
     }, reducedMotion.matches ? 1350 : 2150);
   }
 
-  function showQuestion(kind) {
+  function rememberProgress() {
+    if (!selected.family) return;
+    const { frame, hints, answer, tipOpen } = selected;
+    progress.set(markKey(selected.family) + selected.kind, { frame, hints, answer, tipOpen, scroll: window.scrollY });
+  }
+
+  function showQuestion(kind, fromTab = false) {
     stopPlayback();
     const item = selected.family?.[questionKinds[kind]];
     const frame = item?.board?.frames?.length ? 1 : 0;
-    Object.assign(selected, { kind, hints: 0, frame, answer: false, tipOpen: false });
-    renderItem('question');
+    const saved = progress.get(markKey(selected.family) + kind);
+    Object.assign(selected, { kind, hints: 0, frame, answer: false, tipOpen: false }, saved && {
+      frame: Math.min(saved.frame, item.board?.frames?.length || 0),
+      hints: saved.hints, answer: saved.answer, tipOpen: saved.tipOpen,
+    });
+    const fold = root.querySelector('.print-fold');
+    if (fold) fold.open = false;
+    renderItem(fromTab ? 'kind:' + kind : 'question');
+    const tabs = root.querySelector('.kind-tabs');
+    const compact = matchMedia('(max-height: 650px) and (max-width: 900px)').matches;
+    const tabOffset = Math.max(0, window.scrollY + tabs.getBoundingClientRect().top - 60);
+    window.scrollTo(0, saved?.scroll ?? (compact ? tabOffset : 0));
   }
 
   function showStudyStatus(message) {
     const status = root.querySelector('[data-study-status]');
+    if (!status) return;
     status.hidden = false;
     status.textContent = message;
   }
 
   async function openStudyItem(entry, kind = 0, control) {
+    if (printPreparing) return;
+    stopPlayback();
     const request = ++itemRequest;
     showStudyStatus('문항을 여는 중이에요.');
     if (control) control.disabled = true;
     try {
       const { family } = await loadStudy(entry);
       if (request !== itemRequest) return;
-      if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
+      if (!family || family.id !== entry.id || family.version !== entry.version ||
+          family.original?.number !== entry.original.number || !family[questionKinds[kind]]?.prompt) throw new Error('invalid study item');
+      rememberProgress();
       selected.family = family;
       showQuestion(questionKinds[kind] ? kind : 0);
     } catch {
       if (request !== itemRequest) return;
+      if (!selected.family && !root.querySelector('.exam-list')) renderHome();
       showStudyStatus('문항을 열지 못했어요. 다시 선택해 주세요.');
       if (control) {
         control.disabled = false;
@@ -950,6 +1048,18 @@
   }
 
   root.addEventListener('change', event => {
+    if (event.target.matches('[data-batch-kind], [data-kind-count]')) {
+      const kind = event.target.dataset.batchKind || event.target.dataset.kindCount;
+      const quantity = event.target.dataset.kindCount ? Number(event.target.value) :
+        (event.target.checked ? pack.exams.length : 0);
+      for (const [index, family] of pack.exams.entries()) {
+        const key = printKey(family, kind);
+        if (index < quantity) printSelection.add(key);
+        else printSelection.delete(key);
+      }
+      syncWrongPrintControls();
+      return;
+    }
     if (event.target.matches('[data-print-family][data-print-kind]')) {
       const family = pack.exams.find(item => item.id === event.target.dataset.printFamily);
       if (!family) return;
@@ -969,6 +1079,7 @@
     const control = event.target.closest('button[data-action]');
     if (!control) return;
     const action = control.dataset.action;
+    if (printPreparing) return;
     if (action === 'home') {
       renderHome();
       root.querySelector('h1').focus();
@@ -979,18 +1090,14 @@
       if (entry) await openStudyItem(entry, Number(control.dataset.kind || 0), control);
       return;
     }
-    if (action === 'print-select-all') {
-      for (const family of pack.exams) {
-        for (const kind of questionKinds) printSelection.add(printKey(family, kind));
-      }
-      renderHome();
-      root.querySelector('[data-action="print-select-all"]').focus();
-      return;
-    }
-    if (action === 'print-clear') {
+    if (action === 'print-select-all' || action === 'print-clear') {
       printSelection.clear();
-      renderHome();
-      root.querySelector('[data-action="print-clear"]').focus();
+      if (action === 'print-select-all') {
+        for (const family of pack.exams) {
+          for (const kind of questionKinds) printSelection.add(printKey(family, kind));
+        }
+      }
+      syncWrongPrintControls();
       return;
     }
     if (action === 'print-selected') {
@@ -998,7 +1105,20 @@
       return;
     }
     if (!selected.family) return;
-    const openingBoard = action === 'board-next' && selected.frame === 0;
+    if (action === 'pick-number') {
+      const current = root.querySelector('.question-rail-grid [aria-current]');
+      current?.focus({ preventScroll: true });
+      current?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (action.startsWith('kind:') || action === 'next' || action === 'prev') {
+      const kind = action.startsWith('kind:') ? Number(action.slice(5)) : selected.kind + (action === 'next' ? 1 : -1);
+      if (!questionKinds[kind] || kind === selected.kind) return;
+      itemRequest += 1;
+      rememberProgress();
+      showQuestion(kind, action.startsWith('kind:'));
+      return;
+    }
     if (action === 'view-figure') {
       const figure = control.closest('figure').querySelector('.source-figure-art').cloneNode(true);
       if (selected.playing) {
@@ -1014,10 +1134,6 @@
       stopPlayback();
       renderItem(action);
       printPractice(selected.family, action === 'print-answers');
-      return;
-    }
-    if (action === 'next' || action === 'prev') {
-      showQuestion(selected.kind + (action === 'next' ? 1 : -1));
       return;
     }
     if (action === 'board-play') {
@@ -1052,7 +1168,7 @@
       return;
     }
     renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
-    if (openingBoard) root.querySelector('.lesson-board')?.scrollIntoView({ block: 'start' });
+    if (action === 'board-next' || action === 'answer') revealInk();
   });
 
   dialogZoom.addEventListener('click', () => {
@@ -1094,13 +1210,22 @@
   loadStudy()
     .then(data => {
       pack = data;
+      if (wrongMode) pack.exams.sort((a,b) => a.original.number - b.original.number);
       initializeWrongPrintSelection();
-      renderHome();
-      if (wrongMode && route.has('number')) {
-        const number = Number(route.get('number'));
-        const entry = pack.exams.find(family => family.original.number === number);
-        if (entry) return openStudyItem(entry);
-        if (pack.review?.unavailable.includes(number)) showStudyStatus(number + '번 판서를 준비 중이에요.');
+      const printOpen = wrongMode && route.get('print') === '1';
+      if ((wrongMode || focusedExam) && !printOpen) {
+        const number = route.has('number') ? Number(route.get('number')) : null;
+        const entry = pack.exams.filter(family => wrongMode || family.examId === focusedExam)
+          .sort((a,b) => a.original.number - b.original.number)
+          .find(family => number === null || family.original.number === number);
+        if (entry) {
+          root.innerHTML = '<p class="study-loading" data-study-status role="status"></p>';
+          return openStudyItem(entry, Math.max(0, questionKinds.indexOf(route.get('kind'))));
+        }
+      }
+      renderHome(printOpen);
+      if (wrongMode && route.has('number') && !printOpen) {
+        showStudyStatus('이 번호는 이번 오답 복습에 포함되지 않았거나 판서가 준비 중입니다.');
       }
     })
     .catch(error => {

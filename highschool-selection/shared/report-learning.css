@@ -92,3 +92,30 @@
   .report-learning .report-comments-list { display: block; }
   .report-learning .report-comments-list li { break-inside: avoid; }
 }
+
+/* Diagnostic flow: establish the decision first, then offer the next action. */
+.report-learning #report-root > .cutline-panel { border: 2px solid #c8d8f2; background: #f5f8ff; }
+.report-learning .cutline-panel h2 { margin-bottom: 8px; }
+.report-learning .wrong-study-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  border: 1px solid #b7d8c9; background: #f2faf6;
+}
+.report-learning .wrong-study-panel h2 { margin: 2px 0 8px; }
+.report-learning .wrong-study-panel p:not(.eyebrow) { margin: 0; max-width: 760px; color: #34465a; line-height: 1.65; }
+.report-learning .wrong-study-panel .eyebrow { margin: 0; color: #176448; font-weight: 800; }
+.report-learning .wrong-study-panel .button { flex: 0 0 auto; min-width: 190px; display: inline-flex; justify-content: center; gap: 12px; }
+.report-learning .wrong-study-panel.is-clear { border-color: #d8dee8; background: #fff; }
+.report-learning .diagnostic-overview .chart-detail { margin: 10px 0 0; }
+.report-learning .item-detail .chart-detail { margin-top: -4px; }
+.report-learning .diagnostic-items th:nth-child(1), .report-learning .diagnostic-items td:nth-child(1) { white-space: nowrap; }
+.report-learning .diagnostic-items td[data-label="학년·학기·단원"], .report-learning .diagnostic-items td[data-label="세부 유형"] { line-height: 1.55; }
+.report-learning .prescription-panel { border-top: 3px solid #2456c4; }
+@media screen and (max-width: 620px) {
+  .report-learning .wrong-study-panel { align-items: stretch; flex-direction: column; gap: 16px; }
+  .report-learning .wrong-study-panel .button { width: 100%; }
+}
+@media print {
+  .report-learning .wrong-study-panel { display: block; border: 1px solid #aab7c8; background: #fff; }
+  .report-learning .wrong-study-panel .button { display: none; }
+  .report-learning .wrong-study-panel p:not(.eyebrow) { max-width: none; }
+}

@@ -152,7 +152,10 @@ test("synthetic released report has the personal score path, three stages, and u
   assert.match(await page.locator(".weighted-results").textContent(), /영역별 수행률.*배점 기준.*영역별 득점률.*득점/s);
   assert.equal(await page.locator(".point-band-results + .item-detail").count(), 1);
   assert.equal(await page.locator(".diagnostic-items tbody tr").count(), 10);
-  assert.match(await page.locator(".item-detail").textContent(), /문항 정답률.*미등록/s);
+  assert.doesNotMatch(await page.locator(".item-detail").textContent(), /문항 정답률|미등록/);
+  assert.match(await page.locator(".item-detail").textContent(), /학년·학기·단원.*세부 유형.*난이도/s);
+  assert.equal(await page.locator('.wrong-study-panel a').getAttribute('href'), '#mistake-plan');
+  assert.equal(await page.locator("#mistake-plan").count(), 1);
   assert.equal(await page.locator(".review-first").count(), 3);
   assert.equal(await page.locator(".priority-mark").count(), 3);
   assert.equal(await page.locator(".learning-stage").count(), 3);
@@ -200,6 +203,7 @@ test("synthetic zero, perfect, unavailable, unregistered, invalid student, pendi
   await page.locator(".learning-plan").waitFor();
   assert.match(await page.locator(".goal-chart").textContent(), /현재 점수.*0\s*\/.*점/s);
   assert.equal(await page.locator(".goal-chart .goal-row").count(), 2);
+  assert.equal(await page.locator("#mistake-plan").count(), 1);
   assert.equal(await page.locator(".review-first").count(), 3);
 
   state.report = syntheticReport(10, () => "correct");
@@ -266,6 +270,7 @@ test("blank answers remain distinct from wrong answers on desktop, phone, and pr
   await page.locator(".learning-plan").waitFor();
   assert.equal(await page.locator(".item-dot.blank").count(), 3);
   assert.equal(await page.locator(".item-dot.blank[aria-label='2번 미응시']").count(), 1);
+  assert.equal(await page.locator("#mistake-plan").count(), 1);
   assert.equal(await page.locator(".review-first").count(), 3);
   assert.deepEqual(await page.locator(".score-facts b").allTextContents(), ["맞힌 문항 비율 40%", "정답 4", "오답 3", "미응시 3"]);
   assert.match(await page.locator(".report-comments").textContent(), /미응시 문항은 오답 유형으로 판단하지 않았습니다/);
