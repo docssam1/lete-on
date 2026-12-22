@@ -4,7 +4,7 @@
   const wonRounds = {
     'middle21-basic': {
       40: 'WM-M21-BASIC-ENTRY-2026-07',
-      50: 'WM-M21-BASIC-ENTRY-2026-10'
+      50: 'WM-M21-BASIC-ENTRY-2027-01'
     },
     'middle22-basic': { 50: 'WM-M22-BASIC-TRANSFER-2026-09' },
     'middle31-basic': { 50: 'WM-M31-BASIC-TRANSFER-2026-07' },
@@ -76,12 +76,15 @@
       }
     }
     if (selection.program === 'SM' && selection.course === 'common1-basic' && exam.questionCount === 30) {
+      const record = publicProfile?.roundProfiles?.find(r => r.id === 'SM-CM1-ENTRY-2027-01' && r.state === 'verified');
+      if (!record) return null;
       return {
         heading: '대치 공개 선발 방식',
-        round: '2026-12',
-        course: '예비 중1 공통수학1 기본반',
-        note: '해당 모집에서는 전체 응시자 성적순으로 선발했습니다.',
-        url: 'https://www.gangmom.kr/news/6af6d38cb6a24b759b512b48'
+        round: record.round,
+        course: record.course,
+        durationMinutes: record.durationMinutes,
+        note: record.selectionDisplay + '.',
+        sourceId: record.sourceIds[0]
       };
     }
     return null;

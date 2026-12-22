@@ -152,10 +152,19 @@ body[data-program="SM"] .academy-evaluation { --accent: #286d75; }
 .style-note p { margin: 0; color: #625246; font-size: 12px; }
 .profile-card .caveat { margin-top: 12px; color: #766f64; font-size: 11px; }
 .cutline-box { display: grid; gap: 4px; margin-top: 14px; padding: 13px 14px; border: 1px solid #d9c6b7; border-radius: 12px; background: #fff8f1; }
-.cutline-box span { color: var(--accent-dark); font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.cutline-box > span { color: var(--accent-dark); font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .cutline-box strong { color: #382f28; font-size: 15px; line-height: 1.45; }
 .cutline-box small { color: #766f64; font-size: 10px; line-height: 1.5; }
 .cutline-box.needs-review { border-color: var(--line); background: #f7f5f1; }
+.cutline-box.has-rounds { gap: 10px; }
+.cutline-round-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.cutline-round-list li { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid #e6d9ce; }
+.cutline-round-list li > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 10px; }
+.cutline-round-list li > div b { color: #382f28; font-size: 12px; }
+.cutline-round-list li > div em { color: var(--success); font-size: 10px; font-style: normal; font-weight: 800; }
+.cutline-round-list li.is-superseded > div em { color: var(--muted); }
+.cutline-round-list li > strong { font-size: 13px; line-height: 1.5; }
+.cutline-round-list li > small { color: var(--muted); }
 .profile-card details { margin-top: 15px; font-size: 11px; }
 .profile-card summary { cursor: pointer; color: var(--accent-dark); font-weight: 900; }
 .source-list { display: grid; gap: 6px; margin-top: 9px; }
