@@ -46,12 +46,44 @@ const files = [
   ['public/exam-entry.css', 'exams/app.css'],
   ['levelup-review/index.html', 'study/index.html'],
   ['levelup-review/app.js', 'study/app.js'],
+  ['levelup-review/math-markup.js', 'study/math-markup.js'],
   ['levelup-review/problem-tips.js', 'study/problem-tips.js'],
   ['levelup-review/styles.css', 'study/styles.css'],
   ['../fields-classic/question-bank/math-markup.css', 'study/math-markup.css'],
   ['levelup-review/student-source.js', 'study/student-source.js'],
   ['public/index.html', 'index.html']
 ];
+
+// Preview HTML can carry its own version strings. Replace them with hashes of
+// the files actually going to Pages, including the student-only data source.
+function prepareEntry(entries, filename) {
+  let html = entries.get(filename).toString('utf8');
+  if (filename === 'study/index.html') {
+    html = html.replace('<span class="prototype">검수판</span>', '')
+      .replace('<!-- STUDENT_SOURCE -->', '<script src="./student-source.js"></script>');
+  }
+  const assets = [];
+  html = html.replace(/\b(src|href)=(["'])(\.\.?\/[\w./-]+\.(?:js|css))(?:\?[^"']*)?\2/g,
+    (_, attr, quote, url) => {
+      const name = path.posix.join(path.posix.dirname(filename), url);
+      if (!entries.has(name)) throw new Error(`Missing public asset ${name} in ${filename}`);
+      assets.push(name);
+      const hash = createHash('sha256').update(entries.get(name)).digest('hex').slice(0, 12);
+      return `${attr}=${quote}${url}?v=${hash}${quote}`;
+    });
+  if (filename === 'study/index.html') {
+    // app.js decides whether to use the private preview as soon as it runs.
+    const app = assets.indexOf('study/app.js');
+    for (const name of ['study/student-source.js', 'study/math-markup.js', 'study/app.js']) {
+      const index = assets.indexOf(name);
+      if (index < 0 || index > app || assets.lastIndexOf(name) !== index) {
+        throw new Error(`Invalid study script order or count for ${name}`);
+      }
+    }
+  }
+  entries.set(filename, html);
+}
+
 function stagePublicIntro(dest) {
   if (!dest) throw new Error('A new --dest directory is required');
   const target = path.resolve(dest);
@@ -62,15 +94,8 @@ function stagePublicIntro(dest) {
     if (fs.lstatSync(filename).isSymbolicLink()) throw new Error('Symlink source rejected');
     return [to, fs.readFileSync(filename)];
   }));
-  const studyIndex = 'study/index.html';
-  const html = entries.get(studyIndex).toString('utf8')
-    .replace('<span class="prototype">검수판</span>', '')
-    .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>')
-    .replace(/\.\/(math-markup\.css|styles\.css|student-source\.js|problem-tips\.js|app\.js)(?=")/g, (url, name) => {
-      const hash = createHash('sha256').update(entries.get('study/' + name)).digest('hex').slice(0, 12);
-      return url + '?v=' + hash;
-    });
-  entries.set(studyIndex, html);
+  prepareEntry(entries, 'login.html');
+  prepareEntry(entries, 'study/index.html');
   fs.mkdirSync(target,{recursive:true});
   for (const [to,bytes] of entries) {
     const filename=path.join(target,to);

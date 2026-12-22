@@ -30,7 +30,11 @@ test('wrong review lets students collect wrong questions with selected similar p
     });
     await page.addInitScript(() => { window.print = () => { window.printCount = (window.printCount || 0) + 1; }; });
     await page.goto(server.base + 'levelup-review/#attempt=sample-attempt');
-    const panel = page.getByRole('region', { name: '오답과 유사문제 인쇄' });
+    await page.locator('.lesson-board').waitFor();
+    assert.equal(await page.locator('.print-fold').getAttribute('open'), null);
+    await page.locator('.print-fold > summary').click();
+    await page.locator('.print-picks > summary').click();
+    const panel = page.getByRole('region', { name: '인쇄할 문제 종류' });
     await panel.waitFor();
     assert.equal(await panel.locator('[data-print-kind="original"]').isChecked(), true);
     assert.equal(await panel.locator('[data-print-kind="twin"]').isChecked(), true);

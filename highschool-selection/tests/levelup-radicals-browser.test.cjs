@@ -40,11 +40,13 @@ test('Unicode radicals render with complete vincula and board writing uses the l
       });
     });
     await page.goto(server.base + 'levelup-review/#exam=radical-fixture');
-    await page.getByRole('button', { name: '1번 · 제곱근의 계산', exact: true }).click();
+    await page.locator('.question-rail-grid [aria-current]').waitFor();
+    assert.equal(await page.locator('.question-rail-grid [aria-current]').innerText(), '1');
     const problemRoots = page.locator('.problem-content msqrt');
     await problemRoots.first().waitFor();
     assert.deepEqual(await problemRoots.evaluateAll(nodes => nodes.map(node => node.textContent)), ['n+9', 'n', 'n+9', 'n']);
     assert.doesNotMatch(await page.locator('.problem-content').innerText(), /√/);
+    assert.equal(await page.locator('.problem-content mfrac msqrt').count(), 2);
 
     await page.getByRole('heading', { name: '판서 풀이', exact: true }).waitFor();
     assert.deepEqual(await page.locator('.ink-line msqrt').evaluateAll(nodes => nodes.map(node => node.textContent)), ['n+9', 'n', 'n+9', 'n']);
