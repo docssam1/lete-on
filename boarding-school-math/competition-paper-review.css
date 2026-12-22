@@ -406,7 +406,10 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
 .omr-answer-buttons button[aria-pressed="true"] { color: #fff; border-color: var(--review-accent-strong); background: var(--review-accent); }
 .omr-answer-buttons button:focus-visible { outline: 3px solid var(--review-accent); outline-offset: 1px; }
 .paper-mark-row[data-response-format="choice"] { grid-template-columns: 44px minmax(228px,1fr) minmax(120px,1fr) minmax(110px,1fr) minmax(110px,1fr); }
-@media(max-width:600px){
+/* Five OMR columns can widen the underlying page and change the WebView scale on rotation. */
+@media(max-width:760px),(min-width:901px) and (max-width:1100px){
+ .mark-head:has(+ .paper-mark-list [data-response-format="choice"]) { display:none; }
+ .paper-mark-row[data-response-format="choice"] .mark-field > span { display:block;margin-bottom:4px;color:#566274;font-size:.72rem;font-weight:750; }
  .paper-mark-row[data-response-format="choice"] { grid-template-columns:34px minmax(0,1fr) minmax(0,1fr); }
  .paper-mark-row[data-response-format="choice"] .mark-answer { grid-column:2/-1;grid-row:1; }
  .paper-mark-row[data-response-format="choice"] .mark-status { grid-column:2;grid-row:2; }

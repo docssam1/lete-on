@@ -1,3 +1,10 @@
+### 2026-12-22 · 보딩스쿨 질문 도우미 회전 시 지문과 판서, 현재 단계 함께 보기
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 Hermes로 OpenAI API `gpt-6-luna`가 지문 강조와 화면 배치 초안을 작성했다. OpenAI Codex(GPT-6)가 화면 크기별 조정, 회전 시 높이 재계산과 문항 목록 복원, 답안표 넘침 수정 및 통합 검수를 맡았다. 별도 추가 스킬 없이 기존 Playwright 검사를 확장했다.
+- 가로에서 지문을 항상 표시하고 ‘문제 강조’를 눌러도 그림 위를 가리지 않는다. 세로에서는 지문과 판서 다음에 현재 풀이가 오고, 재생·질문 등은 아래에서 연다. 667px 가로 폭에서 답안표가 넓어져 세로 복귀 후 화면 배율이 달라지는 문제도 수정했다.
+- 로컬 192/192장면 통과. 2023 AMC 8 7번 3단계·25번 1단계 × 한국어·영어·싱가포르 중국어 × Chromium·WebKit × 4가지 크기 조합 × 세로·가로·지문 강조·세로 복귀를 검사했다. 390×680 ↔ 844×270은 앱 도구 막대를 감안한 크기다. `tests/tutor-landscape.test.cjs`는 두 엔진 각 31건 통과, 관련 판서·시험지·도우미 선별 검사 29건 통과. 실물 휴대폰의 카카오톡 앱은 연결되지 않아 확인하지 못했다.
+- 운영 반영 후 확인할 파일은 `boarding-school-math/competition-paper-review.html`, 같은 이름의 CSS, `shared/paper-tutor.css` 및 `shared/paper-tutor.js`다. 해당 버전이 서비스되는지 대조하고 같은 192장면을 다시 검사한다. 캡처·비교표는 Mac 외장 검수 폴더에 보관하며 Git에는 올리지 않는다.
+
 ### 2026-12-22 · 보딩스쿨과 안쌤 학습 화면 검수 16건
 
 - Mac 외장 작업본 `codex/boarding-ux16-release`에서 OpenAI Codex(GPT-6)가 보딩 14건과 안쌤 2건을 분담해 수정하고 통합 검수했다. UI/UX Pro Max와 지필드 디자인 기준을 참고했다. 요청에 따라 Mac Hermes의 OpenAI API `gpt-6-luna`가 마지막 검토와 시험·판서 검사의 WebKit 선택 코드를 작성했고 Codex가 대조·적용했다.
