@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.HIGHSELECT_WEBKIT === '1' ? webkit : chromium;
 const { stagePublicIntro } = require('../scripts/stage-public-intro.cjs');
 const { startServer, installApi } = require('./fixtures/student-workspace.cjs');
 
@@ -14,7 +15,7 @@ test.before(async () => {
   const directory = path.join(tmp, 'site');
   stagePublicIntro(directory);
   server = await startServer({ directory });
-  browser = await chromium.launch({ headless: true });
+  browser = await engine.launch({ headless: true });
 });
 test.after(async () => {
   await browser?.close();
@@ -32,7 +33,7 @@ const lesson = {
   ] }, answer: '98'
 };
 async function open(t, width, height) {
-  const page = await browser.newPage({ viewport: {width,height}, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: {width,height}, hasTouch: true, isMobile: width < 720, reducedMotion: 'reduce' });
   t.after(() => page.close());
   page.setDefaultTimeout(6000);
   const errors = [], requested = [];

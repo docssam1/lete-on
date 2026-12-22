@@ -35,7 +35,8 @@
 @media (max-width: 720px) { .lesson-board { padding: 12px; } .board-sheet.with-figure { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .ink-frame.latest .ink-line, .board-traces { animation: none; } }
 .catalog-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 16px 8px; }
-.catalog-filter select { min-height: 44px; border: 1px solid #aec5b8; background: #fff; border-radius: 8px; padding: 4px 16px; font: inherit; color: var(--deep); }
+/* WebKit can ignore min-height on a native select. Keep its arrow and size the control explicitly. */
+.catalog-filter select { height: max(44px, 2.75em); min-height: 44px; border: 1px solid #aec5b8; background: #fff; border-radius: 8px; padding: 4px 16px; font: inherit; color: var(--deep); }
 .draft-label { font-size: 13px; color: #51665e; }
 .growth-figure svg { max-height: 226px; }
 .growth-figure .original-area { fill: #e5f1e8; stroke: #4b6858; stroke-width: 1.15; }
@@ -293,7 +294,7 @@ math.math-inline { math-style: normal; line-height: normal; }
 .wrong-print-heading h2 { font-size: 16px; margin: 0; }
 .wrong-print-heading > strong { margin: 0; }
 .print-kinds { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 500px; min-width: 0; margin: 0; padding: 0; gap: 8px; border: 0; }
-.print-kinds select { width: 100%; min-height: 44px; padding: 6px; border: 1px solid #b7cebf; border-radius: 7px; color: var(--ink); font: inherit; background-color: white; }
+.print-kinds select { width: 100%; height: max(44px, 2.75em); min-height: 44px; padding: 6px; border: 1px solid #b7cebf; border-radius: 7px; color: var(--ink); font: inherit; background-color: white; }
 .quantity-note { font-size: 13px; margin: 10px 0; color: var(--muted); }
 .print-kinds label, .wrong-print-family label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 44px; font-size: 15px; }
 .print-kinds input { margin: 0; width: 19px; height: 19px; accent-color: var(--accent); }
