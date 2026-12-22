@@ -351,7 +351,7 @@
   async function loadFigureStyles() {
     /* 배포본은 CSS를 한 파일로 묶어 이름이 바뀌므로 목록에서 찾지 않고 원본 styles.css를 직접 읽는다 */
     if (!bankBase) return;
-    const href = new URL("styles.css?v=20261207-silfix2", bankBase).href;
+    const href = new URL("styles.css?v=20261222-badge-1", bankBase).href;
     try {
       const sheet = new CSSStyleSheet(); sheet.replaceSync(await (await fetch(href)).text());
       const figure = /^(?:svg)?\.(?:geometry-diagram|source\d{2}|source-)/u;
