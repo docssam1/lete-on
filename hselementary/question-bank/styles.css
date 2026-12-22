@@ -1841,6 +1841,8 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 .question-item :is(.source41-bar-pair,.source41-bar-table-wrap,.source41-horizontal-bar-graph,.source42-pa,.source42-pp){max-width:100%;min-width:0}
 .question-item .source41-bar-pair .source41-bar-graph svg{min-width:0}
 .question-prompt :not(svg):not(svg *){color:#111!important}
+/* 어두운 바탕에 흰 글자로 쓴 표시(쌓기나무 위·앞·옆)는 흰 글자를 지킨다 */
+.question-prompt :is([style*=";color:#fff"],[style^="color:#fff"]):not(svg):not(svg *){color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 :is(.question-item,.solution-item,.solution-viewer-content) :is(.equation,.sequence,.long-operation,.equation-boxes,.choice-row,.source-rule-table,.source-division-work,.source41-condition-list,.source41-condition-list li,.source41-skip-sequence,.source41-number-card,.source41-concat-preview,.source41-clock-time-list,.source41-e3-height-cell,.source41-digital-segment,.is-digit,.source61-long-division,:is(div,section,ul,ol,dl)[class*="-board"],:is(div,section,ul,ol,dl)[class*="-board"]>strong,:is(div,section,ul,ol,dl)[class*="-board"] :is(div,li)[class*="-row"],th){background:#fff!important;color:#111!important;border-color:#333!important}
 :is(.question-item,.solution-item,.solution-viewer-content) :is(:is(div,section,ul,ol,dl)[class*="-board"] :is(div,li)[class*="-row"],td){border-color:#999!important}
 :is(.question-item,.solution-item,.solution-viewer-content) :is(th,td,:is(div,section,ul,ol,dl)[class*="-board"] :is(div,li)[class*="-row"]>*){text-align:center!important}
