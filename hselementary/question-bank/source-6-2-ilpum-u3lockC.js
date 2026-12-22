@@ -326,7 +326,9 @@
     const corners = new Map();
     cells.forEach(([r, c]) => [[r, c], [r + 1, c], [r, c + 1], [r + 1, c + 1]].forEach(([a, b]) => {
       const inner = has(a - 1, b - 1) && has(a - 1, b) && has(a, b - 1) && has(a, b);
-      if (!inner) corners.set(a + "," + b, [a, b]);
+      // opt.bends: 바깥 테두리가 꺾이는 꼭짓점에만 점선을 긋는다(원본 19번)
+      const around = [has(a - 1, b - 1), has(a - 1, b), has(a, b - 1), has(a, b)].filter(Boolean).length;
+      if (!inner && (!opt.bends || around !== 2)) corners.set(a + "," + b, [a, b]);
     }));
     const under = ({ P }) => {
       let b = "";
@@ -464,8 +466,24 @@
     iso(H16, { s: 30, tags: true, max: 270 }), H16, ["위", "앞", "옆"],
     { cols: 5, rowsN: 5, cell: 22, pre: p("그림에서 맨 위의 면이 보이는 쌓기나무를 세면 칸마다 다음과 같고 모두 15개입니다(위쪽이 뒷줄). 쌓기나무가 15개이므로 3층 쌓기나무 왼쪽 앞의 가려진 자리는 비어 있습니다. 실제로 그 자리에 쌓기나무가 있으면 그림에서 3층 쌓기나무의 왼쪽 옆면 아래쪽이 가려져야 하는데, 그림에서는 그 면이 바닥 가까이까지 보입니다.") + hTable(H16) });
 
-  // ---- 19번: 4층 쌓기나무 처리 해석이 필요해 잠금 유지 ----
-  if (R[KEY(19, 119)]) OUT[KEY(19, 119)] = Object.assign({}, R[KEY(19, 119)], { hold: true, holdReason: "그림에서 맨 뒤 왼쪽 자리가 4층까지 쌓여 있어, 3층 쌓기나무를 빼낸 뒤 4층 쌓기나무를 어떻게 보는지(아래로 내려오는지) 원본만으로 정할 수 없음" });
+  // ---- 19번: 3층을 모두 빼내기. 4층 쌓기나무는 받쳐 주던 3층이 없어지므로 아래로 내려온다(2026-12-22 사용자 결정) ----
+  const H19 = [[4, 2, 1, 3, 2], [2, 3, 1, 0, 0]];
+  const H19a = H19.map(r => r.map(v => (v >= 3 ? v - 1 : v)));
+  const arrow19 = `<div style="align-self:center">${svg(40, 30, "화살표", poly([[2, 10], [22, 10], [22, 3], [38, 15], [22, 27], [22, 20], [2, 20]], "fill:#fff;stroke:#222;stroke-width:1.3px"), 40)}</div>`;
+  // 「옆」 화살표: 쌓은 모양의 오른쪽 끝 바로 앞에 붙인다(원본 위치)
+  const side19 = ({ P }) => {
+    const e = P(0.5, 5, 2.5), x = e[0] + 14, y = e[1] + 6, x2 = x + 28, y2 = y + 14;
+    return L(x + 8, y + 4, x2, y2, "stroke:#222;stroke-width:3px") + poly([[x, y], [x + 12, y + 0.5], [x + 7, y + 10]], "fill:#222;stroke:none") +
+      `<circle cx="${f1(x2 + 12)}" cy="${f1(y2 + 6)}" r="12" style="fill:#9a9a9a;stroke:#555;stroke-width:1px"/>` + T(x2 + 12, y2 + 10.5, "옆", "middle", 12, ' font-weight="700"');
+  };
+  EE(19, 119, "3층 쌓기나무를 빼낸 모양을 옆에서 본 모양 그리기",
+    p("다음과 같은 모양으로 쌓기나무를 쌓았을 때, 3층에 쌓인 쌓기나무를 모두 빼낸 모양의 옆에서 본 모양을 그리세요.") +
+    `<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin:6px 0">${isoFloat(H19, 2.5, { s: 28, bends: true, extra: side19, padR: 52, max: 270 }).replace("width:100%", "width:270px")}${arrow19}${blankBox("옆", 5, 5, 26)}</div>`,
+    ansView(H19a, ["옆"]),
+    p("그림에서 칸마다 쌓인 개수를 세면 다음과 같습니다(위쪽이 뒷줄).") + hTable(H19) +
+    p("3층에 쌓기나무가 있는 자리는 3개 이상 쌓인 자리로, 4개인 자리 1곳과 3개인 자리 2곳입니다. 이 자리에서 3층 쌓기나무를 1개씩 빼냅니다. 4개가 쌓인 자리에서는 4층에 있던 쌓기나무가 아래로 내려와 3층이 됩니다. 빼내고 난 뒤 칸마다 쌓인 개수는 다음과 같습니다.") + hTable(H19a) +
+    solView(H19a, ["옆"]),
+    Object.assign({ answerVisual: answerViews(H19a, ["옆"], 5, 5, 26) }, keepSim(19, 119)));
 
   // ================= 2차 추가(120~123쪽) =================
   const LBL = (t, inner) => `<div style="text-align:center">${inner}<div style="font-size:15px;font-weight:700;margin-top:2px">${t}</div></div>`;
