@@ -186,3 +186,73 @@ test('separate study service checks grants and saved result ownership through th
   assert.equal((await call({exam:second.id,number:1})).status,404);
   assert.equal((await call({attempt:attempt.replace(/1$/,'2')})).status,404);
 });
+
+test('transfer studies follow current secondary grants, saved wrong items and private asset checks', async () => {
+  const token = 'Bearer ' + 'd'.repeat(64);
+  const attempt = '10000000-0000-4000-8000-000000000002';
+  const transfers = ['a','s'].flatMap(level => ['r04','final'].map(round => ({
+    ...exam, id: 'dp-11-' + level + '-transfer-' + round, version:'transfer-current',
+  })));
+  const assets = new Map();
+  const pack = {exams:[family(1),family(1,{examId:second.id,version:second.version})]};
+  for (const transfer of transfers) {
+    for (let number=1; number<=30; number++) {
+      const content = family(number, {examId:transfer.id,version:transfer.version,
+        original:{number,prompt:'original'}, twin:{prompt:'twin'}, transfer:{prompt:'extension'}});
+      const bytes = Buffer.from(JSON.stringify(content));
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      assets.set(studyAssetPath(transfer.id,sha256), new Blob([bytes]));
+      pack.exams.push({...content,asset:{sha256,bytes:bytes.length}});
+    }
+  }
+  let permitted = transfers, primary = [exam], saved = transfers[0], unavailable = false;
+  let lookups = 0, reads = 0;
+  const api = createStudyHandler({pack,
+    db:{storage:{getBucket:async id=>({data:{id,public:false}}),from:()=>({
+      download: async path => { reads++; return {data:assets.get(path)}; },
+    })}},
+    readExamAPI: async (query,auth) => {
+      assert.equal(auth,token);
+      if (query.action==='exams') return Response.json({exams:primary});
+      return Response.json({exam_id:saved.id,report:{exam:saved,items:[
+        {number:1,state:'correct'}, {number:17,state:'wrong'}, {number:30,state:'blank'},
+      ]}});
+    },
+    readTransferGrants: async auth => {
+      assert.equal(auth,token);
+      lookups++;
+      if (unavailable) throw Error('offline');
+      return Response.json({exams:[...permitted,...permitted,second]});
+    },
+  });
+  const call = params => api(new Request('https://functions.invalid/?' +
+    new URLSearchParams({action:'study',...params}), {headers:{authorization:token}}));
+  const all = await (await call({})).json();
+  assert.equal(all.catalog.length,5);
+  assert.equal(all.exams.length,121);
+  for (saved of transfers) {
+    const review = await (await call({attempt})).json();
+    assert.deepEqual(review.exams.map(row=>row.id),[saved.id+':17']);
+    assert.equal((await call({attempt,exam:saved.id,number:1})).status,404);
+    assert.equal((await call({attempt,exam:saved.id,number:30})).status,404);
+    assert.equal((await call({attempt,exam:saved.id,number:17})).status,200);
+  }
+  saved = transfers[0];
+  permitted = [];
+  assert.equal((await call({attempt})).status,404);
+  assert.equal((await call({exam:saved.id,number:17})).status,404);
+  permitted = [{...saved,version:'stale'}];
+  assert.equal((await call({exam:saved.id,number:17})).status,404);
+  primary = [exam,{...saved,version:'newer'}];
+  permitted = transfers;
+  assert.equal((await call({exam:saved.id,number:17})).status,404);
+  primary = [exam];
+  unavailable = true;
+  assert.equal((await call({attempt})).status,503);
+  assert.deepEqual((await (await call({})).json()).catalog.map(row=>row.id),[exam.id]);
+  const before = lookups;
+  saved = exam;
+  assert.equal((await call({attempt})).status,200);
+  assert.equal(lookups,before);
+  assert.equal(reads,4);
+});
