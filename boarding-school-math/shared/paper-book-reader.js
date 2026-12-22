@@ -118,11 +118,27 @@
     }).catch(function (error) { libraryPromise = null; throw error; });
     return libraryPromise;
   }
+  // Screen, print and worksheet use different coordinate spaces. Limit only
+  // backing pixels, including the decoded sheets retained by the print frame.
+  function amc8RasterScale(viewport, requested, pages = 1) {
+    const small = Math.min(window.innerWidth, window.innerHeight) < 650 ||
+      window.matchMedia("(pointer: coarse)").matches || navigator.deviceMemory <= 4;
+    const perPage = small ? 4500000 : 8000000;
+    const batch = small ? 28000000 : 54000000;
+    return Math.min(requested, 4096 / Math.max(viewport.width, viewport.height),
+      Math.sqrt(Math.min(perPage, batch / pages) / (viewport.width * viewport.height)));
+  }
+  function clearSheet() {
+    const canvas = $("book-sheet").querySelector("canvas");
+    if (canvas) canvas.width = canvas.height = 0;
+    $("book-sheet").replaceChildren();
+  }
   async function renderPage() {
     if (!pdf || !opened || $("book-viewport").clientWidth < 1) return;
     const version = ++renderVersion, sourceGeneration = generation, documentPdf = pdf;
     host.dataset.renderState = "loading";
-    $("book-sheet").replaceChildren();
+    clearSheet();
+    let canvas;
     if (renderTask) renderTask.cancel();
     try {
       const page = await documentPdf.getPage(pageNumber);
@@ -132,8 +148,11 @@
       const zoom = $("book-zoom").value;
       const scale = zoom === "fit" ? available / natural.width : Number(zoom) * 96 / 72;
       const viewport = page.getViewport({ scale: scale });
-      const outputScale = Math.min(window.devicePixelRatio || 1, 2, 3600 / viewport.width);
-      const canvas = document.createElement("canvas");
+      const ratio = window.devicePixelRatio || 1;
+      const outputScale = selected.programId === "amc8"
+        ? amc8RasterScale(viewport, Math.min(4, Math.max(2, ratio)))
+        : Math.min(ratio, 2, 3600 / viewport.width);
+      canvas = document.createElement("canvas");
       canvas.width = Math.ceil(viewport.width * outputScale); canvas.height = Math.ceil(viewport.height * outputScale);
       canvas.style.width = viewport.width + "px"; canvas.style.height = viewport.height + "px";
       canvas.setAttribute("aria-hidden", "true");
@@ -156,6 +175,8 @@
       if (version !== renderVersion || sourceGeneration !== generation || error.name === "RenderingCancelledException") return;
       say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-render-error").hidden = false; $("book-retry").hidden = false;
+    } finally {
+      if (canvas && !canvas.isConnected) canvas.width = canvas.height = 0;
     }
   }
   async function openBook() {
@@ -228,7 +249,7 @@
     delete host.dataset.officialOpened;
     workspace.classList.remove("is-book-open"); workspace.dataset.markDetail = "false";
     $("book-answer-heading").hidden = true; document.querySelector(".book-mobile-tabs").hidden = true;
-    $("book-sheet").replaceChildren(); $("book-zoom").value = "fit";
+    clearSheet(); $("book-zoom").value = "fit";
     $("book-open").disabled = false; $("book-retry").hidden = true; $("book-render-error").hidden = true;
     say("book-draft-status", ""); say("book-print-error", ""); say("book-print-status", "");
     host.hidden = !valid; workspace.classList.toggle("has-paper-book", Boolean(valid));
@@ -330,13 +351,22 @@
       for (const number of pages) {
         if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
         const page = await printDocument.getPage(number);
-        const viewport = page.getViewport({ scale: 2.5 });
-        const canvas = document.createElement("canvas"); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
         if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
+        const scale = selected.programId === "amc8"
+          ? amc8RasterScale(page.getViewport({ scale: 1 }), !permissions || permissions.includes(2048) ? 4 : 2.5, pages.length)
+          : 2.5;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas"); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        const img = doc.createElement("img"); img.alt = selected.title + " " + number;
+        try {
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+          if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
+          img.src = canvas.toDataURL("image/png");
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
         const sheet = doc.createElement("section"); sheet.className = "sheet"; sheet.dataset.page = String(number);
-        const img = doc.createElement("img"); img.alt = selected.title + " " + number; img.src = canvas.toDataURL("image/png");
-        sheet.append(img); doc.body.append(sheet); await img.decode(); canvas.width = 0; canvas.height = 0;
+        sheet.append(img); doc.body.append(sheet); await img.decode();
       }
       if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
       frame.dataset.pages = pages.join(","); frame.dataset.paper = selected.key;
@@ -386,5 +416,5 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { if (pdf && $("book-zoom").value === "fit") renderPage(); }, 150);
   });
-  window.GFIELDPaperBookReader = Object.freeze({ refreshView: function () { if (pdf) renderPage(); }, showWorksheet, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
+  window.GFIELDPaperBookReader = Object.freeze({ amc8RasterScale, refreshView: function () { if (pdf) renderPage(); }, showWorksheet, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
 })();

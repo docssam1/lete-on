@@ -45,7 +45,7 @@
         pages.push({width:v.width,height:v.height,items});
       }
       const count=row.program==='aime'?15:25;
-      return {pdf,pages,regions:layout.questionMap(pages,count)};
+      return {pdf,pages,regions:layout.questionMap(pages,count),sourceUrl:row.sourceUrl};
     }catch(e){await task.destroy().catch(()=>{});throw e;}finally{clearTimeout(timeout);}
   }
   function acquire(row){
@@ -65,9 +65,12 @@
   function safeSegments(book,n){
     const {regions,pages,pdf}=book,r=regions[n-1],last=n===regions.length;
     if(!r||r.number!==n||!r.segments.length||r.segments.length>6)throw Error('unmapped');
-    // The shared map has no following header for the last problem. A later page could
-    // continue it, so refuse an incomplete display, even when its last choice looks present.
-    if(last&&r.segments[0].page!==pdf.numPages)throw Error('last-page-uncertain');
+    // The 2019 AMC 8 has a separate source note after Q25. Reject a possible
+    // continuation unless that single page contains exactly this paper's link.
+    if(last&&r.segments[0].page!==pdf.numPages&&
+       !root.GFIELDPaperEditionLayout.endsWithSourceNote(pages.slice(r.segments[0].page),book.sourceUrl+'/solutions')){
+      throw Error('last-page-uncertain');
+    }
     const parts=r.segments.map(seg=>({...seg}));
     for(const seg of parts){
       const items=pages[seg.page-1].items;
@@ -76,8 +79,17 @@
     }
     return parts.filter(p=>p.bottom>p.top+3);
   }
-  async function draw(book,r,seg){
-    const pdfPage=await book.pdf.getPage(seg.page), scale=2,view=pdfPage.getViewport({scale});
+  function excerptScale(row,parts,region,box){
+    if(row.program!=='amc8')return 2;
+    // The tutor shows one excerpt, sometimes continued across multiple pages.
+    // Cap total pixels because trimming keeps an RGBA copy and a second canvas.
+    const area=parts.reduce((a,p)=>a+(p.right-p.left)*(p.bottom-p.top),0);
+    const longest=Math.max(...parts.map(p=>Math.max(p.right-p.left,p.bottom-p.top)));
+    const target=box.clientWidth*(root.devicePixelRatio||1)/region.columnWidth;
+    return Math.min(4,Math.max(2.5,target),4096/longest,Math.sqrt(3000000/area));
+  }
+  async function draw(book,r,seg,scale){
+    const pdfPage=await book.pdf.getPage(seg.page),view=pdfPage.getViewport({scale});
     const left=Math.floor(seg.left*scale),top=Math.ceil(seg.top*scale),right=Math.ceil(seg.right*scale),bottom=Math.floor(seg.bottom*scale);
     const tmp=document.createElement('canvas');
     tmp.width=right-left;tmp.height=bottom-top;
@@ -93,9 +105,10 @@
         if(hits>=2){y0=Math.min(y0,y);y1=y;x0=Math.min(x0,rowLeft);x1=Math.max(x1,rowRight);}
       }
       if(y1<y0)return null;
-      y0=Math.max(0,y0-8);y1=Math.min(h-1,y1+8);
-      x0=Math.max(0,Math.min(x0-8,Math.floor(r.columnLeft*scale)-8));
-      x1=Math.min(w-1,Math.max(x1+8,Math.ceil((r.columnLeft+r.columnWidth)*scale)+8));
+      const pad=Math.round(4*scale);
+      y0=Math.max(0,y0-pad);y1=Math.min(h-1,y1+pad);
+      x0=Math.max(0,Math.min(x0-pad,Math.floor(r.columnLeft*scale)-pad));
+      x1=Math.min(w-1,Math.max(x1+pad,Math.ceil((r.columnLeft+r.columnWidth)*scale)+pad));
       const result=document.createElement('canvas');result.width=x1-x0+1;result.height=y1-y0+1;
       result.getContext('2d').drawImage(tmp,x0,y0,result.width,result.height,0,0,result.width,result.height);
       return result;
@@ -121,9 +134,9 @@
     try{
       const book=await entry.ready,r=book.regions[no-1],parts=safeSegments(book,no);
       if(!live())return false;
-      const images=[];
+      const images=[],scale=excerptScale(m.row,parts,r,box);
       for(const seg of parts){
-        const rendered=await draw(book,r,seg); if(!live())return false;
+        const rendered=await draw(book,r,seg,scale); if(!live())return false;
         if(rendered){
           rendered.style.cssText='display:block;width:100%;height:auto;background:white;';
           rendered.setAttribute('role','img');

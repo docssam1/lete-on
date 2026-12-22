@@ -82,6 +82,7 @@
 .tutor-motion{min-width:0;max-width:100%}
 .tutor-motion .sb-visual{border:1px solid var(--rule,#ddd7e3);border-radius:8px;background:#fff;overflow:hidden}
 .tutor-motion .sb-visual svg{display:block;width:100%;height:auto;max-height:66vh}
+.tutor-motion .sb-visual .ink-working{transform:var(--work-offset,none)}
 .tutor-figure .sb-motion-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .tutor-figure .sb-motion-range{flex:1 1 7em;min-width:0}
 .tutor-figure .sb-motion-cue{margin:6px 0;font-size:.9rem}
@@ -407,8 +408,12 @@
   #paper-tutor:has(#tutor-stage-prompt) .tutor-bar{padding-block:max(2px,env(safe-area-inset-top)) 2px}
   #tutor-stage:has(#tutor-stage-prompt){--reading-size:13px;padding:2px 5px}
   .tutor-layout:has(#tutor-stage-prompt)>.tutor-workspace{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}
+  .tutor-layout:has(#tutor-stage-prompt.is-long-prompt)>.tutor-workspace{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
   #tutor-stage-prompt{line-height:1.2;margin:3px 0}
   #paper-tutor #tutor-stage .tutor-prompt-toggle,#paper-tutor #tutor-stage:has(#tutor-stage-prompt) .tutor-figure-action button{font-size:.79rem;padding-inline:6px}
   #tutor-board:not(:has(.tutor-practice-bar)) .tutor-current-text{font-size:14px;line-height:1.3}
   #tutor-board:not(:has(.tutor-practice-bar)) .tutor-current{padding:4px 6px}
+}
+@media (orientation:landscape) and (min-width:760px) and (max-height:340px){
+  .tutor-layout:has(#tutor-stage-prompt.is-long-prompt)>.tutor-workspace{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 }

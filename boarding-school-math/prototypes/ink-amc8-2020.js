@@ -644,8 +644,8 @@ steps:[
       var x = xs[i];
       base.push(['p', 'M' + (x - 18) + ' 80 L' + x + ' 52 L' + (x + 18) + ' 80 Z', grn, 'none', 2]);
       base.push(['r', x - 4, 80, 8, 12, gry, 'none', 2]);
-      base.push(T(x, 104, 'T' + (i + 1), 14));
-      base.push(T(x, 118, bv[i], 15, i === 1 ? blue : ink));
+      base.push(T(x, 103, 'T' + '₁₂₃₄₅'[i], 13));
+      base.push(T(x, 121, bv[i], 14, i === 1 ? blue : ink));
     }
     var s1 = [
       T(60, 44, '22', 16, red), T(240, 44, '22', 16, red),

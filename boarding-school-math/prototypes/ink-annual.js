@@ -123,7 +123,34 @@
   }
   const prepareAll = (list, defInk, defText) => (Array.isArray(list) ? list : []).map(raw => prepare(raw, defInk, defText)).filter(Boolean);
 
-  function draw(shape, p, li) {
+  // Given values are printed as a single run. Keep the mathematical centre
+  // at the author's anchor so that the pen can circle it on a later step.
+  function printLabel(shape, parts, half) {
+    const {x, y, size, color} = shape;
+    const widths = parts.map(s => Array.isArray(s) ? .86 : Array.from(s).reduce((a, c) =>
+      a + (c === ' ' ? .25 : /[A-Z]/.test(c) ? .73 : /[0-9]/.test(c) ? .5 : .58), 0));
+    const units = widths.reduce((a, b) => a + b, 0);
+    const em = Math.min(size + (size < 16 ? 1.5 : 1), half * 2 / units);
+    const run = (s, cx, cy, fs) => '<text x="' + r2(cx) + '" y="' + r2(cy) + '" font-size="' + r2(fs) +
+      '" dominant-baseline="central"' + (/^[a-zA-Z]$/.test(s) ? ' font-style="italic"' : '') + '>' +
+      esc(s).replace(/\^([a-zA-Z0-9]+)/g, '<tspan dy="-.42em" font-size="70%">$1</tspan>') + '</text>';
+    let cursor = x - em * units / 2;
+    let out = '<g class="ink-printed-label" text-anchor="middle" fill="' + esc(color) +
+      '" font-family="Times New Roman, Times, serif" font-weight="400">';
+    parts.forEach((s, i) => {
+      const width = widths[i] * em, mid = cursor + width / 2;
+      if (Array.isArray(s)) {
+        out += run(s[0], mid, y - .49 * em, .82 * em) +
+          '<line x1="' + r2(cursor + 1) + '" x2="' + r2(cursor + width - 1) +
+          '" y1="' + y + '" y2="' + y + '" stroke="' + esc(color) + '" stroke-width=".9"/>' +
+          run(s[1], mid, y + .49 * em, .82 * em);
+      } else out += run(s, mid, y, em);
+      cursor += width;
+    });
+    return out + '</g>';
+  }
+
+  function draw(shape, p, li, original = false) {
     const q = unit(p);
     if (q <= 0) return '';
     if (shape.kind === 't') {
@@ -138,16 +165,18 @@
         const fs = Math.max(13, fit);
         const tooWide = em * fs > half * 2;
         return '<text class="ink-annual-label" aria-hidden="true" x="' + r2(shape.x) + '" y="' + r2(shape.y) + '" font-size="' + r2(fs) +
-          '" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="' + esc(shape.color) + '" fill-opacity="' + r2(q) +
+          '" font-weight="' + (original ? 500 : 600) + '" text-anchor="middle" dominant-baseline="central" fill="' + esc(shape.color) + '" fill-opacity="' + r2(q) +
           '" style="transition:fill-opacity .25s linear" font-family="system-ui,-apple-system,\'Segoe UI\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',\'PingFang SC\',\'Noto Sans SC\',sans-serif"' +
           (tooWide ? ' textLength="' + r2(half * 2) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(text) + '</text>';
       }
       const parts = normalizeFractions([text]);
+      if (original) return printLabel(shape, parts, half);
       return hand(shape.x, shape.y, parts, q, fitSize(parts.reduce((sum, part) => sum + partUnits(part), 0), shape.size, half * 2, 8), shape.color);
     }
     const filled = shape.fill !== 'none';
+    const weight = original && window.GFIELDInk2023?.printWidth ? window.GFIELDInk2023.printWidth(shape.width) : r2(shape.width);
     return '<path class="ink-annual-stroke" aria-hidden="true" d="' + esc(shape.d) + '" pathLength="1" fill="' + esc(shape.fill) + '"' + (filled && q < 1 ? ' fill-opacity="' + r2(q) + '"' : '') +
-      ' stroke="' + esc(shape.stroke) + '" stroke-width="' + r2(shape.width) + '" stroke-linecap="round" stroke-linejoin="round"' + (q < 1 ? ' stroke-dasharray="1" stroke-dashoffset="' + r2(1 - q) + '"' : '') + '/>';
+      ' stroke="' + esc(shape.stroke) + '" stroke-width="' + weight + '" stroke-linecap="round" stroke-linejoin="round"' + (q < 1 ? ' stroke-dasharray="1" stroke-dashoffset="' + r2(1 - q) + '"' : '') + '/>';
   }
 
   // ---------- math rows ----------
@@ -234,20 +263,22 @@
       return {ink, marks: prepareAll(s.marks, ink, ink), rows: separateEquations(plain), sizeUnits: plain.reduce((sum, part) => sum + partUnits(part), 0)};
     });
     const n = steps.length;
+    const originals = new Map();
     const base = l => {
       const li = locale(l);
-      return '<g data-ink="problem-geometry" role="group" aria-label="' + esc(labelBase(li)) + '"><title>' + esc(labelBase(li)) + '</title>' + baseShapes.map(shape => draw(shape, 1, li)).join('') + '</g>';
+      if (!originals.has(li)) originals.set(li, baseShapes.map(shape => draw(shape, 1, li, true)).join(''));
+      return '<g data-ink="problem-geometry" role="group" aria-label="' + esc(labelBase(li)) + '"><title>' + esc(labelBase(li)) + '</title>' + originals.get(li) + '</g>';
     };
     const stepBody = (i, p, li) => {
       const {ink, marks, rows, sizeUnits} = steps[i], m = marks.length, markEnd = rows.length ? .55 : 1, mathStart = m ? .5 : 0, slot = m ? markEnd / m : 0;
       let out = '';
       marks.forEach((shape, j) => { out += draw(shape, seg(p, j * slot, (j + 1) * slot), li); });
       if (rows.length) {
-        out += hand(WIDTH / 2, TOP + ROW / 2 + i * ROW, rows, seg(p, mathStart, 1), fitSize(sizeUnits, 22, 456, 8), ink);
+        out += '<g class="ink-working">' + hand(WIDTH / 2, TOP + ROW / 2 + i * ROW, rows, seg(p, mathStart, 1), fitSize(sizeUnits, 22, 456, 8), ink) + '</g>';
       }
       return out;
     };
-    // One call renders the base, every finished step at p = 1 and the current step at p. Nothing is cached between calls.
+    // Only the printed base is cached. Every pen stroke uses the current progress.
     const render = (stage, p, l) => {
       const li = locale(l), k = Math.max(0, Math.min(n, Math.floor(finite(stage, 0)))), pp = unit(p);
       let out = base(li);
@@ -259,6 +290,8 @@
     render.prompt = Object.freeze(spec.prompt.map(v => v.trim()));
     render.stepCount = n;
     render.viewBox = '0 0 ' + WIDTH + ' ' + (TOP + n * ROW + 8);
+    const height = Math.max(TOP, n * ROW) + 16;
+    render.wideWork = {width:2 * WIDTH, height, x:WIDTH, y:(height - n * ROW) / 2 - TOP};
     render.inkAnnual = true;
     render.legacy = map[no] && map[no].inkAnnual ? map[no].legacy : map[no];
     try { map[no] = render; } catch { warn('could not register', year, no); return null; }

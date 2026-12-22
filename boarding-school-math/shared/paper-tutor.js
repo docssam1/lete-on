@@ -228,7 +228,9 @@
     if(scene.kind)host.dataset.boardKind=scene.kind;
     window.GFIELDProcessPlayer.mount(host,{key:'tutor:'+id+':'+item.number+':'+stage+':'+(scene.page||0)+':'+lang+':'+nonce,lang:li,stage,render:scene.render,cue:scene.cue||undefined,drawNew:animate,label:label+(scene.pages>1?' · '+practiceCopy[lang].part+' '+(scene.page+1)+'/'+scene.pages:'')+' · '+labelQ(item.number),durationMs:5500});
     // The player's own controls stay intact but sit in a closed native disclosure instead of directly under the drawing.
-    host.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
+    const svg=host.querySelector('svg');
+    svg?.setAttribute('preserveAspectRatio','xMidYMid meet');
+    if(svg&&scene.render.wideWork)workLayouts.set(svg,{normal:scene.render.viewBox,...scene.render.wideWork});
     // Keep live captions and playback separate so the current step can follow the ink.
     fig.append(host);
     const caption=host.querySelector('.sb-motion-cue');
@@ -297,22 +299,63 @@
   // A translated stem can wrap to a different line count after rotation or font loading.
   // Give the ink the space left below it, independent of the current scroll position.
   const stackedMQ=matchMedia('(max-width:999px)');
+  const workLayouts=new WeakMap();
+  function fitFigure(ink){
+    const svg=ink.querySelector('svg');
+    if(!svg||!ink.clientHeight||!ink.clientWidth)return;
+    const layout=workLayouts.get(svg);
+    if(layout){
+      // Put the writing beside the printed figure only when it gives both
+      // a larger scale. One transform moves the complete stack on replay.
+      const {normal,width,height,x,y}=layout;
+      const scale=(w,h)=>Math.min(ink.clientWidth/w,ink.clientHeight/h);
+      const wide=scale(width,height)>1.04*scale(...normal.split(' ').slice(2).map(Number));
+      svg.setAttribute('viewBox',wide?'0 0 '+width+' '+height:normal);
+      svg.style.setProperty('--work-offset',wide?'translate('+x+'px,'+y+'px)':'none');
+    }else if(pack?.paper?.program==='amc8'&&svg.closest('[data-stage="0"]')&&!svg.dataset.framed){
+      // At entry, the rows for future steps are still empty. Fit only the
+      // printed problem, leaving space around labels and the ends of lines.
+      const b=svg.getBBox();
+      if(!b.width||!b.height)return;
+      const w=Math.max(320,b.width+24),h=Math.max(136,b.height+24);
+      svg.setAttribute('viewBox',[b.x+(b.width-w)/2,b.y+(b.height-h)/2,w,h].join(' '));
+      svg.dataset.framed='true';
+    }
+  }
   function fitInk(){
-    if(!dlg.open||!$('tutor-stage-prompt'))return;
+    const prompt=$('tutor-stage-prompt');
+    if(!dlg.open||!prompt)return;
     const ink=stageEl.querySelector('.tutor-motion .sb-visual');
     if(!ink)return;
     let room;
     if(compactMQ.matches){
-      room=stageEl.getBoundingClientRect().bottom-ink.getBoundingClientRect().top-stageEl.scrollTop-3;
+      // On a short phone one extra wrapped line can push the drawing off screen.
+      // Share more width with the problem only if the normal split cannot fit it.
+      const layout=$('tutor-workspace');
+      const size=layout.clientWidth+'x'+layout.clientHeight;
+      if(prompt.dataset.fitSize!==size){
+        prompt.dataset.fitSize=size;
+        prompt.classList.remove('is-long-prompt');
+      }
+      const remaining=()=>stageEl.getBoundingClientRect().bottom-ink.getBoundingClientRect().top-stageEl.scrollTop-3;
+      room=remaining();
+      if(room<97&&!prompt.classList.contains('is-long-prompt')){
+        prompt.classList.add('is-long-prompt');
+        room=remaining();
+      }
     }else{
       const current=board.querySelector('.tutor-current-text');
-      if(!current||getComputedStyle(stageEl).display!=='contents')return;
+      if(!current||getComputedStyle(stageEl).display!=='contents'){
+        fitFigure(ink);
+        return;
+      }
       const workspace=$('tutor-workspace');
       const pane=getComputedStyle(workspace).display==='contents'?workspace.parentElement:workspace;
       // In a single column, reserve the measured height of the current explanation too.
       room=ink.getBoundingClientRect().height+pane.getBoundingClientRect().bottom-current.getBoundingClientRect().bottom-pane.scrollTop-10;
     }
     ink.style.setProperty('--ink-height',Math.max(97,Math.floor(room))+'px');
+    fitFigure(ink);
   }
   const inkObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitInk):null;
   function watchReading(){

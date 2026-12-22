@@ -6,25 +6,30 @@
   const x=u=>39+18*u, y=v=>220-18*v;
   const label=(a,b,value,color=C.ink,size=16,anchor='middle')=>text(a,b,value,{color,size,anchor});
   const segment=(a,b,c,d,color,width=2,dash)=>line(x(a),y(b),x(c),y(d),{color,width,dash});
-  const points=[[0,0,'A',-13,-9],[3,1,'B',-10,-7],[0,10,'C',15,-9],[2,9,'D',4,-6]];
+  const points=[[0,0,'A',-13,-9],[3,1,'B',-10,-7],[0,10,'C',15,-9],[2,9,'D',10,-6]];
   const tr=(locale,ko,en,zh)=>[ko,en,zh][locale];
   const ink=(name,body)=>group(body,'data-ink="'+name+'"');
   function base(){
-    let art='';
+    const grid='#9cabb7';
+    let art='',ticks='';
     for(let u=0;u<=18;u++){
-      art+=segment(u,0,u,11,C.line,0.75);
-      if(u%2===0)art+=label(x(u),237,u,C.muted,13);
+      if(u>0)art+=segment(u,0,u,11,grid,.7);
+      if(u%2===0)ticks+=text(x(u),237,u,{color:C.ink,size:15,weight:400});
     }
     for(let v=0;v<=11;v++){
-      art+=segment(0,v,18,v,C.line,.75);
-      if(v%2===0&&v>0)art+=label(25,y(v)+4,v,C.muted,13);
+      if(v>0)art+=segment(0,v,18,v,grid,.7);
+      if(v%2===0&&v>0)ticks+=text(25,y(v)+5,v,{color:C.ink,size:15,weight:400});
     }
-    art+=segment(0,0,18,0,C.ink,1.8)+segment(0,0,0,11,C.ink,1.8);
-    art+=label(28,19,'y')+label(374,224,'x');
-    art+=rect(x(15),y(5),18,36,{fill:'#e3edf7',stroke:C.blue,width:1.8});
+    art+=segment(0,0,18,0,C.ink,1.15)+segment(0,0,0,11,C.ink,1.15);
+    const letter=(a,b,name)=>text(a,b,name,{color:C.ink,size:17,weight:400});
+    let letters=letter(28,19,'y')+letter(374,224,'x');
+    art+=rect(x(15),y(5),18,36,{fill:'#e3edf7',stroke:C.blue,width:1.15});
     for(const [u,v,name,dx,dy] of points){
-      art+=dot(x(u),y(v),3.2,{fill:C.ink})+label(x(u)+dx,y(v)+dy,name,C.ink,16);
+      art+=dot(x(u),y(v),3.2,{fill:C.ink});
+      letters+=letter(x(u)+dx,y(v)+dy,name);
     }
+    const names=group(letters,'font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="1.8"');
+    art+=group(ticks+names,'font-family="Times New Roman, Times, serif"');
     return ink('problem-geometry',art);
   }
   function slope(rising,progress){
@@ -36,7 +41,7 @@
     if(across)art+=segment(0,intercept,run*across,intercept,C.blue,2.4,'4 3');
     if(across>.2)art+=label(x(run)+15,y(intercept)+(rising?-3:-6),'Δx = '+run,C.blue,14,'start');
     if(up)art+=segment(run,intercept,run,intercept+dy*up,color,2.7,'4 3');
-    if(up>.1)art+=label(x(run)+34,y(intercept+dy)+(rising?-12:16),'Δy = '+(rising?'1':'−1'),color,14,'start');
+    if(up>.1)art+=label(x(run)+34,y(intercept+dy)+(rising?-34:55),'Δy = '+(rising?'1':'−1'),color,14,'start');
     if(extend)art+=segment(0,intercept,18*extend,f(18*extend),color,2.2);
     if(progress>=.49)art+=dot(x(0),y(intercept),6,{fill:'none',stroke:color,width:1.8});
     const formula=part(progress,.69,.99);
@@ -54,16 +59,16 @@
     if(scan>0)art+=segment(15,0,15,11*scan,C.blue,2,'5 4');
     if(progress>=.24){
       art+=dot(x(15),top,6.5,{fill:C.paper,stroke:C.teal,width:2.5});
-      art+=label(x(15)+12,top-7,'(15, 5)',C.teal,15,'start');
-      art+=label(420,83,'x = 15',C.blue,19);
+      art+=label(x(15)-10,top-10,'(15, 5)',C.teal,15,'end');
+      art+=label(422,85,'x = 15',C.blue,19);
     }
     if(progress>=.38){
       art+=dot(x(15),low,4.5,{fill:C.gold,stroke:C.paper});
-      art+=label(x(15)+12,low+18,'(15, 2.5)',C.gold,15,'start');
+      art+=label(x(15)-10,low+21,'(15, 2.5)',C.gold,15,'end');
     }
     if(progress>=.61){
-      art+=label(422,44,'15 ≤ x ≤ 16',C.ink,17);
-      art+=label(422,64,'3 ≤ y ≤ 5',C.ink,17);
+      art+=label(422,42,'15 ≤ x ≤ 16',C.ink,17);
+      art+=label(422,63,'3 ≤ y ≤ 5',C.ink,17);
       art+=label(422,109,'x > 15: AB  y > 5',C.teal,14);
       art+=label(421,198,'CD  y ≤ 2.5 < 3',C.gold,16);
     }
