@@ -67,6 +67,8 @@ GitHub Pages 배포: `docssam1/lete-on` 저장소 → `/reading-world/` 경로.
 
 ---
 
+- **신나는 연산 방탈출(`number-escape/`)을 만들거나 고칠 때는 `number-escape/DESIGN.md`부터 읽는다**(원장 2026-12-23: 안쌤 교재 연동 · 열쇠구멍 캐릭터 입체 · 연산 게임/미션/학습지 세 갈래 · 교재 문장과 수는 공개 저장소에 넣지 않음).
+
 ## 디렉토리 구조
 
 ```
