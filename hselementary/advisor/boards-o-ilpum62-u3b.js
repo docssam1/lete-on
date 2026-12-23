@@ -129,12 +129,28 @@
     const fit = okPred.filter(p => near(p, obs)).length;
     if (!opt.loose && (fit !== pred.length || pred.length !== obs.length)) { if (opt.debug) dbg('fit', fit, pred.length, obs.length, 'O', O.join(), 'pred', okPred.map(p => p.map(Math.round).join(':')).join(' '), 'obs', obs.map(p => p.map(Math.round).join(':')).join(' ')); return null; }
     const cen = (a, b, z) => [(P(a, b, z)[0] + P(a + 1, b + 1, z + 1)[0]) / 2, (P(a, b, z)[1] + P(a + 1, b + 1, z + 1)[1]) / 2];
-    const spot = c => { const p = c.vis.top || c.vis.left || c.vis.right; return p ? P(p[0], p[1], p[2]) : null; };
+    /* 한 면이 다 보이면 그 한가운데, 일부만 보이면 보이는 부분에서 가려진 곳·테두리와 가장 먼 자리. room 은 그 자리의 여유(반지름) */
+    const place = c => {
+      if (c.place !== undefined) return c.place;
+      const whole = ['top', 'left', 'right'].find(f => c.full[f]);
+      if (whole) { const p = facePts[whole](c, [.5, .5]); return (c.place = { at: P(p[0], p[1], p[2]), room: 99 }); }
+      let best = null;
+      const N = 11;
+      ['top', 'left', 'right'].filter(f => c.vis[f]).forEach(f => {
+        const seen = [], off = [];
+        for (let i = 0; i < N; i += 1) for (let k = 0; k < N; k += 1) { const q = facePts[f](c, [(i + .5) / N, (k + .5) / N]); (hid(q) ? off : seen).push(P(q[0], q[1], q[2])); }
+        const quad = [[0, 0], [1, 0], [1, 1], [0, 1]].map(s => { const q = facePts[f](c, s); return P(q[0], q[1], q[2]); });
+        const edge = p => Math.min(...quad.map((a, i) => { const b = quad[(i + 1) % 4]; return Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1]); }));
+        seen.forEach(p => { const g = Math.min(edge(p), ...off.map(q => Math.hypot(q[0] - p[0], q[1] - p[1]) - 1)); if (!best || g > best.room + .1) best = { at: p, room: g }; });
+      });
+      return (c.place = best);
+    };
+    const spot = c => { const q = place(c); return q ? q.at : null; };
     const faceQuad = (c, f) => f === 'top' ? [P(c.a, c.b, c.z + 1), P(c.a + 1, c.b, c.z + 1), P(c.a + 1, c.b + 1, c.z + 1), P(c.a, c.b + 1, c.z + 1)]
       : f === 'left' ? [P(c.a, c.b, c.z), P(c.a + 1, c.b, c.z), P(c.a + 1, c.b, c.z + 1), P(c.a, c.b, c.z + 1)]
         : [P(c.a + 1, c.b, c.z), P(c.a + 1, c.b + 1, c.z), P(c.a + 1, c.b + 1, c.z + 1), P(c.a + 1, c.b, c.z + 1)];
     const cell = { w: Math.abs(u[0]), unit: Math.abs(u[0]) };
-    return { ax, u, v, H, P, rows, na, nb, hgt, occ, cubes, cen, spot, faceQuad, cell, get: (a, b, z) => cubes.find(c => c.a === a && c.b === b && c.z === z), topSpot: (a, b) => { const c = cubes.find(q => q.a === a && q.b === b && q.z === hgt(a, b) - 1); return c ? P(a + .5, b + .5, hgt(a, b)) : null; } };
+    return { ax, u, v, H, P, rows, na, nb, hgt, occ, cubes, cen, spot, place, faceQuad, cell, get: (a, b, z) => cubes.find(c => c.a === a && c.b === b && c.z === z), topSpot: (a, b) => { const c = cubes.find(q => q.a === a && q.b === b && q.z === hgt(a, b) - 1); return c ? P(a + .5, b + .5, hgt(a, b)) : null; } };
   };
   /* 그림과 맞는 방향(돌리거나 뒤집은 꼴)을 찾는다 */
   const isoOf = (svg, rows, opt = {}) => {
@@ -159,7 +175,11 @@
   const COLS = [PU, B, G, R, AM, '#1f8a8a', INK];
   const unitSize = iso => Math.max(6.2, iso.cell.unit * .54);
   const ringAt = (iso, p, col, k = .42) => circ(p, Math.max(3, iso.cell.unit * k), col, 2);
-  const cubeNote = (iso, c, s, col = B, k = 1) => { const p = iso.spot(c); return p ? hand(p[0], p[1] + unitSize(iso) * .3, s, col, unitSize(iso) * k) : null; };
+  const cubeNote = (iso, c, s, col = B, k = 1) => {
+    const q = iso.place(c); if (!q) return null;
+    const size = Math.min(unitSize(iso) * k, q.room / .52);   // 일부만 보이는 쌓기나무는 그 자리에 들어갈 만큼 작게 쓴다
+    return size < 4.6 ? null : hand(q.at[0], q.at[1] + size * .06, s, col, r1(size));
+  };
   /* 쌓기나무 하나를 점선으로 그린다(더 놓을 자리 표시) */
   const ghost = (iso, a, b, z, col = R) => {
     const q = f => iso.faceQuad({ a, b, z }, f);
@@ -179,12 +199,22 @@
     const nw = vb[2] + l + r, nh = vb[3] + t + b;
     svg.setAttribute('viewBox', `${vb[0] - l} ${vb[1] - t} ${nw} ${nh}`);
     svg.setAttribute('width', String(Math.round(w * nw / vb[2] * 10) / 10)); svg.setAttribute('height', String(Math.round(h * nh / vb[3] * 10) / 10));
+    const mw = parseFloat(svg.style.maxWidth);   // 폭 한도도 같이 넓혀 원래 그림이 작아지지 않게 한다
+    if (mw && /px$/u.test(svg.style.maxWidth)) svg.style.maxWidth = `${r1(mw * nw / vb[2])}px`;
     svg.setAttribute('data-padded', '1'); svg.setAttribute('data-vb0', vb.join(' '));
   };
   const dbg = (...a) => { (root.__u3bdbg = root.__u3bdbg || []).push(a.join(' ')); };
 
   /* ================= 색칠된 면의 수별 쌓기나무 (입체 그림) ================= */
   const parseTable = text => { const t = [0, 0, 0, 0, 0, 0]; [...String(text).matchAll(/(\d)면\s*(\d+)개/gu)].forEach(m => { t[Number(m[1])] = Number(m[2]); }); return t; };
+  /* 표의 남은 빈칸(0개)은 마지막 확인 단계에서 0을 쓴다. 빈칸이 6개인 표일 때만 표 칸에 쓴다. */
+  const lastCells = (prompt, steps, h) => {
+    if (root.FigureMarks.blankCells(prompt).length !== 6) { steps.forEach(s => { delete s.cells; }); dbg('표 빈칸 수', root.FigureMarks.blankCells(prompt).length); return; }
+    const zero = [0, 1, 2, 3, 4, 5].filter(n => !h[n]), last = steps[steps.length - 1];
+    if (!zero.length) return;
+    last.cells = zero.map(n => [n, 0]);
+    last.t = `${'표의 남은 칸에는 0을 써요. '}${last.t}`;
+  };
   const paintBoard = (key, { rows, ans, label = '쌓기나무', noRing = false, note = '', verb = '', hiddenList = false }) => {
     ORIG[key] = ({ question, prompt }) => {
       const svg = prompt.querySelector('svg');
@@ -216,8 +246,10 @@
         if (!h[n]) continue;
         const nv = vis.filter(c => painted(iso, c) === n).length, hide = h[n] - nv;
         steps.push(st(`${n}면이 칠해진 ${label}를 같은 색으로 칠해서 세어요.`, `${n}면이 칠해진 ${label} = ${nv}개${hide ? ` + 보이지 않는 ${hide}개 = ${h[n]}개` : ''}`, clean([tint(n, COLS[n]), ...(noRing ? [] : [])]), [], ''));
+        steps[steps.length - 1].cells = [[n, h[n]]];
       }
       steps.push(st('모두 더해서 쌓기나무의 수와 같은지 확인해요.', `${label} 수 = ${h.slice(0, 6).filter(v => v).join('+')} = ${total}개`, [], [], ''));
+      lastCells(prompt, steps, h);
       return {
         given: [`${label} ${total}개`, '바닥 면까지 모든 겉면에 색칠'],
         ask: '색칠된 면의 수가 같은 쌓기나무의 개수',
@@ -278,9 +310,10 @@
         if (!h[n]) continue;
         const parts = [];
         const ops = clean(cells.map(q => { const k = columnCounts(g, q.r, q.c)[n]; if (!k) return null; parts.push(k); return [circ([q.x + q.w - 6.5, q.y + 6.5], 5.6, COLS[n], 1.2), hand(q.x + q.w - 6.5, q.y + 9.8, k, COLS[n], 9.5)]; }).flat());
-        steps.push({ ...st(`${n}면이 칠해진 쌓기나무가 칸마다 몇 개 있는지 아래층부터 살펴서 써요.`, `${n}면이 칠해진 쌓기나무 = ${parts.join('+')} = ${h[n]}개`, ops, [], ''), solo: true });
+        steps.push({ ...st(`${n}면이 칠해진 쌓기나무가 칸마다 몇 개 있는지 아래층부터 살펴서 써요.`, `${n}면이 칠해진 쌓기나무 = ${parts.join('+')} = ${h[n]}개`, ops, [], ''), solo: true, cells: [[n, h[n]]] });
       }
       steps.push(st('모두 더해서 쌓기나무의 수와 같은지 확인해요.', `쌓기나무 수 = ${h.slice(0, 6).filter(v => v).join('+')} = ${total}개`, [], [], ''));
+      lastCells(prompt, steps, h);
       return { given: ['위에서 본 모양의 칸마다 쌓은 쌓기나무 수', '바닥 면까지 모든 겉면에 색칠'], ask: '색칠된 면의 수가 같은 쌓기나무의 개수', steps, answerStep: { ops: [], hl: [] }, boardAnswer: ans };
     };
   };
@@ -583,9 +616,9 @@
     const side = Array.from({ length: iso.nb }, (_, b) => Math.max(...Array.from({ length: iso.na }, (_, a) => after(a, b))));
     if (!same(colCounts(av[0] || []), side)) { dbg('p30-m6 옆', colCounts(av[0] || []).join(), side.join()); return null; }
     targets(prompt, [0, 1]);
-    const addOps = spots.flatMap(s => [...ghost(iso, s.a, s.b, iso.hgt(s.a, s.b), R), (() => { const q = iso.P(s.a, s.b + .5, iso.hgt(s.a, s.b) + .5); return hand(q[0] - 9, q[1] - 2, '+1', R, unitSize(iso) * 1.1); })()]);
+    const addOps = spots.flatMap(s => [...ghost(iso, s.a, s.b, iso.hgt(s.a, s.b), R), (() => { const q = iso.P(s.a + .5, s.b, iso.hgt(s.a, s.b) + .5); return hand(q[0], q[1], '+1', R, unitSize(iso) * .7); })()]);
     const tops = [];
-    for (let b = 0; b < iso.nb; b += 1) { let best = null; for (let a = 0; a < iso.na; a += 1) if (!best || after(a, b) > after(best.a, best.b)) best = { a, b }; const h = after(best.a, best.b); const p = iso.P(best.a + .5, best.b + .5, h); tops.push(hand(p[0] + (spots.some(s => s.a === best.a && s.b === best.b) ? iso.u[0] * .9 : 0), p[1] - iso.H * (spots.some(s => s.a === best.a && s.b === best.b) ? .1 : .5), h, B, unitSize(iso) * 1.2)); }
+    for (let b = 0; b < iso.nb; b += 1) { let best = null; for (let a = 0; a < iso.na; a += 1) if (!best || after(a, b) > after(best.a, best.b)) best = { a, b }; const h = after(best.a, best.b); const p = iso.P(best.a + .5, best.b + .5, h); tops.push(hand(p[0], p[1], h, B, unitSize(iso) * .7)); }
     return {
       given: ['쌓기나무 모양', '㉠, ㉡ 자리에 1개씩 더 쌓기'],
       ask: '옆에서 본 모양',
@@ -1143,23 +1176,28 @@
       if (!hf) { dbg(key, '확장 실패'); return null; }
       const total = hf.baseCount + hf.added.length;
       if (total !== expectMax) { dbg(key, '최대 개수', total, expectMax, '숨은', hf.added.length); return null; }
-      padSvg(svg, 20, 28, 20, 20);
       const iso = hf.iso;
+      /* 가려진 쌓기나무의 수는 옆에 같은 방향으로 그린 「위에서 본 모양」에 쓴다 */
+      const ka = Math.max(15, iso.cell.unit * .6), kb = ka * Math.abs(iso.u[1] / iso.u[0]), pw = (iso.na + iso.nb) * ka;
+      padSvg(svg, 20, 28, 20 + pw + 22, 20);
+      const vb = (svg.getAttribute('data-vb0') || '').split(/\s+/u).map(Number), px = vb[0] + vb[2] + 24, py = vb[1] + vb[3] / 2 + (iso.nb - iso.na) * kb / 2;
+      const pq = (x, y) => [px + (x + y) * ka, py + (x - y) * kb], cellPts = (a, b) => [pq(a, b), pq(a + 1, b), pq(a + 1, b + 1), pq(a, b + 1)];
+      const planOps = (list, dim) => list.flatMap(q => { const c = pq(q.a + .5, q.b + .5); return [path(polyD(cellPts(q.a, q.b)), INK, 1.3, '', dim ? .16 : 0), hand(c[0], c[1] + .8, q.s, dim ? R : B, 10)]; });
       const sz = unitSize(iso) * 1.15;
       const cols = columnTops(iso).map(c => ({ ...c, h: iso.hgt(c.a, c.b) }));
       const addedAt = {}; hf.added.forEach(c => { const k = `${c.a},${c.b}`; (addedAt[k] = addedAt[k] || []).push(c); });
       const visCols = cols.filter(c => !addedAt[`${c.a},${c.b}`] || c.h > addedAt[`${c.a},${c.b}`].length);
       const labelVis = visCols.map(c => { const n = c.h - (addedAt[`${c.a},${c.b}`] || []).length; const p = iso.P(c.a + .5, c.b + .5, n); return hand(p[0], p[1] + 4, n, B, sz); });
       const ghosts = hf.added.flatMap(c => ghostO(iso, c.a, c.b, c.z, R));
-      const counts = Object.values(addedAt).map(l => { const top = l.reduce((m, c) => c.z > m.z ? c : m, l[0]); return ghostLabel(iso, top.a, top.b, top.z, l.length, R); });
-      /* 겹쳐 보이는 두 자리의 숫자는 양옆으로 벌린다 */
-      counts.forEach((c, i) => counts.slice(0, i).forEach(p => { if (Math.hypot(c.c[0] - p.c[0], c.c[1] - p.c[1]) < sz * .6) { p.c[0] = r1(p.c[0] - sz * .5); c.c[0] = r1(c.c[0] + sz * .5); } }));
+      const tag = hand(px + ka * 1.2, py - iso.nb * kb + kb * .8, '위', INK, 9.5);
+      const seenPlan = [tag, ...planOps(visCols.map(c => ({ a: c.a, b: c.b, s: c.h - (addedAt[`${c.a},${c.b}`] || []).length })), false)];
+      const morePlan = planOps(Object.values(addedAt).map(l => ({ a: l[0].a, b: l[0].b, s: visCols.some(c => c.a === l[0].a && c.b === l[0].b) ? `+${l.length}` : l.length })), true);
       const per = Object.values(addedAt).map(l => l.length);
       return {
         given: texts.given, ask: texts.ask,
         steps: [
           { ...st(texts.s1, texts.e1(hf.baseCount), labelVis, [], ''), solo: true },
-          st(texts.s2, texts.e2(per, hf.added.length), [...ghosts, ...counts], [], ''),
+          st(texts.s2, texts.e2(per, hf.added.length), [...ghosts, ...seenPlan, ...morePlan], [], ''),
           st(texts.s3, texts.e3(hf.baseCount, hf.added.length, total), [], ['몇 개'], '')
         ],
         answerStep: { ops: [], hl: texts.hl || ['몇 개'] }
@@ -1169,13 +1207,13 @@
   hiddenItem(P('p34-mission-1'), '13개', [3, 2, 2, 1, 1], [3, 3], 9, 13, {
     given: ['쌓기나무로 만든 모양'], ask: '사용된 쌓기나무의 최대 개수',
     s1: '보이는 쌓기나무를 세요. 기둥마다 보이는 개수를 써요.', e1: n => `보이는 쌓기나무 = 3+2+1+2+1 = ${n}개`,
-    s2: '가장 많이 쓰려면 앞의 쌓기나무에 완전히 가려진 뒤쪽 자리에도 쌓기나무를 놓아요. 점선으로 그리고 기둥마다 늘어나는 개수를 써요.', e2: (per, n) => `가려진 쌓기나무 = ${per.join('+')} = ${n}개`,
+    s2: '가장 많이 쓰려면 앞의 쌓기나무에 완전히 가려진 뒤쪽 자리에도 쌓기나무를 놓아요. 점선으로 그리고, 옆에 위에서 본 모양을 그려 가려진 칸의 개수를 써요.', e2: (per, n) => `가려진 쌓기나무 = ${per.join('+')} = ${n}개`,
     s3: '보이는 개수와 가려진 개수를 더해요.', e3: (v, h, t) => `최대 = ${v}+${h} = ${t}개`
   });
   hiddenItem(P('p33-example-3-1'), '가장 적게: 11개, 가장 많이: 18개', [3, 2, 2, 2, 2], [3, 3], 11, 18, {
     given: ['쌓기나무로 만든 모양', '뒤쪽은 보이지 않을 수 있어요'], ask: '가장 적게, 가장 많이 사용된 쌓기나무의 수', hl: ['적게', '많이'],
     s1: '보이는 쌓기나무를 세요. 위층 쌓기나무 아래에는 반드시 쌓기나무가 있어요. 기둥마다 보이는 개수를 써요.', e1: n => `가장 적게 = 3+2+2+2+2 = ${n}개`,
-    s2: '가장 많이 쓰려면 앞의 쌓기나무에 완전히 가려진 뒤쪽 자리에도 쌓기나무를 놓아요. 점선으로 그리고 기둥마다 늘어나는 개수를 써요.', e2: (per, n) => `가려진 쌓기나무 = ${per.join('+')} = ${n}개`,
+    s2: '가장 많이 쓰려면 앞의 쌓기나무에 완전히 가려진 뒤쪽 자리에도 쌓기나무를 놓아요. 점선으로 그리고, 옆에 위에서 본 모양을 그려 가려진 칸의 개수를 써요.', e2: (per, n) => `가려진 쌓기나무 = ${per.join('+')} = ${n}개`,
     s3: '보이는 개수에 가려진 개수를 더해요.', e3: (v, h, t) => `가장 많이 = ${v}+${h} = ${t}개`
   });
 

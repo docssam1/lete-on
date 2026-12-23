@@ -10,7 +10,14 @@
   let bankLoadPromise = null, bankStyles = [], bankBase = "";
   const unitKindFilters = new Map();
   const seedFrom = text => { let value = 2166136261; for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619); return value >>> 0; };
-  const normalized = value => String(value ?? "").replace(/<\/?[a-z][\w:-]*(?:\s[^<>]*?)?\s*\/?>/giu, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  /* 쌓은 분수·대분수·위첨자 마크업은 태그만 지우면 「1 4 5배」「cm 2」처럼 뜻이 바뀐다. 태그를 지우기 전에 「1 4/5배」「cm²」 표기로 되돌린다. */
+  const mathMarkup = html => {
+    const part = text => /^(?:\d+|□|[A-Za-z가-힣])$/u.test(text.trim()) ? text.trim() : `{${text.trim()}}`;
+    return html.replace(/<span class="math-fraction"[^<>]*>\s*<span[^<>]*>([^<>]+)<\/span>\s*<span[^<>]*>([^<>]+)<\/span>\s*<\/span>/gu, (_, top, bottom) => `${part(top)}/${part(bottom)}`)
+      .replace(/([A-Za-z0-9])?<span class="math-mixed-number"[^<>]*>\s*<span[^<>]*>([^<>]+)<\/span>\s*([^<>]+)<\/span>/gu, (_, before, whole, fraction) => `${before ? `${before} ` : ""}${whole.trim()} ${fraction.trim()}`)
+      .replace(/<sup>\s*([23])\s*<\/sup>/gu, (_, power) => power === "2" ? "²" : "³");
+  };
+  const normalized = value => mathMarkup(String(value ?? "")).replace(/<\/?[a-z][\w:-]*(?:\s[^<>]*?)?\s*\/?>/giu, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   const announce = message => { const toast = $("toast"); toast.textContent = message; toast.classList.add("is-visible"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600); };
   function setApiStatus(ready, text) { $("apiDot").classList.toggle("is-ready", ready); $("apiStatus").textContent = text; }
   async function checkApi() { try { const response = await fetch("/api/health", { headers: { Accept: "application/json" } }); const health = await response.json(); setApiStatus(Boolean(health.ready), health.ready ? "선생님과 풀이할 수 있어요" : "저장된 풀이로 공부할 수 있어요"); } catch { setApiStatus(false, "저장된 풀이로 공부할 수 있어요"); } }
@@ -199,7 +206,7 @@
     document.querySelector(".lesson-columns")?.classList.toggle("has-figure", Boolean($("questionPrompt").querySelector("svg")));
     const answerText = String(question.answer || "").trim();
     const visualPlaceholder = Boolean(question.answerVisual) && answerText === "그림 예시 참고";
-    const displayedAnswer = question.answerVisual ? answerText.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : answerText;
+    const displayedAnswer = question.answerVisual ? answerText.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:\(\s*(?:정답\s*그림(?:\s*참고)?|그림\s*예시\s*참고|답\s*그림\s*참고)\s*\)|그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : answerText;
     $("answerWrap").hidden = true; $("questionAnswer").innerHTML = visualPlaceholder ? "" : richText(normalized(displayedAnswer));
     if (question.answerVisual) {
       const diagram = document.createElement("div");
@@ -305,7 +312,7 @@
   function paintSteps(steps, finalAnswer, label, spec) {
     solveStarted = true; syncNote();
     $("startLesson").hidden = Boolean(window.AdvisorBoard);
-    const visualAnswer = currentQuestion?.answerVisual ? finalAnswer.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : finalAnswer;
+    const visualAnswer = currentQuestion?.answerVisual ? finalAnswer.replace(/(?:,\s*)?(?:\(\s*\d+\s*\)\s*)?(?:\(\s*(?:정답\s*그림(?:\s*참고)?|그림\s*예시\s*참고|답\s*그림\s*참고)\s*\)|그림\s*예시\s*참고|정답\s*그림(?:\s*참고)?|\(\s*답\s*그림\s*\)|\s*답\s*그림)(?:\s*,)?/gu, "").replace(/\s+/gu, " ").trim() : finalAnswer;
     const boardAnswer = spec?.boardAnswer ?? visualAnswer;
     window.AdvisorBoard?.show?.({ steps, answer: boardAnswer, spec, onFinish: () => { $("answerWrap").hidden = Boolean(spec?.answerInPrompt); } });
     if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${richText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;

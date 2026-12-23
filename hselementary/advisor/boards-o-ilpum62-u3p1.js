@@ -79,6 +79,7 @@
     const A = (polys[0][1][0] - polys[0][3][0]) / 2, Bh = (polys[0][2][1] - polys[0][0][1]) / 2, H = 2 * Bh;
     const tops = polys.map(n => [(n[0][0] + n[2][0]) / 2, (n[0][1] + n[2][1]) / 2]);
     const key = q => `${Math.round(q[0] * 2)},${Math.round(q[1] * 2)}`;
+    const printed = [...svg.querySelectorAll('circle')].map(n => [num(n, 'cx'), num(n, 'cy'), num(n, 'r') + 1]);
     const fit = heights => {
       const nr = heights.length, cubes = [];
       heights.forEach((row, r) => row.forEach((h, c) => { for (let z = 1; z <= h; z += 1) cubes.push({ c, d: nr - 1 - r, z }); }));
@@ -94,10 +95,35 @@
         if (n > bestN) { bestN = n; best = o; }
       });
       if (bestN !== tops.length || (cubes.length !== tops.length && !fit.loose)) return null;
-      return { o: best, A, Bh, H, pos: (r, c, h) => { const p = at(best, { c, d: nr - 1 - r, z: h }); return [r1(p[0]), r1(p[1])]; } };
+      /* 숫자·동그라미 자리: 그 쌓기나무에서 앞의 쌓기나무나 인쇄된 기호에 가려지지 않고 가장 넓게 보이는 곳(윗면이 넉넉하면 윗면 가운데) */
+      const tall = (c, d) => (heights[nr - 1 - d] || [])[c] || 0;
+      const scr = (x, y, z) => [best[0] + (x + y - .5) * A - A / 2, best[1] + (x - y) * Bh - H * z];
+      const hid = (x, y, z) => { for (let t = .02; t < 9; t += .04) { const cx = Math.floor(x + t), cy = Math.floor(y - t); if (cx >= 0 && cy >= 0 && z + t < tall(cx, cy)) return true; } return false; };
+      const mark = (r, c, h, avoid = []) => {
+        const d = nr - 1 - r, stop = [...printed, ...avoid], N = 13;
+        const faces = [(a, b) => [c + a, d + b, h + .001], (a, b) => [c + a, d - .001, h - b], (a, b) => [c + 1.001, d + a, h - b]];
+        let win = null;
+        for (const [i, f] of faces.entries()) {
+          const seen = [], off = [], quad = [[0, 0], [1, 0], [1, 1], [0, 1]].map(q => scr(...f(...q)));
+          for (let a = 0; a < N; a += 1) for (let b = 0; b < N; b += 1) { const q = f((a + .5) / N, (b + .5) / N); (hid(...q) ? off : seen).push(scr(...q)); }
+          const edge = q => Math.min(...quad.map((m, k) => { const n = quad[(k + 1) % 4]; return Math.abs((n[0] - m[0]) * (q[1] - m[1]) - (n[1] - m[1]) * (q[0] - m[0])) / Math.hypot(n[0] - m[0], n[1] - m[1]); }));
+          let here = null;
+          seen.forEach(q => { const room = Math.min(edge(q), ...off.map(o => Math.hypot(o[0] - q[0], o[1] - q[1]) - 1), ...stop.map(o => Math.hypot(o[0] - q[0], o[1] - q[1]) - o[2])); if (!here || room > here.room + .05) here = { p: [r1(q[0]), r1(q[1])], room }; });
+          if (here && (!win || here.room > win.room + 1)) win = here;
+          if (i === 0 && win && win.room >= 7) break;
+        }
+        if (win && win.room > 2) return win;
+        const back = at(best, { c, d, z: h });
+        return { p: [r1(back[0] - A - 13), r1(back[1] - H)], room: 0, back: true };
+      };
+      return { o: best, A, Bh, H, mark, pos: (r, c, h) => { const p = at(best, { c, d: nr - 1 - r, z: h }); return [r1(p[0]), r1(p[1])]; } };
     };
     return { fit, tops, A, Bh, H };
   };
+
+  /* 보이는 자리의 넓이에 맞춘 숫자와 동그라미 */
+  const markNum = (m, v, col, on) => m.back ? hand(...m.p, `뒤 ${v}`, col, 8, on) : hand(...m.p, v, col, m.room >= 6 ? 9 : 7.5, on);
+  const markRing = (m, col, on, w = 2.4) => circ(m.p, m.back ? 14 : Math.max(7, Math.min(11, r1(m.room + 1))), col, on, w);
 
   /* ---------- 여러 문항에 같은 풀이 틀 ---------- */
   const rows2d = text => text.split('/').map(row => row.trim().split(/\s+/u).map(ch => (ch === '.' ? 0 : Number(ch))));
@@ -140,15 +166,17 @@
   const viewSteps = (svgs, question, o) => {
     const { H, draws } = o, nr = H.length, nc = H[0].length;
     const steps = [], final = [];
-    const posOf = (r, c) => (o.label ? o.label.pos(r, c, H[r][c]) : null);
-    const markCell = (r, c, col) => (o.label ? circ(posOf(r, c), 11, col, o.src, 2.4) : sqRing(o.cnt.box(r, c), col, o.src));
+    const spotOf = (r, c) => o.label.mark(r, c, H[r][c], o.avoid || []);
+    /* 높이가 같은 칸이 여럿이면 그림에서 잘 보이는 칸에 표시한다 */
+    const clearest = same => (o.label ? same.reduce((a, b) => (spotOf(...b).room > spotOf(...a).room + 1 ? b : a)) : same[0]);
+    const markCell = (r, c, col) => (o.label ? markRing(spotOf(r, c), col, o.src) : sqRing(o.cnt.box(r, c), col, o.src));
     const filled = [];
     H.forEach((row, r) => row.forEach((v, c) => { if (v > 0) filled.push([r, c]); }));
     if (o.pre) steps.push(...o.pre);
     if (o.label && !o.skipLabel) {
-      const labels = filled.map(([r, c]) => hand(...posOf(r, c), H[r][c], B, o.labelSize || 8, o.src));
+      const labels = filled.map(([r, c]) => markNum(spotOf(r, c), H[r][c], B, o.src));
       const total = sum(H.flat());
-      steps.push(S('칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `쌓인 수의 합 = ${total}개`, labels));
+      steps.push(S('칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `쌓인 수의 합 = ${total}개`, labels));
     }
     if (draws.top != null) {
       const draw = readDraw(svgs[draws.top]), ans = answerCells(question, o.ansIndex.top, draw);
@@ -167,7 +195,7 @@
       const hs = colMax(H), first = hs.findIndex(v => v > 0);
       const c0 = Math.min(...ans.map(a => a.c)) - first;
       if (cellKey(barCells(hs, Math.max(...ans.map(a => a.r)), c0)) !== cellKey(ans) || !has(question, `왼쪽부터${trimmed(hs).map(v => `${v}개`).join('')}`)) return null;
-      const rings = hs.map((v, c) => { if (!v) return null; for (let r = nr - 1; r >= 0; r -= 1) if (H[r][c] === v) return markCell(r, c, G); return null; });
+      const rings = hs.map((v, c) => { if (!v) return null; const same = []; for (let r = nr - 1; r >= 0; r -= 1) if (H[r][c] === v) same.push([r, c]); return markCell(...clearest(same), G); });
       const sh = bars(hs, draw, c0, draws.front, Math.max(...ans.map(a => a.r)));
       steps.push(S('앞에서 보면 세로줄마다 가장 높은 쌓기나무만 보여요. 세로줄마다 가장 높은 칸에 동그라미해요.', `앞에서 보이는 높이 = 왼쪽부터 ${list(trimmed(hs))}개`, rings));
       steps.push(S('빈 앞 모눈에 높이만큼 칸을 칠해요.', `앞에서 본 모양 = 왼쪽부터 ${list(trimmed(hs))}칸 높이`, sh));
@@ -179,7 +207,7 @@
       const hs = rowMaxFront(H), first = hs.findIndex(v => v > 0);
       const c0 = Math.min(...ans.map(a => a.c)) - first;
       if (cellKey(barCells(hs, Math.max(...ans.map(a => a.r)), c0)) !== cellKey(ans) || !has(question, o.sideNeedle || `왼쪽부터${trimmed(hs).map(v => `${v}개`).join('')}`)) return null;
-      const rings = hs.map((v, i) => { const r = nr - 1 - i; if (!v) return null; const c = H[r].indexOf(v); return markCell(r, c, B); });
+      const rings = hs.map((v, i) => { const r = nr - 1 - i; if (!v) return null; const same = H[r].map((w, c) => (w === v ? [r, c] : null)).filter(Boolean); return markCell(...clearest(same), B); });
       const sh = bars(hs, draw, c0, draws.side, Math.max(...ans.map(a => a.r)));
       steps.push(S('오른쪽 옆에서 보면 왼쪽이 앞쪽이에요. 가로줄마다 가장 높은 칸에 동그라미해요.', `옆에서 보이는 높이 = 앞쪽부터 ${list(trimmed(hs))}개`, rings));
       steps.push(S('빈 옆 모눈에 높이만큼 칸을 칠해요.', `옆에서 본 모양 = 왼쪽부터 ${list(trimmed(hs))}칸 높이`, sh));
@@ -204,7 +232,7 @@
     if (!label) return null;
     const pre = extra.pre ? extra.pre({ svgs, label, H0: rows2d(rows), H, cf, question }) : null;
     if (extra.pre && !pre) return null;
-    const out = viewSteps(svgs, question, { H, src: figIdx, label, draws, ansIndex, labelSize: 9, pre, skipLabel: !!extra.pre });
+    const out = viewSteps(svgs, question, { H, src: figIdx, label, draws, ansIndex, avoid: label.crossed, pre, skipLabel: !!extra.pre });
     if (!out) return null;
     return { given, ask, steps: out.steps, answerStep: { ops: out.final, hl: [] }, answerInPrompt: true, boardAnswer };
   });
@@ -234,10 +262,12 @@
   const diffCells = (H0, H) => H.flatMap((row, r) => row.map((v, c) => (v !== (H0[r][c] || 0) ? [r, c, H0[r][c] || 0, v] : null)).filter(Boolean));
   /* crossAt(label, H0, svgs) → 빼는 쌓기나무 자리 목록 */
   const removePre = (src, crossAt, sayCross, eqCross, extra) => ({ svgs, label, H0, H }) => {
-    const old = H0.flatMap((row, r) => row.map((v, c) => (v ? hand(...label.pos(r, c, v), v, B, 9, src) : null)));
-    const crosses = crossAt({ svgs, label, H0 }).map(p => path(`M${r1(p[0] - 7)} ${r1(p[1] - 7)}L${r1(p[0] + 7)} ${r1(p[1] + 7)}M${r1(p[0] + 7)} ${r1(p[1] - 7)}L${r1(p[0] - 7)} ${r1(p[1] + 7)}`, R, 3, src));
-    const news = diffCells(H0, H).filter(d => d[3] > 0).map(d => hand(...label.pos(d[0], d[1], d[3]), d[3], R, 9, src));
-    return [S('칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `처음 쌓인 수의 합 = ${sum(H0.flat())}개`, old), S(sayCross, eqCross, [...crosses, ...news, ...(extra ? extra({ label }) : [])])];
+    const old = H0.flatMap((row, r) => row.map((v, c) => (v ? markNum(label.mark(r, c, v), v, B, src) : null)));
+    const crossed = crossAt({ svgs, label, H0 });
+    label.crossed = crossed.map(p => [p[0], p[1], 8]);
+    const crosses = crossed.map(p => path(`M${r1(p[0] - 7)} ${r1(p[1] - 7)}L${r1(p[0] + 7)} ${r1(p[1] + 7)}M${r1(p[0] + 7)} ${r1(p[1] - 7)}L${r1(p[0] - 7)} ${r1(p[1] + 7)}`, R, 3, src));
+    const news = diffCells(H0, H).filter(d => d[3] > 0).map(d => { const m = label.mark(d[0], d[1], d[3], label.crossed); return hand(...m.p, d[3], R, m.back || m.room >= 6 ? 9 : 7.5, src); });
+    return [S('칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `처음 쌓인 수의 합 = ${sum(H0.flat())}개`, old), S(sayCross, eqCross, [...crosses, ...news, ...(extra ? extra({ label }) : [])])];
   };
   const centerOf = (label, r, c, z) => { const p = label.pos(r, c, z); return [p[0], p[1] + label.Bh]; };
   const leftFaceOf = (label, r, c, z) => { const p = label.pos(r, c, z); return [p[0] - label.A / 2, p[1] + label.Bh / 2 + label.H / 2]; };
@@ -458,12 +488,12 @@
     if (labels.some(l => !l)) return null;
     return build({ question, svgs, labels });
   });
-  const tag = (lab, H, filter) => H.flatMap((row, r) => row.map((v, c) => (v && (!filter || filter(r, c, v)) ? hand(...lab.pos(r, c, v), v, B, 9, lab.idx) : null)));
-  const ringLab = (lab, r, c, col) => circ(lab.pos(r, c, lab.H[r][c]), 11, col, lab.idx, 2.4);
+  const tag = (lab, H, filter) => H.flatMap((row, r) => row.map((v, c) => (v && (!filter || filter(r, c, v)) ? markNum(lab.mark(r, c, v), v, B, lab.idx) : null)));
+  const ringLab = (lab, r, c, col) => markRing(lab.mark(r, c, lab.H[r][c]), col, lab.idx);
   const total = H => sum(H.flat());
   cubeOnly('p121-practice-28', '0 0 119.9 184|0 0 140.7 184|0 0 119.9 172', [{ idx: 0, rows: '3 2 1 / 2 . .' }, { idx: 1, rows: '. . 1 / 3 2 1 / 2 . .' }, { idx: 2, rows: '2 2 / 3 2 / 2 .' }], ({ labels: [a, b, c] }) => {
     if ([a, b, c].map(l => total(l.H)).join() !== '8,9,11') return null;
-    const f = (l, n) => S(`${n}의 칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.`, `${n} = ${plus(l.H.flat().filter(Boolean))} = ${total(l.H)}개`, tag(l, l.H));
+    const f = (l, n) => S(`${n}의 칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.`, `${n} = ${plus(l.H.flat().filter(Boolean))} = ${total(l.H)}개`, tag(l, l.H));
     return spec(['쌓기나무로 쌓은 모양 가, 나, 다'], '가장 많은 것과 가장 적은 것의 차', [
       f(a, '가'), f(b, '나'), f(c, '다'),
       S('가장 많은 것은 다, 가장 적은 것은 가예요. 그림 위에 써요.', '다 − 가 = 11 − 8 = 3개', [hand(60, 6, '가장 많음', G, 7, 2), hand(60, 6, '가장 적음', R, 7, 0)])
@@ -472,14 +502,14 @@
   cubeOnly('p121-practice-31', '0 0 151.1 237', [{ idx: 0, rows: '4 2 3 / . 1 . / 3 1 .' }], ({ labels: [l] }) => {
     if (total(l.H) !== 14) return null;
     return spec(['쌓기나무 18개', '현주가 만든 모양'], '사용하고 남은 쌓기나무의 수', [
-      S('칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `사용한 수 = ${plus(l.H.flat().filter(Boolean))} = 14개`, tag(l, l.H)),
+      S('칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `사용한 수 = ${plus(l.H.flat().filter(Boolean))} = 14개`, tag(l, l.H)),
       S('가지고 있던 쌓기나무에서 사용한 수를 빼요.', '남은 수 = 18 − 14 = 4개', [])
     ]);
   });
   cubeOnly('p122-practice-37', '0 0 140.7 220', [{ idx: 0, rows: '3 3 2 . / 4 3 2 1 / 2 2 2 . / . 1 . .' }], ({ labels: [l] }) => {
     if (total(l.H) !== 25) return null;
     return spec(['쌓기나무로 쌓은 모양'], '가장 작은 정육면체를 만들 때 더 필요한 쌓기나무의 수', [
-      S('칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `쌓은 수 = ${plus(l.H.flat().filter(Boolean))} = 25개`, tag(l, l.H)),
+      S('칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `쌓은 수 = ${plus(l.H.flat().filter(Boolean))} = 25개`, tag(l, l.H)),
       S('가장 높은 곳이 4개이고 위에서 본 모양이 4칸×4칸이므로 한 모서리가 4개인 정육면체예요.', '한 모서리 = 4개', [ringLab(l, 1, 0, R)]),
       S('정육면체에 쓰이는 쌓기나무를 구해서 쌓은 수를 빼요.', '더 필요한 수 = 4×4×4 − 25 = 64 − 25 = 39개', [])
     ]);
@@ -497,7 +527,7 @@
     const two = l => l.H.flatMap((row, r) => row.map((v, c) => (v >= 2 ? [r, c] : null)).filter(Boolean));
     if (two(a).length + two(b).length !== 10) return null;
     return spec(['쌓기나무로 쌓은 모양 가, 나'], '가와 나의 2층에 있는 쌓기나무 개수의 합', [
-      S('가와 나에서 칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', '칸마다 쌓인 수 쓰기', [...tag(a, a.H), ...tag(b, b.H)]),
+      S('가와 나에서 칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', '칸마다 쌓인 수 쓰기', [...tag(a, a.H), ...tag(b, b.H)]),
       S('2층에는 2개 이상 쌓인 자리마다 1개씩 있어요. 가에서 2 이상인 칸에 동그라미해요.', `가의 2층 = ${two(a).length}곳 = ${two(a).length}개`, two(a).map(([r, c]) => ringLab(a, r, c, G))),
       S('나에서도 2 이상인 칸에 동그라미해요.', `나의 2층 = ${two(b).length}곳 = ${two(b).length}개`, two(b).map(([r, c]) => ringLab(b, r, c, B))),
       S('두 수를 더해요.', `2층의 합 = ${two(a).length} + ${two(b).length} = 10개`, [])
@@ -507,7 +537,7 @@
     if (total(l.H) !== 20) return null;
     return spec(['한 모서리가 4개인 정육면체', '빼낸 뒤의 모양'], '빼낸 쌓기나무의 수', [
       S('처음 정육면체는 한 모서리에 쌓기나무가 4개씩이에요.', '처음 = 4×4×4 = 64개', [hand(77, 88, '4×4×4', R, 10, 0)]),
-      S('남은 모양에서 칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `남은 수 = ${plus(l.H.flat().filter(Boolean))} = 20개`, tag(l, l.H)),
+      S('남은 모양에서 칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `남은 수 = ${plus(l.H.flat().filter(Boolean))} = 20개`, tag(l, l.H)),
       S('처음 수에서 남은 수를 빼요.', '빼낸 수 = 64 − 20 = 44개', [])
     ]);
   });
@@ -529,7 +559,7 @@
     const xs = ['㉠', '㉡', '㉣'].map(k => { const m = marks[k]; return path(`M${r1(m.x - 8)} ${r1(m.y - 8)}L${r1(m.x + 8)} ${r1(m.y + 8)}M${r1(m.x + 8)} ${r1(m.y - 8)}L${r1(m.x - 8)} ${r1(m.y + 8)}`, R, 3, 0); });
     const m3 = marks['㉢'];
     return spec(['쌓기나무로 쌓은 모양', '㉠~㉣ 중 하나를 빼기'], '빼도 앞과 옆에서 본 모양이 변하지 않는 쌓기나무', [
-      S('칸마다 맨 위 쌓기나무의 윗면에 쌓인 개수를 써요.', `쌓은 수의 합 = ${total(H)}개`, tag(l, H)),
+      S('칸마다 맨 위 쌓기나무에 쌓인 개수를 써요.', `쌓은 수의 합 = ${total(H)}개`, tag(l, H)),
       S('앞에서 보면 세로줄마다 가장 높은 쌓기나무가 보여요. 가장 높은 칸에 동그라미해요.', `앞에서 본 높이 = 왼쪽부터 ${list(f.map(p => p.v))}개`, f.map(p => ringLab(l, p.r, p.c, G))),
       S('오른쪽 옆에서 보면 가로줄마다 가장 높은 쌓기나무가 보여요. 가장 높은 칸에 동그라미해요.', `옆에서 본 높이 = 앞쪽부터 ${list(sd.reverse().map(p => p.v))}개`, peaks(H, false).map(p => ringLab(l, p.r, p.c, B))),
       S('㉠, ㉡, ㉣은 빼면 앞이나 옆에서 본 높이가 줄어들어요. ×를 해요.', '㉠, ㉡, ㉣ = 빼면 모양이 변함', xs),
@@ -579,12 +609,15 @@
     const lv = [1, 2, 3].map((n, i) => crossLevels(svgs[i], n));
     if (lv.some(x => !x)) return null;
     const cols = [R, G, B];
+    /* 조금이라도 보이는 쌓기나무마다 보이는 자리에 표시한다(가운데 기둥 속은 보이지 않는다) */
+    const labs = [1, 2, 3].map((n, i) => cubeFig(svgs[i]).fit(Array.from({ length: 2 * n - 1 }, (_, r) => Array.from({ length: 2 * n - 1 }, (_, c) => (r === n - 1 || c === n - 1 ? n - Math.abs(r - n + 1) - Math.abs(c - n + 1) : 0)))));
+    if (labs.some(l => !l)) return null;
     const mark = (i, n) => {
       const ops = [];
-      for (let L = 1; L <= n; L += 1) {
-        const mine = lv[i].filter(q => q.L === L);
-        mine.forEach(q => ops.push(circ(q.p, 6, cols[L - 1], i, 2.2)));
-      }
+      for (let L = 1; L <= n; L += 1) for (let k = 1 - L; k < L; k += 1) (k ? [[k, 0], [0, k]] : [[0, 0]]).forEach(([x, y]) => {
+        const m = labs[i].mark(n - 1 + y, n - 1 + x, n - L + 1);
+        if (!m.back) ops.push(circ(m.p, Math.max(3, Math.min(5.5, r1(m.room))), cols[L - 1], i, 2));
+      });
       return ops;
     };
     return spec(['규칙에 따라 쌓은 첫째, 둘째, 셋째 모양'], '여덟째 모양에 필요한 쌓기나무의 수', [
@@ -608,8 +641,8 @@
     [...svgs[0].querySelectorAll('circle')].forEach(n => { const t = n.nextElementSibling; if (t && /^[㉠-㉣]$/u.test(t.textContent.trim())) dirs[t.textContent.trim()] = [num(n, 'cx'), num(n, 'cy')]; });
     if (Object.keys(dirs).length !== 4) return null;
     const two = cnt.cells.filter(c => c.v === 2).sort((a, b) => b.r - a.r)[0], nr = cnt.nr, nc = cnt.nc;
-    const lowPos = lab.pos(nr - 1 - two.r, nc - 1 - two.c, 2);
-    const tags = rot.flatMap((row, r) => row.map((v, c) => (v ? hand(...lab.pos(r, c, v), v, B, 9, 1) : null)));
+    const lowPos = lab.mark(nr - 1 - two.r, nc - 1 - two.c, 2).p;
+    const tags = rot.flatMap((row, r) => row.map((v, c) => (v ? markNum(lab.mark(r, c, v), v, B, 1) : null)));
     const xmark = k => path(`M${dirs[k][0] - 9} ${dirs[k][1] - 9}L${dirs[k][0] + 9} ${dirs[k][1] + 9}M${dirs[k][0] + 9} ${dirs[k][1] - 9}L${dirs[k][0] - 9} ${dirs[k][1] + 9}`, R, 3, 0);
     return spec(['쌓은 개수를 쓴 칸 그림', '쌓기나무 입체 그림'], '입체 그림은 ㉠~㉣ 중 어느 방향에서 본 모양인가', [
       S('입체 그림에서 칸마다 쌓인 개수를 윗면에 써요.', `쌓인 수의 합 = ${sum(cnt.cells.map(c => c.v))}개`, tags),

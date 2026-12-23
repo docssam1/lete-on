@@ -57,6 +57,7 @@ boardFiles.add("/boards-o-ilpum62-u5p1.js");
 boardFiles.add("/boards-o-ilpum62-u5p2.js");
 boardFiles.add("/boards-o-ilpum62-u6b.js");
 boardFiles.add("/boards-o-ilpum62-u6p.js");
+boardFiles.add("/boards-o-ilpum62-unlock.js");
 function json(res,status,value){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin"});res.end(JSON.stringify(value));}
 function loopback(value){try{const u=new URL(value);return u.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(u.hostname)}catch{return false}}
 function localRequest(req){const h=req.headers.host;if(!h||! /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/.test(h))return false;if(req.headers.origin){try{if(new URL(req.headers.origin).origin!==`http://${h}`)return false}catch{return false}}return true}

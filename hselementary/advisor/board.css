@@ -96,6 +96,10 @@
 @media (max-width: 420px) { .ad-work { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { .ad-work .ad-ch, .ad-arrow-layer .ad-arrow, .ad-arrow-layer .ad-arrow-head { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
 
+/* 문제의 표 빈칸에 쓴 손글씨 */
+.ad-question-marks .ad-cell { font-family: "LV Hand", "Nanum Pen Script", "Gaegu", cursive; fill: #c93428; opacity: 0; animation: ad-text-reveal .2s ease forwards; }
+.ad-question-marks .ad-cell.is-static { opacity: 1; animation: none; }
+
 /* 판서는 또렷하게: 지난 단계도 읽히게, 선은 조금 굵게 */
 .ad-layer .is-old { opacity: .82; }
 .question-prompt .ad-question-marks .ad-ul, .question-prompt .ad-question-marks .ad-mark-underline { stroke: #e0533d; stroke-width: 3; opacity: .9; }

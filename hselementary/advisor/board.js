@@ -253,7 +253,7 @@
       const cur = s.index >= s.steps.length ? (s.spec && s.spec.answerStep) : s.steps[s.index];
       const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
       const upto = s.index >= s.steps.length ? steps.length : s.index + 1;
-      const hasMarks = steps.slice(0, upto).some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length)));
+      const hasMarks = steps.slice(0, upto).some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length) || (step.cells && step.cells.length)));
       if (cur && hasMarks && root.FigureMarks) {
         const fresh = this._fresh !== false;
         root.FigureMarks.paintFigure(prompt, steps, s.index, null, s.index >= s.steps.length);
@@ -263,6 +263,8 @@
         root.FigureMarks.highlight(prompt, overlay, (cur.hl || []).concat(s.index === 0 && s.spec && s.spec.ask ? [s.spec.ask] : []), fresh);
         /* 글로 적힌 보기의 ○·×는 한 번 그으면 다음 단계에도 남는다 */
         root.FigureMarks.markOptions(prompt, overlay, steps.slice(0, s.index + 1).flatMap((x, k) => (x.opts || []).map(([key, kind]) => [key, kind, fresh && k === s.index])));
+        /* 문제의 표 빈칸에 쓴 수(cells: [[빈칸 차례, 값]])도 다음 단계까지 남는다 */
+        root.FigureMarks.writeCells(prompt, overlay, steps.slice(0, upto).flatMap((x, k) => ((x && x.cells) || []).map(([n, v]) => [n, v, fresh && k === s.index])));
         if (!overlay.childElementCount) overlay.remove();
         const noteEl = document.getElementById('promptNoteStep');
         if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }

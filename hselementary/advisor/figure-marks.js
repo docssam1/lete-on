@@ -190,6 +190,22 @@
     });
   }
 
+  /* ---- 문제의 표 빈칸에 손글씨로 쓰기 ---- */
+  /* items = [[빈칸 차례(0부터), 값, 이번 단계에 새로 쓰는가]]. 표의 글은 고치지 않고 그 칸 위에 얹는다. */
+  const blankCells = prompt => [...prompt.querySelectorAll('table td')].filter(td => !td.textContent.trim() && !td.querySelector('svg,img'));
+  function writeCells(prompt, overlay, items) {
+    if (!items || !items.length) return;
+    const base = prompt.getBoundingClientRect(), blanks = blankCells(prompt);
+    let k = 0;
+    items.forEach(([n, value, fresh]) => {
+      const td = blanks[n]; if (!td) return;
+      const rc = td.getBoundingClientRect(), size = Math.min(27, rc.height * .92);
+      const t = mk('text', { x: r1((rc.left + rc.right) / 2 - base.left), y: r1((rc.top + rc.bottom) / 2 - base.top + size * .32), 'text-anchor': 'middle', 'font-size': r1(size), class: 'ad-cell' + (fresh ? '' : ' is-static') }, overlay);
+      t.textContent = String(value);
+      if (fresh) t.style.animationDelay = `${(.5 + k++ * .18).toFixed(2)}s`;
+    });
+  }
+
   /* ---- 지문 아래 글 표시 ---- */
   /* 분수 마크업은 자식 분자·분모를 나누어 읽는다. 문제은행에는 .math-fraction 외에
      .source62-deep-fraction처럼 top/bottom 이름을 쓰는 HTML 분수도 있다. */
@@ -251,5 +267,5 @@
     return { ask, given: given.slice(0, 8) };
   }
 
-  root.FigureMarks = { plainOf, parse, paintFigure, highlight, markOptions, autoNote, clearLayer, isect, ang, pt, COL };
+  root.FigureMarks = { plainOf, parse, paintFigure, highlight, markOptions, writeCells, blankCells, autoNote, clearLayer, isect, ang, pt, COL };
 })(window);
