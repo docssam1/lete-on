@@ -62,3 +62,5 @@
 .why ol li, .why .same { border-radius: 10px; padding: 3px 8px; margin-left: -8px; transition: background .2s; } .why .is-on { background: #ffe9a8; } .why .same { margin: 8px 0 0 -8px; }
 @media (prefers-reduced-motion: reduce) { .sam .anssaem, .why .is-talk { animation: none; } }
 @media (max-width: 599px) { .sam { grid-template-columns: 58px minmax(0, 1fr); } .sam .anssaem { height: 70px; } .sam p { font-size: 17px; } }
+@media (min-width: 900px) and (max-height: 820px) { #panel { gap: 8px; } #panel .thermo { padding-block: 2px; } .is-order .pick { min-height: 46px; } .dial input { height: 38px; } #panel:has(.is-order) .rail em { display: none; } }
+@media (max-width: 599px) { .prize { padding-block: 4px; } .prize .seal, .prize .seal svg { width: 92px; height: 92px; } }
