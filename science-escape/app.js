@@ -40,8 +40,9 @@ const ISLE = island({ app, dialog, $, $$, esc, show, later, calm, store, save, s
 const home = () => ISLE.home();
 
 /* 방 셋: 과학 친구들 */
-function rooms() {
-  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>과학 방탈출의 방 셋</h1></div><div class="rooms">${ROOMS.map((r, i) => `<section class="room"><div class="room-top"><img src="./assets/fr-${r.friend}.webp" alt="${r.pal}"><h2>${r.name} 방</h2><p>${jo2(r.pal, "이/가")} 지켜요</p></div><ol>${r.missions.map((m, k) => (k >= (OPEN[r.id] || 0) ? `<li><b>${k + 1}</b><span>${esc(m)}</span></li>` : `<li class="is-open"><a class="btn ${k + 1 === OPEN[r.id] ? "is-main" : ""}" href="#/cases/${k + 1}">${k + 1}번 사건 고르기</a></li>`)).join("")}</ol><p class="soon">${i ? "다음에 열리는 방이에요" : `${OPEN[r.id] + 1}번부터는 다음에 열려요`}</p></section>`).join("")}</div>`);
+function rooms(id) {
+  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>과학 방탈출의 방 셋</h1></div><div class="rooms">${ROOMS.map((r, i) => `<section class="room" data-room="${r.id}"><div class="room-top"><img src="./assets/fr-${r.friend}.webp" alt="${r.pal}"><h2>${r.name} 방</h2><p>${jo2(r.pal, "이/가")} 지켜요</p></div><ol>${r.missions.map((m, k) => (k >= (OPEN[r.id] || 0) ? `<li><b>${k + 1}</b><span>${esc(m)}</span></li>` : `<li class="is-open"><a class="btn ${k + 1 === OPEN[r.id] ? "is-main" : ""}" href="#/cases/${k + 1}">${k + 1}번 사건 고르기</a></li>`)).join("")}</ol><p class="soon">${i ? "다음에 열리는 방이에요" : `${OPEN[r.id] + 1}번부터는 다음에 열려요`}</p></section>`).join("")}</div>`);
+  if (id) $(`[data-room="${id}"]`)?.scrollIntoView();   // 섬에서 누른 방부터 보인다
 }
 const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c % 28 ? a : b); };
 
