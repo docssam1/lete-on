@@ -1,4 +1,4 @@
-// 신나는 과학 방탈출 — 에너지 방 미션 1 「자동차가 녹은 이유」
+// 신나는 과학 방탈출 — 에너지 방 미션 1 「빈방 커튼이 탄 이유」
 // 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울 고르기 → 초점 맞추기 → 까닭 잇기 → 문 열림.
 import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=2";
 import * as O from "./optics.js?v=2";
@@ -36,8 +36,8 @@ async function story() {
   const at = show(`<div class="home is-story"><div class="lab is-full">${wait}</div><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
   const go = () => { store.seen = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
   const L = await stageOn(at); if (!L) return; L.scene("start"); ready();
-  const line = async (id, name, cue) => { if (at !== view) return; $("#cap").textContent = TALK[id]; await Promise.all([talk.play(id), L.scene(name, cue)]); if (at === view) await later(220); };
-  for (const [id, name, cue] of [["s1", "enter"], ["s2", "car", snd.sizzle], ["s3", "ask"], ["s4", "file", snd.gem], ["s5", "room", snd.bolt], ["s6", "sunny", snd.beam], ["s7", "ready"]]) await line(id, name, cue);
+  const line = async (id, name, cue) => { if (at !== view) return; if (id) $("#cap").textContent = TALK[id]; await Promise.all([id && talk.play(id), L.scene(name, cue)]); if (at === view) await later(220); };
+  for (const [id, name, cue] of [["s1", "enter"], ["s2", "car", snd.sizzle], ["s3", "ask"], ["s4", "file", snd.gem], ["", "leave"], ["s5", "room", snd.bolt], ["s6", "sunny", snd.beam], ["s7", "ready"]]) await line(id, name, cue);
   if (at === view) { await L.scene("out"); if (at === view) go(); }
 }
 
@@ -158,14 +158,14 @@ async function play(id) {
 /* 미션 */
 const RAIL = ["예상하기", "그냥 햇빛", "거울 고르기", "초점 맞추기", "까닭 잇기"];
 const rail = (k, memo) => `<ol class="rail">${RAIL.map((t, i) => `<li class="${i < k ? "is-done" : i === k ? "is-now" : ""}"><b>${i + 1}</b><span>${t}</span>${i < k && memo[i] ? `<em>${memo[i]}</em>` : ""}</li>`).join("")}</ol>`;
-const SUSPECTS = [{ id: "sun", text: "여름 햇볕이 원래 뜨거워서", memo: "햇볕" }, { id: "glass", text: "움푹한 유리 건물 때문에", memo: "유리 건물" }, { id: "car", text: "자동차가 녹기 쉬운 물건이라서", memo: "자동차" }];
-const WHY = ["햇빛이 나란히 건물로 와요", "움푹한 유리에 부딪혀 튕겨요", "빛이 한 점에 모여요", "그 자리가 뜨거워져 자동차가 녹아요"], TRAP = ["빛이 넓게 퍼져요", "유리가 스스로 불을 내요"];
+const SUSPECTS = [{ id: "sun", text: "햇볕이 원래 뜨거워서", memo: "햇볕" }, { id: "glass", text: "화장대 위 확대 거울 때문에", memo: "확대 거울" }, { id: "iron", text: "누가 다리미를 켜 두어서", memo: "다리미" }];
+const WHY = ["햇빛이 창문으로 나란히 들어와요", "움푹한 거울에 부딪혀 튕겨요", "빛이 한 점에 모여요", "그 자리의 커튼이 뜨거워져 타요"], TRAP = ["빛이 넓게 퍼져요", "거울이 스스로 불을 내요"];
 async function mission() {
   const at = frame(M.title, { side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); ready(); let turn = 0;
   const run = async (lv) => {
     const mine = ++turn, ok = () => at === view && mine === turn, r = O.rng((Math.random() * 1e9) | 0), lock = LOCKS[lv], memo = []; L.lockUp(); L.setMirror(null); L.setLock(lock.id); L.setTarget(-2.5); L.view("room", true); $(".level").hidden = false;
     // 1 예상
-    say("m1"); quest("세워 둔 자동차는 <b>왜 녹았을까요?</b>"); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
+    say("m1"); quest("빈방의 커튼은 <b>왜 탔을까요?</b>"); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
     // 2 그냥 햇빛
     $(".level").hidden = true; L.view("bench"); say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: -2.5 }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next("거울 쓰러 가기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal);
     // 3 거울 고르기
@@ -175,7 +175,7 @@ async function mission() {
     const t = await focusLab(L, { f, at: lv === 1 ? 4.5 : pos, rays: lv === 2 ? 4 : 8, goal: lock.goal, lock: lock.id, ctl: [["pos"], ["pos", "bend"], ["pos", "tiles"]][lv], head: rail(3, memo), hero }); if (!ok()) return; memo[3] = `${t}도`; await say("m6"); if (!ok()) return;
     // 5 까닭 잇기
     L.setHeat(0); L.dark(); say("m7"); quest(lv ? "일어난 차례대로 눌러요. <b>맞지 않는 말</b>도 섞여 있어요." : "<b>일어난 차례대로</b> 눌러요."); await order(rail(4, memo), WHY, O.shuffle(r, [...WHY, ...TRAP.slice(0, lv)]), hero); if (!ok()) return;
-    $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
+    $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<div class="sam">${an("teach")}<p>안쌤이 정리해 줄게요</p></div><ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
   };
   levels(run); if (isTest) window.__mission = { WHY };
 }
@@ -199,8 +199,9 @@ async function finish(lv, guess) {
   };
 }
 function why() {
-  dialog.innerHTML = `<div class="why">${an("great")}<div><h2>안쌤의 풀이</h2>${mirrorSvg("concave", { rays: true, focus: true, w: 210, h: 118 })}<ol><li>햇빛은 멀리서 와서 거의 나란해요.</li><li>건물 앞면이 안쪽으로 움푹해서 오목 거울처럼 빛을 한 점에 모아요.</li><li>빛이 모인 초점은 아주 뜨거워요. 마침 그 자리에 자동차가 있었어요.</li></ol><p class="more"><b>더 생각하기</b> 건물을 어떻게 고치면 될까요?</p><button type="button" class="btn" data-a>생각했어요, 답 보기</button><p class="ans" hidden>유리 앞에 햇빛 가리개를 달아요. 빛이 유리에 덜 닿고 흩어져서 한 점에 모이지 않아요.</p></div></div><div class="dlg-go"><button type="button" class="btn is-main" data-x>닫기</button></div>`; dialog.showModal();
-  $("[data-a]", dialog).onclick = (e) => { e.target.hidden = true; $(".ans", dialog).hidden = false; }; $("[data-x]", dialog).onclick = () => dialog.close();
+  dialog.innerHTML = `<div class="why">${an("great", "is-talk")}<div><h2>안쌤의 풀이</h2>${mirrorSvg("concave", { rays: true, focus: true, w: 210, h: 118 })}<ol><li>햇빛은 멀리서 와서 거의 나란해요.</li><li>확대 거울은 가운데가 움푹한 오목 거울이에요. 나란한 빛을 한 점에 모아요.</li><li>빛이 모인 초점은 아주 뜨거워요. 마침 그 자리에 커튼이 걸려 있었어요.</li></ol><p class="same"><b>책에서 본 유리 건물</b>도 앞면이 움푹했어요. 크기는 달라도 원리는 같아요.</p><p class="more"><b>더 생각하기</b> 확대 거울을 어떻게 두면 안전할까요?</p><button type="button" class="btn" data-a>생각했어요, 답 보기</button><p class="ans" hidden>햇빛이 드는 창가에 두지 않아요. 안 쓸 때는 덮개를 덮거나 뒤로 돌려 두면 빛이 모이지 않아요.</p></div></div><div class="dlg-go"><button type="button" class="btn is-main" data-x>닫기</button></div>`; dialog.showModal();
+  const done = () => !dialog.open || !$(".why", dialog), li = [...dialog.querySelectorAll("ol li:nth-child(1), ol li:nth-child(3), .same")], sam = $(".anssaem", dialog); (async () => { for (const [i, id] of ["w1", "w2", "w3"].entries()) { if (done()) return; li.forEach((x, k) => x.classList.toggle("is-on", k === i)); await talk.play(id); } li.forEach((x) => x.classList.remove("is-on")); sam.classList.remove("is-talk"); })();
+  $("[data-a]", dialog).onclick = (e) => { e.target.hidden = true; $(".ans", dialog).hidden = false; talk.play("w4"); }; $("[data-x]", dialog).onclick = () => dialog.close(); dialog.onclose = () => talk.stop();
 }
 
 /* 부모님께 자랑하기 */
@@ -209,7 +210,7 @@ async function drawCard(cv, name) {
   x.fillStyle = "#ffee00"; x.fillRect(0, 0, 1080, 1350); x.save(); x.beginPath(); x.rect(0, 0, 1080, 40); x.clip(); x.fillStyle = "#e8590c"; x.fillRect(0, 0, 1080, 40); x.fillStyle = "#0d0f12"; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 80, 40); x.lineTo(i * 80 + 40, 40); x.lineTo(i * 80 + 80, 0); x.lineTo(i * 80 + 40, 0); x.fill(); } x.restore();
   x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 과학 방탈출", 540, 116); x.font = big(86); x.fillText(name ? `${name}, 사건을 풀었어요!` : "사건을 풀었어요!", 540, 224, 980); x.font = f(600, 46); x.fillText(M.title, 540, 300, 980);
   const [ch, fr, s] = await Promise.all([img("./assets/ch-key-happy.webp"), img("./assets/fr-sunny.webp"), img(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(stamp("#d8301c"))}`)]); x.drawImage(ch, 180, 318, 470, 627); x.drawImage(fr, 610, 560, 330, 330); x.save(); x.translate(850, 440); x.rotate(-0.2); x.drawImage(s, -130, -130, 260, 260); x.restore();
-  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = big(60); x.fillText("유리 건물 앞에 세워 둔 자동차가 녹았어요", 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText("불을 낸 사람은 없대요. 범인은 누구일까요?", 540, 1216, 880); return cv;
+  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = big(60); x.fillText("아무도 없는 방에서 커튼이 탔어요", 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText("문은 잠겨 있었대요. 범인은 누구일까요?", 540, 1216, 880); return cv;
 }
 async function share() {
   dialog.innerHTML = `<h2>부모님께 자랑하기</h2><label class="field">카드에 넣을 이름<input maxlength="8" value="${esc(store.name)}" placeholder="안 써도 돼요" autocomplete="off"></label><canvas class="share-pic" role="img" aria-label="자랑 카드 미리보기"></canvas><div class="dlg-go"><button type="button" class="btn is-main" data-send>카카오톡으로 보내기</button><button type="button" class="btn" data-save>그림으로 저장하기</button><button type="button" class="link" data-x style="justify-self:center">닫기</button><p class="note" role="status"></p></div>`; dialog.showModal();

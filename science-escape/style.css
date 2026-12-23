@@ -56,3 +56,9 @@
 .caption-foot .btn.is-main { border-image-source: url("./assets/ui-key-orange.webp"); }
 .room-top h2 { font-size: 34px; } .room .btn { font-size: 20px; }
 @media (max-width: 379px) { .room .btn { font-size: 19px; } }
+/* 안쌤이 말할 때 */
+.sam { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: end; } .sam .anssaem { width: 100%; height: 104px; object-fit: cover; object-position: top; border-radius: 14px 14px 0 0; } .sam p { align-self: center; font-family: var(--sign); font-size: 20px; word-spacing: -.1em; }
+.sam .anssaem, .why .is-talk { animation: say .5s ease-in-out infinite alternate; transform-origin: 50% 100%; } @keyframes say { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg) translateY(-3px); } }
+.why ol li, .why .same { border-radius: 10px; padding: 3px 8px; margin-left: -8px; transition: background .2s; } .why .is-on { background: #ffe9a8; } .why .same { margin: 8px 0 0 -8px; }
+@media (prefers-reduced-motion: reduce) { .sam .anssaem, .why .is-talk { animation: none; } }
+@media (max-width: 599px) { .sam { grid-template-columns: 58px minmax(0, 1fr); } .sam .anssaem { height: 70px; } .sam p { font-size: 17px; } }

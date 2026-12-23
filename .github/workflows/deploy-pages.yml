@@ -222,7 +222,7 @@ jobs:
           mkdir -p _site/science-escape
           cp -R science-escape/. _site/science-escape/
           rm -rf _site/science-escape/voice/raw _site/science-escape/tools
-          rm -f _site/science-escape/*.md _site/science-escape/check.mjs _site/science-escape/voice/{lines.json,make.py,robot.sh,collect.txt}
+          rm -f _site/science-escape/*.md _site/science-escape/check.mjs _site/science-escape/voice/{ref-sam.mp3,lines.json,make.py,robot.sh,collect.txt}
           test -f _site/science-escape/index.html
           cp -R vocab-quiz/. _site/vocab-quiz/
           cp -R world-explorer/. _site/world-explorer/
