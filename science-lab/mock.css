@@ -166,3 +166,24 @@
 .im-sets button, .im-check label, .im-rules, .im-cues, .im-q, .im-crit { --ink: #1f2a37; --ink-2: #4b5563; --ink-3: #6b7480; --line: #ddd4c2; --card: #fffdf8; color: var(--ink); }
 .im-sets b, .im-cues li, .im-q h2, .im-crit b, .im-rules h3 { color: var(--ink); }
 .im-h { color: #e8e2f3; }
+/* 탐구일지 · 작품요약서(invent-docs.js) — 화면 안 종이와 인쇄 A4 */
+.ij-paper { padding: 22px 26px; background: #fff; border: 1px solid #e4dccb; border-radius: 4px; color: #1f2a37; }
+.ij-sheet { font-family: var(--serif, serif); color: #111; }
+.ij-sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 2px solid #111; padding-bottom: 6px; }
+.ij-sheet header b { font-size: 22pt; } .ij-sheet header span { font-size: 9pt; color: #555; text-align: right; }
+.ij-note { margin: 6px 0 8px; font-size: 9.5pt; color: #555; }
+.ij-days { list-style: none; margin: 0; padding: 0; }
+.ij-days > li { display: grid; grid-template-columns: 22mm 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid #ccc; break-inside: avoid; }
+.ij-date b { display: block; font-size: 12pt; } .ij-date small { color: #888; font-size: 8.5pt; }
+.ij-body h3 { margin: 0 0 3px; font-size: 11.5pt; }
+.ij-body p { margin: 0 0 3px; font-size: 10pt; line-height: 1.55; }
+.ij-num { font-weight: 700; } .ij-trouble { color: #a33a2e; } .ij-next { color: #555; }
+.ij-blank, .ij-label { color: #888; font-weight: 400; font-size: 9pt !important; margin: 4px 0 0 !important; }
+.ij-days .im-lines i { height: 8mm; }
+.im-filled { margin: 2px 0 0; font-size: 10.5pt; line-height: 1.65; }
+.im-pic { max-width: 120mm; border: 1px solid #ddd; }
+.im-pic svg { display: block; width: 100%; height: auto; }
+.inv-docs { flex-wrap: wrap; gap: 8px; align-items: center; }
+.inv-docs button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 14px; color: var(--ink); }
+.inv-docs small { flex-basis: 100%; color: var(--ink-3); }
+@media print { .fd-print-sheet .ij-sheet { width: 180mm; margin: 0 auto; } }

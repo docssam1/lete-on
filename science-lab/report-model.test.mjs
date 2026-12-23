@@ -332,3 +332,19 @@ test('발명 대회 날 모의: 질문 목록이 기준 네 가지를 고르게 
     }
   }
 });
+
+test('발명 서류: 예시 탐구일지의 잰 값이 예시 설명서 표·3D 시험 모형 값과 같고, 날짜가 차례대로다', async () => {
+  const { INVENT_SETS } = await import('./data/invent-sets.js');
+  const { inventSampleFor } = await import('./data/invent-samples.js');
+  const { journalEntries } = await import('./invent-docs.js');
+  for (const set of INVENT_SETS) {
+    const E = journalEntries(set), X = inventSampleFor(set.id), D = set.mod.DESIGNS, base = D[set.mod.META.base];
+    assert.ok(E.length >= 8, `${set.id} 날 수`);
+    assert.ok(E.every((e, i) => !i || e.day > E[i - 1].day), `${set.id} 날짜 차례`);
+    const nums = E.filter((e) => e.num).map((e) => e.num);
+    assert.equal(nums.length, 3, `${set.id} 잰 날 셋`);
+    assert.match(nums[0], new RegExp(`평균 ${base.floor}\\s?${set.mod.META.unit}$`), `${set.id} 기존 물건 평균`);
+    assert.ok(X.table.every((r, i) => nums[i].startsWith(`${r[1]} · ${r[2]} · ${r[3]}`)), `${set.id} 표와 같음`);
+    assert.ok(!E.some((e) => /undefined|NaN|을\(를\)/.test(JSON.stringify(e))), `${set.id} 빈 값`);
+  }
+});

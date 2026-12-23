@@ -10,6 +10,7 @@ import { inventSampleFor, TALK_QUESTIONS } from './data/invent-samples.js';
 import { renderReport, chartSvg } from './report.js';
 import { formTemplate, chartData } from './report-model.js';
 import { makeDrawer, scratch, printSampleA4, para } from './observe-sample.js';
+import { summaryHtml, journalHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD } from './invent-docs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GATE_MIN = 15;
@@ -87,7 +88,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
           <p class="inv-gate" data-gate></p>
           <div class="inv-techs">${TECHNIQUES.map((t) => { const k = techDesign(t.id); return k ? `<button type="button" data-design="${k}" data-tech="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.ask)}</small></button>` : ''; }).join('')}</div>
         </div>
-        ${X ? '<div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>📄 예시 발명 설명서 보기 — 연필이 그려 가는 설계 그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div>' : ''}
+        ${X ? '<div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>📄 예시 발명 설명서 보기 — 연필이 그려 가는 설계 그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div><div class="ob-row inv-docs"><button type="button" data-ex-sum>🗂 예시 작품요약서</button><button type="button" data-ex-jr>📓 예시 탐구일지</button><button type="button" data-print-jr>🖨 탐구일지 연습 양식</button><small>대회에 내는 서류예요. 노력도(20점)는 탐구일지로 봐요.</small></div>' : ''}
       </section>
       <section class="ob-report" id="inv-report" aria-label="발명 설명서"></section>
     </div>
@@ -125,6 +126,9 @@ export function renderInvent($app, { topbar, footer }, setId) {
   $app.querySelector('[data-act="test"]').onclick = () => { const D = M.DESIGNS[design], t = cur ? cur.run('test') : `${M.META.measure}: ${D.trials.join(' · ')} ${M.META.unit}, 평균 ${D.floor} ${M.META.unit}(모형 값). ${D.more}.`; tested = true; $note.textContent = t + ' 결과를 설명서 「시험해 보기」 표에 옮겨 적어요.'; draw(); };
   $app.querySelector('#inv-report').addEventListener('input', (e) => { if (e.target?.dataset?.cell === 'think') draw(); });
   let sample = null; $app.querySelector('[data-sample]')?.addEventListener('click', () => { sample?.close?.(); sample = openInventSample(S); });
+  $app.querySelector('[data-ex-sum]')?.addEventListener('click', () => { sample?.close?.(); sample = openDoc(`예시 작품요약서 — ${S.short}`, SUMMARY_LEAD, summaryHtml(S, true)); });
+  $app.querySelector('[data-ex-jr]')?.addEventListener('click', () => { sample?.close?.(); sample = openDoc(`예시 탐구일지 — ${S.short}`, JOURNAL_LEAD, journalHtml(S, true)); });
+  $app.querySelector('[data-print-jr]')?.addEventListener('click', () => printDoc(journalHtml(S, false)));
   // 3분 시계 · 질문 카드
   let left = 180, timer = 0, qi = -1;
   const $clock = $app.querySelector('[data-clock]'), $go = $app.querySelector('[data-clock-go]');

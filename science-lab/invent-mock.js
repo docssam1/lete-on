@@ -12,6 +12,7 @@ import { CONTEST_GUIDE } from './data/contests.js';
 import { TALK_QUESTIONS, inventSampleFor } from './data/invent-samples.js';
 import { formTemplate } from './report-model.js';
 import { openInventSample } from './invent.js';
+import { summaryHtml, journalHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD } from './invent-docs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'sciLab.imock', LOG = 'sciLab.imockLog', VOICE = 'sciLab.imockVoice';
@@ -97,17 +98,6 @@ const CHECKS = {
 const MODES = [['face', '대면 면담', '전국 대회 요강처럼 — 심사위원 3명 앞에서'], ['video', '화상 면담', '지역 예선 안내처럼 — 카메라로 실물과 얼굴만']];
 const QMINS = [[10, '질문 10분', '대회와 같게'], [5, '질문 5분', '짧게']];
 
-// 작품요약서 연습 양식(A4 한 장) — 공식 서식이 아니다(그해 요강 서식을 쓰라고 적는다)
-function summarySheet(S) {
-  return `<article class="im-sum">
-    <header><b>작품요약서</b><span>연습 양식 · 대회에서는 그해 요강의 서식을 써요</span></header>
-    <table><tr><th>작품 이름</th><td></td></tr><tr><th>학교 · 학년</th><td class="short">(대회 서식에 따라 적어요)</td></tr></table>
-    <section><h3>1. 발명 동기</h3><p class="im-hint">누가 · 언제 · 왜 불편했나요? (예: ${esc(S.unit.title)})</p><div class="im-lines">${'<i></i>'.repeat(3)}</div></section>
-    <section><h3>2. 작품 설명</h3><p class="im-hint">어떻게 생겼고 어떤 원리로 작동하나요? 이미 있는 물건과 무엇이 다른가요?</p><div class="im-lines">${'<i></i>'.repeat(4)}</div></section>
-    <section><h3>3. 제작 결과</h3><p class="im-hint">기존 물건과 같은 방법으로 시험한 숫자, 고친 점.</p><div class="im-lines">${'<i></i>'.repeat(3)}</div></section>
-    <section><h3>4. 작품 그림이나 사진</h3><div class="im-box"></div></section>
-  </article>`;
-}
 
 export function renderInventMock($app, { topbar, footer }, query = '') {
   let M = load(KEY, null), tick = 0, voiceOn = load(VOICE, true);
@@ -154,12 +144,16 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
       <h1>들어가기 전에 챙겨요</h1>
       <p class="mk-sub">${M.mode === 'face' ? '전국 대회 요강(2025)에서 내라고 한 것이에요.' : '지역 예선(경기 용인 2024) 화상 면담 안내를 따른 것이에요. 대회마다 다르니 받은 안내를 꼭 다시 봐요.'} 연습이면 예시 설명서를 내 설명서로 삼아요.</p>
       <ul class="im-check">${L.map((t, i) => `<li><label><input type="checkbox" data-ck="${i}" ${M.check[i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서 보기</button><button type="button" class="mk-btn" data-print>🖨 작품요약서 연습 양식 인쇄</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서</button><button type="button" class="mk-btn" data-ex-sum>🗂 예시 작품요약서</button><button type="button" class="mk-btn" data-ex-jr>📓 예시 탐구일지</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-print>🖨 작품요약서 연습 양식</button><button type="button" class="mk-btn" data-print-jr>🖨 탐구일지 연습 양식</button></div>
       <div class="im-rules"><h3>면담에서는</h3><ul><li>먼저 3분 동안 내가 설명해요. 시계가 보여요.</li><li>그다음 심사위원 3명이 차례로 물어요(${M.qmin}분). 심사위원마다 보는 기준은 이 모의에서 나눠 둔 거예요. 질문이 나오면 소리 내어 답하고, 어떻게 답했는지 스스로 골라요.</li><li>외운 말보다 내가 만든 것을 이해하고 말하는지가 중요해요(요강).</li></ul></div>
       <div class="mk-bar"><button type="button" class="mk-btn main" data-enter>${n === L.length ? '면담실 들어가기 ▶' : `면담실 들어가기 ▶ (${n}/${L.length} 챙김)`}</button><button type="button" class="mk-link" data-quit>처음으로</button></div>`);
     $app.querySelectorAll('[data-ck]').forEach((c) => { c.onchange = () => { M.check[c.dataset.ck] = c.checked; set(); prep(S); }; });
     $app.querySelector('[data-sample]').onclick = () => openInventSample(S);
-    $app.querySelector('[data-print]').onclick = () => printSummary(S);
+    $app.querySelector('[data-print]').onclick = () => printDoc(summaryHtml(S, false));
+    $app.querySelector('[data-print-jr]').onclick = () => printDoc(journalHtml(S, false));
+    $app.querySelector('[data-ex-sum]').onclick = () => openDoc(`예시 작품요약서 — ${S.short}`, SUMMARY_LEAD, summaryHtml(S, true));
+    $app.querySelector('[data-ex-jr]').onclick = () => openDoc(`예시 탐구일지 — ${S.short}`, JOURNAL_LEAD, journalHtml(S, true));
     $app.querySelector('[data-enter]').onclick = () => { M.stage = 'talk'; M.talkStart = 0; set(); draw(); };
     $app.querySelector('[data-quit]').onclick = quit;
   };
@@ -253,12 +247,6 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
       const log = load(LOG, []); log.unshift({ set: S.id, date: new Date().toISOString().slice(0, 10), talk: M.talkUsed, n: A.length, good }); save(LOG, log.slice(0, 12));
       save(KEY + '.pick', { set: M.set, mode: M.mode, qmin: M.qmin }); M = null; localStorage.removeItem(KEY); draw();
     };
-  };
-
-  const printSummary = (S) => {
-    const $p = document.createElement('div'); $p.className = 'fd-print-sheet'; $p.innerHTML = summarySheet(S); document.body.appendChild($p);
-    document.body.classList.add('fd-printing');
-    setTimeout(() => { print(); setTimeout(() => { document.body.classList.remove('fd-printing'); $p.remove(); }, 400); }, 120);
   };
 
   draw();
