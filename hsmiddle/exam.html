@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-mp="exam">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>중등 모의고사</title>
@@ -61,11 +61,13 @@
 @media(prefers-reduced-motion:reduce){.ck{transition:none}}
 @media print{.live-row,.ans-ck{display:none}}
 </style>
+<link rel="stylesheet" href="./mid-unslop.css?v=20261224b">
 </head>
 <body>
 <header class="top"><div><b id="title">중등 모의고사</b><span id="student"></span></div><div class="actions"><button class="btn dark" onclick="goToPanel()">맞은 문제 체크</button><button class="btn dark" onclick="location.href='./library.html'">목록</button><button class="btn dark" onclick="openReport()">분석지 보기</button><button class="btn dark" onclick="printPaper()">시험지 인쇄</button><button class="btn dark" onclick="printAnswers()">답안 인쇄</button></div></header>
 <main class="shell"><div class="layout"><section class="viewer" id="viewer"></section><aside class="panel"><h2>맞은 문제 체크</h2><p class="hint" id="notice">시험지를 푼 뒤 답안을 확인하고, 맞은 문제의 번호를 눌러 체크하세요. 체크하지 않은 문제는 틀린 것으로 채점됩니다.</p><div class="actions"><button class="btn" onclick="grade()">채점하기</button><button class="btn dark" onclick="showAnswers()">답안 보기</button><button class="btn dark" onclick="watch()">전체 수업 영상</button></div><div class="live-row"><div class="live" id="live" aria-live="polite"></div><div class="mark-tools"><button type="button" class="mini" onclick="markAll(true)">전체 체크</button><button type="button" class="mini" onclick="markAll(false)">전체 해제</button></div></div><div class="answer-grid" id="answers" role="group" aria-label="맞은 문제 체크"></div><div class="result" id="result">아직 채점하지 않았습니다.</div><div id="video"></div></aside></div></main>
 <script src="./data.js"></script><script src="./exam-data.js"></script><script src="./shared-auth.js"></script><script src="./hsm-cloud.js"></script>
+<script src="./mid-unslop.js?v=20261224b"></script>
 <script src="./exam-meta.js"></script>
 <script src="./hsm-player.js"></script>
 <script>
