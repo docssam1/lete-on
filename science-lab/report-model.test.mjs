@@ -361,3 +361,10 @@ test('선행 기술 조사표: 세트마다 이미 있는 것이 둘 이상이�
     assert.ok(!/undefined|NaN/.test(priorHtml(set, true) + priorHtml(set, false)), `${set.id} 빈 값`);
   }
 });
+
+test('발명 서류: 빈 양식은 세트 없이도 그려지고, 세 장 묶음은 쪽이 셋이다', async () => {
+  const { blankPackHtml, journalHtml, priorHtml, summaryHtml, PREP_STEPS } = await import('./invent-docs.js');
+  for (const h of [journalHtml(null, false), priorHtml(null, false), summaryHtml(null, false)]) assert.ok(!/undefined|NaN|예시 ·/.test(h));
+  assert.equal((blankPackHtml().match(/class="ij-page"/g) || []).length, 3);
+  assert.ok(PREP_STEPS.length >= 6 && PREP_STEPS.some((x) => x.doc === '선행 기술 조사표'));
+});

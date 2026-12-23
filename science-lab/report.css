@@ -618,3 +618,12 @@ body.fw-on .observe-page { padding-bottom: 58vh; }
 .inv-q small { color: #5b6472; }
 .invent-shelf h3 span { color: #c9a6f0; }
 @media (max-width: 860px) { .inv-talk-grid { grid-template-columns: 1fr; } }
+/* 발명대회 폴더 — 내 발명품 준비 순서와 서류(invent-docs.js PREP_STEPS) */
+.ct-prep { list-style: none; counter-reset: pr; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.ct-prep li { counter-increment: pr; display: grid; grid-template-columns: 2em 10em 1fr auto; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ct) 10%, #fff); font-size: 14.5px; line-height: 1.55; }
+.ct-prep li::before { content: counter(pr); font-weight: 800; color: var(--ct); }
+.ct-prep b { color: #23453b; } .ct-prep em { font-style: normal; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ct) 50%, #fff); white-space: nowrap; color: #23453b; }
+.ct-forms { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-forms button, .ct-forms a { padding: 8px 14px; border-radius: 999px; border: 1px solid #cfd6d2; background: #fff; font-weight: 700; font-size: 14px; color: #23453b; text-decoration: none; cursor: pointer; }
+.ct-forms button:first-child { background: #23453b; color: #fff; border-color: #23453b; }
+@media (max-width: 640px) { .ct-prep li { grid-template-columns: 2em 1fr; } .ct-prep li span, .ct-prep li em { grid-column: 2; } .ct-prep em { justify-self: start; } }

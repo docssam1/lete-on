@@ -201,3 +201,4 @@
   .pa-table tr { border: 1px solid #bbb; margin-bottom: 8px; } .pa-table td { border: 0; border-bottom: 1px dashed #ddd; }
   .pa-table td::before { content: attr(data-l); display: block; font-size: 11px; color: #777; }
 }
+.fd-print-sheet .ij-page { break-after: page; } .fd-print-sheet .ij-page:last-child { break-after: auto; }

@@ -5,6 +5,7 @@ import { CONTESTS, ORDERED, contestsOf, levelOf, domainOf } from './data/curricu
 import { CONTEST_GUIDE } from './data/contests.js';
 import { OBSERVE_SETS, STAGES, setsOf } from './data/observe-sets.js';
 import { INVENT_SETS } from './data/invent-sets.js';
+import { PREP_STEPS, blankPackHtml, journalHtml, priorHtml, summaryHtml, printDoc } from './invent-docs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -36,6 +37,10 @@ export function renderContest($app, { topbar, footer }, id) {
           <table class="ct-table"><thead><tr><th>영역</th>${G.judge.rows.some((r) => r[1]) ? '<th>비중</th>' : ''}<th>보는 것</th></tr></thead><tbody>${G.judge.rows.map(([k, v, w]) => `<tr><th>${esc(k)}</th>${G.judge.rows.some((r) => r[1]) ? `<td class="num">${esc(v)}</td>` : ''}<td>${esc(w)}</td></tr>`).join('')}</tbody></table>
           <p class="ct-src">기준: ${esc(G.judge.src)}</p>${G.judge.note ? `<p class="ct-note">${esc(G.judge.note)}</p>` : ''}`)}
         ${sheet('그래서 여기서는 이렇게 연습해요', `<ul class="ct-train">${G.train.map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>`, 'train')}
+        ${C.id === 'invent' ? sheet('내 발명품 준비 순서와 서류', `<p class="ct-p">연습 세트는 이 순서를 한 번 따라가 보는 거예요. 내 발명품도 같은 순서로 준비해요. 세트마다 서류 예시가 있어요(세트 화면 「예시 발명 설명서」 아래 줄).</p>
+          <ol class="ct-prep">${PREP_STEPS.map((x) => `<li><b>${esc(x.t)}</b><span>${esc(x.d)}</span><em>${esc(x.doc)}</em></li>`).join('')}</ol>
+          <div class="ct-forms"><button type="button" data-form="pack">🖨 빈 양식 세 장 한꺼번에</button><button type="button" data-form="journal">탐구일지</button><button type="button" data-form="prior">선행 기술 조사표</button><button type="button" data-form="summary">작품요약서</button><a href="#/imock">⏱ 대회 날 모의</a></div>
+          <p class="ct-note">연습 양식이에요. 대회에 낼 때는 그해 요강의 서식을 써요.</p>`, 'prep') : ''}
         ${G.tasks ? sheet('자주 나온 과제', `<p class="ct-p">${esc(G.tasks.lead)}</p><ul class="ct-list">${G.tasks.rows.map(([t, set]) => `<li>${esc(t)}${set ? ` <a class="ct-go" href="#/observe/${set}">연습 세트 →</a>` : ''}</li>`).join('')}</ul>`) : ''}
         ${sheet('나가기 전에', `<ul class="ct-list warn">${G.cautions.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
         ${sheet('근거 자료', `<ul class="ct-list src">${G.src.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><p class="ct-note">요강은 해마다, 시·도마다 바뀌어요. 이 안내는 연습을 위한 정리이고, 대회에 나갈 때는 그해 요강이 기준이에요.</p>`)}
@@ -50,5 +55,7 @@ export function renderContest($app, { topbar, footer }, id) {
   // 자연관찰 폴더는 공원 지도부터(원장 2026-10-25) — 지도는 전체 화면 탐험(#/field)으로 연다(원장 2026-10-27 「맵도 전체 페이지」)
   // 같은 쪽 안에서 내려가기(해시 라우터라 #아이디 링크를 쓰지 않는다)
   $app.querySelectorAll('[data-scroll]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: 'smooth' }); }));
+  const FORMS = { pack: blankPackHtml, journal: () => journalHtml(null, false), prior: () => priorHtml(null, false), summary: () => summaryHtml(null, false) };
+  $app.querySelectorAll('[data-form]').forEach((b) => b.addEventListener('click', () => printDoc(FORMS[b.dataset.form]())));
   return { destroy() {} };
 }

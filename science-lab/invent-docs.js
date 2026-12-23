@@ -51,7 +51,7 @@ export function summaryHtml(set, filled = false) {
   return `<article class="im-sum">
     <header><b>작품요약서</b><span>${X ? '예시 · 지필드가 쓴 연습 예시예요' : '연습 양식 · 대회에서는 그해 요강의 서식을 써요'}</span></header>
     <table><tr><th>작품 이름</th><td>${X ? esc(X.title) : ''}</td></tr><tr><th>학교 · 학년</th><td class="short">${X ? esc(X.who.grade) : '(대회 서식에 따라 적어요)'}</td></tr></table>
-    <section><h3>1. 발명 동기</h3>${X ? '' : `<p class="im-hint">누가 · 언제 · 왜 불편했나요? (예: ${esc(set.unit.title)})</p>`}${box(X?.motive, 3)}</section>
+    <section><h3>1. 발명 동기</h3>${X ? '' : `<p class="im-hint">누가 · 언제 · 왜 불편했나요?${set ? ` (예: ${esc(set.unit.title)})` : ''}</p>`}${box(X?.motive, 3)}</section>
     <section><h3>2. 작품 설명</h3>${X ? '' : '<p class="im-hint">어떻게 생겼고 어떤 원리로 작동하나요? 이미 있는 물건과 무엇이 다른가요?</p>'}${box(X ? `${X.idea} ${sentences(X.design)[0] || ''}` : '', 4)}</section>
     <section><h3>3. 제작 결과</h3>${X ? '' : '<p class="im-hint">기존 물건과 같은 방법으로 시험한 숫자, 고친 점.</p>'}${box(X ? `${X.result} ${sentences(X.improve).slice(-1)[0] || ''}` : '', 3)}</section>
     <section><h3>4. 작품 그림이나 사진</h3>${X ? `<div class="im-pic">${X.designDraw()}</div>` : '<div class="im-box"></div>'}</section>
@@ -110,7 +110,7 @@ export function priorRows(set) {
   return rows;
 }
 export function priorHtml(set, filled = true) {
-  const P = PRIOR[set.id] || { keywords: [] }, R = filled ? priorRows(set) : [null, null, null, null], X = inventSampleFor(set.id);
+  const P = (set && PRIOR[set.id]) || { keywords: [] }, R = filled ? priorRows(set) : [null, null, null, null], X = filled ? inventSampleFor(set.id) : null;
   const cell = (t, n = 2) => (filled ? esc(t) : lines(n));
   return `<article class="ij-sheet pa-sheet">
     <header><b>선행 기술 조사표</b><span>${filled ? `예시 · ${esc(X?.title || set.title)}` : '연습 양식'}</span></header>
@@ -124,3 +124,19 @@ export function priorHtml(set, filled = true) {
   </article>`;
 }
 export const PRIOR_LEAD = '<b>창의성</b>은 「처음 보는 생각인가」를 봐요. 그래서 비슷한 것이 이미 있는지 먼저 찾아야 해요. 심사위원이 「비슷한 발명이 있는지 어떻게 찾아봤나요?」라고 물으면 이 표로 답해요.';
+
+// 빈 양식 셋을 한 번에(대회 폴더 — 내 발명품 준비) — 쪽마다 새 종이
+export function blankPackHtml() {
+  return [journalHtml(null, false), priorHtml(null, false), summaryHtml(null, false)].map((h) => `<div class="ij-page">${h}</div>`).join('');
+}
+
+// 내 발명품 준비 순서 — 단계마다 쓰는 서류와 예시가 있는 곳(세트 안 단추 이름)
+export const PREP_STEPS = [
+  { t: '불편한 점 찾기', d: '누가 · 언제 · 왜 불편한지 한 장면으로 적어요. 이날부터 탐구일지를 써요.', doc: '탐구일지' },
+  { t: '내 생각 먼저 쓰기', d: '수상작이나 인터넷을 보기 전에 해결 아이디어를 셋 이상 적어요.', doc: '탐구일지' },
+  { t: '이미 있는지 찾기', d: '가게 · 인터넷 · 키프리스에서 비슷한 물건과 발명을 찾고, 무엇이 다른지 써요.', doc: '선행 기술 조사표' },
+  { t: '만들고 같은 방법으로 시험', d: '기존 물건과 내 것을 같은 방법으로 세 번씩 재요. 잰 숫자를 그날 적어요.', doc: '탐구일지' },
+  { t: '고치고 다시 시험', d: '잘 안 된 까닭을 찾아 고치고, 같은 방법으로 다시 재요.', doc: '탐구일지' },
+  { t: '설명서와 작품요약서', d: '설명서를 쓰고, 핵심만 A4 한 장으로 옮겨요(동기 · 설명 · 결과 + 그림).', doc: '작품요약서' },
+  { t: '3분 설명과 면담 연습', d: '시계로 재며 3분 설명을 하고, 심사위원 질문에 설명서의 어느 칸을 보고 답할지 정해요.', doc: '대회 날 모의' },
+];
