@@ -1,5 +1,5 @@
 /* Hallmark · checked: 2026-12-23 · genre: playful · shape: app screen · theme: 안쌤과 함께하는 신나는 연산 방탈출(초록·노랑·검정) */
-@font-face { font-family: "Pretendard Escape"; src: url("./assets/pretendard-var.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "Pretendard Escape"; src: url("./assets/pretendard-var.woff2?v=3") format("woff2"); font-weight: 45 920; font-display: swap; }
 :root {
   --yellow: #ffee00; --yellow-soft: #fff9b0; --blue: #35a23c; --blue-ink: #14702a; --night: #0c4d1c; --tint: #d5efce; --wall: #dfe9da; --black: #0d0f12;
   --paper: #ffffff; --sky: #eef6ea; --line: #c4d8bf; --dim: #4c5d50; --red: #d8301c; --green: #0b7f46;
@@ -272,3 +272,6 @@ dialog { border: 16px solid transparent; border-image: url("./assets/ui-paper.we
 
 .by-hand { min-height: 54px; font-size: 18px; } .mover .left { font-size: 34px; font-weight: 800; padding: 0 4px; font-variant-numeric: tabular-nums; } .sumline .btn { min-height: 52px; }
 @media (max-height: 500px) and (min-width: 600px) { .is-hand .mover-tip { display: none; } .is-hand { gap: 4px; padding: 6px 10px; } .mover .left { font-size: 26px; } .by-hand { min-height: 46px; font-size: 16px; } }
+
+/* 제목과 단추는 가장 굵은 획으로(원장 2026-12-23 「디테일 떨어지는 폰트 안돼」) — 전체 굵기(45~920) 글꼴 파일을 쓴다 */
+h1, h2, .cover h1, .cover-lead, .choice strong, .choose h2, .end h2 { font-weight: 850; letter-spacing: -.034em; } .cover h1 { font-weight: 900; letter-spacing: -.05em; } .btn, .steps a, .sound { font-weight: 800; letter-spacing: -.025em; } .say, .caption #cap { letter-spacing: -.02em; }
