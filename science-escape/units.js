@@ -5,7 +5,7 @@ export const ROOMS = [
   { id: "earth", name: "지구와 생명", friend: "sprout", pal: "새싹이", missions: ["1월의 해가 7월보다 조금 큰 이유", "보름달이 붉게 변한 밤", "나침반이 가리키는 북쪽이 움직인다", "높은 산에서 얼굴이 더 빨리 타는 이유", "반바지를 입은 호주의 산타", "산꼭대기에만 눈이 남아 있는 이유", "산을 넘어온 바람이 뜨거워진 이유", "여름밤 풀숲에서 깜빡이는 불빛", "딸기 씨가 겉에 붙어 있는 이유", "한 자루에 여러 색 알이 박힌 옥수수"] }
 ];
 /** 열려 있는 미션 수(방마다) */
-export const OPEN = { energy: 2 };
+export const OPEN = { energy: 3 };
 const G = {
   1: [
     { id: "bounce", name: "빛 튕기기", note: "거울을 돌려 빛을 보내요", trick: "빛은 곧게 가다가 거울을 만나면 튕겨요." },
@@ -16,6 +16,11 @@ const G = {
     { id: "bend", name: "물속으로 꺾기", note: "물을 만난 빛은 꺾여요", trick: "빛은 물을 만나면 꺾여요." },
     { id: "lens", name: "렌즈 알아맞히기", note: "평평한 유리, 볼록, 오목", trick: "렌즈 가운데가 두꺼운지 얇은지 봐요." },
     { id: "burn", name: "돋보기로 모으기", note: "초점을 찾아 뜨겁게", trick: "빛이 모이는 초점에서 가장 뜨거워요." }
+  ],
+  3: [
+    { id: "weigh", name: "무게 맞추기", note: "장소마다 무게가 달라요", trick: "어디에서 재는지 먼저 봐요." },
+    { id: "mass", name: "질량과 무게", note: "바뀌는 것과 그대로인 것", trick: "무게는 바뀌고, 질량은 그대로예요." },
+    { id: "swing", name: "달에서 공치기", note: "깃발까지 멀리멀리", trick: "달에서는 지구보다 여섯 배 멀리 가요." }
   ]
 };
 export const gamesOf = (m) => G[m] || G[1], gameById = (id) => Object.values(G).flat().find((g) => g.id === id) || null, missionOf = (id) => Number(Object.keys(G).find((m) => G[m].some((g) => g.id === id)) || 1);

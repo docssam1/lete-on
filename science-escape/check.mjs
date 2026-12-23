@@ -1,5 +1,6 @@
 // 문제와 빛 계산을 다른 길로 다시 확인한다: node science-escape/check.mjs
 import * as O from "./optics.js";
+import * as G from "./gravity.js";
 let bad = 0, n = 0; const no = (...a) => { bad++; if (bad < 12) console.log("문제", ...a); };
 // 1. 반사: 들어온 각 = 나간 각(거울 면의 기울기를 수치로 재서 확인), 오목은 초점에 모이고 볼록은 초점에서 퍼진다
 for (const kind of ["flat", "concave", "convex"]) for (const f of O.FS) for (let y = -1.9; y <= 1.9; y += 0.19) {
@@ -24,4 +25,14 @@ for (const l of O.LOCKS) { n++; if (O.need(l.goal) > 16) no("자물쇠가 너무
   for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 400; s++) { const z = O.shapeQuiz(lv, 5, O.rng(s), S); n += 5; if (z.length !== 5 || z.some((v) => !S.names[v.a])) no("렌즈 퀴즈", lv, s); } }
 // 5. 물속으로 꺾기: 스넬 법칙을 빛이 지나는 시간이 가장 짧은 길(페르마)로 다시 확인하고, 답은 하나뿐이다
 for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 500; s++) { const q = O.bendPuzzle(lv, O.rng(s * 11 + lv)), p = O.diveAt(q, q.answer), A = q.ctl === "lamp" ? { d: q.d, lamp: O.SPOTS[q.answer] } : { d: O.DEPTHS[q.answer], lamp: q.lamp }, T = (x) => Math.hypot(x - A.lamp, O.LAMP - A.d) + O.WATER * Math.hypot(p.x - x, A.d); n++; if (T(p.x0) > T(p.x0 - 1e-3) + 1e-12 || T(p.x0) > T(p.x0 + 1e-3) + 1e-12) no("꺾임", q); if (p.x >= p.dry) no("거꾸로 꺾임", q); const all = Array.from({ length: q.ctl === "lamp" ? 9 : 5 }, (_, v) => v).filter((v) => O.diveHit(q, v)); if (all.length !== 1 || all[0] !== q.answer || q.start === q.answer) no("답이 하나가 아님", q, all); }
+// 6. 중력: 무게는 끌어당기는 힘에 비례(3 kg = 지구 30 N), 답이 있고 하나뿐(또는 가장 적은 추), 공은 운동식으로 다시 날려 본다
+for (const [p, v] of Object.entries(G.PLACES)) { n++; if (Math.abs(v.per - 30 * v.k) > 1e-9) no("무게 비율", p); }
+for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 600; s++) {
+  const q = G.weighPuzzle(lv, O.rng(s * 13 + lv)); n++; if (G.weigh(q.answer.place, q.answer.n) !== q.goal || q.goal > G.MAX) no("무게 답", q); if (lv === 0 && (G.weigh(q.place, q.n) === q.goal || G.FOUR.filter((p) => G.weigh(p, q.n) === q.goal).length !== 1)) no("장소 답이 하나가 아님", q); if (lv === 1 && Array.from({ length: 11 }, (_, i) => i).filter((k) => G.weigh(q.place, k) === q.goal).length !== 1) no("추 답이 하나가 아님", q);
+  if (lv === 2) { let best = 99; for (const p of ["earth", "moon", "jupiter"]) for (let k = 1; k <= 10; k++) if (G.weigh(p, k) === q.goal) best = Math.min(best, k); if (best !== q.need) no("가장 적은 추", q, best); }
+  for (const z of G.massQuiz(lv, 5, O.rng(s))) { n++; if (z.type === "spring" && z.a !== (G.weigh(z.to, z.n) < G.weigh(z.from, z.n) ? "less" : "more")) no("무게 변화", z); if (z.type === "balance" && z.a !== (z.l * G.PLACES[z.to].per > z.r * G.PLACES[z.to].per ? "left" : z.l === z.r ? "level" : "right")) no("양팔저울", z); if (z.type === "guess" && (z.list.length !== 3 || z.list.filter((p) => G.weigh(p, z.n) === G.weigh(z.a, z.n)).length !== 1)) no("장소 맞히기", z); }
+  const w = G.swingPuzzle(lv, O.rng(s * 5 + lv)), e = w.answer; n++; if (lv < 2 ? G.reach(w.place, e) !== w.flag : G.reach(w.place, w.force) !== G.reach(w.place, e)) no("공치기 답", w); if (w.start === w.answer) no("처음부터 맞음", w);
+}
+for (const p of ["earth", "moon", "jupiter"]) for (let e = 1; e <= 12; e++) { const g0 = 10 * G.PLACES[p].k, v = Math.sqrt(e * 10) * Math.SQRT1_2; let x = 0, y = 0, u = v, t = 0; const dt = 1e-4; while (y >= 0) { x += v * dt; y += u * dt - g0 * dt * dt / 2; u -= g0 * dt; t += dt; } n++; if (Math.abs(x - G.reach(p, e)) > 0.02 * Math.max(1, G.reach(p, e) / 10) || Math.abs(t - G.airtime(p, e)) > 0.01) no("공이 간 거리", p, e, x, G.reach(p, e)); }
+for (const g of [55, 65, 70, 75, 85]) { let best = 99; for (let b = 0; b <= 5; b++) for (let k = 0; k <= 10; k++) if (20 * b + 5 * k === g) best = Math.min(best, b + k); n++; if (best !== G.fewest(g, ["moon"], true)) no("자물쇠 추", g, best); }
 console.log(`확인 ${n}개, 틀린 것 ${bad}개 · 자물쇠별 필요한 줄기 ${O.LOCKS.map((l) => O.need(l.goal))}`); process.exit(bad ? 1 : 0);

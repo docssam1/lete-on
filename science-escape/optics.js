@@ -87,6 +87,7 @@ export const SETS = {
   mirror: { id: "mirror", dir: -1, half: 1.9, r: 0.12, main: "concave", kinds: ["flat", "concave", "convex"], names: MIRRORS, outs: OUTCOMES, jobs: JOBS },
   lens: { id: "lens", dir: 1, half: 1.5, r: 0.06, main: "l-convex", kinds: ["l-flat", "l-convex", "l-concave"], names: LENSES, outs: PASSES, jobs: LENS_JOBS }
 };
+SETS.gravity = { ...SETS.mirror, id: "gravity" };   // 3번 미션은 빛 대신 gravity.js 로 셈한다(실험대 자리만 같이 쓴다)
 export function shapeQuiz(lv, n, r, S = SETS.mirror) {
   const KINDS = S.kinds, JOBS = S.jobs; if (lv === 2) return shuffle(r, JOBS).slice(0, n).map((j) => ({ type: "job", ...j, f: 2 }));
   const bag = []; while (bag.length < n) bag.push(...shuffle(r, KINDS)); const out = bag.slice(0, n); for (let i = 1; i < n; i++) if (out[i] === out[i - 1]) { const j = out.findIndex((v, k) => k > i && v !== out[i]); if (j > 0) [out[i], out[j]] = [out[j], out[i]]; }
