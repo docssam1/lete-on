@@ -1,9 +1,31 @@
-// 거울과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
-import { bounce, mirrorX, rayYs } from "./optics.js?v=4";
+// 거울 · 렌즈 · 물통과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
+import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=5";
+const arrow = (x1, y1, x2, y2, c, k = 0.55) => { const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, p = (d) => `${(mx - Math.cos(a + d) * 8).toFixed(1)} ${(my - Math.sin(a + d) * 8).toFixed(1)}`; return `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${p(0.45)}L${mx.toFixed(1)} ${my.toFixed(1)}L${p(-0.45)}"/>`; };
+/** 위에서 본 렌즈 · 물이 든 물건(obj: bottle bowl box empty emptybowl). 빛은 왼쪽에서 와서 지나간다 */
+function lensSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, obj = null, f = obj ? 2.7 : 2.3, n = 5, w = 150, h = 104, label = "" } = {}) {
+  const S = 24, X = (x) => (obj ? 46 : 42) + (w - 150) * 0.3 + x * S, Y = (y) => h / 2 - y * S, half = 1.75, R = 1.42; let o = "";
+  if (rays || onlyIn) for (const y of rayYs(n, half * 0.84)) { const b = bounce(kind, f, y); o += arrow(3, Y(y), X(0), Y(y), "ry-in", obj ? 0.3 : 0.55); if (rays) { const lim = [(w - 4 - X(0)) / S / b.dx, b.dy > 0 ? (Y(y) - 4) / S / b.dy : b.dy < 0 ? (Y(y) - h + 4) / S / b.dy : 99]; let t = Math.min(...lim.filter((v) => v > 0)); if (kind === "l-convex") t = Math.min(t, Math.hypot(f, y)); o += arrow(X(0), Y(y), X(b.dx * t), Y(y + b.dy * t), "ry-out", obj ? 0.78 : kind === "l-convex" ? 0.55 : 0.6); } }
+  if (focus) o += `<circle class="ry-focus" cx="${X(f)}" cy="${Y(0)}" r="6"/>`;
+  const cx = X(0), cy = h / 2, wet = obj && !obj.startsWith("empty"); let m;
+  if (hide) m = `<rect class="ry-hide" x="${X(-0.8)}" y="6" width="38" height="${h - 12}" rx="8"/><text class="ry-q" x="${X(0)}" y="${cy + 10}">?</text>`;
+  else if (obj === "box") m = `<rect class="ry-shell" x="${cx - 27}" y="${cy - 36}" width="54" height="72" rx="6"/><rect class="ry-water" x="${cx - 22.5}" y="${cy - 31.5}" width="45" height="63" rx="3"/>`;
+  else if (obj) m = `<circle class="ry-shell" cx="${cx}" cy="${cy}" r="${R * S}"/>${wet ? `<circle class="ry-water" cx="${cx}" cy="${cy}" r="${R * S - 4.5}"/>` : ""}${obj.includes("bowl") ? `<circle class="ry-rim" cx="${cx}" cy="${cy}" r="${R * S * 0.72}"/>${wet ? `<path class="ry-fish" transform="translate(${cx - 1} ${cy + 1})" d="M-9 0C-5 -7 6 -7 10 0C6 7 -5 7 -9 0L-16 -5V5z"/>` : ""}` : `<circle class="ry-lid" cx="${cx}" cy="${cy}" r="8"/>`}`;
+  else { const T = half * S, a = kind === "l-convex" ? 3 : kind === "l-concave" ? 13 : 6.5, b = kind === "l-convex" ? 22 : kind === "l-concave" ? -10 : 0; m = `<path class="ry-lens" d="M${cx - a} ${cy - T}Q${cx - a - b} ${cy} ${cx - a} ${cy + T}H${cx + a}Q${cx + a + b} ${cy} ${cx + a} ${cy - T}z"/>`; }
+  return `<svg class="ry" viewBox="0 0 ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${obj && !hide ? m + o : o + m}</svg>`;
+}
+/** 옆에서 본 물통(탐구지). lamps·gems: [자리, 이름] 목록, path면 빛의 길까지, old = 처음 물 높이(점선), flip이면 좌우를 바꾼다 */
+export function tankSvg({ a, d, lamps, gems, path = null, inAir = true, old = null, flip = false, ghost = false }) {
+  const S = 27, pad = 34, W = TANK * S + pad * 2, top = 40, Y = (y) => top + (LAMP - y) * S, X = (x) => { const v = pad + x * S; return flip ? W - v : v; }, H = Y(0) + 30, dry = d < 0.05; let o = `<rect class="tk-glass" x="${pad - 4}" y="${Y(2.8)}" width="${TANK * S + 8}" height="${2.8 * S + 5}" rx="4"/>`;
+  if (!dry) o += `<rect class="tk-water" x="${pad}" y="${Y(d)}" width="${TANK * S}" height="${d * S}"/><path class="tk-top" d="M${pad} ${Y(d)}H${W - pad}"/>`; if (old !== null) o += `<path class="tk-old" d="M${pad} ${Y(old)}H${W - pad}"/>`;
+  lamps.forEach(([x, t]) => { const q = dive({ a, d: Math.max(d, 0.0001), lamp: x }), g = flip ? 1 : -1; if (inAir) o += `<path class="tk-ray" d="M${X(x)} ${Y(LAMP)}L${X(q.x0)} ${Y(d)}"/>`; if (ghost) o += `<path class="tk-dry" d="M${X(q.x0)} ${Y(d)}L${X(q.dry)} ${Y(0)}"/>`; if (path === t || path === true) o += `<path class="tk-path" d="M${X(x)} ${Y(LAMP)}L${X(q.x0)} ${Y(d)}L${X(q.x)} ${Y(0)}"/>`; o += `<g transform="translate(${X(x)} ${Y(LAMP)}) rotate(${g * a})"><path class="tk-torch" d="M-5.5 -30H5.5V-10L9.5 0H-9.5L-5.5 -10z"/><path class="tk-lens" d="M-9.5 0H9.5"/></g>`; if (t) o += `<text class="tk-n" x="${X(x) + g * (18 + a * 0.12)}" y="${Y(LAMP) - 24}">${t}</text>`; });
+  gems.forEach(([x, t]) => { const gx = X(x), gy = Y(0) - 7; o += `<path class="tk-gem" d="M${gx} ${gy - 9}l8 8l-8 9l-8 -9z"/>`; if (t) o += `<text class="tk-n" x="${gx}" y="${Y(0) + 24}">${t}</text>`; });
+  return `<svg class="tk" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+}
 /** 위에서 본 거울. rays: 들어오는 빛 · 되튄 빛을 함께, onlyIn: 들어오는 빛만, hide: 거울을 가림 */
-export function mirrorSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, f = 1.7, n = 5, w = 150, h = 104, label = "" } = {}) {
+export const raySvg = (kind, o = {}) => (kind.startsWith("l-") ? lensSvg : mirrorSvg)(kind, o);
+function mirrorSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, f = 1.7, n = 5, w = 150, h = 104, label = "" } = {}) {
   const S = 24, X = (x) => w - 34 + x * S, Y = (y) => h / 2 - y * S, half = 1.75, pts = Array.from({ length: 25 }, (_, i) => { const y = -half + 2 * half * i / 24; return `${X(mirrorX(kind, f, y)).toFixed(1)} ${Y(y).toFixed(1)}`; });
-  let o = ""; const arrow = (x1, y1, x2, y2, c, k = 0.55) => { const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, p = (d) => `${(mx - Math.cos(a + d) * 8).toFixed(1)} ${(my - Math.sin(a + d) * 8).toFixed(1)}`; return `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${p(0.45)}L${mx.toFixed(1)} ${my.toFixed(1)}L${p(-0.45)}"/>`; };
+  let o = "";
   if (rays || onlyIn) for (const y of rayYs(n, half * 0.92)) { const b = bounce(kind, f, y), off = kind === "flat" ? 5 : 0; o += arrow(4, Y(y) - (off ? 2 : 0), X(b.x), Y(y) - (off ? 2 : 0), "ry-in", 0.4); if (rays) { let t = 9; const lim = [(4 - X(b.x)) / S / b.dx, b.dy > 0 ? (Y(b.y) - 4) / S / b.dy : b.dy < 0 ? (Y(b.y) - h + 4) / S / b.dy : 99]; t = Math.min(...lim.filter((v) => v > 0)); if (kind === "concave") t = Math.min(t, Math.hypot(-f - b.x, b.y)); o += arrow(X(b.x), Y(b.y) + off, X(b.x + b.dx * t), Y(b.y + b.dy * t) + off, "ry-out", kind === "concave" ? 0.45 : 0.62); } }
   if (focus) o += `<circle class="ry-focus" cx="${X(-f)}" cy="${Y(0)}" r="6"/>`;
   const d = `M${pts.join("L")}`, ends = [pts[0], pts[24]].map((v) => v.split(" ")).map(([a, c]) => `<circle class="ry-cap" cx="${+a + 2}" cy="${c}" r="4.4"/>`).join("");
