@@ -1,6 +1,6 @@
 // 과학 친구 셋(원장 2026-12-23 「연산 캐릭터 말고 조금 다른 캐릭터가 있어야지? 메인 캐릭터들은 두고」).
 // 번쩍이 = 에너지 방(햇살 조각) · 보글이 = 물질 방(플라스크) · 새싹이 = 지구와 생명 방(지구 + 새싹). 주인공 열쇠구멍 친구는 ../number-escape/char3d.js 그대로, 색만 주황.
-import { THREE } from "../number-escape/char3d.js?v=5";
+import { THREE } from "../number-escape/char3d.js?v=6";
 const PI = Math.PI, V2 = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
 export const HERO = 0xf06a12;
 export const FRIENDS = { sunny: { name: "번쩍이", room: "에너지" }, bubble: { name: "보글이", room: "물질" }, sprout: { name: "새싹이", room: "지구와 생명" } };

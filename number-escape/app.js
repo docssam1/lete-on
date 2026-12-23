@@ -1,12 +1,12 @@
-import { missionById } from "./units.js?v=5";
-import { LEVELS, problems, solve, rng } from "./gems.js?v=5";
-import { GAMES, gameById, gameProblems } from "./games.js?v=5";
+import { CASES, caseNow, setCase } from "./cases.js?v=6";
+import { LEVELS, problems, solve, rng } from "./gems.js?v=6";
+import { GAMES, gameById, gameProblems } from "./games.js?v=6";
 const NAMES = ["A", "B", "C", "D", "E", "F"];
-import { jo } from "./josa.js?v=5";
-import { stamp, ITEMS } from "./art.js?v=5";
-import { VOICED } from "./voice/list.js?v=5";
+import { jo } from "./josa.js?v=6";
+import { stamp, ITEMS } from "./art.js?v=6";
+import { VOICED } from "./voice/list.js?v=6";
 
-const app = document.getElementById("app"), dialog = document.getElementById("dialog"), M = missionById("gems");
+const app = document.getElementById("app"), dialog = document.getElementById("dialog");
 const ITEM_IDS = Object.keys(ITEMS), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, r = app) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -14,10 +14,13 @@ const later = (ms) => new Promise((ok) => setTimeout(ok, calm ? 0 : ms));
 
 /* 기록: 이 기기에만 남는다 */
 const KEY = "number-escape:v2";
-const store = { stamps: [0, 0, 0], games: {}, told: {}, items: { lens: 1, glass: 1, mix: 1 }, best: {}, name: "", lv: 0, mute: false, seen: false };
+const store = { mode: "book", stamps: [0, 0, 0], stamps2: [0, 0, 0], games: {}, told: {}, items: { lens: 1, glass: 1, mix: 1 }, best: {}, name: "", lv: 0, mute: false, seen: false };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* 저장소가 막힌 기기 */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 그대로 진행 */ } };
 const isTest = new URLSearchParams(location.search).get("test") === "1";
+/* 지금 사건(cases.js): 주소의 case 가 있으면 그것, 없으면 지난번에 고른 것 */
+setCase(store.mode = new URLSearchParams(location.search).get("case") || store.mode); store.mode = caseNow().id;
+const seals3 = () => store[caseNow().seals];
 
 /* 소리: 만들어 쓰는 짧은 소리(파일 없음) */
 let ac, bus; if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch { /* 옛 기기 */ }
@@ -34,11 +37,12 @@ const snd = {
   tap: () => tone(620, 0, .06, "sine", .16, 480), gem: () => bell(1500 + Math.random() * 500, 0, .16, .11),
   alarm: () => [0, .32, .64].forEach((t) => tone(620, t, .24, "square", .05, 430)), rattle: () => [0, .09, .2, .29].forEach((t) => tone(180 + Math.random() * 90, t, .06, "square", .08, 120)),
   bolt: () => { tone(150, 0, .09, "square", .12, 90); bell(660, .09, .3, .2); }, drop: () => { tone(420, 0, .1, "square", .1, 180); tone(300, .12, .08, "square", .08, 140); }, door: () => { tone(70, 0, 1.3, "sawtooth", .09, 120); tone(520, 0, 1.2, "sine", .03, 300); },
+  thunder: () => { tone(90, 0, .5, "sawtooth", .16, 40); tone(60, .16, 1.3, "sawtooth", .16, 32); tone(2400, 0, .07, "square", .05, 500); }, horn: () => { [0, .75].forEach((t) => { tone(185, t, .6, "sawtooth", .06); tone(139, t, .6, "triangle", .2); }); }, creak: () => [0, .3, .62].forEach((t) => tone(240, t, .24, "sawtooth", .05, 150)),
   stamp: () => { tone(150, 0, .2, "sine", .7, 46); tone(900, 0, .04, "square", .08, 200); }, win: () => { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * .12, .34, .2)); [1047, 1319, 1568].forEach((f) => bell(f, .5, 1.1, .16)); }
 };
 
 /* 주인공 목소리: 정해진 말은 녹음(voice/<이름>.mp3), 수가 바뀌는 말은 글로만. 녹음이 없으면 조용히 넘어간다 */
-const TALK = {"i1": "상자를 눌러 보석을 하나씩 담아 봐요. 모두 똑같이 담아야 해요.", "i2": "아직 똑같지 않아요. 많은 상자에서 하나 꺼내, 적은 상자에 담아 봐요.", "s1": "여기는 아무도 들어가 보지 못한 비밀 연구소예요.", "s2": "저 문 너머에 세상에서 가장 큰 보석이 잠들어 있대요!", "s3": "열쇠를 가져왔으니 열어 볼까요? 어, 꿈쩍도 하지 않아요!", "s4": "빨간 불이 번쩍! 문에 쪽지 한 장이 나타났어요.", "s5": "쪽지에는 이렇게 쓰여 있어요. 최소의 횟수로 옮겨서, 세 상자의 보석 수를 똑같이 만들어라!", "s6": "상자에는 보석이 4개, 8개, 6개. 모두 다르네요.", "s7": "보석은 옮길 수만 있어요. 그래서 모두 더한 수는 변하지 않아요.", "s8": "좋아요! 최소의 횟수로 보석을 옮겨서 저 문을 열어 봐요.", "c1": "연산 게임, 미션, 학습지 가운데 골라 봐요.", "a1": "세 상자의 보석을 모두 더해 봐요. 모두 몇 개일까요?", "a2": "보석 18개를 상자 세 개에 똑같이 나눠 봐요.", "a2b": "6 + 6 + 6 = 18, 한 상자에 6개씩이에요.", "a3": "6개보다 많은 상자는 남고, 적은 상자는 모자라요.", "a4": "B에서 남는 보석 2개를 A로 한 번에 옮겨 보세요.", "a5": "모두 6개가 되었어요! 옮기기만 했으니 전체는 그대로 18개예요.", "b1": "이번에는 3개, 8개, 4개예요. 또 모두 더해 봐요.", "b2": "보석 15개를 상자 세 개에 똑같이 나눠 봐요.", "b2b": "5 + 5 + 5 = 15, 한 상자에 5개씩이에요.", "b3": "5개보다 많은 상자와 적은 상자를 찾아봐요.", "b4": "B에서 남는 보석을 A와 C에 나누어 옮겨요.", "b5": "한 번 옮기면 상자 두 개만 바뀌어요. 아직 안 맞는 상자가 있어요.", "b6": "세 상자가 모두 안 맞으니 한 번으로는 모자라요. 최소 두 번이에요.", "o1": "상자에 든 보석을 모두 더해요.", "o2": "전체를 상자 수만큼 똑같이 나눠요.", "o3": "남는 상자와 모자란 상자를 찾아요.", "o4": "남는 상자에서 모자란 상자로, 최소의 횟수로 옮겨요.", "o7": "딱 맞았어요! 자물쇠가 풀려요!", "e1": "문이 열렸어요! 화면을 눌러 도장을 찍어요.", "e2": "팡! 도장을 찍었어요. 부모님께 자랑해 볼까요?", "n1": "괜찮아요. 천천히 다시 해 봐요.", "p0": "한 번에 한 상자에서 다른 한 상자로 옮길 때, 최소 몇 번이면 모두 같아질까요?", "m1": "모두 같아졌어요! 그럼 최소 몇 번이면 될까요?", "m2": "한 번 옮기면 보석 수가 바뀌는 상자는 몇 개일까요?", "m3": "맞아요. 한 번 옮길 때마다 상자 두 개만 바뀌어요.", "m4": "이제 최소 횟수로 다시 옮겨서 문을 열어 봐요.", "a6": "안 맞는 상자가 두 개뿐이라, 한 번이면 둘 다 맞아요.", "g0": "어떤 연산 게임을 할까요?", "t1": "보석 12개를 상자 세 개에 똑같이 나눠요.", "t2": "상자마다 한 개씩 담으면, 한 바퀴에 보석 3개를 써요.", "t3": "3개씩 네 바퀴를 돌아 모두 담았어요. 한 상자에 몇 개일까요?", "t4": "맞아요. 4 + 4 + 4 = 12, 한 상자에 4개씩이에요.", "u1": "A에는 5개, B에는 9개가 있어요. 두 상자의 차이는 몇 개일까요?", "u2": "차이 4개를 모두 주면 어떻게 될까요? 이번에는 A가 더 많아졌어요!", "u3": "하나를 주면 한쪽은 줄고 한쪽은 늘어서, 차이가 2개씩 줄어요.", "u4": "그래서 차이의 절반만 주면 돼요. 4의 절반은 몇일까요?", "u5": "두 상자가 모두 7개, 똑같아졌어요!", "w1": "보석 14개를 A가 B보다 4개 더 많게 나눠요.", "w2": "먼저 더 많아야 할 4개를 A에 담아요.", "w3": "남은 10개를 둘로 똑같이 나누면 몇 개씩일까요?", "w4": "B는 5개예요. A는 5개에 4개를 더해 몇 개일까요?", "w5": "맞아요. A는 9개, B는 5개. 딱 4개 더 많아요.", "h1": "좋아요! 이제 스스로 풀어 봐요.", "h2": "참 잘했어요! 다섯 문제를 모두 풀었어요."};
+const TALK = {"i1": "상자를 눌러 보석을 하나씩 담아 봐요. 모두 똑같이 담아야 해요.", "i2": "아직 똑같지 않아요. 많은 상자에서 하나 꺼내, 적은 상자에 담아 봐요.", "s1": "여기는 아무도 들어가 보지 못한 비밀 연구소예요.", "s2": "저 문 너머에 세상에서 가장 큰 보석이 잠들어 있대요!", "s3": "열쇠를 가져왔으니 열어 볼까요? 어, 꿈쩍도 하지 않아요!", "s4": "빨간 불이 번쩍! 문에 쪽지 한 장이 나타났어요.", "s5": "쪽지에는 이렇게 쓰여 있어요. 최소의 횟수로 옮겨서, 세 상자의 보석 수를 똑같이 만들어라!", "s6": "상자에는 보석이 4개, 8개, 6개. 모두 다르네요.", "s7": "보석은 옮길 수만 있어요. 그래서 모두 더한 수는 변하지 않아요.", "s8": "좋아요! 최소의 횟수로 보석을 옮겨서 저 문을 열어 봐요.", "c1": "연산 게임, 미션, 학습지 가운데 골라 봐요.", "a1": "세 상자의 보석을 모두 더해 봐요. 모두 몇 개일까요?", "a2": "보석 18개를 상자 세 개에 똑같이 나눠 봐요.", "a2b": "6 + 6 + 6 = 18, 한 상자에 6개씩이에요.", "a3": "6개보다 많은 상자는 남고, 적은 상자는 모자라요.", "a4": "B에서 남는 보석 2개를 A로 한 번에 옮겨 보세요.", "a5": "모두 6개가 되었어요! 옮기기만 했으니 전체는 그대로 18개예요.", "b1": "이번에는 3개, 8개, 4개예요. 또 모두 더해 봐요.", "b2": "보석 15개를 상자 세 개에 똑같이 나눠 봐요.", "b2b": "5 + 5 + 5 = 15, 한 상자에 5개씩이에요.", "b3": "5개보다 많은 상자와 적은 상자를 찾아봐요.", "b4": "B에서 남는 보석을 A와 C에 나누어 옮겨요.", "b5": "한 번 옮기면 상자 두 개만 바뀌어요. 아직 안 맞는 상자가 있어요.", "b6": "세 상자가 모두 안 맞으니 한 번으로는 모자라요. 최소 두 번이에요.", "o1": "상자에 든 보석을 모두 더해요.", "o2": "전체를 상자 수만큼 똑같이 나눠요.", "o3": "남는 상자와 모자란 상자를 찾아요.", "o4": "남는 상자에서 모자란 상자로, 최소의 횟수로 옮겨요.", "o7": "딱 맞았어요! 자물쇠가 풀려요!", "e1": "문이 열렸어요! 화면을 눌러 도장을 찍어요.", "e2": "팡! 도장을 찍었어요. 부모님께 자랑해 볼까요?", "n1": "괜찮아요. 천천히 다시 해 봐요.", "p0": "한 번에 한 상자에서 다른 한 상자로 옮길 때, 최소 몇 번이면 모두 같아질까요?", "m1": "모두 같아졌어요! 그럼 최소 몇 번이면 될까요?", "m2": "한 번 옮기면 보석 수가 바뀌는 상자는 몇 개일까요?", "m3": "맞아요. 한 번 옮길 때마다 상자 두 개만 바뀌어요.", "m4": "이제 최소 횟수로 다시 옮겨서 문을 열어 봐요.", "a6": "안 맞는 상자가 두 개뿐이라, 한 번이면 둘 다 맞아요.", "g0": "어떤 연산 게임을 할까요?", "t1": "보석 12개를 상자 세 개에 똑같이 나눠요.", "t2": "상자마다 한 개씩 담으면, 한 바퀴에 보석 3개를 써요.", "t3": "3개씩 네 바퀴를 돌아 모두 담았어요. 한 상자에 몇 개일까요?", "t4": "맞아요. 4 + 4 + 4 = 12, 한 상자에 4개씩이에요.", "u1": "A에는 5개, B에는 9개가 있어요. 두 상자의 차이는 몇 개일까요?", "u2": "차이 4개를 모두 주면 어떻게 될까요? 이번에는 A가 더 많아졌어요!", "u3": "하나를 주면 한쪽은 줄고 한쪽은 늘어서, 차이가 2개씩 줄어요.", "u4": "그래서 차이의 절반만 주면 돼요. 4의 절반은 몇일까요?", "u5": "두 상자가 모두 7개, 똑같아졌어요!", "w1": "보석 14개를 A가 B보다 4개 더 많게 나눠요.", "w2": "먼저 더 많아야 할 4개를 A에 담아요.", "w3": "남은 10개를 둘로 똑같이 나누면 몇 개씩일까요?", "w4": "B는 5개예요. A는 5개에 4개를 더해 몇 개일까요?", "w5": "맞아요. A는 9개, B는 5개. 딱 4개 더 많아요.", "h1": "좋아요! 이제 스스로 풀어 봐요.", "h2": "참 잘했어요! 다섯 문제를 모두 풀었어요.", "l-s1": "폭풍우 치는 밤, 등대의 불이 갑자기 꺼졌어요!", "l-s2": "집으로 돌아오던 배가 길을 잃었어요. 얼른 불을 켜야 해요!", "l-s3": "등대 꼭대기에 올라왔어요. 어, 등불이 기우뚱 멈춰 있어요!", "l-s4": "등불에 매단 상자 세 개의 무게가 서로 달라서 돌지 못하는 거예요.", "l-s5": "벽에 쪽지가 있어요. 최소의 횟수로 옮겨서, 세 상자의 보석 수를 똑같이 만들어라!", "l-s6": "상자에는 보석이 9개, 7개, 5개. 모두 다르네요.", "l-s8": "좋아요! 최소의 횟수로 보석을 옮겨서 등대를 다시 켜 봐요.", "l-a2": "보석 21개를 상자 세 개에 똑같이 나눠 봐요.", "l-a2b": "7 + 7 + 7 = 21, 한 상자에 7개씩이에요.", "l-a3": "7개보다 많은 상자는 남고, 적은 상자는 모자라요.", "l-a4": "A에서 남는 보석 2개를 C로 한 번에 옮겨 보세요.", "l-a5": "모두 7개가 되었어요! 옮기기만 했으니 전체는 그대로 21개예요.", "l-b1": "이번에는 4개, 3개, 11개예요. 또 모두 더해 봐요.", "l-b3": "6개보다 많은 상자와 적은 상자를 찾아봐요.", "l-b4": "C에서 남는 보석을 A와 B에 나누어 옮겨요.", "l-m4": "이제 최소 횟수로 다시 옮겨서 등대를 켜 봐요.", "l-o7": "딱 맞았어요! 등불이 돌기 시작해요!", "l-e1": "등대에 불이 들어왔어요! 화면을 눌러 도장을 찍어요."};
 /* 소리 상자는 하나만 쓴다: 아이폰·아이패드는 손가락으로 누른 순간에 한 번 열어 둔 상자만 나중에 저절로 말할 수 있다 */
 const voiceBox = new Audio(); let speech = null;
 addEventListener("pointerdown", () => { if (speech) return; voiceBox.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; voiceBox.play().catch(() => {}); }, { once: true, capture: true });
@@ -46,7 +50,7 @@ addEventListener("pointerdown", wake, true); addEventListener("keydown", wake, t
 const talk = {
   stop() { if (speech) { speech.onended = speech.onerror = null; speech.pause(); speech = null; } lab?.talk?.(false); },
   /** 끝나면 이행되는 약속. 소리를 껐거나 못 내면 글을 읽을 만큼 기다린다 */
-  play(id) { this.stop(); const read = later(700 + TALK[id].length * 95); if (store.mute || !VOICED.has(id)) return read; return new Promise((ok) => { const s = speech = voiceBox; s.src = `./voice/${id}.mp3?v=4`; s.onended = () => { lab?.talk?.(false); ok(); }; s.onerror = () => { lab?.talk?.(false); read.then(ok); }; s.play().then(() => lab?.talk?.(true)).catch(() => read.then(ok)); }); }
+  play(id) { id = caseNow().talk[id] || id; this.stop(); const read = later(700 + TALK[id].length * 95); if (store.mute || !VOICED.has(id)) return read; return new Promise((ok) => { const s = speech = voiceBox; s.src = `./voice/${id}.mp3?v=6`; s.onended = () => { lab?.talk?.(false); ok(); }; s.onerror = () => { lab?.talk?.(false); read.then(ok); }; s.play().then(() => lab?.talk?.(true)).catch(() => read.then(ok)); }); }
 };
 function speaker() { return `<button type="button" class="sound" data-sound aria-pressed="${!store.mute}">${store.mute ? "소리 켜기" : "소리 끄기"}</button>`; }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; store.mute = !store.mute; save(); if (store.mute) talk.stop(); b.textContent = store.mute ? "소리 켜기" : "소리 끄기"; b.setAttribute("aria-pressed", String(!store.mute)); });
@@ -54,8 +58,9 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-so
 /* 연구소: 한 번 지어 두고 화면마다 옮겨 붙인다. 입체가 안 되는 기기에서는 그림과 숫자 단추만으로 끝까지 풀 수 있다 */
 let lab = null, onTap = () => {}, view = 0;
 const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, take: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
+const wait = () => `<p class="wait">${caseNow().wait}</p>`;
 const chHtml = (kind, mood = "") => `<div class="ch"><img src="./assets/ch-${kind}${mood ? "-" + mood : ""}.webp" alt=""></div>`;
-async function getLab() { if (lab) return lab; try { await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=5"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
+async function getLab() { const mode = caseNow().id; if (lab?.mode === mode) return lab; if (lab) { lab.destroy?.(); lab = null; } try { await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const [m, t] = await Promise.all([import("./lab3d.js?v=6"), mode === "story" ? import("./tower3d.js?v=6") : null]); if (mode !== caseNow().id || lab) return getLab(); lab = m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags, tower: t?.buildTower }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } lab.mode = mode; return lab; }
 function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4, up = (innerWidth < 860 || innerHeight < 500) && /split|more/.test(location.hash) ? 0.72 : 0.16; /* 휴대폰: 쟁반의 보석을 가리지 않게 상자 앞판으로 올린다 */ pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * up, H - h - 4)}px) translate(-50%, 0)`; }); }
 function show(html) { view++; talk.stop(); onKey = null; onTap = () => {}; clearInterval(clock); app.innerHTML = html; scrollTo(0, 0); return view; }
 
@@ -74,15 +79,14 @@ function pad(root, slot, done) {
 
 /* 처음 화면: 연구소 한 장면 */
 async function home() {
-  const got = store.stamps.filter(Boolean).length;
-  const at = show(`<div class="home"><div class="lab is-full"><p class="wait">연구소 불을 켜는 중이에요</p></div><div class="cover"><p class="cover-kicker">안쌤과 함께하는 신나는</p><h1>연산 방탈출</h1><p class="cover-lead">${esc(M.title)}</p></div><div class="cover-go"><ul class="seals" aria-label="모은 도장">${LEVELS.map((l, i) => `<li class="${store.stamps[i] ? "is-on" : ""}">${stamp()}<span>${l}</span></li>`).join("")}</ul><button type="button" class="btn is-main" data-go>${store.seen ? "문 열러 가기" : "이야기 시작하기"}</button></div></div>`);
-  $("[data-go]").onclick = () => { location.hash = store.seen ? "#/chapter" : "#/story"; };
+    const at = show(`<div class="home"><div class="lab is-full">${wait()}</div><div class="cover"><p class="cover-kicker">안쌤과 함께하는 신나는</p><h1>연산 방탈출</h1><p class="cover-lead">${esc(caseNow().title)}</p></div><div class="cover-go"><ul class="seals" aria-label="모은 도장">${LEVELS.map((l, i) => `<li class="${seals3()[i] ? "is-on" : ""}">${stamp()}<span>${l}</span></li>`).join("")}</ul><button type="button" class="btn is-main" data-go>사건 고르기</button></div></div>`);
+  $("[data-go]").onclick = () => { location.hash = "#/cases"; };
   const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(store.lv); L.mood(""); L.view("home", true); L.play("wave"); $(".lab").classList.add("is-ready");
 }
 
 /* 미션 틀 */
-function frame(step, side = "", { title = M.title, nav = [["#/learn", "튜토리얼"], ["#/open", "문 열기"]], back = ["#/chapter", "챕터로"], quest = "" } = {}) {
-  return show(`<div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(title)}</h1>${speaker()}<nav class="steps">${nav.map(([h, n], i) => `<a href="${h}" ${i === step ? 'aria-current="step"' : ""}>${n}</a>`).join("")}</nav></div><div class="stage"><div class="lab"><p class="wait">연구소 불을 켜는 중이에요</p><div class="tags"></div></div><section class="side"><p class="say" id="say" aria-live="polite"></p>${quest}<div id="panel"></div>${side}</section></div>`);
+function frame(step, side = "", { title = caseNow().title, nav = [["#/learn", "튜토리얼"], ["#/open", caseNow().nav]], back = ["#/chapter", "챕터로"], quest = "" } = {}) {
+  return show(`<div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(title)}</h1>${speaker()}<nav class="steps">${nav.map(([h, n], i) => `<a href="${h}" ${i === step ? 'aria-current="step"' : ""}>${n}</a>`).join("")}</nav></div><div class="stage"><div class="lab">${wait()}<div class="tags"></div></div><section class="side"><p class="say" id="say" aria-live="polite"></p>${quest}<div id="panel"></div>${side}</section></div>`);
 }
 const QUEST = '<p class="quest" id="quest" data-main="1">한 번에 한 상자에서 다른 한 상자로 옮길 때, <b>최소 몇 번</b>이면 모두 같아질까요?</p>';
 
@@ -92,7 +96,7 @@ function burst(el) { const r = el.getBoundingClientRect(), b = document.createEl
 function askNum(p, html, right, no, { hero, onMiss, few } = {}) { return new Promise((ok) => { p.innerHTML = `${html}<p class="note" role="status"></p>${few ? fewHtml : padHtml}`; if (innerWidth < 600) { const over = $(".pad", p).getBoundingClientRect().bottom + 14 - innerHeight; scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); } const slot = $(".slot", p), note = $(".note", p); let miss = 0; const keys = pad(p, slot, async (v) => { if (v !== right) { miss++; snd.no(); hero("oops", "shake"); note.className = "note is-no"; note.textContent = typeof no === "function" ? no(v, miss) : no; if (onMiss) { slot.dataset.lock = "1"; await onMiss(v, miss); delete slot.dataset.lock; } keys.wrong(); return; } snd.ok(); burst(slot); hero("happy", "jump"); slot.dataset.lock = "1"; slot.classList.add("is-ok"); onKey = null; const at = view; await later(900); if (at === view) ok(miss); }); }); }
 const tapNext = (p, label, html = "") => new Promise((ok) => { p.innerHTML = `${html}<button type="button" class="btn is-main" data-n>${label}</button>`; const go = () => { onKey = null; ok(); }; $("[data-n]", p).onclick = go; onKey = (k) => k === "ok" && go(); });
 const labels = (list, sub = []) => { const t = $(".tags"); t.innerHTML = list.map((v, i) => `<span class="tag">${`<b>${NAMES[i]}</b> ${v}개`}${sub[i] ? `<small>${sub[i]}</small>` : ""}</span>`).join(""); lab?.tags?.(); };
-const speakIn = () => (t) => { const id = TALK[t] ? t : ""; $("#say").textContent = id ? TALK[id] : t; const qs = $("#quest"); if (qs?.dataset.main) qs.hidden = t === "p0"; if (id) return talk.play(id); talk.stop(); return Promise.resolve(); };
+const speakIn = () => (t) => { const id = TALK[t] ? t : ""; $("#say").textContent = id ? TALK[caseNow().talk[id] || id] : t; const qs = $("#quest"); if (qs?.dataset.main) qs.hidden = t === "p0"; if (id) return talk.play(id); talk.stop(); return Promise.resolve(); };
 
 /* 보석 옮기기 판: 상자 꼬리표 · 고르기 · 개수 · 되돌리기. 안내 판(차례대로 풀기)과 함께 쓴다 */
 function table(L, boxes, { say, done, ready = true }) {
@@ -144,28 +148,34 @@ async function guide(boxes, { say, hero, tbl, talk: T = ["o1", "o2", "o3", "o4"]
 
 /* 이야기: 잠긴 문을 만나 쪽지를 읽고 상자 앞에 선다(원장 2026-12-23 「개념의 처음은 애니메이션을 만들자. 스토리를 만들어서」 「음성 넣어서」) */
 async function story() {
-  const at = show(`<div class="home is-story"><div class="lab is-full"><p class="wait">연구소 불을 켜는 중이에요</p></div><p class="sum" hidden></p><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
-  const go = () => { store.seen = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
-  const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(0); L.mood(""); L.setBoxes([4, 8, 6]); L.scene?.("start"); $(".lab").classList.add("is-ready");
+  const C = caseNow(), at = show(`<div class="home is-story"><div class="lab is-full">${wait()}</div><p class="sum" hidden></p><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
+  const go = () => { store[C.seen] = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
+  const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(0); L.mood(""); L.setBoxes(C.boxes); L.scene?.("start"); $(".lab").classList.add("is-ready");
   const cap = $("#cap"), sum = $(".sum"), chip = (t) => { if (at === view) { sum.textContent = t; sum.hidden = !t; } }, line = async (id, act) => { if (at !== view) return; cap.textContent = TALK[id]; await Promise.all([talk.play(id), act?.()]); await later(260); };
-  await line("s1", () => L.scene?.("enter")); await line("s2", () => L.scene?.("dream")); await line("s3", () => L.scene?.("try", snd.rattle)); await line("s4", () => { snd.alarm(); return L.scene?.("alarm"); }); await line("s5", () => L.scene?.("note"));
-  chip("4 + 8 + 6"); await line("s6", () => L.scene?.("boxes", snd.tap)); await line("s7", () => L.scene?.("hop", (n) => { snd.gem(); chip(n); })); chip(""); await line("s8", () => L.scene?.("ready"));
+  for (const [id, name, cue] of C.story) { if (name === "boxes") chip(C.sum); await line(id, () => { if (name === "alarm") snd.alarm(); return L.scene?.(name, name === "hop" ? (n) => { snd.gem(); chip(n); } : cue && name !== "alarm" ? snd[cue] : undefined); }); if (name === "hop") chip(""); }
   if (at === view) go();
+}
+
+/* 사건 고르기: 책 모드 · 스토리 모드 */
+async function cases() {
+  const at = show(`<div class="home"><div class="lab is-full">${wait()}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>1번 미션</h1>${speaker()}</div><div class="choose"><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${Object.values(CASES).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=6" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(store[c.seals])}</a>`).join("")}</div></div></div>`);
+  app.querySelectorAll("[data-case]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); setCase(store.mode = b.dataset.case); save(); snd.tap(); location.hash = store[caseNow().seen] ? "#/chapter" : "#/story"; }; });
+  const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(store.lv); L.mood(""); L.view("home", true); $(".lab").classList.add("is-ready");
 }
 
 /* 챕터: 연산 게임 · 미션 · 학습지(원장 2026-12-23 「이렇게 나누어 져야 하지 않을까?」) */
 const card = (href, pic, name, note, mark = "") => `<a class="choice" href="${href}"><img src="./assets/${pic}.webp" alt=""><strong>${name}</strong><span>${note}</span>${mark}</a>`;
 const seals = (list) => `<em class="mini" aria-label="도장 ${list.filter(Boolean).length}개">${[0, 1, 2].map((i) => `<i class="${list[i] ? "is-on" : ""}">${stamp()}</i>`).join("")}</em>`;
 async function board(title, cards, back, line, foot = "") {
-  const at = show(`<div class="home"><div class="lab is-full"><p class="wait">연구소 불을 켜는 중이에요</p></div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(M.title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
+  const at = show(`<div class="home"><div class="lab is-full">${wait()}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(caseNow().title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(store.lv); L.mood(""); L.view("home", true); $(".lab").classList.add("is-ready"); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", "pick-split", "연산 게임", "세 가지 가르기 연습"), card(store.told.mission ? "#/open" : "#/learn", "pick-mission", "미션", "최소 횟수로 보석 옮기기", seals(store.stamps)), card("./sheet.html", "pick-sheet", "학습지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/vault">보물 창고</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", "pick-split", "연산 게임", "세 가지 가르기 연습"), card(store.told[caseNow().told] ? "#/open" : "#/learn", caseNow().pick, "미션", "최소 횟수로 보석 옮기기", seals(seals3())), card(`./sheet.html?case=${caseNow().id}`, "pick-sheet", "학습지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/vault">보물 창고</a></div>');
 const games = () => board("어떤 연산 게임을 할까요?", GAMES.map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, `pick-${g.id}`, g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 미션 튜토리얼: 한 번이면 되는 상자 → 두 번이 필요한 상자 */
 async function learn() {
-  store.seen = store.told.mission = true; save(); const at = frame(0, "", { quest: QUEST }); const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(0); L.view("work", true); $(".lab").classList.add("is-ready");
+  const C = caseNow(); store[C.seen] = store.told[C.told] = true; save(); const at = frame(0, "", { quest: QUEST }); const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(0); L.view("work", true); $(".lab").classList.add("is-ready");
   const say = speakIn(), hero = (m, x) => { L.mood(m); if (x) L.play(x); }, p = $("#panel");
   const round = (boxes, T, more, after, label) => new Promise((fin) => {
     let memo = [], redo = false; const s = solve(boxes), tbl = table(L, boxes, { ready: false, say, done: async ({ now, equal, log }) => {
@@ -174,22 +184,22 @@ async function learn() {
       askMin(boxes, log, { say, hero, memo, label, next: fin, redo: () => { redo = true; p.dataset.keep = railHtml(3, memo); say("m4"); tbl.reset(); tbl.start(); } }); } });
     (async () => { memo = await guide(boxes, { say, hero, tbl, talk: T }); })(); if (isTest) window.__ne = { q: () => ({ boxes, ...s }), lab: L };
   });
-  table(L, [4, 8, 6], { ready: false, say, done() {} }); say("p0"); await tapNext(p, "풀어 보기"); if (at !== view) return;
-  await round([4, 8, 6], ["a1", "a2", "a3", "a4", "a2b"], "", "a5", "다른 상자도 해 보기"); if (at !== view) return;
-  await round([3, 8, 4], ["b1", "b2", "b3", "b4", "b2b"], "b5", "", "문 열러 가기"); if (at === view) location.hash = "#/open";
+  table(L, C.learn[0], { ready: false, say, done() {} }); say("p0"); await tapNext(p, "풀어 보기"); if (at !== view) return;
+  await round(C.learn[0], ["a1", "a2", "a3", "a4", "a2b"], "", "a5", "다른 상자도 해 보기"); if (at !== view) return;
+  await round(C.learn[1], ["b1", "b2", "b3", "b4", "b2b"], "b5", "", C.start); if (at === view) location.hash = "#/open";
 }
 
 /* 문 열기: 난이도는 언제든 바꾼다. 쉬움·보통은 차례대로 이끌고, 어려움은 스스로 풀다가 부를 수 있다 */
 const levelHtml = '<div class="level"><button type="button" class="btn" data-lv="-1">더 쉽게</button><p id="lv"></p><button type="button" class="btn" data-lv="1">더 어렵게</button></div>';
 async function open() {
-  store.told.mission = true; const at = frame(1, levelHtml, { quest: QUEST }); const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.view("work", true); $(".lab").classList.add("is-ready");
+  store.told[caseNow().told] = true; const at = frame(1, levelHtml, { quest: QUEST }); const L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.view("work", true); $(".lab").classList.add("is-ready");
   let lv = store.lv, list = [], tbl, turn = 0; const say = speakIn(), hero = (m, x) => { L.mood(m); if (x) L.play(x); }, p = $("#panel");
   const start = () => {
     const q = list[0], mine = ++turn; let memo = [], redo = false; p.dataset.keep = ""; onKey = null; hero(""); const live = () => at === view && mine === turn;
     const win = async (n) => { tbl.stop(); $(".level").hidden = true; p.innerHTML = ""; snd.ok(); hero("happy", "jump"); await Promise.race([say("o7"), later(5000)]); if (live()) finish(lv, n); };
     tbl = table(L, q.boxes, { ready: false, say, done: ({ equal, log }) => {
       if (!live() || !equal) return; hero("happy", "jump"); tbl.stop(); if (redo) { if (log.length === q.min) return win(log.length); hero("oops", "shake"); say(`또 ${log.length}번 옮겼어요. 남는 만큼 딱 맞게, 최소 ${q.min}번으로 옮겨 봐요.`); return setTimeout(() => { if (live()) { tbl.reset(); tbl.start(); } }, calm ? 0 : 1600); }
-      snd.ok(); askMin(q.boxes, log, { say, hero, memo, ask2: lv === 0, label: "문 열기", next: () => live() && win(log.length), redo: () => { redo = true; p.dataset.keep = railHtml(3, memo); say("m4"); tbl.reset(); tbl.start(); } }); } });
+      snd.ok(); askMin(q.boxes, log, { say, hero, memo, ask2: lv === 0, label: caseNow().act, next: () => live() && win(log.length), redo: () => { redo = true; p.dataset.keep = railHtml(3, memo); say("m4"); tbl.reset(); tbl.start(); } }); } });
     const led = async () => { tbl.reset(); const m2 = await guide(q.boxes, { say, hero, tbl, talk: ["p0", "o2", "o3", "o4"] }); if (live()) memo = m2; };
     p.onclick = (e) => { if (e.target.closest("[data-guide]")) led(); }; if (lv === 2) { p.dataset.keep = '<button type="button" class="link help" data-guide>차례대로 풀기</button>'; say("p0"); tbl.start(); } else led();
   };
@@ -264,7 +274,7 @@ async function play1(id) {
       hero("happy", "jump"); await later(1500); if (!ok()) return;
     }
     const s = (store.games[id] ||= [0, 0, 0]), fresh = !s[lv]; s[lv] = 1; let gift = ""; if (fresh) { gift = ITEM_IDS[Object.values(store.games).flat().filter(Boolean).length % 3]; store.items[gift] = (store.items[gift] || 0) + 1; } save(); quest(""); snd.win(); say("h2"); $(".level").hidden = true; const n = GAMES[GAMES.indexOf(g) + 1];
-    p.innerHTML = `<div class="paper prize"><span class="seal">${stamp()}</span><p>${LEVELS[lv]} 도장을 받았어요.${gift ? `<br>보물 창고에서 쓸 ${jo2(ITEMS[gift].name, "을/를")} 얻었어요.` : ""}</p></div>${lv < 2 ? '<button type="button" class="btn is-main" data-up>더 어렵게 풀기</button>' : ""}<button type="button" class="btn" data-more>한 번 더 풀기</button><a class="btn" href="${n ? `#/${store.told[n.id] ? "play" : "teach"}/${n.id}` : store.told.mission ? "#/open" : "#/learn"}">${n ? `다음 게임, ${n.name}` : "미션 하러 가기"}</a><a class="link help" href="./sheet.html?t=${id}&lv=${lv}">학습지로 더 풀기</a>`; snd.stamp();
+    p.innerHTML = `<div class="paper prize"><span class="seal">${stamp()}</span><p>${LEVELS[lv]} 도장을 받았어요.${gift ? `<br>보물 창고에서 쓸 ${jo2(ITEMS[gift].name, "을/를")} 얻었어요.` : ""}</p></div>${lv < 2 ? '<button type="button" class="btn is-main" data-up>더 어렵게 풀기</button>' : ""}<button type="button" class="btn" data-more>한 번 더 풀기</button><a class="btn" href="${n ? `#/${store.told[n.id] ? "play" : "teach"}/${n.id}` : store.told[caseNow().told] ? "#/open" : "#/learn"}">${n ? `다음 게임, ${n.name}` : "미션 하러 가기"}</a><a class="link help" href="./sheet.html?t=${id}&case=${caseNow().id}&lv=${lv}">학습지로 더 풀기</a>`; snd.stamp();
     $("[data-more]", p).onclick = () => run(lv); if ($("[data-up]", p)) $("[data-up]", p).onclick = () => $('[data-lv="1"]').click();
   };
   levels(store.lv, (n) => { store.lv = n; save(); run(n); });
@@ -272,17 +282,17 @@ async function play1(id) {
 
 /* 마지막: 자물쇠가 풀리고 문이 열린다. 열린 문 위에 도장 팡팡 */
 async function finish(lv, moves) {
-  const first = !store.stamps[lv]; store.stamps[lv] = 1; let gift = ""; if (first) { gift = ITEM_IDS[(store.stamps.filter(Boolean).length - 1) % 3]; store.items[gift] = (store.items[gift] || 0) + 1; } save();
+  const C = caseNow(), mine = seals3(), first = !mine[lv]; mine[lv] = 1; let gift = ""; if (first) { gift = ITEM_IDS[(mine.filter(Boolean).length - 1) % 3]; store.items[gift] = (store.items[gift] || 0) + 1; } save();
   const at = show('<div class="home is-end"><div class="lab is-full is-ready"></div><button type="button" class="stamps" aria-label="도장 찍기" hidden></button><div class="end" hidden></div></div>'), L = await getLab(); L.attach($(".lab"));
-  await L.openDoor((c) => ({ turn: snd.tap, click: snd.bolt, drop: () => setTimeout(snd.drop, calm ? 0 : 420), open: snd.door, end: snd.win })[c]?.()); if (at !== view) return;
-  const pad2 = $(".stamps"), end = $(".end"); pad2.hidden = end.hidden = false; end.innerHTML = '<h2>문이 열렸어요!</h2><p>화면을 눌러 도장을 찍어요.</p>'; talk.play("e1"); let hits = 0;
+  await L.openDoor((c) => ({ turn: snd.tap, click: snd.bolt, drop: () => setTimeout(snd.drop, calm ? 0 : 420), open: snd.door, horn: snd.horn, end: snd.win })[c]?.()); if (at !== view) return;
+  const pad2 = $(".stamps"), end = $(".end"); pad2.hidden = end.hidden = false; end.innerHTML = `<h2>${C.done}</h2><p>화면을 눌러 도장을 찍어요.</p>`; talk.play("e1"); let hits = 0;
   pad2.onclick = (e) => {
     if (hits >= 12) return; const r = pad2.getBoundingClientRect(), key = !e.clientX && !e.clientY, el = document.createElement("span"); el.className = "stamp"; el.style.left = `${key ? r.width * (0.3 + 0.4 * ((hits * 0.37) % 1)) : e.clientX - r.left}px`; el.style.top = `${key ? r.height * 0.35 : e.clientY - r.top}px`; el.style.rotate = `${((hits * 47) % 40) - 20}deg`; el.innerHTML = stamp(); pad2.append(el);
     setTimeout(() => { snd.stamp(); navigator.vibrate?.(25); $(".home")?.classList.remove("is-hit"); void app.offsetWidth; $(".home")?.classList.add("is-hit"); L.play("jump"); }, calm ? 0 : 200);
     if (hits++) return; setTimeout(() => at === view && talk.play("e2"), 500);
-    end.innerHTML = `<h2>팡! ${LEVELS[lv]} 도장을 찍었어요</h2><p>보석을 최소 ${moves}번 만에 옮겼어요.${gift ? ` 보물 창고에서 쓸 ${jo2(ITEMS[gift].name, "을/를")} 받았어요.` : ""}</p><div class="end-go"><button type="button" class="btn is-main" data-share>부모님께 자랑하기</button>${lv < 2 ? '<button type="button" class="btn" data-up>더 어렵게 풀기</button>' : '<a class="btn" href="#/vault">보물 창고 가기</a>'}</div><div class="cover-links"><button type="button" class="link" data-more>같은 단계 한 번 더</button><a class="link" href="./sheet.html?t=mission&lv=${lv}">학습지로 더 풀기</a><a class="link" href="#/chapter">챕터로</a></div>`;
+    end.innerHTML = `<h2>팡! ${LEVELS[lv]} 도장을 찍었어요</h2><p>보석을 최소 ${moves}번 만에 옮겼어요.${gift ? ` 보물 창고에서 쓸 ${jo2(ITEMS[gift].name, "을/를")} 받았어요.` : ""}</p><div class="end-go"><button type="button" class="btn is-main" data-share>부모님께 자랑하기</button>${lv < 2 ? '<button type="button" class="btn" data-up>더 어렵게 풀기</button>' : '<a class="btn" href="#/vault">보물 창고 가기</a>'}</div><div class="cover-links"><button type="button" class="link" data-more>같은 단계 한 번 더</button><a class="link" href="./sheet.html?t=mission&case=${C.id}&lv=${lv}">학습지로 더 풀기</a><a class="link" href="#/chapter">챕터로</a></div>`;
     const again = (n) => { store.lv = n; save(); if (location.hash === "#/open") open(); else location.hash = "#/open"; };
-    $("[data-share]").onclick = () => share(M, lv); $("[data-more]").onclick = () => again(lv); if ($("[data-up]")) $("[data-up]").onclick = () => again(lv + 1);
+    $("[data-share]").onclick = () => share(C, lv); $("[data-more]").onclick = () => again(lv); if ($("[data-up]")) $("[data-up]").onclick = () => again(lv + 1);
   };
 }
 const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c % 28 ? a : b); };
@@ -296,7 +306,7 @@ async function drawCard(cv, m, lv, name) {
   x.fillStyle = "#ffee00"; x.fillRect(0, 0, 1080, 1350);
   x.save(); x.beginPath(); x.rect(0, 0, 1080, 40); x.clip(); x.fillStyle = "#35a23c"; x.fillRect(0, 0, 1080, 40); x.fillStyle = "#0d0f12"; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 80, 40); x.lineTo(i * 80 + 40, 40); x.lineTo(i * 80 + 80, 0); x.lineTo(i * 80 + 40, 0); x.fill(); } x.restore();
   x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 연산 방탈출", 540, 116);
-  x.font = big(86); x.fillText(name ? `${name}, 문을 열었어요!` : "문을 열었어요!", 540, 224, 980);
+  x.font = big(86); x.fillText(name ? `${name}, ${m.card}` : m.card, 540, 224, 980);
   x.font = f(600, 46); x.fillText(m.title, 540, 300, 980);
   const ch = await img("./assets/ch-key-happy.webp"); x.drawImage(ch, 250, 318, 470, 627);
   const s = await img(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(stamp("#d8301c"))}`); x.save(); x.translate(826, 560); x.rotate(-.2); x.drawImage(s, -150, -150, 300, 300); x.restore();
@@ -312,7 +322,7 @@ async function share(m, lv) {
   await draw(); input.oninput = () => { store.name = input.value.trim(); save(); draw(); };
   const file = () => new Promise((ok) => cv.toBlob((b) => ok(new File([b], "연산방탈출-자랑카드.png", { type: "image/png" })), "image/png"));
   const down = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await file()); a.download = "연산방탈출-자랑카드.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  $("[data-send]", dialog).onclick = async () => { const data = { files: [await file()], text: `연산방탈출 ${m.title} 문을 열었어요!` }; if (!navigator.canShare?.(data)) { await down(); note.textContent = "이 기기에는 공유 창이 없어요. 저장한 그림을 카카오톡에 붙여 보내 주세요."; return; } try { await navigator.share(data); } catch (e) { if (e.name !== "AbortError") note.textContent = "보내지 못했어요. 그림으로 저장해서 보내 주세요."; } };
+  $("[data-send]", dialog).onclick = async () => { const data = { files: [await file()], text: `연산방탈출 「${m.title}」, ${m.card}` }; if (!navigator.canShare?.(data)) { await down(); note.textContent = "이 기기에는 공유 창이 없어요. 저장한 그림을 카카오톡에 붙여 보내 주세요."; return; } try { await navigator.share(data); } catch (e) { if (e.name !== "AbortError") note.textContent = "보내지 못했어요. 그림으로 저장해서 보내 주세요."; } };
   $("[data-save]", dialog).onclick = async () => { await down(); note.textContent = "그림을 저장했어요."; };
   $("[data-x]", dialog).onclick = () => dialog.close();
 }
@@ -367,5 +377,5 @@ function play(T) {
   if (isTest) window.__ne = { box: () => box, rest, T, plan: () => clearing(rest(), T), end: () => { left = 0; } };
 }
 
-function route() { if (dialog.open) dialog.close(); const a = location.hash.split("/")[1]; if (a === "vault") return vault(); if (a === "story") return story(); if (a === "chapter") return chapter(); if (a === "learn") return learn(); if (a === "open") return open(); if (a === "games") return games(); const b = location.hash.split("/")[2]; if (a === "teach") return teach(b); if (a === "play") return play1(b); home(); }
+function route() { if (dialog.open) dialog.close(); const a = location.hash.split("/")[1]; if (a === "vault") return vault(); if (a === "cases") return cases(); if (a === "story") return story(); if (a === "chapter") return chapter(); if (a === "learn") return learn(); if (a === "open") return open(); if (a === "games") return games(); const b = location.hash.split("/")[2]; if (a === "teach") return teach(b); if (a === "play") return play1(b); home(); }
 addEventListener("hashchange", route); route();

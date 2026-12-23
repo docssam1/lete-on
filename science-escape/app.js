@@ -4,7 +4,7 @@ import { GAMES, gameById, ROOMS } from "./units.js?v=4";
 import * as O from "./optics.js?v=4";
 import { mirrorSvg } from "./draw.js?v=4";
 import { jo } from "./josa.js?v=4";
-import { stamp } from "../number-escape/art.js?v=5";
+import { stamp } from "../number-escape/art.js?v=6";
 import { CASES, caseNow, setCase } from "./cases.js?v=4";
 import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps } from "./kit.js?v=4";
 
@@ -54,7 +54,7 @@ async function board(title, cards, back, line, foot = "") {
   const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(caseNow().title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready(); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(stamps())), card(`./sheet.html?case=${caseNow().id}`, "../number-escape/assets/pick-sheet.webp?v=5", "탐구지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(stamps())), card(`./sheet.html?case=${caseNow().id}`, "../number-escape/assets/pick-sheet.webp?v=6", "탐구지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
 const games = () => board("어떤 실험을 해 볼까요?", GAMES.map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, pic(g.id), g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 실험대 틀 */

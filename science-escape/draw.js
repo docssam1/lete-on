@@ -10,7 +10,7 @@ export function mirrorSvg(kind, { rays = false, onlyIn = false, hide = false, fo
   const m = hide ? `<rect class="ry-hide" x="${X(-0.5)}" y="6" width="38" height="${h - 12}" rx="8"/><text class="ry-q" x="${X(0.3)}" y="${h / 2 + 10}">?</text>` : `<path class="ry-back" d="${d}" transform="translate(4 0)"/><path class="ry-mirror" d="${d}"/><path class="ry-shine" d="M${pts.slice(3, 11).join("L")}" transform="translate(.8 0)"/>${ends}`;
   return `<svg class="ry" viewBox="0 0 ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${o}${m}</svg>`;
 }
-const GEM = "../number-escape/assets/gem-0.webp?v=5", CRATE = "../number-escape/assets/crate.webp?v=5";
+const GEM = "../number-escape/assets/gem-0.webp?v=6", CRATE = "../number-escape/assets/crate.webp?v=6";
 /** 빛 튕기기 판(탐구지). set을 주면 그 방향으로, path를 주면 빛의 길까지 */
 export function boardSvg(q, { set = q.mirrors.map((m) => m.m), path = null, size = 44 } = {}) {
   const c = size, L = c * 1.15, P = c * 0.2, W = q.w * c + L + P, H = q.h * c + P * 2, X = (i) => L + (i + 0.5) * c, Y = (j) => H - P - (j + 0.5) * c; let o = `<rect class="bd-frame" x="${L - P}" y="1" width="${q.w * c + P * 2 - 1}" height="${H - 2}" rx="${c * 0.16}"/>`;

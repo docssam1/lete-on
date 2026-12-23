@@ -2,7 +2,7 @@
 import { GAMES, gameById } from "./units.js?v=4";
 import { CASES, setCase, caseNow } from "./cases.js?v=4";
 import * as O from "./optics.js?v=4";
-import { page, card, bx, lines, key, chunk } from "../number-escape/paper.js?v=5";
+import { page, card, bx, lines, key, chunk } from "../number-escape/paper.js?v=6";
 import { mirrorSvg, boardSvg, thermo } from "./draw.js?v=4";
 const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), LV = O.LEVELS, COUNTS = { bounce: [4, 8, 12], shape: [4, 10, 16], focus: [6, 14, 22], report: [1] }, KINDS = ["concave", "flat", "convex"];
 const t0 = COUNTS[q.get("t")] ? q.get("t") : "report", num = (k, ok, d) => (q.has(k) && ok.includes(Number(q.get(k))) ? Number(q.get(k)) : d);

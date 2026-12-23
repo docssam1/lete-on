@@ -1,7 +1,7 @@
 // 과학 방탈출 에너지 방: 사건 현장(home3d.js, 이야기 · 처음 화면)과 빛 실험실(게임 · 미션)을 한 무대에 짓는다. 외부 모델 없이 코드로.
 // 빛줄기는 optics.js가 셈한 길을 그대로 그린다 — 보기 좋으라고 휘거나 옮기지 않는다.
-import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=5";
-import { materials, tex, rbox } from "../number-escape/lab3d.js?v=5";
+import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
+import { materials, tex, rbox } from "../number-escape/lab3d.js?v=6";
 import { buildFriend, HERO } from "./friends3d.js?v=4";
 import { buildHome } from "./home3d.js?v=4";
 import { buildStreet } from "./street3d.js?v=4";
