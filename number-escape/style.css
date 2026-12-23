@@ -252,3 +252,11 @@ dialog { border: 16px solid transparent; border-image: url("./assets/ui-paper.we
 
 /* 숫자 다섯 개에서 고르기 */
 .pad.is-few { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* 맞았을 때 답 칸에서 튀는 보석 조각과 「딩동댕」 */
+.burst { --b-gem: #35c9f5; --b-spark: #ffffff; position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; }
+.burst b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 34px; font-weight: 800; color: var(--yellow); paint-order: stroke; -webkit-text-stroke: 8px var(--black); animation: ding 1s cubic-bezier(.2, 1.5, .4, 1) both; }
+.burst i { position: absolute; width: 16px; height: 16px; margin: -8px; background: var(--c); clip-path: polygon(25% 10%, 75% 10%, 100% 40%, 50% 100%, 0 40%); animation: shard .85s cubic-bezier(.1, .7, .3, 1) both; }
+@keyframes ding { 0% { transform: translate(-50%, -20%) scale(.3); opacity: 0; } 35% { transform: translate(-50%, -210%) scale(1.1); opacity: 1; } 75% { transform: translate(-50%, -210%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -240%) scale(1); opacity: 0; } }
+@keyframes shard { from { transform: none; opacity: 1; } 70% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .burst b { animation: none; transform: translate(-50%, -210%); } }
