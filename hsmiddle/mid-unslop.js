@@ -74,7 +74,7 @@
   }
 
   function report() {
-    const fix = () => $$('.empty').forEach(e => { if (/exam\.html/.test(e.textContent)) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) n.nodeValue = n.nodeValue.replace(/→\s*exam\.html에서 채점하러 가기/, '채점하러 가기').replace('exam.html에서', '시험 화면에서'); } });
+    const fix = () => $$('.empty').forEach(e => { if (/(exam|diagnostic)\.html/.test(e.textContent)) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) n.nodeValue = n.nodeValue.replace(/→\s*(exam|diagnostic)\.html에서 채점하러 가기/, '채점하러 가기').replace('exam.html에서', '시험 화면에서').replace('diagnostic.html에서', '진단 화면에서'); } });
     const b = $('#reportBody'); if (b) new MutationObserver(fix).observe(b, { childList: true, subtree: true }); fix();
   }
 
