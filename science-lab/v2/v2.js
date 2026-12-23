@@ -4,7 +4,8 @@ import {photoFigureHtml} from './photo-figure.js';
 // 화면과 교재는 같은 단원 데이터(data/units/*.js)를 쓴다.
 import { towerModel } from './lab-ring-tower.js';
 import { mount3D, LABS, mountLabOf } from './mounts.js';
-import { pageHome } from './home.js?v=19';
+import { pageHome } from './home.js?v=20';
+import { pageContests } from './contests.js?v=1';
 import { escapeInApp } from './inapp.js';
 import { SEMS, BANK, READY } from './units-index.js';
 import { placeLabel, placeNow } from './curriculum-place.js';
@@ -770,6 +771,7 @@ async function route() {
   const [u, a, b, mode] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (!u) return pageHome($app, store, teacher);
   if (u === 'check' || a === 'check') return pageCheck(u === 'check' ? null : u);   // 선생님 확인(v2/check.js)
+  if (u === 'contests') { releasePage = pageContests($app) || (() => {}); return; }   // 대회 준비(v2/contests.js)
   if (u === 'bank') return pageBank(a);
   if(a==='workbook'&&revisedTextbookUnits.has(u)){const paper=await revisedTextbookPaper(u);if(!isCurrent())return;$app.innerHTML=paper.workbookPaper({mode:b||'student'});releasePage=paper.wireWorkbookPaper($app);return;}
   const load = UNITS[u] || (BANK[u] ? bankLoader(u) : a === 'lab-book' && BOOKS[u] ? async()=>({items:[]}) : null); if (!load) { $app.innerHTML = '<main class="wrap"><p>단원을 찾을 수 없어요.</p></main>'; return; }

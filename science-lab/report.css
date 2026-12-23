@@ -122,7 +122,7 @@
   .rp-photos .redraw, .rp-tree-msg, .rp-tree .mini { display: none !important; }
   .rp-tree input { border: 0 !important; }
   body { background: #fff !important; }
-  .archive-theme .topbar, .unit-head, .rp-bar, .rp-tip, footer, .rp-ctl, .rp-add, .rp-photo-add, .rp-photo .x, .rp-sticky .x, .rp-tools, .rp-lost, .no-print { display: none !important; }
+  .topbar, .unit-head, .rp-bar, .rp-tip, footer, .rp-ctl, .rp-add, .rp-photo-add, .rp-photo .x, .rp-sticky .x, .rp-tools, .rp-lost, .no-print { display: none !important; }
   .rp-sheet { box-shadow: none; border: 0; max-width: none; padding: 0; margin: 0; }
   .rp-cell { break-inside: avoid; grid-template-columns: 130px 1fr; }
   .rp-text .rp-edit { display: none !important; } .rp-text .rp-view { display: block !important; }
@@ -280,7 +280,7 @@ body.sk-open { overflow: hidden; }
 .ob-think ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
 .ob-name { font-size: 14px; font-weight: 700; color: #3f4a57; }
 .ob-report .rp-bar { margin-top: 0; }
-.arch-observe { flex: 0 0 auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: #13261a; background: #bfe8bb; border-radius: 999px; padding: 6px 13px; text-decoration: none; box-shadow: 0 6px 16px rgba(0,0,0,.5); white-space: nowrap; }
+
 @media (max-width: 1000px) {
   .ob-grid { grid-template-columns: 1fr; }
   .ob-viewer { position: static; }
@@ -340,39 +340,18 @@ body.sk-open { overflow: hidden; }
 
 /* ── 대회 폴더(원장 2026-10-25: 대회별로 어떻게 표시할지 · 폴더를 열면 대회 안내) ── */
 /* 대회 색: 과학탐구 #7fc8f0 · 자연관찰 #8fd18a · 발명 #c9a6f0 — 카드 위 색 탭, 폴더 첫 장(대회 안내 카드), #/contest/<id> */
-.ac-tabs { position: absolute; left: 24px; top: -27px; display: flex; gap: 4px; pointer-events: none; }
-.ac-tab { font-size: 12px; font-weight: 800; letter-spacing: .01em; line-height: 1; padding: 8px 13px 10px; border-radius: 9px 9px 0 0; color: #10201a; background: #8fd18a; box-shadow: 0 -2px 10px rgba(0, 0, 0, .35); white-space: nowrap; }
-.ac-tab.inquiry { background: #7fc8f0; color: #0c2130; } .ac-tab.invent { background: #c9a6f0; color: #22123a; }
-.ac-tab.sub { font-size: 11px; padding: 6px 10px 8px; opacity: .72; margin-top: 4px; }
-.arch-card:not(.front) .ac-tabs { opacity: .75; }
-.arch-card.guide { border: 1.5px solid var(--tab); background: linear-gradient(180deg, color-mix(in srgb, var(--tab) 14%, #0f1a1a), #0a1213); }
-.arch-card.guide h3 { margin-top: 16px; }
-.arch-card.guide .ac-lead { font-size: 14px; }
-.ac-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
-.ac-facts dt { color: var(--tab); font-weight: 800; white-space: nowrap; } .ac-facts dd { margin: 0; color: #dbe6e4; }
-.ac-judge { display: flex; gap: 3px; margin-top: 12px; font-size: 11.5px; }
-.ac-judge span { background: color-mix(in srgb, var(--tab) 26%, transparent); border-top: 3px solid var(--tab); padding: 5px 8px; color: #e7efe9; border-radius: 3px; min-width: 0; }
-.ac-judge b { display: block; font-family: var(--mono); font-size: 13px; color: var(--tab); }
-.ac-judge-line { margin: 12px 0 0; font-size: 13px; color: #dbe6e4; } .ac-judge-line b { color: var(--tab); margin-right: 10px; }
-.arch-card:not(.front) :is(.ac-facts, .ac-judge, .ac-judge-line) { visibility: hidden; }
-.arch-stage[data-ct]:not([data-ct=""]) .arch-wall { color: var(--ct); opacity: .8; }
-.arch-stage[data-ct]:not([data-ct=""]) .arch-wall b { font-family: var(--font); font-weight: 800; transform: none; letter-spacing: 0; }
-.arch-pills.arch-contests button.on { box-shadow: 0 0 0 2px var(--ct, #fff) inset; }
-@media (max-width: 760px) {
-  .ac-tabs { left: 14px; top: -24px; } .ac-tab { font-size: 11px; padding: 7px 10px 8px; } .ac-tab.sub { display: none; }
-  .ac-facts { font-size: 12px; } .ac-facts dt:nth-of-type(n+3), .ac-facts dd:nth-of-type(n+3) { display: none; }
-  .arch-card.guide .ac-lead { display: none; }
-}
+
+ 
+
+ 
+
+ 
+
 /* 첫 화면 아래 목록: 대회 폴더 3개 + 자연관찰 연습 */
-.arch-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 30px 0 34px; }
-.arch-folder { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px 20px 18px; border-radius: 0 10px 10px 10px; background: #0f1a1b; border: 1px solid var(--c); text-decoration: none; color: var(--ar-ink); --c: #8fd18a; }
-.arch-folder.inquiry { --c: #7fc8f0; } .arch-folder.invent { --c: #c9a6f0; }
-.arch-folder .af-tab { position: absolute; left: -1px; top: -26px; background: var(--c); color: #111; font-size: 12.5px; font-weight: 800; padding: 7px 14px 8px; border-radius: 9px 9px 0 0; }
-.arch-folder b { font-size: 16px; } .arch-folder .af-lead { font-size: 13px; color: #b9c3c1; line-height: 1.6; flex: 1; }
-.arch-folder .af-n { font-family: var(--mono); font-size: 11.5px; color: var(--c); letter-spacing: .04em; }
-.arch-folder:hover { background: color-mix(in srgb, var(--c) 10%, #0f1a1b); }
-.arch-shelf.nature-shelf { margin-bottom: 18px; }
-@media (max-width: 760px) { .arch-folders { grid-template-columns: 1fr; gap: 34px; } }
+
+ 
+
+ 
 
 /* #/contest/<id> — 폴더를 연 모습: 위는 폴더 이름표, 아래는 종이 여러 장 */
 .contest-page .ct-head { position: relative; border-top: 4px solid var(--ct); }
@@ -627,3 +606,36 @@ body.fw-on .observe-page { padding-bottom: 58vh; }
 .ct-forms button, .ct-forms a { padding: 8px 14px; border-radius: 999px; border: 1px solid #cfd6d2; background: #fff; font-weight: 700; font-size: 14px; color: #23453b; text-decoration: none; cursor: pointer; }
 .ct-forms button:first-child { background: #23453b; color: #fff; border-color: #23453b; }
 @media (max-width: 640px) { .ct-prep li { grid-template-columns: 2em 1fr; } .ct-prep li span, .ct-prep li em { grid-column: 2; } .ct-prep em { justify-self: start; } }
+
+/* ▼ 밝은 결(REDESIGN-20261223 3단계) — 검은 실험실 바탕용으로 옅게 칠했던 글자·꼬리표를 하늘 바탕에서 읽히게.
+   대회 색은 data/contests.js(--ct), 영역 색은 data/curriculum.js DOMAINS에서 진하게 바꿨다. */
+.report-page .unit-head .crumb .lv { background: var(--soft); }
+.rp-tip, .rp-checks { background: var(--paper-2); color: var(--ink-2); }
+.rp-bar .btn, .rp-bar .seg button { color: var(--ink); }
+.rp-bar .count { color: var(--ink-3); }
+:root { --rp-ink: #B0321F; --rp-paper: #FFFFFF; }
+.ob-steps li { background: #EAF4E8; color: #24502A; border-color: #BFDCBB; }
+.ob-steps li b { background: #3A7F37; color: #fff; }
+.ob-sets a { color: #24502A; border-color: #BFDCBB; background: #fff; }
+.ob-sets a[aria-current="true"] { background: #3A7F37; color: #fff; border-color: #3A7F37; }
+.ob-stage-tag { color: #2F6B2C; }
+.ob-stage-note { background: #EEF7EC; border-color: #A9CFA4; color: #24402A; }
+.ob-stage-note a { color: #2F6B2C; }
+.invent-page .ob-steps li { background: #F2ECFB; color: #4A2E7F; border-color: #D7C6F2; }
+.invent-page .ob-steps li b { background: #6F48B8; color: #fff; }
+.ob-photo-none { color: var(--ink-2); }
+.ct-folders a { color: var(--ink-2); background: #fff; }
+.ct-folders a.nature { --c: #3A7F37; } .ct-folders a.inquiry { --c: #2F6FB3; } .ct-folders a.invent { --c: #6F48B8; }
+.ct-folders a[aria-current="true"] { color: #fff; }
+.ct-jump a { color: #fff; }
+.ct-jump a + a { background: #fff; }
+.ct-box h3 { color: var(--ink); }
+.ct-links li > a:first-child { color: var(--ink); }
+.ct-box { background: #fff; border-color: color-mix(in srgb, var(--ct) 35%, var(--line)); box-shadow: var(--shadow); }
+.ct-box h3 small, .ct-links small { color: var(--ink-3); }
+.ct-links .lv, .ct-links a.rp { color: color-mix(in srgb, var(--ct) 80%, #000); }
+.ct-sheet { box-shadow: var(--shadow); }
+.ct-note { background: #FFF4DE; color: #6B4A10; }
+.ob-sets a[aria-current="true"] small { opacity: 1; }
+.rp-obs-blank { color: #6E788A; }
+.contest-page .ct-sub { font-family: inherit; letter-spacing: 0; font-weight: 700; }

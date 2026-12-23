@@ -483,10 +483,10 @@ export const unitsOfPart = (p) => UNITS.filter((u) => u.part === p);
 // 판단이 갈린 것: inquiry(탐구 과정 한 바퀴)는 탐구 과정을 익히는 실험이지만 다루는 현상(낙하 높이·물줄기 굵기와 튀는 물)이 에너지라 운동과 에너지,
 // onggi(옹기)는 그릇 재질을 바꾸지만 재는 것이 음식이 상하는 정도(미생물)라 생명으로 두었다.
 export const DOMAINS = [
-  { id: 'energy', title: '운동과 에너지', en: 'MOTION & ENERGY', color: '#d08a4c' },
-  { id: 'matter', title: '물질', en: 'MATTER', color: '#5a8fd0' },
-  { id: 'life', title: '생명', en: 'LIFE', color: '#5fae7e' },
-  { id: 'earth', title: '지구와 우주', en: 'EARTH & SPACE', color: '#9a7fd0' },
+  { id: 'energy', title: '운동과 에너지', en: 'MOTION & ENERGY', color: '#A4561A' },
+  { id: 'matter', title: '물질', en: 'MATTER', color: '#2F68B5' },
+  { id: 'life', title: '생명', en: 'LIFE', color: '#2E7D50' },
+  { id: 'earth', title: '지구와 우주', en: 'EARTH & SPACE', color: '#6B4FB0' },
 ];
 export const DOMAIN_OF = {
   inquiry: 'energy', hotwater: 'energy', top: 'energy', wing: 'energy', subway: 'energy', ttukbaegi: 'energy', tunnel: 'energy',

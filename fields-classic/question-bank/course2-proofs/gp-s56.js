@@ -7,7 +7,7 @@ const swing = (f, k, t0, t1, o) => { if (k > t0 + 1e-6) swingRaw(f, k, t0, t1, o
 const gauge = (f, k, t0, t1, c, r, deg) => { if (k > t0 + 1e-6) gaugeRaw(f, k, t0, t1, c, r, deg); };
 const nm = (f, p, text, deg, d = 22, o = {}) => nmRaw(f, p, text, deg, d, { size: 26, ...o });
 
-const U5 = "STEP 5 · 삼각형의 중심", U6 = "STEP 6 · 원";
+const U5 = "삼각형의 오심", U6 = "원";
 const pick = (list, seed) => list[seed % list.length];
 
 // ── 계산 도구 ──

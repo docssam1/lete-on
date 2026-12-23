@@ -4,8 +4,8 @@ import { C, P, add, sub, mul, lerp, mid, clamp, ease, phase, polar, dist, dirDeg
 import { U_C, mustC, near, angD, circInt, nm, pt, hit, swing, gauge, ruleSeg, tipAt, relNote, pnote } from "./gp-kit.js";
 
 const pick = (list, seed) => list[seed % list.length];
-const U_3 = "STEP 3 · 넓이로 길이 찾기";
-const U_4 = "STEP 4 · 닮음";
+const U_3 = "넓이로 길이 찾기";
+const U_4 = "닮음";
 const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 const triArea = (a, b, c) => Math.abs(cross(a, b, c)) / 2;
 // 지금 장면 번호(마지막 장면 끝에서도 마지막 장면)

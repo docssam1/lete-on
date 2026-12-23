@@ -1,7 +1,7 @@
 // 지오메트리 Plus 작도 판서 공용 도구 — gp.js(STEP 2)에서 옮겨 온 것. STEP 3~6 판서도 같이 쓴다.
 import { C, P, add, sub, mul, lerp, mid, clamp, ease, phase, polar, dist, dirDeg, fold, angleAt } from "../proof-board.js";
 
-export const U_C = "STEP 2 · 작도와 합동";
+export const U_C = "작도와 합동";
 export const mustC = (ok, msg) => { if (!ok) throw new Error(`작도 그림이 어긋나요: ${msg}`); };
 export const near = (a, b, e = 0.8) => Math.abs(a - b) < e;
 export const angD = (a) => ((a % 360) + 540) % 360 - 180;
