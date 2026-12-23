@@ -2,20 +2,20 @@
 // 빛줄기는 optics.js가 셈한 길을 그대로 그린다 — 보기 좋으라고 휘거나 옮기지 않는다.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { materials, tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { buildFriend, HERO } from "./friends3d.js?v=8";
-import { buildHome } from "./home3d.js?v=8";
-import { buildStreet } from "./street3d.js?v=8";
-import { createFilm } from "./film3d.js?v=8";
-import { buildHeap } from "./heap3d.js?v=8";
-import { buildClass } from "./class3d.js?v=8";
-import { buildMoon } from "./moon3d.js?v=8";
-import { buildGravity } from "./gravity3d.js?v=8";
-import { buildFall } from "./fall3d.js?v=8";
-import { buildOrbiter } from "./station3d.js?v=8";
-import { buildRide } from "./ride3d.js?v=8";
-import { buildLens } from "./lens3d.js?v=8";
-import { CASES } from "./cases.js?v=8";
-import { bounce, mirrorX, rayYs, trace, dive, SETS, TANK } from "./optics.js?v=8";
+import { buildFriend, HERO } from "./friends3d.js?v=9";
+import { buildHome } from "./home3d.js?v=9";
+import { buildStreet } from "./street3d.js?v=9";
+import { createFilm } from "./film3d.js?v=9";
+import { buildHeap } from "./heap3d.js?v=9";
+import { buildClass } from "./class3d.js?v=9";
+import { buildMoon } from "./moon3d.js?v=9";
+import { buildGravity } from "./gravity3d.js?v=9";
+import { buildFall } from "./fall3d.js?v=9";
+import { buildOrbiter } from "./station3d.js?v=9";
+import { buildRide } from "./ride3d.js?v=9";
+import { buildLens } from "./lens3d.js?v=9";
+import { CASES } from "./cases.js?v=9";
+import { bounce, mirrorX, rayYs, trace, dive, SETS, TANK } from "./optics.js?v=9";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), mix = (a, b, k) => a + (b - a) * k;
 const TY = 1.42;                  // 빛이 지나는 높이
 const wob = (x, z) => 0.5 + 0.5 * Math.sin(x * 3.1 + Math.sin(z * 4.3) * 1.7) * Math.cos(z * 2.7 + x * 1.3);
@@ -39,10 +39,10 @@ export function createSun({ onTap = () => {}, onDrag = null, mode: kind = "story
   const fill = new THREE.DirectionalLight(0xfff0e0, 0.85); fill.position.set(4, 8, 14); scene.add(fill);
 
   /* ───── 빛 실험실 ───── */
-  const fl = add(room, new THREE.PlaneGeometry(24, 16), new THREE.MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, map: tex(1024, 1024, (g, w) => { const n = 4, a = w / n; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { const d = (x + y) % 2, v = Math.random() * 12; g.fillStyle = d ? `rgb(${96 + v},${70 + v},${62 + v})` : `rgb(${206 + v},${184 + v},${160 + v})`; g.fillRect(x * a, y * a, a, a); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${d ? 255 : 80},${d ? 220 : 60},${d ? 190 : 40},.05)`; g.beginPath(); g.arc(x * a + Math.random() * a, y * a + Math.random() * a, 10 + Math.random() * 40, 0, 7); g.save(); g.fill(); g.restore(); } g.strokeStyle = "#4a342b"; g.lineWidth = 8; g.strokeRect(x * a, y * a, a, a); } }, 4, 2.7) }), 0, 0, 1.5, false); fl.rotation.x = -PI / 2; M.wall.color.set(0xd8a988); M.brass.envMapIntensity = 2.6; const band = M.hazard.clone(); band.map = tex(256, 64, (g, w, h) => { g.fillStyle = "#ff8a1c"; g.fillRect(0, 0, w, h); g.fillStyle = "#17191b"; for (let i = -1; i < 5; i++) { g.beginPath(); g.moveTo(i * 64, h); g.lineTo(i * 64 + 32, h); g.lineTo(i * 64 + 64, 0); g.lineTo(i * 64 + 32, 0); g.fill(); } }, 14, 1); band.bumpMap = band.roughnessMap = null; band.roughness = 0.4; add(room, new THREE.PlaneGeometry(24, 9), M.wall, 0, 4.5, -5, false); add(room, new THREE.BoxGeometry(24, 0.42, 0.12), band, 0, 1.5, -4.95); add(room, new THREE.BoxGeometry(24, 1.3, 0.1), M.paint(0xd9571a), 0, 0.62, -4.96);
-  const DX = 0, DW = 2.5, DH = 3.9; const frame = M.steel(0x39444c, { rust: 3 }); for (const s of [-1, 1]) add(room, rbox(0.36, DH + 0.4, 0.5, 0.08), frame, DX + s * (DW / 2 + 0.18), DH / 2 + 0.1, -4.8); add(room, rbox(DW + 0.72, 0.4, 0.5, 0.08), frame, DX, DH + 0.2, -4.8);
+  const fl = add(room, new THREE.PlaneGeometry(24, 16), new THREE.MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, map: tex(1024, 1024, (g, w) => { const n = 4, a = w / n; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { const d = (x + y) % 2, v = Math.random() * 12; g.fillStyle = d ? `rgb(${96 + v},${70 + v},${62 + v})` : `rgb(${206 + v},${184 + v},${160 + v})`; g.fillRect(x * a, y * a, a, a); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${d ? 255 : 80},${d ? 220 : 60},${d ? 190 : 40},.05)`; g.beginPath(); g.arc(x * a + Math.random() * a, y * a + Math.random() * a, 10 + Math.random() * 40, 0, 7); g.save(); g.fill(); g.restore(); } g.strokeStyle = "#4a342b"; g.lineWidth = 8; g.strokeRect(x * a, y * a, a, a); } }, 4, 2.7) }), 0, 0, 1.5, false); fl.rotation.x = -PI / 2; const wallM = gloss(0xffffff, { roughness: 0.42, map: tex(512, 512, (g, w) => { g.fillStyle = "#eef8ff"; g.fillRect(0, 0, w, w); for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) { const x = c * 256 + (r % 2) * 128, y = r * 128, k = g.createLinearGradient(0, y, 0, y + 128); k.addColorStop(0, "#bfe6ff"); k.addColorStop(1, "#93cff8"); g.fillStyle = k; g.beginPath(); g.roundRect(x + 5, y + 5, 246, 118, 16); g.fill(); g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.roundRect(x + 18, y + 13, 220, 14, 7); g.fill(); } }, 7, 5) }); M.brass.envMapIntensity = 2.6; const band = gloss(0xffd21f); add(room, new THREE.PlaneGeometry(24, 9), wallM, 0, 4.5, -5, false); add(room, new THREE.BoxGeometry(24, 0.42, 0.12), band, 0, 1.5, -4.95); add(room, new THREE.BoxGeometry(24, 1.3, 0.1), gloss(0x1f86ee), 0, 0.62, -4.96);
+  const DX = 0, DW = 2.5, DH = 3.9; const frame = gloss(0xf4f8fc); for (const s of [-1, 1]) add(room, rbox(0.36, DH + 0.4, 0.5, 0.08), frame, DX + s * (DW / 2 + 0.18), DH / 2 + 0.1, -4.8); add(room, rbox(DW + 0.72, 0.4, 0.5, 0.08), frame, DX, DH + 0.2, -4.8);
   const out = add(room, new THREE.PlaneGeometry(DW, DH), new THREE.MeshBasicMaterial({ map: tex(256, 400, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "#fff7c9"); k.addColorStop(0.55, "#ffd977"); k.addColorStop(1, "#bfe58a"); g.fillStyle = k; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 12; i++) { g.save(); g.translate(w / 2, h * 0.4); g.rotate(i * PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(26, 420); g.lineTo(-26, 420); g.fill(); g.restore(); } }) }), DX, DH / 2, -4.93, false); out.visible = false;
-  const leaf = new THREE.Group(); leaf.position.set(DX - DW / 2, 0, -4.74); room.add(leaf); const dm = M.steel(0xe0662a, { rust: 5 }); add(leaf, rbox(DW, DH, 0.24, 0.07), dm, DW / 2, DH / 2, 0); add(leaf, rbox(DW - 0.5, DH - 0.6, 0.1, 0.08), M.steel(0xf07a38, { rust: 3 }), DW / 2, DH / 2, 0.15); for (let i = 0; i < 6; i++) for (const s of [0.13, DW - 0.13]) add(leaf, new THREE.SphereGeometry(0.06, 16, 12), M.steel(0xe8ecec), s, 0.35 + i * 0.64, 0.14); for (const y of [1.2, 2.7]) { const k = add(leaf, new THREE.CylinderGeometry(0.1, 0.1, 0.6, 18), M.steel(0xaab4b8), 0.02, y, 0.16); k.castShadow = false; }
+  const leaf = new THREE.Group(); leaf.position.set(DX - DW / 2, 0, -4.74); room.add(leaf); const dm = gloss(0xff7a1f); add(leaf, rbox(DW, DH, 0.24, 0.07), dm, DW / 2, DH / 2, 0); add(leaf, rbox(DW - 0.5, DH - 0.6, 0.1, 0.08), gloss(0xff9a45), DW / 2, DH / 2, 0.15); for (let i = 0; i < 6; i++) for (const s of [0.13, DW - 0.13]) add(leaf, new THREE.SphereGeometry(0.06, 16, 12), M.steel(0xe8ecec), s, 0.35 + i * 0.64, 0.14); for (const y of [1.2, 2.7]) { const k = add(leaf, new THREE.CylinderGeometry(0.1, 0.1, 0.6, 18), M.steel(0xaab4b8), 0.02, y, 0.16); k.castShadow = false; }
   const eye = add(leaf, new THREE.TorusGeometry(0.34, 0.08, 18, 40), M.brass, DW / 2, 2.55, 0.24); add(leaf, new THREE.SphereGeometry(0.29, 30, 20), gloss(0x1b2023), DW / 2, 2.55, 0.18).scale.z = 0.4; add(leaf, new THREE.TorusGeometry(0.13, 0.045, 14, 30), M.brass, DW - 0.36, 1.75, 0.24);
   const lampM = gloss(0xff4030, { emissive: 0xff2010, emissiveIntensity: 1 }), lamp = add(room, new THREE.SphereGeometry(0.2, 26, 18, 0, PI * 2, 0, PI / 2), lampM, DX, DH + 0.42, -4.8); add(room, new THREE.CylinderGeometry(0.25, 0.27, 0.1, 24), M.black, DX, DH + 0.42, -4.8);
   for (const [x, c] of [[-4.6, 0xff7a4a], [-3.7, 0x53c7e8], [4.1, 0xffc93c], [5, 0x8ad05a]]) { add(room, new THREE.CylinderGeometry(0.07, 0.3, 0.72, 26), M.glass(c), x, 3.24, -4.5).castShadow = false; } for (const x of [-4.15, 4.55]) add(room, rbox(2.2, 0.12, 0.6, 0.04), M.wood(0.5, 0.3), x, 2.82, -4.55);
