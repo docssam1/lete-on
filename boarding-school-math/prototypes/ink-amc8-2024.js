@@ -547,7 +547,7 @@ steps:[{marks:m1,math:['9 − 5 = 4']},{marks:m2,math:[['4','15']]}]});
 var Pp=[120,56],Q=[220,56],V=[220,156],W=[120,156],S=[154,38],R=[254,38],U=[254,138],T=[154,138];
 function e(a,b,col,w){return ln(a[0],a[1],b[0],b[1],col,w);}
 var base=[e(Pp,Q),e(Q,V),e(V,W),e(W,Pp),e(S,R),e(R,U),e(U,T),e(T,S),e(Pp,S),e(Q,R),e(V,U),e(W,T),
-['t',108,52,'P',15],['t',232,66,'Q',15],['t',228,168,'V',15],['t',108,164,'W',15],['t',154,26,'S',15],['t',266,32,'R',15],['t',268,140,'U',15],['t',166,150,'T',15]];
+['t',108,52,'P',15],['t',232,66,'Q',15],['t',228,168,'V',15],['t',108,164,'W',15],['t',154,26,'S',15],['t',266,32,'R',15],['t',268,140,'U',15],['t',167,127,'T',15]];
 function dot(p){return ['c',p[0],p[1],5,G,G,1];}
 add(2024,20,{
 prompt:["정육면체의 꼭짓점을 이용해 P를 꼭짓점으로 하는 정삼각형을 몇 개 만들 수 있는가?", "How many equilateral triangles with P as a vertex can be formed using the cube's vertices?", "利用正方体的顶点，可以组成多少个以P为顶点的等边三角形？"],
@@ -576,7 +576,7 @@ steps:[
     var base = [], i;
     for (i = 0; i < 4; i++) base.push(['r', 40 + 100 * i, 48, 100, 28, INK, i < 3 ? '#cfe8c8' : '#fff3a0', 2]);
     for (i = 0; i < 5; i++) base.push(['r', 40 + 80 * i, 110, 80, 28, INK, i < 4 ? '#cfe8c8' : '#fff3a0', 2]);
-    base.push(K(140, 63, '3 : 1', 15), K(120, 125, '4 : 1', 15));
+    base.push(K(90, 63, '3 : 1', 15), K(80, 125, '4 : 1', 15));
     base.push(K(330, 96, ['노랑 +3, −5', 'yellow +3, −5', '黄 +3, −5'], 13));
     add(21, {
       prompt: ["초록 개구리 3마리는 노란색으로, 노란 개구리 5마리는 초록색으로 변했다. 초록과 노랑의 마릿수 비가 3∶1에서 4∶1로 바뀌었다면 지금 초록 개구리가 몇 마리 더 많은가?", "Three green frogs turn yellow and five yellow frogs turn green. The green-to-yellow ratio changes from 3∶1 to 4∶1. How many more green than yellow frogs are there now?", "3只绿蛙变成黄色，5只黄蛙变成绿色。绿蛙与黄蛙的数量比从3∶1变为4∶1。现在绿蛙比黄蛙多几只？"],

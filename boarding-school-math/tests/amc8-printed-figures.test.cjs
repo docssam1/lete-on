@@ -35,3 +35,37 @@ for (const year of [2018, 2019, 2020, 2022, 2023, 2024, 2025, 2026]) {
     }
   });
 }
+
+// ---- Targeted regressions from the 2026-12-23 first-figure review against the original paper ----
+function loadAnnual(year) {
+  const context = vm.createContext({window:{}, console});
+  for (const name of ['motion-ink', 'motion-handwriting', 'ink-2023-core', 'ink-annual', 'ink-amc8-' + year]) {
+    const filename = path.join(__dirname, '..', 'prototypes', name + '.js');
+    vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
+  }
+  return context.window['GFIELDProcess' + year];
+}
+
+test('AMC 8 2025 Q8 — net is a row of four squares, one above its right end and one below the second', () => {
+  const drawings = loadAnnual(2025);
+  for (const lang of [0, 1, 2]) {
+    const squares = [...drawings[8].base(lang).matchAll(/ d="M(\d+) (\d+)h36v36h-36Z"/g)].map(m => m[1] + ',' + m[2]);
+    assert.deepEqual(squares.sort(), ['112,70', '148,34', '148,70', '40,70', '76,106', '76,70'].sort(), 'locale ' + lang);
+  }
+});
+
+test('AMC 8 2026 Q22 — the 25 numbered circles keep a printed size of at least 11px', () => {
+  const base = loadAnnual(2026)[22].base(0);
+  const sizes = [...base.matchAll(/<text [^>]*font-size="([\d.]+)"[^>]*>(\d+)<\/text>/g)].map(m => Number(m[1]));
+  assert.equal(sizes.length, 25);
+  for (const size of sizes) assert.ok(size >= 11, 'font-size ' + size);
+});
+
+test('AMC 8 2025 Q17 — all six arrow labels are stacked (vertical) fractions, none written as a/b', () => {
+  const drawings = loadAnnual(2025);
+  for (const lang of [0, 1, 2]) {
+    const base = drawings[17].base(lang);
+    assert.equal([...base.matchAll(/<line [^>]*stroke-width="\.9"/g)].length, 6, 'fraction bars, locale ' + lang);
+    assert.doesNotMatch(base, />\s*\d+\s*\/\s*\d+\s*</, 'no slash fraction text, locale ' + lang);
+  }
+});

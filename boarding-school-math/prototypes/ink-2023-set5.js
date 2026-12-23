@@ -89,7 +89,7 @@
   const X15 = i => 40 + 42 * i, Y15 = 153, YU = 111;
   const base15 = l => {
     let a = '';
-    for (let i = 0; i <= 10; i++) a += ln(X15(i), 96, X15(i), 166, '#e2e9e9', 1);
+    for (let i = 0; i <= 10; i++) a += ln(X15(i), 96, X15(i), 166, '#b9c9cc', 1.2);
     for (const y of [YU, Y15]) a += ln(X15(0), y, X15(10), y, RULE, 2);
     a += tx(X15(0), 84, T(l, '출발', 'Start', '起点'), 13) + tx(X15(10), 84, T(l, '도착', 'End', '终点'), 13);
     return a;

@@ -1,3 +1,9 @@
+### 2026-12-23 · 보딩스쿨 AMC 8 문제 그림 보정 16개 파일 메인 반영 (Claude CLI Sonnet 5.5)
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 Claude CLI Sonnet 5.5가 직접 검수하고 커밋·푸시했다. GPT·Hermes·외부 API는 쓰지 않았다. 반영 대상은 `boarding-school-math` 아래 16개 파일(`competition-paper-review.html`, `prototypes/ink-2023-set1·2·4·5.js`, `ink-amc8-2018·2019·2020·2022·2024·2025·2026.js`, `ink-annual.js`, `study-desk.html`, `shared/contest-motion-loader.js`, `tests/amc8-printed-figures.test.cjs`)와 이 기록이다. 커밋 전 `origin/main`을 `--ff-only`로 최신화했고 겹치는 파일은 없었다.
+- 검수 결과: 회전 전수검사 코드 지문 두 보고서 모두 `5934991d8139`. Chromium은 단위 4802(앱 회전 4800 + postflight 2)·WebKit은 4800 모두 통과, 두 엔진 각 33,792장면(첫 화면 9,600 + 판서 24,192), 합계 67,584장면. 확정 실패 0, 미완료 0. 회전 직후 첫 측정에서 경계가 안 맞아 140ms 뒤 재측정으로 통과한 장면은 Chromium 3,084건, WebKit 7,132건이다. WebKit 보고서는 검사기가 Chromium postflight를 필수로 보기 때문에 "부분 검사"로 표시되나, 48작업 전부·4,800단위 통과(보고서와 `wk-1223.log`)를 확인했다. 인쇄 그림 회귀 `tests/amc8-printed-figures.test.cjs` 11/11 통과. 24조합(8회×3언어) 첫 그림 잘림·글자 겹침 0건, 다만 2023년 18·25번에 10px의 작은 글자가 있고 일부 문항(2019년 4번, 2023년 22번 등)은 가장자리 근접·글자와 선 근접 표시가 남아 있다. 이전 검수 기록(`review.md`)의 세로 분수 실패는 `q17-spatial.md`와 최종 시험지 검사(11/11)에서 성공으로 대체됐다. 원본 PDF 접이식 별도 보기는 40/40 터치 성공, 짧은 화면에서는 일부 내부 스크롤이 있다.
+- 한계: 실제 카카오톡 실기기·종이 출력 검수가 아니다(로컬 Chromium·WebKit 에뮬레이션). 공개 링크·서버 쪽 배포 상태는 이 기록에서 다루지 않는다. 검수 캡처·로그·보고서는 외장 검수 폴더 `boarding-ux-PNbMjn/kakao-rotation/fit/eight/sonnet-review-1223`에만 있고 Git에 넣지 않았다. 원본 PDF와 `node_modules`도 커밋하지 않는다.
+
 ### 2026-12-22 · 돌파 대치 중1-1 중간 편입 A·S 4회 및 최종회 학습 도우미
 
 - Mac 외장 작업본 `codex/dp11-transfer-study-120-20261222`에서 OpenAI Codex와 GPT-6 Luna가 제작·검산. Supabase와 PDF 스킬을 사용했다. 2026-12-05 판본 네 회차(각 30문항, 150분)를 유지했다. A는 일차방정식 활용까지, S는 정비례·반비례까지다.

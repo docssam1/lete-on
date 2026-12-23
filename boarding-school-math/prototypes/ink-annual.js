@@ -123,6 +123,29 @@
   }
   const prepareAll = (list, defInk, defText) => (Array.isArray(list) ? list : []).map(raw => prepare(raw, defInk, defText)).filter(Boolean);
 
+  // Printed (original) labels: ^x markup and the Unicode superscripts/subscripts become sized tspans. The font fallback of the
+  // Unicode glyphs mixes sizes and weights (2¹⁸, T₁…T₅ looked uneven). A dy shift persists for the text that follows, so each
+  // segment states its offset relative to the previous one and returns to the baseline afterwards.
+  const SUP_CH = {'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−'};
+  const SUB_CH = {'₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9'};
+  function scripted(text, fs) {
+    const segs = [], re = /\^([a-zA-Z0-9]+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)|([₀₁₂₃₄₅₆₇₈₉]+)/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) segs.push([0, text.slice(last, m.index)]);
+      segs.push(m[1] ? [1, m[1]] : m[2] ? [1, Array.from(m[2], c => SUP_CH[c]).join('')] : [-1, Array.from(m[3], c => SUB_CH[c]).join('')]);
+      last = re.lastIndex;
+    }
+    if (last < text.length) segs.push([0, text.slice(last)]);
+    let off = 0;
+    return segs.map(([kind, t]) => {
+      const want = kind === 1 ? -.3 * fs : kind === -1 ? .22 * fs : 0, dy = want - off;
+      off = want;
+      const attrs = (dy ? ' dy="' + r2(dy) + '"' : '') + (kind ? ' font-size="' + r2(.7 * fs) + '"' : '');
+      return attrs ? '<tspan' + attrs + '>' + esc(t) + '</tspan>' : esc(t);
+    }).join('');
+  }
+
   // Given values are printed as a single run. Keep the mathematical centre
   // at the author's anchor so that the pen can circle it on a later step.
   function printLabel(shape, parts, half) {
@@ -133,7 +156,7 @@
     const em = Math.min(size + (size < 16 ? 1.5 : 1), half * 2 / units);
     const run = (s, cx, cy, fs) => '<text x="' + r2(cx) + '" y="' + r2(cy) + '" font-size="' + r2(fs) +
       '" dominant-baseline="central"' + (/^[a-zA-Z]$/.test(s) ? ' font-style="italic"' : '') + '>' +
-      esc(s).replace(/\^([a-zA-Z0-9]+)/g, '<tspan dy="-.42em" font-size="70%">$1</tspan>') + '</text>';
+      scripted(s, fs) + '</text>';
     let cursor = x - em * units / 2;
     let out = '<g class="ink-printed-label" text-anchor="middle" fill="' + esc(color) +
       '" font-family="Times New Roman, Times, serif" font-weight="400">';

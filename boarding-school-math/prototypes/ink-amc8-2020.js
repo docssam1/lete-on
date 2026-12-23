@@ -371,8 +371,8 @@ for(i=0;i<=6;i++){base.push(P('M'+gx(5*i)+' 16 L'+gx(5*i)+' 160',GR,'none',1));
 base.push(P('M60 16 L60 160 L360 160',INK,'none',2));
 base.push(P(path([[0,0],[6,1.3],[9,1.3],[16,3.2],[19,3.2],[26,5.2],[28,5.2],[30,6]]),BLU,'none',2.5));
 base.push(P(path([[2,0],[5.5,3.7],[8,3.7],[10,6]]),RED,'none',2.5));
-base.push(T(300,100,['메이','Maya','玛雅'],13,BLU));
-base.push(T(195,24,['나오미','Naomi','娜奥米'],13,RED));
+base.push(T(285,100,['메이','Maya','玛雅'],13,BLU));
+base.push(T(185,24,['나오미','Naomi','娜奥米'],13,RED));
 base.push(T(385,167,['분','min','分钟'],11));
 base.push(T(34,12,['마일','mi','英里'],11));
 A(11,{prompt:['같은 6마일을 간 두 사람의 평균 속력 차는?','Two trips of 6 miles: how far apart are the average speeds?','两人都走了6英里，平均速度相差多少？'],
@@ -419,8 +419,7 @@ steps:[
 (function(){
 var base=[],i,col=['#8fcf8f','#b79ae0','#f4b36a'];
 for(i=0;i<36;i++){base.push(R(34+12*i,30,12,22,'#56606a',i<6?col[0]:(i<24?col[1]:col[2]),1));}
-base.push(T(70,18,['초록','green','绿'],12));base.push(T(214,18,['보라','purple','紫'],12));base.push(T(394,18,['주황','orange','橙'],12));
-base.push(T(70,41,'6',14));base.push(T(214,41,'18',14));base.push(T(394,41,'12',14));
+base.push(T(70,18,['초록 6','green 6','绿 6'],12));base.push(T(214,18,['보라 18','purple 18','紫 18'],12));base.push(T(394,18,['주황 12','orange 12','橙 12'],12));
 var s2=[];
 for(i=0;i<5;i++){s2.push(R(50+80*i,92,80,24,i<2?'#56606a':'#6b4fb0',i<2?'#cfe8cf':'#d9c9f2',2));s2.push(T(90+80*i,104,'9',14));}
 s2.push(P('M50 88 L50 85 L210 85 L210 88',INK,'none',2));s2.push(T(130,78,'40%',12));
@@ -442,7 +441,7 @@ steps:[
 (function(){
 var v=[8700,3800,5000,2850,6400,7500,4100,1400,2600,1500,2600,7100,4050,7500,7000,8100,1900,1600,5800,5750];
 var base=[],i,k=0.015;
-for(i=1;i<=4;i++){base.push(P('M58 '+(160-2000*i*k)+' L322 '+(160-2000*i*k),GR,'none',1));base.push(T(36,160-2000*i*k,''+(2000*i),9));}
+for(i=1;i<=4;i++){base.push(P('M58 '+(160-2000*i*k)+' L322 '+(160-2000*i*k),GR,'none',1));base.push(T(36,160-2000*i*k,''+(2000*i),10));}
 for(i=0;i<20;i++){base.push(R(60+13*i,160-v[i]*k,12,v[i]*k,'#5b5fb5','#aeb0ea',1));}
 base.push(P('M58 20 L58 160 L322 160',INK,'none',2));
 base.push(P(dash(58,160-4762.5*k,322,160-4762.5*k,33),'#333','none',2));
@@ -688,7 +687,7 @@ steps:[
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       base.push(['r', 30 + 20 * c, 152 - 20 * r, 20, 20, LINE, ((c + r) % 2 === 0) ? '#b9bdf0' : '#ffffff', 1]);
     }
-    base.push(T(134, 166, 'P', 9));
+    base.push(T(136.5, 165, 'P', 10));
     base.push(T(160, 22, 'Q', 11));
     function n(c, r, v) { return T(cx(c), cy(r) + 1, String(v), 11); }
     var s1 = [

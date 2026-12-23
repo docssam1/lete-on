@@ -755,7 +755,7 @@ AI.add(2026,21,{prompt:['3번 움직인 거미가 바깥 점에 있을 확률','
 function nx(i){return 24+(i-1)*18.7;}
 var base=[],m1=[],m2=[],m3=[],i,gi,j;
 base.push(P('M12 34 L488 34',L1,'none',1));
-for(i=1;i<=25;i++){base.push(C(nx(i),34,8,D,'#fff',1.5));base.push(T(nx(i),34,String(i),9));}
+for(i=1;i<=25;i++){base.push(C(nx(i),34,8,D,'#fff',1.5));base.push(T(nx(i),34,String(i),9.7));}
 var cols=[B1,R1,G1,O1,V1];
 var groups=[[1,2,3,10,11],[4,5,6,12,13],[7,8,9,14,15],[16,17,18,19,20],[21,22,23,24,25]];
 // step1

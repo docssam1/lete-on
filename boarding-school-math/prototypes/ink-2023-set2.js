@@ -31,7 +31,7 @@
   const CS = 20, GL = 15, GT = 6, targets = [39, 19, 23, 47];
   const cc = n => [GL + (cells[n - 1][0] + .5) * CS, GT + (cells[n - 1][1] + .5) * CS];
   const bx = i => 218 + 72 * i;
-  const num = (n, color) => { const [x, y] = cc(n); return txt(x, y + 4, String(n), 10, color); };
+  const num = (n, color) => { const [x, y] = cc(n); return txt(x, y + 4.5, String(n), 12, color); };
   function spiralBase(l) {
     let h = '';
     for (let i = 1; i <= 49; i++) {
