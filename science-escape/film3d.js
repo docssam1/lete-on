@@ -1,7 +1,8 @@
 // 이야기 애니메이션 연출: 장면마다 카메라 · 걸음 · 표정 · 소품. 무대와 인물은 sun3d.js가 만들어 넘겨준다. 대사는 talk.js의 s1~s7(녹음과 같은 글)
-import { bookScenes } from "./film-book3d.js?v=6";
-import { moonScenes } from "./film-moon3d.js?v=6";
-import { lensScenes } from "./film-lens3d.js?v=6";
+import { bookScenes } from "./film-book3d.js?v=7";
+import { moonScenes } from "./film-moon3d.js?v=7";
+import { fallScenes } from "./film-fall3d.js?v=7";
+import { lensScenes } from "./film-lens3d.js?v=7";
 export function createFilm(k) {
   const { THREE, scene, hero, pal, teacher, glow, glowMap, tween, wait, shot, seat, stand2, clamp, ease, mix } = k, PI = Math.PI, HY = 2.45 * 0.56, LOCK = [0.86, 1.62, -4.34];
   const card = (w, h, draw, size) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); s.renderOrder = 20; s.visible = false; s.userData.size = [size * w / h, size]; scene.add(s); return s; };
@@ -39,6 +40,6 @@ export function createFilm(k) {
     async ready() { shot({ t: [0.6, 2.15, -3.6], d: [-0.4, 0.08, 1], w: 6, h: 5 }, 0); shot({ t: [0.6, 2.2, -3.6], d: [0.12, 0.09, 1], w: 5.7, h: 4.8 }, 5, true); hero.setMood("happy"); hero.play("jump"); await wait(0.9); pal.setMood("happy"); pal.play("jump"); await wait(0.9); hero.play("jump"); await wait(0.8); },
     async out() { await fade(1, 0, 0.45); k.dark(); k.setHeat(0); }
   };
-  const front = k.book ? bookScenes : k.kind.endsWith("2") ? lensScenes : k.kind.endsWith("3") ? moonScenes : null; if (front) Object.assign(scenes, front(k, { hero, teacher, pal, mood, go, face, pop, marks, bubble, fade, HY, hot: (v) => { hotCar = v; } }));
+  const front = k.book ? bookScenes : k.kind.endsWith("2") ? lensScenes : k.kind.endsWith("3") ? moonScenes : k.kind.endsWith("4") ? fallScenes : null; if (front) Object.assign(scenes, front(k, { hero, teacher, pal, mood, go, face, pop, marks, bubble, fade, HY, hot: (v) => { hotCar = v; } }));
   return { scenes, reset, tick, smoke: (v) => { hotCar = v; } };
 }

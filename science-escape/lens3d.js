@@ -1,5 +1,5 @@
 // 2번 미션의 실험 도구: 위에서 본 렌즈 셋 · 물이 든 병과 어항 · 가림막 · 옆에서 본 물통. 자리와 빛은 sun3d.js가 정한다.
-import { LAMP, TANK } from "./optics.js?v=6";
+import { LAMP, TANK } from "./optics.js?v=7";
 const PI = Math.PI;
 export function buildLens({ THREE, add, gloss, tex, rbox, M, H = 0.95 }) {
   const V2 = (l) => l.map((p) => new THREE.Vector2(...p)), clear = (color, opacity) => new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false });

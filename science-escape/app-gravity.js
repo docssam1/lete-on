@@ -1,6 +1,6 @@
 // 3번 미션의 실험(무게 맞추기 · 질량과 무게 · 달에서 공치기)과 저울 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h).
-import * as G from "./gravity.js?v=6";
-import { placePic, tiltPic } from "./draw-gravity.js?v=6";
+import * as G from "./gravity.js?v=7";
+import { placePic, tiltPic } from "./draw-gravity.js?v=7";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), P = G.PLACES;
 export function gravityLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h;
@@ -81,5 +81,6 @@ export function gravityLabs(h) {
     say("m5"); quest([`이번 자물쇠는 <b>${q.goal} N</b>이에요. 3 kg 추 하나가 달에서는 5 N이에요.`, `장소를 고르고 추를 걸어 <b>${q.goal} N</b>을 만들어요.`, `이번 자물쇠는 <b>${q.goal} N</b>이에요. 달에서 12 kg 추는 20 N, 3 kg 추는 5 N이에요. <b>가장 적은 추</b>로 맞춰요.`][lv]);
     const w = await scaleLab(L, { ...q, head: rail(3, memo), hero }); if (!ok()) return false; memo[3] = `${w} N`; await say("m6"); return ok();
   }
-  return { teach, list, one, steps, hangLock: (L) => L.hangLock() };
+  const why = () => `<div class="why-two"><figure>${placePic("earth")}<figcaption>지구 120 N</figcaption></figure><figure>${placePic("moon")}<figcaption>달 20 N</figcaption></figure></div>`;
+  return { teach, list, one, steps, why };
 }

@@ -1,6 +1,7 @@
 // 문제와 빛 계산을 다른 길로 다시 확인한다: node science-escape/check.mjs
 import * as O from "./optics.js";
 import * as G from "./gravity.js";
+import * as F from "./fall.js";
 let bad = 0, n = 0; const no = (...a) => { bad++; if (bad < 12) console.log("문제", ...a); };
 // 1. 반사: 들어온 각 = 나간 각(거울 면의 기울기를 수치로 재서 확인), 오목은 초점에 모이고 볼록은 초점에서 퍼진다
 for (const kind of ["flat", "concave", "convex"]) for (const f of O.FS) for (let y = -1.9; y <= 1.9; y += 0.19) {
@@ -35,4 +36,12 @@ for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 600; s++) {
 }
 for (const p of ["earth", "moon", "jupiter"]) for (let e = 1; e <= 12; e++) { const g0 = 10 * G.PLACES[p].k, v = Math.sqrt(e * 10) * Math.SQRT1_2; let x = 0, y = 0, u = v, t = 0; const dt = 1e-4; while (y >= 0) { x += v * dt; y += u * dt - g0 * dt * dt / 2; u -= g0 * dt; t += dt; } n++; if (Math.abs(x - G.reach(p, e)) > 0.02 * Math.max(1, G.reach(p, e) / 10) || Math.abs(t - G.airtime(p, e)) > 0.01) no("공이 간 거리", p, e, x, G.reach(p, e)); }
 for (const g of [55, 65, 70, 75, 85]) { let best = 99; for (let b = 0; b <= 5; b++) for (let k = 0; k <= 10; k++) if (20 * b + 5 * k === g) best = Math.min(best, b + k); n++; if (best !== G.fewest(g, ["moon"], true)) no("자물쇠 추", g, best); }
+// 7. 무중력: 눈금 = 질량 × (10 + 빨라지는 정도), 답이 하나뿐(또는 가장 적은 추), 지구 둘레의 길은 끌어당기는 힘을 조금씩 더해 다시 날려 본다
+for (const [k, m] of Object.entries(F.MOVES)) { n++; if (m.per !== 3 * (10 + m.a)) no("움직이는 저울", k); }
+for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 600; s++) {
+  const q = F.liftPuzzle(lv, O.rng(s * 17 + lv)); n++; if (F.reads(q.answer.move, q.answer.n) !== q.goal || q.goal > F.MAX) no("승강기 답", q); if (lv === 0 && (F.reads(q.move, q.n) === q.goal || F.FOUR.filter((m) => F.reads(m, q.n) === q.goal).length !== 1)) no("움직임 답이 하나가 아님", q); if (lv === 1 && Array.from({ length: 10 }, (_, i) => i).filter((k) => F.reads(q.move, k) === q.goal).length !== 1) no("추 답", q); if (lv === 2) { let best = 99; for (const m of F.FOUR) for (let k = 1; k <= 9; k++) if (F.reads(m, k) === q.goal) best = Math.min(best, k); if (best !== q.need) no("가장 적은 추", q, best); }
+  for (const z of F.boxQuiz(lv, 5, O.rng(s))) { n++; if (z.type === "see" && (z.a === "float") !== ["drop", "toss"].includes(z.state)) no("상자 속", z); if (z.type === "guess" && (z.list.length !== 3 || new Set(z.list).size !== 3 || !z.list.includes(z.a))) no("상자 맞히기", z); if (z.type === "story" && (!F.feelsOf(z.a).includes(z.a) || F.feelsOf(z.a).includes("zero") && F.feelsOf(z.a).includes("less"))) no("이야기 보기", z); }
+  const w = F.orbitPuzzle(lv, O.rng(s * 7 + lv)); n++; const good = lv < 2 ? F.SPEEDS.filter((v) => F.flight(w.lane, v).type === "round") : F.LANES.map((l, i) => [F.flight(l, w.v).type, i]).filter((x) => x[0] === "round").map((x) => x[1]); if (good.length !== 1 || good[0] !== w.answer || w.start === w.answer) no("둘레 돌기 답", w, good);
+}
+for (const lane of F.LANES) for (const v of F.SPEEDS) { const f = F.flight(lane, v), mu = F.MU / F.RE ** 3; let x = 0, y = f.r, u = v / F.RE, w = 0, low = 9, far = 0, hit = false, t = 0; const dt = 4, acc = (a, b) => { const d = Math.hypot(a, b) ** 3; return [-mu * a / d, -mu * b / d]; }; let [ax, ay] = acc(x, y), turn = 0, last = Math.atan2(x, y); while (t < 200000 && far < 60 && turn < Math.PI * 2) { u += ax * dt / 2; w += ay * dt / 2; x += u * dt; y += w * dt; [ax, ay] = acc(x, y); u += ax * dt / 2; w += ay * dt / 2; const d = Math.hypot(x, y); low = Math.min(low, d); far = Math.max(far, d); const a = Math.atan2(x, y); let da = a - last; if (da < -Math.PI) da += Math.PI * 2; turn += da; last = a; t += dt; if (d < 1) { hit = true; break; } } n++; const seen = hit ? "fall" : far >= 60 ? "away" : far - low < 0.01 ? "round" : "oval"; if (seen !== f.type) no("길의 모양", lane, v, seen, f.type); if (hit) { const [a, b] = f.at(f.end); if (Math.hypot(a - x, b - y) > 0.02) no("떨어진 자리", lane, v, a - x, b - y); } if (seen === "round" && Math.abs(t / 60 - F.minutes(lane)) > 1.5) no("한 바퀴 시간", lane, t / 60, F.minutes(lane)); }
 console.log(`확인 ${n}개, 틀린 것 ${bad}개 · 자물쇠별 필요한 줄기 ${O.LOCKS.map((l) => O.need(l.goal))}`); process.exit(bad ? 1 : 0);

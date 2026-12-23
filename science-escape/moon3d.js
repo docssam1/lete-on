@@ -1,6 +1,6 @@
 // 3번 미션의 달: 책 모드 「우주인은 천하장사」(짐 상자) · 스토리 모드 「달에서 친 공이 멀리 날아간 이유」(방망이와 공). heap3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k)은 사건이 일어나는 정도다: 책 모드 = 상자를 든 높이, 스토리 모드 = 공이 날아간 만큼. 달에는 공기가 없어 하늘이 까맣고 그림자가 짙다.
-import { globe } from "./gravity3d.js?v=6";
+import { globe } from "./gravity3d.js?v=7";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 let sd = 21; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 우주인: 둥근 헬멧 · 금빛 창 · 통통한 우주복. arms[0] 왼팔 · [1] 오른팔(어깨에서 돈다) */
@@ -12,6 +12,8 @@ export function buildAstro({ THREE, add, gloss, rbox, M }) {
   const legs = [-1, 1].map((s) => { const l = new THREE.Group(); l.position.set(s * 0.27, 0.78, 0); body.add(l); add(l, new THREE.CapsuleGeometry(0.23, 0.34, 10, 24), suit, 0, -0.26, 0); add(l, rbox(0.44, 0.24, 0.64, 0.09), grey, 0, -0.66, 0.08); return l; });
   arms[0].rotation.z = -0.35; arms[1].rotation.z = 0.35; return { g, body, head, arms, legs };
 }
+/** 그림 위에 띄우는 말 상자: 작은 글 한 줄 + 큰 글 한 줄 */
+export const noteMaker = ({ THREE, tex }, home) => (t, sub, c) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, toneMapped: false, map: tex(560, 210, (g, w, h) => { g.lineWidth = 10; g.strokeStyle = "#14171a"; g.fillStyle = c; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 40); g.fill(); g.stroke(); g.fillStyle = "#14171a"; g.textAlign = "center"; g.font = '700 64px "Pretendard Escape", sans-serif'; g.fillText(t, w / 2, 84); g.font = '400 74px "Black Han Sans Escape", "Pretendard Escape", sans-serif'; g.fillText(sub, w / 2, 170); }) })); o.scale.set(2.2, 0.825, 1); o.renderOrder = 20; o.visible = false; home.add(o); return o; };
 export function buildMoon({ THREE, city, add, gloss, glow, tex, rbox, M, story = false }) {
   sd = 21; const V = THREE.Vector3, home = city, box = (w, h, d, m, x, y, z, r = 0.05, p = home) => add(p, rbox(w, h, d, r), m, x, y, z), white = gloss(0xf4f6f8, { roughness: 0.4 }), kit = { THREE, add, gloss, rbox, M };
   /* 까만 하늘 · 별 · 지구 */
@@ -31,7 +33,7 @@ export function buildMoon({ THREE, city, add, gloss, glow, tex, rbox, M, story =
   /* 안쌤 화면: 달에는 우주복 없이 서 있을 수 없어서, 안쌤은 이동 차량의 화면 속에서 말한다 */
   const tv = new THREE.Group(); home.add(tv); { box(2.5, 3.75, 0.24, M.steel(0x39444c), 0, 2.28, -0.2, 0.16, tv); add(tv, new THREE.PlaneGeometry(2.22, 3.46), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 400, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "#bfe9fb"); k.addColorStop(1, "#e9f8ff"); g.fillStyle = k; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(60,140,180,.14)"; g.lineWidth = 2; for (let y = 0; y < h; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }) }), 0, 2.28, -0.07, false).receiveShadow = false; box(2.9, 0.34, 1.2, gloss(0xe2752a), 0, 0.42, -0.35, 0.12, tv); for (const x of [-1.1, 1.1]) for (const z of [-0.9, 0.25]) { const w = add(tv, new THREE.TorusGeometry(0.24, 0.11, 16, 34).rotateY(PI / 2), M.black, x, 0.32, z); void w; add(tv, new THREE.CylinderGeometry(0.17, 0.17, 0.12, 24).rotateZ(PI / 2), M.steel(0xdfe6ea), x, 0.32, z); } add(tv, new THREE.CylinderGeometry(0.03, 0.03, 0.8, 10), M.steel(0xdfe6ea), 0.9, 4.5, -0.2); add(tv, new THREE.SphereGeometry(0.09, 18, 12), gloss(0xff4030, { emissive: 0xff2010, emissiveIntensity: 0.9 }), 0.9, 4.92, -0.2); }
   const face = (x, z, ry = 0) => { tv.visible = x !== null; if (x !== null) { tv.position.set(x, 0, z); tv.rotation.y = ry; } };
-  const A = buildAstro(kit), note = (t, sub, c) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, toneMapped: false, map: tex(560, 210, (g, w, h) => { g.lineWidth = 10; g.strokeStyle = "#14171a"; g.fillStyle = c; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 40); g.fill(); g.stroke(); g.fillStyle = "#14171a"; g.textAlign = "center"; g.font = '700 64px "Pretendard Escape", sans-serif'; g.fillText(t, w / 2, 84); g.font = '400 74px "Black Han Sans Escape", "Pretendard Escape", sans-serif'; g.fillText(sub, w / 2, 170); }) })); o.scale.set(2.2, 0.825, 1); o.renderOrder = 20; o.visible = false; home.add(o); return o; };
+  const A = buildAstro(kit), note = noteMaker({ THREE, tex }, home);
   let burn, at, truth, tick = () => {}, views, clear2 = null;
   const light = ({ sun, sky, scene, THREE: T }) => { sun.position.set(-9, 13, 11); sun.target.position.set(0, 0, 0); sun.intensity = 3.3; sun.color.set(0xfffaf0); sky.intensity = 0.42; scene.environmentIntensity = 0.5; scene.background = new T.Color(0x05070f); return 1.02; };
   if (!story) {
