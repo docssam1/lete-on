@@ -202,3 +202,10 @@
   .pa-table td::before { content: attr(data-l); display: block; font-size: 11px; color: #777; }
 }
 .fd-print-sheet .ij-page { break-after: page; } .fd-print-sheet .ij-page:last-child { break-after: auto; }
+
+/* ▼ 밝은 결(REDESIGN-20261223 3단계) — 어두운 판(시계·모의 띠)은 남색으로, 바탕 위 글자는 진하게 */
+.mk-clock, .ct-mock { background: #141B5D; }
+.mk-clock small { color: #C9D2F2; }
+.ct-mock small { color: #D6DDF5; }
+.im-h { color: var(--ink); }
+.ct-mock i { background: #2F6B2C; }
