@@ -8,7 +8,10 @@ import importlib.util
 spec = importlib.util.spec_from_file_location("dv", os.path.join(HERE, "../../scripts/omnivoice-docssam.py")); dv = importlib.util.module_from_spec(spec); spec.loader.exec_module(dv)
 REF = "수학 마법 나라에 오신 걸 환영합니다. 이곳에서 아이들은 수를 마법처럼 다루는 법을 배웁니다."
 k, n = map(int, sys.argv[1].split("/")); out = "part"; os.makedirs(out, exist_ok=True)
-todo = json.load(open(os.path.join(HERE, "lines.json"), encoding="utf-8"))[k::n]
+old = os.path.join(HERE, "raw", "report.json"); old = json.load(open(old, encoding="utf-8")) if os.path.exists(old) else {}
+# 이미 녹음한 대사(글이 같은 것)는 건너뛴다
+todo = [x for x in json.load(open(os.path.join(HERE, "lines.json"), encoding="utf-8")) if old.get(x["id"], {}).get("say") != x["say"]][k::n]
+if not todo: print("만들 것 없음"); sys.exit(0)
 import torch
 from omnivoice import OmniVoice
 model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32); model.load_asr_model(model_name="openai/whisper-large-v3-turbo", device="cpu")

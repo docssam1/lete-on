@@ -4,7 +4,7 @@ name: OmniVoice — 연산방탈출
 on:
   workflow_dispatch:
   push:
-    paths: ['number-escape/voice/lines.json', '.github/workflows/omnivoice-escape.yml']
+    paths: ['number-escape/voice/lines.json']
 permissions: { contents: read }
 concurrency: { group: omnivoice-escape, cancel-in-progress: true }
 jobs:
