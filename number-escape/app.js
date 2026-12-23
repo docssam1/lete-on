@@ -41,17 +41,19 @@ let lab = null, onTap = () => {}, view = 0;
 const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
 const chHtml = (kind, mood = "") => `<div class="ch"><img src="./assets/ch-${kind}${mood ? "-" + mood : ""}.webp" alt=""></div>`;
 async function getLab() { if (lab) return lab; try { await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=1"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
-function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; pts.forEach(([x, y], i) => { tags[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -16%)`; }); }
+function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4; pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * 0.16, H - h - 4)}px) translate(-50%, 0)`; }); }
 function show(html) { view++; talk.stop(); onKey = null; onTap = () => {}; clearInterval(clock); app.innerHTML = html; scrollTo(0, 0); return view; }
 
 /* 숫자판 */
 let onKey = null, clock = 0;
 addEventListener("keydown", (e) => { if (!onKey || dialog.open) return; if (/^\d$/.test(e.key)) onKey(e.key); else if (e.key === "Backspace") onKey("del"); else if (e.key === "Enter" && !e.target.closest?.("button, a")) { e.preventDefault(); onKey("ok"); } });
 const padHtml = '<div class="pad" role="group" aria-label="숫자판">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("") + '<button type="button" class="k-del" data-k="del">지우기</button><button type="button" data-k="0">0</button><button type="button" class="k-ok" data-k="ok">확인</button></div>';
+/* 답이 1~5뿐인 물음은 숫자를 누르면 바로 답이 된다(자판 두 줄이 화면 아래로 잘렸다) */
+const fewHtml = '<div class="pad is-few" role="group" aria-label="숫자 고르기">' + [1, 2, 3, 4, 5].map((n) => `<button type="button" data-k="${n}" data-go>${n}</button>`).join("") + "</div>";
 function pad(root, slot, done) {
   let v = ""; const draw = () => { slot.textContent = v; };
   onKey = (k) => { if (slot.dataset.lock) return; slot.classList.remove("is-no"); if (k === "ok") { if (v) done(Number(v)); return; } snd.tap(); v = k === "del" ? v.slice(0, -1) : (v + k).slice(0, 5); draw(); };
-  $(".pad", root).addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) onKey?.(b.dataset.k); });
+  $(".pad", root).addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (!b) return; onKey?.(b.dataset.k); if ("go" in b.dataset) onKey?.("ok"); });
   return { clear() { v = ""; draw(); }, wrong() { void slot.offsetWidth; slot.classList.add("is-no"); v = ""; setTimeout(() => { if (!v && !slot.dataset.lock) draw(); }, 350); } };
 }
 
@@ -70,7 +72,7 @@ function frame(step, side = "", { title = M.title, nav = [["#/learn", "튜토리
 const QUEST = '<p class="quest" id="quest" data-main="1">한 번에 한 상자에서 다른 한 상자로 옮길 때, <b>최소 몇 번</b>이면 모두 같아질까요?</p>';
 
 /* 물음 하나: 맞을 때까지 숫자판. 두 번째 틀리면 onMiss가 도와준다 */
-function askNum(p, html, right, no, { hero, onMiss } = {}) { return new Promise((ok) => { p.innerHTML = `${html}<p class="note" role="status"></p>${padHtml}`; if (innerWidth < 600) { const over = $(".pad", p).getBoundingClientRect().bottom + 14 - innerHeight; scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); } const slot = $(".slot", p), note = $(".note", p); let miss = 0; const keys = pad(p, slot, async (v) => { if (v !== right) { miss++; snd.no(); hero("oops", "shake"); note.className = "note is-no"; note.textContent = typeof no === "function" ? no(v, miss) : no; if (onMiss) { slot.dataset.lock = "1"; await onMiss(v, miss); delete slot.dataset.lock; } keys.wrong(); return; } snd.ok(); hero("happy", "jump"); slot.dataset.lock = "1"; slot.classList.add("is-ok"); onKey = null; const at = view; await later(600); if (at === view) ok(miss); }); }); }
+function askNum(p, html, right, no, { hero, onMiss, few } = {}) { return new Promise((ok) => { p.innerHTML = `${html}<p class="note" role="status"></p>${few ? fewHtml : padHtml}`; if (innerWidth < 600) { const over = $(".pad", p).getBoundingClientRect().bottom + 14 - innerHeight; scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); } const slot = $(".slot", p), note = $(".note", p); let miss = 0; const keys = pad(p, slot, async (v) => { if (v !== right) { miss++; snd.no(); hero("oops", "shake"); note.className = "note is-no"; note.textContent = typeof no === "function" ? no(v, miss) : no; if (onMiss) { slot.dataset.lock = "1"; await onMiss(v, miss); delete slot.dataset.lock; } keys.wrong(); return; } snd.ok(); hero("happy", "jump"); slot.dataset.lock = "1"; slot.classList.add("is-ok"); onKey = null; const at = view; await later(600); if (at === view) ok(miss); }); }); }
 const tapNext = (p, label, html = "") => new Promise((ok) => { p.innerHTML = `${html}<button type="button" class="btn is-main" data-n>${label}</button>`; const go = () => { onKey = null; ok(); }; $("[data-n]", p).onclick = go; onKey = (k) => k === "ok" && go(); });
 const labels = (list, sub = []) => { const t = $(".tags"); t.innerHTML = list.map((v, i) => `<span class="tag">${`<b>${NAMES[i]}</b> ${v}개`}${sub[i] ? `<small>${sub[i]}</small>` : ""}</span>`).join(""); lab?.tags?.(); };
 const speakIn = () => (t) => { const id = TALK[t] ? t : ""; $("#say").textContent = id ? TALK[id] : t; const qs = $("#quest"); if (qs?.dataset.main) qs.hidden = t === "p0"; if (id) return talk.play(id); talk.stop(); return Promise.resolve(); };
@@ -107,8 +109,8 @@ const railHtml = (k, memo) => `<ol class="rail">${RAIL.map((t, i) => `<li class=
 /** 다섯째 단계: 최소 몇 번인지 답하고, 한 번에 상자 두 개만 바뀐다는 까닭까지 확인한다 */
 async function askMin(boxes, log, { say, hero, memo = [], ask2 = true, redo, next, label }) {
   const s = solve(boxes), p = $("#panel"), at = view, head = `${railHtml(4, memo)}<div class="paper">${logTable(boxes, log)}</div>`; p.dataset.keep = ""; say("m1");
-  await askNum(p, `${head}<p class="asked">최소 <span class="slot"></span>번</p>`, s.min, (v) => (v > s.min ? "더 적게도 돼요. 남는 상자에서 모자란 만큼 딱 맞게 옮겨 봐요." : `한 번 옮기면 상자 두 개만 바뀌어요. 처음에 ${s.target}개가 아닌 상자는 ${boxes.filter((x) => x !== s.target).length}개였어요.`), { hero }); if (at !== view) return;
-  if (ask2) { say("m2"); await askNum(p, `${head}<p class="asked">한 번에 상자 <span class="slot"></span>개</p>`, 2, "꺼낸 상자 하나, 넣은 상자 하나를 세어 봐요.", { hero }); if (at !== view) return; }
+  await askNum(p, `${head}<p class="asked">최소 <span class="slot"></span>번</p>`, s.min, (v) => (v > s.min ? "더 적게도 돼요. 남는 상자에서 모자란 만큼 딱 맞게 옮겨 봐요." : `한 번 옮기면 상자 두 개만 바뀌어요. 처음에 ${s.target}개가 아닌 상자는 ${boxes.filter((x) => x !== s.target).length}개였어요.`), { hero, few: true }); if (at !== view) return;
+  if (ask2) { say("m2"); await askNum(p, `${head}<p class="asked">한 번에 상자 <span class="slot"></span>개</p>`, 2, "꺼낸 상자 하나, 넣은 상자 하나를 세어 봐요.", { hero, few: true }); if (at !== view) return; }
   say(whyMin(boxes)); const over = log.length > s.min; await tapNext(p, over ? "최소 횟수로 다시 옮기기" : label, head); if (at !== view) return; if (over) redo(); else next();
 }
 
