@@ -5,7 +5,9 @@ export const ROOMS = [
   { id: "earth", name: "지구와 생명", friend: "sprout", pal: "새싹이", missions: ["1월의 해가 7월보다 조금 큰 이유", "보름달이 붉게 변한 밤", "나침반이 가리키는 북쪽이 움직인다", "높은 산에서 얼굴이 더 빨리 타는 이유", "반바지를 입은 호주의 산타", "산꼭대기에만 눈이 남아 있는 이유", "산을 넘어온 바람이 뜨거워진 이유", "여름밤 풀숲에서 깜빡이는 불빛", "딸기 씨가 겉에 붙어 있는 이유", "한 자루에 여러 색 알이 박힌 옥수수"] }
 ];
 /** 열려 있는 미션 수(방마다) */
-export const OPEN = { energy: 4 };
+export const OPEN = { energy: 4, matter: 1, earth: 0 };
+/** 미션 번호는 방마다 열씩: 에너지 1~10 · 물질 11~20 · 지구와 생명 21~30. 화면에는 방 안의 차례(1~10)로 보인다 */
+export const roomOf = (m) => ROOMS[Math.floor((m - 1) / 10)] || ROOMS[0], noOf = (m) => ((m - 1) % 10) + 1, opened = (id) => Array.from({ length: OPEN[id] || 0 }, (_, i) => ROOMS.findIndex((r) => r.id === id) * 10 + i + 1), ALL = () => ROOMS.flatMap((r) => opened(r.id));
 const G = {
   1: [
     { id: "bounce", name: "빛 튕기기", note: "거울을 돌려 빛을 보내요", trick: "빛은 곧게 가다가 거울을 만나면 튕겨요." },
@@ -26,6 +28,11 @@ const G = {
     { id: "lift", name: "승강기 저울", note: "움직이면 눈금이 바뀌어요", trick: "홱 올라가는지, 홱 내려가는지 먼저 봐요." },
     { id: "float", name: "떨어지는 상자", note: "안에서는 무엇이 보일까요", trick: "상자와 물건이 함께 떨어지는지 봐요." },
     { id: "orbit", name: "지구 둘레 돌기", note: "빠르기를 맞춰 빙빙", trick: "느리면 떨어지고, 너무 빠르면 날아가요." }
+  ],
+  11: [
+    { id: "boil", name: "불 조절하기", note: "굳는 온도가 달라요", trick: "낮은 온도에서 굳는 것부터 떠올려요." },
+    { id: "egg", name: "달걀 시계", note: "시간을 맞춰 익혀요", trick: "흰자가 먼저, 안쪽 노른자가 나중에 뜨거워져요." },
+    { id: "slice", name: "달걀 속 맞히기", note: "자른 모습을 보고 맞혀요", trick: "흰자와 노른자가 단단한지 하나씩 봐요." }
   ]
 };
 export const gamesOf = (m) => G[m] || G[1], gameById = (id) => Object.values(G).flat().find((g) => g.id === id) || null, missionOf = (id) => Number(Object.keys(G).find((m) => G[m].some((g) => g.id === id)) || 1);
