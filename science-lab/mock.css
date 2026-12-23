@@ -104,3 +104,65 @@
   /* 빈 양식이라 칸 안의 회색 예시 글(4학년 2반 등)은 인쇄하지 않는다 */
   .mk-print-form ::placeholder { color: transparent !important; }
 }
+
+/* 발명대회 대회 날 모의(면담 심사) — invent-mock.js */
+.im-page { --mk-green: #5a3d8f; --mk-green-2: #6f4fab; }
+.im-page .mk-kicker { color: #5a3d8f; }
+.im-h { margin: 18px 0 8px; font-size: 15px; }
+.im-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 0 0 6px; }
+.im-sets button { display: grid; gap: 3px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); text-align: left; }
+.im-sets b { font-size: 16px; } .im-sets small { color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
+.im-sets button[aria-pressed="true"] { border-color: var(--mk-green); box-shadow: inset 0 0 0 2px var(--mk-green); }
+.im-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.im-check label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 1.5; cursor: pointer; }
+.im-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--mk-green); }
+.im-check input:checked + span { color: var(--ink-3); }
+.im-rules { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: #f4effb; }
+.im-rules h3 { margin: 0 0 6px; font-size: 15px; } .im-rules ul { margin: 0; padding-left: 20px; line-height: 1.7; font-size: 14.5px; }
+.im-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 16px; }
+.im-seat { display: grid; justify-items: center; gap: 2px; padding: 12px 6px 10px; border-radius: 14px; background: #2a2236; color: #fff; text-align: center; transition: transform .25s ease, box-shadow .25s ease; }
+.im-seat .im-face { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #e8d6c2 0 36%, transparent 37%), radial-gradient(circle at 50% 108%, #7c6a9c 0 52%, transparent 53%); margin-bottom: 4px; }
+.im-seat b { font-size: 14px; } .im-seat small { font-size: 11.5px; color: #cbbfe0; line-height: 1.35; }
+.im-seat.on { background: #5a3d8f; transform: translateY(-3px); box-shadow: 0 8px 22px rgba(90, 61, 143, .4); }
+.im-talk, .im-qa { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.im-page .mk-clock { background: #241d30; }
+.im-page .mk-clock.over b { color: #ffb4a8; }
+.im-cues { padding: 16px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.im-cues ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 17px; font-weight: 700; }
+.im-voice { margin-top: 14px; }
+.im-q { padding: 18px 22px; border-radius: 14px; background: #fffdf6; border: 1px solid var(--line); box-shadow: 0 8px 26px rgba(40, 20, 70, .08); }
+.im-q h2 { margin: 6px 0 10px; font-family: var(--serif); font-size: clamp(20px, 3.4vw, 26px); line-height: 1.4; }
+.im-q .inv-chip { margin-left: 6px; }
+.im-demo { margin: 0 0 8px; padding: 10px 14px; border-radius: 10px; background: #fff4d8; font-size: 14px; line-height: 1.6; }
+.im-rates { display: grid; gap: 8px; margin-top: 10px; }
+.im-rates .mk-btn { justify-content: flex-start; border-radius: 12px; text-align: left; }
+.im-crits { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.im-crit { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.im-crit header { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; }
+.im-crit header span { color: #5a3d8f; font-weight: 800; }
+.im-crit > .mk-small { margin-top: 2px; }
+.im-crit ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.im-crit ul li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14.5px; line-height: 1.5; }
+.im-crit ul small { flex-basis: 100%; padding-left: 52px; color: var(--ink-3); font-size: 12.5px; }
+.im-r { flex: none; min-width: 42px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; }
+.im-r.good { background: #e3f1e0; color: #2f6b3a; } .im-r.soso { background: #fff1cf; color: #8a5a00; } .im-r.not { background: #fbe2df; color: #a33a2e; }
+.inv-mock { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 700; color: #5a3d8f; }
+@media (max-width: 640px) {
+  .im-talk, .im-qa { grid-template-columns: 1fr; }
+  .im-panel { gap: 6px; } .im-seat small { display: none; }
+  .im-crit ul small { padding-left: 0; }
+}
+/* 작품요약서 연습 양식(인쇄 A4 한 장) */
+.im-sum { font-family: var(--serif, serif); color: #111; }
+.im-sum header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 10px; }
+.im-sum header b { font-size: 22pt; } .im-sum header span { font-size: 9pt; color: #555; }
+.im-sum table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11pt; }
+.im-sum th { width: 26mm; text-align: left; padding: 6px 8px; border: 1px solid #999; background: #f3f3f3; }
+.im-sum td { border: 1px solid #999; height: 9mm; } .im-sum td.short { color: #999; font-size: 9pt; padding-left: 8px; }
+.im-sum h3 { margin: 10px 0 2px; font-size: 13pt; } .im-sum .im-hint { margin: 0 0 4px; font-size: 9pt; color: #666; }
+.im-lines i { display: block; height: 9mm; border-bottom: 1px solid #aaa; }
+.im-box { height: 62mm; border: 1px dashed #999; border-radius: 4px; }
+@media print { .fd-print-sheet .im-sum { width: 180mm; margin: 0 auto; } }
+.im-sets button, .im-check label, .im-rules, .im-cues, .im-q, .im-crit { --ink: #1f2a37; --ink-2: #4b5563; --ink-3: #6b7480; --line: #ddd4c2; --card: #fffdf8; color: var(--ink); }
+.im-sets b, .im-cues li, .im-q h2, .im-crit b, .im-rules h3 { color: var(--ink); }
+.im-h { color: #e8e2f3; }

@@ -4,6 +4,7 @@ import { Stage, Player } from './engine.js';
 import { renderReport } from './report.js';
 import { renderObserve } from './observe.js';
 import { renderInvent } from './invent.js';
+import { renderInventMock } from './invent-mock.js';
 import { INVENT_SETS } from './data/invent-sets.js';
 import { OBSERVE_SETS, STAGES } from './data/observe-sets.js';
 import { CONTEST_GUIDE } from './data/contests.js';
@@ -34,6 +35,7 @@ function route() {
   if (/^mock\b/.test(h)) reportOff = renderMock($app, { topbar, footer }).destroy;
   else if (/^field\b/.test(h)) reportOff = renderField($app, h.replace(/^field\/?/, '')).destroy;
   else if (/^contest\//.test(h)) reportOff = renderContest($app, { topbar, footer }, h.split('/')[1] || '').destroy;
+  else if (/^imock\b/.test(h)) reportOff = renderInventMock($app, { topbar, footer }, h.replace(/^imock\/?/, '')).destroy;
   else if (/^invent\b/.test(h)) reportOff = renderInvent($app, { topbar, footer }, h.split('/')[1] || '').destroy;
   else if (/^observe\b/.test(h)) reportOff = renderObserve($app, { topbar, footer }, h.split('/')[1] || '').destroy;
   else if (m && unitById(m[1]) && m[2]) reportOff = renderReport(unitById(m[1]), $app, { topbar, footer, contest: (h.match(/[?&]ct=(\w+)/) || [])[1] || '' }).destroy;

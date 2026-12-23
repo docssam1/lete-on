@@ -37,7 +37,7 @@ export function inventArticle(set) {
       <div class="rp-foot"><span>GFIELD · 발명대회 연습 · 예시 발명 설명서</span><span>그림·글 모두 지필드가 새로 쓴 예시입니다</span></div>
     </article>`;
 }
-function openInventSample(set) {
+export function openInventSample(set) {
   const html = inventArticle(set); if (!html) return null;
   const $m = document.createElement('div'); $m.className = 'sk-modal rp-sample'; $m.setAttribute('role', 'dialog'); $m.setAttribute('aria-label', '예시 발명 설명서');
   $m.innerHTML = `<div class="sk-box rp-sample-box">
@@ -96,7 +96,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
       <div class="inv-talk-grid">
         <div class="inv-clock"><b data-clock>3:00</b><div><button type="button" data-clock-go>▶ 3분 시작</button><button type="button" data-clock-reset>처음으로</button></div><small>순서대로 한두 문장씩. 3분을 넘기지 않아요.</small></div>
         <ol class="inv-cues">${X.talk.map(([k, v]) => `<li><b>${esc(k)}</b><details><summary>예시 문장 보기</summary><p>${esc(v)}</p></details></li>`).join('')}</ol>
-        <div class="inv-q"><button type="button" data-q>🎤 심사위원 질문 뽑기</button><p data-q-text>질문을 뽑아 내 설명서를 보며 소리 내어 답해 봐요.</p></div>
+        <div class="inv-q"><button type="button" data-q>🎤 심사위원 질문 뽑기</button><p data-q-text>질문을 뽑아 내 설명서를 보며 소리 내어 답해 봐요.</p><a class="inv-mock" href="#/imock?set=${S.id}">⏱ 대회 날 모의로 — 면담 심사 해 보기</a></div>
       </div>
     </section>` : ''}
   </main>${footer()}`;

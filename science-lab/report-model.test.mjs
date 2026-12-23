@@ -312,3 +312,23 @@ test('발명 세트 공통: 세트마다 기법 8가지 설계·불편한 장면
   }
   const door = INVENT_SETS.find((s) => s.id === 'invent-door'); assert.match(door.mod.TEST.how, /진짜 손가락은 절대/); assert.match(door.lead, /진짜 손가락은 절대/);
 });
+
+test('발명 대회 날 모의: 질문 목록이 기준 네 가지를 고르게 묻고, 시연 질문이 하나 있으며, 배점이 대회 안내와 같다', async () => {
+  const { INVENT_SETS } = await import('./data/invent-sets.js');
+  const { CONTEST_GUIDE } = await import('./data/contests.js');
+  const { planFor, CRIT } = await import('./invent-mock.js');
+  assert.deepEqual(CRIT.map((c) => parseInt(c.pts, 10)), [35, 30, 20, 15]);
+  assert.equal(CRIT.reduce((a, c) => a + parseInt(c.pts, 10), 0), 100);
+  assert.match(CONTEST_GUIDE.invent.facts.find((f) => f[0] === '심사')[1], /심사위원 3명 — 학생 발표 3분 \+ 질문 10분/);
+  for (const set of INVENT_SETS) for (let r = 0; r < 20; r++) {
+    for (const [qmin, n] of [[10, 8], [5, 4]]) {
+      const P = planFor(set, qmin);
+      assert.equal(P.length, n, `${set.id} ${qmin}분 질문 수`);
+      assert.equal(P.filter((x) => x.demo).length, 1, `${set.id} 시연 질문 하나`);
+      assert.equal(new Set(P.map((x) => x.q)).size, n, `${set.id} 같은 질문 두 번`);
+      assert.deepEqual([...new Set(P.map((x) => x.crit))].sort(), ['c', 'e', 'm', 'p'], `${set.id} 기준 네 가지`);
+      assert.ok(P.every((x) => x.judge >= 0 && x.judge <= 2 && x.q && x.cell), `${set.id} 심사위원·칸`);
+      assert.ok(!(P.some((x) => x.q === '이미 팔고 있는 물건과 무엇이 다른가요?') && P.some((x) => x.cell === 'idea' && x.q !== '이미 팔고 있는 물건과 무엇이 다른가요?')), `${set.id} 다른 점 질문 두 번`);
+    }
+  }
+});
