@@ -27,6 +27,7 @@ on:
       - 'hyper-focus/**'
       - 'math-skill-map/public-recovery.html'
       - 'number-escape/**'
+      - 'science-escape/**'
       - 'number_magic'
       - 'number_magic/**'
       - 'personality/**'
@@ -217,6 +218,12 @@ jobs:
           rm -rf _site/number-escape/voice/raw _site/number-escape/tools
           rm -f _site/number-escape/*.md _site/number-escape/check.mjs _site/number-escape/voice/{ref.mp3,lines.json,make.py,robot.sh,collect.txt}
           test -f _site/number-escape/index.html
+          # 신나는 과학 방탈출(2026-12-23 원장 「올려」) — 같은 기준으로 작업 파일은 빼고. 재질·글꼴은 number-escape 것을 함께 쓴다
+          mkdir -p _site/science-escape
+          cp -R science-escape/. _site/science-escape/
+          rm -rf _site/science-escape/voice/raw _site/science-escape/tools
+          rm -f _site/science-escape/*.md _site/science-escape/check.mjs _site/science-escape/voice/{lines.json,make.py,robot.sh,collect.txt}
+          test -f _site/science-escape/index.html
           cp -R vocab-quiz/. _site/vocab-quiz/
           cp -R world-explorer/. _site/world-explorer/
           cp -R yubin-yujun-store/. _site/yubin-yujun-store/
