@@ -2,6 +2,8 @@
 import * as O from "./optics.js";
 import * as G from "./gravity.js";
 import * as F from "./fall.js";
+import * as P from "./party.js";
+import * as Q from "./quiz.js";
 let bad = 0, n = 0; const no = (...a) => { bad++; if (bad < 12) console.log("문제", ...a); };
 // 1. 반사: 들어온 각 = 나간 각(거울 면의 기울기를 수치로 재서 확인), 오목은 초점에 모이고 볼록은 초점에서 퍼진다
 for (const kind of ["flat", "concave", "convex"]) for (const f of O.FS) for (let y = -1.9; y <= 1.9; y += 0.19) {
@@ -44,4 +46,16 @@ for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 600; s++) {
   const w = F.orbitPuzzle(lv, O.rng(s * 7 + lv)); n++; const good = lv < 2 ? F.SPEEDS.filter((v) => F.flight(w.lane, v).type === "round") : F.LANES.map((l, i) => [F.flight(l, w.v).type, i]).filter((x) => x[0] === "round").map((x) => x[1]); if (good.length !== 1 || good[0] !== w.answer || w.start === w.answer) no("둘레 돌기 답", w, good);
 }
 for (const lane of F.LANES) for (const v of F.SPEEDS) { const f = F.flight(lane, v), mu = F.MU / F.RE ** 3; let x = 0, y = f.r, u = v / F.RE, w = 0, low = 9, far = 0, hit = false, t = 0; const dt = 4, acc = (a, b) => { const d = Math.hypot(a, b) ** 3; return [-mu * a / d, -mu * b / d]; }; let [ax, ay] = acc(x, y), turn = 0, last = Math.atan2(x, y); while (t < 200000 && far < 60 && turn < Math.PI * 2) { u += ax * dt / 2; w += ay * dt / 2; x += u * dt; y += w * dt; [ax, ay] = acc(x, y); u += ax * dt / 2; w += ay * dt / 2; const d = Math.hypot(x, y); low = Math.min(low, d); far = Math.max(far, d); const a = Math.atan2(x, y); let da = a - last; if (da < -Math.PI) da += Math.PI * 2; turn += da; last = a; t += dt; if (d < 1) { hit = true; break; } } n++; const seen = hit ? "fall" : far >= 60 ? "away" : far - low < 0.01 ? "round" : "oval"; if (seen !== f.type) no("길의 모양", lane, v, seen, f.type); if (hit) { const [a, b] = f.at(f.end); if (Math.hypot(a - x, b - y) > 0.02) no("떨어진 자리", lane, v, a - x, b - y); } if (seen === "round" && Math.abs(t / 60 - F.minutes(lane)) > 1.5) no("한 바퀴 시간", lane, t / 60, F.minutes(lane)); }
+// 8. 과학 섬: 문제의 보기 · 추리 문제의 답이 하나뿐인지 글만 읽고 다시 풀기 · 길 · 등대 열쇠 사건 · 저장한 상태에서 같은 수가 나오는지
+for (const z of P.ZONES) { if (Q.ASK[z].length !== 16) no("문제 수", z); for (const [lv, t, a, w, why] of Q.ASK[z]) { n++; if (![0, 1, 2].includes(lv) || w.length !== 3 || new Set([a, ...w]).size !== 4 || !why || /까닭/.test(t + why)) no("탐구 문제", t); } for (let lv = 0; lv < 3; lv++) { const used = []; for (let s = 1; s <= 12; s++) { const q = Q.askOne(z, lv, O.rng(s * 31), used); n++; if (!q.list.includes(q.a) || q.list.length !== 4) no("보기", q); used.push(q.id); } } }
+const WHO = ["번쩍이", "보글이", "새싹이"], SUN = { "서쪽으로 길게": "아침", "북쪽으로 짧게": "한낮", "동쪽으로 길게": "저녁" }, perm = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+for (let s = 1; s <= 900; s++) for (const [k, f] of Object.entries(Q.PUZZLES)) for (const lv of [0, 1]) {
+  const q = f(O.rng(s * 7 + lv), lv); n++; if (!q.list.includes(q.a) || new Set(q.list).size !== q.list.length) no("추리 보기", q);
+  if (k === "truth") { const want = /한 명만/.test(q.t) ? 1 : 2, says = (x, [w, t]) => (/^나는 안/.test(t) ? x !== w : / 안 먹었어/.test(t) || /는 안/.test(t) ? x !== WHO.find((v) => t.startsWith(v)) : x === WHO.find((v) => t.startsWith(v))), fit = WHO.filter((x) => q.clue.filter((c) => says(x, c)).length === want); if (fit.length !== 1 || fit[0] !== q.a) no("참말 문제", q, fit); }
+  if (k === "order") { const at = ["첫째", "둘째", "셋째", "넷째"].findIndex((w) => q.t.includes(w)), fit = perm(q.list).filter((p) => q.clue.every(([, t]) => { const [a, b] = t.match(/(빨강|파랑|노랑|초록) 차/g); return b ? p.indexOf(a) < p.indexOf(b) : /첫째/.test(t) ? p[0] !== a : p.at(-1) !== a; })); if (fit.length !== 1 || fit[0][at] !== q.a) no("차례 문제", q, fit); }
+  if (k === "powder") { const head = q.table[0], fit = q.table.slice(1).filter((r) => q.clue.every(([t, v]) => r[head.findIndex((c) => c && t.startsWith(c.slice(0, 3)))] === v)); if (fit.length !== 1 || fit[0][0] !== q.a) no("가루 문제", q, fit); }
+  if (k === "shadow" && SUN[q.clue[0][1].replace(" 뻗어 있어요.", "")] !== q.a) no("그림자 문제", q);
+}
+for (const v of Object.values(P.NODES)) { n++; if (!v.next.length || v.next.some((x) => !P.NODES[x])) no("길", v); const seen = new Set([v.id]), go = [v.id]; while (go.length) for (const x of P.NODES[go.pop()].next) if (!seen.has(x)) { seen.add(x); go.push(x); } if (seen.size !== Object.keys(P.NODES).length) no("갈 수 없는 칸", v.id); }
+for (let s = 1; s <= 600; s++) { const S = P.newGame({ seed: s }); n++; S.clues = [1, 1, 1]; if (P.fits(S).length !== 1 || P.fits(S)[0].id !== S.case.thief) no("범인이 하나가 아님", s); for (const c of [[1, 1, 0], [1, 0, 1], [0, 1, 1]]) { S.clues = c; if (P.fits(S).length < 2) no("단서 둘로 끝남", s); } const a = P.dice(S)(), T = JSON.parse(JSON.stringify(S)); if (P.again(T, T.step)() !== a || P.dice(T)() !== P.dice(S)() || !P.valid(T)) no("이어서 하기", s); }
 console.log(`확인 ${n}개, 틀린 것 ${bad}개 · 자물쇠별 필요한 줄기 ${O.LOCKS.map((l) => O.need(l.goal))}`); process.exit(bad ? 1 : 0);
