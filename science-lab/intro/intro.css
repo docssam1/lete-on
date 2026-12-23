@@ -1,5 +1,5 @@
 /* 지필드 사이언스 랩 — 광고용 체험 페이지: 촛불 켠 서재 위의 두꺼운 과학 마법서 */
-body.intro { word-break: keep-all; overflow-wrap: anywhere; --gold: #e2b659; --gold2: #f3d48a; --ember: #ff8a3d; --leather: #4a1712; --ink2: #3b2414; --serif: "Nanum Myeongjo", "Noto Serif KR", serif; --sans: "Noto Sans KR", "Pretendard Variable", Pretendard, sans-serif;
+body.intro { word-break: keep-all; overflow-wrap: anywhere; --gold: #e2b659; --gold2: #f3d48a; --ember: #ff8a3d; --leather: #4a1712; --ink2: #3b2414; --serif: "Nanum Myeongjo", "Noto Serif KR", serif; --sans: "Pretendard Variable", Pretendard, sans-serif; --hand: "Gaegu", sans-serif;
   background: radial-gradient(ellipse at 50% 38%, #3a2416 0%, #1c110b 45%, #0b0705 100%) fixed; color: #efe3c8; overflow-x: hidden; }
 .it-embers { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
@@ -71,14 +71,14 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 @keyframes sweep { 0%, 60% { left: -60%; } 100% { left: 130%; } }
 .cv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cv text { font-family: var(--serif); }
-.cv-en { font: 600 5px "Cinzel", serif; letter-spacing: 2.4px; fill: #d9b566; }
-.cv-t1 { font: 700 23px "Cinzel Decorative", "Cinzel", serif; fill: url(#gd); letter-spacing: 3px; }
-.cv-t2 { font: 700 30px "Cinzel Decorative", "Cinzel", serif; fill: url(#gd); letter-spacing: 8px; }
+.cv-en { font: 600 5px var(--serif); letter-spacing: 2.4px; fill: #d9b566; }
+.cv-t1 { font: 700 23px var(--serif); fill: url(#gd); letter-spacing: 3px; }
+.cv-t2 { font: 700 30px var(--serif); fill: url(#gd); letter-spacing: 8px; }
 .cv-sub { font: 700 5.6px var(--serif); fill: #e9cf93; letter-spacing: .8px; }
-.cv-motto { font: 600 4.6px "Cinzel", serif; fill: #c89b4a; letter-spacing: 2.6px; }
+.cv-motto { font: 600 4.6px var(--serif); fill: #c89b4a; letter-spacing: 2.6px; }
 .cv-road { font: 700 5.6px var(--serif); fill: #e9cf93; letter-spacing: 1px; }
-.cv-brand { font: 700 7px "Cinzel", serif; fill: url(#gd); letter-spacing: 3px; }
-.cv .rune { font: 600 4.2px "Cinzel", serif; fill: #d9b566; letter-spacing: .6px; }
+.cv-brand { font: 700 7px var(--serif); fill: url(#gd); letter-spacing: 3px; }
+.cv .rune { font: 600 4.2px var(--serif); fill: #d9b566; letter-spacing: .6px; }
 .cv .r2 .rune { font: 700 3.6px var(--serif); fill: #c89b4a; letter-spacing: .4px; }
 .cv .r1 { transform-origin: 105px 184px; animation: spin 90s linear infinite; }
 .cv .r2 { transform-origin: 105px 184px; animation: spin 60s linear infinite reverse; }
@@ -99,7 +99,7 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 /* ── 양피지 소개 장 ── */
 .ad { padding: 20mm 17mm; background: radial-gradient(ellipse at 20% 15%, rgba(160, 110, 40, .12), transparent 40%), radial-gradient(ellipse at 85% 90%, rgba(120, 70, 20, .16), transparent 45%), radial-gradient(ellipse at 50% 50%, #f7eed8 0%, #efe1bf 68%, #d7bd8a 100%); }
 .ad::after { content: ''; position: absolute; inset: 8mm; border: 1px solid rgba(139, 94, 40, .45); outline: 1px solid rgba(139, 94, 40, .25); outline-offset: 2.5mm; pointer-events: none; }
-.ad-k { margin: 0; color: #8b1e1e; font: 700 11.5pt "Cinzel", var(--serif); letter-spacing: .22em; text-align: center; }
+.ad-k { margin: 0; color: #8b1e1e; font: 700 11.5pt var(--serif); letter-spacing: .22em; text-align: center; }
 .ad h2 { margin: 4mm 0 2mm; font: 800 30pt/1.25 var(--serif); color: #2a170b; text-align: center; } .ad h2 em { font-style: normal; color: #8b1e1e; }
 .orn svg { display: block; width: 60mm; margin: 0 auto 7mm; }
 .drop { font-size: 13.5pt; line-height: 1.75; margin: 0 0 6mm; text-align: left; }
@@ -127,7 +127,7 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 .seal { display: block; width: 36mm; margin: 4mm auto 0; filter: drop-shadow(0 1.5mm 2mm rgba(60, 10, 10, .45)); transform: rotate(-8deg); }
 /* 뒤표지 */
 .bc-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22mm; }
-.bc-k { font: 700 11pt "Cinzel", serif; letter-spacing: .3em; color: var(--gold); margin: 0; }
+.bc-k { font: 700 11pt var(--serif); letter-spacing: .3em; color: var(--gold); margin: 0; }
 .ad-page.back h2 { font: 800 27pt/1.35 var(--serif); margin: 8mm 0 6mm; background: linear-gradient(100deg, #c9953a, #fff2c4, #d9a441); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ad-page.back p { font-size: 12.5pt; line-height: 1.7; color: #e9cf93; }
 .bc-btns { display: flex; gap: 5mm; justify-content: center; margin: 10mm 0 6mm; }
@@ -160,7 +160,7 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 .it-guide.talk .it-char .b { animation: bob .45s ease-in-out infinite alternate; }
 @keyframes bob { to { transform: translateY(-1.5%); } }
 .it-bubble { flex: 0 1 410px; width: min(410px, calc(100vw - 132px)); background: radial-gradient(ellipse at 50% 40%, #fbf3de, #ecdcb4); color: #2a170b; border-radius: 10px; padding: 12px 14px 8px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(139, 94, 40, .45); margin-bottom: 40px; font-family: var(--serif); contain: layout paint style; }
-.it-bubble p { margin: 0; display: flex; align-items: center; font-family: "Gaegu", "Jua", sans-serif; font-size: 21px; line-height: 1.4; min-height: 4.2em; font-weight: 700; }   /* v2 화면의 독쌤 말풍선과 같은 글씨체 */
+.it-bubble p { margin: 0; display: flex; align-items: center; font-family: var(--hand); font-size: 21px; line-height: 1.4; min-height: 4.2em; font-weight: 700; }   /* v2 화면의 독쌤 말풍선과 같은 글씨체 */
 .it-guide-btns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
 .it-guide-btns button { border: 0; background: rgba(139, 94, 40, .15); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: #2a170b; }
 .it-guide-btns .it-demo { display: none; background: #8b1e1e; color: #fff8e8; font-weight: 800; }
@@ -270,7 +270,7 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 .ad-paper-a { display: grid; grid-template-columns: 15mm 1fr; gap: 2mm; align-items: start; margin-top: 1.8mm; }
 .ad-paper-l { font-size: 8.5pt; font-weight: 800; color: #8b1e1e; padding-top: 1mm; }
 .ms { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0; border: 1px solid #b7c9a8; background: #fff; }
-.ms span { aspect-ratio: 1; border-right: 1px solid #d7e3cb; border-bottom: 1px solid #d7e3cb; display: grid; place-items: center; font: 400 10.2pt "Gaegu", "Jua", sans-serif; overflow: hidden; }
+.ms span { aspect-ratio: 1; border-right: 1px solid #d7e3cb; border-bottom: 1px solid #d7e3cb; display: grid; place-items: center; font: 400 10.2pt var(--hand); overflow: hidden; }
 .ms span.e { border-right: 0; } .ms span.b { border-bottom: 0; }
 .ms i { display: block; font-style: normal; color: #4a4a4a; filter: blur(.18px); text-shadow: 0 0 .35px rgba(0, 0, 0, .35); }
 .ms.pencil2 i { color: #2f2f2f; filter: blur(.1px); }
@@ -284,7 +284,7 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 .ad-ph-bar { height: 2.4mm; display: grid; place-items: center; margin: -1.5mm 0 1.5mm; } .ad-ph-bar i { width: 10mm; height: 1.3mm; border-radius: 99mm; background: #2a2a2a; }
 .ad-ph-n { position: absolute; left: 50%; bottom: 1.6mm; transform: translateX(-50%); font-size: 8pt; font-weight: 800; color: #8b1e1e; white-space: nowrap; }
 .ad-ph-h { margin: 0 0 1.6mm; font-weight: 800; font-size: 10pt; color: #1e3a78; } .ad-ph-h .no { display: inline-block; padding: 0 2.2mm; border-radius: 99mm; background: #fdecea; color: #c8321f; font-size: 8.8pt; }
-.ad-ph-t { margin: 0; padding: 2mm 2.4mm; border: 1px solid #DCE4F0; border-radius: 2mm; background: #f7f9fc; font: 400 9.6pt "Gaegu", "Jua", sans-serif; }
+.ad-ph-t { margin: 0; padding: 2mm 2.4mm; border: 1px solid #DCE4F0; border-radius: 2mm; background: #f7f9fc; font: 400 9.6pt var(--hand); }
 .ad-ph-t.small { font-family: var(--sans); font-size: 8.6pt; font-weight: 500; background: #fff; }
 .ad-ph-t mark { background: #ffe58a; padding: 0 .6mm; border-radius: 1mm; }
 .ad-ph-s { margin: 1.6mm 0 0; font-size: 7.8pt; color: #6b5537; } .ad-ph-s.ok { color: #1f7a4d; font-weight: 700; }
@@ -311,3 +311,9 @@ body.intro main, .it-top, .it-guide { position: relative; z-index: 1; }
 /* 바깥 사진을 못 받았을 때(intro.js img-fail) */
 .ad-photo.img-fail img { display: none; }
 .ad-photo.img-fail::before { content: "사진을 불러오지 못했어요"; display: flex; align-items: center; justify-content: center; height: 86mm; font-size: 10pt; color: #6b5537; background: #f3ead8; }
+
+/* 4단계(REDESIGN-20261223): 교재 소개에서 사이언스 랩 대문으로 가는 길 */
+.it-nav a.it-open { color: #2a170b; background: linear-gradient(180deg, var(--gold2), #c9953a); border-radius: 999px; padding: 6px 14px; margin-top: -6px; }
+@media (max-width: 760px) { .it-nav { display: flex; } .it-nav a:not(.it-open) { display: none; } .it-nav a.it-open { font-size: 13px; padding: 5px 11px; margin-top: 0; } }
+@media (max-width: 760px) { .it-nav a.it-open, .it-cta-s { white-space: nowrap; } .it-cta-s { font-size: 13px; padding: 6px 11px; } .it-nav { gap: 8px; } .it-brand span { white-space: nowrap; } }
+@media (max-width: 400px) { .it-brand span b { display: none; } }
