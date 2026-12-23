@@ -317,3 +317,19 @@ html:has(.archive-theme), body:has(.archive-theme) { background: #071011; }
   .arch-card { bottom: calc(2.4% + 112px); }
   .ac-contest { display: none; }
 }
+/* 사이언스 랩 대문(v2)으로 — REDESIGN-20261223 0단계 */
+.arch-home { color: var(--ar-mute); font-size: 13px; padding: 6px 10px; border: 1px solid var(--ar-line); border-radius: 999px; white-space: nowrap; text-decoration: none; margin-right: 8px; }
+.arch-home:hover { color: var(--ar-ink); background: rgba(255, 255, 255, .06); }
+@media (max-width: 640px) { .arch-home { font-size: 12px; padding: 5px 8px; } }
+/* 첫 화면 겹침 — REDESIGN-20261223 0단계: 왼쪽 고르기 단추·넘기기와 오른쪽 분야 단추가 가운데 카드(left 33%, 폭 min(640px, 46vw)) 안으로 들어오지 않게 */
+@media (min-width: 761px) {
+  .arch-pills.arch-contests, .arch-pills.arch-levels { max-width: calc(30% - 16px); flex-wrap: wrap; }
+  .arch-card:not(.front) h3 { visibility: hidden; }
+}
+@media (min-width: 761px) and (max-width: 1599px) {
+  .arch-pills:not(.arch-levels):not(.arch-contests) button:nth-child(n) { margin-right: 0; }
+  .arch-pills:not(.arch-levels):not(.arch-contests) { gap: 10px; }
+}
+@media (min-width: 761px) and (max-width: 1279px) { .arch-ctrl small { display: none; } }
+@media (min-width: 761px) and (max-width: 1099px) { .arch-card { width: 40vw; } }
+@media (max-width: 760px) { .arch-search { flex: 1 1 auto; min-width: 0; } .arch-home { margin-right: 0; } }

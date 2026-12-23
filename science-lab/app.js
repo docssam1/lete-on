@@ -49,6 +49,7 @@ function topbar(backHref) {
   return `<header class="topbar"><div class="wrap">
     <a class="brand" href="#/"><span class="mark">⚗</span>GFIELD<small>/SCIENCE-INQUIRY-LAB</small></a>
     <span class="spacer"></span>
+    <a class="back home-lab" href="./v2/">사이언스 랩</a>
     ${backHref ? `<a class="back" href="${backHref}">← 실험실</a>` : ''}
     <span class="progress-pill">확인 ${done}/${UNITS.length}</span>
   </div></header>`;
@@ -135,7 +136,7 @@ function renderHome() {
   const last = UNITS.map((u) => [u, store.unit(u.id).updatedAt || 0]).filter(([, t]) => t).sort((a, b) => b[1] - a[1])[0]?.[0];
   $app.innerHTML = `<header class="arch-top"><a class="arch-brand" href="#/"><b>GFIELD</b><span>/SCIENCE-INQUIRY-LAB</span></a>
       <label class="arch-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="실험·연습 찾기… (Ctrl+/)" aria-label="실험·연습 찾기" autocomplete="off"></label>
-      <span class="arch-progress">확인 ${done}/${UNITS.length}</span></header>
+      <a class="arch-home" href="./v2/" title="사이언스 랩 첫 화면으로">사이언스 랩</a><span class="arch-progress">확인 ${done}/${UNITS.length}</span></header>
   <main class="archive">
     <div class="arch-track"><section class="arch-stage" aria-label="과학 탐구 실험실 — 실험 카드">
       <div class="arch-bg">${corridorSvg()}<img class="arch-photo" alt="" hidden></div>

@@ -4,7 +4,7 @@ import {photoFigureHtml} from './photo-figure.js';
 // 화면과 교재는 같은 단원 데이터(data/units/*.js)를 쓴다.
 import { towerModel } from './lab-ring-tower.js';
 import { mount3D, LABS, mountLabOf } from './mounts.js';
-import { pageHome } from './home.js?v=16';
+import { pageHome } from './home.js?v=18';
 import { escapeInApp } from './inapp.js';
 import { SEMS, BANK, READY } from './units-index.js';
 import { placeLabel, placeNow } from './curriculum-place.js';
@@ -798,3 +798,6 @@ async function route() {
 }
 addEventListener('hashchange', route);
 route();
+
+// 바깥 사진(위키미디어 공용)을 못 받으면 깨진 그림 대신 안내 칸(REDESIGN-20261223 0단계) — error는 버블링하지 않아 잡는 단계에서 듣는다
+document.addEventListener('error', (e) => { const im = e.target; if (im?.tagName !== 'IMG') return; const f = im.closest('.gallery figure, .ad-photo'); if (f) f.classList.add('img-fail'); }, true);

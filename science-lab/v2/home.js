@@ -132,7 +132,7 @@ export function pageHome($app, store, teacher) {
   $app.innerHTML = `<div class="h">
     <header class="h-top"><div class="h-wrap">
       <a class="h-brand" href="#/"><img src="${A}docssam-A1-mouth-closed.webp" alt="" width="28" height="42"><span>docssam <b>과학 탐구 랩</b></span></a>
-      <nav class="h-nav" aria-label="바로 가기"><a href="#h-labs">실험 수업</a><a href="#h-map">로드맵</a><a href="#h-old">예전 교과서</a><a href="#h-modes">수업 방식</a><a href="#/bank">문제은행</a><a class="h-intro" href="../intro/">교재 소개</a></nav>
+      <nav class="h-nav" aria-label="바로 가기"><a href="#h-labs">실험 수업</a><a href="#h-map">로드맵</a><a href="#h-old">예전 교과서</a><a href="#h-modes">수업 방식</a><a href="#/bank">문제은행</a><a class="h-keep" href="../#/contest/inquiry">대회 준비</a><a class="h-intro" href="../intro/">교재 소개</a></nav>
     </div></header>
 
     <section class="h-hero"><div class="h-wrap h-hero-in">

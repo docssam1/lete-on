@@ -96,11 +96,14 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
   const npcVisible = (n) => { const x = tx + (n.pos[0] / 100) * I.w * s, y = ty + (n.pos[1] / 100) * I.h * s; return x > -80 && y > -80 && x < $v.clientWidth + 80 && y < $v.clientHeight + 160; };
   const npcReset = () => npcs.forEach((n) => { n.pts = PARK.npcs[n.id]?.[kind] || []; n.i = 0; n.dir = 1; n.t = 0; n.tgt = null; n.wait = 1 + Math.random() * 4; n.pos = n.pts[0] || [0, 0]; n.A.setWalking(false); n.A.face(0); putNpc(n); });
   // why: 'near' = 아이들이 묻고 나서 자리 설명(place), 'safe' = 지키는 사람의 안전 한마디, 'tap' = 눌림(아무 줄), 없으면 = 거닐다 가끔(lines + 「한번 가 봐」 go)
+  const hits = (a, b) => { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; };
   const npcSay = (n, why) => {
     const L = n.L, ls = why === 'near' ? L.place || L.near || L.lines : why === 'safe' ? L.near : why === 'tap' ? [...(L.place || []), ...L.lines, ...(L.go || []), ...(L.near || [])] : [...L.lines, ...(L.go || [])];
     if (!ls?.length) return;
     let k = Math.floor(Math.random() * ls.length); if (ls.length > 1 && ls[k] === n.last) k = (k + 1 + Math.floor(Math.random() * (ls.length - 1))) % ls.length;
-    n.last = ls[k]; n.$say.innerHTML = `<b>${esc(L.who)}</b>${esc(ls[k])}`; n.$say.hidden = false; n.el.classList.add('talk'); n.A.wave();
+    n.last = ls[k]; n.$say.innerHTML = `<b>${esc(L.who)}</b>${esc(ls[k])}`; n.$say.hidden = false; n.sayAt = performance.now(); n.el.classList.add('talk'); n.A.wave();
+    // 말풍선이 겹치면 나중 말만 남긴다(2026-12-23 — 첫 장면에서 독쌤 말을 아이들 말풍선이 덮었다)
+    if (!$say.hidden && hits(n.$say, $say)) { clearTimeout(kid.sayT); $say.hidden = true; }
     clearTimeout(n.sayT); n.sayT = setTimeout(() => { n.$say.hidden = true; n.el.classList.remove('talk'); }, 4200);
   };
   // 아이들이 가까이 가면: 지키는 사람은 두 번에 한 번 안전 한마디부터, 그 밖에는 두 아이 중 하나가 묻고(어른께는 높임말) 그 사람이 자리를 알려 준다
@@ -111,7 +114,7 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
     // 두 아이가 말하는 중이면 묻지 않고 대답도 하지 않는다 — 1초 뒤 아직 가까우면 그때 묻는다
     if (!$say.hidden) { n.nearT = 1; return; }
     const who = Math.random() < 0.5 ? '유빈' : '유준', qs = ADULT.has(n.id) ? ['여기는 어떤 곳이에요?', '여기서는 뭘 볼 수 있어요?'] : ['여기는 어떤 곳이야?', '여기서는 뭘 볼 수 있어?'];
-    say([who, qs[Math.floor(Math.random() * qs.length)]]); setTimeout(() => { if (alive) npcSay(n, 'near'); }, 1400);
+    say([who, qs[Math.floor(Math.random() * qs.length)]]); setTimeout(() => { if (!alive) return; clearTimeout(kid.sayT); $say.hidden = true; npcSay(n, 'near'); }, 1400);
   };
   npcs.forEach((n) => n.el.querySelector('.pk-nhit').addEventListener('click', (e) => { e.stopPropagation(); if (moved > 6) return; npcSay(n, 'tap'); }));
   // 지금 화면에 보이는 사람만 골라 말하게(안 보이는 곳에서 말하면 소용없다)
@@ -186,6 +189,10 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
       }
       // 아이들이 가까이(그림 위 160px 안) 오면 그 사람이 한마디 — 자리 설명, 지키는 사람은 안전 한마디와 번갈아(같은 사람은 14초에 한 번)
       for (const n of npcs) { n.nearT -= dt; if (n.nearT <= 0 && px(kid.pos, n.pos) < 160) { n.nearT = 14; meet(n); } }
+      // 걸어가며 말풍선이 겹치면 먼저 나온 쪽을 닫는다(아이들이 말하고 있을 때만 잰다)
+      { const kidOn = !$say.hidden;
+        npcs.forEach((n) => { if (n.$say.hidden || !kidOn || !hits(n.$say, $say)) return;
+          if ((n.sayAt || 0) > (kid.sayAt || 0)) { clearTimeout(kid.sayT); $say.hidden = true; } else { clearTimeout(n.sayT); n.$say.hidden = true; n.el.classList.remove('talk'); } }); }
       talkT -= dt;
       // 그 밖에는 거닐다가 가끔 한 사람만(16~26초에 한 번, 화면에 보이고 걷고 있는 사람). 두 아이가 말하는 동안은 쉰다
       if (talkT < 0 && $say.hidden) { talkT = 16 + Math.random() * 10; const can = npcs.filter((n) => n !== lastTalker && n.$say.hidden && n.wait <= 0 && onScreen(n)); const n = can[Math.floor(Math.random() * can.length)]; if (n) { lastTalker = n; npcSay(n); } }
@@ -196,12 +203,13 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => cast.pause(!es[es.length - 1].isIntersecting)) : null; io?.observe($v);
   const face = (dx, dy = 0) => K3.face(dx, dy);
   const say = (q) => { clearTimeout(kid.sayT); if (!q) { $say.hidden = true; return; }
-    const line = (i) => { $say.innerHTML = `<b>${esc(q[i])}</b>${esc(q[i + 1])}`; $say.hidden = false; $say.style.marginLeft = '0px'; $say.style.setProperty('--tail', '50%');
+    const line = (i) => { $say.innerHTML = `<b>${esc(q[i])}</b>${esc(q[i + 1])}`; $say.hidden = false; kid.sayAt = performance.now(); $say.style.marginLeft = '0px'; $say.style.setProperty('--tail', '50%');
       // 지도 가장자리에서는 말풍선을 안쪽으로 밀고 꼬리만 아이들 쪽에 남긴다(말풍선은 화면에서 --kk배 크기)
       // 말풍선은 아이들 배율(--kk)을 되돌려 늘 같은 크기 → 옮길 거리는 부모(아이들) 단위로 sh/KK, 꼬리는 말풍선 단위(=화면)로 sh
       const r = $say.getBoundingClientRect(), V = $v.getBoundingClientRect();
       const sh = rot ? (r.bottom > V.bottom - 8 ? V.bottom - 8 - r.bottom : r.top < V.top + 8 ? V.top + 8 - r.top : 0) : (r.right > V.right - 8 ? V.right - 8 - r.right : r.left < V.left + 8 ? V.left + 8 - r.left : 0);
-      if (sh) { $say.style.marginLeft = `${sh / KK}px`; $say.style.setProperty('--tail', `calc(50% - ${sh}px)`); } };
+      if (sh) { $say.style.marginLeft = `${sh / KK}px`; $say.style.setProperty('--tail', `calc(50% - ${sh}px)`); }
+      npcs.forEach((n) => { if (!n.$say.hidden && hits(n.$say, $say)) { clearTimeout(n.sayT); n.$say.hidden = true; n.el.classList.remove('talk'); } }); };
     line(0); kid.sayT = setTimeout(() => { if (q.length < 4) { $say.hidden = true; return; } line(2); kid.sayT = setTimeout(() => { $say.hidden = true; }, 2600); }, 2600); };
   // 지도 카메라: 아이들이 화면 가운데(가로·세로 30~70%)를 벗어날 때만, 지수로 부드럽게 따라간다
   const followKid = (dt) => {

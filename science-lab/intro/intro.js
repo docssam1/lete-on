@@ -555,3 +555,6 @@ $('.it-road').innerHTML = road().map((s) => `<div class="rd-sem ${readySems.has(
   const kick = () => { state.said = ''; narrate(); removeEventListener('pointerdown', kick); removeEventListener('keydown', kick); };
   addEventListener('pointerdown', kick, { once: true }); addEventListener('keydown', kick, { once: true });
 })();
+
+// 바깥 사진(위키미디어 공용)을 못 받으면 깨진 그림 대신 안내 칸(REDESIGN-20261223 0단계) — error는 버블링하지 않아 잡는 단계에서 듣는다
+document.addEventListener('error', (e) => { const im = e.target; if (im?.tagName !== 'IMG') return; const f = im.closest('.gallery figure, .ad-photo'); if (f) f.classList.add('img-fail'); }, true);
