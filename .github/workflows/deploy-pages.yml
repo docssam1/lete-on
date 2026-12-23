@@ -26,6 +26,7 @@ on:
       - 'geometry-plus/**'
       - 'hyper-focus/**'
       - 'math-skill-map/public-recovery.html'
+      - 'number-escape/**'
       - 'number_magic'
       - 'number_magic/**'
       - 'personality/**'
@@ -210,6 +211,12 @@ jobs:
             printf '%s\n' '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>팝콘 실험실 · 주소가 옮겨졌어요</title><script>location.replace(location.href.replace("/science-lab/popcorn/","/popcorn/"))</script><p>팝콘 실험실 주소가 옮겨졌어요. <a href="/popcorn/">새 주소로 가기</a></p>' > "_site/science-lab/popcorn/$f"
           done
           test -f _site/science-lab/popcorn/charles-01/current/companion/index.html
+          # 신나는 연산 방탈출(2026-12-23 원장 「공개 주소에 올려」) — 녹음 원본·대본·작업 도구·설계 글은 빼고
+          mkdir -p _site/number-escape
+          cp -R number-escape/. _site/number-escape/
+          rm -rf _site/number-escape/voice/raw _site/number-escape/tools
+          rm -f _site/number-escape/*.md _site/number-escape/check.mjs _site/number-escape/voice/{ref.mp3,lines.json,make.py,robot.sh,collect.txt}
+          test -f _site/number-escape/index.html
           cp -R vocab-quiz/. _site/vocab-quiz/
           cp -R world-explorer/. _site/world-explorer/
           cp -R yubin-yujun-store/. _site/yubin-yujun-store/
