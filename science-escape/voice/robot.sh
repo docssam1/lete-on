@@ -12,6 +12,6 @@ esac
 F="aresample=48000,rubberband=tempo=0.88:pitch=$P:pitchq=quality,highpass=f=140,aecho=$M"
 [ "$k" = a ] || F="$F,tremolo=f=52:d=$([ "$k" = b ] && echo 0.22 || echo 0.42)"
 F="$F,equalizer=f=2600:t=q:w=1.1:g=3,loudnorm=I=-17:TP=-1.5:LRA=9"
-O=${2:-.}; mkdir -p "$O"; PAL=" s6 "; SAM=" $(python3 -c "import json;print(*[x['id'] for x in json.load(open('lines.json')) if x.get('who')=='sam'])") "; for f in raw/*.mp3; do n=$(basename "$f" .mp3); G="$F"; [[ $PAL == *" $n "* ]] && G="${F/pitch=$P/pitch=1.52}"; [[ $SAM == *" $n "* ]] && G="aresample=48000,rubberband=tempo=0.94:pitchq=quality,highpass=f=80,loudnorm=I=-17:TP=-1.5:LRA=9"; ffmpeg -v error -y -i "$f" -af "$G" -ac 1 -ar 32000 -b:a 72k "$O/$(basename "$f")"; done
+O=${2:-.}; mkdir -p "$O"; PAL=" s6 m3-s6 "; SAM=" $(python3 -c "import json;print(*[x['id'] for x in json.load(open('lines.json')) if x.get('who')=='sam'])") "; for f in raw/*.mp3; do n=$(basename "$f" .mp3); G="$F"; [[ $PAL == *" $n "* ]] && G="${F/pitch=$P/pitch=1.52}"; [[ $SAM == *" $n "* ]] && G="aresample=48000,rubberband=tempo=0.94:pitchq=quality,highpass=f=80,loudnorm=I=-17:TP=-1.5:LRA=9"; ffmpeg -v error -y -i "$f" -af "$G" -ac 1 -ar 32000 -b:a 72k "$O/$(basename "$f")"; done
 [ "$O" = . ] && { echo "// 녹음이 있는 대사 이름(voice/robot.sh 가 쓴다)"; echo "export const VOICED = new Set([$(cd raw; ls *.mp3 | sed 's/\(.*\)\.mp3/"\1"/' | paste -sd, -)]);"; } > list.js
 echo "세기 $k: $(ls raw/*.mp3 | wc -l)줄"
