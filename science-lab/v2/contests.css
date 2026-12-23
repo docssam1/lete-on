@@ -1,0 +1,47 @@
+/* 대회 준비 장(v2/contests.js) — 홈(home.css)의 카드·단추·구역 머리를 그대로 쓰고, 여기는 이 장에만 있는 것만. */
+.cp-hero { padding: 56px 0 8px; }
+.cp-hero h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; color: var(--hink); }
+.cp-hero .h-lede { margin: 16px 0 0; }
+.cp-first { padding-top: 32px; }
+
+.cp-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.cp-card { grid-column: auto; }
+.cp-card .h-kicker { display: flex; align-items: center; gap: 0; }
+.cp-card .h-kicker .ic { margin-right: .35em; }
+.cp-lead { margin: 4px 0 6px; color: var(--hsub); font-size: 15px; line-height: 1.6; }
+.cp-judge { list-style: none; margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--soft); display: grid; gap: 7px; }
+.cp-judge li { display: grid; grid-template-columns: 6.5em 1fr auto; align-items: center; gap: 10px; font-size: 13px; color: var(--hsub); }
+.cp-judge li span { color: var(--hink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-judge li i { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--t) 18%, transparent); position: relative; overflow: hidden; }
+.cp-judge li i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--t); border-radius: inherit; }
+.cp-judge li b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--hink); min-width: 3em; text-align: right; }
+.cp-count { margin: 8px 0 2px; font-size: 13px; font-weight: 700; color: var(--t); }
+.cp-card .h-lab-go .h-btn { flex: 1 1 auto; padding: 0 12px; font-size: 14px; }
+.cp-card .h-lab-go .h-btn .ic { margin-right: .35em; }
+@media (max-width: 1000px) { .cp-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 680px) { .cp-cards { grid-template-columns: 1fr; } .cp-hero { padding-top: 36px; } }
+
+.cp-groups { display: grid; gap: 28px; }
+.cp-group h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 10px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--hink); }
+.cp-group h3 .ic { align-self: center; }
+.cp-group h3 small { font-size: 13px; font-weight: 500; color: var(--hsub); }
+.cp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.cp-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 56px; padding: 12px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--hink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.cp-list a:hover { transform: translateY(-1px); box-shadow: var(--hshadow); }
+.cp-list a:focus-visible, .cp-park:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.cp-list b { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+.cp-list span:not(.cp-lv):not(.cp-tag) { flex-basis: 100%; font-size: 13px; color: var(--hsub); line-height: 1.5; }
+.cp-lv { order: -1; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--hsub); }
+.cp-lv.mid { background: color-mix(in srgb, var(--navy) 12%, transparent); color: var(--navy); }
+.cp-tag { padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: var(--t); border: 1px solid color-mix(in srgb, var(--t) 40%, transparent); }
+.cp-done { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: #1E3A78; }
+@media (max-width: 680px) { .cp-list { grid-template-columns: 1fr; } }
+
+.cp-park { position: relative; display: block; margin: 0 0 28px; border-radius: 20px; overflow: hidden; aspect-ratio: 21 / 7; background: #dfe8d8; box-shadow: var(--hshadow); }
+.cp-park img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-park > span { position: absolute; left: 20px; bottom: 18px; display: grid; gap: 2px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, .94); color: #1E2A44; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+.cp-park b { display: flex; align-items: center; font-size: 17px; font-weight: 800; }
+.cp-park b .ic { margin-right: .35em; }
+.cp-park small { font-size: 13px; color: #4a5671; }
+@media (max-width: 680px) { .cp-park { aspect-ratio: 16 / 9; } }
+.cp-wait { margin: 0; color: var(--hsub); }
