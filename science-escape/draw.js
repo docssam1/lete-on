@@ -1,5 +1,5 @@
 // 거울 · 렌즈 · 물통과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
-import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=7";
+import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=8";
 const arrow = (x1, y1, x2, y2, c, k = 0.55) => { const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, p = (d) => `${(mx - Math.cos(a + d) * 8).toFixed(1)} ${(my - Math.sin(a + d) * 8).toFixed(1)}`; return `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${p(0.45)}L${mx.toFixed(1)} ${my.toFixed(1)}L${p(-0.45)}"/>`; };
 /** 위에서 본 렌즈 · 물이 든 물건(obj: bottle bowl box empty emptybowl). 빛은 왼쪽에서 와서 지나간다 */
 function lensSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, obj = null, f = obj ? 2.7 : 2.3, n = 5, w = 150, h = 104, label = "" } = {}) {
