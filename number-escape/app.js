@@ -1,10 +1,10 @@
-import { missionById } from "./units.js?v=4";
-import { LEVELS, problems, solve, rng } from "./gems.js?v=4";
-import { GAMES, gameById, gameProblems } from "./games.js?v=4";
+import { missionById } from "./units.js?v=5";
+import { LEVELS, problems, solve, rng } from "./gems.js?v=5";
+import { GAMES, gameById, gameProblems } from "./games.js?v=5";
 const NAMES = ["A", "B", "C", "D", "E", "F"];
-import { jo } from "./josa.js?v=4";
-import { stamp, ITEMS } from "./art.js?v=4";
-import { VOICED } from "./voice/list.js?v=4";
+import { jo } from "./josa.js?v=5";
+import { stamp, ITEMS } from "./art.js?v=5";
+import { VOICED } from "./voice/list.js?v=5";
 
 const app = document.getElementById("app"), dialog = document.getElementById("dialog"), M = missionById("gems");
 const ITEM_IDS = Object.keys(ITEMS), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,7 +55,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-so
 let lab = null, onTap = () => {}, view = 0;
 const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, take: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
 const chHtml = (kind, mood = "") => `<div class="ch"><img src="./assets/ch-${kind}${mood ? "-" + mood : ""}.webp" alt=""></div>`;
-async function getLab() { if (lab) return lab; try { await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=4"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
+async function getLab() { if (lab) return lab; try { await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=5"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
 function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4, up = (innerWidth < 860 || innerHeight < 500) && /split|more/.test(location.hash) ? 0.72 : 0.16; /* 휴대폰: 쟁반의 보석을 가리지 않게 상자 앞판으로 올린다 */ pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * up, H - h - 4)}px) translate(-50%, 0)`; }); }
 function show(html) { view++; talk.stop(); onKey = null; onTap = () => {}; clearInterval(clock); app.innerHTML = html; scrollTo(0, 0); return view; }
 

@@ -1,17 +1,17 @@
 // 신나는 과학 방탈출 — 에너지 방 미션 1 「빈방 커튼이 탄 이유」
 // 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울 고르기 → 초점 맞추기 → 까닭 잇기 → 문 열림.
-import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=2";
-import * as O from "./optics.js?v=2";
-import { mirrorSvg } from "./draw.js?v=2";
-import { jo } from "./josa.js?v=2";
-import { stamp } from "../number-escape/art.js?v=4";
-import { TALK } from "./talk.js?v=2";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img } from "./kit.js?v=2";
+import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=3";
+import * as O from "./optics.js?v=3";
+import { mirrorSvg } from "./draw.js?v=3";
+import { jo } from "./josa.js?v=3";
+import { stamp } from "../number-escape/art.js?v=5";
+import { TALK } from "./talk.js?v=3";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img } from "./kit.js?v=3";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS, MIRRORS, OUTCOMES } = O, KINDS = ["flat", "concave", "convex"];
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab) return lab; await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=2"); lab ||= m.createSun({ onTap: (i, j) => tap(i, j) }); talk.face((on, who) => lab.talk(on, who)); return lab; }
+async function getLab() { if (lab) return lab; await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=3"); lab ||= m.createSun({ onTap: (i, j) => tap(i, j) }); talk.face((on, who) => lab.talk(on, who)); return lab; }
 function show(html) { view++; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
 async function stageOn(at) { let L; try { L = await getLab(); } catch (e) { console.warn(e); const w = $(".wait"); if (w) w.textContent = "이 기기에서는 입체 화면을 열 수 없어요. 탐구지로 풀어 봐요."; return null; } if (at !== view) return null; L.attach($(".lab")); return L; }
@@ -47,7 +47,7 @@ async function board(title, cards, back, line, foot = "") {
   const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(M.title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready(); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(store.stamps)), card("./sheet.html", "../number-escape/assets/pick-sheet.webp?v=4", "탐구지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(store.stamps)), card("./sheet.html", "../number-escape/assets/pick-sheet.webp?v=5", "탐구지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
 const games = () => board("어떤 실험을 해 볼까요?", GAMES.map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, pic(g.id), g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 실험대 틀 */

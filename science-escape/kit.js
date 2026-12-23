@@ -1,6 +1,6 @@
 // 과학 방탈출이 쓰는 소리 · 목소리 · 기록 · 작은 도구. 소리와 「딩동댕」은 연산 방탈출(../number-escape/app.js)과 같은 것이다.
-import { VOICED } from "./voice/list.js?v=2";
-import { TALK, PAL, SAM } from "./talk.js?v=2";
+import { VOICED } from "./voice/list.js?v=3";
+import { TALK, PAL, SAM } from "./talk.js?v=3";
 export const app = document.getElementById("app"), dialog = document.getElementById("dialog"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

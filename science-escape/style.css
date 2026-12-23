@@ -1,5 +1,5 @@
-@font-face { font-family: "Black Han Sans Escape"; src: url("../number-escape/assets/black-han-sans-ks.woff2?v=4") format("woff2"); font-display: swap; }
-@font-face { font-family: "Pretendard Escape"; src: url("../number-escape/assets/pretendard-var.woff2?v=4") format("woff2"); font-weight: 45 920; font-display: swap; }
+@font-face { font-family: "Black Han Sans Escape"; src: url("../number-escape/assets/black-han-sans-ks.woff2?v=5") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Escape"; src: url("../number-escape/assets/pretendard-var.woff2?v=5") format("woff2"); font-weight: 45 920; font-display: swap; }
 /* 과학 방탈출: 연산 방탈출(../number-escape/style.css)의 재질 위에 주황 · 호박색 화면만 바꿔 입힌다 */
 :root { --blue: #f06a12; --blue-ink: #b23c00; --night: #7a2a00; --tint: #ffe3cc; --wall: #ffe9d6; --sky: #fff3e8; --line: #e6c7ad; --dim: #6b5344; --shade: rgb(40 16 4 / .34); --veil: rgb(40 16 4 / .62); }
 .btn.is-main, .pad .k-ok, .rail .is-done { border-image-source: url("./assets/ui-key-orange.webp"); }
@@ -10,15 +10,15 @@
 .level #lv { font-size: 18px; }
 /* 고르기 단추 */
 .picks { display: grid; gap: 4px; } .picks.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pick { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; padding: 0 2px; border: 13px solid transparent; border-width: 12px 13px 17px; border-image: url("../number-escape/assets/ui-key-cream.webp?v=4") 50 54 70 54 fill / 12px 14px 17px; background: none; font-weight: 700; font-size: 18px; line-height: 1.25; cursor: pointer; color: var(--black); }
+.pick { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; padding: 0 2px; border: 13px solid transparent; border-width: 12px 13px 17px; border-image: url("../number-escape/assets/ui-key-cream.webp?v=5") 50 54 70 54 fill / 12px 14px 17px; background: none; font-weight: 700; font-size: 18px; line-height: 1.25; cursor: pointer; color: var(--black); }
 .is-3 .pick { font-size: 16.5px; } .pick:hover { filter: brightness(1.05); } .pick:active { transform: translateY(4px); }
-.pick.is-now { border-image-source: url("../number-escape/assets/ui-key-yellow.webp?v=4"); } .pick.is-ok { border-image-source: url("./assets/ui-key-orange.webp"); color: var(--paper); } .pick.is-no { animation: shake .35s; } .pick[hidden] { display: none; }
+.pick.is-now { border-image-source: url("../number-escape/assets/ui-key-yellow.webp?v=5"); } .pick.is-ok { border-image-source: url("./assets/ui-key-orange.webp"); color: var(--paper); } .pick.is-no { animation: shake .35s; } .pick[hidden] { display: none; }
 /* 거울 그림 */
 .ry { width: 100%; max-width: 230px; display: block; margin: 0 auto; overflow: visible; } .ry path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ry-mirror { stroke: #2b6f94; stroke-width: 5; } .ry-back { stroke: #7f8b93; stroke-width: 4; } .ry-in { stroke: #e0a100; stroke-width: 2.6; fill: none; } .ry-out { stroke: #dd3f0c; stroke-width: 2.6; } .ry-focus { fill: #dd3f0c; stroke: #fff; stroke-width: 2; } .ry-hide { fill: #f06a12; } .ry-q { font: 700 30px var(--face); text-anchor: middle; fill: #fff; }
 .pick.is-ok .ry { background: var(--paper); border-radius: 8px; } .cap2 { text-align: center; font-weight: 700; font-size: 20px; }
 /* 온도계 */
-.thermo { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: center; border: 10px solid transparent; border-image: url("../number-escape/assets/ui-paper.webp?v=4") 26 fill / 10px; padding: 2px 8px; }
+.thermo { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: center; border: 10px solid transparent; border-image: url("../number-escape/assets/ui-paper.webp?v=5") 26 fill / 10px; padding: 2px 8px; }
 .tube { position: relative; width: 26px; height: 108px; margin: 0 auto 12px; border: 3px solid var(--black); border-radius: 14px 14px 4px 4px; background: var(--paper); overflow: visible; } .tube::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; border: 3px solid var(--black); background: #e2432f; z-index: 1; }
 .tube i { position: absolute; inset: 2px 3px 0; border-radius: 8px 8px 0 0; background: #e2432f; transform-origin: bottom; transform: scaleY(.08); transition: transform .35s; } .tube .mark { position: absolute; left: -8px; right: -8px; bottom: var(--goal); height: 4px; border-radius: 2px; background: var(--black); z-index: 1; }
 .thermo p { display: grid; gap: 2px; font-weight: 600; font-size: 17px; } .thermo output { font-size: 38px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .thermo.is-hot output { color: var(--red); }
