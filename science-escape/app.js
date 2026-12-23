@@ -33,13 +33,12 @@ const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.le
 
 /* 이야기 */
 async function story() {
-  const at = show(`<div class="home is-story"><div class="lab is-full">${wait}</div><div class="call" hidden>${an("teach")}<p>과학 탐정에게 부탁해요!</p></div><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
+  const at = show(`<div class="home is-story"><div class="lab is-full">${wait}</div><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
   const go = () => { store.seen = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
   const L = await stageOn(at); if (!L) return; L.scene("start"); ready();
-  const cap = $("#cap"), call = $(".call"), line = async (id, act) => { if (at !== view) return; cap.textContent = TALK[id]; await Promise.all([talk.play(id), act?.()]); await later(260); };
-  await line("s1", () => L.scene("enter")); await line("s2", () => L.scene("car", snd.sizzle)); await line("s3", () => L.scene("ask"));
-  if (at === view) call.hidden = false; await line("s4", () => { snd.gem(); return L.scene("file"); }); if (at === view) call.hidden = true;
-  await line("s5", () => L.scene("room", snd.bolt)); await line("s6", () => L.scene("sunny")); await line("s7", () => L.scene("ready")); if (at === view) go();
+  const line = async (id, name, cue) => { if (at !== view) return; $("#cap").textContent = TALK[id]; await Promise.all([talk.play(id), L.scene(name, cue)]); if (at === view) await later(220); };
+  for (const [id, name, cue] of [["s1", "enter"], ["s2", "car", snd.sizzle], ["s3", "ask"], ["s4", "file", snd.gem], ["s5", "room", snd.bolt], ["s6", "sunny", snd.beam], ["s7", "ready"]]) await line(id, name, cue);
+  if (at === view) { await L.scene("out"); if (at === view) go(); }
 }
 
 /* 고르기 */
@@ -176,7 +175,7 @@ async function mission() {
     const t = await focusLab(L, { f, at: lv === 1 ? 4.5 : pos, rays: lv === 2 ? 4 : 8, goal: lock.goal, lock: lock.id, ctl: [["pos"], ["pos", "bend"], ["pos", "tiles"]][lv], head: rail(3, memo), hero }); if (!ok()) return; memo[3] = `${t}도`; await say("m6"); if (!ok()) return;
     // 5 까닭 잇기
     L.setHeat(0); L.dark(); say("m7"); quest(lv ? "일어난 차례대로 눌러요. <b>맞지 않는 말</b>도 섞여 있어요." : "<b>일어난 차례대로</b> 눌러요."); await order(rail(4, memo), WHY, O.shuffle(r, [...WHY, ...TRAP.slice(0, lv)]), hero); if (!ok()) return;
-    $(".level").hidden = true; quest(""); $("#panel").innerHTML = ""; const told = say("m8"); await L.scene("truth", snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
+    $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
   };
   levels(run); if (isTest) window.__mission = { WHY };
 }
