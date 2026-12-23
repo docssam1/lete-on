@@ -10,7 +10,7 @@ import { inventSampleFor, TALK_QUESTIONS } from './data/invent-samples.js';
 import { renderReport, chartSvg } from './report.js';
 import { formTemplate, chartData } from './report-model.js';
 import { makeDrawer, scratch, printSampleA4, para } from './observe-sample.js';
-import { summaryHtml, journalHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD } from './invent-docs.js';
+import { summaryHtml, journalHtml, priorHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD, PRIOR_LEAD } from './invent-docs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GATE_MIN = 15;
@@ -88,7 +88,7 @@ export function renderInvent($app, { topbar, footer }, setId) {
           <p class="inv-gate" data-gate></p>
           <div class="inv-techs">${TECHNIQUES.map((t) => { const k = techDesign(t.id); return k ? `<button type="button" data-design="${k}" data-tech="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.ask)}</small></button>` : ''; }).join('')}</div>
         </div>
-        ${X ? '<div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>📄 예시 발명 설명서 보기 — 연필이 그려 가는 설계 그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div><div class="ob-row inv-docs"><button type="button" data-ex-sum>🗂 예시 작품요약서</button><button type="button" data-ex-jr>📓 예시 탐구일지</button><button type="button" data-print-jr>🖨 탐구일지 연습 양식</button><small>대회에 내는 서류예요. 노력도(20점)는 탐구일지로 봐요.</small></div>' : ''}
+        ${X ? '<div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>📄 예시 발명 설명서 보기 — 연필이 그려 가는 설계 그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div><div class="ob-row inv-docs"><button type="button" data-ex-sum>🗂 예시 작품요약서</button><button type="button" data-ex-jr>📓 예시 탐구일지</button><button type="button" data-print-jr>🖨 탐구일지 연습 양식</button><button type="button" data-ex-pa>🔎 예시 선행 기술 조사표</button><button type="button" data-print-pa>🖨 조사표 연습 양식</button><small>대회에 내는 서류와 준비 자료예요. 노력도(20점)는 탐구일지로, 창의성(35점)은 「처음 보는 생각인가」로 봐요.</small></div>' : ''}
       </section>
       <section class="ob-report" id="inv-report" aria-label="발명 설명서"></section>
     </div>
@@ -129,6 +129,8 @@ export function renderInvent($app, { topbar, footer }, setId) {
   $app.querySelector('[data-ex-sum]')?.addEventListener('click', () => { sample?.close?.(); sample = openDoc(`예시 작품요약서 — ${S.short}`, SUMMARY_LEAD, summaryHtml(S, true)); });
   $app.querySelector('[data-ex-jr]')?.addEventListener('click', () => { sample?.close?.(); sample = openDoc(`예시 탐구일지 — ${S.short}`, JOURNAL_LEAD, journalHtml(S, true)); });
   $app.querySelector('[data-print-jr]')?.addEventListener('click', () => printDoc(journalHtml(S, false)));
+  $app.querySelector('[data-ex-pa]')?.addEventListener('click', () => { sample?.close?.(); sample = openDoc(`예시 선행 기술 조사표 — ${S.short}`, PRIOR_LEAD, priorHtml(S, true)); });
+  $app.querySelector('[data-print-pa]')?.addEventListener('click', () => printDoc(priorHtml(S, false)));
   // 3분 시계 · 질문 카드
   let left = 180, timer = 0, qi = -1;
   const $clock = $app.querySelector('[data-clock]'), $go = $app.querySelector('[data-clock-go]');

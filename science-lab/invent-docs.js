@@ -80,3 +80,47 @@ export function openDoc(title, lead, html) {
 }
 export const JOURNAL_LEAD = '<b>노력도(20점)</b>는 「직접 만들고 참여한 정도」를 탐구일지로 봐요. 날마다 한 일, 잰 숫자, 잘 안 된 점, 다음에 할 일이 이어지게 써요. 숫자는 설명서 표와 같아야 해요.';
 export const SUMMARY_LEAD = '<b>작품요약서</b>는 A4 한 장이에요(발명 동기 · 작품 설명 · 제작 결과 + 그림이나 사진). 서면 심사에서 심사위원이 가장 먼저 읽어요. 설명서에서 핵심만 옮겨요.';
+
+// ── 선행 기술 조사표 — 「비슷한 발명이 이미 있는지 찾아보고, 무엇이 다른지」(data/contests.js invent.cautions · 대한민국학생발명전시회 단계) ──
+// 행: ① 기존 물건(세트 META.base — 다른 점은 예시 설명서의 「내 것은」 문장) ② 3D에서 「이미 있는 물건」으로 표시한 설계(known) ③ 세트 질문에 나온 다른 물건(extra).
+// 기존 물건이 시험에서 더 나았던 경우(칫솔컵 거꾸로 매달기)는 그렇다고 적고, 다른 강점을 차별점으로 삼게 한다.
+// 특허 검색(KIPRIS)은 검색어만 보이고 결과는 지어내지 않는다 — 아이가 직접 찾아 적는 칸.
+export const PRIOR = {
+  'invent-umbrella': { keywords: ['우산꽂이 물받이', '우산 빗물 받이', '빗물 화분 급수'],
+    known: { reverse: '거꾸로 접는 우산은 물이 덜 떨어지지만, 꽂이에 세워 두면 끝에서 물이 떨어지는 것은 같다. 내 것은 꽂이에 모인 물을 화분으로 보낸다.' } },
+  'invent-door': { keywords: ['문 닫힘 완충', '손끼임 방지 문', '도어 스토퍼', '도어 클로저'],
+    known: { shape: 'C자 쿠션은 문이 끝까지 닫히지 않게 틈을 남긴다. 내 것은 문을 꼭 닫을 수도 있고, 닫힐 때는 늘 천천히 닫힌다.' },
+    extra: [{ name: '도어 클로저', what: '문 위에 달아 문이 천천히 닫히게 하는 장치. 가게에서 판다.', diff: '공기나 기름이 천천히 빠지는 같은 원리를 쓰는 물건이 이미 있다. 원리가 아니라 「주사기로 싸고 쉽게 만든다」를 차별점으로 말한다.' }] },
+  'invent-cup': { keywords: ['칫솔꽂이 물빠짐', '칫솔 건조', '심지 흡수 건조'],
+    known: { reverse: '거꾸로 매다는 걸이는 이미 팔고 있고, 시험에서도 물이 적게 고였다. 숫자만으로는 더 낫다고 말할 수 없다. 내 것은 컵 모양을 그대로 쓰면서 고인 물을 심지로 말린다는 점(쓰기 편함)을 차별점으로 말한다.' } },
+  'invent-bag': { keywords: ['책상 가방걸이', '가방 고리 잠금', '걸이 이탈 방지'],
+    extra: [{ name: '카라비너', what: '등산 가방에 쓰는 고리. 걸쇠가 닫혀 있어 끈이 빠지지 않는다.', diff: '카라비너는 끈을 걸 때마다 걸쇠를 손으로 눌러 열어야 한다. 내 것은 끈을 밀어 넣기만 하면 용수철이 감싼다.' }] },
+  'invent-pet': { keywords: ['페트병 압착기', '페트병 부피 줄이기', '캔 압착기 지렛대'],
+    extra: [{ where: '집에서 해 봄', name: '손으로 비틀어 짜기', what: '병 양쪽을 반대로 비틀어 짠다(내 생각 2).', diff: '단단한 병은 손이 미끄러져 고르게 줄지 않았다. 내 것은 지렛대로 작은 힘에 끝까지 누르고 뚜껑을 닫아 둔다.' }] },
+  'invent-pill': { keywords: ['요일 약통', '복약 확인 표시', '약 먹은 표시'],
+    extra: [{ where: '집 · 가게', name: '알람 시계', what: '약 먹을 때가 되면 소리로 알려 준다(내 생각 2).', diff: '알람은 먹을 때를 알려 줄 뿐, 먹었는지는 그 자리에 남지 않는다. 내 것은 찢긴 칸이 남아 먹었는지 보인다.' }] },
+};
+const first = (t) => sentences(t)[0] || '';
+export function priorRows(set) {
+  const X = inventSampleFor(set.id), P = PRIOR[set.id] || {}, M = set.mod, D = M.DESIGNS, base = D[M.META.base];
+  const mine = sentences(X?.idea).find((t) => /내 것은/.test(t)) || '';
+  const rows = [{ where: '집 · 가게', name: M.META.baseName, what: first(base.what), diff: mine }];
+  for (const [k, diff] of Object.entries(P.known || {})) rows.push({ where: '가게 · 인터넷', name: D[k].name.split('— ').pop(), what: first(D[k].what), diff });
+  for (const r of P.extra || []) rows.push({ where: '가게 · 인터넷', ...r });
+  return rows;
+}
+export function priorHtml(set, filled = true) {
+  const P = PRIOR[set.id] || { keywords: [] }, R = filled ? priorRows(set) : [null, null, null, null], X = inventSampleFor(set.id);
+  const cell = (t, n = 2) => (filled ? esc(t) : lines(n));
+  return `<article class="ij-sheet pa-sheet">
+    <header><b>선행 기술 조사표</b><span>${filled ? `예시 · ${esc(X?.title || set.title)}` : '연습 양식'}</span></header>
+    <p class="ij-note">비슷한 물건·발명이 이미 있는지 먼저 찾고, 내 발명이 무엇이 다른지 써요. 이미 있는 것보다 숫자가 나쁘면 그렇다고 쓰고, 다른 강점(값·쓰기 편함·만들기 쉬움)을 찾아요.</p>
+    <table class="pa-table"><thead><tr><th>찾은 곳</th><th>이미 있는 것</th><th>하는 일</th><th>내 발명과 다른 점</th></tr></thead>
+      <tbody>${R.map((r) => `<tr><td data-l="찾은 곳">${cell(r?.where, 1)}</td><td data-l="이미 있는 것"><b>${cell(r?.name, 1)}</b></td><td data-l="하는 일">${cell(r?.what)}</td><td data-l="다른 점">${cell(r?.diff, 3)}</td></tr>`).join('')}</tbody></table>
+    <section class="pa-kipris"><h3>특허 검색 — 키프리스(KIPRIS, 특허정보검색서비스)</h3>
+      <p>검색어: ${filled ? P.keywords.map((k) => `<span class="pa-kw">${esc(k)}</span>`).join(' ') : ''}</p>${filled ? '' : lines(1)}
+      <p class="ij-label">찾은 특허·실용신안: 이름 · 번호 · 내 발명과 다른 점${filled ? ' — 직접 검색해서 적어요(이 예시는 검색 결과를 지어내지 않았어요)' : ''}</p>${lines(3)}</section>
+    <section><h3>정리 — 내 발명이 새로운 점 한 문장</h3>${filled ? `<p class="im-filled">${esc(sentences(X?.idea).find((t) => /내 것은/.test(t)) || '')}</p>` : lines(2)}</section>
+  </article>`;
+}
+export const PRIOR_LEAD = '<b>창의성</b>은 「처음 보는 생각인가」를 봐요. 그래서 비슷한 것이 이미 있는지 먼저 찾아야 해요. 심사위원이 「비슷한 발명이 있는지 어떻게 찾아봤나요?」라고 물으면 이 표로 답해요.';

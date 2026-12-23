@@ -12,7 +12,7 @@ import { CONTEST_GUIDE } from './data/contests.js';
 import { TALK_QUESTIONS, inventSampleFor } from './data/invent-samples.js';
 import { formTemplate } from './report-model.js';
 import { openInventSample } from './invent.js';
-import { summaryHtml, journalHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD } from './invent-docs.js';
+import { summaryHtml, journalHtml, priorHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD, PRIOR_LEAD } from './invent-docs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'sciLab.imock', LOG = 'sciLab.imockLog', VOICE = 'sciLab.imockVoice';
@@ -28,6 +28,8 @@ const JUDGES = [{ name: '심사위원 1', crit: ['c'] }, { name: '심사위원 2
 const judgeOf = (crit) => JUDGES.findIndex((j) => j.crit.includes(crit));
 const TALK_CRIT = { 창의성: 'c', 탐구성: 'c', 실용성: 'p', 노력도: 'e', 경제성: 'm' };
 // 꼬리 질문(심사위원이 답을 듣고 한 번 더 묻는 것)
+// 이 질문에 답할 때 함께 보면 좋은 서류(invent-docs.js)
+const docOf = (q) => (/비슷한 발명|이미 팔고|이미 있는/.test(q) ? ' · 선행 기술 조사표' : /탐구일지/.test(q) ? ' · 과학 탐구일지' : /요약/.test(q) ? ' · 작품요약서' : '');
 const FOLLOW = {
   '이미 팔고 있는 물건과 무엇이 다른가요?': '비슷한 발명이 이미 있는지 어떻게 찾아봤나요?',
   '어떻게 시험했나요? 기존 것과 같은 방법이었나요?': '한 번이 아니라 여러 번 잰 까닭은 무엇인가요?',
@@ -144,7 +146,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
       <h1>들어가기 전에 챙겨요</h1>
       <p class="mk-sub">${M.mode === 'face' ? '전국 대회 요강(2025)에서 내라고 한 것이에요.' : '지역 예선(경기 용인 2024) 화상 면담 안내를 따른 것이에요. 대회마다 다르니 받은 안내를 꼭 다시 봐요.'} 연습이면 예시 설명서를 내 설명서로 삼아요.</p>
       <ul class="im-check">${L.map((t, i) => `<li><label><input type="checkbox" data-ck="${i}" ${M.check[i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서</button><button type="button" class="mk-btn" data-ex-sum>🗂 예시 작품요약서</button><button type="button" class="mk-btn" data-ex-jr>📓 예시 탐구일지</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서</button><button type="button" class="mk-btn" data-ex-sum>🗂 예시 작품요약서</button><button type="button" class="mk-btn" data-ex-jr>📓 예시 탐구일지</button><button type="button" class="mk-btn" data-ex-pa>🔎 예시 선행 기술 조사표</button></div>
       <div class="mk-bar"><button type="button" class="mk-btn" data-print>🖨 작품요약서 연습 양식</button><button type="button" class="mk-btn" data-print-jr>🖨 탐구일지 연습 양식</button></div>
       <div class="im-rules"><h3>면담에서는</h3><ul><li>먼저 3분 동안 내가 설명해요. 시계가 보여요.</li><li>그다음 심사위원 3명이 차례로 물어요(${M.qmin}분). 심사위원마다 보는 기준은 이 모의에서 나눠 둔 거예요. 질문이 나오면 소리 내어 답하고, 어떻게 답했는지 스스로 골라요.</li><li>외운 말보다 내가 만든 것을 이해하고 말하는지가 중요해요(요강).</li></ul></div>
       <div class="mk-bar"><button type="button" class="mk-btn main" data-enter>${n === L.length ? '면담실 들어가기 ▶' : `면담실 들어가기 ▶ (${n}/${L.length} 챙김)`}</button><button type="button" class="mk-link" data-quit>처음으로</button></div>`);
@@ -153,6 +155,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
     $app.querySelector('[data-print]').onclick = () => printDoc(summaryHtml(S, false));
     $app.querySelector('[data-print-jr]').onclick = () => printDoc(journalHtml(S, false));
     $app.querySelector('[data-ex-sum]').onclick = () => openDoc(`예시 작품요약서 — ${S.short}`, SUMMARY_LEAD, summaryHtml(S, true));
+    $app.querySelector('[data-ex-pa]').onclick = () => openDoc(`예시 선행 기술 조사표 — ${S.short}`, PRIOR_LEAD, priorHtml(S, true));
     $app.querySelector('[data-ex-jr]').onclick = () => openDoc(`예시 탐구일지 — ${S.short}`, JOURNAL_LEAD, journalHtml(S, true));
     $app.querySelector('[data-enter]').onclick = () => { M.stage = 'talk'; M.talkStart = 0; set(); draw(); };
     $app.querySelector('[data-quit]').onclick = quit;
@@ -233,7 +236,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
     const rows = CRIT.map((c) => {
       const xs = A.filter((a) => a.crit === c.k), weak = xs.some((a) => a.rate !== 'good') || (c.k === 'e' && over > 0);
       return `<li class="im-crit"><header><b>${esc(c.name)}</b><span>${esc(c.pts)}</span></header><p class="mk-small">${esc(c.what)}</p>
-        ${xs.length ? `<ul>${xs.map((a) => `<li><span class="im-r ${a.rate}">${RATE_WORD[a.rate]}</span><span>${a.follow ? '↳ ' : ''}「${esc(a.q)}」</span>${a.cell ? `<small>${esc(cellAt(a.cell))}</small>` : ''}</li>`).join('')}</ul>` : '<p class="mk-small">이번에는 이 기준의 질문이 나오지 않았어요.</p>'}
+        ${xs.length ? `<ul>${xs.map((a) => `<li><span class="im-r ${a.rate}">${RATE_WORD[a.rate]}</span><span>${a.follow ? '↳ ' : ''}「${esc(a.q)}」</span>${a.cell ? `<small>${esc(cellAt(a.cell))}${docOf(a.q)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="mk-small">이번에는 이 기준의 질문이 나오지 않았어요.</p>'}
         ${c.k === 'e' ? `<p class="mk-small">발표 시간: ${FIT(M.talkUsed)}${over > 0 ? ` — 3분을 ${FIT(over)} 넘겼어요` : ' — 3분 안에 마쳤어요'}</p>` : ''}
         ${weak ? `<p class="mk-tip">${esc(TIPS[c.k])}</p>` : ''}</li>`;
     }).join('');

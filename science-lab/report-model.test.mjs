@@ -348,3 +348,16 @@ test('발명 서류: 예시 탐구일지의 잰 값이 예시 설명서 표·3D 
     assert.ok(!E.some((e) => /undefined|NaN|을\(를\)/.test(JSON.stringify(e))), `${set.id} 빈 값`);
   }
 });
+
+test('선행 기술 조사표: 세트마다 이미 있는 것이 둘 이상이고, 3D의 「이미 있는 물건」 설계가 모두 들어가며, 다른 점이 빈칸 없다', async () => {
+  const { INVENT_SETS } = await import('./data/invent-sets.js');
+  const { priorRows, priorHtml, PRIOR } = await import('./invent-docs.js');
+  for (const set of INVENT_SETS) {
+    const R = priorRows(set), D = set.mod.DESIGNS;
+    assert.ok(R.length >= 2, `${set.id} 행 수`);
+    assert.ok(R.every((r) => r.name && r.what && /내 것은|차별점/.test(r.diff)), `${set.id} 다른 점`);
+    for (const [k, d] of Object.entries(D)) if (d.known) assert.ok(PRIOR[set.id].known?.[k], `${set.id} ${k} 이미 있는 물건 행`);
+    assert.ok(PRIOR[set.id].keywords.length >= 3, `${set.id} 검색어`);
+    assert.ok(!/undefined|NaN/.test(priorHtml(set, true) + priorHtml(set, false)), `${set.id} 빈 값`);
+  }
+});
