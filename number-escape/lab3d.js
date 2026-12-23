@@ -1,7 +1,7 @@
 // 비밀 연구소 — 잠긴 금고 문 · 나무 상자 · 보석을 한 장면으로 짓는다(원장 2026-12-23 「마지막에는 저 잠김 문이 열려야지?」 「그래픽 너무 떨어져 우리 넘버스 매직 확인해봐」).
 // 외부 그림·모델 없이 코드로 만든 나뭇결·쇠·타일 질감 + 반사 + 그림자(넘버스 오브 매직 hero3d와 같은 방식).
 // 보석은 처음부터 끝까지 같은 보석이 자리만 옮긴다 — 전체 개수가 변하지 않는다는 핵심 원리 그대로.
-import { THREE, buildCharacter, studioEnv } from "./char3d.js?v=2";
+import { THREE, buildCharacter, studioEnv } from "./char3d.js?v=3";
 const V = THREE.Vector3, PI = Math.PI, GREEN = 0x35a23c;
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, back = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, clamp = (v) => Math.max(0, Math.min(1, v));
 const rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -279,3 +279,5 @@ export function createLab({ onBox = () => {}, onFrame = () => {} } = {}) {
   theme(0); lockUp(); setBoxes([4, 8, 6]); if (!calm) raf = requestAnimationFrame(tick);
   return { canvas, still, part, give, take, tags: () => report(), attach(el) { holder && ro.unobserve(holder); holder && io.unobserve(holder); holder = el; el.append(canvas); ro.observe(el); io.observe(el); size(); }, theme, setBoxes, select, move, view, scene: (n, ...a) => scenes[n](...a), talk(on) { hero.talking = on; }, openDoor, lockUp, showOpen() { setDoor(1); lock.visible = false; lampM.color.set(0x3fe05a); lampM.emissive.set(0x1fc93c); if (calm) render(); }, mood(m) { hero.setMood(m); hero.root.position.set(...hero.base); if (calm) render(); }, play(n) { if (!calm) hero.play(n); }, render, busy: () => jobs.size > 0, destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); renderer.dispose(); } };
 }
+/* 과학 방탈출(../science-escape/)도 같은 질감을 쓴다 */
+export { materials, tex, rbox, surface };

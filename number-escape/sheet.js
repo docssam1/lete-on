@@ -1,8 +1,8 @@
 // 학습지: 단계 · 문항 수를 고르면 그 자리에서 새 문제로 짠다. 주소(lv·n·seed)가 같으면 같은 학습지가 나온다.
 // 푸는 차례는 게임과 같다: 모두 더하기 → 똑같이 가르기 → 남는 상자 찾기 → 옮기기. 어려움은 차례를 스스로 쓴다.
-import { missionById } from "./units.js?v=2";
-import { NAMES, LEVELS, problems, solve, rng } from "./gems.js?v=2";
-import { GAMES, gameById, gameProblems } from "./games.js?v=2";
+import { missionById } from "./units.js?v=3";
+import { NAMES, LEVELS, problems, solve, rng } from "./gems.js?v=3";
+import { GAMES, gameById, gameProblems } from "./games.js?v=3";
 const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), M = missionById("gems"), COUNTS = { mission: [3, 5, 7], game: [8, 18, 28] }, kindOf = (t) => (t === "mission" ? "mission" : "game");
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const t0 = ["split", "even", "more", "mission"].includes(q.get("t")) ? q.get("t") : "split";

@@ -1,0 +1,27 @@
+# 과학방탈출 주인공 목소리(2026-12-23 원장 「좋아 음성 넣어서 만들어봐」). voice/lines.json 이 바뀌어 올라가면 돈다.
+# 결과는 아티팩트(science-escape-voice-*)로만 남긴다. 받아서 science-escape/voice/robot.sh 로 로봇 느낌을 입혀 넣는다.
+name: OmniVoice — 과학방탈출
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['science-escape/voice/lines.json']
+permissions: { contents: read }
+concurrency: { group: omnivoice-science-escape, cancel-in-progress: true }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omnivoice soundfile librosa
+      - run: python science-escape/voice/make.py ${{ matrix.shard }}/10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'science-escape-voice-${{ matrix.shard }}', path: part/, retention-days: 14, if-no-files-found: ignore }

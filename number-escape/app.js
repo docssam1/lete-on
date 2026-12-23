@@ -1,10 +1,10 @@
-import { missionById } from "./units.js?v=2";
-import { LEVELS, problems, solve, rng } from "./gems.js?v=2";
-import { GAMES, gameById, gameProblems } from "./games.js?v=2";
+import { missionById } from "./units.js?v=3";
+import { LEVELS, problems, solve, rng } from "./gems.js?v=3";
+import { GAMES, gameById, gameProblems } from "./games.js?v=3";
 const NAMES = ["A", "B", "C", "D", "E", "F"];
-import { jo } from "./josa.js?v=2";
-import { stamp, ITEMS } from "./art.js?v=2";
-import { VOICED } from "./voice/list.js?v=2";
+import { jo } from "./josa.js?v=3";
+import { stamp, ITEMS } from "./art.js?v=3";
+import { VOICED } from "./voice/list.js?v=3";
 
 const app = document.getElementById("app"), dialog = document.getElementById("dialog"), M = missionById("gems");
 const ITEM_IDS = Object.keys(ITEMS), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +46,7 @@ addEventListener("pointerdown", wake, true); addEventListener("keydown", wake, t
 const talk = {
   stop() { if (speech) { speech.onended = speech.onerror = null; speech.pause(); speech = null; } lab?.talk?.(false); },
   /** 끝나면 이행되는 약속. 소리를 껐거나 못 내면 글을 읽을 만큼 기다린다 */
-  play(id) { this.stop(); const read = later(700 + TALK[id].length * 95); if (store.mute || !VOICED.has(id)) return read; return new Promise((ok) => { const s = speech = voiceBox; s.src = `./voice/${id}.mp3?v=2`; s.onended = () => { lab?.talk?.(false); ok(); }; s.onerror = () => { lab?.talk?.(false); read.then(ok); }; s.play().then(() => lab?.talk?.(true)).catch(() => read.then(ok)); }); }
+  play(id) { this.stop(); const read = later(700 + TALK[id].length * 95); if (store.mute || !VOICED.has(id)) return read; return new Promise((ok) => { const s = speech = voiceBox; s.src = `./voice/${id}.mp3?v=3`; s.onended = () => { lab?.talk?.(false); ok(); }; s.onerror = () => { lab?.talk?.(false); read.then(ok); }; s.play().then(() => lab?.talk?.(true)).catch(() => read.then(ok)); }); }
 };
 function speaker() { return `<button type="button" class="sound" data-sound aria-pressed="${!store.mute}">${store.mute ? "소리 켜기" : "소리 끄기"}</button>`; }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; store.mute = !store.mute; save(); if (store.mute) talk.stop(); b.textContent = store.mute ? "소리 켜기" : "소리 끄기"; b.setAttribute("aria-pressed", String(!store.mute)); });
@@ -55,7 +55,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-so
 let lab = null, onTap = () => {}, view = 0;
 const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, take: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
 const chHtml = (kind, mood = "") => `<div class="ch"><img src="./assets/ch-${kind}${mood ? "-" + mood : ""}.webp" alt=""></div>`;
-async function getLab() { if (lab) return lab; try { await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=2"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
+async function getLab() { if (lab) return lab; try { await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=3"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
 function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4, up = (innerWidth < 860 || innerHeight < 500) && /split|more/.test(location.hash) ? 0.72 : 0.16; /* 휴대폰: 쟁반의 보석을 가리지 않게 상자 앞판으로 올린다 */ pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * up, H - h - 4)}px) translate(-50%, 0)`; }); }
 function show(html) { view++; talk.stop(); onKey = null; onTap = () => {}; clearInterval(clock); app.innerHTML = html; scrollTo(0, 0); return view; }
 

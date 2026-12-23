@@ -1,0 +1,21 @@
+# 과학방탈출 목소리 모으기: voice/collect.txt 에 적은 실행 번호의 녹음을 받아 같은 브랜치의 science-escape/voice/raw/ 에 넣는다.
+name: OmniVoice — 과학방탈출 모으기
+on:
+  push:
+    paths: ['science-escape/voice/collect.txt']
+permissions: { contents: write, actions: read }
+jobs:
+  collect:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        run: echo "id=$(tr -dc 0-9 < science-escape/voice/collect.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'science-escape-voice-*', path: parts, run-id: '${{ steps.run.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: |
+          mkdir -p science-escape/voice/raw && find parts -name '*.mp3' -exec cp {} science-escape/voice/raw/ \;
+          python3 -c "import json,glob,os;q='science-escape/voice/raw/report.json';r=json.load(open(q)) if os.path.exists(q) else {};[r.update(json.load(open(f))) for f in glob.glob('parts/**/report*.json',recursive=True)];json.dump(r,open('science-escape/voice/raw/report.json','w'),ensure_ascii=False,indent=1)"
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add science-escape/voice/raw && git commit -qm "과학방탈출: 녹음 원본 모으기(자동)" && git push
