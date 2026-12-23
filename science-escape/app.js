@@ -1,17 +1,17 @@
-// 신나는 과학 방탈출 — 에너지 방 미션 1 「빈방 커튼이 탄 이유」
+// 신나는 과학 방탈출 — 에너지 방 미션 1. 사건 둘(cases.js): 책 모드 「자동차가 녹은 이유」 · 스토리 모드 「빈방 커튼이 탄 이유」
 // 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울 고르기 → 초점 맞추기 → 까닭 잇기 → 문 열림.
-import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=3";
-import * as O from "./optics.js?v=3";
-import { mirrorSvg } from "./draw.js?v=3";
-import { jo } from "./josa.js?v=3";
+import { GAMES, gameById, ROOMS } from "./units.js?v=4";
+import * as O from "./optics.js?v=4";
+import { mirrorSvg } from "./draw.js?v=4";
+import { jo } from "./josa.js?v=4";
 import { stamp } from "../number-escape/art.js?v=5";
-import { TALK } from "./talk.js?v=3";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img } from "./kit.js?v=3";
+import { CASES, caseNow, setCase } from "./cases.js?v=4";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps } from "./kit.js?v=4";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS, MIRRORS, OUTCOMES } = O, KINDS = ["flat", "concave", "convex"];
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab) return lab; await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=3"); lab ||= m.createSun({ onTap: (i, j) => tap(i, j) }); talk.face((on, who) => lab.talk(on, who)); return lab; }
+async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=4"); if (lab) return getLab(); lab = m.createSun({ onTap: (i, j) => tap(i, j), mode: caseNow().id }); lab.mode = caseNow().id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
 function show(html) { view++; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
 async function stageOn(at) { let L; try { L = await getLab(); } catch (e) { console.warn(e); const w = $(".wait"); if (w) w.textContent = "이 기기에서는 입체 화면을 열 수 없어요. 탐구지로 풀어 봐요."; return null; } if (at !== view) return null; L.attach($(".lab")); return L; }
@@ -21,40 +21,47 @@ const an = (pose, cls = "") => `<img class="anssaem ${cls}" src="./assets/anssae
 
 /* 처음 화면 */
 async function home() {
-  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="cover"><p class="cover-kicker">안쌤과 함께하는 신나는</p><h1>과학 <em>방탈출</em></h1><p class="cover-lead">${esc(M.title)}</p></div><div class="cover-go"><ul class="seals" aria-label="모은 도장">${LEVELS.map((l, i) => `<li class="${store.stamps[i] ? "is-on" : ""}">${stamp()}<span>${l}</span></li>`).join("")}</ul><button type="button" class="btn is-main" data-go>${store.seen ? "사건 풀러 가기" : "이야기 시작하기"}</button><a class="link" href="#/rooms">방 셋 둘러보기</a></div></div>`);
-  $("[data-go]").onclick = () => { location.hash = store.seen ? "#/chapter" : "#/story"; };
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="cover"><p class="cover-kicker">안쌤과 함께하는 신나는</p><h1>과학 <em>방탈출</em></h1><p class="cover-lead">${esc(caseNow().title)}</p></div><div class="cover-go"><ul class="seals" aria-label="모은 도장">${LEVELS.map((l, i) => `<li class="${stamps()[i] ? "is-on" : ""}">${stamp()}<span>${l}</span></li>`).join("")}</ul><button type="button" class="btn is-main" data-go>사건 고르기</button><a class="link" href="#/rooms">방 셋 둘러보기</a></div></div>`);
+  $("[data-go]").onclick = () => { location.hash = "#/cases"; };
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); L.play("jump"); ready();
 }
 /* 방 셋: 과학 친구들 */
 function rooms() {
-  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>과학 방탈출의 방 셋</h1></div><div class="rooms">${ROOMS.map((r, i) => `<section class="room"><div class="room-top"><img src="./assets/fr-${r.friend}.webp" alt="${r.pal}"><h2>${r.name} 방</h2><p>${jo2(r.pal, "이/가")} 지켜요</p></div><ol>${r.missions.map((m, k) => (i || k ? `<li><b>${k + 1}</b><span>${esc(m)}</span></li>` : `<li class="is-open"><a class="btn is-main" href="#/chapter">1. ${esc(m)}</a></li>`)).join("")}</ol><p class="soon">${i ? "다음에 열리는 방이에요" : "2번부터는 다음에 열려요"}</p></section>`).join("")}</div>`);
+  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>과학 방탈출의 방 셋</h1></div><div class="rooms">${ROOMS.map((r, i) => `<section class="room"><div class="room-top"><img src="./assets/fr-${r.friend}.webp" alt="${r.pal}"><h2>${r.name} 방</h2><p>${jo2(r.pal, "이/가")} 지켜요</p></div><ol>${r.missions.map((m, k) => (i || k ? `<li><b>${k + 1}</b><span>${esc(m)}</span></li>` : `<li class="is-open"><a class="btn is-main" href="#/cases">1번 사건 고르기</a></li>`)).join("")}</ol><p class="soon">${i ? "다음에 열리는 방이에요" : "2번부터는 다음에 열려요"}</p></section>`).join("")}</div>`);
 }
 const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c % 28 ? a : b); };
 
 /* 이야기 */
 async function story() {
   const at = show(`<div class="home is-story"><div class="lab is-full">${wait}</div><div class="caption"><p id="cap" aria-live="polite"></p><div class="caption-foot">${speaker()}<button type="button" class="link" data-again>다시 보기</button><button type="button" class="btn is-main" data-skip>건너뛰기</button></div></div></div>`);
-  const go = () => { store.seen = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
+  const go = () => { (store.seenBy ||= {})[caseNow().id] = true; save(); location.hash = "#/chapter"; }; $("[data-skip]").onclick = go; $("[data-again]").onclick = story;
   const L = await stageOn(at); if (!L) return; L.scene("start"); ready();
-  const line = async (id, name, cue) => { if (at !== view) return; if (id) $("#cap").textContent = TALK[id]; await Promise.all([id && talk.play(id), L.scene(name, cue)]); if (at === view) await later(220); };
-  for (const [id, name, cue] of [["s1", "enter"], ["s2", "car", snd.sizzle], ["s3", "ask"], ["s4", "file", snd.gem], ["", "leave"], ["s5", "room", snd.bolt], ["s6", "sunny", snd.beam], ["s7", "ready"]]) await line(id, name, cue);
+  const tell = async (id, name, cue) => { if (at !== view) return; if (id) $("#cap").textContent = line(id); await Promise.all([id && talk.play(id), L.scene(name, cue)]); if (at === view) await later(220); };
+  for (const [id, name, cue] of caseNow().story) await tell(id, name, snd[cue]);
   if (at === view) { await L.scene("out"); if (at === view) go(); }
+}
+
+/* 사건 고르기: 책 모드 · 스토리 모드 */
+async function cases() {
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>에너지 방</h1>${speaker()}</div><div class="choose"><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${Object.values(CASES).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=4" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
+  $$("[data-case]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); setCase(store.mode = b.dataset.case); save(); snd.tap(); location.hash = store.seenBy?.[store.mode] ? "#/chapter" : "#/story"; }; });
+  const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready();
 }
 
 /* 고르기 */
 const card = (href, pic, name, note, mark = "") => `<a class="choice" href="${href}"><img src="${pic}" alt=""><strong>${name}</strong><span>${note}</span>${mark}</a>`, pic = (n) => `./assets/pick-${n}.webp`;
 async function board(title, cards, back, line, foot = "") {
-  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(M.title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(caseNow().title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready(); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(store.stamps)), card("./sheet.html", "../number-escape/assets/pick-sheet.webp?v=5", "탐구지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(stamps())), card(`./sheet.html?case=${caseNow().id}`, "../number-escape/assets/pick-sheet.webp?v=5", "탐구지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
 const games = () => board("어떤 실험을 해 볼까요?", GAMES.map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, pic(g.id), g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 실험대 틀 */
 function frame(title, { nav = [], step = 0, back = ["#/chapter", "챕터로"], side = "" } = {}) {
   return show(`<div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(title)}</h1>${speaker()}<nav class="steps">${nav.map(([h, n], i) => `<a href="${h}" ${i === step ? 'aria-current="step"' : ""}>${n}</a>`).join("")}</nav></div><div class="stage"><div class="lab">${wait}</div><section class="side"><p class="say" id="say" aria-live="polite"></p><p class="quest" id="quest" hidden></p><div id="panel"></div>${side}</section></div>`);
 }
-const say = (t) => { const el = $("#say"); if (!el) return Promise.resolve(); el.textContent = TALK[t] || t; if (TALK[t]) return talk.play(t); talk.stop(); return Promise.resolve(); };
+const say = (t) => { const el = $("#say"); if (!el) return Promise.resolve(); el.textContent = line(t) || t; if (line(t)) return talk.play(t); talk.stop(); return Promise.resolve(); };
 const quest = (t) => { const q = $("#quest"); q.hidden = !t; q.innerHTML = t; };
 const heroOf = (L) => (m, x) => { L.mood(m); if (x) L.play(x); };
 const next = (label, html = "") => new Promise((ok) => { const p = $("#panel"); p.innerHTML = `${html}<button type="button" class="btn is-main" data-n>${label}</button>`; const go = () => { onKey = null; snd.tap(); ok(); }; $("[data-n]", p).onclick = go; onKey = go; });
@@ -149,7 +156,7 @@ async function play(id) {
       if (!ok()) return;
     }
     const s = (store.games[id] ||= [0, 0, 0]); s[lv] = 1; save(); quest(""); snd.win(); say("h2"); $(".level").hidden = true; const k = GAMES[GAMES.indexOf(g) + 1], p = $("#panel");
-    p.innerHTML = `<div class="paper prize"><span class="seal">${stamp()}</span><p>${LEVELS[lv]} 도장을 받았어요.</p></div>${lv < 2 ? '<button type="button" class="btn is-main" data-up>더 어렵게 풀기</button>' : ""}<button type="button" class="btn" data-more>한 번 더 풀기</button><a class="btn" href="${k ? `#/${store.told[k.id] ? "play" : "teach"}/${k.id}` : "#/mission"}">${k ? `다음 게임, ${k.name}` : "미션 하러 가기"}</a><a class="link help" href="./sheet.html?t=${id}&lv=${lv}">탐구지로 더 풀기</a>`; snd.stamp();
+    p.innerHTML = `<div class="paper prize"><span class="seal">${stamp()}</span><p>${LEVELS[lv]} 도장을 받았어요.</p></div>${lv < 2 ? '<button type="button" class="btn is-main" data-up>더 어렵게 풀기</button>' : ""}<button type="button" class="btn" data-more>한 번 더 풀기</button><a class="btn" href="${k ? `#/${store.told[k.id] ? "play" : "teach"}/${k.id}` : "#/mission"}">${k ? `다음 게임, ${k.name}` : "미션 하러 가기"}</a><a class="link help" href="./sheet.html?case=${caseNow().id}&t=${id}&lv=${lv}">탐구지로 더 풀기</a>`; snd.stamp();
     $("[data-more]", p).onclick = () => run(lv); if ($("[data-up]", p)) $("[data-up]", p).onclick = () => $('[data-lv="1"]').click();
   };
   levels(run);
@@ -158,14 +165,12 @@ async function play(id) {
 /* 미션 */
 const RAIL = ["예상하기", "그냥 햇빛", "거울 고르기", "초점 맞추기", "까닭 잇기"];
 const rail = (k, memo) => `<ol class="rail">${RAIL.map((t, i) => `<li class="${i < k ? "is-done" : i === k ? "is-now" : ""}"><b>${i + 1}</b><span>${t}</span>${i < k && memo[i] ? `<em>${memo[i]}</em>` : ""}</li>`).join("")}</ol>`;
-const SUSPECTS = [{ id: "sun", text: "햇볕이 원래 뜨거워서", memo: "햇볕" }, { id: "glass", text: "화장대 위 확대 거울 때문에", memo: "확대 거울" }, { id: "iron", text: "누가 다리미를 켜 두어서", memo: "다리미" }];
-const WHY = ["햇빛이 창문으로 나란히 들어와요", "움푹한 거울에 부딪혀 튕겨요", "빛이 한 점에 모여요", "그 자리의 커튼이 뜨거워져 타요"], TRAP = ["빛이 넓게 퍼져요", "거울이 스스로 불을 내요"];
 async function mission() {
-  const at = frame(M.title, { side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); ready(); let turn = 0;
+  const C = caseNow(), SUSPECTS = C.suspects, WHY = C.why, TRAP = C.trap, at = frame(C.title, { side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); ready(); let turn = 0;
   const run = async (lv) => {
     const mine = ++turn, ok = () => at === view && mine === turn, r = O.rng((Math.random() * 1e9) | 0), lock = LOCKS[lv], memo = []; L.lockUp(); L.setMirror(null); L.setLock(lock.id); L.setTarget(-2.5); L.view("room", true); $(".level").hidden = false;
     // 1 예상
-    say("m1"); quest("빈방의 커튼은 <b>왜 탔을까요?</b>"); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
+    say("m1"); quest(C.quest); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
     // 2 그냥 햇빛
     $(".level").hidden = true; L.view("bench"); say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: -2.5 }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next("거울 쓰러 가기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal);
     // 3 거울 고르기
@@ -189,18 +194,19 @@ function order(head, right, cards, hero) {
 
 /* 마지막: 문이 열린다. 도장 팡팡 · 안쌤의 풀이 · 자랑하기 */
 async function finish(lv, guess) {
-  store.stamps[lv] = 1; save(); const at = show('<div class="home is-end"><div class="lab is-full"></div><button type="button" class="stamps" aria-label="도장 찍기" hidden></button><div class="end" hidden></div></div>'), L = await stageOn(at); if (!L) return; ready();
+  stamps()[lv] = 1; save(); const at = show('<div class="home is-end"><div class="lab is-full"></div><button type="button" class="stamps" aria-label="도장 찍기" hidden></button><div class="end" hidden></div></div>'), L = await stageOn(at); if (!L) return; ready();
   await L.openDoor((c) => ({ click: snd.bolt, open: snd.door, end: snd.win })[c]?.()); if (at !== view) return; const pad = $(".stamps"), end = $(".end"); pad.hidden = end.hidden = false; end.innerHTML = "<h2>문이 열렸어요!</h2><p>화면을 눌러 도장을 찍어요.</p>"; talk.play("e1"); let hits = 0;
   pad.onclick = (e) => {
     if (hits >= 12) return; const r = pad.getBoundingClientRect(), key = !e.clientX && !e.clientY, el = document.createElement("span"); el.className = "stamp"; el.style.left = `${key ? r.width * (0.3 + 0.4 * ((hits * 0.37) % 1)) : e.clientX - r.left}px`; el.style.top = `${key ? r.height * 0.35 : e.clientY - r.top}px`; el.style.rotate = `${((hits * 47) % 40) - 20}deg`; el.innerHTML = stamp(); pad.append(el); setTimeout(() => { snd.stamp(); navigator.vibrate?.(25); $(".home")?.classList.remove("is-hit"); void app.offsetWidth; $(".home")?.classList.add("is-hit"); L.play("jump"); }, calm ? 0 : 200);
     if (hits++) return; setTimeout(() => at === view && talk.play("e2"), 500);
-    end.innerHTML = `<h2>팡! ${LEVELS[lv]} 도장을 찍었어요</h2><p>${guess === "glass" ? "처음 생각이 딱 맞았어요!" : "처음 생각을 실험으로 고쳤어요. 그게 과학이에요!"}</p><div class="end-go"><button type="button" class="btn is-main" data-share>부모님께 자랑하기</button>${lv < 2 ? '<button type="button" class="btn" data-up>더 어렵게 풀기</button>' : '<a class="btn" href="#/games">실험 게임 하러 가기</a>'}</div><div class="cover-links"><button type="button" class="link" data-why>안쌤의 풀이</button><a class="link" href="./sheet.html?t=report&lv=${lv}">사건 보고서 쓰기</a><a class="link" href="#/chapter">챕터로</a></div>`;
+    end.innerHTML = `<h2>팡! ${LEVELS[lv]} 도장을 찍었어요</h2><p>${guess === "glass" ? "처음 생각이 딱 맞았어요!" : "처음 생각을 실험으로 고쳤어요. 그게 과학이에요!"}</p><div class="end-go"><button type="button" class="btn is-main" data-share>부모님께 자랑하기</button>${lv < 2 ? '<button type="button" class="btn" data-up>더 어렵게 풀기</button>' : '<a class="btn" href="#/games">실험 게임 하러 가기</a>'}</div><div class="cover-links"><button type="button" class="link" data-why>안쌤의 풀이</button><a class="link" href="./sheet.html?case=${caseNow().id}&t=report&lv=${lv}">사건 보고서 쓰기</a><a class="link" href="#/chapter">챕터로</a></div>`;
     $("[data-share]").onclick = () => share(); $("[data-why]").onclick = why; if ($("[data-up]")) $("[data-up]").onclick = () => { store.lv = lv + 1; save(); location.hash === "#/mission" ? mission() : (location.hash = "#/mission"); };
   };
 }
 function why() {
-  dialog.innerHTML = `<div class="why">${an("great", "is-talk")}<div><h2>안쌤의 풀이</h2>${mirrorSvg("concave", { rays: true, focus: true, w: 210, h: 118 })}<ol><li>햇빛은 멀리서 와서 거의 나란해요.</li><li>확대 거울은 가운데가 움푹한 오목 거울이에요. 나란한 빛을 한 점에 모아요.</li><li>빛이 모인 초점은 아주 뜨거워요. 마침 그 자리에 커튼이 걸려 있었어요.</li></ol><p class="same"><b>책에서 본 유리 건물</b>도 앞면이 움푹했어요. 크기는 달라도 원리는 같아요.</p><p class="more"><b>더 생각하기</b> 확대 거울을 어떻게 두면 안전할까요?</p><button type="button" class="btn" data-a>생각했어요, 답 보기</button><p class="ans" hidden>햇빛이 드는 창가에 두지 않아요. 안 쓸 때는 덮개를 덮거나 뒤로 돌려 두면 빛이 모이지 않아요.</p></div></div><div class="dlg-go"><button type="button" class="btn is-main" data-x>닫기</button></div>`; dialog.showModal();
-  const done = () => !dialog.open || !$(".why", dialog), li = [...dialog.querySelectorAll("ol li:nth-child(1), ol li:nth-child(3), .same")], sam = $(".anssaem", dialog); (async () => { for (const [i, id] of ["w1", "w2", "w3"].entries()) { if (done()) return; li.forEach((x, k) => x.classList.toggle("is-on", k === i)); await talk.play(id); } li.forEach((x) => x.classList.remove("is-on")); sam.classList.remove("is-talk"); })();
+  const C = caseNow();
+  dialog.innerHTML = `<div class="why">${an("great", "is-talk")}<div><h2>안쌤의 풀이</h2>${mirrorSvg("concave", { rays: true, focus: true, w: 210, h: 118 })}<ol>${C.explain.map((t) => `<li>${t}</li>`).join("")}</ol>${C.same ? `<p class="same">${C.same}</p>` : ""}<p class="more"><b>더 생각하기</b> ${C.more}</p><button type="button" class="btn" data-a>생각했어요, 답 보기</button><p class="ans" hidden>${C.answer}</p></div></div><div class="dlg-go"><button type="button" class="btn is-main" data-x>닫기</button></div>`; dialog.showModal();
+  const done = () => !dialog.open || !$(".why", dialog), li = [...dialog.querySelectorAll("ol li:nth-child(1), ol li:nth-child(3), .same")], sam = $(".anssaem", dialog); (async () => { for (const [i, id] of ["w1", "w2", ...(C.same ? ["w3"] : [])].entries()) { if (done()) return; li.forEach((x, k) => x.classList.toggle("is-on", k === i)); await talk.play(id); } li.forEach((x) => x.classList.remove("is-on")); sam.classList.remove("is-talk"); })();
   $("[data-a]", dialog).onclick = (e) => { e.target.hidden = true; $(".ans", dialog).hidden = false; talk.play("w4"); }; $("[data-x]", dialog).onclick = () => dialog.close(); dialog.onclose = () => talk.stop();
 }
 
@@ -208,18 +214,18 @@ function why() {
 async function drawCard(cv, name) {
   const x = cv.getContext("2d"), f = (w, s) => `${w} ${s}px "Pretendard Escape", Pretendard, sans-serif`, big = (s) => `400 ${s}px "Black Han Sans Escape", "Pretendard Escape", sans-serif`; await document.fonts.load(big(60), "가").catch(() => {}); cv.width = 1080; cv.height = 1350; await document.fonts.load(f(700, 60), "가").catch(() => {});
   x.fillStyle = "#ffee00"; x.fillRect(0, 0, 1080, 1350); x.save(); x.beginPath(); x.rect(0, 0, 1080, 40); x.clip(); x.fillStyle = "#e8590c"; x.fillRect(0, 0, 1080, 40); x.fillStyle = "#0d0f12"; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 80, 40); x.lineTo(i * 80 + 40, 40); x.lineTo(i * 80 + 80, 0); x.lineTo(i * 80 + 40, 0); x.fill(); } x.restore();
-  x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 과학 방탈출", 540, 116); x.font = big(86); x.fillText(name ? `${name}, 사건을 풀었어요!` : "사건을 풀었어요!", 540, 224, 980); x.font = f(600, 46); x.fillText(M.title, 540, 300, 980);
+  x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 과학 방탈출", 540, 116); x.font = big(86); x.fillText(name ? `${name}, 사건을 풀었어요!` : "사건을 풀었어요!", 540, 224, 980); x.font = f(600, 46); x.fillText(caseNow().title, 540, 300, 980);
   const [ch, fr, s] = await Promise.all([img("./assets/ch-key-happy.webp"), img("./assets/fr-sunny.webp"), img(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(stamp("#d8301c"))}`)]); x.drawImage(ch, 180, 318, 470, 627); x.drawImage(fr, 610, 560, 330, 330); x.save(); x.translate(850, 440); x.rotate(-0.2); x.drawImage(s, -130, -130, 260, 260); x.restore();
-  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = big(60); x.fillText("아무도 없는 방에서 커튼이 탔어요", 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText("문은 잠겨 있었대요. 범인은 누구일까요?", 540, 1216, 880); return cv;
+  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = big(60); x.fillText(caseNow().hook, 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText(caseNow().ask, 540, 1216, 880); return cv;
 }
 async function share() {
   dialog.innerHTML = `<h2>부모님께 자랑하기</h2><label class="field">카드에 넣을 이름<input maxlength="8" value="${esc(store.name)}" placeholder="안 써도 돼요" autocomplete="off"></label><canvas class="share-pic" role="img" aria-label="자랑 카드 미리보기"></canvas><div class="dlg-go"><button type="button" class="btn is-main" data-send>카카오톡으로 보내기</button><button type="button" class="btn" data-save>그림으로 저장하기</button><button type="button" class="link" data-x style="justify-self:center">닫기</button><p class="note" role="status"></p></div>`; dialog.showModal();
   const cv = $("canvas", dialog), input = $("input", dialog), note = $(".note", dialog), draw = () => drawCard(cv, input.value.trim()), NAME = "과학방탈출-자랑카드.png"; await draw(); input.oninput = () => { store.name = input.value.trim(); save(); draw(); };
   const file = () => new Promise((ok) => cv.toBlob((b) => ok(new File([b], NAME, { type: "image/png" })), "image/png")), down = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await file()); a.download = NAME; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  $("[data-send]", dialog).onclick = async () => { const d = { files: [await file()], text: `과학 방탈출 「${M.title}」 사건을 풀었어요!` }; if (!navigator.canShare?.(d)) { await down(); note.textContent = "이 기기에는 공유 창이 없어요. 저장한 그림을 카카오톡에 붙여 보내 주세요."; return; } try { await navigator.share(d); } catch (e) { if (e.name !== "AbortError") note.textContent = "보내지 못했어요. 그림으로 저장해서 보내 주세요."; } };
+  $("[data-send]", dialog).onclick = async () => { const d = { files: [await file()], text: `과학 방탈출 「${caseNow().title}」 사건을 풀었어요!` }; if (!navigator.canShare?.(d)) { await down(); note.textContent = "이 기기에는 공유 창이 없어요. 저장한 그림을 카카오톡에 붙여 보내 주세요."; return; } try { await navigator.share(d); } catch (e) { if (e.name !== "AbortError") note.textContent = "보내지 못했어요. 그림으로 저장해서 보내 주세요."; } };
   $("[data-save]", dialog).onclick = async () => { await down(); note.textContent = "그림을 저장했어요."; }; $("[data-x]", dialog).onclick = () => dialog.close();
 }
 
-const ROUTES = { story, chapter, games, rooms, mission, teach, play };
+const ROUTES = { cases, story, chapter, games, rooms, mission, teach, play };
 function route() { if (dialog.open) dialog.close(); const [, a, b] = location.hash.split("/"); (ROUTES[a] || home)(b); }
 addEventListener("hashchange", route); route();

@@ -1,14 +1,17 @@
 // 과학 방탈출이 쓰는 소리 · 목소리 · 기록 · 작은 도구. 소리와 「딩동댕」은 연산 방탈출(../number-escape/app.js)과 같은 것이다.
-import { VOICED } from "./voice/list.js?v=3";
-import { TALK, PAL, SAM } from "./talk.js?v=3";
+import { VOICED } from "./voice/list.js?v=4";
+import { TALK, PAL, SAM, lineId } from "./talk.js?v=4";
+import { setCase, caseNow } from "./cases.js?v=4";
 export const app = document.getElementById("app"), dialog = document.getElementById("dialog"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const later = (ms) => new Promise((ok) => setTimeout(ok, calm ? 0 : ms));
 /* 기록: 이 기기에만 남는다 */
 const KEY = "science-escape:v1";
-export const store = { stamps: [0, 0, 0], games: {}, told: {}, name: "", lv: 0, mute: false, seen: false };
+export const store = { stamps: [0, 0, 0], stamps2: [0, 0, 0], mode: "book", games: {}, told: {}, name: "", lv: 0, mute: false, seen: false };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* 저장소가 막힌 기기 */ }
+{ const q = new URLSearchParams(location.search).get("case"); if (q === "book" || q === "story") store.mode = q; } setCase(store.mode);
+export const book = () => caseNow().id === "book", stamps = (id = caseNow().id) => store[id === "book" ? "stamps" : "stamps2"], line = (id) => TALK[lineId(id, book())];
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 그대로 진행 */ } };
 
 /* 소리: 만들어 쓰는 짧은 소리(파일 없음) */
@@ -38,7 +41,7 @@ addEventListener("pointerdown", wake, true); addEventListener("keydown", wake, t
 export const talk = {
   face(f) { face = f; },
   stop() { if (speech) { speech.onended = speech.onerror = null; speech.pause(); speech = null; } face(false); },
-  play(id) { this.stop(); const who = SAM.includes(id) ? "sam" : PAL.includes(id) ? "pal" : "hero", read = later(700 + (TALK[id]?.length || 0) * 95); if (store.mute || !VOICED.has(id)) { face(true, who); return read.then(() => { if (!speech) face(false); }); } return new Promise((ok) => { const s = speech = box; s.src = `./voice/${id}.mp3?v=3`; s.onended = () => { face(false); ok(); }; s.onerror = () => { face(false); read.then(ok); }; s.play().then(() => face(true, who)).catch(() => read.then(ok)); }); }
+  play(name) { this.stop(); const id = lineId(name, book()); const who = SAM.includes(id) ? "sam" : PAL.includes(id) ? "pal" : "hero", read = later(700 + (TALK[id]?.length || 0) * 95); if (store.mute || !VOICED.has(id)) { face(true, who); return read.then(() => { if (!speech) face(false); }); } return new Promise((ok) => { const s = speech = box; s.src = `./voice/${id}.mp3?v=4`; s.onended = () => { face(false); ok(); }; s.onerror = () => { face(false); read.then(ok); }; s.play().then(() => face(true, who)).catch(() => read.then(ok)); }); }
 };
 export const speaker = () => `<button type="button" class="sound" data-sound aria-pressed="${!store.mute}">${store.mute ? "소리 켜기" : "소리 끄기"}</button>`;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; store.mute = !store.mute; save(); if (store.mute) talk.stop(); b.textContent = store.mute ? "소리 켜기" : "소리 끄기"; b.setAttribute("aria-pressed", String(!store.mute)); });
