@@ -38,7 +38,7 @@ const snd = {
 };
 
 /* 주인공 목소리: 정해진 말은 녹음(voice/<이름>.mp3), 수가 바뀌는 말은 글로만. 녹음이 없으면 조용히 넘어간다 */
-const TALK = {"s1": "여기는 아무도 들어가 보지 못한 비밀 연구소예요.", "s2": "저 문 너머에 세상에서 가장 큰 보석이 잠들어 있대요!", "s3": "열쇠를 가져왔으니 열어 볼까요? 어, 꿈쩍도 하지 않아요!", "s4": "빨간 불이 번쩍! 문에 쪽지 한 장이 나타났어요.", "s5": "쪽지에는 이렇게 쓰여 있어요. 최소의 횟수로 옮겨서, 세 상자의 보석 수를 똑같이 만들어라!", "s6": "상자에는 보석이 4개, 8개, 6개. 모두 다르네요.", "s7": "보석은 옮길 수만 있어요. 그래서 모두 더한 수는 변하지 않아요.", "s8": "좋아요! 최소의 횟수로 보석을 옮겨서 저 문을 열어 봐요.", "c1": "연산 게임, 미션, 학습지 가운데 골라 봐요.", "a1": "세 상자의 보석을 모두 더해 봐요. 모두 몇 개일까요?", "a2": "보석 18개를 상자 세 개에 똑같이 나눠 봐요.", "a2b": "6 + 6 + 6 = 18, 한 상자에 6개씩이에요.", "a3": "6개보다 많은 상자는 남고, 적은 상자는 모자라요.", "a4": "B에서 남는 보석 2개를 A로 한 번에 옮겨 보세요.", "a5": "모두 6개가 되었어요! 옮기기만 했으니 전체는 그대로 18개예요.", "b1": "이번에는 3개, 8개, 4개예요. 또 모두 더해 봐요.", "b2": "보석 15개를 상자 세 개에 똑같이 나눠 봐요.", "b2b": "5 + 5 + 5 = 15, 한 상자에 5개씩이에요.", "b3": "5개보다 많은 상자와 적은 상자를 찾아봐요.", "b4": "B에서 남는 보석을 A와 C에 나누어 옮겨요.", "b5": "한 번 옮기면 상자 두 개만 바뀌어요. 아직 안 맞는 상자가 있어요.", "b6": "세 상자가 모두 안 맞으니 한 번으로는 모자라요. 최소 두 번이에요.", "o1": "상자에 든 보석을 모두 더해요.", "o2": "전체를 상자 수만큼 똑같이 나눠요.", "o3": "남는 상자와 모자란 상자를 찾아요.", "o4": "남는 상자에서 모자란 상자로, 최소의 횟수로 옮겨요.", "o7": "딱 맞았어요! 자물쇠가 풀려요!", "e1": "문이 열렸어요! 화면을 눌러 도장을 찍어요.", "e2": "팡! 도장을 찍었어요. 부모님께 자랑해 볼까요?", "n1": "괜찮아요. 천천히 다시 해 봐요.", "p0": "한 번에 한 상자에서 다른 한 상자로 옮길 때, 최소 몇 번이면 모두 같아질까요?", "m1": "모두 같아졌어요! 그럼 최소 몇 번이면 될까요?", "m2": "한 번 옮기면 보석 수가 바뀌는 상자는 몇 개일까요?", "m3": "맞아요. 한 번 옮길 때마다 상자 두 개만 바뀌어요.", "m4": "이제 최소 횟수로 다시 옮겨서 문을 열어 봐요.", "a6": "안 맞는 상자가 두 개뿐이라, 한 번이면 둘 다 맞아요.", "g0": "어떤 연산 게임을 할까요?", "t1": "보석 12개를 상자 세 개에 똑같이 나눠요.", "t2": "상자마다 한 개씩 담으면, 한 바퀴에 보석 3개를 써요.", "t3": "3개씩 네 바퀴를 돌아 모두 담았어요. 한 상자에 몇 개일까요?", "t4": "맞아요. 4 + 4 + 4 = 12, 한 상자에 4개씩이에요.", "u1": "A에는 5개, B에는 9개가 있어요. 두 상자의 차이는 몇 개일까요?", "u2": "차이 4개를 모두 주면 어떻게 될까요? 이번에는 A가 더 많아졌어요!", "u3": "하나를 주면 한쪽은 줄고 한쪽은 늘어서, 차이가 2개씩 줄어요.", "u4": "그래서 차이의 절반만 주면 돼요. 4의 절반은 몇일까요?", "u5": "두 상자가 모두 7개, 똑같아졌어요!", "w1": "보석 14개를 A가 B보다 4개 더 많게 나눠요.", "w2": "먼저 더 많아야 할 4개를 A에 담아요.", "w3": "남은 10개를 둘로 똑같이 나누면 몇 개씩일까요?", "w4": "B는 5개예요. A는 5개에 4개를 더해 몇 개일까요?", "w5": "맞아요. A는 9개, B는 5개. 딱 4개 더 많아요.", "h1": "좋아요! 이제 스스로 풀어 봐요.", "h2": "참 잘했어요! 다섯 문제를 모두 풀었어요."};
+const TALK = {"i1": "상자를 눌러 보석을 하나씩 담아 봐요. 모두 똑같이 담아야 해요.", "i2": "아직 똑같지 않아요. 많은 상자에서 하나 꺼내, 적은 상자에 담아 봐요.", "s1": "여기는 아무도 들어가 보지 못한 비밀 연구소예요.", "s2": "저 문 너머에 세상에서 가장 큰 보석이 잠들어 있대요!", "s3": "열쇠를 가져왔으니 열어 볼까요? 어, 꿈쩍도 하지 않아요!", "s4": "빨간 불이 번쩍! 문에 쪽지 한 장이 나타났어요.", "s5": "쪽지에는 이렇게 쓰여 있어요. 최소의 횟수로 옮겨서, 세 상자의 보석 수를 똑같이 만들어라!", "s6": "상자에는 보석이 4개, 8개, 6개. 모두 다르네요.", "s7": "보석은 옮길 수만 있어요. 그래서 모두 더한 수는 변하지 않아요.", "s8": "좋아요! 최소의 횟수로 보석을 옮겨서 저 문을 열어 봐요.", "c1": "연산 게임, 미션, 학습지 가운데 골라 봐요.", "a1": "세 상자의 보석을 모두 더해 봐요. 모두 몇 개일까요?", "a2": "보석 18개를 상자 세 개에 똑같이 나눠 봐요.", "a2b": "6 + 6 + 6 = 18, 한 상자에 6개씩이에요.", "a3": "6개보다 많은 상자는 남고, 적은 상자는 모자라요.", "a4": "B에서 남는 보석 2개를 A로 한 번에 옮겨 보세요.", "a5": "모두 6개가 되었어요! 옮기기만 했으니 전체는 그대로 18개예요.", "b1": "이번에는 3개, 8개, 4개예요. 또 모두 더해 봐요.", "b2": "보석 15개를 상자 세 개에 똑같이 나눠 봐요.", "b2b": "5 + 5 + 5 = 15, 한 상자에 5개씩이에요.", "b3": "5개보다 많은 상자와 적은 상자를 찾아봐요.", "b4": "B에서 남는 보석을 A와 C에 나누어 옮겨요.", "b5": "한 번 옮기면 상자 두 개만 바뀌어요. 아직 안 맞는 상자가 있어요.", "b6": "세 상자가 모두 안 맞으니 한 번으로는 모자라요. 최소 두 번이에요.", "o1": "상자에 든 보석을 모두 더해요.", "o2": "전체를 상자 수만큼 똑같이 나눠요.", "o3": "남는 상자와 모자란 상자를 찾아요.", "o4": "남는 상자에서 모자란 상자로, 최소의 횟수로 옮겨요.", "o7": "딱 맞았어요! 자물쇠가 풀려요!", "e1": "문이 열렸어요! 화면을 눌러 도장을 찍어요.", "e2": "팡! 도장을 찍었어요. 부모님께 자랑해 볼까요?", "n1": "괜찮아요. 천천히 다시 해 봐요.", "p0": "한 번에 한 상자에서 다른 한 상자로 옮길 때, 최소 몇 번이면 모두 같아질까요?", "m1": "모두 같아졌어요! 그럼 최소 몇 번이면 될까요?", "m2": "한 번 옮기면 보석 수가 바뀌는 상자는 몇 개일까요?", "m3": "맞아요. 한 번 옮길 때마다 상자 두 개만 바뀌어요.", "m4": "이제 최소 횟수로 다시 옮겨서 문을 열어 봐요.", "a6": "안 맞는 상자가 두 개뿐이라, 한 번이면 둘 다 맞아요.", "g0": "어떤 연산 게임을 할까요?", "t1": "보석 12개를 상자 세 개에 똑같이 나눠요.", "t2": "상자마다 한 개씩 담으면, 한 바퀴에 보석 3개를 써요.", "t3": "3개씩 네 바퀴를 돌아 모두 담았어요. 한 상자에 몇 개일까요?", "t4": "맞아요. 4 + 4 + 4 = 12, 한 상자에 4개씩이에요.", "u1": "A에는 5개, B에는 9개가 있어요. 두 상자의 차이는 몇 개일까요?", "u2": "차이 4개를 모두 주면 어떻게 될까요? 이번에는 A가 더 많아졌어요!", "u3": "하나를 주면 한쪽은 줄고 한쪽은 늘어서, 차이가 2개씩 줄어요.", "u4": "그래서 차이의 절반만 주면 돼요. 4의 절반은 몇일까요?", "u5": "두 상자가 모두 7개, 똑같아졌어요!", "w1": "보석 14개를 A가 B보다 4개 더 많게 나눠요.", "w2": "먼저 더 많아야 할 4개를 A에 담아요.", "w3": "남은 10개를 둘로 똑같이 나누면 몇 개씩일까요?", "w4": "B는 5개예요. A는 5개에 4개를 더해 몇 개일까요?", "w5": "맞아요. A는 9개, B는 5개. 딱 4개 더 많아요.", "h1": "좋아요! 이제 스스로 풀어 봐요.", "h2": "참 잘했어요! 다섯 문제를 모두 풀었어요."};
 /* 소리 상자는 하나만 쓴다: 아이폰·아이패드는 손가락으로 누른 순간에 한 번 열어 둔 상자만 나중에 저절로 말할 수 있다 */
 const voiceBox = new Audio(); let speech = null;
 addEventListener("pointerdown", () => { if (speech) return; voiceBox.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; voiceBox.play().catch(() => {}); }, { once: true, capture: true });
@@ -53,10 +53,10 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-so
 
 /* 연구소: 한 번 지어 두고 화면마다 옮겨 붙인다. 입체가 안 되는 기기에서는 그림과 숫자 단추만으로 끝까지 풀 수 있다 */
 let lab = null, onTap = () => {}, view = 0;
-const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
+const flat = { attach() {}, theme() {}, setBoxes() {}, select() {}, move: async () => {}, give: async () => {}, take: async () => {}, view: async () => {}, openDoor: async (cue) => { for (const c of ["turn", "drop", "open", "end"]) { cue(c); await later(350); } }, lockUp() {}, showOpen() {}, mood() {}, play() {} };
 const chHtml = (kind, mood = "") => `<div class="ch"><img src="./assets/ch-${kind}${mood ? "-" + mood : ""}.webp" alt=""></div>`;
 async function getLab() { if (lab) return lab; try { await document.fonts.load('700 40px "Pretendard Escape"', "ABCD").catch(() => {}); const m = await import("./lab3d.js?v=2"); lab ||= m.createLab({ onBox: (i) => onTap(i), onFrame: placeTags }); } catch (e) { console.warn("입체 화면 없이 진행", e); lab = flat; document.documentElement.classList.add("no-3d"); } return lab; }
-function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4; pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * 0.16, H - h - 4)}px) translate(-50%, 0)`; }); }
+function placeTags(pts) { const tags = app.querySelectorAll(".tag"); if (tags.length !== pts.length) return; const H = tags[0]?.closest(".lab")?.clientHeight || 1e4, up = (innerWidth < 860 || innerHeight < 500) && /split|more/.test(location.hash) ? 0.72 : 0.16; /* 휴대폰: 쟁반의 보석을 가리지 않게 상자 앞판으로 올린다 */ pts.forEach(([x, y], i) => { const t = tags[i], h = t.offsetHeight; t.style.transform = `translate(${x}px, ${Math.min(y - h * up, H - h - 4)}px) translate(-50%, 0)`; }); }
 function show(html) { view++; talk.stop(); onKey = null; onTap = () => {}; clearInterval(clock); app.innerHTML = html; scrollTo(0, 0); return view; }
 
 /* 숫자판 */
@@ -202,11 +202,31 @@ function levels(lv, set) { const go = (n) => { lv = n; $("#lv").innerHTML = `<im
 const gframe = (g, step, side) => frame(step, side, { title: g.name, nav: [[`#/teach/${g.id}`, "튜토리얼"], [`#/play/${g.id}`, "연습"]], back: ["#/games", "게임 고르기"], quest: '<p class="quest" id="quest" hidden></p>' });
 const quest = (t) => { const q = $("#quest"); q.hidden = !t; q.innerHTML = t; };
 const rounds = (n, k) => Array.from({ length: n * k }, (_, i) => i % n);
+/* 손으로 하나씩 담기(원장 2026-12-23 「하나씩 담아서 똑같이 가르기 할 수도 있게」): 상자를 누르면 하나 담기, 다 담았는데 다르면 누른 상자에서 하나 꺼내기 */
+function byHand(L, { n, each, total, goal = total }, { say, hero, head = "", quit }) {
+  return new Promise((done) => {
+    const p = $("#panel"), tags = $(".tags"), most = goal < total ? 1 : each + Math.max(2, Math.ceil(each / 2)); let now = Array(n).fill(0), log = [], shut = false; const at = view, pile = () => total - now.reduce((a, b) => a + b, 0), put = () => total - pile();
+    const stop = (v) => { shut = true; onTap = () => {}; tags.onclick = null; done(v); };
+    const paint = () => {
+      tags.innerHTML = now.map((v, i) => `<button type="button" class="tag" data-b="${i}"><b>${NAMES[i]}</b> ${v}개</button>`).join(""); L.tags?.();
+      p.innerHTML = `${head}<div class="mover is-hand"><p class="mover-tip">${pile() ? "상자를 누르면 보석이 하나씩 담겨요." : "많은 상자를 눌러 하나 꺼내요."}</p><p class="asked">남은 보석 <output class="left">${pile()}</output>개</p>${goal < total ? "" : `<button type="button" class="btn" data-round ${pile() < n ? "disabled" : ""}>모든 상자에 하나씩</button><div class="mover-foot"><button type="button" class="link" data-undo ${log.length ? "" : "disabled"}>되돌리기</button><button type="button" class="link" data-reset ${put() ? "" : "disabled"}>처음부터</button>${quit ? '<button type="button" class="link" data-num>숫자로 답하기</button>' : ""}</div>`}</div>`;
+      const on = (k, f) => { const b = $(k, p); if (b) b.onclick = () => { if (!shut) f(); }; }; on("[data-round]", () => add([...Array(n).keys()])); on("[data-undo]", () => { snd.tap(); now = log.pop(); redraw(); }); on("[data-reset]", () => { snd.tap(); now = Array(n).fill(0); log = []; redraw(); }); on("[data-num]", () => { snd.tap(); stop(false); });
+    };
+    const redraw = () => { hero(""); L.setBoxes(now, pile(), most); paint(); };
+    const check = async (anim) => {
+      if (put() < goal) return; if (now.every((v) => v === now[0])) { shut = true; await anim; if (at !== view) return; snd.ok(); burst(tags.children[n >> 1]); hero("happy", "jump"); await later(900); return at === view && stop(true); }
+      hero("oops"); say("i2");
+    };
+    const add = (list) => { const room = list.filter((i) => now[i] < most); if (room.length < list.length) { snd.no(); hero("oops", "shake"); say(goal < total ? "이 상자에는 담았어요. 다른 상자에도 하나씩 담아요." : `${NAMES[list.find((i) => now[i] >= most)]} 상자만 너무 많아요. 다른 상자에도 담아 봐요.`); return; } log.push([...now]); list.forEach((i) => now[i]++); snd.gem(); const anim = L.give(list, 0.05); paint(); check(anim); };
+    const tap = (i) => { if (shut || at !== view) return; if (pile()) return add([i]); if (!now[i]) return; log.push([...now]); now[i]--; snd.tap(); hero(""); L.take(i); paint(); };
+    onKey = null; onTap = tap; tags.onclick = (e) => { const b = e.target.closest("[data-b]"); if (b) tap(Number(b.dataset.b)); }; redraw(); if (goal === total) say("i1");
+  });
+}
 async function teach(id) {
   const g = gameById(id); if (!g) return games(); const at = gframe(g, 0), L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.theme(0); L.view("work", true); $(".lab").classList.add("is-ready");
   const say = speakIn(), hero = (m, x) => { L.mood(m); if (x) L.play(x); }, p = $("#panel"), ok = () => at === view, work = (h) => `<div class="paper sum2">${h}</div>`;
   if (id === "split") {
-    L.setBoxes([0, 0, 0], 12, 6); labels([0, 0, 0]); say("t1"); await tapNext(p, "한 바퀴 담아 보기"); if (!ok()) return; p.innerHTML = ""; say("t2"); await L.give([0, 1, 2], 0.3); if (!ok()) return; labels([1, 1, 1]);
+    L.setBoxes([0, 0, 0], 12, 6); labels([0, 0, 0]); say("t1"); await byHand(L, { n: 3, each: 4, total: 12, goal: 3 }, { say, hero, head: work("상자 세 개를 한 번씩 눌러<br>보석을 하나씩 담아 봐요") }); if (!ok()) return; hero(""); L.setBoxes([1, 1, 1], 9, 6); labels([1, 1, 1]); say("t2");
     await tapNext(p, "나머지도 담기", work("한 바퀴 3개, 남은 보석 12 − 3 = 9개")); if (!ok()) return; p.innerHTML = ""; for (let i = 2; i <= 4; i++) { snd.gem(); await L.give([0, 1, 2], 0.12); if (!ok()) return; labels([i, i, i]); p.innerHTML = work(`${i}바퀴, 모두 3 × ${i} = ${3 * i}개`); }
     say("t3"); await askNum(p, `${bond(12, ["", "", ""])}<p class="asked">한 상자에 <span class="slot"></span>개</p>`, 4, "몇 바퀴 돌았는지 떠올려 봐요.", { hero }); if (!ok()) return; say("t4"); await tapNext(p, "스스로 풀기", bond(12, [4, 4, 4]));
   } else if (id === "even") {
@@ -223,12 +243,17 @@ async function teach(id) {
 }
 async function play1(id) {
   const g = gameById(id); if (!g) return games(); store.told[id] = true; const at = gframe(g, 1, levelHtml), L = await getLab(); if (at !== view) return; L.attach($(".lab")); L.lockUp(); L.view("work", true); $(".lab").classList.add("is-ready");
-  const say = speakIn(), hero = (m, x) => { L.mood(m); if (x) L.play(x); }, p = $("#panel"); let turn = 0, first = true;
+  const say = speakIn(), hero = (m, x) => { L.mood(m); if (x) L.play(x); }, p = $("#panel"); let turn = 0, first = true, hand = false;
   const run = async (lv) => {
     const mine = ++turn, ok = () => at === view && mine === turn, list = gameProblems(id, lv, 5, rng((Math.random() * 1e9) | 0)); L.theme(lv); $(".level").hidden = false; if (first) say("h1"); else say(g.trick); first = false;
     for (let i = 0; i < 5; i++) {
       const q = list[i], dots = `<ol class="dots" aria-label="다섯 문제 가운데 ${i + 1}번째">${list.map((_, k) => `<li class="${k < i ? "is-done" : k === i ? "is-now" : ""}"><img src="./assets/gem-${lv}.webp" alt=""></li>`).join("")}</ol>`; hero(""); if (i) say(g.trick); if (isTest) window.__ne = { q: () => q, id, i };
-      if (id === "split") { const { n, each, total } = q; L.setBoxes(Array(n).fill(0), total, each); labels(Array(n).fill(0)); quest(`보석 <b>${total}개</b>를 상자 <b>${n}개</b>에 똑같이 나눠요.`); await askNum(p, `${dots}<p class="asked">한 상자에 <span class="slot"></span>개</p>`, each, (v, m) => (m > 1 ? `${n} × ${each} = ${jo(total, "이에요/예요")}. 다시 써 봐요.` : v * n > total ? `${v}개씩이면 ${jo(v * n, "이라/라")} 보석이 모자라요.` : `${v}개씩이면 ${jo(v * n, "이라/라")} 보석이 남아요.`), { hero }); if (!ok()) return; p.innerHTML = dots; await L.give(rounds(n, each), Math.min(0.06, 1.8 / total)); if (!ok()) return; labels(Array(n).fill(each)); p.innerHTML = `${dots}<div class="paper sum2">${n} × ${each} = ${total}</div>`; }
+      if (id === "split") { const { n, each, total } = q; L.setBoxes(Array(n).fill(0), total, each); labels(Array(n).fill(0)); quest(`보석 <b>${total}개</b>를 상자 <b>${n}개</b>에 똑같이 나눠요.`); for (let done = false; !done;) {
+          if (hand) { if (await byHand(L, q, { say, hero, head: dots, quit: true })) done = true; else hand = false; if (!ok()) return; if (done) { labels(Array(n).fill(each)); break; } hero(""); say(g.trick); L.setBoxes(Array(n).fill(0), total, each); labels(Array(n).fill(0)); }
+          const asked = askNum(p, `${dots}<p class="asked">한 상자에 <span class="slot"></span>개</p>`, each, (v, m) => (m > 1 ? `${n} × ${each} = ${jo(total, "이에요/예요")}. 다시 써 봐요.` : v * n > total ? `${v}개씩이면 ${jo(v * n, "이라/라")} 보석이 모자라요.` : `${v}개씩이면 ${jo(v * n, "이라/라")} 보석이 남아요.`), { hero }), swap = new Promise((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn by-hand"; b.textContent = "하나씩 담아 보기"; b.onclick = () => { snd.tap(); onKey = null; r("hand"); }; $(".note", p).after(b); });
+          if ((await Promise.race([asked, swap])) === "hand") { hand = true; if (!ok()) return; continue; } if (!ok()) return; p.innerHTML = dots; await L.give(rounds(n, each), Math.min(0.06, 1.8 / total)); if (!ok()) return; labels(Array(n).fill(each)); done = true;
+        }
+        p.innerHTML = `${dots}<div class="paper sum2">${n} × ${each} = ${total}</div>`; }
       else if (id === "even") { const f = q.a > q.b ? 0 : 1, t = 1 - f, hi = Math.max(q.a, q.b), lo = Math.min(q.a, q.b); L.setBoxes([q.a, q.b], 0, hi); labels([q.a, q.b]); quest(`<b>${NAMES[f]}에서 ${NAMES[t]}로</b> 몇 개를 옮기면 두 상자가 같아질까요?`);
         if (lv === 0) { await askNum(p, `${dots}<p class="asked">차이 ${hi} − ${lo} = <span class="slot"></span></p>`, q.diff, `${lo}에서 ${hi}까지 세어 봐요.`, { hero }); if (!ok()) return; hero(""); }
         await askNum(p, `${dots}<p class="asked">${lv === 0 ? `${q.diff}의 절반 ` : ""}<span class="slot"></span>개 옮기기</p>`, q.half, (v, m) => (m > 1 ? `차이는 ${q.diff}개, 그 절반은 ${q.half}개예요.` : v === q.diff ? "차이를 모두 주면 이번에는 다른 쪽이 많아져요. 절반만 줘요." : `차이는 ${hi} − ${lo} = ${q.diff}개예요. 그 절반을 옮겨요.`), { hero, onMiss: async (v) => { if (v < 1 || v > hi) return; const w = [q.a, q.b]; w[f] -= v; w[t] += v; await L.move(f, t, v); if (!ok()) return; labels(w); await later(900); if (!ok()) return; await L.move(t, f, v); if (ok()) labels([q.a, q.b]); } }); if (!ok()) return; p.innerHTML = dots; await L.move(f, t, q.half); if (!ok()) return; labels([q.same, q.same], ["똑같아요", "똑같아요"]); p.innerHTML = `${dots}<div class="paper sum2">${hi} − ${q.half} = ${q.same}, ${lo} + ${q.half} = ${q.same}</div>`; }
@@ -294,40 +319,52 @@ async function share(m, lv) {
 
 /* 보물 창고: 목표 수가 되는 상자를 골라 연다 */
 function vault() {
-  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>보물 창고</h1></div><div class="vault"><div class="vault-intro">${chHtml("key")}<h2>합이 같은 상자끼리 열어요</h2><p>상자를 두 개나 세 개 골라 목표 수를 만들면 열려요. 세 개로 만들면 점수가 두 배예요.</p><p><b>목표 수를 골라 시작해요.</b></p><div class="goals">${[10, 20, 100].map((t) => `<button type="button" class="btn is-main" data-t="${t}">${t} 만들기</button>`).join("")}</div>${Object.keys(store.best).length ? `<p>내 최고 기록은 ${Object.entries(store.best).map(([t, n]) => `${t} 만들기 ${n}점`).join(", ")}이에요.</p>` : ""}</div></div>`);
+  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>보물 창고</h1></div><div class="vault"><div class="vault-intro">${chHtml("key")}<h2>합이 같은 상자끼리 열어요</h2><p>상자를 두 개나 세 개 골라 목표 수를 만들면 상자가 사라져요. 열두 상자를 모두 없애 보세요.</p><p><b>목표 수를 골라 시작해요.</b></p><div class="goals">${[10, 20, 100].map((t) => `<button type="button" class="btn is-main" data-t="${t}">${t} 만들기</button>`).join("")}</div>${Object.keys(store.fast || {}).length ? `<p>내 최고 기록은 ${Object.entries(store.fast).map(([t, n]) => `${t} 만들기 ${n}초`).join(", ")}예요.</p>` : ""}</div></div>`);
   app.querySelectorAll("[data-t]").forEach((b) => { b.onclick = () => play(Number(b.dataset.t)); });
 }
+/* 고른 상자는 사라지고 다시 채워지지 않는다. 다 없애면 끝(원장 2026-12-23 「상자가 없어져야지」). 늘 모두 없앨 수 있는 판만 낸다 */
+const groupsOf = (v, T) => { const g = [], n = v.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const s = v[a][1] + v[b][1]; if (s === T) g.push([a, b]); else if (s < T) for (let c = b + 1; c < n; c++) if (s + v[c][1] === T) g.push([a, b, c]); } return g; };
+const clearing = (v, T) => { if (!v.length) return []; for (const g of groupsOf(v, T)) { if (g[0]) break; const r = clearing(v.filter((_, i) => !g.includes(i)), T); if (r) return [g.map((i) => v[i][0]), ...r]; } return null; };
+const dealBoxes = (n, T, rnd) => { const u = T === 100 ? 5 : 1, m = T / u, v = []; let three = n === 12 ? 2 : n % 2; for (let k = n; k > 0;) { if (three) { const a = rnd(1, m - 3), b = rnd(1, m - a - 1); v.push(a, b, m - a - b); three--; k -= 3; } else { const a = rnd(1, m - 1); v.push(a, m - a); k -= 2; } } for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [v[i], v[j]] = [v[j], v[i]]; } return v.map((x) => x * u); };
 function play(T) {
-  const N = 12, rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let box = [], on = [], score = 0, left = 60, over = false;
-  const pair = () => { const a = T === 100 ? 5 * rnd(1, 19) : rnd(1, T - 1); return [a, T - a]; };
-  const has = () => box.some((a, i) => box.some((b, j) => j > i && a + b === T));
-  const fill = (idx) => { const p = []; while (p.length < idx.length) p.push(...pair()); p.length = idx.length; idx.forEach((i, k) => { box[i] = p[k]; }); if (!has()) { const [a, b] = pair(), i = idx[0], j = idx[1] ?? (i + 1) % N; box[i] = a; box[j] = b; } };
-  const deal = () => { fill([...Array(N).keys()]); for (let i = N - 1; i > 0; i--) { const j = rnd(0, i); [box[i], box[j]] = [box[j], box[i]]; } }; deal();
-  show(`<div class="bar"><a class="link" href="#/vault" data-quit>그만하기</a><h1>보물 창고</h1></div><div class="vault"><div class="vault-top"><p class="goal"><b>${T}</b>만들기</p><p class="score" aria-live="polite">0점</p></div><div class="time" role="timer" aria-label="남은 시간"><i></i></div><div class="boxes"></div><p class="sumline" aria-live="polite"></p><div class="items">${ITEM_IDS.map((k) => `<button type="button" class="item" data-i="${k}">${ITEMS[k].icon}<span></span></button>`).join("")}</div></div>`);
-  const grid = $(".boxes"), line = $(".sumline");
+  const N = 12, LIMIT = T === 10 ? 90 : 120, rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let box = dealBoxes(N, T, rnd), gone = [], on = [], left = LIMIT, used = 0, over = false, tip = "", kept = [];
+  show(`<div class="bar"><a class="link" href="#/vault" data-quit>그만하기</a><h1>보물 창고</h1></div><div class="vault"><div class="vault-top"><p class="goal"><b>${T}</b>만들기</p><p class="score" aria-live="polite"></p></div><div class="time" role="timer" aria-label="남은 시간"><i></i></div><div class="boxes"></div><p class="sumline" aria-live="polite"></p><div class="items">${ITEM_IDS.map((k) => `<button type="button" class="item" data-i="${k}">${ITEMS[k].icon}<span></span></button>`).join("")}</div></div>`);
+  const grid = $(".boxes"), line = $(".sumline"), out = () => [...kept, ...gone.flat()], rest = () => box.map((v, i) => [i, v]).filter(([i]) => !out().includes(i)), stuck = () => rest().length > 0 && !groupsOf(rest(), T).length;
   const items = () => app.querySelectorAll(".item").forEach((b) => { const k = b.dataset.i; $("span", b).textContent = `${ITEMS[k].name} ${store.items[k] || 0}개`; b.disabled = !store.items[k]; b.title = ITEMS[k].tip; });
-  const draw = (fresh = []) => { grid.innerHTML = box.map((v, i) => `<button type="button" class="box${on.includes(i) ? " is-on" : ""}${fresh.includes(i) ? " is-new" : ""}" data-b="${i}" aria-pressed="${on.includes(i)}">${v}</button>`).join(""); line.textContent = on.length ? `${on.map((i) => box[i]).join(" + ")}${on.length > 1 ? ` = ${on.reduce((s, i) => s + box[i], 0)}` : ""}` : "상자를 골라요"; };
+  const draw = (fresh = []) => {
+    const o = out(); grid.innerHTML = box.map((v, i) => (o.includes(i) ? `<span class="gap${fresh.includes(i) ? " is-go" : ""}">${fresh.includes(i) ? `<span class="box">${v}</span><img src="./assets/gem-${T === 10 ? 0 : T === 20 ? 1 : 2}.webp" alt="">` : ""}</span>` : `<button type="button" class="box${on.includes(i) ? " is-on" : ""}${fresh.includes(i) ? " is-new" : ""}" data-b="${i}" aria-pressed="${on.includes(i)}">${v}</button>`)).join("");
+    $(".score").textContent = `남은 상자 ${N - o.length}개`;
+    line.innerHTML = `<span>${stuck() ? `남은 상자로는 ${jo(T, "을/를")} 못 만들어요` : tip || (on.length ? `${on.map((i) => box[i]).join(" + ")}${on.length > 1 ? ` = ${on.reduce((s, i) => s + box[i], 0)}` : ""}` : "상자를 골라요")}</span>${gone.length && rest().length ? `<button type="button" class="${stuck() ? "btn" : "link"}" data-back>되돌리기</button>` : ""}`; tip = "";
+  };
+  const end = (won) => {
+    clearInterval(clock); over = true; const sec = Math.max(1, Math.round(used)), old = store.fast?.[T], rec = won && (!old || sec < old); if (rec) { (store.fast ||= {})[T] = sec; save(); } if (won) snd.win(); else snd.no(); const at = view;
+    setTimeout(() => { if (at !== view) return;
+      dialog.innerHTML = `<h2>${won ? "상자를 모두 없앴어요!" : "시간이 다 됐어요"}</h2><p>${won ? `${sec}초 걸렸어요. ${rec ? "내 기록을 새로 세웠어요!" : `내 최고 기록은 ${old}초예요.`}` : `상자가 ${rest().length}개 남았어요. 한 번 더 해 볼까요?`}</p><div class="dlg-go"><button type="button" class="btn is-main" data-r>한 번 더 하기</button><button type="button" class="btn" data-m>다른 수 만들기</button></div>`; dialog.showModal();
+      $("[data-r]", dialog).onclick = () => { dialog.close(); play(T); }; $("[data-m]", dialog).onclick = () => { dialog.close(); vault(); };
+    }, won && !calm ? 1000 : 0);
+  };
+  app.querySelector(".vault").addEventListener("click", (e) => { if (over || !e.target.closest("[data-back]")) return; snd.tap(); on = []; const g = gone.pop() || []; draw(g); });
   grid.onclick = (e) => {
     const b = e.target.closest("[data-b]"); if (!b || over) return; const i = Number(b.dataset.b), f = document.activeElement === b;
     on = on.includes(i) ? on.filter((x) => x !== i) : [...on, i]; const s = on.reduce((a, x) => a + box[x], 0);
-    if (s === T && on.length > 1) { score += on.length > 2 ? 2 : 1; const gone = on; on = []; snd.ok(); fill(gone); draw(gone); $(".score").textContent = `${score}점`; }
-    else if (s > T || on.length > 3) { snd.no(); const bad = on; on = []; draw(); bad.forEach((x) => grid.children[x].classList.add("is-no")); line.textContent = s > T ? `${jo(T, "을/를")} 넘었어요` : "세 개까지 고를 수 있어요"; }
-    else { snd.tap(); draw(); } if (f) grid.children[i].focus();
+    if (s === T && on.length > 1 && on.length < 4) { const g = on; on = []; gone.push(g); snd.ok(); tip = `${g.map((x) => box[x]).join(" + ")} = ${T}`; draw(g); burst(grid.children[i]); if (!rest().length) return end(true); }
+    else if (s >= T || on.length > 2) { snd.no(); const bad = on; on = []; tip = s >= T ? `${bad.map((x) => box[x]).join(" + ")} = ${s}, ${jo(T, "을/를")} 넘었어요` : `세 개를 더해도 ${jo(s, "이에요/예요")}. 다시 골라요`; draw(); bad.forEach((x) => grid.children[x].classList.add("is-no")); }
+    else { snd.tap(); draw(); } if (f && grid.children[i].matches("button")) grid.children[i].focus();
   };
   $(".items").onclick = (e) => {
-    const b = e.target.closest("[data-i]"); if (!b || over) return; const k = b.dataset.i; if (!store.items[k]) return; store.items[k]--; save(); items(); snd.bolt();
-    if (k === "glass") left = Math.min(75, left + 15); if (k === "mix") { on = []; deal(); draw([...Array(N).keys()]); }
-    if (k === "lens") { on = []; draw(); let got; box.some((a, i) => box.some((v, j) => j > i && a + v === T && (got = [i, j]))); got?.forEach((i) => grid.children[i].classList.add("is-tip")); }
+    const b = e.target.closest("[data-i]"); if (!b || over) return; const k = b.dataset.i; if (!store.items[k]) return; const r = rest(); let got;
+    if (k === "lens" && !(got = clearing(r, T)?.[0] || groupsOf(r, T)[0]?.map((x) => r[x][0]))) return; if (k === "mix" && r.length < 2) return;
+    store.items[k]--; save(); items(); snd.bolt(); on = [];
+    if (k === "glass") left = Math.min(LIMIT, left + 20); if (k === "mix") { const v = dealBoxes(r.length, T, rnd); r.forEach(([x], n) => { box[x] = v[n]; }); kept = [...out()]; gone = []; draw(r.map(([x]) => x)); }
+    if (k === "lens") { draw(); got.forEach((x) => grid.children[x].classList.add("is-tip")); }
   };
   $("[data-quit]").onclick = (e) => { e.preventDefault(); vault(); };
   draw(); items(); let last = performance.now();
   clock = setInterval(() => {
-    const now = performance.now(); if (!document.hidden) left -= Math.min(.5, (now - last) / 1000); last = now; const bar = $(".time"); bar.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / 60))})`; bar.classList.toggle("is-low", left < 10);
-    if (left > 0) return; clearInterval(clock); over = true; const old = store.best[T] || 0, rec = score > old; if (rec) { store.best[T] = score; save(); } snd.win();
-    dialog.innerHTML = `<h2>${score}점을 모았어요</h2><p>${rec ? "내 기록을 새로 세웠어요!" : `내 최고 기록은 ${old}점이에요.`}</p><div class="dlg-go"><button type="button" class="btn is-main" data-r>한 번 더 하기</button><button type="button" class="btn" data-m>처음으로 가기</button></div>`; dialog.showModal();
-    $("[data-r]", dialog).onclick = () => { dialog.close(); play(T); }; $("[data-m]", dialog).onclick = () => { dialog.close(); location.hash = "#/"; };
+    const now = performance.now(), d = document.hidden ? 0 : Math.min(.5, (now - last) / 1000); left -= d; used += d; last = now; const bar = $(".time"); bar.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / LIMIT))})`; bar.classList.toggle("is-low", left < 10);
+    if (left <= 0) end(false);
   }, 100);
-  if (isTest) window.__ne = { box: () => box, T, end: () => { left = 0; } };
+  if (isTest) window.__ne = { box: () => box, rest, T, plan: () => clearing(rest(), T), end: () => { left = 0; } };
 }
 
 function route() { if (dialog.open) dialog.close(); const a = location.hash.split("/")[1]; if (a === "vault") return vault(); if (a === "story") return story(); if (a === "chapter") return chapter(); if (a === "learn") return learn(); if (a === "open") return open(); if (a === "games") return games(); const b = location.hash.split("/")[2]; if (a === "teach") return teach(b); if (a === "play") return play1(b); home(); }

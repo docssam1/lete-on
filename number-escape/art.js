@@ -6,6 +6,6 @@ export const stamp = (color = "currentColor") => `<svg xmlns="http://www.w3.org/
 const ic = (d) => `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ITEMS = {
   lens: { name: "돋보기", tip: "짝 하나를 알려 줘요", icon: ic('<circle cx="12" cy="12" r="7.5"/><path d="M17.6 17.6 25 25"/>') },
-  glass: { name: "모래시계", tip: "15초를 더 줘요", icon: ic('<path d="M7 3h14M7 25h14M9 3c0 6 10 6 10 11S9 19 9 25M19 3c0 6-10 6-10 11s10 5 10 11"/>') },
-  mix: { name: "섞기", tip: "상자를 새로 바꿔요", icon: ic('<path d="M3 8h5l10 12h6M3 20h5l3-3.6M15 11l3-3h6M21 5l3 3-3 3M21 17l3 3-3 3"/>') }
+  glass: { name: "모래시계", tip: "20초를 더 줘요", icon: ic('<path d="M7 3h14M7 25h14M9 3c0 6 10 6 10 11S9 19 9 25M19 3c0 6-10 6-10 11s10 5 10 11"/>') },
+  mix: { name: "섞기", tip: "남은 상자의 수를 새로 바꿔요", icon: ic('<path d="M3 8h5l10 12h6M3 20h5l3-3.6M15 11l3-3h6M21 5l3 3-3 3M21 17l3 3-3 3"/>') }
 };
