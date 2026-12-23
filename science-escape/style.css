@@ -68,6 +68,6 @@
 .choices.is-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } .is-cases .choice b { font-weight: 700; font-size: 18px; line-height: 1.3; margin-top: 4px; }
 @media (max-width: 599px), (max-height: 500px) { .is-cases .choice b { font-size: 16px; } }
 @media (max-width: 599px), (max-width: 859px) and (orientation: portrait) { .home:has(.is-cases) .lab.is-full { bottom: 40%; } .is-cases .choice img { aspect-ratio: 1 / 1; } }
-.dials, .shoot { display: grid; gap: 8px; } .dials:empty { display: none; } .is-3 .pick span { text-wrap: balance; }
+.cover-lead { text-wrap: balance; } .dials, .shoot { display: grid; gap: 8px; } .dials:empty { display: none; } .is-3 .pick span { text-wrap: balance; }
 @media (max-width: 599px), (max-width: 859px) and (orientation: portrait), (max-height: 500px) and (min-width: 600px) { .shoot { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: center; } .shoot .btn { padding-inline: 2px; } .shoot .count { grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 2px; } .shoot .count output { min-width: 0; width: 100%; font-size: 21px; border-width: 10px 6px; white-space: nowrap; } }
 @media (max-height: 500px) and (min-width: 600px) { .dials:has(.dial + .dial) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } #panel:has(.shoot) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #panel:has(.shoot) > * { grid-column: 1 / -1; } #panel:has(.shoot):has(.dial) > .thermo { grid-column: 1; } #panel:has(.shoot) > .dials { grid-column: 2; align-self: center; } }
