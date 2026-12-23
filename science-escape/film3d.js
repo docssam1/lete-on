@@ -1,9 +1,10 @@
 // 이야기 애니메이션 연출: 장면마다 카메라 · 걸음 · 표정 · 소품. 무대와 인물은 sun3d.js가 만들어 넘겨준다. 대사는 talk.js의 s1~s7(녹음과 같은 글)
-import { bookScenes } from "./film-book3d.js?v=10";
-import { moonScenes } from "./film-moon3d.js?v=10";
-import { fallScenes } from "./film-fall3d.js?v=10";
-import { heatScenes } from "./film-heat3d.js?v=10";
-import { lensScenes } from "./film-lens3d.js?v=10";
+import { bookScenes } from "./film-book3d.js?v=11";
+import { moonScenes } from "./film-moon3d.js?v=11";
+import { fallScenes } from "./film-fall3d.js?v=11";
+import { heatScenes } from "./film-heat3d.js?v=11";
+import { sightScenes } from "./film-sight3d.js?v=11";
+import { lensScenes } from "./film-lens3d.js?v=11";
 export function createFilm(k) {
   const { THREE, scene, hero, pal, teacher, glow, glowMap, tween, wait, shot, seat, stand2, clamp, ease, mix } = k, PI = Math.PI, HY = 2.45 * 0.56, LOCK = [0.86, 1.62, -4.34];
   const card = (w, h, draw, size) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); s.renderOrder = 20; s.visible = false; s.userData.size = [size * w / h, size]; scene.add(s); return s; };
@@ -33,14 +34,14 @@ export function createFilm(k) {
     async leave() { await fade(1, 0); bubble.visible = false; },
     /** 들어서자마자 문이 쾅. 자물쇠는 초콜릿 */
     async room(cue) { hotCar = 0; k.gate(0); k.use("room"); k.lampOn(false); k.setLock(k.lock); k.setMirror(null); k.setHeat(0); k.hang(null); k.setDoor(1); stand2(null); pal.box.visible = false; hero.setMood("happy"); seat(hero, 0, 2.45 * 0.6, -4.7, 0.6, 0); shot({ t: [0, 2.2, -3.4], d: [0.22, 0.12, 1], w: 6.6, h: 5 }, 0); fade(0, 1, 0.3); await go(hero, -0.2, -2.6, 0.9, 0); hero.setMood(""); await wait(0.15); cue?.(); await tween(0.24, (t) => k.setDoor(1 - t * t)); k.lampOn(true); mood("oops"); tween(0.55, (t) => k.jolt(0.14 * (1 - t))); hero.play("jump"); await wait(0.5); await face(hero, 2.5, 0.3); hero.play("shake"); await wait(0.6); face(hero, 0.1, 0.3); await wait(0.35);
-      seat(hero, -1.15, 2.45 * 0.6, -3.7, 0.6, 0.9); const p = k.hang(LOCK); shot({ t: [p.x - 0.7, p.y + 0.35, p.z], d: [0.26, 0.08, 1], w: 4.2, h: 3.2 }, 0); await shot(k.lock === "egg" ? { t: [p.x, p.y - 0.17, p.z], d: [0.1, 0.06, 1], w: 2.5, h: 2.1 } : { t: [p.x, p.y, p.z], d: [0.1, 0.06, 1], w: 1.9, h: 1.5 }, 1.8); hero.setMood(""); },
+      seat(hero, -1.15, 2.45 * 0.6, -3.7, 0.6, 0.9); const p = k.hang(LOCK); shot({ t: [p.x - 0.7, p.y + 0.35, p.z], d: [0.26, 0.08, 1], w: 4.2, h: 3.2 }, 0); await shot(k.lock === "egg" || k.lock === "ring" ? { t: [p.x, p.y - 0.17, p.z], d: [0.1, 0.06, 1], w: 2.5, h: 2.1 } : { t: [p.x, p.y, p.z], d: [0.1, 0.06, 1], w: 1.9, h: 1.5 }, 1.8); hero.setMood(""); },
     /** 번쩍이가 날아 들어와 빛을 자물쇠에 모은다 */
     async sunny(cue) { const p = k.target.position, E = [2.55, 3.05, -2.9]; shot({ t: [0.55, 2.35, -3.4], d: [-0.06, 0.1, 1], w: 6, h: 4.8 }, 0); hero.setMood("oops"); seat(hero, -1.3, 2.45 * 0.6, -3.4, 0.6, 0.3); seat(pal, -5.2, 5.8, -1.6, 0.62, 0.6); cue?.(); await tween(1.1, (t) => { const e = ease(t), a = (1 - e) * 2.2; pal.box.position.set(mix(-5.2, E[0], e) + Math.sin(a * 2) * 0.5, mix(5.8, E[1], e) + Math.sin(e * PI) * 0.5, mix(-1.6, E[2], e)); pal.box.rotation.y = mix(PI * 2.4, -0.3, e); halo.position.copy(pal.box.position); halo.position.z -= 0.4; halo.material.opacity = 0.5 * e; halo.scale.setScalar(2 + 3.4 * Math.sin(e * PI)); }); halo.scale.setScalar(4); hero.setMood("happy"); pal.setMood("happy"); pal.play("jump"); face(hero, 0.6); await wait(1); pal.setMood("");
-      shot({ t: [0.8, 2.3, -3.6], d: [-0.22, 0.12, 1], w: 5.6, h: 4.9 }, 1.4); if (k.lock === "egg") { await k.bubble(E, p); hero.play("jump"); await wait(0.8); return; } const g = k.beams([-2, -1, 0, 1, 2].map((i) => ({ warm: true, pts: [new THREE.Vector3(E[0] - 0.45 + i * 0.16, E[1] - 0.3 + i * 0.3, E[2] - 0.1), new THREE.Vector3(p.x, p.y, p.z + 0.12)] }))); await tween(0.8, (t) => { g(t); }); if (k.lock === "scale") { const y0 = hero.box.position.y, y1 = pal.box.position.y; hero.setMood("happy"); await tween(1.6, (t) => { const h = Math.sin(t * PI); hero.box.position.y = y0 + h * 1.25; hero.box.rotation.z = Math.sin(t * PI * 2) * 0.12; pal.box.position.y = y1 + h * 0.3; }); hero.box.position.y = y0; hero.box.rotation.z = 0; pal.box.position.y = y1; return; } await tween(0.8, (t) => k.setHeat(t * 0.8)); },
+      shot({ t: [0.8, 2.3, -3.6], d: [-0.22, 0.12, 1], w: 5.6, h: 4.9 }, 1.4); if (k.bubble) { await k.bubble(E, p); hero.play("jump"); await wait(0.8); return; } const g = k.beams([-2, -1, 0, 1, 2].map((i) => ({ warm: true, pts: [new THREE.Vector3(E[0] - 0.45 + i * 0.16, E[1] - 0.3 + i * 0.3, E[2] - 0.1), new THREE.Vector3(p.x, p.y, p.z + 0.12)] }))); await tween(0.8, (t) => { g(t); }); if (k.lock === "scale") { const y0 = hero.box.position.y, y1 = pal.box.position.y; hero.setMood("happy"); await tween(1.6, (t) => { const h = Math.sin(t * PI); hero.box.position.y = y0 + h * 1.25; hero.box.rotation.z = Math.sin(t * PI * 2) * 0.12; pal.box.position.y = y1 + h * 0.3; }); hero.box.position.y = y0; hero.box.rotation.z = 0; pal.box.position.y = y1; return; } await tween(0.8, (t) => k.setHeat(t * 0.8)); },
     /** 셋이 한 화면. 해 보자! */
     async ready() { shot({ t: [0.6, 2.15, -3.6], d: [-0.4, 0.08, 1], w: 6, h: 5 }, 0); shot({ t: [0.6, 2.2, -3.6], d: [0.12, 0.09, 1], w: 5.7, h: 4.8 }, 5, true); hero.setMood("happy"); hero.play("jump"); await wait(0.9); pal.setMood("happy"); pal.play("jump"); await wait(0.9); hero.play("jump"); await wait(0.8); },
     async out() { await fade(1, 0, 0.45); k.dark(); k.setHeat(0); }
   };
-  const front = k.book ? bookScenes : k.kind.endsWith("11") ? heatScenes : k.kind.endsWith("2") ? lensScenes : k.kind.endsWith("3") ? moonScenes : k.kind.endsWith("4") ? fallScenes : null; if (front) Object.assign(scenes, front(k, { hero, teacher, pal, mood, go, face, pop, marks, bubble, fade, HY, hot: (v) => { hotCar = v; } }));
+  const front = k.book ? bookScenes : k.kind.endsWith("11") ? heatScenes : k.kind.endsWith("21") ? sightScenes : k.kind.endsWith("2") ? lensScenes : k.kind.endsWith("3") ? moonScenes : k.kind.endsWith("4") ? fallScenes : null; if (front) Object.assign(scenes, front(k, { hero, teacher, pal, mood, go, face, pop, marks, bubble, fade, HY, hot: (v) => { hotCar = v; } }));
   return { scenes, reset, tick, smoke: (v) => { hotCar = v; } };
 }

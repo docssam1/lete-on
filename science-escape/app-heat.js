@@ -1,6 +1,6 @@
 // 물질 방 1번 미션의 실험(불 조절하기 · 달걀 시계 · 달걀 속 맞히기)과 달걀 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-fall.js와 같은 짜임.
-import * as H from "./heat.js?v=10";
-import { eggPic, cupsPic, waterPic, heatPic } from "./draw-heat.js?v=10";
+import * as H from "./heat.js?v=11";
+import { eggPic, cupsPic, waterPic, heatPic } from "./draw-heat.js?v=11";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export function heatLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h, FIRE = (t) => Math.min(1, 0.25 + Math.max(0, t - 30) / 80);
