@@ -1,5 +1,5 @@
 // 신나는 과학 방탈출 — 에너지 방 미션 1(거울) · 2(렌즈). 미션마다 사건 둘(cases.js): 책 모드 · 스토리 모드
-// 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울(물건) 고르기 → 초점 맞추기 → 까닭 잇기 → 문 열림.
+// 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울(물건) 고르기 → 초점 맞추기 → 이유 찾기 → 문 열림.
 import { gamesOf, gameById, missionOf, OPEN, ROOMS } from "./units.js?v=5";
 import * as O from "./optics.js?v=5";
 import { raySvg } from "./draw.js?v=5";
@@ -207,13 +207,13 @@ async function mission() {
     // 4 초점 맞추기
     const box = obj && lv !== 1 ? obj : null, fs = box ? [2.5, 3, 3.5] : [1.5, 2, 3, 3.5], f = fs[Math.floor(r() * fs.length)], far = (box ? [2, 4.5, 4] : [1, 4.5, 4, 3.5]).filter((v) => Math.abs(v - f) >= 1 && !O.hits(S.main, f, O.rayYs(8, S.half), S.dir * v, 0, S.r)), pos = far[Math.floor(r() * far.length)] ?? 4.5; say("m5"); quest([`${jo2(lock.name, "을/를")} 끌어서 <b>빛이 모이는 곳</b>에 놓아요.`, `${T.both} ${lock.goal}도를 넘겨요.`, `<b>${lock.goal}도</b>까지 올려야 해요. ${T.some}`][lv]);
     const t = await focusLab(L, { f, at: lv === 1 ? 4.5 : pos, rays: lv === 2 ? 4 : 8, goal: lock.goal, lock: lock.id, ctl: [["pos"], ["pos", "bend"], ["pos", "tiles"]][lv], head: rail(3, memo), hero, obj: box }); if (!ok()) return; memo[3] = `${t}도`; await say("m6"); if (!ok()) return;
-    // 5 까닭 잇기
+    // 5 이유 찾기
     L.setHeat(0); L.dark(); say("m7"); quest(lv ? "일어난 차례대로 눌러요. <b>맞지 않는 말</b>도 섞여 있어요." : "<b>일어난 차례대로</b> 눌러요."); await order(rail(4, memo), WHY, O.shuffle(r, [...WHY, ...TRAP.slice(0, lv)]), hero); if (!ok()) return;
     $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<div class="sam">${an("teach")}<p>안쌤이 정리해 줄게요</p></div><ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
   };
   levels(run); if (isTest) window.__mission = { WHY };
 }
-/** 까닭 카드를 차례대로 누른다 */
+/** 이유 카드를 차례대로 누른다 */
 function order(head, right, cards, hero) {
   return new Promise((ok) => {
     const p = $("#panel"), at = view; let k = 0; p.innerHTML = `${head}<div class="picks is-1 is-order">${cards.map((c) => `<button type="button" class="pick" data-id="${esc(c)}"><b></b><span>${c}</span></button>`).join("")}</div><p class="note" role="status"></p>`; const note = $(".note", p);

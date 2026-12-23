@@ -127,7 +127,7 @@ function logTable(boxes, log) { let now = [...boxes]; const T = boxes.reduce((x,
 function whyMin(boxes) { const s = solve(boxes), bad = boxes.filter((v) => v !== s.target).length; if (s.min === 1) return "a6"; if (boxes.length === 3) return "b6"; return s.min === 2 ? `안 맞는 상자가 ${bad}개예요. 한 번에 두 개까지만 맞출 수 있으니 최소 2번이에요.` : "한 번에 둘 다 맞는 짝이 없어요. 한 번에 하나씩 맞추고 마지막에 둘이 함께 맞으니 최소 3번이에요."; }
 const RAIL = ["모두 더하기", "똑같이 가르기", "남는 상자 찾기", "옮기기", "최소 몇 번"];
 const railHtml = (k, memo) => `<ol class="rail">${RAIL.map((t, i) => `<li class="${i < k ? "is-done" : i === k ? "is-now" : ""}"><b>${i + 1}</b><span>${t}</span>${i < k && memo[i] ? `<em>${memo[i]}</em>` : ""}</li>`).join("")}</ol>`;
-/** 다섯째 단계: 최소 몇 번인지 답하고, 한 번에 상자 두 개만 바뀐다는 까닭까지 확인한다 */
+/** 다섯째 단계: 최소 몇 번인지 답하고, 한 번에 상자 두 개만 바뀐다는 이유까지 확인한다 */
 async function askMin(boxes, log, { say, hero, memo = [], ask2 = true, redo, next, label }) {
   const s = solve(boxes), p = $("#panel"), at = view, head = `${railHtml(4, memo)}<div class="paper">${logTable(boxes, log)}</div>`; p.dataset.keep = ""; say("m1");
   await askNum(p, `${head}<p class="asked">최소 <span class="slot"></span>번</p>`, s.min, (v) => (v > s.min ? "더 적게도 돼요. 남는 상자에서 모자란 만큼 딱 맞게 옮겨 봐요." : `한 번 옮기면 상자 두 개만 바뀌어요. 처음에 ${s.target}개가 아닌 상자는 ${boxes.filter((x) => x !== s.target).length}개였어요.`), { hero, few: true }); if (at !== view) return;

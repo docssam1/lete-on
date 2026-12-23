@@ -1,5 +1,5 @@
 // 스토리 모드 「불 꺼진 등대」의 세트: 폭풍 치는 밤바다 · 바닷가 등대(밖) · 등대 꼭대기 방(안). 원장 2026-12-23 「원본 만든 게 아깝잖아 book 모드 스토리모드2」.
-// 원리는 책 모드와 같다(옮기기만 하면 전체는 그대로, 최소 횟수로 똑같이). 똑같아야 하는 까닭만 다르다: 등불을 받친 세 팔의 무게가 같아야 돈다.
+// 원리는 책 모드와 같다(옮기기만 하면 전체는 그대로, 최소 횟수로 똑같이). 똑같아야 하는 이유만 다르다: 등불을 받친 세 팔의 무게가 같아야 돈다.
 // 외부 그림 · 모델 없음. lab3d.js 가 만든 질감 · 보석 · 주인공을 그대로 받아 쓴다.
 export function buildTower(k) {
   const { THREE, M, add, rbox, tex, rnd, scene, cam, gGeo, gMat, hero, tween, wait, clamp, ease, back, calm } = k, V = THREE.Vector3, PI = Math.PI, G = (p = scene, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
