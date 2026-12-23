@@ -151,7 +151,7 @@ export function mountDesign(stage, id) {
     relabel(counter, k <= 0 ? `질문 0/${QUESTIONS} · 실수 0` : `질문 ${k >= 1 ? QUESTIONS : j + 1}/${QUESTIONS} · 실수 ${n}`, { size: 0.8 });
   };
   at(0);
-  const own = { test: { name: '💊 같은 방법으로 시험하기', dur: 9, step: at } };
+  const own = { test: { name: '같은 방법으로 시험하기', dur: 9, step: at } };
   const notes = { test: `${META.measure}: ${D.trials.join(' · ')}번, 평균 ${D.floor}번(20번 중, 모형 값 · 진짜 약 대신 콩). ${D.more}.` };
   let running = null;
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

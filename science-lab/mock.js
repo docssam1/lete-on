@@ -9,6 +9,7 @@ import { CONTEST_GUIDE } from './data/contests.js';
 import { PARK } from './data/park-map.js';
 import { renderReport } from './report.js';
 import { openSample } from './observe-sample.js';
+import { ic } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'sciLab.mock', LOG = 'sciLab.mockLog';
@@ -81,11 +82,11 @@ export function renderMock($app, { topbar, footer }) {
   // 1) 시작 — 시간 고르고 봉투 열기
   const home = () => {
     const log = load(LOG, []), min = load(KEY + '.min', 120);
-    frame(`<p class="mk-kicker">🔍 자연관찰대회 · 대회 날 모의</p>
+    frame(`<p class="mk-kicker">${ic('loupe')}자연관찰대회 · 대회 날 모의</p>
       <h1>그날 처음 받는 과제로, 시간 안에 내 봐요</h1>
       <p class="mk-sub">대회처럼 과제는 봉투를 열기 전까지 몰라요. 과제지와 보고서 양식을 인쇄해 종이에 쓰고, 화면은 시계와 3D 표본만 써요. 중간에 심사위원이 다가와 물어요.</p>
       <div class="mk-pick" role="group" aria-label="시간">${MINUTES.map(([m, t, s]) => `<button type="button" data-min="${m}" aria-pressed="${m === min}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
-      <button type="button" class="mk-envelope" data-open><span class="mk-flap"></span><b>✉ 과제 봉투 열기</b><small>현장 과제 ${FIELD.length}가지 중 하나</small></button>
+      <button type="button" class="mk-envelope" data-open><span class="mk-flap"></span><b>${ic('mail')}과제 봉투 열기</b><small>현장 과제 ${FIELD.length}가지 중 하나</small></button>
       ${log.length ? `<div class="mk-log"><h3>지난 모의</h3><ul>${log.slice(0, 4).map((x) => `<li><b>${esc(observeSet(x.set).short)}</b><span>${esc(x.date)} · ${x.min}분 중 ${x.used}분</span><span>잘했어요 ${x.good}/${CHECKS.length}</span></li>`).join('')}</ul></div>` : ''}`);
     $app.querySelectorAll('[data-min]').forEach((b) => { b.onclick = () => { save(KEY + '.min', +b.dataset.min); home(); }; });
     $app.querySelector('[data-open]').onclick = (e) => {
@@ -98,9 +99,9 @@ export function renderMock($app, { topbar, footer }) {
 
   // 2) 과제지 — 인쇄하고 시작
   const sheet = (S) => {
-    frame(`<p class="mk-kicker">✉ 봉투를 열었어요</p>
+    frame(`<p class="mk-kicker">${ic('mail')}봉투를 열었어요</p>
       ${taskSheet(S, M)}
-      <div class="mk-bar"><button type="button" class="mk-btn" data-print>🖨 과제지 + 보고서 양식 인쇄</button><button type="button" class="mk-btn main" data-start>▶ 시작 — ${M.min}분</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-print>${ic('print')}과제지 + 보고서 양식 인쇄</button><button type="button" class="mk-btn main" data-start>▶ 시작 — ${M.min}분</button></div>
       <p class="mk-small">인쇄한 종이에 써요. 시작하면 시계가 가고, 이 화면을 닫아도 이어 가요. <button type="button" class="mk-link" data-quit>다른 봉투로</button></p>`);
     $app.querySelector('[data-print]').onclick = () => printTask(S);
     $app.querySelector('[data-start]').onclick = () => { M.start = Date.now(); set(); draw(); };
@@ -112,13 +113,13 @@ export function renderMock($app, { topbar, footer }) {
     const spot = spotOf(S.id);
     frame(`<div class="mk-run">
       <section class="mk-clock" aria-live="off"><small>남은 시간</small><b data-left>--:--</b><span class="mk-track"><i data-bar></i></span>
-        <div class="mk-bar"><button type="button" class="mk-btn" data-pause>⏸ 잠깐 멈춤</button><button type="button" class="mk-btn main" data-end>다 썼어요 — 내기</button></div></section>
+        <div class="mk-bar"><button type="button" class="mk-btn" data-pause>${ic('pause')}잠깐 멈춤</button><button type="button" class="mk-btn main" data-end>다 썼어요 — 내기</button></div></section>
       <section class="mk-now"><p class="mk-kicker">지금 할 일</p><h2 data-ptitle></h2><p data-psay></p>
-        <div class="mk-go"><a class="mk-btn" href="#/observe/${S.id}">🔬 3D 표본 보러 가기</a>${spot ? `<a class="mk-btn" href="#/field/${spot.id}">🗺 그 장소로</a>` : ''}<button type="button" class="mk-btn" data-show-task>📄 과제지 다시 보기</button></div></section>
+        <div class="mk-go"><a class="mk-btn" href="#/observe/${S.id}">3D 표본 보러 가기</a>${spot ? `<a class="mk-btn" href="#/field/${spot.id}">${ic('map')}그 장소로</a>` : ''}<button type="button" class="mk-btn" data-show-task>${ic('doc')}과제지 다시 보기</button></div></section>
       <ol class="mk-phases">${PHASES.map((p, i) => `<li data-ph="${i}"><b>${esc(p.title)}</b><small>${Math.round(p.share * M.min)}분</small></li>`).join('')}</ol>
       <details class="mk-taskbox"><summary>과제지</summary>${taskSheet(S, M)}</details>
     </div>
-    <div class="mk-judge" hidden role="dialog" aria-modal="true" aria-labelledby="mk-jq"><div><p class="mk-kicker">🧑‍⚖️ 심사위원이 다가와 물어요</p><h2 id="mk-jq"></h2><p>하던 일을 잠깐 멈추고, 둘 중 한 사람이 말로 답해 봐요. 본 것을 근거로 짧게.</p><button type="button" class="mk-btn main" data-answered>말로 답했어요</button></div></div>`);
+    <div class="mk-judge" hidden role="dialog" aria-modal="true" aria-labelledby="mk-jq"><div><p class="mk-kicker">${ic('person')}심사위원이 다가와 물어요</p><h2 id="mk-jq"></h2><p>하던 일을 잠깐 멈추고, 둘 중 한 사람이 말로 답해 봐요. 본 것을 근거로 짧게.</p><button type="button" class="mk-btn main" data-answered>말로 답했어요</button></div></div>`);
     const $left = $app.querySelector('[data-left]'), $bar = $app.querySelector('[data-bar]'), $j = $app.querySelector('.mk-judge');
     $app.querySelector('[data-show-task]').onclick = () => { const d = $app.querySelector('.mk-taskbox'); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); };
     $app.querySelector('[data-pause]').onclick = () => { if (M.pausedAt) { M.pausedSum += Date.now() - M.pausedAt; M.pausedAt = 0; } else M.pausedAt = Date.now(); set(); upd(); };
@@ -129,7 +130,7 @@ export function renderMock($app, { topbar, footer }) {
       if (!$left.isConnected) { clearInterval(tick); return; }
       const l = left(M), t = 1 - l / M.total, ph = phaseAt(M);
       $left.textContent = fmt(l); $bar.style.width = `${Math.min(100, t * 100)}%`;
-      $app.querySelector('[data-pause]').textContent = M.pausedAt ? '▶ 다시 시작' : '⏸ 잠깐 멈춤';
+      $app.querySelector('[data-pause]').innerHTML = M.pausedAt ? '▶ 다시 시작' : `${ic('pause')}잠깐 멈춤`;
       $app.querySelector('.mk-clock').classList.toggle('paused', !!M.pausedAt); $app.querySelector('.mk-clock').classList.toggle('late', l < M.total * 0.1);
       if (ph !== lastPh) { lastPh = ph; $app.querySelector('[data-ptitle]').textContent = `${ph + 1}. ${PHASES[ph].title}`; $app.querySelector('[data-psay]').textContent = PHASES[ph].say; $app.querySelectorAll('[data-ph]').forEach((li) => { const i = +li.dataset.ph; li.className = i < ph ? 'past' : i === ph ? 'on' : ''; }); }
       // 심사위원: 정한 때가 지났는데 아직 안 물은 질문이 있으면
@@ -144,11 +145,11 @@ export function renderMock($app, { topbar, footer }) {
   // 4) 내고 나서 — 심사 기준으로 스스로 점검 → 예시와 견주기
   const done = (S) => {
     const used = Math.min(M.min, Math.round(elapsed(M) / 60)), answered = CHECKS.every((_, i) => M.rate[i]);
-    frame(`<p class="mk-kicker">${M.timeUp ? '⏰ 시간이 끝났어요 — 연필을 내려놓아요' : '📮 보고서를 냈어요'}</p>
+    frame(`<p class="mk-kicker">${M.timeUp ? `${ic('timer')}시간이 끝났어요 — 연필을 내려놓아요` : '보고서를 냈어요'}</p>
       <h1>${esc(S.short)} · ${M.min}분 중 ${used}분</h1>
       <p class="mk-sub">대회 보고서 심사(전체의 절반)에서 보는 다섯 가지예요. 낸 보고서를 보며 하나씩 골라요. ${M.asked.length ? `심사위원 질문 ${M.asked.length}개에 답했어요.` : ''}</p>
       <ol class="mk-checks">${CHECKS.map((c, i) => `<li><span>${esc(c)}</span><span class="mk-rate" role="group" aria-label="${esc(c)}">${RATE.map(([k, t]) => `<button type="button" data-rate="${i}:${k}" aria-pressed="${M.rate[i] === k}">${t}</button>`).join('')}</span>${M.rate[i] && M.rate[i] !== 'good' ? `<p class="mk-tip">${esc(TIPS[i])}</p>` : ''}</li>`).join('')}</ol>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 보고서와 견주기</button><button type="button" class="mk-btn main" data-again ${answered ? '' : 'disabled'}>${answered ? '✉ 새 봉투로 다시' : '다섯 가지를 고르면 새 봉투'}</button></div>`);
+      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>${ic('doc')}예시 보고서와 견주기</button><button type="button" class="mk-btn main" data-again ${answered ? '' : 'disabled'}>${answered ? `${ic('mail')}새 봉투로 다시` : '다섯 가지를 고르면 새 봉투'}</button></div>`);
     $app.querySelectorAll('[data-rate]').forEach((b) => { b.onclick = () => { const [i, k] = b.dataset.rate.split(':'); M.rate[i] = k; set(); done(S); }; });
     $app.querySelector('[data-sample]').onclick = () => openSample(S);
     $app.querySelector('[data-again]').onclick = () => {
@@ -175,7 +176,7 @@ export function mountMockChip() {
   const $c = document.createElement('a'); $c.className = 'mk-chip'; $c.href = '#/mock'; document.body.appendChild($c);
   const upd = () => { const m = load(KEY, null); if (!m || !m.start || m.done) { $c.remove(); return; } const l = left(m), due = !m.pausedAt && (m.qs || []).some((x) => 1 - l / m.total >= x.at && !m.asked.includes(x.q));
     $c.classList.toggle('late', l < m.total * 0.1); $c.classList.toggle('ask', due || !!m.q);
-    $c.innerHTML = l <= 0 ? '⏰ 시간 끝 — 내러 가기' : `⏱ ${m.pausedAt ? '멈춤' : '모의 대회'} <b>${fmt(l)}</b>${due || m.q ? ' · 🧑‍⚖️ 질문!' : ''}`; };
+    $c.innerHTML = l <= 0 ? `${ic('timer')}시간 끝 — 내러 가기` : `${ic('timer')}${m.pausedAt ? '멈춤' : '모의 대회'} <b>${fmt(l)}</b>${due || m.q ? ` · ${ic('person')}질문!` : ''}`; };
   upd(); const t = setInterval(upd, 1000);
   return () => { clearInterval(t); $c.remove(); };
 }

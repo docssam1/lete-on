@@ -161,7 +161,7 @@ export function mountDesign(stage, id) {
     relabel(meter, k >= 0.94 ? `높이 ${hCm} cm = ${D.floor} L` : n ? `병 ${n}/${BOTTLES}` : '상자: 비어 있음', { size: 0.42 });
   };
   at(0);
-  const own = { test: { name: '♻️ 같은 방법으로 시험하기', dur: 7, step: at } };
+  const own = { test: { name: '같은 방법으로 시험하기', dur: 7, step: at } };
   const notes = { test: `${META.measure}: ${D.trials.join(' · ')} L, 평균 ${D.floor} L(쌓인 높이 ${hCm} cm, 모형 값). ${D.more}.` };
   let running = null;
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

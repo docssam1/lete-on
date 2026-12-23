@@ -104,7 +104,7 @@ const SPECS = [
     notes: { wing: '뒷날개가 부채처럼 펴집니다. 접혀 있을 때는 어디에 있었나요?', jump: '넓적다리가 굵습니다. 무엇이 들어 있을까요?', flip: '다리가 몸 어디에 붙어 있는지 세어 보세요.', sound: '뒷다리 넓적다리 안쪽을 앞날개에 비벼 거친 소리를 내요(합성한 소리). 귀뚜라미는 날개끼리, 이 곤충은 다리와 날개 — 소리 내는 자리가 달라요.' } },
 ];
 export const VIEWS = { angle: { theta: 0.55, phi: 1.05, name: '비스듬히' }, top: { theta: 0.15, phi: 0.3, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습' }, front: { theta: Math.PI / 2, phi: 1.3, name: '앞에서 본 모습' } };   // 머리가 +x 쪽: 옆 = +z에서, 앞 = +x에서
-export const TOOLS = [{ id: 'detail', name: '🔍 날개 확대' }, { id: 'ruler', name: '📏 자 대기' }];
+export const TOOLS = [{ id: 'detail', name: '날개 확대' }, { id: 'ruler', name: '자 대기' }];
 export const PLACE_LIST = [PLACES.A, PLACES.B];
 
 // 자(cm): 접시 앞쪽에 가로로
@@ -194,18 +194,18 @@ export function mountSpecimen(stage, make) {
   const det = detailCard(spec); det.visible = false; base.add(det);
   const U = ins.userData;
   const actions = {
-    wing: { name: '🪽 날개 펼쳐 보기', dur: 3.6, note: spec.notes.wing, step: (t) => { const o = t < 0.3 ? ease.io(t / 0.3) : t > 0.72 ? 1 - ease.io((t - 0.72) / 0.28) : 1; U.wings.fore.forEach((p, i) => { p.rotation.y = (i ? -1 : 1) * 0.95 * o; }); U.wings.hind.forEach(({ piv, mesh }, i) => { mesh.visible = o > 0.02; piv.rotation.y = (i ? -1 : 1) * 0.75 * o; mesh.scale.set(o, (i ? -1 : 1) * o, 1); }); if (spec.id === 'cricket') U.wings.fore[0].position.x = -U.L * 0.02 + Math.sin(t * 60) * 0.02 * (1 - o); } },
-    jump: { name: '🦵 뒷다리 펴 보기', dur: 3.2, note: spec.notes.jump, step: (t) => { const o = t < 0.3 ? ease.out(t / 0.3) : t > 0.7 ? 1 - ease.io((t - 0.7) / 0.3) : 1; U.legs.hind.forEach((l) => l.pose(o)); U.body.rotation.z = 0.22 * o; U.body.position.x = -U.L * 0.05 * o; } },
-    flip: { name: '🔄 뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = (U.topY + U.L * 0.06) * Math.sin(Math.PI * o) + U.topY * o * 0.5; } },
-    sound: { name: '🔊 소리 듣기', dur: 3.6, note: spec.notes.sound, start: () => insectSound.play(spec.id, 3.5), end: () => insectSound.stop(), step: (t) => {
+    wing: { name: '날개 펼쳐 보기', dur: 3.6, note: spec.notes.wing, step: (t) => { const o = t < 0.3 ? ease.io(t / 0.3) : t > 0.72 ? 1 - ease.io((t - 0.72) / 0.28) : 1; U.wings.fore.forEach((p, i) => { p.rotation.y = (i ? -1 : 1) * 0.95 * o; }); U.wings.hind.forEach(({ piv, mesh }, i) => { mesh.visible = o > 0.02; piv.rotation.y = (i ? -1 : 1) * 0.75 * o; mesh.scale.set(o, (i ? -1 : 1) * o, 1); }); if (spec.id === 'cricket') U.wings.fore[0].position.x = -U.L * 0.02 + Math.sin(t * 60) * 0.02 * (1 - o); } },
+    jump: { name: '뒷다리 펴 보기', dur: 3.2, note: spec.notes.jump, step: (t) => { const o = t < 0.3 ? ease.out(t / 0.3) : t > 0.7 ? 1 - ease.io((t - 0.7) / 0.3) : 1; U.legs.hind.forEach((l) => l.pose(o)); U.body.rotation.z = 0.22 * o; U.body.position.x = -U.L * 0.05 * o; } },
+    flip: { name: '뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = (U.topY + U.L * 0.06) * Math.sin(Math.PI * o) + U.topY * o * 0.5; } },
+    sound: { name: '소리 듣기', dur: 3.6, note: spec.notes.sound, start: () => insectSound.play(spec.id, 3.5), end: () => insectSound.stop(), step: (t) => {
       const on = t < 0.97, w = Math.sin(t * Math.PI * 60) * (on ? 1 : 0);   // 소리와 함께 비비는 움직임
       if (spec.id === 'cricket') { U.wings.fore.forEach((p, i) => { p.rotation.y = (i ? -1 : 1) * (0.18 + 0.1 * w); p.position.x = -U.L * 0.02 + 0.03 * w * (i ? -1 : 1); }); }
       else if (spec.id === 'stripe') { U.legs.hind.forEach((l) => l.pose(0.12 + 0.1 * w)); }
       else { U.wings.fore.forEach((p, i) => { p.rotation.y = (i ? -1 : 1) * 0.5 * Math.abs(w) * (t > 0.08 && t < 0.9 ? 1 : 0); }); U.wings.hind.forEach(({ piv, mesh }, i) => { const o = Math.abs(w) * (t > 0.08 && t < 0.9 ? 1 : 0); mesh.visible = o > 0.05; piv.rotation.y = (i ? -1 : 1) * 0.6 * o; mesh.scale.set(o, (i ? -1 : 1) * o, 1); }); }
     } },
-    wind: { name: '🍃 바람 보기', dur: 4, env: true, note: '풀잎이 얼마나 흔들리는지 보세요. 두 장소에서 같은 방법으로 봐야 비교가 돼요.', step: (t) => { const h = hab.userData, amp = (h.P.shade ? 0.05 : 0.09) * Math.sin(Math.PI * t); h.sway.forEach((b, i) => { h.d.position.set(b.x, 0, b.z); h.d.rotation.set(b.lean + amp * Math.sin(t * 18 + b.ph), b.ry, 0); h.d.scale.set(1, b.h, 1); h.d.updateMatrix(); h.grass.setMatrixAt(i, h.d.matrix); }); h.grass.instanceMatrix.needsUpdate = true; } },
-    soil: { name: '✋ 흙 쥐어 보기', dur: 5, env: true, note: '흙을 3초 쥐었다 폈을 때 손에 남은 흙을 보세요. 많이 남으면 물기가 많은 거예요.', step: (t) => { const h = hab.userData; h.hand.visible = t > 0.15 && t < 0.98; h.hand.scale.setScalar(0.6 + 0.4 * ease.out(clamp01((t - 0.15) / 0.2))); } },
-    sun: { name: '☀ 햇빛 보기', dur: 4, env: true, note: '같은 흰 종이를 땅에 놓고 밝기를 보세요. 나무 그늘인지, 하늘이 트였는지도 적어요.', step: (t) => { hab.userData.paper.visible = t > 0.1 && t < 0.98; } },
+    wind: { name: '바람 보기', dur: 4, env: true, note: '풀잎이 얼마나 흔들리는지 보세요. 두 장소에서 같은 방법으로 봐야 비교가 돼요.', step: (t) => { const h = hab.userData, amp = (h.P.shade ? 0.05 : 0.09) * Math.sin(Math.PI * t); h.sway.forEach((b, i) => { h.d.position.set(b.x, 0, b.z); h.d.rotation.set(b.lean + amp * Math.sin(t * 18 + b.ph), b.ry, 0); h.d.scale.set(1, b.h, 1); h.d.updateMatrix(); h.grass.setMatrixAt(i, h.d.matrix); }); h.grass.instanceMatrix.needsUpdate = true; } },
+    soil: { name: '흙 쥐어 보기', dur: 5, env: true, note: '흙을 3초 쥐었다 폈을 때 손에 남은 흙을 보세요. 많이 남으면 물기가 많은 거예요.', step: (t) => { const h = hab.userData; h.hand.visible = t > 0.15 && t < 0.98; h.hand.scale.setScalar(0.6 + 0.4 * ease.out(clamp01((t - 0.15) / 0.2))); } },
+    sun: { name: '햇빛 보기', dur: 4, env: true, note: '같은 흰 종이를 땅에 놓고 밝기를 보세요. 나무 그늘인지, 하늘이 트였는지도 적어요.', step: (t) => { hab.userData.paper.visible = t > 0.1 && t < 0.98; } },
   };
   let running = null; insectSound.stop();
   const finish = () => { if (!running) return; running.a.step(1); running.a.end?.(); running = null; };

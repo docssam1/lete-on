@@ -30,7 +30,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.3, phi: 0.95, name: '비스듬히' }, top: { theta: 0.2, phi: 0.25, name: '위에서 본 모습(넓이 재기)' } };
-export const TOOLS = [{ id: 'loupe', name: '🔍 돋보기(10배)' }, { id: 'micro', name: '🔬 현미경(약 400배 모형)' }];
+export const TOOLS = [{ id: 'loupe', name: '돋보기(10배)' }, { id: 'micro', name: '현미경(약 400배 모형)' }];
 
 const radiusAt = (c, day) => Math.max(0, (day - c.s) * c.k);   // cm
 // 음식 겉면에 고르게 찍은 점: 빵 = 10×10 cm 격자, 귤 = 공 겉면(피보나치 점), 밥 = 반구 겉면
@@ -153,9 +153,9 @@ export function mountSpecimen(stage, make) {
   build();
   const fmt = (x) => x.toFixed(1);
   const actions = {
-    measure: { name: '📏 덮은 넓이 재기', run() { const day = DAYS[di], c = coverage(spec, day); return c.count ? `${day}일 · ${spec.no}: 곰팡이 무리 ${c.count}개 · 가장 큰 무리 지름 ${fmt(c.biggest)} cm · 덮은 넓이 약 ${c.pct}%(겉면에 찍은 점 중 곰팡이 위에 있는 점의 비율).` : `${day}일 · ${spec.no}: 아직 곰팡이 무리가 보이지 않아요(덮은 넓이 0%).`; } },
-    color: { name: '🎨 색·모양 기록', run() { return `${DAYS[di]}일 · ${spec.no}: ${spec.color[di]}`; } },
-    safety: { name: '⚠ 안전 수칙', run() { return '뚜껑을 열지 않아요 — 포자가 날려 숨 쉴 때 들어갈 수 있어요. 통 밖에서만 보고, 관찰이 끝나면 통째로 비닐에 싸서 버려요. 만진 뒤에는 손을 씻어요.'; } },
+    measure: { name: '덮은 넓이 재기', run() { const day = DAYS[di], c = coverage(spec, day); return c.count ? `${day}일 · ${spec.no}: 곰팡이 무리 ${c.count}개 · 가장 큰 무리 지름 ${fmt(c.biggest)} cm · 덮은 넓이 약 ${c.pct}%(겉면에 찍은 점 중 곰팡이 위에 있는 점의 비율).` : `${day}일 · ${spec.no}: 아직 곰팡이 무리가 보이지 않아요(덮은 넓이 0%).`; } },
+    color: { name: '색·모양 기록', run() { return `${DAYS[di]}일 · ${spec.no}: ${spec.color[di]}`; } },
+    safety: { name: '안전 수칙', run() { return '뚜껑을 열지 않아요 — 포자가 날려 숨 쉴 때 들어갈 수 있어요. 통 밖에서만 보고, 관찰이 끝나면 통째로 비닐에 싸서 버려요. 만진 뒤에는 손을 씻어요.'; } },
   };
   const api = {
     spec, places: DAYS.map((d, i) => ({ id: String(i), name: `${d}일` })), place: () => String(di), placeTitle: '날짜',

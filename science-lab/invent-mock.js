@@ -13,6 +13,7 @@ import { TALK_QUESTIONS, inventSampleFor } from './data/invent-samples.js';
 import { formTemplate } from './report-model.js';
 import { openInventSample } from './invent.js';
 import { summaryHtml, journalHtml, priorHtml, printDoc, openDoc, JOURNAL_LEAD, SUMMARY_LEAD, PRIOR_LEAD } from './invent-docs.js';
+import { ic } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'sciLab.imock', LOG = 'sciLab.imockLog', VOICE = 'sciLab.imockVoice';
@@ -118,7 +119,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
   const home = () => {
     const log = load(LOG, []), pick = load(KEY + '.pick', { set: want || INVENT_SETS[0].id, mode: 'face', qmin: 10 });
     if (want && inventSet(want)) pick.set = want;
-    frame(`<p class="mk-kicker">💡 발명대회 · 대회 날 모의</p>
+    frame(`<p class="mk-kicker">${ic('bulb')}발명대회 · 대회 날 모의</p>
       <h1>면담 심사를 미리 겪어 봐요</h1>
       <p class="mk-sub">발명대회는 그날 과제를 받는 대회가 아니라, 만들어 온 발명품을 들고 심사위원과 이야기하는 대회예요. 면담은 학생 1명과 심사위원 3명이에요 — 내가 3분 동안 설명하고, 심사위원이 10분 동안 물어요. 심사위원이 원하면 그 자리에서 작동해 보여야 해요(2025 전국 요강). 실제 작품이 아직 없으면 연습 세트 하나를 내 발명품이라 생각하고 그 예시 설명서로 해요.</p>
       <h3 class="im-h">내 발명품</h3>
@@ -142,12 +143,12 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
   // ② 대기실
   const prep = (S) => {
     const L = CHECKS[M.mode], n = L.filter((_, i) => M.check[i]).length;
-    frame(`<p class="mk-kicker">🚪 대기실 · ${esc(S.short)} · ${M.mode === 'face' ? '대면' : '화상'} 면담</p>
+    frame(`<p class="mk-kicker">대기실 · ${esc(S.short)} · ${M.mode === 'face' ? '대면' : '화상'} 면담</p>
       <h1>들어가기 전에 챙겨요</h1>
       <p class="mk-sub">${M.mode === 'face' ? '전국 대회 요강(2025)에서 내라고 한 것이에요.' : '지역 예선(경기 용인 2024) 화상 면담 안내를 따른 것이에요. 대회마다 다르니 받은 안내를 꼭 다시 봐요.'} 연습이면 예시 설명서를 내 설명서로 삼아요.</p>
       <ul class="im-check">${L.map((t, i) => `<li><label><input type="checkbox" data-ck="${i}" ${M.check[i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서</button><button type="button" class="mk-btn" data-ex-sum>🗂 예시 작품요약서</button><button type="button" class="mk-btn" data-ex-jr>📓 예시 탐구일지</button><button type="button" class="mk-btn" data-ex-pa>🔎 예시 선행 기술 조사표</button></div>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-print>🖨 작품요약서 연습 양식</button><button type="button" class="mk-btn" data-print-jr>🖨 탐구일지 연습 양식</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>${ic('doc')}예시 설명서</button><button type="button" class="mk-btn" data-ex-sum>${ic('folder')}예시 작품요약서</button><button type="button" class="mk-btn" data-ex-jr>${ic('notebook')}예시 탐구일지</button><button type="button" class="mk-btn" data-ex-pa>${ic('loupe')}예시 선행 기술 조사표</button></div>
+      <div class="mk-bar"><button type="button" class="mk-btn" data-print>${ic('print')}작품요약서 연습 양식</button><button type="button" class="mk-btn" data-print-jr>${ic('print')}탐구일지 연습 양식</button></div>
       <div class="im-rules"><h3>면담에서는</h3><ul><li>먼저 3분 동안 내가 설명해요. 시계가 보여요.</li><li>그다음 심사위원 3명이 차례로 물어요(${M.qmin}분). 심사위원마다 보는 기준은 이 모의에서 나눠 둔 거예요. 질문이 나오면 소리 내어 답하고, 어떻게 답했는지 스스로 골라요.</li><li>외운 말보다 내가 만든 것을 이해하고 말하는지가 중요해요(요강).</li></ul></div>
       <div class="mk-bar"><button type="button" class="mk-btn main" data-enter>${n === L.length ? '면담실 들어가기 ▶' : `면담실 들어가기 ▶ (${n}/${L.length} 챙김)`}</button><button type="button" class="mk-link" data-quit>처음으로</button></div>`);
     $app.querySelectorAll('[data-ck]').forEach((c) => { c.onchange = () => { M.check[c.dataset.ck] = c.checked; set(); prep(S); }; });
@@ -168,7 +169,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
   // ③ 발표 3분
   const talk = (S) => {
     const X = inventSampleFor(S.id), cues = (X?.talk || []).map((t) => t[0]);
-    frame(`<p class="mk-kicker">🎤 면담실 · 발표 3분</p>
+    frame(`<p class="mk-kicker">${ic('mic')}면담실 · 발표 3분</p>
       ${panel()}
       <div class="im-talk">
         <section class="mk-clock"><small>${M.talkStart ? '발표 시간' : '준비되면 시작'}</small><b data-clock>3:00</b><span class="mk-track"><i data-bar></i></span>
@@ -196,7 +197,7 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
     const qaLeft = () => total - ((M.qaPausedAt || Date.now()) - M.qaStart - M.qaPausedSum) / 1000;
     if (!cur) { M.stage = 'done'; set(); return draw(); }
     const text = M.inFollow ? cur.follow : cur.q, J = JUDGES[cur.judge];
-    frame(`<p class="mk-kicker">🧑‍⚖️ 면담실 · 질문 ${M.qmin}분</p>
+    frame(`<p class="mk-kicker">${ic('person')}면담실 · 질문 ${M.qmin}분</p>
       ${panel(cur.judge)}
       <div class="im-qa">
         <section class="mk-clock im-qclock"><small>남은 질문 시간</small><b data-clock>--:--</b><span class="mk-track"><i data-bar></i></span></section>
@@ -240,11 +241,11 @@ export function renderInventMock($app, { topbar, footer }, query = '') {
         ${c.k === 'e' ? `<p class="mk-small">발표 시간: ${FIT(M.talkUsed)}${over > 0 ? ` — 3분을 ${FIT(over)} 넘겼어요` : ' — 3분 안에 마쳤어요'}</p>` : ''}
         ${weak ? `<p class="mk-tip">${esc(TIPS[c.k])}</p>` : ''}</li>`;
     }).join('');
-    frame(`<p class="mk-kicker">📮 면담이 끝났어요</p>
+    frame(`<p class="mk-kicker">면담이 끝났어요</p>
       <h1>${esc(S.short)} · 질문 ${A.length}개 중 근거를 든 답 ${good}개</h1>
       <p class="mk-sub">요강의 심사 기준 네 가지로 묶었어요(${esc(G.judge.src.split('—')[1]?.trim() || '')}). 근거 없이 짧게 답한 질문은 설명서의 그 칸을 다시 읽고, 소리 내어 한 번 더 답해 봐요. ${esc(G.judge.note.split('(요강의 심사 방향)')[0].split('. ').slice(1).join('. '))}.</p>
       <ol class="im-crits">${rows}</ol>
-      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>📄 예시 설명서와 3분 설명 견주기</button><a class="mk-btn" href="#/invent/${S.id}">💡 발명 연습으로</a><button type="button" class="mk-btn main" data-again>다시 하기</button></div>`);
+      <div class="mk-bar"><button type="button" class="mk-btn" data-sample>${ic('doc')}예시 설명서와 3분 설명 견주기</button><a class="mk-btn" href="#/invent/${S.id}">${ic('bulb')}발명 연습으로</a><button type="button" class="mk-btn main" data-again>다시 하기</button></div>`);
     $app.querySelector('[data-sample]').onclick = () => openInventSample(S);
     $app.querySelector('[data-again]').onclick = () => {
       const log = load(LOG, []); log.unshift({ set: S.id, date: new Date().toISOString().slice(0, 10), talk: M.talkUsed, n: A.length, good }); save(LOG, log.slice(0, 12));

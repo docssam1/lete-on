@@ -88,8 +88,8 @@ function lily() {
     id: 'lily', no: '①', name: '수련', hint: '물 위에 둥근 잎이 뜬 것', cmPerUnit: cm, ruler: 30, group: g, section: sec,
     think: ['잎은 왜 물에 가라앉지 않을까요? 잎자루 단면의 구멍과 이어 생각해 봐요.', '잎 위와 잎 뒷면의 색은 같나요?', '잎의 갈라진 틈은 어떤 도움이 될까요?'],
     actions: {
-      drop: { name: '💧 잎에 물 떨어뜨리기', ...act(3.2, (t) => { const lf = leaves[0]; d.visible = t < 0.98; const p0 = lf.position; if (t < 0.35) d.position.set(p0.x, WATER + 1.6 - 1.55 * ease.io(t / 0.35), p0.z); else { const k = (t - 0.35) / 0.65; d.position.set(p0.x + 0.62 * ease.io(k), WATER + 0.1 - (k > 0.8 ? (k - 0.8) * 0.8 : 0), p0.z); d.scale.setScalar(1); } }), note: '물방울이 퍼지지 않고 동그랗게 굴러 떨어지는지 보세요.' },
-      press: { name: '👆 잎 눌러 보기', ...act(2.4, (t) => { const lf = leaves[1]; lf.position.y = WATER + 0.012 - 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.25)) * Math.exp(-2 * t); }), note: '눌렀다 놓으면 잎이 어떻게 되나요?' },
+      drop: { name: '잎에 물 떨어뜨리기', ...act(3.2, (t) => { const lf = leaves[0]; d.visible = t < 0.98; const p0 = lf.position; if (t < 0.35) d.position.set(p0.x, WATER + 1.6 - 1.55 * ease.io(t / 0.35), p0.z); else { const k = (t - 0.35) / 0.65; d.position.set(p0.x + 0.62 * ease.io(k), WATER + 0.1 - (k > 0.8 ? (k - 0.8) * 0.8 : 0), p0.z); d.scale.setScalar(1); } }), note: '물방울이 퍼지지 않고 동그랗게 굴러 떨어지는지 보세요.' },
+      press: { name: '잎 눌러 보기', ...act(2.4, (t) => { const lf = leaves[1]; lf.position.y = WATER + 0.012 - 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.25)) * Math.exp(-2 * t); }), note: '눌렀다 놓으면 잎이 어떻게 되나요?' },
     },
   };
 }
@@ -114,8 +114,8 @@ function duckweed() {
     id: 'duckweed', no: '②', name: '개구리밥', hint: '작은 잎이 떠다니는 것', cmPerUnit: 1.25, ruler: 4, group: g, section: sec,
     think: ['뿌리는 몇 가닥인가요? 흙에 닿나요?', '바람이 불면 이 식물은 어디로 갈까요?', '잎 속의 빈 곳은 어떤 도움이 될까요?'],
     actions: {
-      drop: { name: '💧 물 떨어뜨리기', ...act(2.6, (tt) => { const f = fronds[2]; d.visible = tt < 0.98; if (tt < 0.4) d.position.set(f.position.x, WATER + 1.4 - 1.35 * ease.io(tt / 0.4), f.position.z); else { const k = (tt - 0.4) / 0.6; d.position.set(f.position.x + 0.4 * k, WATER + 0.08 - k * 0.1, f.position.z); } f.position.y = WATER + 0.01 - (tt > 0.38 && tt < 0.6 ? 0.06 * Math.sin((tt - 0.38) / 0.22 * Math.PI) : 0); }), note: '물방울을 맞아도 잎이 잠기나요?' },
-      press: { name: '👆 물속으로 눌러 보기', ...act(2.2, (tt) => { const f = fronds[1]; f.position.y = WATER + 0.01 - (tt < 0.35 ? 0.6 * ease.io(tt / 0.35) : 0.6 * (1 - ease.out((tt - 0.35) / 0.65))); }), note: '놓으면 얼마나 빨리 떠오르나요?' },
+      drop: { name: '물 떨어뜨리기', ...act(2.6, (tt) => { const f = fronds[2]; d.visible = tt < 0.98; if (tt < 0.4) d.position.set(f.position.x, WATER + 1.4 - 1.35 * ease.io(tt / 0.4), f.position.z); else { const k = (tt - 0.4) / 0.6; d.position.set(f.position.x + 0.4 * k, WATER + 0.08 - k * 0.1, f.position.z); } f.position.y = WATER + 0.01 - (tt > 0.38 && tt < 0.6 ? 0.06 * Math.sin((tt - 0.38) / 0.22 * Math.PI) : 0); }), note: '물방울을 맞아도 잎이 잠기나요?' },
+      press: { name: '물속으로 눌러 보기', ...act(2.2, (tt) => { const f = fronds[1]; f.position.y = WATER + 0.01 - (tt < 0.35 ? 0.6 * ease.io(tt / 0.35) : 0.6 * (1 - ease.out((tt - 0.35) / 0.65))); }), note: '놓으면 얼마나 빨리 떠오르나요?' },
     },
   };
 }
@@ -141,8 +141,8 @@ function hyacinth() {
     id: 'hyacinth', no: '③', name: '부레옥잠', hint: '잎자루가 공처럼 부푼 것', cmPerUnit: 10, ruler: 30, group: g, section: sec,
     think: ['부푼 잎자루를 눌러 보면 어떤 느낌일까요? 단면과 이어 생각해 봐요.', '뿌리가 흙에 닿지 않는데 어떻게 쓰러지지 않을까요?', '잎 표면이 반짝이는 까닭은?'],
     actions: {
-      drop: { name: '💧 잎에 물 떨어뜨리기', ...act(2.8, (t) => { d.visible = t < 0.98; const x0 = 0.55, z0 = 0.2; if (t < 0.38) d.position.set(x0, WATER + 2.6 - 1.25 * ease.io(t / 0.38), z0); else { const k = (t - 0.38) / 0.62; d.position.set(x0 + 0.5 * k, WATER + 1.35 - 1.3 * k * k, z0 + 0.2 * k); } }), note: '물방울이 잎에 스며드나요, 굴러떨어지나요?' },
-      press: { name: '👆 포기째 눌러 보기', ...act(2.6, (t) => { plant.position.y = WATER - 0.12 - 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.3)) * Math.exp(-1.6 * t); }), note: '눌렀다 놓으면 어떻게 되나요? 무엇이 떠오르게 할까요?' },
+      drop: { name: '잎에 물 떨어뜨리기', ...act(2.8, (t) => { d.visible = t < 0.98; const x0 = 0.55, z0 = 0.2; if (t < 0.38) d.position.set(x0, WATER + 2.6 - 1.25 * ease.io(t / 0.38), z0); else { const k = (t - 0.38) / 0.62; d.position.set(x0 + 0.5 * k, WATER + 1.35 - 1.3 * k * k, z0 + 0.2 * k); } }), note: '물방울이 잎에 스며드나요, 굴러떨어지나요?' },
+      press: { name: '포기째 눌러 보기', ...act(2.6, (t) => { plant.position.y = WATER - 0.12 - 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.3)) * Math.exp(-1.6 * t); }), note: '눌렀다 놓으면 어떻게 되나요? 무엇이 떠오르게 할까요?' },
     },
   };
 }
@@ -167,8 +167,8 @@ function hydrilla() {
     id: 'hydrilla', no: '④', name: '검정말', hint: '물속에 잠겨 사는 것', cmPerUnit: cm, ruler: 5, rulerAt: { pos: [1.42, SOIL + 1, -0.2], vertical: true }, group: g, section: sec,
     think: ['한 마디에 잎이 몇 장씩 붙어 있나요? 마디 사이는 몇 cm인가요(여러 번 재어 평균)?', '물 밖으로 꺼내면 줄기는 어떻게 될까요?', '잎이 가늘고 얇으면 물속에서 어떤 점이 좋을까요?'],
     actions: {
-      lift: { name: '✋ 물 밖으로 꺼내 보기', ...act(4, (t) => { const up = t < 0.3 ? ease.io(t / 0.3) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; stems.forEach((s, i) => { s.position.y = SOIL + up * (WATER - SOIL + 0.3); s.rotation.z = s.userData.lean + up * (i % 2 ? -1.1 : 1.1) * (t > 0.3 && t < 0.75 ? 1 : up); }); }), note: '물 밖에서 줄기가 꼿꼿이 서 있나요?' },
-      sway: { name: '🌊 물살 일으키기', ...act(3.5, (t) => { stems.forEach((s, i) => { s.rotation.z = s.userData.lean + Math.sin(t * Math.PI * 6 + i) * 0.25 * (1 - t); }); }), note: '물살에 줄기가 꺾이나요, 휘나요?' },
+      lift: { name: '물 밖으로 꺼내 보기', ...act(4, (t) => { const up = t < 0.3 ? ease.io(t / 0.3) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; stems.forEach((s, i) => { s.position.y = SOIL + up * (WATER - SOIL + 0.3); s.rotation.z = s.userData.lean + up * (i % 2 ? -1.1 : 1.1) * (t > 0.3 && t < 0.75 ? 1 : up); }); }), note: '물 밖에서 줄기가 꼿꼿이 서 있나요?' },
+      sway: { name: '물살 일으키기', ...act(3.5, (t) => { stems.forEach((s, i) => { s.rotation.z = s.userData.lean + Math.sin(t * Math.PI * 6 + i) * 0.25 * (1 - t); }); }), note: '물살에 줄기가 꺾이나요, 휘나요?' },
     },
   };
 }
@@ -202,8 +202,8 @@ function marsilea() {
     id: 'marsilea', no: '⑤', name: '네가래', hint: '잎이 넷으로 갈라져 물 위에 뜬 것', cmPerUnit: cm, ruler: 10, group: g, section: sec,
     think: ['잎 한 장은 작은잎 몇 장으로 되어 있나요? 어떤 모양으로 놓여 있나요?', '물 위에 뜬 잎과 물 밖으로 선 잎은 잎자루가 어떻게 다른가요?', '잎자루를 손으로 휘어 보면 잘 휘나요, 꺾이나요?'],
     actions: {
-      drop: { name: '💧 잎에 물 떨어뜨리기', ...act(3, (t) => { const lf = leaves[2], p0 = lf.position; d.visible = t < 0.98; if (t < 0.35) d.position.set(p0.x, WATER + 1.5 - 1.42 * ease.io(t / 0.35), p0.z); else { const k = (t - 0.35) / 0.65; d.position.set(p0.x + 0.5 * ease.io(k), WATER + 0.08 - (k > 0.75 ? (k - 0.75) * 0.4 : 0), p0.z); } }), note: '물방울이 잎에 스며드나요, 굴러떨어지나요?' },
-      sway: { name: '🌊 물살 일으키기', ...act(3.5, (t) => { leaves.forEach((lf, i) => { lf.position.x += Math.sin(t * Math.PI * 6 + i) * 0.006 * (1 - t); lf.rotation.z += Math.sin(t * Math.PI * 4 + i) * 0.01 * (1 - t); }); }), note: '물살에 잎이 뒤집히나요? 잎자루가 휘나요?' },
+      drop: { name: '잎에 물 떨어뜨리기', ...act(3, (t) => { const lf = leaves[2], p0 = lf.position; d.visible = t < 0.98; if (t < 0.35) d.position.set(p0.x, WATER + 1.5 - 1.42 * ease.io(t / 0.35), p0.z); else { const k = (t - 0.35) / 0.65; d.position.set(p0.x + 0.5 * ease.io(k), WATER + 0.08 - (k > 0.75 ? (k - 0.75) * 0.4 : 0), p0.z); } }), note: '물방울이 잎에 스며드나요, 굴러떨어지나요?' },
+      sway: { name: '물살 일으키기', ...act(3.5, (t) => { leaves.forEach((lf, i) => { lf.position.x += Math.sin(t * Math.PI * 6 + i) * 0.006 * (1 - t); lf.rotation.z += Math.sin(t * Math.PI * 4 + i) * 0.01 * (1 - t); }); }), note: '물살에 잎이 뒤집히나요? 잎자루가 휘나요?' },
     },
   };
 }
@@ -234,8 +234,8 @@ function ceratophyllum() {
     id: 'ceratophyllum', no: '⑥', name: '붕어마름', hint: '잎이 Y자로 갈라져 물속에 잠긴 것', cmPerUnit: cm, ruler: 10, rulerAt: { pos: [1.6, SOIL + 1, -0.25], vertical: true }, group: g, section: sec,
     think: ['뿌리가 있나요? 바닥에 박혀 있나요?', '잎은 몇 갈래로 갈라지나요? 한 마디에 몇 장인가요?', '줄기 끝 쪽과 아래쪽의 마디 사이 길이를 비교해 보세요.'],
     actions: {
-      bend: { name: '✋ 줄기 구부려 보기', ...act(4.2, (t) => { const s = stems[1], U = s.userData.upper, b = t < 0.3 ? ease.io(t / 0.3) : 1, off = t > 0.35 && t < 0.85 ? ease.out((t - 0.35) / 0.5) : t >= 0.85 ? 1 - ease.io((t - 0.85) / 0.15) : 0; U.rotation.z = 0.5 * b * (t < 0.85 ? 1 : 1 - ease.io((t - 0.85) / 0.15)); U.position.set(0.35 * off, s.userData.cut + 0.25 * off, 0); }), note: '조금만 구부려도 똑 부러져요. 부러진 조각은 물에서 어떻게 될까요?' },
-      sway: { name: '🌊 물살 일으키기', ...act(3.5, (t) => { stems.forEach((s, i) => { s.rotation.z = s.userData.lean + Math.sin(t * Math.PI * 6 + i) * 0.22 * (1 - t); }); }), note: '물살에 잎이 어떻게 움직이나요? 잎이 가늘게 갈라져 있으면 무엇이 좋을까요?' },
+      bend: { name: '줄기 구부려 보기', ...act(4.2, (t) => { const s = stems[1], U = s.userData.upper, b = t < 0.3 ? ease.io(t / 0.3) : 1, off = t > 0.35 && t < 0.85 ? ease.out((t - 0.35) / 0.5) : t >= 0.85 ? 1 - ease.io((t - 0.85) / 0.15) : 0; U.rotation.z = 0.5 * b * (t < 0.85 ? 1 : 1 - ease.io((t - 0.85) / 0.15)); U.position.set(0.35 * off, s.userData.cut + 0.25 * off, 0); }), note: '조금만 구부려도 똑 부러져요. 부러진 조각은 물에서 어떻게 될까요?' },
+      sway: { name: '물살 일으키기', ...act(3.5, (t) => { stems.forEach((s, i) => { s.rotation.z = s.userData.lean + Math.sin(t * Math.PI * 6 + i) * 0.22 * (1 - t); }); }), note: '물살에 잎이 어떻게 움직이나요? 잎이 가늘게 갈라져 있으면 무엇이 좋을까요?' },
     },
   };
 }
@@ -261,8 +261,8 @@ function alisma() {
     id: 'alisma', no: '⑦', name: '택사', hint: '질경이 모양 잎이 물 밖으로 선 것', cmPerUnit: cm, ruler: 30, rulerAt: { pos: [-1.9, SOIL + 1.6, 0.3], vertical: true }, group: g, section: sec,
     think: ['잎맥은 어떻게 뻗나요 — 그물처럼, 나란히?', '물속의 어린 잎과 물 밖의 잎은 모양이 같나요?', '꽃잎은 몇 장인가요? 꽃대의 가지는 한 마디에 몇 개씩 나나요?'],
     actions: {
-      drop: { name: '💧 잎에 물 떨어뜨리기', ...act(3, (t) => { const b = blades[1].position; d.visible = t < 0.98; if (t < 0.4) d.position.set(b.x, b.y + 1.6 - 1.45 * ease.io(t / 0.4), b.z); else { const k = (t - 0.4) / 0.6; d.position.set(b.x + 0.15 * k, b.y + 0.15 - 0.6 * k * k, b.z + 0.2 * k); } }), note: '물방울이 잎에 퍼지나요, 굴러떨어지나요?' },
-      sway: { name: '🍃 바람 불기', ...act(3.5, (t) => { blades.forEach((b, i) => { b.rotation.z = Math.sin(t * Math.PI * 5 + i) * 0.12 * (1 - t); }); }), note: '잎자루가 바람에 꺾이나요, 휘었다 돌아오나요?' },
+      drop: { name: '잎에 물 떨어뜨리기', ...act(3, (t) => { const b = blades[1].position; d.visible = t < 0.98; if (t < 0.4) d.position.set(b.x, b.y + 1.6 - 1.45 * ease.io(t / 0.4), b.z); else { const k = (t - 0.4) / 0.6; d.position.set(b.x + 0.15 * k, b.y + 0.15 - 0.6 * k * k, b.z + 0.2 * k); } }), note: '물방울이 잎에 퍼지나요, 굴러떨어지나요?' },
+      sway: { name: '바람 불기', ...act(3.5, (t) => { blades.forEach((b, i) => { b.rotation.z = Math.sin(t * Math.PI * 5 + i) * 0.12 * (1 - t); }); }), note: '잎자루가 바람에 꺾이나요, 휘었다 돌아오나요?' },
     },
   };
 }
@@ -286,14 +286,14 @@ function typha() {
     id: 'typha', no: '⑧', name: '부들', hint: '긴 칼 모양 잎이 곧게 선 것', cmPerUnit: cm, ruler: 150, rulerAt: { pos: [1.5, SOIL + 2.5, -0.4], vertical: true }, group: g, section: sec,
     think: ['잎을 가로로 찢을 때와 세로로 찢을 때 어떻게 다른가요?', '잎 단면의 칸칸이 나뉜 빈 방은 무슨 일을 할까요?', '키가 큰데 바람에 어떻게 버틸까요? 잎이 비틀려 있나요?'],
     actions: {
-      tear: { name: '✋ 잎 찢어 보기', ...act(4, (t) => { tear.visible = t > 0.05 && t < 0.98; const o = t < 0.25 ? 0 : t < 0.8 ? ease.out((t - 0.25) / 0.55) : 1; hl.forEach((p, i) => { p.rotation.z = (i ? -1 : 1) * 0.35 * o; }); }), note: '세로로는 잎맥을 따라 쭉 갈라지고, 가로로는 잘 안 찢어져요. 왜 그럴까요?' },
-      sway: { name: '🍃 바람 불기', ...act(3.5, (t) => { blades.forEach((b, i) => { b.rotation.z = b.rotation.z * 0.9 + (Math.sin(t * Math.PI * 4 + i * 0.7) * 0.16 * (1 - t)) * 0.1; }); }), note: '잎이 바람에 꺾이나요, 휘었다 돌아오나요?' },
+      tear: { name: '잎 찢어 보기', ...act(4, (t) => { tear.visible = t > 0.05 && t < 0.98; const o = t < 0.25 ? 0 : t < 0.8 ? ease.out((t - 0.25) / 0.55) : 1; hl.forEach((p, i) => { p.rotation.z = (i ? -1 : 1) * 0.35 * o; }); }), note: '세로로는 잎맥을 따라 쭉 갈라지고, 가로로는 잘 안 찢어져요. 왜 그럴까요?' },
+      sway: { name: '바람 불기', ...act(3.5, (t) => { blades.forEach((b, i) => { b.rotation.z = b.rotation.z * 0.9 + (Math.sin(t * Math.PI * 4 + i * 0.7) * 0.16 * (1 - t)) * 0.1; }); }), note: '잎이 바람에 꺾이나요, 휘었다 돌아오나요?' },
     },
   };
 }
 
 export const SPECIMENS = [lily, duckweed, hyacinth, hydrilla, marsilea, ceratophyllum, alisma, typha];
-export const TOOLS = [{ id: 'section', name: '✂ 단면 보기' }, { id: 'ruler', name: '📏 자 대기' }];
+export const TOOLS = [{ id: 'section', name: '단면 보기' }, { id: 'ruler', name: '자 대기' }];
 export const VIEWS = { side: { theta: 0, phi: 1.5, name: '옆에서 본 모습' }, top: { theta: 0, phi: 0.36, name: '위에서 본 모습' }, angle: { theta: 0.55, phi: 1.12, name: '비스듬히' } };
 // 무대에 표본 하나를 올린다. 돌려주는 것: { spec, run(동작 id), setView(id), toggle(이름, 켬) }
 export function mountSpecimen(stage, make) {

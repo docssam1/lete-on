@@ -5,6 +5,7 @@ import { sampleFor } from './data/observe-samples.js';
 import { reportCfg } from './data/reports.js';
 import { withMean, chartData } from './report-model.js';
 import { chartSvg } from './report.js';
+import { ic } from './icons.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const para = (t) => esc(t).replace(/\[([^\]]+)\]/g, '<b>[$1]</b>').replace(/\n/g, '<br>');
@@ -46,7 +47,7 @@ export function sampleArticle(set) {
         <div class="rp-venn-zone a"><b>ㄱ만</b>${view(X.venn.a)}</div><div class="rp-venn-zone both"><b>같은 점</b>${view(X.venn.both)}</div><div class="rp-venn-zone b"><b>ㄴ만</b>${view(X.venn.b)}</div></div>`, 'venn')}
       ${X.adapt ? sec(Tt.adapt || (isInsect ? '생김새와 하는 일' : mid ? '구조와 기능 → 유리한 점' : '잎 모양·잎차례의 유리한 점'), '', `${X.adaptDraw ? `<div class="pz-wrap wide" data-draw="fn">${X.adaptDraw()}</div>` : ''}${view(X.adapt)}`, 'adapt') : ''}
       ${sec(Tt.next || RP.next?.title || '더 알아보고 싶은 것', '의문 → 바꿀 것·잴 것·같게 할 것', view(X.next), 'next')}
-      <div class="rp-foot"><span>GFIELD · 자연관찰대회 연습 · 예시 보고서</span><span>그림·글 모두 지필드가 새로 쓴 예시입니다</span></div>
+      <div class="rp-foot"><span>지필드 · 자연관찰대회 연습 · 예시 보고서</span><span>그림·글 모두 지필드가 새로 쓴 예시입니다</span></div>
     </article>`;
 }
 // 예시 보고서를 A4 쪽으로 나눠 인쇄한다(원장 2026-10-28 「정확하게 A4 구조에 맞도록 정렬」).
@@ -163,9 +164,9 @@ export function openSample(set) {
   if (!sampleFor(set.id)) return null;
   const $m = document.createElement('div'); $m.className = 'sk-modal rp-sample'; $m.setAttribute('role', 'dialog'); $m.setAttribute('aria-label', '예시 보고서');
   $m.innerHTML = `<div class="sk-box rp-sample-box">
-    <header class="sk-head"><b>📄 예시 보고서 — ${esc(set.title)}</b><span class="sk-sp"></span>
-      <button type="button" class="sk-btn" data-act="replay">▶ 처음부터 그리기</button><button type="button" class="sk-btn" data-act="skip">⏭ 바로 다 보기</button>
-      <button type="button" class="sk-btn" data-act="snd" aria-pressed="false">🔇 소리 끔</button><button type="button" class="sk-btn" data-act="print">인쇄</button><button type="button" class="sk-btn primary" data-act="close">닫기</button></header>
+    <header class="sk-head"><b>${ic('doc')}예시 보고서 — ${esc(set.title)}</b><span class="sk-sp"></span>
+      <button type="button" class="sk-btn" data-act="replay">▶ 처음부터 그리기</button><button type="button" class="sk-btn" data-act="skip">${ic('skip')}바로 다 보기</button>
+      <button type="button" class="sk-btn" data-act="snd" aria-pressed="false">${ic('mute')}소리 끔</button><button type="button" class="sk-btn" data-act="print">인쇄</button><button type="button" class="sk-btn primary" data-act="close">닫기</button></header>
     <p class="rp-g-lead">잘 쓴 보고서의 한 예예요. <b>베끼지 말고</b>, 그림에는 무엇을 표시했고 글에는 무엇을 썼는지 보세요. 설명은 <b>본 것 → 확인한 것 → 추정</b>으로 나눠 썼고, 이름을 몰라도 번호로 불렀어요.</p>
     ${sampleArticle(set)}</div>`;
   document.body.appendChild($m); document.body.classList.add('sk-open');
@@ -179,7 +180,7 @@ export function openSample(set) {
   $m.querySelector('[data-act="close"]').onclick = close;
   $m.querySelector('[data-act="replay"]').onclick = () => { play(); };
   $m.querySelector('[data-act="skip"]').onclick = () => { D.finishAll(); };
-  $m.querySelector('[data-act="snd"]').onclick = (e) => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.textContent = soundOn ? '🔈 연필 소리' : '🔇 소리 끔'; if (!soundOn) snd.set(0); else snd.on(); };
+  $m.querySelector('[data-act="snd"]').onclick = (e) => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.innerHTML = soundOn ? `${ic('sound')}연필 소리` : `${ic('mute')}소리 끔`; if (!soundOn) snd.set(0); else snd.on(); };
   $m.querySelector('[data-act="print"]').onclick = () => { D.finishAll(); printSampleA4(set); };
   if (typeof window !== 'undefined') window.__obSample = { plans: D.plans.length, ops: D.plans.reduce((a, p) => a + p.ops.length, 0), finishAll: D.finishAll, play };
   play();

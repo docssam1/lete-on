@@ -179,7 +179,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.55, phi: 1.05, name: '비스듬히' }, top: { theta: 0.15, phi: 0.3, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'seg', name: '🎨 배 마디 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'seg', name: '배 마디 칠하기' }];
 
 // 그림 카드(캔버스) — 온도계. 숫자는 눈금으로만 보인다(아이가 읽는다)
 function card(draw, w = 1.6, h = 1.9) {
@@ -257,21 +257,21 @@ export function mountSpecimen(stage, make) {
   setPlace(placeId);
   ani.position.y = TOP; base.add(ani);
   const U = ani.userData, rl = ruler(spec.cm / U.L, Math.ceil(spec.cm * 1.3)); rl.position.set(0, TOP + 0.02, 1.0); rl.visible = false; base.add(rl);
-  const flip = { name: '🔄 뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = U.topY * 1.4 * Math.sin(Math.PI * o) + U.topY * o; } };
+  const flip = { name: '뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = U.topY * 1.4 * Math.sin(Math.PI * o) + U.topY * o; } };
   const own = {
-    mask: { name: '👆 살짝 건드려 보기', dur: 3, step: (t) => U.mask(t) },
-    jet: { name: '💨 쫓아 보기(빨대로 툭)', dur: 3, step: (t) => U.jet(t) },
-    swim: { name: '🌊 헤엄치게 두기', dur: 3.4, step: (t) => U.swim(t) },
-    light: { name: '💡 빛에 비춰 보기', dur: 4, step: (t) => U.light(t) },
-    split: { name: '🔍 등 갈라진 곳 보기', dur: 4.5, step: (t) => U.split(t) },
-    fly: { name: '🪽 날갯짓 보기', dur: 3, step: (t) => U.fly(t) },
+    mask: { name: '살짝 건드려 보기', dur: 3, step: (t) => U.mask(t) },
+    jet: { name: '쫓아 보기(빨대로 툭)', dur: 3, step: (t) => U.jet(t) },
+    swim: { name: '헤엄치게 두기', dur: 3.4, step: (t) => U.swim(t) },
+    light: { name: '빛에 비춰 보기', dur: 4, step: (t) => U.light(t) },
+    split: { name: '등 갈라진 곳 보기', dur: 4.5, step: (t) => U.split(t) },
+    fly: { name: '날갯짓 보기', dur: 3, step: (t) => U.fly(t) },
   };
   const actions = {};
   for (const k of Object.keys(spec.notes)) { if (k === 'flip') continue; actions[k] = { ...own[k], note: spec.notes[k] }; }
   actions.flip = flip;
-  actions.find = { name: '🔎 찾아서 세기', dur: 7, env: true, note: '장소 A는 뜰채로 세 번 떠서 흰 쟁반에 쏟고, 장소 B는 갈대 20줄기를 물 위 1 m까지 살펴서 종류별로 세어 표에 적어요. 찾은 방법도 함께 적어요. 어느 것이 어디에서 나왔는지 봐요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.board.visible) return; h.board.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
+  actions.find = { name: '찾아서 세기', dur: 7, env: true, note: '장소 A는 뜰채로 세 번 떠서 흰 쟁반에 쏟고, 장소 B는 갈대 20줄기를 물 위 1 m까지 살펴서 종류별로 세어 표에 적어요. 찾은 방법도 함께 적어요. 어느 것이 어디에서 나왔는지 봐요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.board.visible) return; h.board.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
     if (on) stage.setView({ theta: 0.1, phi: placeId === 'A' ? 0.45 : 1.0, dist: 8, target: [0, 0.6, 0], frame: placeId === 'A' ? [[-1.9, 0, -1.4], [1.9, 0.4, 1.4]] : [[-1.8, 0, -1.4], [1.8, 2.3, 1.2]] }); else api.setView(view); } };
-  actions.temp = { name: '🌡 온도 재기', dur: 6, env: true, note: '장소 A는 온도계를 물속 10 cm에, 장소 B는 갈대 사이 그늘진 공기에 1분 두었다가 눈금을 읽어요. 두 곳을 같은 시각에 재요.', step: (t) => { const h = hab.userData; h.thermo.visible = t > 0.08 && t < 0.98; if (h.thermo.visible) h.thermo.quaternion.copy(stage.camera.quaternion); } };
+  actions.temp = { name: '온도 재기', dur: 6, env: true, note: '장소 A는 온도계를 물속 10 cm에, 장소 B는 갈대 사이 그늘진 공기에 1분 두었다가 눈금을 읽어요. 두 곳을 같은 시각에 재요.', step: (t) => { const h = hab.userData; h.thermo.visible = t > 0.08 && t < 0.98; if (h.thermo.visible) h.thermo.quaternion.copy(stage.camera.quaternion); } };
   let running = null, view = 'angle';
   const finish = () => { if (!running) return; running.a.step(1); running = null; };
   stage.update = (dt) => { if (!running) return; running.t += dt / running.a.dur; running.a.step(clamp01(running.t)); if (running.t >= 1) finish(); };

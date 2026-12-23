@@ -11,6 +11,7 @@ import { CONTEST_GUIDE } from './data/contests.js';
 import { renderMock, mountMockChip } from './mock.js';
 import { renderContest } from './contest.js';
 import { renderField } from './field.js';
+import { ic } from './icons.js';
 
 const $app = document.getElementById('app');
 const STORE_KEY = 'sciLab.v1';
@@ -47,9 +48,8 @@ function teardown3D() { if (player) { player.stop(); if (player._offKey) player.
 function topbar(backHref) {
   const done = UNITS.filter((u) => store.unit(u.id).quizBest >= 2).length;
   return `<header class="topbar"><div class="wrap">
-    <a class="brand" href="#/"><span class="mark">⚗</span>GFIELD<small>/SCIENCE-INQUIRY-LAB</small></a>
+    <a class="brand" href="./v2/" title="사이언스 랩 첫 화면으로">지필드 사이언스 랩<small>탐구 실험실</small></a>
     <span class="spacer"></span>
-    <a class="back home-lab" href="./v2/">사이언스 랩</a>
     ${backHref ? `<a class="back" href="${backHref}">← 실험실</a>` : ''}
     <span class="progress-pill">확인 ${done}/${UNITS.length}</span>
   </div></header>`;
@@ -130,31 +130,31 @@ const itemHref = (it) => it.kind === 'unit' ? `#/u/${it.id}` : it.kind === 'obse
 const itemText = (it) => it.kind === 'unit' ? `${it.u.title} ${it.u.sub} ${it.u.activity.title} ${domainOf(it.u).title}` : it.kind === 'observe' ? `${it.s.title} ${it.s.short} 자연관찰 연습 ${it.s.lead}` : it.kind === 'invent' ? `${it.s.title} ${it.s.short} 발명 연습 ${it.s.lead}` : '';
 // 폴더 순서: 자연관찰 폴더는 연습 세트가 먼저(대회 과제 그대로 연습), 나머지는 실험이 먼저
 const folderOrder = (ct) => ct === 'nature' ? [...ITEMS.filter((it) => it.kind === 'observe'), ...ITEMS.filter((it) => it.kind === 'unit')] : ct === 'invent' ? [...ITEMS.filter((it) => it.kind === 'invent'), ...ITEMS.filter((it) => it.kind !== 'invent')] : ITEMS;
-const contestTabs = (cs) => `<div class="ac-tabs" aria-hidden="true">${cs.map((c, i) => `<span class="ac-tab ${c.id}${i ? ' sub' : ''}">${CONTEST_GUIDE[c.id].icon} ${esc(i ? c.short : c.title)}</span>`).join('')}</div>`;
+const contestTabs = (cs) => `<div class="ac-tabs" aria-hidden="true">${cs.map((c, i) => `<span class="ac-tab ${c.id}${i ? ' sub' : ''}">${ic(CONTEST_GUIDE[c.id].icon)}${esc(i ? c.short : c.title)}</span>`).join('')}</div>`;
 function renderHome() {
   const done = UNITS.filter((u) => store.unit(u.id).quizBest >= 2).length;
   const last = UNITS.map((u) => [u, store.unit(u.id).updatedAt || 0]).filter(([, t]) => t).sort((a, b) => b[1] - a[1])[0]?.[0];
-  $app.innerHTML = `<header class="arch-top"><a class="arch-brand" href="#/"><b>GFIELD</b><span>/SCIENCE-INQUIRY-LAB</span></a>
+  $app.innerHTML = `<header class="arch-top"><a class="arch-brand" href="./v2/" title="사이언스 랩 첫 화면으로"><b>지필드 사이언스 랩</b><span>탐구 실험실</span></a>
       <label class="arch-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="실험·연습 찾기… (Ctrl+/)" aria-label="실험·연습 찾기" autocomplete="off"></label>
-      <a class="arch-home" href="./v2/" title="사이언스 랩 첫 화면으로">사이언스 랩</a><span class="arch-progress">확인 ${done}/${UNITS.length}</span></header>
+      <span class="arch-progress">확인 ${done}/${UNITS.length}</span></header>
   <main class="archive">
     <div class="arch-track"><section class="arch-stage" aria-label="과학 탐구 실험실 — 실험 카드">
       <div class="arch-bg">${corridorSvg()}<img class="arch-photo" alt="" hidden></div>
-      <div class="arch-wall" aria-hidden="true"><small>GFIELD · SCIENCE INQUIRY LAB</small><b>THE INQUIRY LAB</b><span>과학 탐구 실험실</span></div>
+      <div class="arch-wall" aria-hidden="true"><small>지필드 사이언스 랩</small><b>탐구 실험실</b><span>실험 · 관찰 · 발명 대회 준비</span></div>
       <div class="arch-stack" tabindex="0" aria-roledescription="카드 넘기기" aria-label="실험 카드 묶음. 왼쪽·오른쪽 화살표로 넘기고 Enter로 열어요."></div>
-      <nav class="arch-pills arch-contests" aria-label="대회 폴더 열기">${CONTESTS.map((c) => `<button type="button" data-ct="${c.id}" title="${esc(c.title)} 폴더 — ${esc(c.sub)}">${CONTEST_GUIDE[c.id].icon} ${esc(c.title)} <b>${ITEMS.filter((it) => itemContests(it).includes(c)).length}</b></button>`).join('')}<button type="button" data-ct="" class="all on">전체</button></nav>
+      <nav class="arch-pills arch-contests" aria-label="대회 폴더 열기">${CONTESTS.map((c) => `<button type="button" data-ct="${c.id}" title="${esc(c.title)} 폴더 — ${esc(c.sub)}">${ic(CONTEST_GUIDE[c.id].icon)}${esc(c.title)} <b>${ITEMS.filter((it) => itemContests(it).includes(c)).length}</b></button>`).join('')}<button type="button" data-ct="" class="all on">전체</button></nav>
       <nav class="arch-pills arch-levels" aria-label="수준 거르기">${LEVELS.map((l) => `<button type="button" data-lvl="${l.id}" title="${esc(l.sub)}">${esc(l.title)} <b>${ITEMS.filter((it) => itemLevel(it) === l.id).length}</b></button>`).join('')}<button type="button" data-lvl="" class="all on">전체</button></nav>
-      <nav class="arch-pills arch-doms" aria-label="영역 거르기">${DOMAINS.map((d) => { const n = ITEMS.filter((it) => itemDomain(it) === d.id).length; return `<button type="button" data-dom="${d.id}" style="--tab:${d.color}"${n ? '' : ' disabled title="준비 중"'}>${esc(d.title)} <b>${n || '준비 중'}</b></button>`; }).join('')}<button type="button" data-dom="" class="all on">ALL <b>${ITEMS.length}</b></button></nav>
+      <nav class="arch-pills arch-doms" aria-label="영역 거르기">${DOMAINS.map((d) => { const n = ITEMS.filter((it) => itemDomain(it) === d.id).length; return `<button type="button" data-dom="${d.id}" style="--tab:${d.color}"${n ? '' : ' disabled title="준비 중"'}>${esc(d.title)} <b>${n || '준비 중'}</b></button>`; }).join('')}<button type="button" data-dom="" class="all on">전체 <b>${ITEMS.length}</b></button></nav>
       <div class="arch-ctrl"><button type="button" data-step="-1" aria-label="앞 카드">‹</button><span class="arch-count" aria-live="polite"></span><button type="button" data-step="1" aria-label="뒤 카드">›</button><small>스크롤 · 클릭 · ← →로 넘겨요</small></div>
       ${last ? `<a class="arch-resume" href="#/u/${last.id}">이어서 보기 <b>${esc(last.title)}</b></a>` : ''}
     </section></div>
     <section class="wrap arch-index" aria-label="전체 실험 목록">
       <h2>대회 폴더 <small>대회마다 하는 일·심사에서 보는 것·연습할 곳을 한 폴더에 모았어요</small></h2>
-      <div class="arch-folders">${CONTESTS.map((c) => { const G = CONTEST_GUIDE[c.id], n = ITEMS.filter((it) => itemContests(it).includes(c)); return `<a class="arch-folder ${c.id}" href="#/contest/${c.id}"><span class="af-tab">${G.icon} ${esc(c.title)}</span><b>${esc(c.sub)}</b><span class="af-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</span><span class="af-n">${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length ? `연습 ${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length} · ` : ''}실험 ${n.filter((it) => it.kind === 'unit').length} · 대회 안내 →</span></a>`; }).join('')}</div>
-      <div class="arch-shelf nature-shelf" style="--tab:#8fd18a"><h3><span>NATURE OBSERVATION</span>자연관찰 연습 <small>세트 ${OBSERVE_SETS.length}개 · 3D 표본과 실사 사진으로 관찰하고 보고서 쓰기</small></h3><ol>${OBSERVE_SETS.map((x) => `<li><a href="#/observe/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">${STAGES[x.stage].icon} ${esc(STAGES[x.stage].short)}</span><span class="stamp">${x.mod.SPECIMENS.length}종</span></span></a></li>`).join('')}</ol></div>
-      <div class="arch-shelf nature-shelf invent-shelf" style="--tab:#c9a6f0"><h3><span>INVENTION PRACTICE</span>발명 연습 <small>세트 ${INVENT_SETS.length}개 · 불편 찾기 → 내 생각 → 발명 기법으로 바꿔 보기 → 시험 → 설명서 · 3분 설명</small></h3><ol>${INVENT_SETS.map((x) => `<li><a href="#/invent/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">💡 연습 주제</span><span class="stamp">기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지</span></span></a></li>`).join('')}</ol></div>
+      <div class="arch-folders">${CONTESTS.map((c) => { const G = CONTEST_GUIDE[c.id], n = ITEMS.filter((it) => itemContests(it).includes(c)); return `<a class="arch-folder ${c.id}" href="#/contest/${c.id}"><span class="af-tab">${ic(G.icon)}${esc(c.title)}</span><b>${esc(c.sub)}</b><span class="af-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</span><span class="af-n">${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length ? `연습 ${n.filter((it) => it.kind === 'observe' || it.kind === 'invent').length} · ` : ''}실험 ${n.filter((it) => it.kind === 'unit').length} · 대회 안내 →</span></a>`; }).join('')}</div>
+      <div class="arch-shelf nature-shelf" style="--tab:#8fd18a"><h3>자연관찰 연습 <small>세트 ${OBSERVE_SETS.length}개 · 3D 표본과 실사 사진으로 관찰하고 보고서 쓰기</small></h3><ol>${OBSERVE_SETS.map((x) => `<li><a href="#/observe/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">${ic(STAGES[x.stage].icon)}${esc(STAGES[x.stage].short)}</span><span class="stamp">${x.mod.SPECIMENS.length}종</span></span></a></li>`).join('')}</ol></div>
+      <div class="arch-shelf nature-shelf invent-shelf" style="--tab:#c9a6f0"><h3>발명 연습 <small>세트 ${INVENT_SETS.length}개 · 불편 찾기 → 내 생각 → 발명 기법으로 바꿔 보기 → 시험 → 설명서 · 3분 설명</small></h3><ol>${INVENT_SETS.map((x) => `<li><a href="#/invent/${x.id}"><span class="no">${x.level === 'mid' ? '중등' : '초등'}</span><b>${esc(x.title)}</b><span class="exp">${esc(x.steps.slice(0, 3).join(' → '))} …</span><span class="stamps"><span class="stamp">연습 주제</span><span class="stamp">기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지</span></span></a></li>`).join('')}</ol></div>
       <h2>실험 목록 <small>실험 ${UNITS.length}건 · 출처 『2009 초등학교 과학탐구토론 지도자료』(서울특별시과학전시관)</small></h2>
-      ${DOMAINS.map((d) => { const us = ORDERED.filter((u) => domainOf(u) === d); return `<div class="arch-shelf" style="--tab:${d.color}"><h3><span>${d.en}</span>${esc(d.title)} <small>실험 ${us.length}건</small></h3>${us.length ? `<ol>${us.map((u) => `<li><a href="#/u/${u.id}"><span class="no">${esc(levelOf(u).title)}</span><b>${esc(u.title)}</b><span class="exp">${esc(u.activity.title)}</span>${stampsHtml(store.unit(u.id))}</a></li>`).join('')}</ol>` : '<p class="arch-empty">준비 중 — 지구와 우주 영역의 탐구 실험을 채울 자리예요.</p>'}</div>`; }).join('')}
+      ${DOMAINS.map((d) => { const us = ORDERED.filter((u) => domainOf(u) === d); return `<div class="arch-shelf" style="--tab:${d.color}"><h3>${esc(d.title)} <small>실험 ${us.length}건</small></h3>${us.length ? `<ol>${us.map((u) => `<li><a href="#/u/${u.id}"><span class="no">${esc(levelOf(u).title)}</span><b>${esc(u.title)}</b><span class="exp">${esc(u.activity.title)}</span>${stampsHtml(store.unit(u.id))}</a></li>`).join('')}</ol>` : '<p class="arch-empty">준비 중 — 지구와 우주 영역의 탐구 실험을 채울 자리예요.</p>'}</div>`; }).join('')}
     </section>
   </main>${footer()}`;
 
@@ -163,26 +163,26 @@ function renderHome() {
   const $wall = $app.querySelector('.arch-wall'), $stageEl = $app.querySelector('.arch-stage'), WALL = $wall.innerHTML;
   const guideHtml = (c) => { const G = CONTEST_GUIDE[c.id], inFolder = ITEMS.filter((it) => itemContests(it).includes(c)), pct = G.judge.rows.every((r) => /%$/.test(r[1]));
     return `<article class="arch-card guide ${c.id}" data-id="guide-${c.id}" style="--tab:${G.color}">${contestTabs([c])}
-      <div class="ac-meta"><span><i></i>대회 안내 · ${c.en}</span><span class="ac-src">폴더 첫 장</span></div>
+      <div class="ac-meta"><span><i></i>대회 안내</span><span class="ac-src">폴더 첫 장</span></div>
       <h3>${esc(c.title)}</h3><p class="ac-sub">${esc(c.sub)}</p><p class="ac-lead">${esc(G.lead.split(/(?<=요\.)\s/)[0])}</p>
       <dl class="ac-facts">${G.facts.slice(0, 3).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v.split(/(?<=[요다]\.)\s/)[0])}</dd>`).join('')}</dl>
       ${pct ? `<div class="ac-judge" aria-label="심사 비율(${esc(G.judge.src)})">${G.judge.rows.map(([k, v]) => `<span style="flex:${parseFloat(v)}"><b>${esc(v)}</b>${esc(k)}</span>`).join('')}</div>` : `<p class="ac-judge-line"><b>심사</b>${esc(G.judge.rows.map((r) => r[0]).join(' · '))}</p>`}
       <div class="ac-foot"><span class="ac-exp"><b>이 폴더</b>${inFolder.filter((it) => it.kind === 'observe' || it.kind === 'invent').length ? `연습 세트 ${inFolder.filter((it) => it.kind === 'observe' || it.kind === 'invent').length} · ` : ''}실험 ${inFolder.filter((it) => it.kind === 'unit').length}</span><a class="ac-open" href="#/contest/${c.id}">대회 안내 전부 보기 →</a></div>
     </article>`; };
   const obsHtml = (x) => `<article class="arch-card obs" data-id="${x.id}" style="--tab:#5fae7e">${contestTabs(CONTESTS.filter((c) => c.id === 'nature'))}
-      <div class="ac-meta"><span><i></i>${x.stage === 'report' ? '자연관찰 사전 탐구보고서 · LONG-TERM' : '자연관찰 현장 관찰 · FIELD'}</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>OBS-${String(OBSERVE_SETS.indexOf(x) + 1).padStart(2, '0')}</span></div>
+      <div class="ac-meta"><span><i></i>${x.stage === 'report' ? '자연관찰 사전 탐구보고서' : '자연관찰 현장 관찰'}</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>관찰 ${OBSERVE_SETS.indexOf(x) + 1}</span></div>
       <h3>${esc(x.title)}</h3><p class="ac-sub">${esc(x.steps.slice(0, 4).join(' → '))}</p><p class="ac-lead">${esc(x.lead)}</p>
       <div class="ac-foot"><span class="ac-exp"><b>표본</b>${x.mod.SPECIMENS.length}종 · 3D 모형 · 실사 사진 · 예시 보고서</span><a class="ac-open" href="#/observe/${x.id}">연습 열기 →</a></div>
     </article>`;
   const invHtml = (x) => `<article class="arch-card obs inv" data-id="${x.id}" style="--tab:#9b74d8">${contestTabs(CONTESTS.filter((c) => c.id === 'invent'))}
-      <div class="ac-meta"><span><i></i>발명 연습 · INVENTION PRACTICE</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>INV-${String(INVENT_SETS.indexOf(x) + 1).padStart(2, '0')}</span></div>
+      <div class="ac-meta"><span><i></i>발명 연습</span><span class="ac-src"><em class="ac-level ${x.level}">${x.level === 'mid' ? '중등' : '초등'}</em>발명 ${INVENT_SETS.indexOf(x) + 1}</span></div>
       <h3>${esc(x.title)}</h3><p class="ac-sub">${esc(x.steps.slice(0, 4).join(' → '))}</p><p class="ac-lead">${esc(x.lead)}</p>
       <div class="ac-foot"><span class="ac-exp"><b>설계</b>기존 물건 + 발명 기법 ${Object.values(x.mod.DESIGNS).filter((d) => d.tech).length}가지 · 3D 시험 · 예시 설명서</span><a class="ac-open" href="#/invent/${x.id}">연습 열기 →</a></div>
     </article>`;
   const cardHtml = (it) => { if (it.kind === 'guide') return guideHtml(it.c); if (it.kind === 'observe') return obsHtml(it.s); if (it.kind === 'invent') return invHtml(it.s);
     const u = it.u, d = domainOf(u), s = store.unit(u.id);
     return `<article class="arch-card" data-id="${u.id}" style="--tab:${d.color}">${contestTabs(contestsOf(u))}
-      <div class="ac-meta"><span><i></i>${esc(d.title)} · ${d.en}</span><span class="ac-src"><em class="ac-level ${levelOf(u).id}">${esc(levelOf(u).title)}</em>EXP-${String(ORDERED.indexOf(u) + 1).padStart(2, '0')}</span></div>
+      <div class="ac-meta"><span><i></i>${esc(d.title)}</span><span class="ac-src"><em class="ac-level ${levelOf(u).id}">${esc(levelOf(u).title)}</em>실험 ${ORDERED.indexOf(u) + 1}</span></div>
       <h3>${esc(u.title)}</h3><p class="ac-sub">${esc(u.sub)}</p><p class="ac-lead">${esc(u.concept.lead)}</p>
       <div class="ac-foot"><span class="ac-exp"><b>실험</b>${esc(u.activity.title)}</span>${stampsHtml(s)}<a class="ac-open" href="#/u/${u.id}">실험 열기 →</a></div>
     </article>`; };
@@ -235,7 +235,7 @@ function renderHome() {
     const C = CONTESTS.find((c) => c.id === ct);
     // 대회 폴더를 열면: 맨 앞 장 = 대회 안내, 벽 글씨 = 대회 이름, 무대 색 = 대회 색
     if (C && !query) list.unshift({ kind: 'guide', id: `guide-${C.id}`, c: C });
-    $wall.innerHTML = C ? `<small>CONTEST FOLDER · ${C.en}</small><b>${CONTEST_GUIDE[C.id].icon} ${esc(C.title)}</b><span>${esc(C.sub)}</span>` : WALL;
+    $wall.innerHTML = C ? `<small>대회 폴더</small><b>${ic(CONTEST_GUIDE[C.id].icon)}${esc(C.title)}</b><span>${esc(C.sub)}</span>` : WALL;
     $stageEl.dataset.ct = ct; $stageEl.style.setProperty('--ct', C ? CONTEST_GUIDE[C.id].color : '');
     $stack.innerHTML = list.map(cardHtml).join(''); sizeTrack();
     if (scrollY > base()) scrollTo({ top: Math.max(0, base()), behavior: 'auto' });   // 거르기·검색을 바꾸면 첫 카드부터
@@ -276,37 +276,37 @@ function renderUnit(u) {
   $app.innerHTML = `${topbar('#/')}
   <main class="opened" style="--tab:${d.color}">
     <div class="wrap unit-head folder-label">
-      <span class="label-tab">${d.en}</span>
-      <div class="crumb"><span class="tag" style="background:${d.color};color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700">${esc(d.title)}</span><span>${mine.indexOf(u) + 1}/${mine.length}</span><span>·</span><span class="lv">${esc(levelOf(u).title)}</span><span>·</span><span>EXP-${String(ORDERED.indexOf(u) + 1).padStart(2, '0')}</span></div>
+      <span class="label-tab">${esc(d.title)}</span>
+      <div class="crumb"><span class="tag" style="background:${d.color};color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700">${esc(d.title)}</span><span>${mine.indexOf(u) + 1}/${mine.length}</span><span>·</span><span class="lv">${esc(levelOf(u).title)}</span><span>·</span><span>실험 ${ORDERED.indexOf(u) + 1}</span></div>
       <h1>${esc(u.title)}</h1><p class="sub">${esc(u.sub)}</p>
       ${u.note ? `<div class="note">${esc(u.note)}</div>` : ''}
     </div>
     <nav class="tabs" aria-label="서류철 안의 자료"><div class="wrap">
       <a href="#/u/${u.id}" data-to="concept" class="on">① 개념</a><a href="#/u/${u.id}" data-to="video">② 3D 실험</a><a href="#/u/${u.id}" data-to="activity">③ 탐구 활동</a><a href="#/u/${u.id}" data-to="discuss">④ 토론</a><a href="#/u/${u.id}" data-to="quiz">⑤ 확인</a><a href="#/u/${u.id}/report" class="report-tab">⑥ 탐구보고서</a>
     </div></nav>
-    <section class="wrap section sheet" id="concept"><h2><span class="step">STEP 1</span>개념</h2><p class="lead">${esc(u.concept.lead)}</p>
+    <section class="wrap section sheet" id="concept"><h2><span class="step">1단계</span>개념</h2><p class="lead">${esc(u.concept.lead)}</p>
       <div class="points">${u.concept.points.map(([b, t]) => `<div class="point"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
       <div class="terms">${u.concept.terms.map(([t, d]) => `<span class="term"><b>${esc(t)}</b>${esc(d)}</span>`).join('')}</div>
     </section>
-    <section class="wrap section sheet" id="video"><h2><span class="step">STEP 2</span>3D 실험 보기</h2><p class="lead">재생을 누르면 실험이 한 단계씩 그려집니다. 화면을 끌면 돌려 볼 수 있고, 자막을 누르면 그 장면으로 갑니다.</p>
+    <section class="wrap section sheet" id="video"><h2><span class="step">2단계</span>3D 실험 보기</h2><p class="lead">재생을 누르면 실험이 한 단계씩 그려집니다. 화면을 끌면 돌려 볼 수 있고, 자막을 누르면 그 장면으로 갑니다.</p>
       <div class="stage">
         <canvas id="stage" aria-label="3D 실험 장면"></canvas>
         <div class="caption" id="caption"><span class="idx">장면 1</span>불러오는 중…</div>
         <div class="dots" id="dots"></div>
         <div class="controls">
-          <button class="btn primary" id="btnPlay">▶ 재생</button>
-          <button class="btn" id="btnPrev" title="이전 장면">⏮</button>
-          <button class="btn" id="btnNext" title="다음 장면">⏭</button>
+          <button class="btn primary" id="btnPlay">${ic('play')}재생</button>
+          <button class="btn" id="btnPrev" title="이전 장면" aria-label="이전 장면">${ic('prev')}</button>
+          <button class="btn" id="btnNext" title="다음 장면" aria-label="다음 장면">${ic('skip')}</button>
           <button class="btn" id="btnReplay" title="처음부터">↺ 처음</button>
           <span class="sp"></span>
-          <button class="btn" id="btnVoice" aria-pressed="false" title="읽어 주기">🔈 음성</button>
+          <button class="btn" id="btnVoice" aria-pressed="false" title="읽어 주기">${ic('sound')}음성</button>
           <select id="speed" aria-label="속도"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
         </div>
       </div>
       <div class="transcript" id="transcript"></div>
       <p class="hint">자막이 원본입니다. 음성은 기기의 읽어 주기 기능이라 브라우저마다 목소리가 다를 수 있고, 꺼 두어도 학습에 지장이 없습니다.</p>
     </section>
-    <section class="wrap section sheet" id="activity"><h2><span class="step">STEP 3</span>탐구 활동 — ${esc(u.activity.title)}</h2>
+    <section class="wrap section sheet" id="activity"><h2><span class="step">3단계</span>탐구 활동 — ${esc(u.activity.title)}</h2>
       <div class="activity">
         <div class="box"><h3>절차</h3><ol>${u.activity.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
         <div>
@@ -319,14 +319,14 @@ function renderUnit(u) {
         </div>
       </div>
     </section>
-    <section class="wrap section sheet" id="discuss"><h2><span class="step">STEP 4</span>토론 · 반론</h2><p class="lead">먼저 스스로 답을 말해 본 뒤 힌트를 엽니다. 반론은 "근거가 무엇입니까?", "그 실험만으로 알 수 있습니까?"에서 시작합니다.</p>
+    <section class="wrap section sheet" id="discuss"><h2><span class="step">4단계</span>토론 · 반론</h2><p class="lead">먼저 스스로 답을 말해 본 뒤 힌트를 엽니다. 반론은 "근거가 무엇입니까?", "그 실험만으로 알 수 있습니까?"에서 시작합니다.</p>
       <div class="discuss">${u.discuss.map((d) => `<details><summary>${esc(d.q)}</summary><p>${esc(d.hint)}</p></details>`).join('')}</div>
     </section>
-    <section class="wrap section sheet" id="quiz"><h2><span class="step">STEP 5</span>확인 문제</h2><p class="lead">세 문제. 고르면 바로 풀이가 보입니다.${s.quizBest != null ? ` 최고 기록 ${s.quizBest}/3.` : ''}</p>
+    <section class="wrap section sheet" id="quiz"><h2><span class="step">5단계</span>확인 문제</h2><p class="lead">세 문제. 고르면 바로 풀이가 보입니다.${s.quizBest != null ? ` 최고 기록 ${s.quizBest}/3.` : ''}</p>
       <div class="quiz" id="quiz">${u.quiz.map((q, qi) => `<div class="q" data-q="${qi}"><p class="stem">${qi + 1}. ${esc(q.q)}</p><div class="choices">${q.c.map((c, ci) => `<button data-c="${ci}"><span class="l">${LETTERS[ci]}</span><span>${esc(c)}</span></button>`).join('')}</div><p class="why" hidden></p></div>`).join('')}</div>
       <p class="score" id="score"></p>
     </section>
-    <section class="wrap section" id="report-cta"><a class="report-cta" href="#/u/${u.id}/report"><span class="step">STEP 6</span><b>탐구보고서 쓰기 →</b><span>${levelOf(u).id === 'mid' ? '중등 양식 · 반복 측정·평균·그래프 · A4 2~3장' : '초등 양식 · 공정한 실험을 숫자로 · A4 1장'} · 선생님 첨삭</span></a></section>
+    <section class="wrap section" id="report-cta"><a class="report-cta" href="#/u/${u.id}/report"><span class="step">6단계</span><b>탐구보고서 쓰기 →</b><span>${levelOf(u).id === 'mid' ? '중등 양식 · 반복 측정·평균·그래프 · A4 2~3장' : '초등 양식 · 공정한 실험을 숫자로 · A4 1장'} · 선생님 첨삭</span></a></section>
     <div class="wrap unit-nav">
       ${prev ? `<a href="#/u/${prev.id}"><b>← 이전 기록</b>${esc(prev.title)}</a>` : '<span></span>'}
       ${next ? `<a class="next" href="#/u/${next.id}"><b>다음 기록 →</b>${esc(next.title)}</a>` : `<a class="next" href="#/"><b>실험실로</b>전체 실험</a>`}
@@ -362,7 +362,7 @@ async function mount3D(u) {
     const i = player.index, b = mod.beats[i];
     if (!b) return; // 빠르게 유닛을 넘길 때 앞 유닛의 재생기가 부르는 경우
     $cap.innerHTML = `<span class="idx">장면 ${i + 1}/${mod.beats.length}</span>${esc(b.text)}`;
-    $play.textContent = player.playing ? '❚❚ 멈춤' : (player.done ? '↺ 다시' : '▶ 재생');
+    $play.innerHTML = player.playing ? `${ic('pause')}멈춤` : (player.done ? '↺ 다시' : `${ic('play')}재생`);
     [...$dots.children].forEach((d, k) => { d.className = k < i ? 'done' : k === i ? 'cur' : ''; });
     [...$tr.children].forEach((bt, k) => bt.classList.toggle('on', k === i));
     $voice.setAttribute('aria-pressed', String(player.voice));

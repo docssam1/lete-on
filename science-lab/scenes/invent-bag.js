@@ -161,7 +161,7 @@ export function mountDesign(stage, id) {
     relabel(counter, k <= 0 ? `툭 0/${HITS} · 떨어짐 0` : `툭 ${k >= 1 ? HITS : j + 1}/${HITS} · 떨어짐 ${n}`, { size: 0.42 });
   };
   at(0);
-  const own = { test: { name: '🎒 같은 방법으로 시험하기', dur: 9, step: at } };
+  const own = { test: { name: '같은 방법으로 시험하기', dur: 9, step: at } };
   const notes = { test: `${META.measure}: ${D.trials.join(' · ')}번, 평균 ${D.floor}번(20번 중, 모형 값). ${D.more}.` };
   let running = null;
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

@@ -1,3 +1,4 @@
+import { ic } from './icons.js';
 // 그리기판 — 탐구보고서의 관찰그림·설계 그림을 화면에 직접 그린다(손가락·펜·마우스).
 // 자연관찰대회 그림의 꼴: 전체 모습 + 부분 이름(지시선) + 확대 원 + 수면·지면 기준선. 도구도 그 순서로 둔다.
 // 참고 그림(3D 표본 화면)은 옆에 나란히 보여 줄 뿐 밑에 깔지 않는다 — 본뜨기가 아니라 보고 그리기라야 관찰이 된다.
@@ -34,15 +35,15 @@ export function openSketch({ title = '그림', src = null, reference = null, gui
     const $m = document.createElement('div');
     $m.className = 'sk-modal'; $m.setAttribute('role', 'dialog'); $m.setAttribute('aria-label', `${title} 그리기`);
     $m.innerHTML = `<div class="sk-box">
-      <header class="sk-head"><b>✎ ${esc(title)}</b><span class="sk-sp"></span><button type="button" class="sk-btn" data-act="cancel">취소</button><button type="button" class="sk-btn primary" data-act="save">그림 넣기</button></header>
+      <header class="sk-head"><b>${ic('pencil')}${esc(title)}</b><span class="sk-sp"></span><button type="button" class="sk-btn" data-act="cancel">취소</button><button type="button" class="sk-btn primary" data-act="save">그림 넣기</button></header>
       <div class="sk-tools" role="toolbar" aria-label="그리기 도구">
-        <span class="sk-grp">${[['pen', '✏️ 연필'], ['light', '✎ 연한 연필(밑그림)'], ['line', '╱ 지시선'], ['circle', '◯ 확대 원'], ['text', '가 글자'], ...(guideLine ? [['base', '┄ 수면·지면']] : []), ['eraser', '⌫ 지우개']].map(([k, t]) => `<button type="button" class="sk-tool" data-tool="${k}" aria-pressed="${k === 'pen'}">${t}</button>`).join('')}</span>
+        <span class="sk-grp">${[['pen', `${ic('pencil')}연필`], ['light', '연한 연필(밑그림)'], ['line', '╱ 지시선'], ['circle', '◯ 확대 원'], ['text', '가 글자'], ...(guideLine ? [['base', '┄ 수면·지면']] : []), ['eraser', '⌫ 지우개']].map(([k, t]) => `<button type="button" class="sk-tool" data-tool="${k}" aria-pressed="${k === 'pen'}">${t}</button>`).join('')}</span>
         <span class="sk-grp">${COLORS.map(([c, n], i) => `<button type="button" class="sk-color" data-color="${c}" style="--c:${c}" aria-label="${n}" aria-pressed="${i === 0}"></button>`).join('')}</span>
         <span class="sk-grp"><button type="button" class="sk-size" data-size="2" aria-pressed="true">가늘게</button><button type="button" class="sk-size" data-size="5" aria-pressed="false">굵게</button></span>
         <span class="sk-grp"><button type="button" class="sk-btn" data-act="undo">↶ 되돌리기</button><button type="button" class="sk-btn" data-act="clear">모두 지우기</button></span>
       </div>
       <div class="sk-main ${ref ? 'has-ref' : ''}">
-        ${ref ? `<figure class="sk-ref"><img src="${ref}" alt="참고 화면"><figcaption><span>보고 그리기 — 본뜨지 말고, 옆에 두고 보면서 그려요.</span><button type="button" class="sk-btn sk-pencil" data-act="pencil">✏ 연필 그림으로 보기</button></figcaption></figure>` : ''}
+        ${ref ? `<figure class="sk-ref"><img src="${ref}" alt="참고 화면"><figcaption><span>보고 그리기 — 본뜨지 말고, 옆에 두고 보면서 그려요.</span><button type="button" class="sk-btn sk-pencil" data-act="pencil">${ic('pencil')}연필 그림으로 보기</button></figcaption></figure>` : ''}
         <div class="sk-stage"><canvas width="${W}" height="${H}" aria-label="그리는 곳"></canvas></div>
       </div>
       <p class="sk-hint">부분 이름은 <b>지시선</b>을 긋고 <b>글자</b>로 적어요. 자세히 본 곳은 <b>확대 원</b>을 그리고 그 안에 크게 한 번 더.${guideLine ? ' 물에 사는 것은 <b>수면·지면</b> 선부터.' : ''}</p>
@@ -60,7 +61,7 @@ export function openSketch({ title = '그림', src = null, reference = null, gui
     $m.querySelectorAll('[data-size]').forEach((b) => { b.onclick = () => { size = +b.dataset.size; pick('[data-size]', b); }; });
     // 참고 화면 ↔ 연필 스케치
     const $pb = $m.querySelector('[data-act="pencil"]'); let pencilSrc = null, pencilOn = false;
-    if ($pb) $pb.onclick = () => { const img = $m.querySelector('.sk-ref img'); pencilOn = !pencilOn; if (pencilOn && !pencilSrc) { const src = new Image(); src.onload = () => { pencilSrc = pencilize(src); if (pencilOn) img.src = pencilSrc; }; src.src = ref; } else img.src = pencilOn ? pencilSrc : ref; $pb.textContent = pencilOn ? '🖼 실물로 보기' : '✏ 연필 그림으로 보기'; $pb.setAttribute('aria-pressed', String(pencilOn)); };
+    if ($pb) $pb.onclick = () => { const img = $m.querySelector('.sk-ref img'); pencilOn = !pencilOn; if (pencilOn && !pencilSrc) { const src = new Image(); src.onload = () => { pencilSrc = pencilize(src); if (pencilOn) img.src = pencilSrc; }; src.src = ref; } else img.src = pencilOn ? pencilSrc : ref; $pb.innerHTML = pencilOn ? `${ic('image')}실물로 보기` : `${ic('pencil')}연필 그림으로 보기`; $pb.setAttribute('aria-pressed', String(pencilOn)); };
     const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H, p: e.pressure > 0 && e.pointerType === 'pen' ? e.pressure : 0.5 }; };
     const style = (w) => { g.strokeStyle = color; g.fillStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([]); };
     const text = (at) => {

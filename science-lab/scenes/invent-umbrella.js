@@ -193,7 +193,7 @@ export function mountDesign(stage, id) {
   };
   at(0);
   const own = {
-    test: { name: '💧 같은 방법으로 시험하기', dur: 6, step: at },
+    test: { name: '같은 방법으로 시험하기', dur: 6, step: at },
   };
   const notes = {
     test: `10분 뒤 바닥에 떨어진 물: ${D.trials.join(' · ')} mL, 평균 ${D.floor} mL(모형 값). ${D.more}.`,

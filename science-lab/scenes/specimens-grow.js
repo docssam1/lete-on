@@ -22,7 +22,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.35, phi: 1.2, name: '비스듬히' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습(키 재기)' }, top: { theta: 0.2, phi: 0.3, name: '위에서 본 모습(잎 세기)' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'roots', name: '🌱 흙 속 보기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'roots', name: '흙 속 보기' }];
 
 const tube = (pts, r0, r1, color, seg = 16) => {
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), geo = new THREE.TubeGeometry(curve, seg, 1, 8);
@@ -108,10 +108,10 @@ export function mountSpecimen(stage, make) {
   stage.update = (dt) => { if (!drops) return; drops.t += dt; drops.g.children.forEach((d, i) => { d.position.y = 2.2 - ((drops.t * 2.2 + i * 0.13) % 2.2); }); if (drops.t > 2.4) { base.remove(drops.g); drops = null; } };
   const day = () => DAYS[di];
   const actions = {
-    measure: { name: '📏 키·잎 재기', run: () => di === 0 ? '0일(심은 날): 흙 위로 나온 것이 없어요. 「흙 속 보기」로 씨앗을 확인해요.'
+    measure: { name: '키·잎 재기', run: () => di === 0 ? '0일(심은 날): 흙 위로 나온 것이 없어요. 「흙 속 보기」로 씨앗을 확인해요.'
       : `${day()}일 · ${spec.no}: 키 ${spec.H[di]} cm(흙 표면~줄기 끝) · 본잎 ${spec.leaves[di]}장 · 줄기 굵기 ${spec.stem[di]} mm · 떡잎: ${COTY[di]}.` },
-    water: { name: '💧 물 주기', run: () => { if (drops) base.remove(drops.g); const g = new THREE.Group(); for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat(0x6fb3e0, { roughness: 0.1 })); d.position.set((i % 4 - 1.5) * 0.25, 2, ((i >> 2) - 1.5) * 0.25); d.userData.noFrame = true; g.add(d); } base.add(g); drops = { g, t: 0 }; return `물 50 mL를 줘요. 이 화분은 ${spec.water} 줘요. 물 준 날을 표에 표시해 두면 잎이 처진 날과 맞춰 볼 수 있어요.`; } },
-    light: { name: '☀ 빛 오는 쪽 보기', run: () => { sun.visible = !sun.visible; return spec.light === 'shade' ? '이 화분은 그늘진 복도에 있어요. 빛이 약한 곳에서 줄기는 어떻게 자라나요?' : '창문(빛)은 오른쪽이에요. 줄기가 어느 쪽으로 기울었는지 보세요.'; } },
+    water: { name: '물 주기', run: () => { if (drops) base.remove(drops.g); const g = new THREE.Group(); for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat(0x6fb3e0, { roughness: 0.1 })); d.position.set((i % 4 - 1.5) * 0.25, 2, ((i >> 2) - 1.5) * 0.25); d.userData.noFrame = true; g.add(d); } base.add(g); drops = { g, t: 0 }; return `물 50 mL를 줘요. 이 화분은 ${spec.water} 줘요. 물 준 날을 표에 표시해 두면 잎이 처진 날과 맞춰 볼 수 있어요.`; } },
+    light: { name: '빛 오는 쪽 보기', run: () => { sun.visible = !sun.visible; return spec.light === 'shade' ? '이 화분은 그늘진 복도에 있어요. 빛이 약한 곳에서 줄기는 어떻게 자라나요?' : '창문(빛)은 오른쪽이에요. 줄기가 어느 쪽으로 기울었는지 보세요.'; } },
   };
   const api = {
     spec, places: DAYS.map((d, i) => ({ id: String(i), name: `${d}일` })), place: () => String(di), placeTitle: '날짜',

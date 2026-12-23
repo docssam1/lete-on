@@ -110,7 +110,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.55, phi: 1.0, name: '비스듬히 위에서' }, top: { theta: 0, phi: 0.12, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.42, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'part', name: '🎨 퍼지는 데 쓰는 부분 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'part', name: '퍼지는 데 쓰는 부분 칠하기' }];
 
 function habitat() {
   const P = PLACES.A, g = new THREE.Group(), R = rng(71), d = new THREE.Object3D(), col = new THREE.Color();
@@ -147,26 +147,26 @@ export function mountSpecimen(stage, make) {
       else seed.position.set(0, TOP + H0 * (1 - k * k) + (k >= 1 ? Math.sin(clamp01((t - land) / 0.08) * Math.PI) * 0.08 : 0), 0);
       if (t >= 1) reset();
     } },
-    blow: { name: '🌬 입으로 후 불어 보기', dur: 3.5, step: (t) => {
+    blow: { name: '입으로 후 불어 보기', dur: 3.5, step: (t) => {
       puff.visible = t > 0.02 && t < 0.6; puff.children.forEach((p, i) => { const u = clamp01(t / 0.55 - i * 0.02); p.position.set(-1.9 + u * 1.9 + p.userData.o[0], TOP + 0.35 + p.userData.o[1], p.userData.o[2]); p.material.opacity = 0.6 * (1 - u); });
       const move = Math.min(T.blow, 30) / 30 * 2, k = ease.out(clamp01((t - 0.2) / 0.6));
       if (spec.id === 'para') { seed.position.set(k * 3.2, TOP + k * 1.6, 0); seed.visible = t < 0.85; }
       else { seed.position.set(k * move, TOP, 0); if (spec.id === 'berry' || spec.id === 'hook') seed.rotation.z = -k * move / Math.max(0.15, L / 2); if (spec.id === 'wing') seed.rotation.y = k * 0.6; }
       if (t >= 1) reset();
     } },
-    cloth: { name: '🧶 털옷 조각에 대 보기', dur: 4, step: (t) => {
+    cloth: { name: '털옷 조각에 대 보기', dur: 4, step: (t) => {
       cloth.visible = t > 0.01 && t < 0.99; const top = (spec.id === 'para' ? 0.5 : spec.id === 'wing' ? 0.25 : L * 0.55 + 0.25) + TOP;
       const down = t < 0.4 ? ease.io(t / 0.4) : t < 0.55 ? 1 : 1 - ease.io(clamp01((t - 0.55) / 0.35));
       cloth.position.set(0, top + 0.03 + (1 - down) * 0.9, 0);
       if (T.cloth && t > 0.55) seed.position.set(0, TOP + (1 - down) * 0.9, 0);
       if (t >= 1) reset();
     } },
-    touch: { name: '👆 꼬투리 살짝 건드리기', dur: 4.5, step: (t) => {
+    touch: { name: '꼬투리 살짝 건드리기', dur: 4.5, step: (t) => {
       const k = ease.out(clamp01((t - 0.1) / 0.35));
       U.valves.forEach((v) => { const a = v.userData.a; v.rotation.set(Math.sin(a) * 1.4 * k, 0, -Math.cos(a) * 1.4 * k); v.scale.set(1, 1 - 0.4 * k, 1); });
       U.seeds.forEach((s, i) => { const u = clamp01((t - 0.12) / 0.6), a = (i / 5) * Math.PI * 2 + 0.4, far = 0.45 + i * 0.1; if (t < 0.12) { s.position.copy(s.userData.home); return; } s.position.set(s.userData.home.x + Math.sin(a) * far * 0.6 * u, s.userData.home.y + (i - 2) * 0.15 * u, s.userData.home.z + Math.cos(a) * far * u); s.position.x -= Math.sin(Math.PI * u) * 0.5 + u * 0.18; });
     } },
-    cut: { name: '🔪 열매 반으로 갈라 보기', dur: 3, step: (t) => {
+    cut: { name: '열매 반으로 갈라 보기', dur: 3, step: (t) => {
       const k = ease.io(clamp01((t - 0.1) / 0.6)); U.halves.forEach((h) => { h.position.x = h.userData.s * 0.32 * k; h.rotation.y = h.userData.s * 1.0 * k; });
     } },
   };

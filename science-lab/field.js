@@ -11,6 +11,7 @@ import { sampleArticle, makeDrawer, scratch, esc, printSampleA4, secsOnly } from
 import { renderReport } from './report.js';
 import * as THREE from '../world-explorer/vendor/three.module.js';
 import { REPORTS } from './data/reports.js';
+import { ic } from './icons.js';
 
 const SPOTS = PARK.spots.filter((x) => x.set && OBSERVE_SETS.some((s) => s.id === x.set));
 const setOf = (spot) => OBSERVE_SETS.find((s) => s.id === spot.set);
@@ -40,7 +41,7 @@ export function renderField($app, rest) {
 function mapScreen($app, at) {
   $app.innerHTML = `<div class="fd fd-map"><div class="fd-mapbox"></div>
     <a class="fd-home" href="#/contest/nature">← 대회 안내</a>
-    <span class="fd-hint">땅을 누르거나 ← ↑ → ↓ 키로 두 친구를 움직여요</span><span class="fd-stamps">🏅 도장 ${stamps().filter((x) => SPOTS.some((y) => y.id === x)).length} / ${SPOTS.length}</span>${bar(false)}</div>`;
+    <span class="fd-hint">땅을 누르거나 ← ↑ → ↓ 키로 두 친구를 움직여요</span><span class="fd-stamps">도장 ${stamps().filter((x) => SPOTS.some((y) => y.id === x)).length} / ${SPOTS.length}</span>${bar(false)}</div>`;
   const $say = $app.querySelector('.fd-say'), $next = $app.querySelector('.fd-next');
   let mode = '', here = '';
   const show = (t, label = '다음 ▶', on = true) => { $say.textContent = t; $next.textContent = label; $next.disabled = !on; };
@@ -50,7 +51,7 @@ function mapScreen($app, at) {
     clearTimeout(enterT);
     const x = SPOTS.find((s) => s.id === sid);
     // 광장(대회 본부): 대회 안내 — 「다음」을 누르면 대회 안내 쪽을 연다
-    if (sid === 'gate') { mode = 'gate'; here = 'gate'; show('📋 광장 · 대회 본부예요. 대회 날은 여기서 주제와 장소를 받고, 관찰 기록지와 연필을 챙겨요. 「다음」을 누르면 대회 안내(누가 나가는지·몇 분·무엇을 내는지·심사 기준)를 봐요.', '대회 안내 보기 ▶'); return; }
+    if (sid === 'gate') { mode = 'gate'; here = 'gate'; show('광장 · 대회 본부예요. 대회 날은 여기서 주제와 장소를 받고, 관찰 기록지와 연필을 챙겨요. 「다음」을 누르면 대회 안내(누가 나가는지·몇 분·무엇을 내는지·심사 기준)를 봐요.', '대회 안내 보기 ▶'); return; }
     // 지점에서 걸어 나가면: 자유롭게 걷는 중 — 「다음」은 아직 안 간 다음 장소로
     if (!x) { mode = 'free'; const n = nextSpot(here || 'gate'); show(`표를 누르거나 땅을 눌러 마음대로 걸어가요. 「다음」을 누르면 ${n ? `${n.icon} ${n.name}(으)로` : '처음 장소로'} 같이 가요.`); return; }
     mode = 'arrived'; here = sid;
@@ -83,15 +84,15 @@ function observeScreen($app, spot) {
   const S = setOf(spot), M = S.mod, X = sampleFor(S.id), R = REPORTS[S.id] || {}, P = S.unit.reportPatch || {};
   $app.innerHTML = `<div class="fd fd-obs">
     <header class="fd-top"><a class="fd-back" href="#/field?at=${spot.id}">← 지도</a><b>${spot.icon} ${esc(spot.name)}</b><small>${esc(S.title)}</small><span class="sp"></span>
-      <button type="button" class="fd-print main" data-print="form">🖨 보고서 양식 인쇄</button><button type="button" class="fd-print" data-print="ex">🖨 예시 보고서 인쇄</button></header>
+      <button type="button" class="fd-print main" data-print="form">${ic('print')}보고서 양식 인쇄</button><button type="button" class="fd-print" data-print="ex">${ic('print')}예시 보고서 인쇄</button></header>
     <div class="fd-split">
       <section class="fd-left"><canvas aria-label="표본 3D 모형 — 끌어서 돌려 보기"></canvas><div class="fd-sheet" hidden></div><p class="fd-cap"></p></section>
       <div class="fd-gutter" role="separator" aria-label="3D와 보고서의 경계 — 끌어서 넓이 바꾸기(두 번 누르면 처음대로)"></div>
-      <section class="fd-right"><p class="fd-note">📄 <b>예시 보고서</b>예요. 그림과 글이 채워져 있지만 <b>생각이 다르면 다르게 써도 돼요.</b> 「보고서 양식 인쇄」로 뽑아서 보며 따라 그려요.</p>
+      <section class="fd-right"><p class="fd-note">${ic('doc')}<b>예시 보고서</b>예요. 그림과 글이 채워져 있지만 <b>생각이 다르면 다르게 써도 돼요.</b> 「보고서 양식 인쇄」로 뽑아서 보며 따라 그려요.</p>
         ${X ? sampleArticle(S) : '<p class="fd-none">이 장소의 예시 보고서는 준비 중이에요.</p>'}</section>
     </div>
     <div class="fd-bar"><span class="fd-who"><img src="./assets/docssam-A1-mouth-closed.webp" alt=""><b>독쌤</b></span><p class="fd-say" aria-live="polite"></p>
-      <span class="fd-n"></span><button type="button" class="fd-prev" aria-label="이전">◀</button><span class="fd-choices" hidden></span><button type="button" class="fd-drew" hidden>✏ 다 그렸어요</button><button type="button" class="fd-next">다음 ▶</button></div></div>`;
+      <span class="fd-n"></span><button type="button" class="fd-prev" aria-label="이전">◀</button><span class="fd-choices" hidden></span><button type="button" class="fd-drew" hidden>${ic('pencil')}다 그렸어요</button><button type="button" class="fd-next">다음 ▶</button></div></div>`;
   const $c = $app.querySelector('.fd-left canvas'), $cap = $app.querySelector('.fd-cap'), $right = $app.querySelector('.fd-right'), $say = $app.querySelector('.fd-say'), $n = $app.querySelector('.fd-n');
   const $next = $app.querySelector('.fd-next'), $drew = $app.querySelector('.fd-drew'), $prev = $app.querySelector('.fd-prev'), $choices = $app.querySelector('.fd-choices');
   if (spot.secs) secsOnly($right, spot.secs, spot.obs);
@@ -125,7 +126,7 @@ function observeScreen($app, spot) {
   const sheetOff = () => { ovD?.stop(); ovD = null; $sheet.hidden = true; $sheet.innerHTML = ''; };
   const sheetOn = (key, title) => {
     const f = figOf(key); if (!f) return Promise.resolve(false);
-    $sheet.innerHTML = `<h4>✏ ${esc(title)}</h4><div class="pz-wrap" data-draw="ov">${f()}</div>`; $sheet.hidden = false;
+    $sheet.innerHTML = `<h4>${ic('pencil')}${esc(title)}</h4><div class="pz-wrap" data-draw="ov">${f()}</div>`; $sheet.hidden = false;
     ovD = makeDrawer($sheet); ovD.reset(); return ovD.draw('ov');
   };
   // 예시 보고서(860px 종이)를 오른쪽 칸 폭에 맞게 줄인다
@@ -207,7 +208,7 @@ function observeScreen($app, spot) {
   if (X) steps.push({ kind: 'think', sec: 'next', reveal: 'next', q: ask('next', '더 알아보고 싶은 것은 무엇인가요? 무엇을 바꾸고, 무엇을 재고, 무엇을 같게 할까요?') });
   // 한 세트를 두 지점으로 나눈 곳(해변): 그 지점의 칸만 단계로 남긴다
   if (spot.secs) { const keep = new Set(['target', ...spot.secs]), only = spot.obs ? new Set(spot.obs) : null; for (let j = steps.length - 1; j >= 0; j--) if (!keep.has(steps[j].sec) || (only && steps[j].sec === 'obs' && !only.has(steps[j].obs))) steps.splice(j, 1); }
-  steps.push({ kind: 'end', say: `도장 쾅! ${spot.name} 관찰을 마쳤어요. 이제 「🖨 보고서 양식 인쇄」로 뽑아서, 오른쪽 예시를 보며 직접 그리고 써 봐요. 생각이 다르면 다르게 써도 돼요.` });
+  steps.push({ kind: 'end', say: `도장 쾅! ${spot.name} 관찰을 마쳤어요. 이제 「${ic('print')}보고서 양식 인쇄」로 뽑아서, 오른쪽 예시를 보며 직접 그리고 써 봐요. 생각이 다르면 다르게 써도 돼요.` });
 
   // 가릴 칸: think 단계가 드러내는 것(reveal) — 관찰 줄은 글만, 나머지는 칸 몸통
   const maskEl = (key) => (key.startsWith('obs') ? $right.querySelector(`.rp-obs-row[data-obs="${key.slice(3)}"] .rp-obs-text`) : $right.querySelector(`[data-sec="${key}"] .rp-body`));
@@ -219,11 +220,11 @@ function observeScreen($app, spot) {
     if (st.kind !== 'think' || open) if (st.reveal) shown.add(st.reveal);
     keys.forEach((key) => maskEl(key)?.classList.toggle('fd-hide', !shown.has(key)));
     // 지금 할 일을 그 칸 위에 붙인다 — 생각하기 → 따라 쓰기 / 같이 그리기
-    if ($nowSec) $nowSec.dataset.tag = st.kind === 'draw' ? '✏ 이 칸에 같이 그려요' : st.kind === 'think' && !open ? '🤔 먼저 생각해 봐요' : '✏ 이 칸을 따라 써요';
+    if ($nowSec) $nowSec.dataset.tag = st.kind === 'draw' ? '이 칸에 같이 그려요' : st.kind === 'think' && !open ? '먼저 생각해 봐요' : '이 칸을 따라 써요';
     let say = st.say || '';
     if (st.kind === 'think') say = open ? `${st.note ? `${st.note} ` : ''}보고서에는 이렇게 썼어요. 내 생각이 다르면 다르게 써도 돼요.` : `생각해 볼까요? ${st.lead || ''}${st.q}`;
     $say.textContent = say.trim();
-    $next.textContent = st.kind === 'end' ? '🖨 보고서 양식 인쇄' : st.kind === 'think' && !open ? '다음 ▶ (내용 보기)' : '다음 ▶';
+    $next.textContent = st.kind === 'end' ? '보고서 양식 인쇄' : st.kind === 'think' && !open ? '다음 ▶ (내용 보기)' : '다음 ▶';
     $next.classList.toggle('print', st.kind === 'end'); $drew.hidden = st.kind !== 'draw'; $prev.disabled = k === 0;
     const asking = !!st.predict && !st.chosen; $choices.hidden = !asking;
     if (asking) { $say.textContent = `예상해 볼까요? ${st.predict.q}`; $choices.innerHTML = [['A', cur?.places?.[0]?.name || '장소 A'], ['B', cur?.places?.[1]?.name || '장소 B'], ['same', '비슷해요']].map(([v, l]) => `<button type="button" data-pick="${v}">${esc(l)}</button>`).join(''); $next.textContent = '건너뛰기 ▶'; }

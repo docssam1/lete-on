@@ -66,7 +66,7 @@ const SPECS = [
     think: ['작은 잎이 한 장씩 떨어지나요, 잎줄기째 떨어지나요? 그걸 보면 잎 한 장이 어디까지인지 알 수 있어요.', '작은 잎 사이의 틈은 무엇에 좋을까요(바람·햇빛)?', '한 마디에 잎줄기가 몇 개 붙어 있나요?'] },
 ];
 export const VIEWS = { angle: { theta: 0.5, phi: 1.1, name: '비스듬히' }, top: { theta: 0.3, phi: 0.25, name: '위에서 본 모습' }, side: { theta: Math.PI / 2, phi: 1.5, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'nodes', name: '🔴 마디 표시' }, { id: 'ruler', name: '📏 자 대기' }];
+export const TOOLS = [{ id: 'nodes', name: '마디 표시' }, { id: 'ruler', name: '자 대기' }];
 
 function ruler(cmPerUnit, cm) {
   const len = cm / cmPerUnit, cv = document.createElement('canvas'); cv.width = 1024; cv.height = 96; const c = cv.getContext('2d');
@@ -90,9 +90,9 @@ export function mountSpecimen(stage, make) {
   const tag = label(`${spec.no}`, { size: 0.34 }); tag.position.set(-0.9, 0.5 + H + 0.2, 0); base.add(tag);
   const r = rng(3), phase = leaves.map(() => r() * 6.28);
   const actions = {
-    flip: { name: '🔄 잎 뒤집어 보기', dur: 4, note: '뒷면의 색과 잎맥이 앞면과 어떻게 다른지 보세요. 만지면 어떤 느낌일까요?', step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; leaves.slice(0, 2).forEach((lf) => { const h = lf.userData.hold; h.rotation.y = lf.userData.rest.y + Math.PI * o; }); } },
-    sun: { name: '☀ 햇빛 비추기', dur: 5, note: '위에서 본 모습으로 바꿔 보세요. 잎 그림자가 서로 겹치나요? 겹치지 않으면 무엇이 좋을까요?', step: (t) => { plate.visible = t > 0.05 && t < 0.98; sun.visible = plate.visible; } },
-    sway: { name: '🍃 바람 보내기', dur: 3.5, note: '잎자루가 긴 잎과 짧은 잎은 바람에 어떻게 다르게 움직이나요?', step: (t) => { const a = Math.sin(t * Math.PI) * 0.3; leaves.forEach((lf, i) => { const h = lf.userData.hold; h.rotation.z = lf.userData.rest.z + a * Math.sin(t * 14 + phase[i]) * (0.4 + Math.abs(h.position.x)); h.rotation.x = a * 0.4 * Math.sin(t * 11 + phase[i]); }); } },
+    flip: { name: '잎 뒤집어 보기', dur: 4, note: '뒷면의 색과 잎맥이 앞면과 어떻게 다른지 보세요. 만지면 어떤 느낌일까요?', step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; leaves.slice(0, 2).forEach((lf) => { const h = lf.userData.hold; h.rotation.y = lf.userData.rest.y + Math.PI * o; }); } },
+    sun: { name: '햇빛 비추기', dur: 5, note: '위에서 본 모습으로 바꿔 보세요. 잎 그림자가 서로 겹치나요? 겹치지 않으면 무엇이 좋을까요?', step: (t) => { plate.visible = t > 0.05 && t < 0.98; sun.visible = plate.visible; } },
+    sway: { name: '바람 보내기', dur: 3.5, note: '잎자루가 긴 잎과 짧은 잎은 바람에 어떻게 다르게 움직이나요?', step: (t) => { const a = Math.sin(t * Math.PI) * 0.3; leaves.forEach((lf, i) => { const h = lf.userData.hold; h.rotation.z = lf.userData.rest.z + a * Math.sin(t * 14 + phase[i]) * (0.4 + Math.abs(h.position.x)); h.rotation.x = a * 0.4 * Math.sin(t * 11 + phase[i]); }); } },
   };
   let running = null;
   stage.update = (dt) => { if (!running) return; running.t += dt / running.a.dur; running.a.step(clamp01(running.t)); if (running.t >= 1) { running.a.step(1); running = null; } };

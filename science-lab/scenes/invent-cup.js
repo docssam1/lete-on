@@ -201,7 +201,7 @@ export function mountDesign(stage, id) {
     brushes.forEach((g) => { g.userData.bristle.material.color.setHex(k > 0 && night < 0.6 ? 0xcfe2f2 : 0xf6f8fb); });
   };
   at(0);
-  const own = { test: { name: '💧 같은 방법으로 시험하기', dur: 6, step: at } };
+  const own = { test: { name: '같은 방법으로 시험하기', dur: 6, step: at } };
   const notes = { test: `${META.measure}: ${D.trials.join(' · ')} g, 평균 ${D.floor} g(칫솔이 머금은 물 약 ${WET_G} g, 모형 값). ${D.more}.` };
   let running = null;
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

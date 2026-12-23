@@ -18,8 +18,8 @@ import * as seeds from '../scenes/specimens-seeds.js';
 // 원장 2026-10-25: 「자연관찰은 하루 만에 진행하는 거잖아 — 장기 관찰이 가능한 건 자연관찰 쪽 탐구보고서 항목으로」.
 // stage: 'field' = 대회 날 현장에서 그날 받은 주제로 하는 관찰(하루 · 120~180분) / 'report' = 대회 전에 내는 사전 탐구보고서(자유 주제, 며칠~몇 주 이어 보는 관찰).
 export const STAGES = {
-  field: { title: '대회 날 현장 관찰', short: '현장', sub: '하루 · 그날 받은 주제 · 120~180분', icon: '🔍' },
-  report: { title: '사전 탐구보고서', short: '탐구보고서', sub: '대회 전에 내는 보고서 · 오래 이어 보는 관찰', icon: '📓' },
+  field: { title: '대회 날 현장 관찰', short: '현장', sub: '하루 · 그날 받은 주제 · 120~180분', icon: 'loupe' },
+  report: { title: '사전 탐구보고서', short: '탐구보고서', sub: '대회 전에 내는 보고서 · 오래 이어 보는 관찰', icon: 'notebook' },
 };
 export const OBSERVE_SETS = [
   {

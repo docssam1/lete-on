@@ -188,22 +188,22 @@ function buildSnail() {
 }
 
 const SPECS = [
-  { id: 'clam', no: '①', name: '바지락', hint: '두 장이 붙은 둥근 껍데기, 격자 무늬', place: 'A', cm: 4, build: buildClam, pokeName: '👐 두 장 벌려 보기',
+  { id: 'clam', no: '①', name: '바지락', hint: '두 장이 붙은 둥근 껍데기, 격자 무늬', place: 'A', cm: 4, build: buildClam, pokeName: '두 장 벌려 보기',
     think: ['껍데기는 몇 장인가요? 두 장은 어디에서 이어져 있나요?', '겉에 가로 줄과 세로 줄이 모두 있나요? 가장자리와 나란한 굵은 줄(성장선)은 몇 개인가요?', '안쪽의 동그란 자국은 몇 개인가요? 「뒤집어 보기」로 보세요.'],
     notes: { poke: '두 장이 한쪽(경첩)에서 검은 띠로 이어져 있어요. 살아 있는 조개는 꼭 닫고 있어서 손으로 안 열려요 — 살아 있으면 모래에 다시 묻어 줘요.', flip: '안쪽은 매끈하고 연보라빛이에요. 동그란 자국(근육 자국)이 양쪽 끝에 하나씩, 두 개 있어요 — 껍데기를 닫는 근육이 붙었던 자리예요.' } },
-  { id: 'scallop', no: '②', name: '가리비', hint: '부채 모양, 굵은 골이 퍼져 있다', place: 'B', cm: 6, build: buildScallop, pokeName: '👆 손끝으로 쓸어 보기',
+  { id: 'scallop', no: '②', name: '가리비', hint: '부채 모양, 굵은 골이 퍼져 있다', place: 'B', cm: 6, build: buildScallop, pokeName: '손끝으로 쓸어 보기',
     think: ['꼭지에서 부채살처럼 퍼진 굵은 골은 몇 개인가요?', '꼭지 양옆에 삐죽 나온 것(귀)은 ①에도 있나요?', '안쪽 근육 자국은 몇 개인가요? ①과 같나요?'],
     notes: { poke: '골과 마루가 손끝에 오돌토돌 걸려요. 골이 몇 줄인지 손끝으로 세어 보세요.', flip: '안쪽 가운데에 큰 동그란 자국이 하나 있어요 — 우리가 먹는 「관자」가 붙었던 자리예요. 가리비는 두 장을 빠르게 여닫아 물을 뿜으며 헤엄쳐요.' } },
-  { id: 'oyster', no: '③', name: '굴', hint: '울퉁불퉁 일정하지 않은 모양, 층이 겹겹이', place: 'B', cm: 7, build: buildOyster, pokeName: '🧤 장갑 끼고 쓸어 보기',
+  { id: 'oyster', no: '③', name: '굴', hint: '울퉁불퉁 일정하지 않은 모양, 층이 겹겹이', place: 'B', cm: 7, build: buildOyster, pokeName: '장갑 끼고 쓸어 보기',
     think: ['모양이 ①·②처럼 일정한가요?', '얇은 층은 몇 겹으로 보이나요? 「층 칠하기」로 세어 보세요.', '가장자리를 맨손으로 만져도 될까요?'],
     notes: { poke: '얇은 층이 겹겹이 일어나 있어 거칠고, 가장자리가 칼처럼 날카로워요 — 굴 껍데기는 꼭 장갑을 끼고 만져요.', flip: '안쪽은 하얗고 매끈해요. 보랏빛 근육 자국이 하나 있어요. 굴은 한쪽 껍데기로 바위에 붙어 살아서 바위 모양을 따라 껍데기 모양이 제각각이에요.' } },
-  { id: 'snail', no: '④', name: '고둥', hint: '한 장, 돌돌 감긴 원뿔', place: 'A', cm: 2.5, build: buildSnail, pokeName: '🔄 입구 쪽 보기',
+  { id: 'snail', no: '④', name: '고둥', hint: '한 장, 돌돌 감긴 원뿔', place: 'A', cm: 2.5, build: buildSnail, pokeName: '입구 쪽 보기',
     think: ['껍데기는 몇 장인가요? ①~③과 무엇이 다른가요?', '꼭지에서 입구까지 몇 바퀴 감겼나요? 「바퀴 칠하기」로 세어 보세요.', '꼭지를 위로, 입구를 나에게 향하게 들면 입구는 오른쪽에 있나요, 왼쪽에 있나요?'],
     notes: { poke: '입구는 동그랗고 안쪽은 어두워요. 빈 껍데기에 소라게가 들어가 살기도 해요 — 무언가 움직이면 제자리에 놓아 줘요.', flip: '꼭지는 뾰족하고, 입구 쪽으로 갈수록 한 바퀴가 굵어져요. 몸이 자라며 입구 쪽에 껍데기를 덧붙여 가기 때문이에요.' } },
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.55, phi: 1.05, name: '비스듬히' }, top: { theta: 0.15, phi: 0.3, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'seg', name: '🎨 줄·층·바퀴 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'seg', name: '줄·층·바퀴 칠하기' }];
 
 // 그림 카드(캔버스) — 모래알 · 쥔 손 · 온도계 · 꼬챙이. 숫자는 눈금으로만 보인다(아이가 읽는다)
 function card(draw, w = 1.6, h = 1.9) {
@@ -335,14 +335,14 @@ export function mountSpecimen(stage, make) {
   const show = (key) => (t) => { const h = hab.userData; for (const k of ['grain', 'hand', 'thermo', 'stick']) { h[k].visible = k === key && t > 0.08 && t < 0.98; if (h[k].visible) h[k].quaternion.copy(stage.camera.quaternion); } };
   const actions = {
     poke: { name: spec.pokeName, dur: 3.6, note: spec.notes.poke, step: (t) => U.poke(t) },
-    flip: { name: '🔄 뒤집어 안쪽 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; ani.rotation.x = Math.PI * o; ani.position.y = TOP + U.topY * 1.6 * Math.sin(Math.PI * o) + U.topY * o; } },
-    find: { name: '🔎 틀 안의 껍데기 찾기(50 cm 틀)', dur: 7, env: true, note: '같은 넓이(50 cm × 50 cm) 틀 안에서 모래 위와 겉흙(손가락 한 마디 깊이)의 껍데기를 찾아 종류별로 세어 표에 적어요. 두 장소에서 같은 방법으로 세야 비교가 돼요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.quad.visible) return; h.quad.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
+    flip: { name: '뒤집어 안쪽 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; ani.rotation.x = Math.PI * o; ani.position.y = TOP + U.topY * 1.6 * Math.sin(Math.PI * o) + U.topY * o; } },
+    find: { name: '틀 안의 껍데기 찾기(50 cm 틀)', dur: 7, env: true, note: '같은 넓이(50 cm × 50 cm) 틀 안에서 모래 위와 겉흙(손가락 한 마디 깊이)의 껍데기를 찾아 종류별로 세어 표에 적어요. 두 장소에서 같은 방법으로 세야 비교가 돼요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.quad.visible) return; h.quad.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
       // 세는 동안은 틀 전체가 보이게 위에서 내려다본다(틀은 맞춤 계산에서 빠지는 물체라 frame으로 넓이를 준다)
       if (on) stage.setView({ theta: 0.1, phi: 0.45, dist: 8, target: [0, 0.2, 0], frame: [[-2.1, 0, -2.3], [2.1, 0.4, 2.1]] }); else api.setView(view); } },
-    grain: { name: '🔍 모래알 확대(모눈)', dur: 6, env: true, note: '모래를 1 mm 모눈종이에 얇게 뿌리고 돋보기로 봐요. 한 알이 한 칸의 얼마만 한지 어림해 적어요.', step: show('grain') },
-    soil: { name: '✋ 모래 쥐어 보기', dur: 5, env: true, note: '모래를 3초 쥐었다 폈을 때 손에 남은 것을 보세요. 덩어리로 남으면 물기가 많은 거예요.', step: show('hand') },
-    temp: { name: '🌡 모래 온도 재기', dur: 6, env: true, note: '온도계를 모래 속 5 cm에 꽂고 1분 기다렸다 눈금을 읽어요. 두 장소를 같은 시각, 같은 깊이로 재요.', step: show('thermo') },
-    stick: { name: '🪵 꼬챙이 꽂기(단단함)', dur: 6, env: true, note: '같은 꼬챙이를 같은 힘으로 눌러 들어간 깊이를 읽어요. 깊이 들어갈수록 모래가 무른 거예요.', step: show('stick') },
+    grain: { name: '모래알 확대(모눈)', dur: 6, env: true, note: '모래를 1 mm 모눈종이에 얇게 뿌리고 돋보기로 봐요. 한 알이 한 칸의 얼마만 한지 어림해 적어요.', step: show('grain') },
+    soil: { name: '모래 쥐어 보기', dur: 5, env: true, note: '모래를 3초 쥐었다 폈을 때 손에 남은 것을 보세요. 덩어리로 남으면 물기가 많은 거예요.', step: show('hand') },
+    temp: { name: '모래 온도 재기', dur: 6, env: true, note: '온도계를 모래 속 5 cm에 꽂고 1분 기다렸다 눈금을 읽어요. 두 장소를 같은 시각, 같은 깊이로 재요.', step: show('thermo') },
+    stick: { name: '꼬챙이 꽂기(단단함)', dur: 6, env: true, note: '같은 꼬챙이를 같은 힘으로 눌러 들어간 깊이를 읽어요. 깊이 들어갈수록 모래가 무른 거예요.', step: show('stick') },
   };
   let running = null, view = 'angle';
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

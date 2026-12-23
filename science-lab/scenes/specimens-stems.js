@@ -156,7 +156,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.75, phi: 0.95, name: '비스듬히(자른 면이 보이게)' }, top: { theta: 0, phi: 0.25, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'rings', name: '🎨 자른 면 무늬 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'rings', name: '자른 면 무늬 칠하기' }];
 
 // 장소: A = 쌓아 둔 나뭇가지 더미와 흙길 / B = 화단 가장자리 풀밭
 function habitat(place) {
@@ -189,7 +189,7 @@ export function mountSpecimen(stage, make) {
   const bendMax = spec.id === 'hollow' ? 0.75 : spec.id === 'square' ? 0.4 : 0.04;
   const bend = (t) => { const o = t < 0.35 ? ease.io(t / 0.35) : t < 0.6 ? 1 : 1 - ease.io((t - 0.6) / 0.4); Ud.halves[0].rotation.z = -bendMax * o; Ud.halves[1].rotation.z = bendMax * o; if (spec.id === 'hollow') Ud.halves.forEach((h) => { h.scale.z = 1 - 0.35 * o * (t > 0.2 && t < 0.7 ? 1 : 0); }); };
   const own = {
-    cut: { name: '✂ 얇게 잘라 보기', dur: 6, step: (t) => {
+    cut: { name: '얇게 잘라 보기', dur: 6, step: (t) => {
       const D = Ud.disc, on = t > 0.02 && t < 0.98; D.visible = on; if (!on) return;
       const up = t < 0.3 ? ease.io(t / 0.3) : t < 0.8 ? 1 : 1 - ease.io((t - 0.8) / 0.2), z = Math.max(1.6, 0.35 / Math.max(Ud.r, 0.05));
       D.position.set(Ud.L / 2 + 0.05 + up * 0.3, Ud.y + up * 1.3, up * 0.2); D.rotation.set(0, Math.PI / 2 * (1 - up), 0);
@@ -197,8 +197,8 @@ export function mountSpecimen(stage, make) {
       D.scale.setScalar(1 + (z - 1) * up);
     } },
     bend: { name: '↪ 두 손으로 구부려 보기', dur: 4, step: bend },
-    peel: { name: '🪵 껍질 벗겨 보기', dur: 4.5, step: (t) => { const o = t < 0.35 ? ease.out(t / 0.35) : t < 0.7 ? 1 : 1 - ease.io((t - 0.7) / 0.3); Ud.peel.hinge.rotation.z = (spec.id === 'bark' ? 0.9 : 1.4) * o; Ud.peel.hinge.rotation.x = spec.id === 'smooth' ? 0.6 * o : 0; } },
-    press: { name: '👆 손가락으로 꾹 눌러 보기', dur: 4, step: (t) => { const o = Math.sin(Math.PI * clamp01(t)); Ud.halves.forEach((h) => { h.scale.y = 1 - (spec.id === 'hollow' ? 0.45 : 0.15) * o; }); Ud.faceMat.color.setHex(spec.id === 'square' && o > 0.4 ? 0xc8f0a0 : 0xffffff); } },
+    peel: { name: '껍질 벗겨 보기', dur: 4.5, step: (t) => { const o = t < 0.35 ? ease.out(t / 0.35) : t < 0.7 ? 1 : 1 - ease.io((t - 0.7) / 0.3); Ud.peel.hinge.rotation.z = (spec.id === 'bark' ? 0.9 : 1.4) * o; Ud.peel.hinge.rotation.x = spec.id === 'smooth' ? 0.6 * o : 0; } },
+    press: { name: '손가락으로 꾹 눌러 보기', dur: 4, step: (t) => { const o = Math.sin(Math.PI * clamp01(t)); Ud.halves.forEach((h) => { h.scale.y = 1 - (spec.id === 'hollow' ? 0.45 : 0.15) * o; }); Ud.faceMat.color.setHex(spec.id === 'square' && o > 0.4 ? 0xc8f0a0 : 0xffffff); } },
   };
   const actions = {};
   for (const k of Object.keys(spec.notes)) actions[k] = { ...own[k], note: spec.notes[k] };

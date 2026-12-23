@@ -118,7 +118,7 @@ export function mountDesign(stage, id) {
     if (extra.rod) extra.rod.userData.set(new THREE.Vector3(0.05, 4.85, 0.12), at(P, 0.7, 4.85, 0.12));
   };
   place(0);
-  const own = { test: { name: '🌀 같은 방법으로 시험하기', dur: 5, step: place } };
+  const own = { test: { name: '같은 방법으로 시험하기', dur: 5, step: place } };
   const notes = { test: `${META.measure}: ${D.trials.join(' · ')} mm, 평균 ${D.floor} mm(점토 두께 ${FULL_MM} mm, 모형 값). ${D.more}.` };
   let running = null;
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

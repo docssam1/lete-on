@@ -121,7 +121,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.6, phi: 0.95, name: '비스듬히 위에서' }, top: { theta: 0, phi: 0.12, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.42, name: '옆에서 본 모습(층)' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'card', name: '🗂 알갱이 크기 카드' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'card', name: '알갱이 크기 카드' }];
 
 function habitat() {
   const P = PLACES.A, g = new THREE.Group(), R = rng(91), d = new THREE.Object3D(), col = new THREE.Color();
@@ -160,17 +160,17 @@ export function mountSpecimen(stage, make) {
   stain.position.copy(dropAt.p).addScaledVector(dropAt.n, 0.015); stain.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dropAt.n); stain.visible = false; base.add(stain);
   const soak = { stay: 0, slow: 0.45, fast: 1 }[Rk.water];
   const own = {
-    loupe: { name: '🔍 돋보기로 보기', dur: 6, step: (t) => {
+    loupe: { name: '돋보기로 보기', dur: 6, step: (t) => {
       const on = t > 0.02 && t < 0.98; lp.visible = on; if (!on) return;
       const up = t < 0.3 ? ease.io(t / 0.3) : t < 0.8 ? 1 : 1 - ease.io((t - 0.8) / 0.2);
       lp.position.set(L * 0.2 * up, TOP + rock.userData.top + 0.2 + up * 1.0, 0); lp.quaternion.slerp(stage.camera.quaternion, 0.3 + up * 0.7); lp.scale.setScalar(0.4 + up * 0.8);
     } },
-    scratch: { name: '🔩 쇠못으로 긁어 보기', dur: 4, step: (t) => {
+    scratch: { name: '쇠못으로 긁어 보기', dur: 4, step: (t) => {
       nail.visible = t > 0.02 && t < 0.98; if (!scar || !path.length) return;
       const k = clamp01((t - 0.15) / 0.6), i = Math.min(path.length - 1, Math.floor(k * (path.length - 1))); nail.position.copy(path[i]).add(new THREE.Vector3(0.06, 0.02, 0));
       scar.visible = t > 0.15; scar.material.opacity = Math.min(1, k * 1.4) * (Rk.hard === 3 ? 0.55 : 0.95);
     } },
-    drop: { name: '💧 물 한 방울 떨어뜨리기', dur: 5, step: (t) => {
+    drop: { name: '물 한 방울 떨어뜨리기', dur: 5, step: (t) => {
       drop.visible = t > 0.01 && t < 0.99 && !(soak > 0 && t > 0.3 + 0.5 / Math.max(soak, 0.01) * 0.5); stain.visible = soak > 0 && t > 0.3;
       if (t < 0.3) { const u = t / 0.3; drop.position.copy(dropAt.p).add(new THREE.Vector3(0, 1.4 * (1 - u * u) + 0.08, 0)); drop.scale.setScalar(1); return; }
       const k = clamp01((t - 0.3) / (0.65 / Math.max(soak, 0.35)));

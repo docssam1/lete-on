@@ -78,7 +78,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0, phi: 0.72, name: '비스듬히' }, top: { theta: 0, phi: 0.12, name: '위에서 본 모습(재기 좋음)' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'all', name: '📐 재기 선 모두' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'all', name: '재기 선 모두' }];
 
 // 모눈 판(1 cm 가는 선 · 5 cm 굵은 선 · 가장자리 숫자)
 function board() {
@@ -119,13 +119,13 @@ export function mountSpecimen(stage, make) {
   const paint = () => leaves.forEach((lf, i) => { lf.mg.visible = showAll || i === cur; relabel(lf.tag, i === cur ? `▶ 잎${i + 1}` : `잎${i + 1}`, i === cur ? { color: '#c0392b' } : {}); });
   const fmt = (x) => x.toFixed(1);
   const actions = {
-    measure: { name: '📐 다음 잎 재기', run() { cur = (cur + 1) % n; paint(); const d = leaves[cur].data; return d.compound
+    measure: { name: '다음 잎 재기', run() { cur = (cur + 1) % n; paint(); const d = leaves[cur].data; return d.compound
       ? `잎${cur + 1}(겹잎)의 가운데 작은잎 — 빨강 길이 ${fmt(d.L)} cm · 파랑 최대 폭 ${fmt(d.W)} cm · 초록 잎밑→최대 폭 ${fmt(d.B)} cm. 작은잎 수는 「톱니·잎맥·작은잎 세기」로 세요. 비율(길이÷폭)은 직접 계산해요.`
       : `잎${cur + 1} — 빨강 길이 ${fmt(d.L)} cm · 파랑 최대 폭 ${fmt(d.W)} cm · 초록 잎밑→최대 폭 ${fmt(d.B)} cm. 표에 적고, 비율(길이÷폭, 잎밑→최대 폭÷길이)은 직접 계산해요.`; } },
-    count: { name: '🔢 톱니·잎맥·작은잎 세기', run() { if (cur < 0) { cur = 0; paint(); } const d = leaves[cur].data; return d.compound
+    count: { name: '톱니·잎맥·작은잎 세기', run() { if (cur < 0) { cur = 0; paint(); } const d = leaves[cur].data; return d.compound
       ? `잎${cur + 1}: 작은잎 ${d.count}장(끝 작은잎 포함) · 가장자리 밋밋함(톱니 0) · 잎줄기 전체 길이 약 ${Math.round(d.length)} cm.`
       : `잎${cur + 1}: 톱니(한쪽, 잎밑에서 잎끝까지) ${d.teeth}개 · 곁맥 ${d.veins}쌍. 큰 톱니에 작은 톱니가 붙어 있으면 큰 것만 세요.`; } },
-    flip: { name: '🔄 잎 뒤집어 보기', dur: 3.6, run() { if (cur < 0) { cur = 0; paint(); } running = { t: 0, lf: leaves[cur] }; return '뒷면의 색과 잎맥이 앞면과 어떻게 다른가요? 뒷면에서 잎맥이 더 잘 보이면 곁맥을 세기 쉬워요.'; } },
+    flip: { name: '잎 뒤집어 보기', dur: 3.6, run() { if (cur < 0) { cur = 0; paint(); } running = { t: 0, lf: leaves[cur] }; return '뒷면의 색과 잎맥이 앞면과 어떻게 다른가요? 뒷면에서 잎맥이 더 잘 보이면 곁맥을 세기 쉬워요.'; } },
   };
   stage.update = (dt) => {
     if (!running) return; running.t += dt / 3.6; const t = clamp01(running.t), o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1;

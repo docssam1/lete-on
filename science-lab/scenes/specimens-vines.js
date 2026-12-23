@@ -184,7 +184,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.55, phi: 1.12, name: '비스듬히 앞에서' }, top: { theta: 0, phi: 0.12, name: '위에서 본 모습(감은 방향)' }, side: { theta: 0, phi: 1.42, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'climb', name: '🎨 붙잡는 부분 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'climb', name: '붙잡는 부분 칠하기' }];
 
 function habitat(place) {
   const P = PLACES[place], g = new THREE.Group(), R = rng(place === 'A' ? 81 : 82), d = new THREE.Object3D(), col = new THREE.Color();
@@ -226,12 +226,12 @@ export function mountSpecimen(stage, make) {
   const drop = new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0xcfe8ff, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.85, clearcoat: 1 })); drop.visible = false; base.add(drop);
   const pullAmt = { twine: 0.05, tendril: 0.22, pad: 0.02, hook: 0.05, leaftip: 0.18 }[spec.id];
   const own = {
-    pull: { name: '🤏 살짝 당겨 보기', dur: 4, step: (t) => {
+    pull: { name: '살짝 당겨 보기', dur: 4, step: (t) => {
       const o = Math.sin(Math.PI * clamp01(t)); Ud.body.position.z = pullAmt * o;
       Ud.springs.forEach((s) => { s.spring.scale.y = 1 + (pullAmt / Math.max(0.1, s.L * 0.6)) * 2.2 * o; s.rest.position.y = s.L * 0.6 * s.spring.scale.y; });
       if (spec.id === 'hook') Ud.support.rotation.x = 0.05 * o * Math.sin(t * 40);
     } },
-    drop: { name: '💧 잎에 물방울 떨어뜨리기', dur: 4.5, step: (t) => {
+    drop: { name: '잎에 물방울 떨어뜨리기', dur: 4.5, step: (t) => {
       const lf = Ud.dropLeaf; drop.visible = t > 0.01 && t < 0.99; if (!lf || !drop.visible) return;
       lf.updateMatrixWorld(true); const [w, h] = lf.userData.mid, at = lf.localToWorld(new THREE.Vector3(0, h * 0.45, 0.05)), nrm = new THREE.Vector3(0, 0, 1).transformDirection(lf.matrixWorld);
       if (nrm.y < 0) nrm.negate();
