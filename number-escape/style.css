@@ -1,9 +1,11 @@
 /* Hallmark · checked: 2026-12-23 · genre: playful · shape: app screen · theme: 안쌤과 함께하는 신나는 연산 방탈출(초록·노랑·검정) */
-@font-face { font-family: "Pretendard Escape"; src: url("./assets/pretendard-var.woff2?v=3") format("woff2"); font-weight: 45 920; font-display: swap; }
+@font-face { font-family: "Black Han Sans Escape"; src: url("./assets/black-han-sans-ks.woff2?v=4") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Escape"; src: url("./assets/pretendard-var.woff2?v=4") format("woff2"); font-weight: 45 920; font-display: swap; }
 :root {
   --yellow: #ffee00; --yellow-soft: #fff9b0; --blue: #35a23c; --blue-ink: #14702a; --night: #0c4d1c; --tint: #d5efce; --wall: #dfe9da; --black: #0d0f12;
   --paper: #ffffff; --sky: #eef6ea; --line: #c4d8bf; --dim: #4c5d50; --red: #d8301c; --green: #0b7f46;
   
+  --sign: "Black Han Sans Escape", "Pretendard Escape", sans-serif;
   --face: "Pretendard Escape", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --shade: rgb(8 24 12 / .34); --shine: rgb(255 255 255 / .3); --veil: rgb(6 26 12 / .62); --off: #e6ece3; --off-ink: #6d7a70; --s1: 8px; --s2: 14px; --s3: 22px; --s4: 36px; --round: 14px;
 }
@@ -275,3 +277,30 @@ dialog { border: 16px solid transparent; border-image: url("./assets/ui-paper.we
 
 /* 제목과 단추는 가장 굵은 획으로(원장 2026-12-23 「디테일 떨어지는 폰트 안돼」) — 전체 굵기(45~920) 글꼴 파일을 쓴다 */
 h1, h2, .cover h1, .cover-lead, .choice strong, .choose h2, .end h2 { font-weight: 850; letter-spacing: -.034em; } .cover h1 { font-weight: 900; letter-spacing: -.05em; } .btn, .steps a, .sound { font-weight: 800; letter-spacing: -.025em; } .say, .caption #cap { letter-spacing: -.02em; }
+
+/* 글자 단추: 밑줄 없는 얕은 홈 단추. 단추 글자는 어느 폭에서도 두 줄로 접지 않는다(2026-12-23 원장 「폰트 왜 이따위야」 — 360폭 휴대폰에서 접혔다) */
+.btn, .sound, .link, .steps a, .choice strong { white-space: nowrap; }
+.link { justify-content: center; min-height: 44px; padding: 0 15px; border-radius: 13px; text-decoration: none; font-weight: 800; font-size: 16px; letter-spacing: -.03em; color: var(--black); background: rgb(255 255 255 / .34); box-shadow: inset 0 0 0 1.5px rgb(20 26 30 / .2), 0 1px 0 rgb(255 255 255 / .55); }
+.link:hover { background: rgb(255 255 255 / .62); } .link:active { transform: translateY(1px); } .link:disabled { background: none; box-shadow: inset 0 0 0 1.5px rgb(20 26 30 / .12); }
+.bar .link { color: var(--paper); background: rgb(255 255 255 / .13); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .3); } .bar .link:hover { background: rgb(255 255 255 / .24); }
+.cover-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.caption-foot .sound, .caption-foot .link, .caption-foot .btn { margin: 0; min-height: 56px; padding: 0 4px; border: solid transparent; border-width: 12px 11px 16px; border-image: url("./assets/ui-key-cream.webp?v=4") 50 54 70 54 fill / 12px 13px 16px; background: none; box-shadow: none; font-size: 16.5px; font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+.caption-foot .btn.is-main { border-image-source: url("./assets/ui-key-green.webp?v=4"); }
+@media (max-width: 599px), (max-width: 859px) and (orientation: portrait) { .caption-foot { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 4px; } .caption #cap { min-height: 4.4em; } }
+@media (max-width: 379px) { .caption-foot .sound, .caption-foot .link, .caption-foot .btn { font-size: 15px; padding: 0; border-width: 11px 8px 15px; } .caption #cap { font-size: 17px; } .bar .link { padding: 0 10px; font-size: 15px; } }
+@media (max-height: 500px) and (min-width: 600px) { .caption-foot .sound, .caption-foot .link, .caption-foot .btn { min-height: 44px; font-size: 14.5px; border-width: 9px 8px 12px; border-image-width: 9px 10px 12px; } .bar .link { min-height: 38px; } }
+
+/* 두 글꼴: 간판(제목 · 단추 · 이름표) = Black Han Sans, 읽는 글 = Pretendard. 간판체는 굵기가 하나라 늘 400, 낱말 사이는 좁힌다. 글씨 크기 단계 15 · 17 · 19 · 22 · 27 · 44 */
+.cover h1, .cover-lead, .btn, .sound, .link, .steps a, .choice strong, .choose h2, .end h2, .bar h1, .room h2, .room-top h2, .sum, dialog h2, h1, h2 { font-family: var(--sign); font-weight: 400; letter-spacing: 0; word-spacing: -.1em; font-synthesis: none; }
+.btn, .sound, .link, .steps a, .choice strong { line-height: 1; } .btn, .sound, .steps a, .choice strong { padding-top: 3px; }
+.btn { font-size: 19px; } .btn.is-main { font-size: 22px; } .sound, .link, .steps a { font-size: 16.5px; }
+.cover h1 { font-size: clamp(44px, 12.6vw, 60px); line-height: 1; margin: 7px 0 4px; } .cover-lead { font-size: 18px; line-height: 1.1; padding: 9px 13px 7px; }
+.cover-go .btn { font-size: 25px; } .choose h2, .end h2 { font-size: 27px; } .choice strong { font-size: 20px; } .bar h1 { font-size: 20px; }
+.caption-foot .sound, .caption-foot .link, .caption-foot .btn, .caption-foot .btn.is-main { font-family: var(--sign); font-weight: 400; letter-spacing: 0; font-size: 18px; line-height: 1; padding: 3px 0 0; } .caption-foot .btn.is-main { font-size: 20px; }
+@media (min-width: 860px) and (min-height: 501px) { .cover h1 { font-size: clamp(60px, 6.2vw, 88px); } .cover-lead { font-size: 23px; } .cover-go .btn { font-size: 28px; } .choose h2, .end h2 { font-size: 32px; } .choice strong { font-size: 23px; } .btn { font-size: 21px; } .bar h1 { font-size: 23px; } }
+@media (max-width: 379px) { .caption-foot .sound, .caption-foot .link { font-size: 16.5px; } .caption-foot .btn.is-main { font-size: 18.5px; } .choice strong { font-size: 18px; } .bar .link, .sound, .steps a { font-size: 15.5px; } }
+@media (max-width: 339px) { .choice strong { font-size: 16px; } .sound, .steps a { padding-inline: 1px; font-size: 14.5px; } .bar .link { padding: 0 7px; font-size: 14.5px; } .bar { gap: 4px; } }
+@media (max-height: 500px) and (min-width: 600px) { .cover h1 { font-size: 44px; margin: 3px 0; } .cover-lead { font-size: 16px; padding: 7px 11px 5px; } .choose h2, .end h2 { font-size: 22px; } .cover-go .btn { font-size: 21px; } .choice strong { font-size: 18px; } .btn.is-main { font-size: 19px; } .btn { font-size: 17px; } .caption-foot .sound, .caption-foot .link, .caption-foot .btn, .caption-foot .btn.is-main { font-size: 16px; } }
+.pad .k-ok, .pad .k-del { font-family: var(--sign); font-weight: 400; word-spacing: 0; padding-top: 3px; } .pad .k-ok { font-size: 19px; } .pad .k-del { font-size: 16.5px; }
+@media (max-width: 599px), (max-height: 500px) { .pad .k-ok { font-size: 17px; } .pad .k-del { font-size: 14.5px; } }
+@media (min-width: 860px) and (min-height: 501px) { .sound, .link, .steps a { font-size: 18px; } .caption-foot .sound, .caption-foot .link { font-size: 19px; } .caption-foot .btn.is-main { font-size: 21px; } .caption-foot .sound, .caption-foot .link, .caption-foot .btn { padding-inline: 8px; } }

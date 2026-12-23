@@ -1,17 +1,17 @@
 // 신나는 과학 방탈출 — 에너지 방 미션 1 「자동차가 녹은 이유」
 // 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울 고르기 → 초점 맞추기 → 까닭 잇기 → 문 열림.
-import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=1";
-import * as O from "./optics.js?v=1";
-import { mirrorSvg } from "./draw.js?v=1";
-import { jo } from "./josa.js?v=1";
-import { stamp } from "../number-escape/art.js?v=3";
-import { TALK } from "./talk.js?v=1";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img } from "./kit.js?v=1";
+import { MISSION as M, GAMES, gameById, ROOMS } from "./units.js?v=2";
+import * as O from "./optics.js?v=2";
+import { mirrorSvg } from "./draw.js?v=2";
+import { jo } from "./josa.js?v=2";
+import { stamp } from "../number-escape/art.js?v=4";
+import { TALK } from "./talk.js?v=2";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img } from "./kit.js?v=2";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS, MIRRORS, OUTCOMES } = O, KINDS = ["flat", "concave", "convex"];
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab) return lab; await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=1"); lab ||= m.createSun({ onTap: (i, j) => tap(i, j) }); talk.face((on, who) => lab.talk(on, who)); return lab; }
+async function getLab() { if (lab) return lab; await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=2"); lab ||= m.createSun({ onTap: (i, j) => tap(i, j) }); talk.face((on, who) => lab.talk(on, who)); return lab; }
 function show(html) { view++; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
 async function stageOn(at) { let L; try { L = await getLab(); } catch (e) { console.warn(e); const w = $(".wait"); if (w) w.textContent = "이 기기에서는 입체 화면을 열 수 없어요. 탐구지로 풀어 봐요."; return null; } if (at !== view) return null; L.attach($(".lab")); return L; }
@@ -47,7 +47,7 @@ async function board(title, cards, back, line, foot = "") {
   const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(M.title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready(); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(store.stamps)), card("./sheet.html", "../number-escape/assets/pick-sheet.webp?v=3", "탐구지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", pic("shape"), "실험 게임", "거울과 빛 실험 셋"), card("#/mission", pic("mission"), "미션", "사건 풀고 탈출하기", seals(store.stamps)), card("./sheet.html", "../number-escape/assets/pick-sheet.webp?v=4", "탐구지", "종이에 풀어 보기")], ["#/", "처음으로"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
 const games = () => board("어떤 실험을 해 볼까요?", GAMES.map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, pic(g.id), g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 실험대 틀 */
@@ -205,11 +205,11 @@ function why() {
 
 /* 부모님께 자랑하기 */
 async function drawCard(cv, name) {
-  const x = cv.getContext("2d"), f = (w, s) => `${w} ${s}px "Pretendard Escape", Pretendard, sans-serif`; cv.width = 1080; cv.height = 1350; await document.fonts.load(f(700, 60), "가").catch(() => {});
+  const x = cv.getContext("2d"), f = (w, s) => `${w} ${s}px "Pretendard Escape", Pretendard, sans-serif`, big = (s) => `400 ${s}px "Black Han Sans Escape", "Pretendard Escape", sans-serif`; await document.fonts.load(big(60), "가").catch(() => {}); cv.width = 1080; cv.height = 1350; await document.fonts.load(f(700, 60), "가").catch(() => {});
   x.fillStyle = "#ffee00"; x.fillRect(0, 0, 1080, 1350); x.save(); x.beginPath(); x.rect(0, 0, 1080, 40); x.clip(); x.fillStyle = "#e8590c"; x.fillRect(0, 0, 1080, 40); x.fillStyle = "#0d0f12"; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 80, 40); x.lineTo(i * 80 + 40, 40); x.lineTo(i * 80 + 80, 0); x.lineTo(i * 80 + 40, 0); x.fill(); } x.restore();
-  x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 과학 방탈출", 540, 116); x.font = f(700, 78); x.fillText(name ? `${name}, 사건을 풀었어요!` : "사건을 풀었어요!", 540, 224, 980); x.font = f(600, 46); x.fillText(M.title, 540, 300, 980);
+  x.fillStyle = "#0d0f12"; x.textAlign = "center"; x.font = f(700, 44); x.fillText("신나는 과학 방탈출", 540, 116); x.font = big(86); x.fillText(name ? `${name}, 사건을 풀었어요!` : "사건을 풀었어요!", 540, 224, 980); x.font = f(600, 46); x.fillText(M.title, 540, 300, 980);
   const [ch, fr, s] = await Promise.all([img("./assets/ch-key-happy.webp"), img("./assets/fr-sunny.webp"), img(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(stamp("#d8301c"))}`)]); x.drawImage(ch, 180, 318, 470, 627); x.drawImage(fr, 610, 560, 330, 330); x.save(); x.translate(850, 440); x.rotate(-0.2); x.drawImage(s, -130, -130, 260, 260); x.restore();
-  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = f(700, 58); x.fillText("유리 건물 앞에 세워 둔 자동차가 녹았어요", 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText("불을 낸 사람은 없대요. 범인은 누구일까요?", 540, 1216, 880); return cv;
+  x.fillStyle = "#0d0f12"; x.beginPath(); x.roundRect(60, 950, 960, 330, 36); x.fill(); x.fillStyle = "#ffffff"; x.font = f(600, 42); x.fillText("엄마 아빠도 맞혀 보세요", 540, 1034, 880); x.fillStyle = "#ffee00"; x.font = big(60); x.fillText("유리 건물 앞에 세워 둔 자동차가 녹았어요", 540, 1130, 880); x.fillStyle = "#ffd9b8"; x.font = f(600, 42); x.fillText("불을 낸 사람은 없대요. 범인은 누구일까요?", 540, 1216, 880); return cv;
 }
 async function share() {
   dialog.innerHTML = `<h2>부모님께 자랑하기</h2><label class="field">카드에 넣을 이름<input maxlength="8" value="${esc(store.name)}" placeholder="안 써도 돼요" autocomplete="off"></label><canvas class="share-pic" role="img" aria-label="자랑 카드 미리보기"></canvas><div class="dlg-go"><button type="button" class="btn is-main" data-send>카카오톡으로 보내기</button><button type="button" class="btn" data-save>그림으로 저장하기</button><button type="button" class="link" data-x style="justify-self:center">닫기</button><p class="note" role="status"></p></div>`; dialog.showModal();

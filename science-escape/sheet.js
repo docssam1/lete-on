@@ -1,7 +1,7 @@
 // 과학 탐구지: 게임 셋 + 사건 보고서. 주소(t·lv·n·seed)가 같으면 같은 탐구지가 나온다. 대회 문항은 옮기지 않고, 같은 개념을 묻는 문제를 새로 썼다.
-import { MISSION as M, GAMES, gameById } from "./units.js?v=1";
-import * as O from "./optics.js?v=1";
-import { mirrorSvg, boardSvg } from "./draw.js?v=1";
+import { MISSION as M, GAMES, gameById } from "./units.js?v=2";
+import * as O from "./optics.js?v=2";
+import { mirrorSvg, boardSvg } from "./draw.js?v=2";
 const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), LV = O.LEVELS, COUNTS = { bounce: [4, 8, 12], shape: [4, 10, 16], focus: [8, 16, 24], report: [1] }, KINDS = ["concave", "flat", "convex"];
 const t0 = COUNTS[q.get("t")] ? q.get("t") : "report", num = (k, ok, d) => (q.has(k) && ok.includes(Number(q.get(k))) ? Number(q.get(k)) : d);
 const st = { t: t0, lv: num("lv", [0, 1, 2], 0), n: num("n", COUNTS[t0], COUNTS[t0][0]), seed: Number(q.get("seed")) || (Math.random() * 1e6) | 0, key: q.get("key") !== "0" };

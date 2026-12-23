@@ -1,5 +1,5 @@
 // 거울과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
-import { bounce, mirrorX, rayYs } from "./optics.js?v=1";
+import { bounce, mirrorX, rayYs } from "./optics.js?v=2";
 /** 위에서 본 거울. rays: 들어오는 빛 · 되튄 빛을 함께, onlyIn: 들어오는 빛만, hide: 거울을 가림 */
 export function mirrorSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, f = 1.7, n = 5, w = 150, h = 104, label = "" } = {}) {
   const S = 24, X = (x) => w - 34 + x * S, Y = (y) => h / 2 - y * S, half = 1.75, pts = Array.from({ length: 25 }, (_, i) => { const y = -half + 2 * half * i / 24; return `${X(mirrorX(kind, f, y)).toFixed(1)} ${Y(y).toFixed(1)}`; });

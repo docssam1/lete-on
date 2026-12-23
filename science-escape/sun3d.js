@@ -1,10 +1,10 @@
 // 과학 방탈출 에너지 방: 유리 건물 거리(이야기 · 처음 화면)와 빛 실험실(게임 · 미션)을 한 무대에 짓는다. 외부 모델 없이 코드로.
 // 빛줄기는 optics.js가 셈한 길을 그대로 그린다 — 보기 좋으라고 휘거나 옮기지 않는다.
-import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=3";
-import { materials, tex, rbox } from "../number-escape/lab3d.js?v=3";
-import { buildFriend, HERO } from "./friends3d.js?v=1";
-import { createFilm } from "./film3d.js?v=1";
-import { bounce, mirrorX, rayYs, trace } from "./optics.js?v=1";
+import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=4";
+import { materials, tex, rbox } from "../number-escape/lab3d.js?v=4";
+import { buildFriend, HERO } from "./friends3d.js?v=2";
+import { createFilm } from "./film3d.js?v=2";
+import { bounce, mirrorX, rayYs, trace } from "./optics.js?v=2";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), mix = (a, b, k) => a + (b - a) * k;
 const TY = 1.42, OX = 2.5, HALF = 1.9;                  // 빛이 지나는 높이 · 거울이 놓이는 자리 · 거울 반높이
 const wob = (x, z) => 0.5 + 0.5 * Math.sin(x * 3.1 + Math.sin(z * 4.3) * 1.7) * Math.cos(z * 2.7 + x * 1.3);

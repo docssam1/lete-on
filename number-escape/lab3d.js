@@ -1,7 +1,7 @@
 // 비밀 연구소 — 잠긴 금고 문 · 나무 상자 · 보석을 한 장면으로 짓는다(원장 2026-12-23 「마지막에는 저 잠김 문이 열려야지?」 「그래픽 너무 떨어져 우리 넘버스 매직 확인해봐」).
 // 외부 그림·모델 없이 코드로 만든 나뭇결·쇠·타일 질감 + 반사 + 그림자(넘버스 오브 매직 hero3d와 같은 방식).
 // 보석은 처음부터 끝까지 같은 보석이 자리만 옮긴다 — 전체 개수가 변하지 않는다는 핵심 원리 그대로.
-import { THREE, buildCharacter, studioEnv } from "./char3d.js?v=3";
+import { THREE, buildCharacter, studioEnv } from "./char3d.js?v=4";
 const V = THREE.Vector3, PI = Math.PI, GREEN = 0x35a23c;
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, back = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, clamp = (v) => Math.max(0, Math.min(1, v));
 const rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
