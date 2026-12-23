@@ -4,10 +4,10 @@
 //  · 세 단계: 연습(난이도 1) → 실전(2) → 도전(3). 단계마다 세 문제, 차시에 붙인 유형을 번갈아 낸다(drill-recipes.js).
 //  · 숫자판으로 답을 쓴다(요일·이름·자리처럼 낱말 답은 보기 단추로 고르고, 가쿠로는 칸에 수 카드를 놓는다). 한 번 틀리면 풀이의 첫 걸음을 귀띔하고, 두 번 틀리면 풀이와 답을 보여 주고 넘어간다.
 //  · 처음에 바로 맞히면 별 하나. 다 마치면 덱에 「끝」을 알린다(postMessage type "fc-drill").
-import { typeById } from "./source-data.js?v=20261129r";
-import { GENERATORS } from "./generators.js?v=20261129n";
+import { typeById } from "./source-data.js?v=20261208m";
+import { GENERATORS } from "./generators.js?v=20261210b";
 import { DRILL_TYPES } from "./drill-generators.js?v=20261124f";
-import { DRILL_RECIPES } from "./drill-recipes.js?v=20261130a";
+import { DRILL_RECIPES } from "./drill-recipes.js?v=20261207d";
 import { jo } from "./concept-board-kit.js?v=20261124f";
 import { mathText } from "./math-markup.js?v=20261129j";
 import * as B2 from "./book02-visuals.js?v=20261027b";
@@ -15,9 +15,32 @@ import * as FOLD from "./fold-visuals.js?v=20261123a";
 import { makeGeometryWorksheetProblem, geometryWorksheetMarkup } from "./geometry-worksheet-problem.js?v=20261101m";
 
 // 유형 → 문제 만들기: 공방 전용(make) · 문제은행 생성기(generator) · 쌓기나무 엔진(worksheetCode, 문제은행 화면과 같은 부르기)
-export const drillGenerator = (type) => type.make
+const baseGenerator = (type) => type.make
   || GENERATORS[type.generator]
   || (type.worksheetCode ? ({ difficulty }, attempt = 0) => makeGeometryWorksheetProblem(type, difficulty, 0, null, attempt) : null);
+// 답이 π·대분수·비·여러 값 꼴로 자주 나와 숫자판 꼴(수 · 수 + 단위 · 쉼표 수 · 분수 · 여러 칸)이 5문제 중 한둘뿐인 문제은행 유형.
+// 연습 게임에서만 숫자판 꼴이 나올 때까지 같은 생성기로 다시 뽑는다(문제 글·풀이·답은 문제은행 그대로, 뽑는 문제만 가린다).
+// 유형을 더하려면 drill-audit.mjs가 「답 꼴 맞음」으로 흔들릴 때 여기에 id를 넣는다.
+const KEYPAD_PICKY = new Set([
+  "c2-period-nth", "c3-sector-measure", "c3-rotate-sweep", "c3-circumcenter-right", "c3-regular-polyhedron", "c3-solid-similarity", "c3-shortest-path",
+  "c3-pythagoras-apply", "c3-number-line-split", "c3-absolute-value", "c3-expression-value", "c3-equal-ratio",
+  "c4-pyth-side", "c4-expectation", "c4-triangle-area-sin", "c4-solid-diagonal", "c4-abs-equation", "c4-linear-basic", "c4-linear-eq", "c4-linear-range",
+  "c4-fixed-point", "c4-vieta-make", "c4-two-lines"
+]);
+export const drillGenerator = (type) => {
+  const gen = baseGenerator(type);
+  if (!gen || !KEYPAD_PICKY.has(type.id)) return gen;
+  return (opts, attempt = 0) => {
+    let last = null;
+    for (let t = 0; t < 40; t++) {
+      const p = gen(opts, attempt * 40 + t);
+      if (!p) continue;
+      last = p;
+      if (answerShape(p.answer) || choiceShape(p) || gridShape(p)) return p;
+    }
+    return last;
+  };
+};
 // 2권·접기·쌓기나무 그림: 문제은행 화면(app.js visualMarkup)과 같은 감싸는 class로 그린다
 export const EXTRA_VISUALS = Object.freeze({
   "equal-partition-tree": ["equal-partition-visual", B2.equalPartitionTreeMarkup], "shape-sum-table": ["shape-sum-visual", B2.shapeSumTableMarkup],

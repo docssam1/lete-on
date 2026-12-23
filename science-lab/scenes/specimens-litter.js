@@ -123,7 +123,7 @@ const SPECS = [
 ];
 export const SPECIMENS = SPECS.map((s) => () => s);
 export const VIEWS = { angle: { theta: 0.55, phi: 1.05, name: '비스듬히' }, top: { theta: 0.15, phi: 0.3, name: '위에서 본 모습' }, side: { theta: 0, phi: 1.45, name: '옆에서 본 모습' } };
-export const TOOLS = [{ id: 'ruler', name: '📏 자 대기' }, { id: 'seg', name: '🎨 마디 칠하기' }];
+export const TOOLS = [{ id: 'ruler', name: '자 대기' }, { id: 'seg', name: '마디 칠하기' }];
 
 // 그림 카드(캔버스) — 흙 단면 · 온도계 · 꼬챙이. 숫자는 눈금으로만 보인다(아이가 읽는다)
 function card(draw, w = 1.6, h = 1.9) {
@@ -221,15 +221,15 @@ export function mountSpecimen(stage, make) {
   const U = ani.userData, rl = ruler(spec.cm / U.L, Math.ceil(spec.cm * 1.3)); rl.position.set(0, TOP + 0.02, 0.95); rl.visible = false; base.add(rl);
   const show = (key) => (t) => { const h = hab.userData; for (const k of ['hand', 'profile', 'thermo', 'stick']) { h[k].visible = k === key && t > 0.08 && t < 0.98; if (h[k].visible) h[k].quaternion.copy(stage.camera.quaternion); } };
   const actions = {
-    poke: { name: '👆 살짝 건드려 보기', dur: 3.6, note: spec.notes.poke, step: (t) => U.poke(t) },
-    flip: { name: '🔄 뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = U.topY * 1.4 * Math.sin(Math.PI * o) + U.topY * o; } },
-    find: { name: '🔎 낙엽 걷고 찾기(30 cm 틀)', dur: 7, env: true, note: '같은 넓이(30 cm × 30 cm) 틀 안의 낙엽을 걷고 찾은 동물을 종류별로 세어 표에 적어요. 두 장소에서 같은 방법으로 세야 비교가 돼요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.quad.visible) return; h.quad.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
+    poke: { name: '살짝 건드려 보기', dur: 3.6, note: spec.notes.poke, step: (t) => U.poke(t) },
+    flip: { name: '뒤집어 보기', dur: 4, note: spec.notes.flip, step: (t) => { const o = t < 0.25 ? ease.io(t / 0.25) : t > 0.75 ? 1 - ease.io((t - 0.75) / 0.25) : 1; U.body.rotation.x = Math.PI * o; U.body.position.y = U.topY * 1.4 * Math.sin(Math.PI * o) + U.topY * o; } },
+    find: { name: '낙엽 걷고 찾기(30 cm 틀)', dur: 7, env: true, note: '같은 넓이(30 cm × 30 cm) 틀 안의 낙엽을 걷고 찾은 동물을 종류별로 세어 표에 적어요. 두 장소에서 같은 방법으로 세야 비교가 돼요.', step: (t) => { const on = t > 0.05 && t < 0.99, h = hab.userData; if (on === h.quad.visible) return; h.quad.visible = on; ani.visible = !on; h.tag.visible = !on; h.dish.forEach((m) => { m.visible = !on; });
       // 세는 동안은 틀 전체가 보이게 위에서 내려다본다(틀은 맞춤 계산에서 빠지는 물체라 frame으로 넓이를 준다)
       if (on) stage.setView({ theta: 0.1, phi: 0.45, dist: 8, target: [0, 0.2, 0], frame: [[-2.1, 0, -2.3], [2.1, 0.4, 2.1]] }); else api.setView(view); } },
-    profile: { name: '📏 흙 단면 보기', dur: 6, env: true, note: '모종삽으로 흙을 곧게 떠서 옆면을 봐요. 낙엽층과 그 아래 검은 흙(부엽토)의 두께를 자로 재어 적어요.', step: show('profile') },
-    soil: { name: '✋ 흙 쥐어 보기', dur: 5, env: true, note: '흙을 3초 쥐었다 폈을 때 손에 남은 흙을 보세요. 많이 남고 뭉치면 물기가 많은 거예요.', step: show('hand') },
-    temp: { name: '🌡 흙 온도 재기', dur: 6, env: true, note: '온도계를 흙 속 5 cm에 꽂고 1분 기다렸다 눈금을 읽어요. 두 장소를 같은 시각, 같은 깊이로 재요.', step: show('thermo') },
-    stick: { name: '🪵 꼬챙이 꽂기(단단함)', dur: 6, env: true, note: '같은 꼬챙이를 같은 힘으로 눌러 들어간 깊이를 읽어요. 깊이 들어갈수록 흙이 부드러운 거예요.', step: show('stick') },
+    profile: { name: '흙 단면 보기', dur: 6, env: true, note: '모종삽으로 흙을 곧게 떠서 옆면을 봐요. 낙엽층과 그 아래 검은 흙(부엽토)의 두께를 자로 재어 적어요.', step: show('profile') },
+    soil: { name: '흙 쥐어 보기', dur: 5, env: true, note: '흙을 3초 쥐었다 폈을 때 손에 남은 흙을 보세요. 많이 남고 뭉치면 물기가 많은 거예요.', step: show('hand') },
+    temp: { name: '흙 온도 재기', dur: 6, env: true, note: '온도계를 흙 속 5 cm에 꽂고 1분 기다렸다 눈금을 읽어요. 두 장소를 같은 시각, 같은 깊이로 재요.', step: show('thermo') },
+    stick: { name: '꼬챙이 꽂기(단단함)', dur: 6, env: true, note: '같은 꼬챙이를 같은 힘으로 눌러 들어간 깊이를 읽어요. 깊이 들어갈수록 흙이 부드러운 거예요.', step: show('stick') },
   };
   let running = null, view = 'angle';
   const finish = () => { if (!running) return; running.a.step(1); running = null; };

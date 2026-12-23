@@ -106,7 +106,7 @@
     const difficultyDesign = ["guided", "source", "independent-reasoning"][level];
     const evidence = `<span hidden data-source61-e4m4-kind="equilateral-triangle-segment-chain" data-source-item="${sourceItemId}" data-result-contract="single-value" data-difficulty-design="${difficultyDesign}"></span>`;
     return {
-      prompt: `다음 도형은 모두 정삼각형으로 이루어져 있습니다. 선분 ㄴㅁ의 길이가 ${fmt(f.nm)}cm이고 선분 ㄴㄹ의 길이가 ${fmt(data.nr)}cm일 때, 정삼각형 ㄱㄴㄷ의 한 변의 길이를 구하세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `다음 도형은 모두 정삼각형으로 이루어져 있습니다. 선분 ㄴㅁ의 길이가 ${fmt(f.nm)}cm이고 선분 ㄴㄹ의 길이가 ${fmt(data.nr)}cm일 때, 정삼각형 ㄱㄴㄷ의 한 변은 몇 cm인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(data.side)}cm`,
       solution: `ㄹㅁ의 길이는 ${fmt(f.nm)}-${fmt(data.nr)}=${fmt(f.rm)}cm입니다. 그림에서 ㄹㅁ은 정삼각형 ㄱㄴㄷ의 한 변 3개와 같은 길이이므로, 한 변의 길이는 ${fmt(f.rm)}÷3=${fmt(data.side)}cm입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-decimal-e4-answer source61-e4m4-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 정삼각형 접합과 선분으로 확인한 답</div></div>`,

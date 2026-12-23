@@ -1,12 +1,13 @@
 // 그림 논증 영상: proof-film.html?book=g1&id=triangle-sum
-// 논증(그림·장면·주장·까닭)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
+// 논증(그림·장면·주장·이유)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
-import { figure } from "../proof-board.js?v=20261115c";
+import { figure, mixParams } from "../proof-board.js?v=20261208w";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
-import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261202c";
+import { symHtml, symPlain } from "../geo-notation.js?v=20261208w";
+import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208w";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208y";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
@@ -17,8 +18,9 @@ const F = buildProofFilm(book, proof);
 const W = proof.width || 640, H = proof.height || 440;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.title = `${proof.title} · 개념 영상`;
-$("kick").textContent = `${book === "c3" || book === "c3a" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
-$("titleText").textContent = proof.title;
+if (book === "gp") $("kick2").textContent = "그림으로 확인해요";
+$("kick").textContent = `${book === "gp" ? "지오메트리 Plus" : book === "c4g" ? "4과정" : book === "c3" || book === "c3a" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
+$("titleText").textContent = symPlain(proof.title);
 
 // ── 겹치는 카드(시각은 시간표에서) ──
 const seg0 = (kind) => F.segs.find((s) => s.kind === kind);
@@ -28,11 +30,11 @@ if (hs) html += `<aside class="film-card film-history" data-show="${hs.t0},${hs.
 const ts = seg0("tip");
 if (ts) html += `<aside class="film-card pf-tip" data-show="${ts.t0},${ts.t1}"><div class="film-card-kicker">강의 꿀팁</div><div class="pf-tip-text">${esc(ts.tip)}</div></aside>`;
 const os = seg0("outro");
-html += `<aside class="film-card film-outro pf-outro" data-show="${os.t0},${os.t1 + 2}"><div class="film-card-kicker">오늘 따져 본 것</div><ol>${F.lines.map((x, i) => `<li data-in="${(os.t0 + 1.0 + i * 0.35).toFixed(2)}">${esc(x.line)}</li>`).join("")}</ol></aside>`;
+html += `<aside class="film-card film-outro pf-outro" data-show="${os.t0},${os.t1 + 2}"><div class="film-card-kicker">오늘 따져 본 것</div><ol>${F.lines.map((x, i) => `<li data-in="${(os.t0 + 1.0 + i * 0.35).toFixed(2)}">${symHtml(esc(x.line))}</li>`).join("")}</ol></aside>`;
 $("cards").innerHTML = html;
 const ledger = $("ledger");
 const scenes = F.segs.filter((s) => s.kind === "scene");
-ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${esc(s.line)}</span>${s.why ? `<span class="w"><b>까닭</b>${esc(s.why)}</span>` : ""}</li>`).join("");
+ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${symHtml(esc(s.line))}</span>${s.why ? `<span class="w"><b>이유</b>${symHtml(esc(s.why))}</span>` : ""}</li>`).join("");
 const ledgerItems = [...ledger.children].map((el) => ({ el, i: Number(el.dataset.i), s: scenes.find((s) => s.i === Number(el.dataset.i)) }));
 
 // ── 무대: 종이 크기 = 그림 비율(가로 16cm) ──
@@ -98,12 +100,15 @@ function shotAt(t) {
 const corner = new THREE.Vector3();
 function project(x, z) { corner.set(x, 0.004, z).project(S.camera); return [(corner.x * 0.5 + 0.5) * innerWidth, (-corner.y * 0.5 + 0.5) * innerHeight]; }
 const drawn = [{ key: "" }, { key: "" }];
-function paint(_, slot, k, seed, opacity) {
-  const key = `${k.toFixed(3)}|${seed}|${opacity.toFixed(2)}`;
+function paint(_, slot, k, seed, opacity, to, u = 0) {
+  const key = `${k.toFixed(3)}|${seed}|${opacity.toFixed(2)}|${to}|${u.toFixed(3)}`;
   if (drawn[slot].key === key) return;
   drawn[slot].key = key;
-  figs[slot].build((f) => proof.draw(f, k, proof.params(seed)), opacity);
+  const p = to == null ? proof.params(seed) : mixParams(proof.params(seed), proof.params(to), u);
+  figs[slot].build((f) => proof.draw(f, k, p), opacity);
 }
+// 두 모양을 섞을 수 있으면 과정을 보이며 바꾸고(morph), 아니면 겹쳐 바꾼다
+const canMorph = (a, b) => !!proof.morph && !!mixParams(proof.params(a), proof.params(b), 0);
 // 장면 하나를 다 그리면 꼭짓점(작은 점 · 없으면 첫 다각형 꼭짓점)마다 별이 반짝인다
 const glintPts = new Map();
 function pointsOf(k, seed) {
@@ -132,8 +137,14 @@ function figureAt(t) {
   const vs = seg0("vary");
   if (vs && t >= vs.t0 && t < vs.t1 + 0.6) { // 다른 모양으로: 3가지를 차례로 겹쳐 바꾼다
     const per = (vs.t1 - vs.t0) / 3, j = clamp(Math.floor((t - vs.t0) / per), 0, 2), fade = ease(seg(t - vs.t0 - j * per, 0, 0.6));
-    if (t < vs.t1) { paint(sheets[0], 0, N, j + 1, fade); paint(sheets[1], 1, N, j, 1 - fade); }
-    else { const back = ease(seg(t, vs.t1, vs.t1 + 0.6)); paint(sheets[0], 0, N, 0, back); paint(sheets[1], 1, N, 3, 1 - back); } // 끝나면 처음 모양으로
+    if (t < vs.t1) {
+      if (canMorph(j, j + 1)) { const u = ease(seg(t - vs.t0 - j * per, 0, Math.min(1.8, per * 0.6))); paint(sheets[0], 0, N, j, 1, j + 1, u); paint(sheets[1], 1, N, 0, 0); }
+      else { paint(sheets[0], 0, N, j + 1, fade); paint(sheets[1], 1, N, j, 1 - fade); }
+    } else {
+      const back = ease(seg(t, vs.t1, vs.t1 + 0.9));
+      if (canMorph(3, 0)) { paint(sheets[0], 0, N, 3, 1, 0, back); paint(sheets[1], 1, N, 0, 0); }
+      else { paint(sheets[0], 0, N, 0, back); paint(sheets[1], 1, N, 3, 1 - back); }
+    } // 끝나면 처음 모양으로
     const pill = $("vary");
     pill.textContent = `${proof.vary} · ${j + 1} / 3`;
     pill.style.opacity = String(easeOut(seg(t, vs.t0, vs.t0 + 0.5)) * (1 - ease(seg(t, vs.t1 - 0.4, vs.t1))));

@@ -29,11 +29,22 @@ const rect = (x, y, w, h, { fill = "none", color = INK, width = 2 } = {}) =>
   `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const circle = (c, r, { fill = "none", color = INK, width = 2 } = {}) => `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(r)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
 function angleMark(v, a1, a2, r, label, { color = MARK, size = 14, keep = false } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   if (span > 180 && !keep) { a1 = a2; span = 360 - span; }   // 보통은 작은 쪽 각, keep이면 a1 → a2 그대로(시계 방향 회전량 등)
-  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, r + 15, a1 + span / 2);
+  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, angleLabelRadius(r, a1 + span / 2, span, label, size), a1 + span / 2);
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
     + (label ? text(m.x, m.y, label, { size, color }) : "");
 }
@@ -291,8 +302,28 @@ function analog(hour, minute, { numbers = false } = {}) {
   let body = circle(c, r, { fill: "#fff", width: 2.6 });
   for (let i = 0; i < 60; i += 1) { const big = i % 5 === 0; body += line(at(c, r - (big ? 10 : 5), 90 - i * 6), at(c, r - 2, 90 - i * 6), { width: big ? 2.2 : 1, color: big ? INK : "#9aa39e" }); }
   if (numbers) for (let h = 1; h <= 12; h += 1) { const p = at(c, r - 22, 90 - h * 30); body += text(p.x, p.y, String(h), { size: 13 }); }
-  body += line(c, at(c, r * 0.5, 90 - (30 * (hour % 12) + 0.5 * minute)), { width: 5 }) + line(c, at(c, r * 0.78, 90 - 6 * minute), { color: BLUE, width: 3 }) + dot(c, 4.5);
+  body += line(c, at(c, r * 0.4, 90 - (30 * (hour % 12) + 0.5 * minute)), { width: 5 }) + line(c, at(c, r * 0.58, 90 - 6 * minute), { color: BLUE, width: 3 }) + dot(c, 4.5);
   return body;
+}
+// 시계 안 각 숫자: 바늘·점선·호·눈금에 닿지 않는 가장 가까운 자리를 찾는다(이등분선 쪽을 먼저)
+function clockAngleLabel(c, r, segs, arcR, label, size, pref) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62;
+  const boxSegDist = (p, a, b) => {
+    let best = 1e9;
+    for (let t = 0; t <= 1; t += 0.02) { const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; best = Math.min(best, Math.hypot(Math.max(Math.abs(x - p.x) - hw, 0), Math.max(Math.abs(y - p.y) - hh, 0))); }
+    return best;
+  };
+  let best = null;
+  for (let rho = arcR + 6; rho <= r - 14; rho += 2) for (let k = 0; k < 72; k += 1) {
+    const ang = k * 5, p = at(c, rho, ang);
+    const far = Math.hypot(Math.abs(p.x - c.x) + hw, Math.abs(p.y - c.y) + hh);
+    if (far > r - 12) continue;
+    if (Math.hypot(Math.max(Math.abs(p.x - c.x) - hw, 0), Math.max(Math.abs(p.y - c.y) - hh, 0)) < arcR + 5) continue;
+    if (segs.some(([a, b]) => boxSegDist(p, a, b) < 5)) continue;
+    const d = Math.abs(((ang - pref + 540) % 360) - 180), cost = d * 0.6 + rho * 0.3;
+    if (!best || cost < best.cost) best = { cost, p };
+  }
+  return best ? text(best.p.x, best.p.y, label, { size, color: MARK }) : "";
 }
 function c2ClockFromAngle({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? "hourAngle" : sample(["hourAngle", "between"]);
@@ -301,7 +332,9 @@ function c2ClockFromAngle({ difficulty = 2 }) {
     const minute = difficulty <= 1 ? randomInt(1, 5) * 10 : randomInt(1, 59);
     const total = 30 * hour + minute / 2;
     let body = analog(hour, minute);
-    body += line(P(100, 100), P(100, 22), { color: "#9aa39e", width: 1.4, dash: "4 4" }) + angleMark(P(100, 100), 90 - total, 90, 26, `${total}°`, { color: MARK, keep: true });
+    const O = P(100, 100), rr = 82, tipH = at(O, rr * 0.4, 90 - total), tipM = at(O, rr * 0.58, 90 - 6 * minute), tip12 = P(100, 100 - rr * 0.58);
+    body += line(O, tip12, { color: "#9aa39e", width: 1.4, dash: "4 4" }) + angleMark(O, 90 - total, 90, 26, "", { color: MARK, keep: true })
+      + clockAngleLabel(O, rr, [[O, tipH], [O, tipM], [O, tip12]], 26, `${total}°`, 14, 90 - total / 2);
     return problem({
       prompt: `숫자가 쓰여 있지 않은 시계입니다(위쪽 점선이 12시 자리). 짧은바늘이 12시 자리에서 시계 방향으로 ${total}° 돌아간 곳에 있습니다. 지금은 몇 시 몇 분인가요?`,
       subtype: "clock-reverse", html: svg(200, 200, body, "숫자 없는 시계"), answer: `${hour}시 ${minute}분`,

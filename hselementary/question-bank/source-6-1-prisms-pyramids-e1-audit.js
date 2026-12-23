@@ -172,10 +172,11 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
         }
         if (variant === 1) {
           const n = parsed.values[0];
-          check(generated.prompt.includes(`${n}각기둥`), "문제에 주어진 각기둥 이름이 없습니다.");
+          const korName = n >= 20 ? "이십" : n >= 11 ? "십" + "일이삼사오육칠팔구"[n - 11] : n === 10 ? "십" : "영일이삼사오육칠팔구"[n];
+          check(generated.prompt.includes(`${korName}각기둥`), "문제에 주어진 각기둥 이름이 없습니다.");
           check((generated.prompt.match(/class="source61-prism-vertex"/g) || []).length === 2 * n && (generated.prompt.match(/class="source61-prism-side-cell"/g) || []).length === n, "문제의 각기둥 구성 그림이 실제 변 수와 다릅니다.");
           check(generated.prompt.includes("ratio-table") && generated.answerVisual.includes("math-fraction"), "ㄱ·ㄴ·ㄷ 대응표 또는 세로 분수가 없습니다.");
-          check(generated.prompt.includes("ㄱ (꼭짓점)") && generated.prompt.includes("ㄴ (모서리)") && generated.prompt.includes("ㄷ (면)"), "ㄱ·ㄴ·ㄷ 대응이 분명하지 않습니다.");
+          check(generated.prompt.includes("㉠ (꼭짓점)") && generated.prompt.includes("㉡ (모서리)") && generated.prompt.includes("㉢ (면)"), "ㄱ·ㄴ·ㄷ 대응이 분명하지 않습니다.");
           if (difficulty === 0) {
             check(!generated.prompt.includes(`=${2 * n}`) && !generated.prompt.includes(`=${3 * n}`) && !generated.prompt.includes(`=${n + 2}`), "원본 난이도 문제에 계산값이 노출되었습니다.");
             check(!generated.prompt.includes(`data-n="${n}"`), "원본 난이도 표에 계산용 n 데이터가 노출되었습니다.");
@@ -221,10 +222,10 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
           check(generated.prompt.includes(`data-source61-e1-structure="${structure}"`) && generated.answerVisual.includes(`data-source61-e1-structure="${structure}"`), "문제와 답의 전개도 구조 ID가 다릅니다.");
           check(generated.prompt.includes('data-base-face-count="2"') && generated.prompt.includes('data-lateral-face-count="4"'), "같은 사다리꼴 밑면 2개와 옆면 4개의 전개도가 아닙니다.");
           check((generated.prompt.match(/data-side-face="[1-4]"/g) || []).length === 4 && (generated.prompt.match(/data-base-face="[12]"/g) || []).length === 2, "전개도의 면 수가 원문 구조와 다릅니다.");
-          check(generated.prompt.includes(`>${baseHeight}cm</text>`) && generated.prompt.includes(`>${longBase}cm</text>`) && generated.prompt.includes(">㉮</text>"), "원본 전개도의 두 길이와 ㉮ 표시가 빠졌습니다.");
+          check(generated.prompt.includes(`>${baseHeight}cm</text>`) && generated.prompt.includes(`>${longBase}cm</text>`) && generated.prompt.includes(">㈎</text>"), "원본 전개도의 두 길이와 ㈎ 표시가 빠졌습니다.");
           check(!generated.prompt.includes(`>${faceArea}cm²</text>`) && !generated.prompt.includes(`>밑면 ${baseArea}cm²</text>`) && generated.answerVisual.includes(`>${faceArea}cm²</text>`), "원본처럼 넓이는 문장에만 두고 문제 그림에는 넣지 않아야 합니다.");
           check(!generated.prompt.includes("(가)") && (difficulty === -1 || !stripTags(generated.prompt).includes("사다리꼴")), "원본에 없는 (가) 표기나 '밑면이 사다리꼴' 설명이 문제에 있습니다.");
-          if (difficulty === 0 && generated.verifiedPoolIndex === 0) check(stripTags(generated.prompt).includes("그림은 사각기둥의 전개도입니다. ㉮의 넓이는 513cm²이고, 한 밑면의 넓이는 228cm²입니다. 이 사각기둥의 높이는 몇 cm입니까?") && baseHeight === 12 && longBase === 20 && String(generated.answer) === "28.5cm", "보통 난이도 첫 문항이 원본 예제 1-4(12cm, 20cm, 513cm², 228cm², 답 28.5cm)와 다릅니다.");
+          if (difficulty === 0 && generated.verifiedPoolIndex === 0) check(stripTags(generated.prompt).includes("그림은 사각기둥의 전개도입니다. ㈎의 넓이는 513cm²이고, 한 밑면의 넓이는 228cm²입니다. 이 사각기둥의 높이는 몇 cm입니까?") && baseHeight === 12 && longBase === 20 && String(generated.answer) === "28.5cm", "보통 난이도 첫 문항이 원본 예제 1-4(12cm, 20cm, 513cm², 228cm², 답 28.5cm)와 다릅니다.");
           check(!generated.prompt.includes(`짧은 밑변 ${shortBase}cm`) && !generated.prompt.includes(`높이 ${prismHeight}cm`) && !generated.prompt.includes("source61-trapezoid-short-edge"), "문제 그림에 계산해야 할 짧은 밑변이나 각기둥 높이가 노출되었습니다.");
           check(generated.answerVisual.includes(`data-short-base="${shortBase}"`) && generated.answerVisual.includes(`data-prism-height="${prismHeight}"`), "답 그림에 짧은 밑변과 각기둥 높이 결과가 없습니다.");
           check(generated.answerVisual.includes("source61-trapezoid-face-ga is-solved") && generated.answerVisual.includes("source61-trapezoid-short-edge is-solved"), "답 그림에서 (가)와 짧은 밑변이 함께 강조되지 않았습니다.");

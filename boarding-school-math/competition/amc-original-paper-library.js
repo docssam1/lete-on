@@ -5,14 +5,14 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  // Original contest content remains at its authorized host. GFIELD stores only routes and metadata.
+  // GFIELD stores routes and metadata for contest material hosted elsewhere.
   const archives = Object.freeze({
     amc8: Object.freeze({ title: "AMC 8", years: Object.freeze(Array.from({ length: 42 }, function (_, index) { return 2026 - index; }).filter(function (year) { return year !== 2021; })), forms: Object.freeze([""]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc8" }),
     amc10: Object.freeze({ title: "AMC 10", years: Object.freeze(Array.from({ length: 27 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["A", "B"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc10" }),
     amc12: Object.freeze({ title: "AMC 12", years: Object.freeze(Array.from({ length: 77 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["A", "B"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc12" }),
     aime: Object.freeze({ title: "AIME", years: Object.freeze(Array.from({ length: 44 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["I", "II"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "aime" })
   });
-  function archiveFor(programId) { return archives[programId] || null; }
+  function archiveFor(programId) { return Object.hasOwn(archives, programId) ? archives[programId] : null; }
 
   function formsFor(programId, year) {
     const archive = archiveFor(programId);
@@ -74,16 +74,44 @@
     return `https://live.poshenloh.com/past-contests/${archive.path}/${Number(year)}${suffix}`;
   }
 
-  function formLabel(programId, year, form) {
-    const selectedYear = Number(year);
-    const selectedForm = String(form || "").toUpperCase();
-    if (!selectedForm) return "단일 시험지";
-    if (selectedYear === 2021 && (programId === "amc10" || programId === "amc12")) {
-      const originalForm = selectedForm === "C" ? "A" : selectedForm === "D" ? "B" : selectedForm;
-      const session = selectedForm === "C" || selectedForm === "D" ? "가을" : "봄";
-      return `${originalForm}형 · ${session} (자료 코드 ${selectedForm})`;
-    }
-    return `${selectedForm}형`;
+  const seasons = Object.freeze({
+    spring: Object.freeze({ ko: "봄", en: "Spring", "zh-Hans": "春季" }),
+    fall: Object.freeze({ ko: "가을", en: "Fall", "zh-Hans": "秋季" })
+  });
+  const seasonalForms = Object.freeze({
+    A: Object.freeze({ letter: "A", season: "spring" }),
+    B: Object.freeze({ letter: "B", season: "spring" }),
+    C: Object.freeze({ letter: "A", season: "fall" }),
+    D: Object.freeze({ letter: "B", season: "fall" })
+  });
+
+  function seasonalForm(programId, year, form) {
+    const code = String(form || "").toUpperCase();
+    return Number(year) === 2021 && (programId === "amc10" || programId === "amc12") && Object.hasOwn(seasonalForms, code)
+      ? seasonalForms[code] : null;
+  }
+
+  function seasonName(session, locale) {
+    const labels = seasons[session.season];
+    return labels[locale === "en-SG" ? "en" : locale] || labels.ko;
+  }
+
+  function formLabel(programId, year, form, locale = "ko") {
+    const code = String(form || "").toUpperCase();
+    if (!code) return locale === "zh-Hans" ? "单场试卷" : locale.startsWith("en") ? "Single paper" : "단일 시험지";
+    const session = seasonalForm(programId, year, code);
+    const letter = session ? session.letter : code;
+    const suffix = locale === "zh-Hans" ? "卷" : locale.startsWith("en") ? "" : "형";
+    return letter + suffix + (session ? " · " + seasonName(session, locale) : "");
+  }
+
+  function paperTitle(programId, year, form, locale = "ko") {
+    const code = String(form || "").toUpperCase();
+    if (!formsFor(programId, year).includes(code)) return "";
+    if (programId === "aime" && Number(year) === 2020 && code === "II") return "2020 AOIME";
+    const session = seasonalForm(programId, year, code);
+    const name = [Number(year), formatFor(programId, year, code).title, session ? session.letter : code].filter(Boolean).join(" ");
+    return name + (session ? " · " + seasonName(session, locale) : "");
   }
 
   function printRoute(programId, year, form) {
@@ -92,6 +120,65 @@
     const archive = archiveFor(programId);
     const contestId = route.slice(route.lastIndexOf("/") + 1);
     return `https://live.poshenloh.com/images/past-contests/pdf/${archive.path}-${contestId}-exam.pdf`;
+  }
+
+  const officialBooklets = Object.freeze({
+    "amc8:2023:": Object.freeze({
+      problems: "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf",
+      solutions: "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf"
+    }),
+    "amc10:2021:A": Object.freeze({
+      problems: "https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view",
+      solutions: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28spring%29.pdf"
+    }),
+    "amc10:2021:C": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Problems%28fall%29.pdf",
+      solutions: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28fall%29.pdf"
+    }),
+    "amc10:2021:D": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf"
+    }),
+    "amc10:2022:A": Object.freeze({
+      problems: "https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf",
+      solutions: "https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf"
+    }),
+    "amc10:2022:B": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf"
+    }),
+    "amc10:2026:A": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10A-Paper.pdf"
+    }),
+    "amc10:2026:B": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10B-Paper.pdf"
+    }),
+    "amc12:2026:A": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12A-Paper.pdf"
+    }),
+    "amc12:2026:B": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf"
+    }),
+    "aime:2019:I": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2019AIME-ISolutions.pdf"
+    }),
+    "aime:2020:I": Object.freeze({
+      problems: "https://www.isinj.com/mt-aime/2020AIME-IProblems.pdf"
+    }),
+    "aime:2020:II": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2020AOIME-IISolutions.pdf"
+    }),
+    "aime:2021:I": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2021AIME-ISolutions.pdf"
+    }),
+    // The archive PDF includes the answer table. Link to it only from the solutions entry.
+    "aime:2022:II": Object.freeze({
+      solutions: "https://hdgmvietnam.org/wp-content/uploads/2024/05/De-thi-kem-dap-an-chinh-thuc-ky-thi-Toan-hoc-Hoa-Ky-AIME.pdf#page=11"
+    })
+  });
+
+  function officialBookletFor(programId, year, form) {
+    if (!formsFor(programId, year).includes(String(form || "").toUpperCase())) return null;
+    const key = [programId, Number(year), String(form || "").toUpperCase()].join(":");
+    return Object.hasOwn(officialBooklets, key) ? officialBooklets[key] : null;
   }
 
   function answerRoute(programId, year, form) {
@@ -115,5 +202,13 @@
     return route && route !== "https://live.poshenloh.com/past-contests" ? `${route}/problem/${number}` : "";
   }
 
-  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, formLabel: formLabel, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, formatFor: formatFor });
+  function chineseStudyRoute(programId, year, form, questionNumber) {
+    if (!studyYearsFor(programId).includes(Number(year))) return "";
+    const route = questionNumber === undefined
+      ? archiveRoute(programId, year, form)
+      : problemRoute(programId, year, form, questionNumber);
+    return route ? route.replace("/past-contests/", "/zh/past-contests/") : "";
+  }
+
+  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, officialBookletFor: officialBookletFor, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, chineseStudyRoute: chineseStudyRoute, formatFor: formatFor });
 });

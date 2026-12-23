@@ -262,7 +262,7 @@ function auditPanel(panel, wrapperRows, wrapperCols) {
       const row = Math.round((y - top - 1.4) / cellHeight);
       assert(Math.abs(x - (left + col * cellWidth + 1.4)) < 0.001 && Math.abs(y - (top + row * cellHeight + 1.4)) < 0.001, "색칠 칸이 눈금 칸에 정확히 맞지 않습니다.");
       actualCells.push([col, row]);
-      if (hasClass(rect, "is-dark")) actualDark.push([col, row]);
+      if (hasClass(rect, "is-dark") || hasClass(rect, "is-mid")) actualDark.push([col, row]); /* is-mid: 대칭 완성 유형의 연한 파랑 색칠 칸 */
       if (hasClass(rect, "is-light")) actualLight.push([col, row]);
     }
     assert(cellKey(actualCells) === cellKey(cells) && cellKey(actualDark) === cellKey(dark) && cellKey(actualLight) === cellKey(light), "실제 SVG의 칸 위치나 두 색 위치가 좌표 자료와 다릅니다.");

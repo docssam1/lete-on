@@ -497,3 +497,8 @@ h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
 .bank-assessment-scope { flex-basis: 100%; margin: 0; font-size: 16px; }
 .bank-assessment-pending { margin: 10px 0 0; font-size: 14px; color: var(--muted, #566274); }
 .start-now { margin: -4px 0 10px; color: var(--sub); font-size: 14px; }
+
+/* 바깥 사진을 못 받았을 때(v2.js img-fail) */
+.gallery figure.img-fail img { display: none; }
+.gallery figure.img-fail::before { content: "사진을 불러오지 못했어요 · 아래 출처를 누르면 원본이 열려요"; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; padding: 16px; text-align: center; font-size: 14px; color: var(--sub, #4b5563); background: repeating-linear-gradient(45deg, rgba(0,0,0,.03) 0 8px, transparent 8px 16px); }
+.gallery figure.tall.img-fail::before { aspect-ratio: 3 / 4; }

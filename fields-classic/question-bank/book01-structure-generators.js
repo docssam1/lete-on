@@ -1190,11 +1190,11 @@ function clockFace(cx, cy, r, hour, { showHour = true, color = "#e07a1f" } = {})
   const numbers = Array.from({ length: 12 }, (_, index) => {
     const value = index + 1;
     const angle = (value / 12) * Math.PI * 2 - Math.PI / 2;
-    return svgText(cx + Math.cos(angle) * (r - 11), cy + Math.sin(angle) * (r - 11), value, { size: 9, weight: 700 });
+    return svgText(cx + Math.cos(angle) * (r - 9), cy + Math.sin(angle) * (r - 9), value, { size: 11, weight: 700 });
   }).join("");
   const handAngle = ((hour % 12) / 12) * Math.PI * 2 - Math.PI / 2;
-  const hourHand = showHour ? `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(handAngle) * r * 0.5}" y2="${cy + Math.sin(handAngle) * r * 0.5}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>` : "";
-  const minuteHand = `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r * 0.78}" stroke="#2f88a6" stroke-width="2.4" stroke-linecap="round"/>`;
+  const hourHand = showHour ? `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(handAngle) * r * 0.4}" y2="${cy + Math.sin(handAngle) * r * 0.4}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>` : "";
+  const minuteHand = `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r * 0.58}" stroke="#2f88a6" stroke-width="2.4" stroke-linecap="round"/>`;
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.8"/>${numbers}${minuteHand}${hourHand}<circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>`;
 }
 
@@ -1208,8 +1208,8 @@ const hourOf = (value) => ((((value - 1) % 12) + 12) % 12) + 1;
 
 function clockHourHandTurn({ difficulty = 2 }) {
   const start = difficulty === 1 ? sample([12, 3, 6, 9]) : randomInt(1, 12);
-  const r = 40;
-  const slots = { top: [160, 70], left: [56, 178], center: [160, 178], right: [264, 178], bottom: [160, 286] };
+  const r = 54;
+  const slots = { top: [190, 80], left: [62, 208], center: [190, 208], right: [318, 208], bottom: [190, 346] };
   const order = { top: 0, left: 1, right: 2, bottom: 3 };
   const draw = (answer) => {
     const body = Object.entries(slots).map(([key, [cx, cy]]) => {
@@ -1217,10 +1217,10 @@ function clockHourHandTurn({ difficulty = 2 }) {
       const turn = CLOCK_TURNS[order[key]];
       const hour = hourOf(start + turn.add);
       const lines = turn.label.split("\n");
-      const labelY = key === "top" ? cy - r - 12 - (lines.length - 1) * 12 : cy + r + 14;
-      return clockFace(cx, cy, r, hour, { showHour: answer, color: GREEN }) + lines.map((line, index) => svgText(cx, labelY + index * 12, line, { size: 10, weight: 700, fill: "#6d6250" })).join("") + (answer ? svgText(cx, cy + r + 14 + lines.length * 12, `${hour}시`, { size: 11, fill: GREEN }) : "");
+      const labelY = key === "top" ? cy - r - 12 - (lines.length - 1) * 14 : cy + r + 14;
+      return clockFace(cx, cy, r, hour, { showHour: answer, color: GREEN }) + lines.map((line, index) => svgText(cx, labelY + index * 14, line, { size: 10, weight: 700, fill: "#6d6250" })).join("") + (answer ? svgText(cx, cy + r + 14 + lines.length * 14, `${hour}시`, { size: 11, fill: GREEN }) : "");
     }).join("");
-    return `${svgOpen(330, 366, "짧은 바늘을 돌린 시계 네 개", 330)}${body}</svg>`;
+    return `${svgOpen(380, 452, "짧은 바늘을 돌린 시계 네 개", 380)}${body}</svg>`;
   };
   const results = CLOCK_TURNS.map((turn) => ({ label: turn.short, hour: hourOf(start + turn.add) }));
   return {

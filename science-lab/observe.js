@@ -10,6 +10,7 @@ import { openSample } from './observe-sample.js';
 import { openFollow } from './observe-follow.js';
 import { sampleFor } from './data/observe-samples.js';
 import { PHOTO_SERIES } from './data/observe-photos.js';
+import { ic } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -20,12 +21,12 @@ export function renderObserve($app, { topbar, footer }, setId) {
   let stage = null, cur = null, mode = '3d', reveal = false, view = 'angle', idx = 0; const on = {};
   $app.innerHTML = `${topbar('#/')}
   <main class="opened observe-page" style="--tab:#3f8f3a">
-    <div class="wrap unit-head folder-label"><span class="label-tab">OBSERVE</span>
-      <div class="crumb"><a class="tag" href="#/contest/nature" title="자연관찰대회 폴더 — 대회 안내" style="background:#3f8f3a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;text-decoration:none">🔍 자연관찰대회 폴더 →</a><span class="lv">${S.level === 'mid' ? '중등' : '초등'}</span><span>${STAGES[S.stage].icon} ${esc(STAGES[S.stage].title)}</span></div>
-      <nav class="ob-sets" aria-label="연습 세트">${Object.entries(STAGES).map(([k, st]) => `<span class="ob-stage-tag">${st.icon} ${esc(st.short)}</span>${OBSERVE_SETS.filter((x) => x.stage === k).map((x) => `<a href="#/observe/${x.id}" aria-current="${x.id === S.id}">${esc(x.short)}<small>${x.level === 'mid' ? '중등' : '초등'}</small></a>`).join('')}`).join('')}</nav>
+    <div class="wrap unit-head folder-label"><span class="label-tab">자연관찰 연습</span>
+      <div class="crumb"><a class="tag" href="#/contest/nature" title="자연관찰대회 폴더 — 대회 안내" style="background:#3f8f3a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;text-decoration:none">${ic('loupe')}자연관찰대회 폴더 →</a><span class="lv">${S.level === 'mid' ? '중등' : '초등'}</span><span>${ic(STAGES[S.stage].icon)}${esc(STAGES[S.stage].title)}</span></div>
+      <nav class="ob-sets" aria-label="연습 세트">${Object.entries(STAGES).map(([k, st]) => `<span class="ob-stage-tag">${ic(st.icon)}${esc(st.short)}</span>${OBSERVE_SETS.filter((x) => x.stage === k).map((x) => `<a href="#/observe/${x.id}" aria-current="${x.id === S.id}">${esc(x.short)}<small>${x.level === 'mid' ? '중등' : '초등'}</small></a>`).join('')}`).join('')}</nav>
       <h1>${esc(S.title)}</h1>
       <p class="sub">${esc(S.lead)}</p>
-      ${S.stage === 'report' ? '<p class="ob-stage-note">📓 대회 날 하는 관찰이 아니에요. 대회 전에 내는 <b>사전 탐구보고서</b>(자유 주제, 5~10쪽, 팀이 나온 탐구 사진 5장 이상, 직접 그린 스케치)를 연습하는 세트예요 — 며칠~몇 주를 이어 봐요. <a href="#/contest/nature">요강 보기 →</a></p>' : ''}
+      ${S.stage === 'report' ? `<p class="ob-stage-note">${ic('notebook')}대회 날 하는 관찰이 아니에요. 대회 전에 내는 <b>사전 탐구보고서</b>(자유 주제, 5~10쪽, 팀이 나온 탐구 사진 5장 이상, 직접 그린 스케치)를 연습하는 세트예요 — 며칠~몇 주를 이어 봐요. <a href="#/contest/nature">요강 보기 →</a></p>` : ''}
       <ol class="ob-steps">${S.steps.map((t, i) => `<li><b>${i + 1}</b>${esc(t)}</li>`).join('')}</ol>
     </div>
     <div class="wrap ob-grid">
@@ -38,7 +39,7 @@ export function renderObserve($app, { topbar, footer }, setId) {
         <p class="ob-note" aria-live="polite"></p>
         <details class="ob-think"><summary>생각할 거리</summary><ul></ul></details>
         <div class="ob-row"><button type="button" class="ob-reveal" data-reveal>이름 확인하기</button><span class="ob-name"></span></div>
-        ${sampleFor(S.id) ? '<div class="ob-row ob-sample-row"><button type="button" class="ob-follow" data-follow>📝 예시 보고서 따라 하기 — 칸 하나씩, 예시를 보며 내 보고서 쓰기</button></div><div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>📄 예시 보고서 통째로 보기 — 연필이 그려 가는 관찰그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div>' : ''}
+        ${sampleFor(S.id) ? `<div class="ob-row ob-sample-row"><button type="button" class="ob-follow" data-follow>${ic('pencil')}예시 보고서 따라 하기 — 칸 하나씩, 예시를 보며 내 보고서 쓰기</button></div><div class="ob-row ob-sample-row"><button type="button" class="ob-sample" data-sample>${ic('doc')}예시 보고서 통째로 보기 — 연필이 그려 가는 관찰그림</button><small>다 쓴 뒤에 내 것과 비교해 봐요.</small></div>` : ''}
       </section>
       <section class="ob-report" id="ob-report" aria-label="관찰 보고서"></section>
     </div>

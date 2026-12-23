@@ -416,7 +416,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
       prompt: ['마지막 점수로 가능한 값은 몇 개인가?', 'How many final scores are possible?', '最后一次成绩有几种可能？'],
       base: base,
       steps: [{ marks: s1, math: ['x=82+4k'] },
-              { marks: s2, math: ['82+4k≤100', 'k=1,2,3,4'] }]
+              { marks: s2, math: ['82+4k≤100 → ', 'k=1,2,3,4'] }]
     });
   })();
 
@@ -456,7 +456,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
     A.add(2018, 15, {
       prompt: ['색칠한 부분의 넓이는?', 'Find the area of the shaded part.', '求阴影部分的面积。'],
       base: base,
-      steps: [{ marks: s1, math: ['R=2r', 'R²=4r²'] },
+      steps: [{ marks: s1, math: ['R=2r, ', 'R²=4r²'] },
               { marks: s2, math: ['4·0.5=2', '2−1=1'] }]
     });
   })();
@@ -777,7 +777,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
       poly([Q.E, Q.J, Q.C, Q.I], BLU, 'none', 2),
       D(Q.J[0], Q.J[1]), D(Q.I[0], Q.I[1]), D(Q.E[0], Q.E[1]), D(Q.C[0], Q.C[1])
     ];
-    var lab = { F: [-10, -4], E: [0, -10], H: [10, -4], G: [-4, -10], J: [-10, 0], A: [9, 5], I: [10, 0], B: [-10, 4], D: [10, 8], C: [0, 10] };
+    var lab = { F: [-10, -4], E: [12, -5], H: [10, -4], G: [13, -12], J: [-10, 0], A: [9, 5], I: [10, 0], B: [-10, 4], D: [10, 8], C: [0, 10] };
     for (n in lab) base.push(T(Q[n][0] + lab[n][0], Q[n][1] + lab[n][1], n, 13));
     var s1 = [
       S('J', 'I', RED, 3), S('E', 'C', GRN, 3),
@@ -805,7 +805,7 @@ var K='#344b60', R='#c0392b', G='#1e8449', B='#2471a3';
   (function () {
     var X = function (k) { return 30 + k * 6.6; };
     var base = [
-      T(250, 28, '[ 2⁸+1 , 2¹⁸+1 ]  ∋  k³', 17),
+      T(250, 28, 'k³ ∈ [ 2⁸+1 , 2¹⁸+1 ]', 17),
       L(X(0), 110, X(66), 110, K, 2.5)
     ];
     for (var k = 0; k <= 60; k += 10) { base.push(L(X(k), 105, X(k), 115, K, 1.5)); base.push(T(X(k), 126, String(k), 12)); }

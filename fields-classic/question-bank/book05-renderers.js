@@ -245,14 +245,25 @@ function symbolEquations(visual) {
 
 function peopleCircle(visual) {
   const center = 105;
-  const radius = 75;
+  const radius = 78;
+  const nodeRadius = 17;
   const locations = Array.from({ length: visual.count }, (_, index) => {
     const angle = -Math.PI / 2 + index * Math.PI * 2 / visual.count;
     return { x: center + Math.cos(angle) * radius, y: center + Math.sin(angle) * radius };
   });
-  const lines = visual.connect ? locations.flatMap((from, index) => locations.slice(index + 1).map((to) => `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"/>`)).join("") : "";
-  const people = locations.map((location, index) => `<g><circle cx="${location.x}" cy="${location.y}" r="14"/><text x="${location.x}" y="${location.y + 4}">${index + 1}</text></g>`).join("");
-  return `<svg class="b5-people-circle" viewBox="0 0 210 210" role="img" aria-label="${escapeHtml(visual.label)} 관계">${lines}${people}<text class="center" x="105" y="109">${escapeHtml(visual.label)}</text></svg>`;
+  const round = (value) => Math.round(value * 100) / 100;
+  // 선은 사람 동그라미의 가장자리에서 끝나게 하여 숫자 위로 지나가지 않게 한다
+  const lines = visual.connect ? locations.flatMap((from, index) => locations.slice(index + 1).map((to) => {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length;
+    const uy = dy / length;
+    return `<line x1="${round(from.x + ux * nodeRadius)}" y1="${round(from.y + uy * nodeRadius)}" x2="${round(to.x - ux * nodeRadius)}" y2="${round(to.y - uy * nodeRadius)}"/>`;
+  })).join("") : "";
+  const people = locations.map((location, index) => `<g><circle cx="${round(location.x)}" cy="${round(location.y)}" r="${nodeRadius}"/><text x="${round(location.x)}" y="${round(location.y)}" dominant-baseline="central" style="font-size:13px">${index + 1}</text></g>`).join("");
+  // 이름 글자는 선이 모이는 가운데가 아니라 그림 아래 빈 자리에 둔다
+  return `<svg class="b5-people-circle" viewBox="0 0 210 236" role="img" aria-label="${escapeHtml(visual.label)} 관계">${lines}${people}<text class="center" x="105" y="226" dominant-baseline="central" style="font-size:13px">${escapeHtml(visual.label)}</text></svg>`;
 }
 
 function selectionItems(visual) {

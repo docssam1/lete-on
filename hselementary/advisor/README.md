@@ -10,6 +10,14 @@ node hselementary/advisor/server.mjs
 
 브라우저에서 `http://127.0.0.1:4173/`을 엽니다. 서버는 loopback 주소에만 바인딩하고 앱과 문제은행에서 참조하는 정적 파일만 허용합니다. `config.js`는 현재 작업본에서 읽습니다.
 
+Claude Code CLI의 claude.ai 로그인으로 Sonnet 판서를 사용하려면 다음처럼 실행합니다. API 키를 만들거나 브라우저에 전달하지 않습니다.
+
+```sh
+ADVISOR_PROVIDER=claude-cli HERMES_MODEL=claude-sonnet-5-5 node hselementary/advisor/server.mjs
+```
+
+CLI는 도구를 끄고 일회성 print 요청으로만 호출합니다. 요청 기록을 로컬 세션 파일로 저장하지 않으며, 모델은 검증된 답과 풀이를 그대로 보존해 판서 단계만 나눕니다. CLI 로그인 상태는 `/api/health`에서 확인합니다.
+
 ## Hermes와 Claude
 
 판서 요청은 브라우저가 아닌 Node 서버에서 Hermes OpenAI 호환 `/v1/chat/completions` API로 전달됩니다. 기본 모델은 `claude-sonnet-5-5`이며 `HERMES_MODEL`에는 Claude 모델만 지정할 수 있습니다. API 키는 브라우저에 전달하지 않습니다.

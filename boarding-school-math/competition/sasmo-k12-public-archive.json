@@ -22,7 +22,7 @@
     ],
     "recordCount": 88,
     "assetCount": 144,
-    "officialLmsRecordCount": 3,
+    "officialLmsRecordCount": 33,
     "gradeRecordCounts": {
       "1": 3,
       "2": 10,
@@ -36,7 +36,199 @@
       "10": 8
     }
   },
+  "partnerPaperRecords": [
+    {
+      "id": "sasmo-brazil-2024-g6",
+      "year": 2024,
+      "grade": 6,
+      "pages": 11,
+      "url": "https://drive.google.com/file/d/1Fe8dx_ke79VjU-ZfPwhnxeYQaUkfORYR/view"
+    },
+    {
+      "id": "sasmo-brazil-2025-g6",
+      "year": 2025,
+      "grade": 6,
+      "pages": 17,
+      "url": "https://drive.google.com/file/d/1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi/view"
+    },
+    {
+      "id": "sasmo-brazil-2026-g6",
+      "year": 2026,
+      "grade": 6,
+      "pages": 16,
+      "url": "https://drive.google.com/file/d/1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk/view"
+    },
+    {
+      "id": "sasmo-ica-2025-g1",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 1,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37eab540799.89228318.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g2",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 2,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37eca295e04.25626481.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g3",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 3,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f07d3a3b1.35847229.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g4",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 4,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f5621a401.35731209.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g5",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 5,
+      "pages": 24,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37f8465d818.18339220.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g6",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 6,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fb65ff462.97410969.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g7",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 7,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fd8269883.43938078.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g8",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 8,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab38000002415.10703723.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g9",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 9,
+      "pages": 20,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab380197ee322.08599685.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g10",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 10,
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab38036585ea3.49554343.pdf"
+    },
+    {
+      "id": "sasmo-ica-2025-g11-g12",
+      "partner": "ica",
+      "year": 2025,
+      "grade": 11,
+      "grades": [11, 12],
+      "pages": 22,
+      "url": "https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab3804fae0ee0.79937346.pdf"
+    }
+  ],
   "officialLmsRecords": [
+    {
+      "id": "sasmo-official-lms-2023-g1",
+      "year": 2023,
+      "grade": 1,
+      "label": "Grade 1 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-past-papers-year-2023/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g2",
+      "year": 2023,
+      "grade": 2,
+      "label": "Grade 2 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-2/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g3",
+      "year": 2023,
+      "grade": 3,
+      "label": "Grade 3 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-3/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g4",
+      "year": 2023,
+      "grade": 4,
+      "label": "Grade 4 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-4/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g5",
+      "year": 2023,
+      "grade": 5,
+      "label": "Grade 5 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-5/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g6",
+      "year": 2023,
+      "grade": 6,
+      "label": "Grade 6 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-6/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g7",
+      "year": 2023,
+      "grade": 7,
+      "label": "Grade 7 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-7/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g8",
+      "year": 2023,
+      "grade": 8,
+      "label": "Grade 8 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-8/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g9",
+      "year": 2023,
+      "grade": 9,
+      "label": "Grade 9 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-9/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2023-g10",
+      "year": 2023,
+      "grade": 10,
+      "label": "Grade 10 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2023-grade-10/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
     {
       "id": "sasmo-official-lms-2023-g11",
       "year": 2023,
@@ -46,11 +238,171 @@
       "access": "Official LMS; login or enrollment may be required."
     },
     {
+      "id": "sasmo-official-lms-2024-g1",
+      "year": 2024,
+      "grade": 1,
+      "label": "Grade 1 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-1/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g2",
+      "year": 2024,
+      "grade": 2,
+      "label": "Grade 2 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-2/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g3",
+      "year": 2024,
+      "grade": 3,
+      "label": "Grade 3 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-3/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g4",
+      "year": 2024,
+      "grade": 4,
+      "label": "Grade 4 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-4/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g5",
+      "year": 2024,
+      "grade": 5,
+      "label": "Grade 5 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-5/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g6",
+      "year": 2024,
+      "grade": 6,
+      "label": "Grade 6 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-6/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g7",
+      "year": 2024,
+      "grade": 7,
+      "label": "Grade 7 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-7/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g8",
+      "year": 2024,
+      "grade": 8,
+      "label": "Grade 8 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-8/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g9",
+      "year": 2024,
+      "grade": 9,
+      "label": "Grade 9 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-9/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2024-g10",
+      "year": 2024,
+      "grade": 10,
+      "label": "Grade 10 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-10/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
       "id": "sasmo-official-lms-2024-g11",
       "year": 2024,
       "grade": 11,
       "label": "Grade 11 · Official LMS",
       "url": "https://sasmo.simcc.org/courses/sasmo-2024-grade-11/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g1",
+      "year": 2025,
+      "grade": 1,
+      "label": "Grade 1 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-1/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g2",
+      "year": 2025,
+      "grade": 2,
+      "label": "Grade 2 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-2/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g3",
+      "year": 2025,
+      "grade": 3,
+      "label": "Grade 3 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-3/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g4",
+      "year": 2025,
+      "grade": 4,
+      "label": "Grade 4 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-4/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g5",
+      "year": 2025,
+      "grade": 5,
+      "label": "Grade 5 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-5/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g6",
+      "year": 2025,
+      "grade": 6,
+      "label": "Grade 6 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-6/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g7",
+      "year": 2025,
+      "grade": 7,
+      "label": "Grade 7 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-7/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g8",
+      "year": 2025,
+      "grade": 8,
+      "label": "Grade 8 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-8/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g9",
+      "year": 2025,
+      "grade": 9,
+      "label": "Grade 9 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-9/",
+      "access": "Official LMS; login or enrollment may be required."
+    },
+    {
+      "id": "sasmo-official-lms-2025-g10",
+      "year": 2025,
+      "grade": 10,
+      "label": "Grade 10 · Official LMS",
+      "url": "https://sasmo.simcc.org/courses/sasmo-2025-grade-10/",
       "access": "Official LMS; login or enrollment may be required."
     },
     {

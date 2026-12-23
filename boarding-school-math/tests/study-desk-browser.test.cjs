@@ -26,7 +26,7 @@ after(async () => {
   if (web) { web.closeAllConnections(); await new Promise(resolve=>web.close(resolve)); }
 });
 
-async function pageFor(t,query,viewport={width:1440,height:960}) {
+async function pageFor(t,query,viewport={width:1440,height:960},missingDiagramPath) {
   const context = await browser.newContext({viewport,reducedMotion:'reduce'}), page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -34,6 +34,7 @@ async function pageFor(t,query,viewport={width:1440,height:960}) {
   // Exercise the real reader and local content without relying on an external contest host.
   await page.route('**/*', r => {
     const url=new URL(r.request().url());
+    if (url.origin===origin && url.pathname===missingDiagramPath) return r.fulfill({contentType:'text/javascript',body:''});
     if (url.origin===origin || !/^https?:$/.test(url.protocol)) return r.continue();
     if (url.pathname.includes('/images/past-contests/pdf/')) return r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdfFixture(url.pathname.includes('aime')?15:25)});
     return r.abort();
@@ -49,6 +50,100 @@ async function assertURL(page,expected) {
   await page.waitForFunction(entries=>entries.every(([k,v])=>new URL(location.href).searchParams.get(k)===v),Object.entries(expected));
   assert.equal(new URL(page.url()).pathname,desk);
 }
+
+test('review requests only the chosen form, keeps its practice cached, and loads its drawing on open', async t => {
+  const page=await pageFor(t,{program:'aime',year:'2022',form:'II',locale:'en'});
+  const host=page.locator('#desk-board-box');
+  const practice=host.locator('[data-action=practice]');
+  const resources=()=>page.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname.split('/').at(-1)));
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'II'));
+  const pairFiles=files=>files.filter(f=>f.endsWith('-item-practice.js'));
+  const sceneFiles=files=>files.filter(f=>/^motion-aime-/.test(f));
+  assert.deepEqual(pairFiles(await resources()),['aime-2022-ii-item-practice.js']);
+  assert.deepEqual(sceneFiles(await resources()),[]);
+  await page.locator('#desk-picker-trigger').click();
+  await page.locator('[data-choices=form]').getByRole('button',{name:'I',exact:true}).click();
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'I'));
+  assert.deepEqual(pairFiles(await resources()).sort(),['aime-2022-i-item-practice.js','aime-2022-ii-item-practice.js']);
+  assert.deepEqual(sceneFiles(await resources()),[]);
+  await page.locator('[data-choices=form]').getByRole('button',{name:'II',exact:true}).click();
+  await host.locator('[data-q="15"]').click();
+  const dlg=board(page);
+  await dlg.locator('[data-sb=animationOriginal],[data-sb=openAnimation]').first().waitFor();
+  assert.deepEqual(sceneFiles(await resources()),['motion-aime-2022-ii.js']);
+  assert.deepEqual(pairFiles(await resources()).sort(),['aime-2022-i-item-practice.js','aime-2022-ii-item-practice.js']);
+  await action(dlg,'close').click();
+  await practice.click();
+  await dlg.locator('.sb-twin-figure svg').waitFor();
+  await action(dlg,'close').click();
+  await page.locator('[data-choices=contest]').getByRole('button',{name:'AMC 10',exact:true}).click();
+  await page.locator('[data-choices=year]').getByRole('button',{name:'2026',exact:true}).click();
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('amc10',2026,'A'));
+  assert.equal(await page.evaluate(()=>window.GFIELDStudyPaperIndex.practice({program:'aime',year:2022,form:'II'},15).practiceVersion),'cyclic-trapezoid-v2');
+});
+
+test('a slow practice file cannot reopen a form the student has left', async t => {
+  const page=await pageFor(t,{program:'aime',year:'2022',form:'I',locale:'en'});
+  let release;
+  const blocked=new Promise(resolve=>{release=resolve;});
+  let requested;
+  const started=new Promise(resolve=>{requested=resolve;});
+  await page.route('**/aime-2022-ii-item-practice.js?*',async route=>{
+    requested();
+    await blocked;
+    await route.continue();
+  });
+  const host=page.locator('#desk-board-box');
+  await page.locator('#desk-picker-trigger').click();
+  const forms=page.locator('[data-choices=form]');
+  await forms.getByRole('button',{name:'II',exact:true}).click();
+  await started;
+  try{
+    await host.locator('[data-q="15"]').click();
+    await forms.getByRole('button',{name:'I',exact:true}).click();
+  }finally{release();}
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'II'));
+  assert.equal(await board(page).isVisible(),false);
+  await host.locator('[data-q="1"]').click();
+  await board(page).locator('.sb-nav-title').waitFor();
+  assert.equal(await board(page).locator('.sb-nav-title').textContent(),'2022 AIME I');
+});
+
+test('the study desk opens and grades the same item-specific practice as the exam reader', async t => {
+  const scenarios = [
+    ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],
+    ['amc10', '2019', 'A', '12', 'en', 'amc10-2019-a-item-practice.js'],
+    ['amc10', '2020', 'B', '16', 'zh-Hans', 'amc10-2020-b-item-practice.js'],
+    ['amc10', '2021', 'C', '19', 'en', 'amc10-2021-c-item-practice.js'],
+    ['amc10', '2021', 'D', '25', 'zh-Hans', 'amc10-2021-d-item-practice.js'],
+    ['amc12', '2022', 'B', '8', 'zh-Hans', 'amc12-2022-b-item-practice.js'],
+    ['amc12', '2019', 'A', '4', 'ko', 'amc12-2019-a-item-practice.js'],
+    ['amc12', '2019', 'B', '10', 'zh-Hans', 'amc12-2019-b-item-practice.js'],
+    ['amc12', '2020', 'A', '6', 'en', 'amc12-2020-a-item-practice.js'],
+    ['amc12', '2020', 'B', '14', 'zh-Hans', 'amc12-2020-b-item-practice.js'],
+    ['amc12', '2021', 'A', '25', 'zh-Hans', 'amc12-2021-a-item-practice.js'],
+    ['amc12', '2021', 'B', '22', 'ko', 'amc12-2021-b-item-practice.js'],
+    ['amc12', '2021', 'C', '25', 'en', 'amc12-2021-c-item-practice.js'],
+    ['amc12', '2021', 'D', '25', 'zh-Hans', 'amc12-2021-d-item-practice.js'],
+    ['aime', '2024', 'II', '13', 'ko', 'aime-2024-ii-item-practice.js']
+  ];
+  for (const [program, year, form, number, locale, file] of scenarios) {
+    const expected = require('../competition/' + file).forPaper(program, +year, form)[number];
+    const query = {program, year, form, number, locale, board:'review', explain:'1', practice:'1'};
+    const page = await pageFor(t, query);
+    const dlg = board(page);
+    await dlg.locator('.sb-twin-prompt').waitFor();
+    const result = await page.evaluate(({program, year, form, number}) => {
+      return window.GFIELDStudyPaperIndex.practice({program, year, form}, number);
+    }, query);
+    assert.equal(result.direct, true);
+    assert.deepEqual(result.version[locale], expected.version[locale]);
+    const practice = dlg.locator('[data-for="practice"]');
+    await practice.locator('input').fill(expected.answer);
+    await practice.locator('button[type="submit"]').click();
+    await practice.locator('[data-status="right"]').waitFor();
+  }
+});
 
 test('2023 AMC 8 question 7 to corrections, rectangle intersection practice and back; memo and mastery are paper-specific',async t=>{
   const page=await pageFor(t,{program:'amc8',year:'2023',locale:'ko',view:'guide'});
@@ -134,6 +229,82 @@ test('a numbered direct link opens a selected real paper; dismissing a pasted li
   await page.keyboard.press('Escape');
   await dlg.waitFor({state:'hidden'});
   await assertURL(page,{program:'aime',year:'2024',form:'II',locale:'en',number:null,board:null});
+});
+
+test('a question link opens its note in view and practice returns to the same note',async t=>{
+  const paper={program:'amc8',year:'2023',form:''};
+  const page=await pageFor(t,{...paper,locale:'ko'},{width:844,height:390});
+  await page.evaluate(p=>{
+    const notes=window.GFIELDStudyNotebook;
+    for(let number=1;number<=25;number++)notes.add(p,number);
+    notes.write(p,24,'24번 메모');
+  },paper);
+  await page.goto(origin+desk+'?'+new URLSearchParams({...paper,locale:'ko',board:'review',number:'24',notebook:'1'}));
+  const dlg=board(page),target=dlg.locator('[data-note-number="24"]'),heading=target.locator('h3');
+  async function assertNote(label){
+    assert.equal(await dlg.locator('[data-note-number][aria-current="true"]').getAttribute('data-note-number'),'24');
+    assert.equal(await heading.innerText(),label);
+    assert.equal(await heading.evaluate(node=>{
+      const sheet=node.closest('.sb-sheet');
+      const title=node.getBoundingClientRect(),bounds=sheet.getBoundingClientRect();
+      return node===document.activeElement&&title.top>=bounds.top&&title.bottom<=bounds.bottom;
+    }),true);
+    assert.equal(await target.locator('textarea').inputValue(),'24번 메모');
+  }
+  await assertNote('24번');
+  await action(target,'again').click();
+  assert.equal(await dlg.locator('.sb-printed-no').innerText(),'24번');
+  await dlg.locator('.sb-foot').getByRole('button',{name:'오답노트로',exact:true}).click();
+  await assertNote('24번');
+  await action(target,'twinNote').click();
+  await dlg.locator('.sb-twin-prompt').waitFor();
+  await languageButton(dlg,'zh-Hans').click();
+  const returnToNote=dlg.locator('.sb-foot').getByRole('button',{name:'返回错题本',exact:true});
+  assert.equal(await dlg.locator('.sb-foot [data-sb="notebook"]').count(),1);
+  await returnToNote.click();
+  await assertNote('第24题');
+});
+
+test('standalone AIME handwriting follows localized working and stays with the question through practice',async t=>{
+  const query={program:'aime',year:'2019',form:'I',number:'15',locale:'en',board:'review',explain:'1'};
+  // Exercise the text board when the question-specific artwork is unavailable.
+  const page=await pageFor(t,query,{width:844,height:390},'/prototypes/motion-aime-2019-i.js'),dlg=board(page);
+  const figure=dlg.locator('[data-board-kind=authored-equations]');
+  const ink=figure.locator('[data-authored-step]');
+  const selected=dlg.locator('.sb-diagram-steps [aria-current=step]');
+  const expected=locale=>page.evaluate(({query,locale})=>window.GFIELDStudyPaperIndex.item(query,Number(query.number),locale),{query,locale});
+  async function sameStep(locale,step){
+    const actual=await expected(locale);
+    await figure.locator('[data-ink-step="'+step+'"]').waitFor({state:'attached'});
+    assert.equal(await ink.textContent(),actual.steps[step-1]);
+    assert.equal(await selected.evaluate(el=>Array.from(el.parentElement.children).indexOf(el)+1),step);
+  }
+  await sameStep('en',1);
+  const drawing=await figure.locator('.sb-visual svg').boundingBox();
+  const nextStep=await action(dlg,'workedNext').boundingBox();
+  const footer=await dlg.locator('.sb-foot').boundingBox();
+  assert.ok(drawing.y+drawing.height<=footer.y,'drawing fits above the footer');
+  assert.ok(nextStep.y+nextStep.height<=footer.y,'next step fits above the footer');
+  await action(figure,'boardNext').click();
+  assert.equal(await figure.locator('[data-ink-step="1"]').getAttribute('data-ink-page'),'1');
+  const pageControl=(await action(figure,'boardNext').isDisabled())?'boardBack':'boardNext';
+  assert.equal(await action(figure,pageControl).evaluate(el=>el===document.activeElement),true);
+  const original=dlg.locator('.sb-original-fold');
+  await original.locator('summary').click();
+  await original.locator('.sb-original-link').waitFor();
+  assert.match(await original.locator('.sb-original-link').getAttribute('href'),/aime.*2019I/);
+  await original.locator('summary').click();
+  await action(dlg,'workedNext').click();
+  await sameStep('en',2);
+  assert.equal(await figure.locator('[data-ink-step="2"]').getAttribute('data-ink-page'),'0');
+  await languageButton(dlg,'ko').click();
+  await sameStep('ko',2);
+  await figure.locator('[data-sb=twin]').click();
+  await dlg.locator('.sb-twin-prompt').waitFor();
+  await languageButton(dlg,'zh-Hans').click();
+  await action(dlg,'original').click();
+  await sameStep('zh-Hans',2);
+  assert.equal(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
 });
 
 test('a 390px diagram updates with the student’s steps and language without horizontal overflow',async t=>{
@@ -265,12 +436,12 @@ test('paper to animated explanation to paper, stage navigation and exam lock',as
   await dlg.locator('.sb-practice').waitFor();assert.equal(await dlg.getAttribute('data-view'),'locked');assert.equal(await figure.count(),0);assert.equal(await dlg.locator('.sb-motion-cue').count(),0);
 });
 
-test('a 2026 contest solution opens its existing concept exercise and grades it in the study desk',async t=>{
+test('a 2026 contest solution opens its matched original practice and grades it in the study desk',async t=>{
   const paper={program:'amc12',year:2026,form:'B'};
   const page=await pageFor(t,{...paper,locale:'ko',board:'review',explain:'1',number:18});
   const dlg=board(page);
-  const exercise=await page.evaluate(p=>window.GFIELDPaperReviewStudy.paperFor(p).bank[18],paper);
-  assert.match(await action(dlg,'twin').innerText(),/같은 개념 연습/);
+  const exercise=await page.evaluate(p=>window.GFIELDPaperReviewStudy.paperFor(p).itemSpecific[18],paper);
+  assert.match(await action(dlg,'twin').innerText(),/유사문제/);
   await action(dlg,'twin').click();
   await dlg.locator('.sb-twin-prompt').waitFor();
   await languageButton(dlg,'zh-Hans').click();
@@ -287,7 +458,7 @@ test('a 2026 contest solution opens its existing concept exercise and grades it 
   assert.match(await dlg.locator('.sb-paper-name').innerText(),/2026 AMC 12 B/);
 });
 
-test('language buttons keep the original source and localise the annotated solution',async t=>{
+test('language buttons link to the bilingual original and localise the annotated solution',async t=>{
   const page=await pageFor(t,{program:'amc8',year:2023,locale:'en',number:12,board:'review'},{width:320,height:844});
   const dlg=board(page);
   const original=dlg.locator('.sb-original-host .sb-original-link');
@@ -299,7 +470,8 @@ test('language buttons keep the original source and localise the annotated solut
   assert.equal(await original.getAttribute('href'),url);
   assert.equal(await languageButton(dlg,'ko').evaluate(button=>document.activeElement===button),true);
   await languageButton(dlg,'zh-Hans').click();
-  assert.equal(await original.getAttribute('href'),url);
+  assert.equal(await original.getAttribute('href'),'https://live.poshenloh.com/zh/past-contests/amc8/2023/problem/12');
+  assert.equal(await original.textContent(),'查看中英双语原题 ↗');
   assert.equal(await dlg.locator('.sb-printed-no').textContent(),'第12题');
   const bounds=await dlg.locator('.sb-head-tools').boundingBox();
   assert.ok(bounds.x>=0 && bounds.x+bounds.width<=320);

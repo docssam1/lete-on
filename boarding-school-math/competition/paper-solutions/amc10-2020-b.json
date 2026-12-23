@@ -368,7 +368,7 @@
           "check": "Explain why the count is the same no matter which five titles Harold picked."
         },
         "zh-Hans": {
-          "title": "数出恰好有两本书相同的选法",
+          "title": "数出恰有两本与哈罗德所选相同的选法",
           "steps": [
             "先固定哈罗德选的五本书。贝蒂要从这五本选两本，从其余五本选三本。",
             "选两本有 5 × 4 ÷ 2 = 10 种，选三本有 5 × 4 × 3 ÷ 6 = 10 种，共有100种符合条件的选法。",
@@ -396,7 +396,7 @@
           "title": "Use a power of 10 as denominator to locate the first digit",
           "steps": [
             "Since 20²⁰ × 5²⁰ = 100²⁰ = 10⁴⁰, the fraction equals 5²⁰/(10⁴⁰).",
-            "The integer 5²⁰ = 95367431640625 has 14 digits. Moving the decimal point 40 places left puts 40 − 14 = 26 zeros before the first digit, 9."
+            "The integer 5²⁰ = 95367431640625 has 14 digits. Moving the decimal point 40 places left puts 40 − 14 = 26 zeros before the first nonzero digit."
           ],
           "check": "Use the two bounds 10⁻²⁷ and 10⁻²⁶ to check the number of leading zeros."
         },
@@ -489,7 +489,7 @@
         "ko": {
           "title": "지운 순서를 거꾸로 따라 원래 자리 찾기",
           "steps": [
-            "m번째마다 지우면 원래 목록의 m개짜리 묶음에서 앞의 m − 1개가 남아. 남은 목록의 k번째보다 앞에 완전히 지난 묶음 수는 ⌊(k − 1)/(m − 1)⌋야. 그 수만큼 k에 더하면 지우기 전 순번이 돼.",
+            "매 m번째 숫자를 지우면 m개씩 묶었을 때 앞의 m − 1개가 남아. 남은 k번째 숫자 앞에 있는 완전한 묶음은 ⌊(k − 1)/(m − 1)⌋개야. 이 수를 k에 더하면 지우기 전 위치야.",
             "5번째, 4번째, 3번째를 지운 역순으로 돌아가면 순번은 차례로 2019 → 2523 → 3363 → 5044, 2020 → 2524 → 3365 → 5047, 2021 → 2526 → 3367 → 5050이야.",
             "원래 숫자 1, 2, 3, 4, 5가 반복되므로 세 위치의 숫자는 4, 2, 5야. 합은 11이야."
           ],
@@ -507,7 +507,7 @@
         "zh-Hans": {
           "title": "逆推删除过程，找出原来的位置",
           "steps": [
-            "每第 m 个数位删掉时，原列表每 m 个为一组，留下每组的前 m − 1 个。第 k 个留下的数字之前有 ⌊(k − 1)/(m − 1)⌋ 个完整组。把这个数加到 k 上，就得到删除前的位置。",
+            "删去第 m、2m、3m 等数位。原数列每 m 项一组，只留下前 m − 1 项。第 k 个保留项之前有 ⌊(k − 1)/(m − 1)⌋ 个完整组，加上 k 即得原位置。",
             "按 m 取5、4、3的顺序倒推，三条位置变化是 2019 → 2523 → 3363 → 5044、2020 → 2524 → 3365 → 5047 和 2021 → 2526 → 3367 → 5050。",
             "原列表按1、2、3、4、5循环，这三个位置的数字是4、2、5，和为11。"
           ],
@@ -563,7 +563,7 @@
           "title": "마주 보는 쌍 사이에 남은 사람 수 확인하기",
           "steps": [
             "마주 보는 쌍이 하나도 없으면 원을 따라 이웃끼리 짝을 지어야 해. 한 사람의 짝을 왼쪽이나 오른쪽 중에서 고르면 나머지가 정해지므로 두 가지야.",
-            "마주 보는 쌍을 하나 이상 고르면 그 쌍들의 끝점 사이에서 이웃끼리 짝을 지어야 해. 연속한 끝점 사이의 간격은 홀수여야 사이에 짝수 명이 남아. 반원 다섯 자리에서 고른 자리 사이의 간격도 이 조건을 만족해야 해.",
+            "그렇지 않으면 지름 양 끝에 선 두 사람이 짝이 된 위치를 표시해. 이웃한 표시 사이에는 사람이 짝수 명 남으므로 두 표시 사이의 걸음 수는 홀수야. 반원에 해당하는 다섯 자리마다 같은 간격이 반복돼.",
             "간격의 합이 5이므로 마주 보는 쌍의 수는 홀수야. 하나 고르면 5가지, 세 개 고르면 간격이 1, 1, 3이라 길이 3인 간격의 시작점에 따라 5가지, 다섯 개 고르면 1가지야.",
             "서로 다른 짝짓기는 2 + 5 + 5 + 1 = 13가지야."
           ],
@@ -573,7 +573,7 @@
           "title": "Check the gaps between the endpoints of opposite pairs",
           "steps": [
             "If no one pairs across the circle, use neighbours only. One person can pair to the left or right, and that fixes all the remaining pairs, giving two choices.",
-            "Otherwise mark the endpoints of the opposite pairs. Every gap between consecutive endpoints must have an even number of unmarked people, so its length in positions is odd. On the five positions of a half-circle these gaps repeat.",
+            "Mark the endpoints of diametrically opposite pairs. Each gap must leave an even number of people unmarked, so the distance between marks is odd. The gaps repeat after five positions.",
             "Their lengths sum to 5, so there are an odd number of opposite pairs. One pair gives 5 choices, three pairs give gap lengths 1, 1, 3 and hence 5 possible starts of the gap of length 3, and five pairs give 1 choice.",
             "The total is 2 + 5 + 5 + 1 = 13 pairings."
           ],
@@ -583,7 +583,7 @@
           "title": "检查相对配对的端点之间留下多少人",
           "steps": [
             "若没有人和正对面的人配对，只能和邻居配对。任取一人，他可以和左邻或右邻配对，一旦确定，其他配对随之确定，得到两种方法。",
-            "若选了相对的配对，就标出这些配对的两端。相邻端点之间必须留下偶数个人，所以从一个端点到下一个端点的步数是奇数。这些间隔每半圈五个位置重复一次。",
+            "标出直径两端配对的位置。相邻标记之间须剩下偶数个人，所以两标记之间的步数是奇数。间隔每半圈五个位置重复一次。",
             "半圈的间隔长度和是5，所以相对配对的数量是奇数。选一对有5种，选三对的间隔为1、1、3，长为3的间隔起点有5种，选五对有1种。",
             "因此共有 2 + 5 + 5 + 1 = 13 种配对。"
           ],
@@ -600,7 +600,7 @@
         "ko": {
           "title": "빨간 공과 파란 공이 두 번씩 나오는 순서 세기",
           "steps": [
-            "처음에 두 색이 한 개씩 있으므로 마지막에 각각 세 개가 되려면 두 색을 각각 두 번씩 뽑아야 해.",
+            "뽑은 공을 같은 색 공 하나와 함께 통에 돌려놓으면 그 색 공만 하나 늘어나. 처음에 색마다 하나씩 있으므로 세 개씩 만들려면 각 색을 두 번 뽑아야 해.",
             "어떤 순서든 빨간 공을 두 번 뽑을 때 분자에 들어가는 개수는 1, 2이고 파란 공도 같아. 분모는 차례로 2, 3, 4, 5이므로 각 순서의 확률은 (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30이야.",
             "네 번 중 빨간 공을 뽑을 두 번을 고르는 방법이 여섯 가지이므로 확률은 6 × 1/30 = 1/5야."
           ],
@@ -609,7 +609,7 @@
         "en": {
           "title": "Count orders with two draws of each colour",
           "steps": [
-            "There is initially one ball of each colour, so ending with three of each requires drawing each colour twice.",
+            "Return each drawn ball together with an extra ball of the same colour. Each colour starts at one, so ending with three of each takes two draws of each colour.",
             "In any such order the red draws contribute numerators 1 and 2, as do the blue draws. The denominators are 2, 3, 4 and 5. Each order therefore has probability (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30.",
             "Choose two of the four positions for red in six ways. The probability is 6 × 1/30 = 1/5."
           ],
@@ -618,7 +618,7 @@
         "zh-Hans": {
           "title": "数出两种颜色各抽到两次的顺序",
           "steps": [
-            "开始时两种颜色各有一颗，因此最后要各有三颗，就要把两种颜色各抽到两次。",
+            "把抽出的球和一个额外的同色球一起放回。开始两种颜色各有一个，要使最后各有三个，就要把每种颜色各抽到两次。",
             "无论顺序如何，抽到红球的两次，概率的分子分别是1、2。抽到蓝球也一样。分母依次为2、3、4、5，所以每一种顺序的概率为 (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30。",
             "在四次抽取中选择两次抽到红球有六种选法，因此所求概率是 6 × 1/30 = 1/5。"
           ],
@@ -654,7 +654,7 @@
           "title": "计算从52张牌中选10张的组合数",
           "steps": [
             "先选九张再添一张，可以得到同一手十张牌十次，因为十张中的任一张都可以最后添入。",
-            "设选 k 张的组合数为 Cₖ。由 C₀ = 1 开始，使用 Cₖ = Cₖ₋₁ × (53 − k) ÷ k。先添一张未选的牌，再除以重复计数的次数 k。",
+            "设选 k 张的组合数为 Cₖ。从 C₀ = 1 开始，有 Cₖ = Cₖ₋₁ × (53 − k) ÷ k。添入一张未选的牌后，每手牌被算了 k 次，所以除以 k。",
             "逐步算得 C₈ = 752538150、C₉ = 3679075400、C₁₀ = 15820024220。因此 A = 2。"
           ],
           "check": "解释最后一步为什么乘43再除以10。"
@@ -690,7 +690,7 @@
         "zh-Hans": {
           "title": "按面、棱和顶点分解长方体外增加的体积",
           "steps": [
-            "长方体体积为 d = 1 × 3 × 4 = 12。每个面外接一层厚度为 r 的长方体，底面积总和是 2(3 + 4 + 12) = 38，因此 c = 38。",
+            "长方体体积为 d = 1 × 3 × 4 = 12。从每个面向外延伸厚度为 r 的部分，底面积总和为 2(3 + 4 + 12) = 38，因此 c = 38。",
             "每条棱外接一个四分之一圆柱，半径为 r。棱长总和为 4(1 + 3 + 4) = 32，所以 b = (π/4) × 32 = 8π。",
             "每个顶点外有半径为 r 的八分之一球体，八部分合成一个完整的球。因此 a = 4π/3。",
             "代入得 bc ÷ ad = (8π × 38)/(4π × 4) = 19。"
@@ -857,7 +857,7 @@
         "ko": {
           "title": "3이 들어가는 위치와 2의 지수 배분 세기",
           "steps": [
-            "96 = 3 × 2⁵이므로 소인수 3은 인수 하나에만 들어가. 인수가 k개라면 그 인수의 위치가 k가지야.",
+            "96 = 3 × 2⁵이므로 3을 소인수로 포함한 인수는 하나야. 인수 순서가 다르면 다른 경우로 세므로, 인수가 k개일 때 이 인수가 들어갈 자리는 k가지야.",
             "나머지 k − 1개는 1보다 커야 하므로 모두 2를 하나 이상 받아야 해. 먼저 하나씩 주고 남은 6 − k개의 2를 k곳에 나눠 줘. 여기서는 어떤 곳에 0개를 주어도 돼.",
             "별 6 − k개와 칸막이 k − 1개를 배열하면 다섯 자리에서 칸막이 자리를 고르는 것과 같아. 따라서 k별 경우의 수는 k × C(5, k − 1)이야.",
             "k = 1부터 6까지 더하면 1 + 10 + 30 + 40 + 25 + 6 = 112야."
@@ -867,7 +867,7 @@
         "en": {
           "title": "Choose the factor containing 3, then distribute the powers of 2",
           "steps": [
-            "Since 96 = 3 × 2⁵, exactly one factor contains the prime 3. For k factors, choose its position in k ways.",
+            "Since 96 = 3 × 2⁵, exactly one factor contains the prime 3. Order matters, so for k factors there are k choices for its position.",
             "Every other factor needs at least one 2 to exceed 1. Give each of those k − 1 factors one 2, then distribute the remaining 6 − k copies of 2 across all k positions, allowing zero in any position.",
             "Represent this distribution by 6 − k stars and k − 1 bars. There are five symbols, so choose the bar positions in C(5, k − 1) ways. The count is k × C(5, k − 1).",
             "Adding over k = 1 through 6 gives 1 + 10 + 30 + 40 + 25 + 6 = 112."
@@ -877,7 +877,7 @@
         "zh-Hans": {
           "title": "先选含3的因数的位置，再分配因数2",
           "steps": [
-            "因为 96 = 3 × 2⁵，恰有一个因数含质因数3。若乘积中有 k 个因数，这个因数的位置有 k 种选法。",
+            "96 = 3 × 2⁵，所以恰有一个因数含质因数3。因数顺序不同视为不同分法，因此有 k 个因数时，这个因数的位置有 k 种选择。",
             "其他 k − 1 个因数必须大于1，因此各自先分到一个2。把剩下的 6 − k 个2分给全部 k 个位置，每处可以分到0个。",
             "用 6 − k 个星号和 k − 1 个隔板表示分配。共有五个符号，从中选隔板的位置有 C(5, k − 1) 种，所以计数是 k × C(5, k − 1)。",
             "把 k 从1到6的情况相加，得到 1 + 10 + 30 + 40 + 25 + 6 = 112。"

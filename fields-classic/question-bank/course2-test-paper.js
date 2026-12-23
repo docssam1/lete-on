@@ -1,5 +1,6 @@
 import { COURSE2_TESTS } from "./course2-test-originals/index.js?v=20261124d";
 import { COURSE3_TESTS } from "./course3-test-originals/index.js?v=20261124d";
+import { COURSE4_TESTS } from "./course4-test-originals/index.js?v=20261207m";
 import { mathText } from "./math-markup.js?v=20261129j";
 
 // 2과정 권별 테스트 시험지 보기·인쇄 — 원장 2026-11-14 「G4 테스트는 다시 만들어」.
@@ -11,10 +12,10 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&
 const params = new URLSearchParams(location.search);
 const book = String(params.get("book") || "").toLowerCase();
 // 3과정도 같은 화면(?course=3&book=a1, 원장 2026-11-15 「다른 과정 권별은 폴더에 있잖아」) — 파일은 course3-test-originals/, 정답 bookId course-03-<권>
-const course = params.get("course") === "3" ? 3 : 2;
+const course = params.get("course") === "4" ? 4 : params.get("course") === "3" ? 3 : 2;
 // 뒤로 = 사고력 문제은행의 그 과정 탭(원장 2026-11-16 「2과정은 사고력 안에 있어야지」)
 document.querySelector(".ut-back")?.setAttribute("href", `./similar.html?course=${course}`);
-const TESTS = course === 3 ? COURSE3_TESTS : COURSE2_TESTS;
+const TESTS = course === 4 ? COURSE4_TESTS : course === 3 ? COURSE3_TESTS : COURSE2_TESTS;
 const tag = TESTS[book] || (params.get("preview") === "1" && /^[ag][1-5]$/.test(book) ? String(Date.now()) : "");
 const original = tag ? await import(`./course${course}-test-originals/${book}.js?v=${tag}`).catch((error) => { console.error(error); return null; }) : null;
 
@@ -39,7 +40,7 @@ function pagesMarkup() {
 // ── 답안 확인 · 채점(○✕는 이 기기에만 기억)
 const ANSWER_API = "https://fgahqumaldheqettmvqg.supabase.co/functions/v1/unit-test-answers";
 const student = params.get("student") || "DEMO";
-const storageKey = course === 3 ? `fields-classic-course3-test:${student}:${book}` : `fields-classic-course2-test:${student}:${book}`;
+const storageKey = course === 4 ? `fields-classic-course4-test:${student}:${book}` : course === 3 ? `fields-classic-course3-test:${student}:${book}` : `fields-classic-course2-test:${student}:${book}`;
 const load = () => { try { return JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; } catch { return {}; } };
 const sheet = load();
 const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(sheet)); } catch { /* 저장 안 되는 기기 */ } };

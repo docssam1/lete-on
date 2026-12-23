@@ -197,7 +197,7 @@
           "steps": [
             "A translation parallel to ℓ by one period between successive upper squares maps the whole pattern onto itself.",
             "The midpoint between the base midpoints of a nearest upper and lower square lies on ℓ. A half turn about it exchanges the squares and also matches the attached segments.",
-            "Reflection across ℓ switches above and below but preserves left and right. Reflection in a perpendicular line reverses left and right but preserves above and below. Neither matches the attachment directions, so two types work."
+            "Reflection in ℓ swaps above and below but keeps left and right. A perpendicular reflection swaps left and right but keeps above and below. Neither matches the attached segments, so only two types work."
           ],
           "check": "Mark a segment attached to an upper square and track where each motion carries it."
         },
@@ -502,7 +502,7 @@
           "title": "로그의 제곱근을 짝수로 놓고 정수 조건 적용하기",
           "steps": [
             "u = √(log a), v = √(log b)라고 두면 나머지 두 항은 u²/2, v²/2야. 네 항이 양의 정수이므로 u와 v는 양의 짝수야.",
-            "주어진 식에 2를 곱하고 양쪽에 2를 더하면 (u + 1)² + (v + 1)² = 202야. 두 양의 홀수 중 작은 쪽은 √101 이하이므로 후보가 3, 5, 7, 9야.",
+            "식의 양변을 2배 하고 2를 더하면 (u + 1)² + (v + 1)² = 202야. u와 v가 양의 짝수라 제곱한 두 수는 3 이상의 홀수야. 더 작은 수는 √101 이하이므로 3, 5, 7, 9를 확인해.",
             "202에서 후보의 제곱을 빼면 193, 177, 153, 121이야. 제곱수는 121 = 11²뿐이므로 u, v는 8과 10이야.",
             "log(ab) = u² + v² = 64 + 100 = 164이므로 ab = 10¹⁶⁴야."
           ],
@@ -512,7 +512,7 @@
           "title": "Turn the integer conditions into a sum of two odd squares",
           "steps": [
             "Let u = √(log a) and v = √(log b). The remaining terms are u²/2 and v²/2, so u and v must be positive even integers.",
-            "Doubling the equation and adding two gives (u + 1)² + (v + 1)² = 202. The smaller of these two positive odd bases is at most √101, leaving 3, 5, 7 and 9.",
+            "Doubling and adding 2 gives (u + 1)² + (v + 1)² = 202. Both bases are odd and at least 3 because u and v are positive even integers. The smaller is at most √101, so try 3, 5, 7 and 9.",
             "Subtracting their squares from 202 gives 193, 177, 153 and 121. Only 121 is a square, so u and v are 8 and 10 in some order.",
             "Thus log(ab) = u² + v² = 164, so ab = 10¹⁶⁴."
           ],
@@ -522,7 +522,7 @@
           "title": "将整数条件转化为两个奇数的平方和",
           "steps": [
             "令 u = √(log a)、v = √(log b)。另外两项为 u²/2 和 v²/2，四项均为正整数，因此 u 和 v 都是正偶数。",
-            "原式乘2再加2得 (u + 1)² + (v + 1)² = 202。两个正奇数中较小者不超过 √101，只可能是3、5、7、9。",
+            "等式两边乘2再加2，得 (u + 1)² + (v + 1)² = 202。u 和 v 是正偶数，所以两个平方底数都是至少为3的奇数。较小者不超过 √101，只须检查3、5、7、9。",
             "由202依次减去各候选的平方，得193、177、153、121。只有 121 = 11² 是平方数，所以 u、v 是8和10。",
             "于是 log(ab) = u² + v² = 164，所以 ab = 10¹⁶⁴。"
           ],
@@ -576,7 +576,7 @@
           "steps": [
             "다항식의 근 r은 r³ = 5r² − 8r + 13을 만족해.",
             "k ≥ 2에서 양변에 r의 k − 2제곱을 곱하면 r의 k + 1제곱은 5r의 k제곱에서 8r의 k − 1제곱을 빼고 13r의 k − 2제곱을 더한 값이야.",
-            "세 근에 대해 더하면 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂가 돼. 계수의 합은 5 − 8 + 13 = 10이야."
+            "세 근에 대한 식을 더하면 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂야. 문제에서 제시한 점화식과 비교하면 a = 5, b = −8, c = 13이므로 a + b + c = 10이야."
           ],
           "check": "처음 세 항을 점화식에 넣어 s₃를 구해 봐."
         },
@@ -585,7 +585,7 @@
           "steps": [
             "Each root r satisfies r³ = 5r² − 8r + 13.",
             "For k ≥ 2, multiply this relation by the (k − 2)nd power of r. The powers on the right now have exponents k, k − 1 and k − 2.",
-            "Summing over the three roots gives sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂. The coefficients add to 5 − 8 + 13 = 10."
+            "Summing over the roots gives sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂. In the recurrence asked for, a = 5, b = −8 and c = 13. Their sum is 10."
           ],
           "check": "Use the first three supplied sums to find s₃."
         },
@@ -594,7 +594,7 @@
           "steps": [
             "每个根 r 都满足 r³ = 5r² − 8r + 13。",
             "当 k ≥ 2 时，两边乘以 r 的 k − 2 次幂，右边三个幂的指数依次变成 k、k − 1、k − 2。",
-            "对三个根分别写式并相加，得到 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂。系数和为 5 − 8 + 13 = 10。"
+            "对三个根求和，得 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂。与题目给出的递推式比较，a = 5、b = −8、c = 13，所以 a + b + c = 10。"
           ],
           "check": "用题目给出的前三项求 s₃。"
         }
@@ -840,7 +840,7 @@
           "steps": [
             "For prime n, the numerator (n² − 1)! contains n − 1 factors of n, while the denominator contains n. For n = 4, the powers of 2 have exponents 7 + 3 + 1 = 11 and 12 respectively, so this case also fails.",
             "The factorial (n²)! divided by the (n + 1)st power of n! counts partitions of n² distinct objects into n unordered groups of size n. The desired expression is this integer multiplied by ((n − 1)!)/n.",
-            "A composite n > 4 is either a product ab of distinct factors greater than one, or the square of an odd prime p. The factors a and b occur in (n − 1)! in the first case, and p and 2p occur there in the second. Thus n divides (n − 1)! in both cases.",
+            "For composite n > 4, distinct factors a and b occur in (n − 1)!. If no such factors exist, n is an odd prime square p². Then p and 2p both occur in (n − 1)!. Either way n divides (n − 1)!.",
             "The expression is also 1 at n = 1. Exclude the 15 primes up to 50 and the number 4, leaving 50 − 16 = 34."
           ],
           "check": "Verify the factorial divisibility at n = 9 using the factors 3 and 6."

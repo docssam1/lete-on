@@ -27,8 +27,10 @@ withServer(async base => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
-  await page.goto(base, { waitUntil: "load" });
-  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && (window.HSE_SILRYEOK_41_DATA || window.HSE_SILRYEOK_DATA) && document.querySelector("#typeList .tree-type"));
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 90000 });
+  // 유형 행(.tree-type)은 단원을 펼친 뒤에만 생긴다. 첫 렌더의 접힌 상태에서
+  // 준비 조건으로 기다리면 데이터가 모두 로드돼도 영원히 나타나지 않는다.
+  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && (window.HSE_SILRYEOK_41_DATA || window.HSE_SILRYEOK_DATA) && document.querySelector("#typeList .tree-unit"), { timeout: 90000 });
 
   const model = await page.evaluate(() => {
     const G = window.HSE_GENERATORS, datasets = [window.HSE_SILRYEOK_41_DATA, ...(window.HSE_SILRYEOK_DATA || [])].filter(Boolean), curriculum = window.HSE_CURRICULUM;
@@ -36,17 +38,36 @@ withServer(async base => {
     const ids = all.map(x => x.t.id);
     const byId = new Map(all.map(x => [x.t.id, x.t]));
     const silUnits = curriculum.semesters.flatMap(s => s.units.filter(u => u.book === "silryeok").map(u => ({ semester: s.id, id: u.id })));
-    const dataTypes = datasets.flatMap(data => data.units.flatMap(u => u.subunits.flatMap(g => g.types)));
+    const dataEntries = datasets.flatMap(data => data.units.flatMap(u => u.subunits.flatMap(g => g.types.map(type => ({ data, type })))));
+    const dataTypes = dataEntries.map(entry => entry.type);
     const dataSemesters = datasets.map(data => data.semesterId);
     const sil = all.filter(x => x.u.book === "silryeok").map(x => x.t);
+    const dataIds = new Set(dataTypes.map(type => type.id));
+    const runtimePractice = sil.filter(type => !dataIds.has(type.id));
     const strip = html => { const d = document.createElement("div"); d.innerHTML = String(html ?? ""); return d.textContent.replace(/\s+/g, " ").trim(); };
-    const copy = [], locked = [], pooled = [], problems = [];
+    const copy = [], locked = [], pooled = [], practice = [], problems = [];
     for (const type of sil) {
       if (type.book !== "silryeok") problems.push(`${type.id}: book`);
       if (type.reviewLocked) {
         locked.push(type.id);
         if (G.generatorKey(type)) problems.push(`${type.id}: locked type has a generator key`);
         if (G.generate(type, 3, 0, 1, 0)) problems.push(`${type.id}: locked type generated`);
+        continue;
+      }
+      if (!dataIds.has(type.id)) {
+        practice.push(type.id);
+        if (!/^4-1s-u[1-4]-practice-\d+-original$/.test(type.id) || type.sourceSection !== "practice" || type.sourceVerified !== true || type.generationMode !== "fixed-verified-pool") {
+          problems.push(`${type.id}: unsupported runtime practice type`);
+          continue;
+        }
+        if (!Number.isInteger(type.verifiedVariantCount) || type.verifiedVariantCount < 1) problems.push(`${type.id}: invalid verified variant count`);
+        if (!G.generatorKey(type) || G.generatorKey(type) !== type.generatorKey) problems.push(`${type.id}: runtime practice generator key`);
+        for (let variant = 0; variant < (type.verifiedVariantCount || 0); variant++) {
+          const q = G.generate(type, 3, 0, 5, variant), x = Array.isArray(q) ? q[0] : q;
+          if (!x || !strip(x.prompt) || !strip(x.answer) || !strip(x.solution)) { problems.push(`${type.id}/v${variant}: empty`); continue; }
+          if (/undefined|NaN|\$\{|\[object/.test(strip(x.prompt) + strip(x.answer) + strip(x.solution))) problems.push(`${type.id}/v${variant}: broken text`);
+          if (x.sourceExact !== (variant === 0)) problems.push(`${type.id}/v${variant}: sourceExact`);
+        }
         continue;
       }
       if (type.silryeokPoolKey) {
@@ -92,32 +113,42 @@ withServer(async base => {
     }
     return {
       duplicateIds: ids.length - new Set(ids).size, silUnits, dataSemesters, dataTypes: dataTypes.length, silTypes: sil.length,
-      dataCopy: dataTypes.filter(t => t.copyOfTypeId).length, copy: copy.length, locked: locked.length, pooled: pooled.length,
-      on41: { total: sil.filter(t => t.id.startsWith("4-1s-")).length, ready: [...copy, ...pooled].filter(id => id.startsWith("4-1s-")).length, locked: locked.filter(id => id.startsWith("4-1s-")).length }, problems: problems.slice(0, 20), problemCount: problems.length,
-      simhwa41: all.filter(x => x.s.id === "4-1" && x.u.book !== "silryeok" && x.t.sourceItemId).length
+      dataCopy: dataEntries.filter(entry => entry.type.copyOfTypeId && (entry.data.semesterId !== "6-2" || entry.type.copyVerified === true)).length,
+      copyCandidatesPending: dataEntries.filter(entry => entry.data.semesterId === "6-2" && entry.type.copyOfTypeId && entry.type.copyVerified !== true).length,
+      copy: copy.length, locked: locked.length, pooled: pooled.length, practice: practice.length,
+      runtimePractice: runtimePractice.length, invalidRuntimePractice: runtimePractice.filter(type => {
+        const checked41 = /^4-1s-u[1-4]-practice-\d+-original$/.test(type.id) && type.sourceSection === "practice" && type.sourceVerified === true && type.generationMode === "fixed-verified-pool";
+        const pending62 = /^6-2s-u[1-6]-practice-\d+-original$/.test(type.id) && type.sourceSection === "practice" && type.sourceVerified === false && type.reviewLocked === true && type.generationMode === "review-locked" && Boolean(type.reviewReason);
+        return !checked41 && !pending62;
+      }).map(type => type.id),
+      on41: { total: sil.filter(t => t.id.startsWith("4-1s-")).length, ready: [...copy, ...pooled, ...practice].filter(id => id.startsWith("4-1s-")).length, locked: locked.filter(id => id.startsWith("4-1s-")).length }, problems: problems.slice(0, 20), problemCount: problems.length,
+      simhwa41: all.filter(x => x.s.id === "4-1" && !x.u.book && x.t.sourceItemId).length
     };
   });
   assert.equal(model.duplicateIds, 0, "type ids must be unique");
   assert(model.silUnits.length >= 1 && model.silUnits.every(u => model.dataSemesters.includes(u.semester)), "실력 단원은 실력 데이터가 있는 학기에만 있다");
-  assert.equal(model.silTypes, model.dataTypes, "화면 실력 유형 수 = 데이터 유형 수");
+  assert.equal(model.silTypes, model.dataTypes + model.runtimePractice, "실력 화면 유형 수 = 실력 데이터 파일 + 원문 확인학습 런타임 유형");
+  assert.deepEqual(model.invalidRuntimePractice, [], "런타임 확인학습은 검증된 4-1 문항 또는 잠금 상태의 6-2 원문 색인이어야 한다");
   assert.equal(model.copy, model.dataCopy, "데이터에서 복사로 표시한 유형은 모두 생성 가능해야 한다");
-  assert.equal(model.copy + model.pooled + model.locked, model.silTypes);
+  assert.equal(model.copy + model.pooled + model.practice + model.locked, model.silTypes);
   assert.equal(model.simhwa41, 329, "심화 4-1 원문 유형 329개는 그대로");
   assert.deepEqual(model.problems, [], `${model.problemCount} problems`);
 
   // 화면: 교재 고르기와 목록
-  const ui = await page.evaluate(() => ({ bookHidden: document.getElementById("bookFilter").hidden, simhwaRows: document.querySelectorAll("#typeList .tree-type").length, simhwaLabels: [...document.querySelectorAll("#difficultyFilter button")].map(b => b.textContent) }));
+  const ui = await page.evaluate(() => ({ bookHidden: document.getElementById("bookFilter").hidden, simhwaRows: document.querySelectorAll("#typeList .tree-type").length, difficultyOptions: [...document.querySelectorAll("#compositionDifficulty option")].map(option => option.textContent) }));
   assert.equal(ui.bookHidden, false, "4-1에서는 교재 고르기가 보인다");
-  assert.deepEqual(ui.simhwaLabels, ["심화 쉬움", "심화 기준", "심화 어려움"]);
+  assert.deepEqual(ui.difficultyOptions, ["더 쉽게", "그대로", "더 어렵게"]);
   await page.click('#bookFilter [data-book="silryeok"]');
   await page.waitForTimeout(300);
+  for (const toggle of await page.locator("#typeList .tree-unit-toggle").all()) await toggle.click();
   const sil = await page.evaluate(() => {
     const rows = [...document.querySelectorAll("#typeList .tree-type")];
     return {
       rows: rows.length, ids: rows.map(r => r.dataset.previewTypeId),
       readyBoxes: rows.filter(r => !r.querySelector("input[data-type-id]").disabled).length,
       pending: rows.filter(r => r.querySelector(".tree-type-state").textContent === "검수 대기").length,
-      labels: [...document.querySelectorAll("#difficultyFilter button")].map(b => b.textContent),
+      difficultyOptions: [...document.querySelectorAll("#compositionDifficulty option")].map(option => option.textContent),
+      typeBands: [...new Set([...document.querySelectorAll("#typeList .difficulty-band")].map(element => element.textContent))],
       units: [...document.querySelectorAll("#unitFilter option")].slice(1).map(o => o.value)
     };
   });
@@ -126,24 +157,39 @@ withServer(async base => {
   assert(sil.units.every(id => id.startsWith("4-1s-")), "대단원 목록도 4-1 실력 단원만");
   assert.equal(sil.readyBoxes, model.on41.ready);
   assert.equal(sil.pending, model.on41.locked);
-  assert.deepEqual(sil.labels, ["실력 쉬움", "실력 기준", "실력 어려움"]);
+  assert.deepEqual(sil.difficultyOptions, ["더 쉽게", "그대로", "더 어렵게"]);
+  assert.deepEqual(sil.typeBands, ["실력 교재"]);
   await page.evaluate(() => document.querySelector("#typeList input.tree-group-check").click());
   await page.click("#generateButton");
   await page.locator("#worksheet:not([hidden])").waitFor({ state: "visible" });
   const sheet = await page.evaluate(() => ({ meta: document.getElementById("worksheetMeta").textContent, items: document.querySelectorAll("#problemView .question-item").length, broken: [...document.querySelectorAll("#problemView .question-item")].filter(e => /undefined|NaN|\$\{/.test(e.innerText)).length }));
-  assert.match(sheet.meta, /^실력 문제은행 · 실력 기준 · \d+문항/);
+  assert.match(sheet.meta, /^실력 문제은행 · 유사문제 난이도 그대로 · \d+문항/);
   assert(sheet.items > 0 && sheet.broken === 0);
-  // 다른 학기: 교재 고르기 숨김, 심화로 돌아감
+  // 6-2에도 실력이 연결되었으므로 교재 선택과 해당 학기 유형만 확인한다.
   await page.click("#backButton");
-  // 실력 교재는 4-1~6-1까지 만든다. 실력이 없는 학기로 6-2를 본다.
   await page.click('#gradeFilter [data-grade="6"]');
   await page.click('#termFilter [data-term="2"]');
   await page.waitForTimeout(300);
-  const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, firstLabel: document.querySelector("#difficultyFilter button").textContent, rows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => /^\d-\ds-/.test(r.dataset.previewTypeId)).length }));
-  assert.equal(other.hidden, true, "실력 교재가 없는 학기에서는 숨김");
-  assert.equal(other.firstLabel, "심화 쉬움");
-  assert.equal(other.rows, 0);
+  const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, difficultyOptions: [...document.querySelectorAll("#compositionDifficulty option")].map(option => option.textContent) }));
+  assert.equal(other.hidden, false, "6-2에는 실력 교재 선택이 보인다");
+  assert.deepEqual(other.difficultyOptions, ["더 쉽게", "그대로", "더 어렵게"]);
+  await page.click('#bookFilter [data-book="silryeok"]');
+  await page.waitForTimeout(300);
+  for (const toggle of await page.locator("#typeList .tree-unit-toggle").all()) await toggle.click();
+  const sil62 = await page.evaluate(() => ({
+    difficultyOptions: [...document.querySelectorAll("#compositionDifficulty option")].map(option => option.textContent),
+    typeBands: [...new Set([...document.querySelectorAll("#typeList .difficulty-band")].map(element => element.textContent))],
+    units: [...document.querySelectorAll("#unitFilter option")].slice(1).map(o => o.value),
+    rows: [...document.querySelectorAll("#typeList .tree-type")].map(r => r.dataset.previewTypeId),
+    practiceRows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => /^6-2s-u[1-6]-practice-\d+-original$/.test(r.dataset.previewTypeId)).length
+  }));
+  assert.deepEqual(sil62.difficultyOptions, ["더 쉽게", "그대로", "더 어렵게"]);
+  assert.deepEqual(sil62.typeBands, ["실력 교재"]);
+  assert(sil62.units.length > 0 && sil62.units.every(id => id.startsWith("6-2s-")), "6-2 실력 단원만 표시");
+  assert(sil62.rows.length > 0 && sil62.rows.every(id => id.startsWith("6-2s-")), "6-2 실력 유형만 표시");
+  assert.equal(sil62.rows.length, 934, "6-2 실력 본문과 확인학습 전체 유형 수");
+  assert.equal(sil62.practiceRows, 581, "6-2 실력 확인학습 문항 수");
   assert.deepEqual(errors, []);
-  console.log(`4-1 실력 교재 감사 통과: 실력 유형 ${model.silTypes}개(심화 복사 ${model.copy} · 실력 검증 3문항 ${model.pooled} · 검수 대기 ${model.locked}) · 복사 유형 세 난이도 × 시드 2 위임 일치 · 교재 고르기·문제지 머리글 확인`);
+  console.log(`4-1 실력 교재 감사 통과: 실력 유형 ${model.silTypes}개(심화 복사 ${model.copy} · 실력 검증 풀 ${model.pooled} · 런타임 확인학습 ${model.practice} · 검수 대기 ${model.locked}) · 복사 유형 세 난이도 × 시드 2 위임 일치 · 교재 고르기·문제지 머리글 확인`);
   } finally { await browser.close(); }
 }).catch(error => { console.error(error); process.exitCode = 1; });

@@ -74,9 +74,10 @@ function svgCheck(q, svg, layer) {
 
 function promptCheck(q, p) {
   assert.equal(p.promptText, q.promptText);
-  assert(p.prompt.includes(q.learnerConditions));
+  // 2026-12-16: 원본 문장대로 원문 수준(level 1)은 (1)(2)로 나누지 않고 한 문장으로 잇는다.
+  assert(q.level===1 ? p.prompt.includes("규칙에 따라 쌓기나무를 쌓을 때,") : p.prompt.includes(q.learnerConditions));
   assert(p.prompt.includes(q.promptText.split(/(?=\([123]\))/).join("<br>")));
-  assert.equal((p.prompt.match(/<br>/g) || []).length, q.level === 0 ? 0 : q.level === 1 ? 2 : 3);
+  assert.equal((p.prompt.match(/<br>/g) || []).length, q.level === 0 ? 0 : q.level === 1 ? 0 : 3);
   assert.equal((p.prompt.match(/<button\b/g) || []).length, 1);
   assert.equal((p.prompt.match(/<img\b/g) || []).length, 1);
   const image = attributes(p.prompt.match(/<img\b[^>]*>/)[0]);
@@ -114,7 +115,7 @@ function equationCheck(q) {
 }
 
 assert.equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "source-6-2-t-pattern-example2-contracts.js"))).digest("hex"),
-  "1bb69effd597e5feb791d135ca684fd200e43a08d2b6be2cae6bbf961286ca08");
+  "d2ba1c2ab5a8caac59858a6e351a3a4acfd5384657215f3371ceb5e4697dba22");
 assert.equal(prefix.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
 assert.equal(prefix.readUInt32BE(16), 1600); assert.equal(prefix.readUInt32BE(20), 523);
 assert.deepEqual(contracts.sourceItemIds, [id]);
@@ -190,9 +191,9 @@ const unbrokenText = { HSE_SOURCE_GRADE6_T_PATTERN_EXAMPLE2_CONTRACTS: { ...cont
 vm.runInNewContext(presentationCode, unbrokenText);
 for (const level of [1, 2]) {
   const prompt = unbrokenText.HSE_SOURCE_GRADE6_T_PATTERN_EXAMPLE2_PRESENTATION.render(id, 0, level).prompt;
-  assert.equal((prompt.match(/<br>/g) || []).length, level + 1);
-  for (let part = 1; part <= level + 1; part++) assert(prompt.includes(`<br>(${part})`));
-  assert(prompt.includes(contracts.learnerConditions));
+  assert.equal((prompt.match(/<br>/g) || []).length, level === 1 ? 0 : level + 1);
+  if (level !== 1) for (let part = 1; part <= level + 1; part++) assert(prompt.includes(`<br>(${part})`));
+  assert(level === 1 ? prompt.includes("규칙에 따라 쌓기나무를 쌓을 때,") : prompt.includes(contracts.learnerConditions));
 }
 
 const badContracts = [

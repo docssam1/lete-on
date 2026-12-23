@@ -16,8 +16,8 @@
     "schemaVersion", "attemptId", "blueprintId", "blueprintVersion", "learnerId", "schoolId",
     "policyId", "policyVersion", "completedAt", "automaticResults", "teacherReviews"
   ]);
-  const RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType"]);
-  const TEACHER_RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType", "scoringReview"]);
+  const RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType", "omitted"]);
+  const TEACHER_RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType", "scoringReview", "omitted"]);
   const REVIEW_FIELDS = Object.freeze(["reviewId", "reviewerId", "reviewedAt", "attemptId", "itemId"]);
   const FORBIDDEN_KEYS = new Set([
     "answer", "answerkey", "correctanswer", "correctoption", "solution", "rubric", "response", "studentresponse",
@@ -85,14 +85,6 @@
     const normalized = value.includes(".") ? value : value.replace("Z", ".000Z");
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString() !== normalized) fail(`${label} is invalid`);
   }
-  function validatePoints(result, item, label) {
-    if (typeof result.awardedPoints !== "number" || !Number.isFinite(result.awardedPoints) || result.awardedPoints < 0 || result.awardedPoints > item.maxPoints) {
-      fail(`${label}.awardedPoints is outside the item range`);
-    }
-    if (result.awardedPoints === item.maxPoints) {
-      if (result.errorType != null) fail(`${label}.errorType must be empty for full credit`);
-    } else if (!engine.ERROR_TYPES.includes(result.errorType)) fail(`${label}.errorType is required for lost points`);
-  }
   function validateDraftMetadata(blueprint, draft) {
     engine.validateBlueprint(blueprint);
     if (blueprint.purpose !== "unit-screener") fail("scoring readiness requires a unit-screener blueprint");
@@ -126,7 +118,7 @@
       const item = automaticById.get(result.itemId);
       if (!item || automaticIds.has(result.itemId)) fail(`${label}.itemId is invalid or duplicated`);
       automaticIds.add(result.itemId);
-      validatePoints(result, item, label);
+      engine.validateResultPoints(result, item, label, true);
     });
     if (automaticIds.size !== automaticById.size) fail("unit-screener scoring draft automatic results are incomplete");
 
@@ -139,7 +131,7 @@
       const item = teacherById.get(result.itemId);
       if (!item || reviewedItemIds.has(result.itemId)) fail(`${label}.itemId is invalid or duplicated`);
       reviewedItemIds.add(result.itemId);
-      validatePoints(result, item, label);
+      engine.validateResultPoints(result, item, label, true);
       knownFields(result.scoringReview, REVIEW_FIELDS, `${label}.scoringReview`);
       requireText(result.scoringReview.reviewId, `${label}.scoringReview.reviewId`, /^grd-bdg-[a-z0-9]{16}$/);
       requireText(result.scoringReview.reviewerId, `${label}.scoringReview.reviewerId`, /^gmt-[a-z0-9]{16}$/);
@@ -223,6 +215,7 @@
       itemResults: Object.freeze(blueprint.items.map(function (item) {
         const result = resultById.get(item.itemId);
         const projected = { itemId: result.itemId, awardedPoints: result.awardedPoints };
+        if (result.omitted === true) projected.omitted = true;
         if (result.errorType != null) projected.errorType = result.errorType;
         if (result.scoringReview) projected.scoringReview = Object.freeze(Object.assign({}, result.scoringReview));
         return Object.freeze(projected);

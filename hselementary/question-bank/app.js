@@ -2,9 +2,10 @@
   const curriculum = window.HSE_CURRICULUM;
   const generatorApi = window.HSE_GENERATORS;
   const mathNotation = window.HSE_MATH_NOTATION;
+  const mathRender = window.HSE_MATH_RENDER;
   const identityApi = window.HSE_IDENTITY;
   const bankAccess = window.HSE_BANK_ACCESS;
-  if (!curriculum || !generatorApi || !mathNotation || !identityApi || !bankAccess) throw new Error("초등 문제은행 데이터를 불러오지 못했습니다.");
+  if (!curriculum || !generatorApi || !mathNotation || !mathRender || !identityApi || !bankAccess) throw new Error("초등 문제은행 데이터를 불러오지 못했습니다.");
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -31,6 +32,11 @@
     const shortLabel = label.replace(/ · (?:확인학습 )?원문(?: [^·]*)?$/, "");
     return `${shortLabel} · 유사문항`;
   }
+  function worksheetQuestionLabel(type, question) {
+    const label = shownQuestionLabel(type, question);
+    return question.compositionRole === "original" ? `원본 문제 · ${label}`
+      : question.compositionRole === "similar" ? `유사문제 · ${label}` : label;
+  }
 
   // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
   const BOOK_NAMES = { simwha: "심화", silryeok: "실력", ilpum: "일품" };
@@ -38,82 +44,7 @@
     ? `${BOOK_NAMES[type.book]} 교재`
     : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
 
-  function renderMathNotation(markup) {
-    const template = document.createElement("template");
-    template.innerHTML = String(markup ?? "");
-    function appendMathTokens(target, tokens) {
-      tokens.forEach(token => {
-        if (token.type === "text") {
-          target.append(token.value);
-        } else if (token.type === "fraction") {
-          const fraction = document.createElement("span");
-          fraction.className = "math-fraction";
-          fraction.setAttribute("role", "img");
-          fraction.setAttribute("aria-label", mathNotation.fractionAria(token));
-          const numerator = document.createElement("span");
-          const denominator = document.createElement("span");
-          appendMathTokens(numerator, token.numerator);
-          appendMathTokens(denominator, token.denominator);
-          fraction.append(numerator, denominator);
-          target.append(fraction);
-        } else if (token.type === "mixed") {
-          const mixed = document.createElement("span");
-          mixed.className = "math-mixed-number";
-          mixed.setAttribute("role", "img");
-          mixed.setAttribute("aria-label", mathNotation.mixedAria(token));
-          const whole = document.createElement("span");
-          whole.textContent = token.whole;
-          mixed.append(whole);
-          appendMathTokens(mixed, [token.fraction]);
-          target.append(mixed);
-        } else {
-          const unit = document.createElement("span");
-          unit.className = "math-unit";
-          unit.setAttribute("aria-label", `${token.base} ${token.power === "2" ? "제곱" : "세제곱"}`);
-          unit.append(token.base);
-          const power = document.createElement("sup");
-          power.textContent = token.power;
-          unit.append(power);
-          target.append(unit);
-        }
-      });
-    }
-
-    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-    textNodes.forEach(node => {
-      const parent = node.parentElement;
-      if (parent?.closest("svg, script, style, code, .math-fraction, .math-unit, [data-math-raw]")) return;
-      const tokens = mathNotation.tokenize(node.nodeValue);
-      if (tokens.length === 1 && tokens[0].type === "text" && tokens[0].value === node.nodeValue) return;
-      const fragment = document.createDocumentFragment();
-      appendMathTokens(fragment, tokens);
-      node.replaceWith(fragment);
-    });
-
-    template.content.querySelectorAll("svg text").forEach(text => {
-      if (text.children.length) return;
-      const normalized = mathNotation.normalizeMathText(text.textContent).replace(/(km|cm|mm|m)\^([23])/g, "$1$2");
-      const matches = [...normalized.matchAll(/(km|cm|mm|m)([²³]|[23])(?!\d)/g)];
-      if (!matches.length) return;
-      const fragment = document.createDocumentFragment();
-      let cursor = 0;
-      matches.forEach(match => {
-        fragment.append(normalized.slice(cursor, match.index), match[1]);
-        const power = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-        power.setAttribute("baseline-shift", "super");
-        power.setAttribute("font-size", "70%");
-        power.textContent = match[2] === "²" || match[2] === "2" ? "2" : "3";
-        fragment.append(power);
-        cursor = match.index + match[0].length;
-      });
-      fragment.append(normalized.slice(cursor));
-      text.replaceChildren(fragment);
-    });
-    return template.innerHTML;
-  }
+  const renderMathNotation = markup => window.HSE_MATH_RENDER.render(markup);
 
   const types = curriculum.semesters.flatMap(semester => semester.units.flatMap(unit => unit.subunits.flatMap(subunit => subunit.types.map(type => ({
     ...type,
@@ -132,6 +63,32 @@
     generator: generatorApi.generatorKey({ ...type, semesterId: semester.id, unitId: unit.id, unitName: unit.name })
   })))));
   const typeById = new Map(types.map(type => [type.id, type]));
+  const difficultySupportCache = new Map();
+  const difficultyProbeSeeds = [20261210, 20261211, 20261212];
+  function questionContentDiffers(left, right) {
+    if (!left?.prompt || !right?.prompt) return false;
+    return ["prompt", "answer", "solution", "answerVisual"].some(key => String(left[key] ?? "") !== String(right[key] ?? ""));
+  }
+  function supportsDifficulty(type, difficulty) {
+    if (Number(difficulty) === 0) return true;
+    if (!type?.generator || type.reviewLocked) return false;
+    const key = `${type.id}|${difficulty}`;
+    if (difficultySupportCache.has(key)) return difficultySupportCache.get(key);
+    const variant = type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0;
+    let supported = false;
+    for (const seed of difficultyProbeSeeds) {
+      try {
+        const baseline = generatorApi.generate(type, 0, 0, seed, variant);
+        const candidate = generatorApi.generate(type, 0, Number(difficulty), seed, variant);
+        if (questionContentDiffers(baseline, candidate)) { supported = true; break; }
+      } catch (error) { /* Unsupported if a safe, comparable pair cannot be generated. */ }
+    }
+    difficultySupportCache.set(key, supported);
+    return supported;
+  }
+  function effectiveDifficulty(type, requested = state.difficulty) {
+    return Number(requested) === 0 || supportsDifficulty(type, requested) ? Number(requested) : 0;
+  }
   function sourceQuestionType(type) {
     if (type?.sourceRelationship !== "same-source-compound-skill") return type;
     const owner = typeById.get(type.commonPublicTypeId);
@@ -165,14 +122,14 @@
     unitId: "",
     search: "",
     difficulty: 0,
-    // 2026-11-25: 여러 학년·학기를 함께 고르고(extraSemesters), 여러 난이도를 섞어 낼 수 있게 한다(mixDifficulty·difficulties).
     extraSemesters: new Set(),
-    mixDifficulty: false,
-    difficulties: new Set([0]),
     selected: new Set(),
     openUnits: new Set(),
     closedSearchUnits: new Set(),
-    count: 12,
+    originalCount: 1,
+    similarCount: 1,
+    totalMode: true,
+    totalCount: 20,
     questions: [],
     view: "problem",
     solutionViewerIndex: 0,
@@ -189,18 +146,7 @@
     return curriculum.semesters.find(item => item.grade === state.grade && item.term === state.term);
   }
 
-  // 변형 단계 이름은 고른 교재를 따른다(실력 교재면 "실력 쉬움·기준·어려움").
-  const difficultyLabel = value => { const book = BOOK_NAMES[state.book] || "심화"; return `${book} ${({ "-1": "쉬움", "0": "기준", "1": "어려움" })[String(value)] || "기준"}`; };
-  function currentDifficultyLabel() {
-    return difficultyLabel(state.difficulty);
-  }
-  function difficultyList() {
-    return state.mixDifficulty ? [-1, 0, 1].filter(value => state.difficulties.has(value)) : [state.difficulty];
-  }
-  function worksheetDifficultyLabel() {
-    const list = difficultyList();
-    return list.length > 1 ? `${list.map(value => difficultyLabel(value).replace("심화 ", "")).join("·")} 섞음` : difficultyLabel(list[0]);
-  }
+  const worksheetDifficultyLabel = value => ({ "-1": "더 쉽게", "0": "그대로", "1": "더 어렵게" })[String(value)] || "그대로";
   const semesterKey = (grade, term) => `${grade}-${term}`;
   function shownSemesters() {
     const primary = currentSemester();
@@ -425,7 +371,8 @@
     const header = title => `<header><div>${title}</div><button type="button" class="type-preview-close" data-close-type-preview aria-label="미리보기 닫기">×</button></header>`;
     const commonType = commonQuestionType(type);
     if (commonType?.generator && !commonType.reviewLocked) {
-      const generated = generatorApi.generate(commonType, currentLevel().rank, state.difficulty, hash(`preview:${commonType.id}`), type.commonPublicVariant ?? (commonType.generationMode === "fixed-verified-pool" ? 0 : commonType.variant ?? 0));
+      const previewDifficulty = effectiveDifficulty(commonType, state.difficulty);
+      const generated = generatorApi.generate(commonType, currentLevel().rank, previewDifficulty, hash(`preview:${commonType.id}`), type.commonPublicVariant ?? (commonType.generationMode === "fixed-verified-pool" ? 0 : commonType.variant ?? 0));
       if (!generated) return;
       const compound = type.sourceRelationship === "same-source-compound-skill" && sourceQuestionType(type) === commonType;
       const commonSourceLine = `<div class="type-preview-source"><b>공통 유형 예시</b><small>${source} · ${compound ? "단면 그리기와 개수 구하기가 한 문제에 포함됩니다." : `${escapeHtml(commonType.sourceItemLabel || "공통 유형")}과 같은 풀이 방법`}</small></div>`;
@@ -438,12 +385,13 @@
       const notice = canOfferAlternative ? "이 유형은 준비 중입니다. 검증된 유사문항을 선택할 수 있습니다." : `검수 대기 · ${reviewReason}`;
       popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)}</span><strong>${escapeHtml(typeDisplayName(type))}</strong>`)}${sourceLine}<footer class="${canOfferAlternative ? 'type-preview-alternative-notice' : ''}">${escapeHtml(notice)}</footer>${alternativeAction}`;
     } else {
-      const generated = generatorApi.generate(type, currentLevel().rank, state.difficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
+      const previewDifficulty = effectiveDifficulty(type, state.difficulty);
+      const generated = textbookQuestion(type, previewDifficulty) || generatorApi.generate(type, currentLevel().rank, previewDifficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
       if (!generated) return;
       const exampleSource = isSingleDifficultyVariant(generated)
         ? `<div class="type-preview-source"><b>유사문항</b><small>${source}</small></div>`
         : sourceLine;
-      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(shownQuestionLabel(type, generated))}</strong>`)}${exampleSource}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
+      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(shownQuestionLabel(type, generated))}</strong>`)}${exampleSource}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(worksheetDifficultyLabel(previewDifficulty))} · 고정된 유형 예시</footer>`;
     }
     previewAnchor?.classList.remove("is-previewing");
     previewAnchor?.setAttribute("aria-expanded", "false");
@@ -497,7 +445,7 @@
 
   function distinctQuestionPools(selected) {
     const pools = new Map();
-    for (const type of selected.map(sourceQuestionType).filter(type => type?.generator && !type.reviewLocked)) {
+    for (const type of selected.filter(type => type?.generator && !type.reviewLocked)) {
       const canonical = type.book === "ilpum" ? typeById.get(type.copyOfTypeId) || type : type;
       const identity = canonical.generationMode === "fixed-verified-pool" && canonical.sourceItemId
         ? JSON.stringify([canonical.semesterId, canonical.sourceItemId, canonical.generator])
@@ -508,80 +456,167 @@
     return [...pools.values()];
   }
 
-  function plannedQuestionTypes(selected, requestedCount = state.count) {
-    const pooled = distinctQuestionPools(selected);
-    // 2026-11-25: 여러 학기·단원을 고르면 학기마다, 학기 안에서는 단원마다 돌아가며 뽑아
-    // 문항 수가 유형 수보다 적어도 고른 학기·단원이 고르게 나오게 한다(단원 id는 학기마다 겹치므로 학기와 함께 묶는다).
-    const roundRobin = queues => {
-      const out = [];
-      for (let round = 0; queues.some(queue => queue.length > round); round += 1) for (const queue of queues) if (round < queue.length) out.push(queue[round]);
-      return out;
-    };
-    const groupBy = (list, key) => [...list.reduce((map, item) => map.set(key(item), [...(map.get(key(item)) || []), item]), new Map()).values()];
-    const unitCount = new Set(pooled.map(type => `${type.semesterId}|${type.unitId}`)).size;
-    // 문항 수가 고른 유형 수보다 적어 일부 단원이 빠질 때만 번갈아 뽑는다(그 밖에는 예전 순서 그대로).
-    const multiUnit = unitCount > 1 && requestedCount < pooled.length;
-    const ready = multiUnit
-      ? roundRobin(groupBy(pooled, type => type.semesterId).map(semesterTypes => roundRobin(groupBy(semesterTypes, type => type.unitId))))
-      : pooled;
-    const remaining = new Map(ready.map(type => [
-      type.id,
-      type.generationMode === "fixed-verified-pool"
-        ? Math.max(0, Number(type.verifiedVariantCount) || 0) * (type.sameForAllDifficulties ? 1 : difficultyList().length)
-        : Infinity
-    ]));
-    const planned = [];
-    while (planned.length < requestedCount) {
-      let added = false;
-      for (const type of ready) {
-        if (planned.length >= requestedCount) break;
-        const count = remaining.get(type.id);
-        if (count <= 0) continue;
-        planned.push(type);
-        if (Number.isFinite(count)) remaining.set(type.id, count - 1);
-        added = true;
+  function textbookOriginal(type) {
+    try {
+      const original = generatorApi.textbookOriginal?.(type);
+      return original && typeof original.prompt === "string" && original.prompt.trim()
+        && original.answer !== undefined && original.answer !== null && String(original.answer).trim()
+        && typeof original.solution === "string" && original.solution.trim() ? original : null;
+    } catch (error) { return null; }
+  }
+
+  function textbookSimilars(type) {
+    try {
+      return (generatorApi.textbookSimilars?.(type) || []).filter(question => question
+        && typeof question.prompt === "string" && question.prompt.trim()
+        && question.answer !== undefined && question.answer !== null && String(question.answer).trim()
+        && typeof question.solution === "string" && question.solution.trim());
+    } catch (error) { return []; }
+  }
+
+  const TOTAL_MIN = 20;
+  const TOTAL_MAX = 60;
+  function clampTotal(value) {
+    const number = Math.round(Number(value));
+    return Number.isFinite(number) ? Math.max(TOTAL_MIN, Math.min(TOTAL_MAX, number)) : TOTAL_MIN;
+  }
+
+  function similarCapacity(type) {
+    const actualDifficulty = effectiveDifficulty(type, Number(state.difficulty));
+    const curatedCount = actualDifficulty === 0 ? textbookSimilars(type).length : 0;
+    return type.generationMode === "fixed-verified-pool"
+      ? curatedCount + (Number(type.verifiedVariantCount) || 0)
+      : type.generationMode === "fixed-textbook-original" ? curatedCount : Infinity;
+  }
+
+  // 유형별로 실을 원본·유사문제 수를 정한다.
+  // 전체 문항 수를 정하면 원본을 먼저 넣고, 남은 수를 유사문제로 유형마다 고르게(한 개씩 돌아가며) 나눈다.
+  function compositionPlan(targets) {
+    const originals = new Set();
+    const quotas = new Map();
+    if (!state.totalMode) {
+      for (const type of targets) {
+        if (state.originalCount && textbookOriginal(type)) originals.add(type.id);
+        quotas.set(type.id, state.similarCount);
       }
-      if (!added) break;
+      return { originals, quotas, requestedOriginals: targets.length * state.originalCount, requestedSimilars: targets.length * state.similarCount };
     }
-    if (!multiUnit) return planned;
-    // 문제지에는 교육과정 순서(학년·학기·단원·고른 순서)로 놓는다.
-    const rank = new Map(pooled.map((type, index) => [type.id, index]));
-    const semesterRank = type => type.grade * 10 + type.term;
-    return planned.map((type, index) => ({ type, index })).sort((left, right) =>
-      semesterRank(left.type) - semesterRank(right.type) || (left.type.unitNumber || 0) - (right.type.unitNumber || 0) || rank.get(left.type.id) - rank.get(right.type.id) || left.index - right.index
-    ).map(entry => entry.type);
+    const total = clampTotal(state.totalCount);
+    if (state.originalCount) {
+      for (const type of targets) {
+        if (originals.size >= total) break;
+        if (textbookOriginal(type)) originals.add(type.id);
+      }
+    }
+    let remaining = total - originals.size;
+    const capacities = new Map(targets.map(type => [type.id, similarCapacity(type)]));
+    for (const type of targets) quotas.set(type.id, 0);
+    let progressed = true;
+    while (remaining > 0 && progressed) {
+      progressed = false;
+      for (const type of targets) {
+        if (remaining <= 0) break;
+        const quota = quotas.get(type.id);
+        if (quota >= capacities.get(type.id)) continue;
+        quotas.set(type.id, quota + 1);
+        remaining -= 1;
+        progressed = true;
+      }
+    }
+    return { originals, quotas, requestedOriginals: originals.size, requestedSimilars: total - originals.size };
+  }
+
+  function compositionSummary(selected) {
+    const targets = distinctQuestionPools(selected);
+    const plan = compositionPlan(targets);
+    const { requestedOriginals, requestedSimilars } = plan;
+    const missingOriginals = [];
+    const unsupportedTypes = [];
+    let estimatedCount = 0;
+    for (const type of targets) {
+      if (state.originalCount) {
+        if (!textbookOriginal(type)) missingOriginals.push(type);
+        else if (plan.originals.has(type.id)) estimatedCount += 1;
+      }
+      const quota = plan.quotas.get(type.id) || 0;
+      if (!quota) continue;
+      const requestedDifficulty = Number(state.difficulty);
+      const actualDifficulty = effectiveDifficulty(type, requestedDifficulty);
+      if (requestedDifficulty !== 0 && actualDifficulty === 0) unsupportedTypes.push(type);
+      estimatedCount += Math.min(quota, similarCapacity(type));
+    }
+    return {
+      requestedOriginals,
+      requestedSimilars,
+      requestedCount: requestedOriginals + requestedSimilars,
+      compositionTypeCount: targets.length,
+      duplicatePoolCount: selected.length - targets.length,
+      estimatedCount,
+      missingOriginals,
+      unsupportedTypes
+    };
   }
 
   function renderSummary() {
     const selected = selectedQuestionTypes();
-    const plannedCount = plannedQuestionTypes(selected).length;
+    const summary = compositionSummary(selected);
     $("selectedTypeCount").textContent = selected.length;
-    $("selectedQuestionCount").textContent = plannedCount;
+    $("selectedQuestionCount").textContent = summary.estimatedCount;
     $("selectedTypeSummary").textContent = `${selected.length}개`;
-    $("selectedQuestionSummary").textContent = `${plannedCount}문항`;
+    $("selectedQuestionSummary").textContent = `${summary.estimatedCount}문항`;
+    const notices = [];
+    if (summary.missingOriginals.length) notices.push(`원본 기록이 없는 유형 ${summary.missingOriginals.length}개는 원본 문제를 싣지 않습니다.`);
+    if (summary.unsupportedTypes.length) notices.push(`난이도 변경 미지원 ${summary.unsupportedTypes.length}개 유형은 그대로 출제합니다.`);
+    if (summary.duplicatePoolCount) notices.push(`같은 원문 문항 묶음으로 연결된 유형 ${summary.duplicatePoolCount}개는 한 번만 구성합니다.`);
+    if (!state.totalMode && state.originalCount === 0 && state.similarCount === 0) notices.push("원본 문제와 유사문제를 모두 0개로 만들 수는 없습니다.");
+    if (state.totalMode && state.originalCount && summary.compositionTypeCount > clampTotal(state.totalCount)) notices.push(`선택한 유형이 전체 문항 수보다 많아 앞의 ${clampTotal(state.totalCount)}개 유형의 원본만 싣습니다.`);
+    $("compositionNotice").hidden = notices.length === 0;
+    $("compositionNotice").textContent = notices.join(" ");
     const capacityNotice = $("selectionCapacityNotice");
-    const isShort = selected.length > 0 && plannedCount < state.count;
-    const hasSamePool = distinctQuestionPools(selected).length < selected.filter(type => type?.generator && !type.reviewLocked).length;
-    capacityNotice.hidden = !isShort && !hasSamePool;
+    const isShort = summary.estimatedCount < summary.requestedCount;
+    capacityNotice.hidden = !notices.length && !isShort;
     capacityNotice.textContent = [
-      hasSamePool ? "같은 원문으로 연결된 유형은 한 번만 출제합니다." : "",
-      isShort ? `요청한 ${state.count}문항 중 ${plannedCount}문항을 만들 수 있습니다. 유형을 더 선택해 주세요.` : ""
+      ...notices,
+      isShort ? `요청한 ${summary.requestedCount}문항 중 현재 만들 수 있는 것으로 확인된 문항은 ${summary.estimatedCount}문항입니다.` : ""
     ].filter(Boolean).join(" ");
-    $("generateButton").disabled = plannedCount === 0;
+    const zeroRequest = !state.totalMode && state.originalCount === 0 && state.similarCount === 0;
+    const hasOutput = summary.estimatedCount > 0 && !zeroRequest;
+    $("generateButton").disabled = !selected.length || !hasOutput;
     $("selectedTypeList").innerHTML = selected.length ? selected.map(type =>
       '<div><span><b>' + escapeHtml(type.subunitName) + ' · ' + escapeHtml(typeDisplayName(type)) + '</b><small>' + type.grade + '학년 ' + type.term + '학기 · ' + type.unitNumber + '단원 ' + escapeHtml(type.unitName) + ' · ' + difficultyBandLabel(type) + (type.generationMode === "fixed-verified-pool" ? ' · 검증 문항 ' + type.verifiedVariantCount + '개' : '') + '</small></span>' +
       '<button type="button" data-remove-type="' + type.id + '" aria-label="' + escapeHtml(typeDisplayName(type)) + ' 선택 해제">×</button></div>'
     ).join("") : '<p>왼쪽 교육과정 트리에서 유형을 선택하세요.</p>';
   }
 
-  function setQuestionCount(value) {
-    state.count = Math.max(1, Math.min(150, Number.isFinite(value) ? Math.trunc(value) : 12));
-    $("questionCountInput").value = String(state.count);
-    if ($("questionCountRange")) $("questionCountRange").value = String(state.count);
-    document.querySelectorAll("[data-count]").forEach(button => {
-      button.classList.toggle("is-active", Number(button.dataset.count) === state.count);
+  let difficultyStatsPromise = null;
+  async function renderDifficultySupportStats() {
+    const container = $("difficultySupportStats");
+    if (container.dataset.ready === "true" || difficultyStatsPromise) return difficultyStatsPromise;
+    container.textContent = "학년·학기·책별 난이도 지원 현황을 계산하고 있습니다.";
+    difficultyStatsPromise = (async () => {
+      const groups = new Map();
+      let processed = 0;
+      for (const type of types) {
+        if (!type.generator || type.reviewLocked) continue;
+        const key = JSON.stringify([type.grade, type.term, type.book]);
+        const group = groups.get(key) || { grade: type.grade, term: type.term, book: type.book, total: 0, easy: 0, hard: 0 };
+        group.total += 1;
+        if (supportsDifficulty(type, -1)) group.easy += 1;
+        if (supportsDifficulty(type, 1)) group.hard += 1;
+        groups.set(key, group);
+        processed += 1;
+        if (processed % 40 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      container.innerHTML = [...groups.values()].sort((left, right) => left.grade - right.grade || left.term - right.term || left.book.localeCompare(right.book)).map(group => {
+        const bookName = BOOK_NAMES[group.book] || "심화";
+        return `<div class="difficulty-support-row"><strong>${group.grade}학년 ${group.term}학기 · ${escapeHtml(bookName)}</strong><span>더 쉽게 ${group.easy}/${group.total} · 더 어렵게 ${group.hard}/${group.total} · 미지원은 그대로</span></div>`;
+      }).join("") || "지원 현황이 없습니다.";
+      container.dataset.ready = "true";
+    })().catch(error => {
+      container.textContent = "난이도 지원 현황을 계산하지 못했습니다.";
+      difficultyStatsPromise = null;
     });
-    renderSummary();
+    return difficultyStatsPromise;
   }
 
   function updateApprovalButtons() {
@@ -604,9 +639,7 @@
       });
       refreshSegments("bookFilter", "book", state.book);
     }
-    $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
-    const difficultyField = $("difficultyFilter").previousElementSibling;
-    if (difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
+
     // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
     const bookName = BOOK_NAMES[state.book] || "심화";
     if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
@@ -659,90 +692,123 @@
     return printFontsLoading;
   }
 
+  // 원본 기록이 있을 때만 정확한 원본 문제를 돌려준다. 난이도 선택은 유사문제에만 적용한다.
+  function textbookQuestion(type, difficulty) {
+    return Number(difficulty) === 0 ? textbookOriginal(type) : null;
+  }
+
   function buildQuestions() {
     preloadPrintFonts();
     const selected = selectedQuestionTypes().filter(type => type?.generator && !type.reviewLocked && bankAccess.canAccess(type.grade, type.term));
-    if (!selected.length) return;
-    const plannedTypes = plannedQuestionTypes(selected);
-    if (!plannedTypes.length) return;
+    const targets = distinctQuestionPools(selected);
+    if (!selected.length || !targets.length) return;
+    if (!state.totalMode && state.originalCount === 0 && state.similarCount === 0) {
+      alert("원본 문제와 유사문제를 모두 0개로 만들 수는 없습니다.");
+      return;
+    }
     state.generation += 1;
     const level = currentLevel();
     const baseSeed = (Date.now() + state.generation * 1000003) >>> 0;
     const seenPrompts = new Set();
-    const seenAnswersByType = new Map();
     const seenPoolIndicesByType = new Map();
     const seenCompoundQuestions = new Set();
-    const difficulties = difficultyList();
-    const occurrenceByType = new Map();
-    const typeOrdinal = new Map();
-    let nextQuestions;
-    try { nextQuestions = plannedTypes.map((type, index) => {
-      // 같은 유형이 여러 번 나오면 고른 난이도를 차례로 돌려 쓴다(유형마다 쉬움·기준·어려움이 고르게 섞이도록).
-      const occurrence = occurrenceByType.get(type.id) || 0;
-      occurrenceByType.set(type.id, occurrence + 1);
-      if (!typeOrdinal.has(type.id)) typeOrdinal.set(type.id, typeOrdinal.size);
-      const difficulty = difficulties[(typeOrdinal.get(type.id) + occurrence) % difficulties.length];
-      const poolKey = `${type.id}|${difficulty}`;
-      const typeAnswers = seenAnswersByType.get(type.id) || new Set();
-      const typePoolIndices = seenPoolIndicesByType.get(poolKey) || new Set();
-      let generated;
-      let uniquePromptFallback;
-      const fixedPool = type.generationMode === "fixed-verified-pool";
-      const attemptLimit = fixedPool ? Math.max(32, Number(type.verifiedVariantCount) || 0) : 32;
-      for (let attempt = 0; attempt < attemptLimit; attempt += 1) {
-        const seed = (baseSeed + index * 7919 + attempt * 104729 + hash(type.id)) >>> 0;
-        const variant = fixedPool ? attempt : index;
-        const candidate = generatorApi.generate(type, level.rank, difficulty, seed, variant);
-        if (!candidate || seenPrompts.has(candidate.prompt)) continue;
-        if (candidate.generationMode === "fixed-verified-pool" && typePoolIndices.has(candidate.verifiedPoolIndex)) continue;
-        uniquePromptFallback ||= candidate;
-        if (!typeAnswers.has(String(candidate.answer))) {
-          generated = candidate;
-          break;
+    const nextQuestions = [];
+    const missingOriginals = [];
+    const insufficientSimilars = [];
+    const unsupportedTypes = [];
+    const generationErrors = [];
+    const plan = compositionPlan(targets);
+    const { requestedOriginals, requestedSimilars } = plan;
+    const appendQuestion = (generated, type, compositionRole, difficulty, fromGenerator = false) => {
+      if (!generated || typeof generated.prompt !== "string" || !generated.prompt.trim()
+        || generated.answer === undefined || generated.answer === null || !String(generated.answer).trim()
+        || typeof generated.solution !== "string" || !generated.solution.trim() || seenPrompts.has(generated.prompt)) return false;
+      if (fromGenerator && type.generationMode === "fixed-verified-pool" && generated.generationMode !== "fixed-verified-pool") {
+        throw new Error(`${typeDisplayName(type)}의 검증 문항 묶음을 불러오지 못했습니다.`);
+      }
+      const typePoolIndices = seenPoolIndicesByType.get(type.id) || new Set();
+      if (generated.generationMode === "fixed-verified-pool") {
+        if (!Number.isInteger(generated.verifiedPoolIndex) || generated.verifiedPoolIndex < 0
+          || generated.verifiedPoolIndex >= Number(type.verifiedVariantCount) || typePoolIndices.has(generated.verifiedPoolIndex)) return false;
+        if (Number(generated.verifiedVariantCount) !== Number(type.verifiedVariantCount)) {
+          throw new Error(`${typeDisplayName(type)}의 검증 문항 수가 분류표와 다릅니다.`);
         }
       }
-      const fallbackVariant = type.generationMode === "fixed-verified-pool" ? typePoolIndices.size : index;
-      generated ||= uniquePromptFallback || generatorApi.generate(type, level.rank, difficulty, (baseSeed + index * 7919 + hash(type.id)) >>> 0, fallbackVariant);
-      if (!generated || typeof generated.prompt !== "string" || !generated.prompt.trim()
-        || type.generationMode === "fixed-verified-pool" && generated.generationMode !== "fixed-verified-pool") {
-        throw new Error(`${typeDisplayName(type)}의 검증 문항을 중복 없이 구성하지 못했습니다.`);
-      }
-      // 2026-11-22: 같은 유형에서 더 만들 수 있는 서로 다른 문항이 없으면 그 칸만 빼고 문제지를 만든다.
-      if (seenPrompts.has(generated.prompt) || generated.generationMode === "fixed-verified-pool" && typePoolIndices.has(generated.verifiedPoolIndex)) return null;
-      if (type.sourceRelationship === "same-source-compound-owner") {
-        if (!generated || generated.sourceItemId !== type.sourceItemId || generated.rawSourceItemId !== type.rawSourceItemId
-          || generated.generator !== type.generator || generated.generationMode !== "fixed-verified-pool" || generated.verifiedVariantId !== `${type.sourceItemId}:v${generated.verifiedPoolIndex}`
+      if (fromGenerator && type.sourceRelationship === "same-source-compound-owner") {
+        if (generated.sourceItemId !== type.sourceItemId || generated.rawSourceItemId !== type.rawSourceItemId
+          || generated.generator !== type.generator || generated.generationMode !== "fixed-verified-pool"
+          || generated.verifiedVariantId !== `${type.sourceItemId}:v${generated.verifiedPoolIndex}`
           || typeof generated.structuralFingerprint !== "string" || !generated.structuralFingerprint.trim()
           || seenCompoundQuestions.has(generated.structuralFingerprint)) throw new Error(`${typeDisplayName(type)}의 문항 연결이나 검증 식별자가 다릅니다.`);
         seenCompoundQuestions.add(generated.structuralFingerprint);
       }
       if (generated.generationMode === "fixed-verified-pool") {
-        if (!Number.isInteger(generated.verifiedPoolIndex) || generated.verifiedPoolIndex < 0 || generated.verifiedPoolIndex >= type.verifiedVariantCount || typePoolIndices.has(generated.verifiedPoolIndex)) {
-          throw new Error(`${typeDisplayName(type)}의 검증 문항 묶음이 중복되었습니다.`);
-        }
-        if (generated.verifiedVariantCount !== type.verifiedVariantCount) {
-          throw new Error(`${typeDisplayName(type)}의 검증 문항 수가 분류표와 다릅니다.`);
-        }
         typePoolIndices.add(generated.verifiedPoolIndex);
-        seenPoolIndicesByType.set(poolKey, typePoolIndices);
+        seenPoolIndicesByType.set(type.id, typePoolIndices);
       }
       seenPrompts.add(generated.prompt);
-      typeAnswers.add(String(generated.answer));
-      seenAnswersByType.set(type.id, typeAnswers);
-      const requestedDifficulty = difficultyLabel(difficulty);
-      const questionDifficulty = generated.difficultyPool ? requestedDifficulty : generated.difficulty ?? requestedDifficulty;
-      return { number: index + 1, type, level, difficultyValue: difficulty, ...generated, difficulty: questionDifficulty };
-    }); } catch (error) {
+      nextQuestions.push({
+        ...generated,
+        number: nextQuestions.length + 1,
+        type,
+        level,
+        difficultyValue: difficulty,
+        compositionRole,
+        difficulty: worksheetDifficultyLabel(difficulty)
+      });
+      return true;
+    };
+    try {
+      for (const [typeIndex, type] of targets.entries()) {
+        if (state.originalCount && (!state.totalMode || plan.originals.has(type.id) || !textbookOriginal(type))) {
+          const original = textbookQuestion(type, 0);
+          if (!original || !appendQuestion(original, type, "original", 0)) missingOriginals.push(type);
+        }
+        const quota = plan.quotas.get(type.id) || 0;
+        if (!quota) continue;
+        const requestedDifficulty = Number(state.difficulty);
+        const difficulty = effectiveDifficulty(type, requestedDifficulty);
+        if (requestedDifficulty !== 0 && difficulty === 0) unsupportedTypes.push(type);
+        let actualSimilarCount = 0;
+        if (difficulty === 0) {
+          for (const candidate of textbookSimilars(type)) {
+            if (actualSimilarCount >= quota) break;
+            if (appendQuestion(candidate, type, "similar", difficulty)) actualSimilarCount += 1;
+          }
+        }
+        const fixedPool = type.generationMode === "fixed-verified-pool";
+        const attemptLimit = fixedPool
+          ? Math.max(0, Number(type.verifiedVariantCount) || 0)
+          : type.generationMode === "fixed-textbook-original" ? 0
+            : Math.max(32, Math.min(2048, quota * 20));
+        for (let attempt = 0; actualSimilarCount < quota && attempt < attemptLimit; attempt += 1) {
+          const seed = (baseSeed + typeIndex * 7919 + attempt * 104729 + hash(type.id)) >>> 0;
+          let candidate;
+          try { candidate = generatorApi.generate(type, level.rank, difficulty, seed, attempt); }
+          catch (error) { generationErrors.push(type); break; }
+          if (appendQuestion(candidate, type, "similar", difficulty, true)) actualSimilarCount += 1;
+        }
+        if (actualSimilarCount < quota) insufficientSimilars.push({ type, requested: quota, actual: actualSimilarCount });
+      }
+    } catch (error) {
       alert(error?.message || "검증 문항을 구성하지 못했습니다. 이전 문제는 그대로 유지됩니다.");
       return;
     }
-    nextQuestions = nextQuestions.filter(Boolean).map((question, index) => ({ ...question, number: index + 1 }));
     if (!nextQuestions.length) {
-      alert("선택한 유형으로 서로 다른 문항을 만들지 못했습니다. 유형을 더 고르거나 문항 수를 줄여 주세요.");
+      alert("원본 기록이 있거나 만들 수 있는 유사문제를 선택해 주세요.");
       return;
     }
     state.questions = nextQuestions;
-    state.requestedCount = state.count;
+    state.compositionResult = {
+      requestedOriginals,
+      requestedSimilars,
+      actualOriginals: nextQuestions.filter(question => question.compositionRole === "original").length,
+      actualSimilars: nextQuestions.filter(question => question.compositionRole === "similar").length,
+      missingOriginals,
+      insufficientSimilars,
+      unsupportedTypes,
+      generationErrors
+    };
     state.view = "problem";
     state.solutionViewerIndex = 0;
     renderWorksheet();
@@ -992,7 +1058,7 @@
     $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}${fourUp && page.every(question => question.prompt.includes("data-r04-geometry")) ? " print-page--equal-rows" : ""}">
       <div class="page-label">문제 ${pageIndex + 1}</div>
       <div class="question-grid">${page.map(question => `<article id="question-${question.number}" class="question-item" data-type-id="${escapeHtml(question.type.id)}"${isCompactFractionProblem(question) ? ' data-compact-fraction="true"' : ""}>
-        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></header>
+        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(worksheetQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></header>
         <div class="question-prompt">${problemPromptHtml(question)}</div>
         ${question.type.id === "5-2-u5-e1-exploration" ? `<div class="answer-line p48ex1-answers" aria-label="각 물음의 답"><span>①</span><span>②</span><span>③</span><span>④</span><span>⑤</span><span>⑥</span></div>` : '<div class="answer-line">답</div>'}
       </article>`).join("")}</div>${watermark()}
@@ -1041,7 +1107,7 @@
     $("solutionView").innerHTML = solutionPages.map((page, pageIndex) => `<section class="print-page answer-page">
       <div class="page-label">정답·풀이 ${pageIndex + 1}</div>
       <div class="solution-list${twoColumnAnswers(page) ? " solution-list--two-column" : ""}">${page.map(question => `<article class="solution-item">
-        <header><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
+        <header><b>${question.number}</b><span>${escapeHtml(worksheetQuestionLabel(question.type, question))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
         ${question.answerVisual ? `<div class="solution-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
         <p>${renderMathNotation(question.solution)}</p>
       </article>`).join("")}</div>${watermark()}
@@ -1065,8 +1131,8 @@
     $("solutionViewerPosition").textContent = `${question.number} / ${total}`;
     $("solutionViewerPrevious").disabled = state.solutionViewerIndex === 0;
     $("solutionViewerNext").disabled = state.solutionViewerIndex === total - 1;
-    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(shownQuestionLabel(item.type, item))}</span></button>`).join("");
-    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></div>
+    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(worksheetQuestionLabel(item.type, item))}</span></button>`).join("");
+    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(worksheetQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></div>
       <div class="solution-viewer-prompt">${renderMathNotation(question.prompt)}</div>
       <div class="solution-viewer-answer">정답: ${renderMathNotation(escapeHtml(question.answer))}</div>
       ${question.answerVisual ? `<div class="solution-viewer-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
@@ -1154,11 +1220,23 @@
   function renderWorksheet() {
     const student = $("studentNameInput").value.trim();
     const selected = selectedQuestionTypes();
+    const result = state.compositionResult || {};
     $("worksheetStudent").textContent = student;
-    $("worksheetTitle").textContent = state.view === "problem" ? "맞춤 유사문제" : "맞춤 유사문제 정답·풀이";
+    $("worksheetTitle").textContent = state.view === "problem" ? "학습지" : "학습지 정답·풀이";
     const selectedBooks = new Set(selected.map(type => type.book || "simwha"));
     const bankLabel = curriculum.bankName || (([...selectedBooks].map(book => BOOK_NAMES[book] || "심화").join("·") || "심화") + " 문제은행");
-    $("worksheetMeta").textContent = `${bankLabel} · ${worksheetDifficultyLabel()} · ${state.questions.length}문항 · ${selected.length}개 유형${state.requestedCount > state.questions.length ? ` · 요청한 ${state.requestedCount}문항 중 서로 다른 문항 ${state.questions.length}개` : ""}`;
+    $("worksheetMeta").textContent = `${bankLabel} · 유사문제 난이도 ${worksheetDifficultyLabel(state.difficulty)} · ${state.questions.length}문항 · 원본 문제 ${result.actualOriginals || 0}개 · 유사문제 ${result.actualSimilars || 0}개 · ${selected.length}개 유형`;
+    const compositionNotices = [];
+    if (result.missingOriginals?.length) compositionNotices.push(`원본 기록이 없는 유형 ${result.missingOriginals.length}개(${result.missingOriginals.slice(0, 4).map(typeDisplayName).join(", ")}${result.missingOriginals.length > 4 ? " 외" : ""})는 원본 문제로 표시하지 않았습니다.`);
+    if (result.insufficientSimilars?.length) {
+      const missing = result.insufficientSimilars.reduce((total, item) => total + item.requested - item.actual, 0);
+      const names = result.insufficientSimilars.slice(0, 4).map(item => typeDisplayName(item.type)).join(", ");
+      compositionNotices.push(`유사문제가 부족해 요청한 ${result.requestedSimilars}개 중 ${result.actualSimilars}개만 실었습니다(${missing}개 부족${names ? ` · ${names}${result.insufficientSimilars.length > 4 ? " 외" : ""}` : ""}).`);
+    }
+    if (result.unsupportedTypes?.length) compositionNotices.push(`난이도 변경을 지원하지 않는 유형 ${result.unsupportedTypes.length}개는 「그대로」 출제했습니다: ${result.unsupportedTypes.slice(0, 4).map(typeDisplayName).join(", ")}${result.unsupportedTypes.length > 4 ? " 외" : ""}.`);
+    if (result.generationErrors?.length) compositionNotices.push(`생성 오류로 유사문제를 채우지 못한 유형이 ${result.generationErrors.length}개 있습니다.`);
+    $("worksheetCompositionNotice").hidden = compositionNotices.length === 0;
+    $("worksheetCompositionNotice").textContent = compositionNotices.join(" ");
     $("problemView").hidden = state.view !== "problem";
     $("solutionView").hidden = state.view !== "solution";
     $("answerKeyView").hidden = true;
@@ -1171,7 +1249,7 @@
       `<div><strong>${escapeHtml(typeDisplayName(type))}</strong><span>${type.unitNumber}단원 · ${escapeHtml(type.unitName)}</span></div>`
     ).join("");
     $("reviewQuestionList").innerHTML = state.questions.map(question =>
-      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span></a>`
+      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(worksheetQuestionLabel(question.type, question))}</span></a>`
     ).join("");
     renderProblems();
     renderSolutions();
@@ -1403,35 +1481,49 @@
   bindSegment("gradeFilter", "grade", "grade", Number);
   bindSegment("termFilter", "term", "term", Number);
   if ($("bookFilter")) bindSegment("bookFilter", "book", "book");
-  function refreshDifficultyButtons() {
-    $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => {
-      const value = Number(button.dataset.difficulty);
-      const active = state.mixDifficulty ? state.difficulties.has(value) : value === state.difficulty;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    $("difficultyFilter").classList.toggle("is-mixed", state.mixDifficulty);
+  function updateCompositionSettings() {
+    state.originalCount = $("compositionOriginalCount").value === "1" ? 1 : 0;
+    state.similarCount = Math.max(0, Math.min(150, Number($("compositionSimilarCount").value) || 0));
+    state.totalMode = $("compositionTotalToggle").checked;
+    state.totalCount = clampTotal($("questionCountRange").value);
+    syncTotalControls();
+    const difficulty = Number($("compositionDifficulty").value);
+    state.difficulty = [-1, 0, 1].includes(difficulty) ? difficulty : 0;
+    renderSummary();
   }
-  $("difficultyFilter").addEventListener("click", event => {
-    const button = event.target.closest("button[data-difficulty]");
-    if (!button || button.disabled) return;
-    const value = Number(button.dataset.difficulty);
-    if (state.mixDifficulty) {
-      // 섞기: 누를 때마다 넣고 빼되, 하나는 남긴다.
-      if (state.difficulties.has(value) && state.difficulties.size > 1) state.difficulties.delete(value); else state.difficulties.add(value);
-      state.difficulty = [-1, 0, 1].find(item => state.difficulties.has(item)) ?? 0;
-    } else {
-      state.difficulty = value;
-      state.difficulties = new Set([value]);
-    }
-    refreshDifficultyButtons();
-    renderSummary();
+  $("compositionOriginalCount").addEventListener("change", updateCompositionSettings);
+  $("compositionSimilarCount").addEventListener("change", updateCompositionSettings);
+  $("compositionDifficulty").addEventListener("change", updateCompositionSettings);
+  function syncTotalControls() {
+    $("compositionTotalRow").classList.toggle("is-off", !state.totalMode);
+    $("questionCountRange").disabled = !state.totalMode;
+    $("questionCountInput").disabled = !state.totalMode;
+    $("compositionSimilarCount").disabled = state.totalMode;
+    $("compositionTotalNote").textContent = state.totalMode
+      ? "유사문제는 전체 문항 수에 맞춰 선택한 유형에 고르게 나눕니다. 2)의 유형별 개수는 쓰지 않습니다."
+      : "끄면 2)의 유형별 유사문제 개수대로 만듭니다.";
+  }
+  $("compositionTotalToggle").addEventListener("change", updateCompositionSettings);
+  $("questionCountRange").addEventListener("input", event => {
+    $("questionCountInput").value = String(clampTotal(event.target.value));
+    updateCompositionSettings();
   });
-  $("difficultyMixToggle").addEventListener("change", event => {
-    state.mixDifficulty = event.target.checked;
-    if (!state.mixDifficulty) state.difficulties = new Set([state.difficulty]);
-    refreshDifficultyButtons();
-    renderSummary();
+  // 숫자를 칠 때는 칸을 바로 고치지 않고, 범위 안의 값이면 슬라이더만 따라가게 한다. 칸을 벗어나면 20~60으로 맞춘다.
+  $("questionCountInput").addEventListener("input", event => {
+    const value = Number(event.target.value);
+    if (Number.isFinite(value) && value >= TOTAL_MIN && value <= TOTAL_MAX) {
+      $("questionCountRange").value = String(Math.round(value));
+      updateCompositionSettings();
+    }
+  });
+  $("questionCountInput").addEventListener("change", event => {
+    const value = clampTotal(event.target.value);
+    event.target.value = String(value);
+    $("questionCountRange").value = String(value);
+    updateCompositionSettings();
+  });
+  $("difficultySupportDetails").addEventListener("toggle", () => {
+    if ($("difficultySupportDetails").open) renderDifficultySupportStats();
   });
   $("semesterPicker").addEventListener("click", event => {
     const button = event.target.closest("button[data-semester-key]");
@@ -1454,17 +1546,7 @@
     state.closedSearchUnits.clear();
     renderCatalog();
   });
-  $("questionCountInput").addEventListener("input", event => {
-    setQuestionCount(Number(event.target.value));
-  });
-  $("questionCountRange").addEventListener("input", event => {
-    setQuestionCount(Number(event.target.value));
-  });
-  document.querySelector(".count-presets").addEventListener("click", event => {
-    const button = event.target.closest("button[data-count]");
-    if (!button) return;
-    setQuestionCount(Number(button.dataset.count));
-  });
+
   $("typeList").addEventListener("click", event => {
     const button = event.target.closest("button[data-tree-unit]");
     if (!button) return;
@@ -1623,6 +1705,7 @@
   const params = new URLSearchParams(location.search);
   const requestedDifficulty = Number(params.get("difficulty"));
   if ([-1, 0, 1].includes(requestedDifficulty)) state.difficulty = requestedDifficulty;
+  $("compositionDifficulty").value = String(state.difficulty);
   const initialPair = bankAccess.firstAllowedPair();
   if (initialPair) {
     state.grade = initialPair.grade;
@@ -1664,13 +1747,17 @@
     state.term = reviewType.term;
     state.unitId = reviewType.unitId;
     state.selected.add(reviewType.id);
-    state.count = 3;
-    $("questionCountInput").value = "3";
+    state.originalCount = 0;
+    state.similarCount = 3;
+    state.totalMode = false;
+    $("compositionOriginalCount").value = "0";
+    $("compositionSimilarCount").value = "3";
+    $("compositionTotalToggle").checked = false;
     refreshSegments("gradeFilter", "grade", state.grade);
     refreshSegments("termFilter", "term", state.term);
-    refreshSegments("difficultyFilter", "difficulty", state.difficulty);
     updateApprovalButtons();
   }
+  syncTotalControls();
   ensurePreviewPopover();
   renderUnitOptions();
   renderCatalog();

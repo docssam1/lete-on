@@ -51,6 +51,11 @@ button, select { font:inherit; }
 .local-progress-note[hidden], .local-progress-clear[hidden] { display:none; }
 .local-progress-clear { min-height:44px; padding:8px 11px; border:1px solid var(--line); border-radius:var(--gf-control-radius); color:var(--ink); background:#fff; font-size:.72rem; font-weight:800; cursor:pointer; }
 .standard-empty { width:min(760px,calc(100% - 32px)); margin:40px auto; padding:20px; border:1px solid var(--line); border-radius:8px; color:var(--muted); background:#fff; line-height:1.6; }
+.workbook-load-message { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.workbook-load-message p { margin:0; }
+.workbook-load-message button, .workbook-load-message a { min-height:44px; padding:10px 14px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--primary); border-radius:var(--gf-control-radius); color:#fff; background:var(--primary); font:inherit; font-weight:800; text-decoration:none; cursor:pointer; }
+.workbook-load-message button:hover, .workbook-load-message a:hover { border-color:var(--primary-hover); background:var(--primary-hover); }
+.print-button[hidden] { display:none !important; }
 .visually-hidden { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .print-button { margin-left:auto; color:#fff; border-color:var(--primary); background:var(--primary); font-weight:900; cursor:pointer; }
 .print-button:hover { border-color:var(--primary-hover); background:var(--primary-hover); }
@@ -78,6 +83,7 @@ button, select { font:inherit; }
 .scope-notice { position:absolute; left:14mm; right:14mm; bottom:20mm; padding:4mm 5mm; border-left:3px solid var(--primary); background:var(--primary-soft); font-size:8.4pt; line-height:1.5; }
 .concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:9mm; }
 .concept-card { min-height:104mm; padding:7mm; border:1px solid var(--line); background:#fff; }
+.concept-card:only-child { grid-column:1/-1; }
 .concept-card .concept-number { display:grid; width:11mm; height:11mm; margin-bottom:7mm; place-items:center; color:#fff; background:var(--primary); font:700 14pt Georgia,serif; }
 .concept-card p { margin:5mm 0 0; color:var(--muted); font:10pt/1.65 Georgia,"Noto Serif KR",serif; }
 .concept-example { margin-top:8mm !important; padding:5mm; border-left:3px solid var(--primary); color:var(--ink) !important; background:var(--primary-soft); }
@@ -86,6 +92,17 @@ button, select { font:inherit; }
 .practice-heading span { color:var(--muted); font-size:8pt; }
 .problem-list { display:grid; grid-template-columns:1fr 1fr; gap:5mm; margin-top:5mm; }
 .book-problem { min-height:113mm; padding:5mm; display:flex; flex-direction:column; border:1px solid #c9d4e2; border-top:2px solid var(--primary); background:#fff; break-inside:avoid; }
+@media screen {
+  .book-problem[tabindex="-1"] { scroll-margin-top:24px; }
+  .book-problem[tabindex="-1"]:focus-visible { outline:2px solid var(--success); outline-offset:-2px; }
+  .book-problem.unit-mock-extra { min-height:0; margin-bottom:18px; border-top-color:var(--success); }
+  .unit-mock-extra .problem-meta { color:var(--ink); font-weight:700; }
+  .unit-mock-return { align-self:flex-start; display:inline-flex; align-items:center; min-height:44px; color:var(--success); font-weight:700; text-underline-offset:3px; }
+  .unit-mock-return:focus-visible { outline:2px solid var(--success); outline-offset:2px; }
+}
+@media screen and (min-width:600px) and (max-height:480px) {
+  .unit-mock-extra .choice-list { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
 .problem-meta { display:flex; justify-content:space-between; gap:4mm; color:var(--primary); font-family:var(--workbook-sans); font-size:7pt; font-weight:900; letter-spacing:.07em; }
 .problem-prompt { margin:4.5mm 0 3mm; font:700 10.8pt/1.62 var(--workbook-sans); letter-spacing:-.012em; }
 .problem-prompt, .problem-question, .question-card, .choice-button { word-break:keep-all; overflow-wrap:break-word; }
@@ -95,6 +112,33 @@ button, select { font:inherit; }
 .problem-question { margin:0 0 4mm; color:var(--ink); font:9.5pt/1.5 Georgia,"Noto Serif KR",serif; }
 .problem-visual { min-height:35mm; margin:0 0 4mm; display:grid; place-items:center; overflow:hidden; border:1px solid #d5deea; background:#f7f9fc; }
 .problem-visual svg { display:block; width:100%; max-height:39mm; }
+.problem-visual:has(.contest-triangle-figure, .contest-sphere-slice, .contest-cube-net, .contest-euler-diagram, .contest-symmetry-grid, .contest-triangle-angles, .contest-path-lattice, .contest-divider-example, .contest-venn-diagram, .contest-radical-axis, .contest-incircle-diagram) { background:#fdfbf5; border-color:#e2d9c6; }
+.problem-visual:has(.contest-region-diagram) { background:#fdfbf5; border-color:#e2d9c6; padding:2mm; }
+.contest-region-diagram { margin:0; text-align:center; width:min(100%, 90mm); }
+.contest-region-diagram figcaption { margin-top:1.5mm; font-size:.8em; }
+.contest-region { position:relative; width:24mm; aspect-ratio:1; margin:auto; border:1px solid #1e4631; background:#fdfbf5; }
+.contest-region span { position:absolute; display:block; background:#8fb89c; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.contest-region.rectangle { width:40mm; aspect-ratio:10 / 6; }
+.contest-region.rectangle span { inset:25% 30%; border:1px solid #1e4631; }
+.contest-region.disk, .contest-region.disk span { border-radius:50%; }
+.contest-region.disk span { inset:25%; border:1px solid #1e4631; }
+.contest-region.triangle span { inset:auto auto 0 0; width:66.6667%; height:66.6667%; clip-path:polygon(0 0, 100% 100%, 0 100%); }
+.problem-visual:has(.contest-axis-diagram, .contest-data-table) { background:#fdfbf5; border-color:#e2d9c6; padding:2mm; min-height:26mm; }
+.contest-axis-diagram { margin:0; padding-inline:1em; text-align:center; width:min(100%, 84mm); }
+.contest-axis-diagram figcaption, .contest-data-table caption { font-size:.8em; }
+.contest-integer-axis { position:relative; padding:1.7em 0 .6em; }
+.contest-axis-ticks { display:flex; justify-content:space-between; height:1.4em; border-top:1px solid #1e4631; }
+.contest-axis-ticks span { position:relative; width:0; font-size:.8em; }
+.contest-axis-ticks span::before { content:""; position:absolute; top:0; left:0; height:.4em; border-left:1px solid #1e4631; }
+.contest-axis-ticks span b { position:absolute; top:.4em; left:0; transform:translateX(-50%); font-weight:400; white-space:nowrap; }
+.contest-axis-point { position:absolute; top:0; left:45%; transform:translateX(-50%); color:#1e4631; height:1.7em; }
+.contest-axis-point::after { content:""; position:absolute; bottom:-.25em; left:50%; width:.5em; height:.5em; transform:translateX(-50%); border-radius:50%; background:#2f6b4a; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.contest-data-table { border-collapse:collapse; width:min(100%, 84mm); font-size:.84em; }
+.contest-data-table th, .contest-data-table td { padding:.22em .35em; border:1px solid #c9bda2; text-align:center; }
+.contest-data-table caption { padding-bottom:.25em; text-align:left; }
+.student-worked-solution { margin-top:2mm; border-top:1px solid var(--line); color:var(--ink); }
+.student-worked-solution summary { min-height:44px; padding:11px 0; cursor:pointer; font-weight:700; }
+.student-worked-solution p { margin:0 0 2mm; line-height:1.55; }
 .question-card { margin:0; padding:4mm; color:var(--ink); border:0; font:700 9.2pt/1.45 Georgia,"Noto Serif KR",serif; }
 .measure-card { display:grid; gap:2mm; text-align:center; }
 .measure-card strong { font:700 15pt Georgia,"Noto Serif KR",serif; }
@@ -120,8 +164,10 @@ button, select { font:inherit; }
 .choice-button::before { content:attr(data-choice); display:grid; grid-column:1; width:7mm; height:7mm; place-items:center; border:1px solid var(--ink); border-radius:50%; font:800 7pt/1 var(--workbook-sans); }
 .choice-label { display:block; grid-column:2; min-width:0; }
 .choice-label .math-inline-fraction { font-size:1.1em; vertical-align:-.18em; }
-.choice-button.is-selected { border-color:var(--primary); background:var(--primary-soft); box-shadow:inset 3px 0 var(--primary); }
-.choice-button.is-correct { color:var(--success); border-color:var(--success); background:#e8f5ee; box-shadow:inset 3px 0 var(--success); }
+@media screen {
+  .choice-button.is-selected { border-color:var(--primary); background:var(--primary-soft); box-shadow:inset 3px 0 var(--primary); }
+  .choice-button.is-correct { color:var(--success); border-color:var(--success); background:#e8f5ee; box-shadow:inset 3px 0 var(--success); }
+}
 .choice-feedback { min-height:5mm; margin:2mm 0 0; font-size:7.4pt; line-height:1.35; }
 .choice-feedback.wrong { color:var(--error); }
 .choice-feedback.correct { color:var(--success); font-weight:850; }
@@ -225,6 +271,10 @@ button, select { font:inherit; }
 .g7rpa-table { width:min(62mm,96%); border-collapse:collapse; color:var(--ink); background:#fff; font:800 10pt/1.25 var(--workbook-math); text-align:center; }
 .g7rpa-table th,.g7rpa-table td { min-width:10mm; padding:2.2mm; border:1px solid #8090a4; }
 .g7rpa-table th { color:var(--primary); background:var(--primary-soft); font-family:var(--gf-font-body); }
+.probability-outcomes { width:100%; max-width:75mm; border-collapse:collapse; color:var(--ink); background:#fff; font:700 9pt/1.15 var(--workbook-math); text-align:center; }
+.probability-outcomes th,.probability-outcomes td { padding:.65mm .25mm; border:1px solid #8090a4; white-space:nowrap; }
+.probability-outcomes th { color:var(--primary); background:var(--primary-soft); }
+.probability-outcomes td[aria-label] { color:var(--muted); background:#edf1f7; }
 .g7rpa-rate-model,.g7rpa-percent-flow { width:min(66mm,96%); min-height:25mm; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3mm; padding:4mm; border:1px solid #c9d4e2; background:#fff; color:var(--ink); font:800 12pt/1.2 var(--workbook-math); text-align:center; }
 .g7rpa-rate-model i,.g7rpa-percent-flow i { flex-basis:100%; color:var(--muted); font:800 7.4pt/1.25 var(--workbook-sans); }
 .g7rpa-rate-model .g7rpa-quantity { min-width:19mm; display:grid; gap:1mm; padding:2mm 2.5mm; border:1px solid #d5deea; background:#fbfcfe; }
@@ -266,6 +316,37 @@ button, select { font:inherit; }
 .reflection-box p { color:var(--muted); font-size:9pt; line-height:1.5; }
 .reflection-lines { height:23mm; margin-top:3mm; background:repeating-linear-gradient(to bottom,transparent 0,transparent 7mm,#bbb 7.2mm,#bbb 7.4mm); }
 .paper-letter .book-page { min-height:267mm; }
+.unit-related-links { margin-top:6mm; display:flex; flex-wrap:wrap; gap:2mm; }
+.unit-related-links a { min-height:44px; padding:2mm 3mm; display:inline-flex; align-items:center; border:1px solid var(--line); color:var(--primary); background:#fff; font-size:8.5pt; font-weight:800; text-underline-offset:3px; overflow-wrap:anywhere; }
+.unit-related-links a:hover { background:var(--primary-soft); }
+.probability-simulation { margin-top:6mm; padding:4mm; border:1px solid var(--line); background:#fbfcfe; font-family:var(--workbook-sans); }
+.probability-simulation h4 { margin:0; color:var(--ink); font-size:10pt; }
+.simulation-intro { margin:2mm 0 3mm; color:var(--muted); font-size:8.5pt; line-height:1.45; }
+.simulation-controls { display:flex; flex-wrap:wrap; gap:2mm; }
+.simulation-controls button { min-height:44px; padding:2mm 3mm; border:1px solid var(--primary); border-radius:var(--gf-control-radius); color:#fff; background:var(--primary); font:800 8.5pt/1.2 var(--workbook-sans); cursor:pointer; }
+.simulation-controls .simulation-reset { color:var(--ink); border-color:var(--control); background:#fff; }
+.simulation-summary { margin:3mm 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2mm; }
+.simulation-stat { min-width:0; padding:2mm; border:1px solid var(--line); background:#fff; }
+.simulation-stat dt { color:var(--muted); font-size:7pt; font-weight:800; }
+.simulation-stat dd { min-height:8mm; margin:1mm 0 0; display:flex; align-items:center; font:800 11pt/1.1 var(--workbook-math); }
+.simulation-fraction { display:inline-grid; min-width:10mm; justify-items:center; line-height:1.05; }
+.simulation-fraction-numerator { min-width:100%; padding:0 .2em .08em; border-bottom:1px solid currentColor; text-align:center; }
+.simulation-fraction-denominator { padding-top:.08em; }
+.simulation-status { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.simulation-batch-label { margin:3mm 0 1.5mm; color:var(--ink); font-size:7.4pt; font-weight:850; }
+.simulation-pairs { margin:0; padding:0; display:flex; flex-wrap:wrap; gap:1mm; list-style:none; }
+.simulation-pairs li { flex:1 1 24mm; min-width:0; padding:1.3mm 1.8mm; border:1px solid var(--line); background:#fff; color:var(--ink); font:700 7.3pt/1.25 var(--workbook-sans); overflow-wrap:anywhere; }
+.simulation-pairs li.is-success { border-left:3px solid var(--success); }
+.simulation-pairs li.is-failure { border-left:3px solid var(--muted); }
+.probability-recording.print-only { display:none; }
+.probability-recording h4 { margin:0 0 1.5mm; color:var(--ink); font-size:8pt; }
+.probability-recording-table { width:100%; border-collapse:collapse; table-layout:fixed; color:var(--ink); background:#fff; font:7pt/1.15 var(--workbook-sans); text-align:center; }
+.probability-recording-table th,.probability-recording-table td { height:7mm; padding:.7mm 1mm; border:1px solid #8090a4; }
+.probability-recording-table thead th { height:auto; color:var(--primary); background:var(--primary-soft); font-size:6.5pt; }
+.probability-recording-mark::after { content:"□"; font:10pt/1 var(--workbook-sans); }
+.probability-recording-frequency { margin:1.5mm 0 .5mm; color:var(--ink); font:700 7pt/1.2 var(--workbook-sans); }
+.probability-recording-fraction { width:16mm; height:12mm; display:grid; grid-template-rows:1fr 1fr; justify-items:stretch; margin:0 auto; font:8pt/1 var(--workbook-math); }
+.probability-recording-fraction span:first-child { border-bottom:1px solid var(--ink); }
 @media (max-width:800px) {
   .page-unit-workbook .site-header nav { display:none; }
   .page-unit-workbook .site-header { padding-inline:12px; gap:10px; }
@@ -305,6 +386,8 @@ button, select { font:inherit; }
   .progress-chip { min-height:44px; display:grid; place-items:center; border:1px solid var(--line); background:#fff; }
   .local-progress-note, .local-progress-clear { grid-column:1 / -1; max-width:none; }
   .book-page h1 { font-size:24pt; }
+  .simulation-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .simulation-stat:last-child { grid-column:1 / -1; }
 }
 @page { size:A4; margin:0; }
 @media print {
@@ -319,7 +402,8 @@ button, select { font:inherit; }
   .book-page h1 { font-size:29pt; }
   .book-page h2 { font-size:18pt; }
   .book-subtitle { font-size:11pt; }
-  .concept-grid, .problem-list { grid-template-columns:1fr 1fr; }
+  .concept-grid { grid-template-columns:1fr 1fr; }
+  .problem-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .concept-card { min-height:104mm; }
   .book-problem { min-height:113mm; }
   .paper-letter .practice-page .book-problem { min-height:104mm; }
@@ -341,6 +425,7 @@ button, select { font:inherit; }
   .cover-grid div + div { border-top:0; border-left:1px solid var(--ink); }
   .choice-button { cursor:default; }
   [data-audience="student"] .choice-button { min-height:9mm; }
+  .page-unit-workbook .choice-button:focus-visible { outline:none; }
   .book-problem[data-item-id^="g7rpa"] { min-height:100mm; }
   [data-item-id^="g7rpa"] .problem-visual { min-height:31mm; margin:2mm 0; }
   [data-item-id^="g7rpa"] .g7rpa-rate-model,[data-item-id^="g7rpa"] .g7rpa-percent-flow { min-height:16mm; padding:2mm; gap:1.5mm; font-size:10pt; }
@@ -370,4 +455,6 @@ button, select { font:inherit; }
   [data-audience="student"] .screen-answer { display:none; }
   [data-audience="student"] .print-answer-line { display:block; }
   [data-audience="teacher"] .book-problem { min-height:113mm; }
+  .probability-recording.print-only { display:block !important; margin-top:2.5mm; }
+  .concept-card:has(.probability-recording) { min-height:104mm; }
 }

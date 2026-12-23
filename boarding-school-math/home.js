@@ -200,11 +200,11 @@
 
   function localStatus(goalId, grade) {
     if (goalId === "school" && String(grade) === "6") return "6학년 개념 수업 10개와 공개 단원 워크북 6개를 이용할 수 있어요. 42문항 진단과 자동 배정은 검수 중이에요.";
-    if (goalId === "school" && String(grade) === "7") return "7학년 비례 관계 워크북 1개가 공개되어 있어요. 유리수 연산 워크북은 검수 시안이며 진단은 잠겨 있어요.";
+    if (goalId === "school" && String(grade) === "7") return "7학년 비와 비례 관계, 유리수 연산, 확률 워크북을 이용할 수 있어요. 유리수 연산 정식 진단은 검수 중이에요.";
     if (goalId === "school" && (String(grade) === "K" || Number(grade) <= 8)) return "영역·클러스터 구조만 공개되었습니다. 학습 문항과 워크북은 검수 전까지 잠금입니다.";
     if (goalId === "school") return "고등 과정은 학교별 실제 과목 순서가 설정될 때까지 공식 개념 범주만 표시합니다.";
     if (goalId === "singapore" && String(grade) === "6") return "6학년 개념 수업 10개와 공개 단원 워크북 6개를 순서대로 볼 수 있어요. 별도 진단과 평가는 검수 중이에요.";
-    if (goalId === "singapore" && String(grade) === "7") return "7학년 비례 관계 워크북 1개가 공개되어 있어요. 유리수 연산 워크북은 검수 시안이며 별도 진단은 잠겨 있어요.";
+    if (goalId === "singapore" && String(grade) === "7") return "7학년 비와 비례 관계, 유리수 연산, 확률 워크북을 이용할 수 있어요. 유리수 연산 정식 진단은 검수 중이에요.";
     if (goalId === "singapore" && Number(grade) <= 8) return "숙달 학습의 구현 경계만 확인되었습니다. 이 학년의 공개 단원·문항은 아직 없습니다.";
     if (goalId === "singapore") return "G9–12 교차표와 학교 과정 설정은 검수 대기입니다.";
     return "";
@@ -220,6 +220,7 @@
     const program = findProgram(programId);
     const gradeSixCompetition = String(grade) === "6" && ["kangaroo", "sasmo", "amc"].includes(state.goalId);
     const gradeSixSasmo = String(grade) === "6" && state.goalId === "sasmo";
+    const sasmoStatus = "2019년, 2020년, 2023년 Grade 6 시험지와 채점팩을 불러와 25문항을 채점할 수 있습니다.";
 
     if (!record) {
       anchor.hidden = true;
@@ -233,7 +234,7 @@
         return;
       }
       status.textContent = gradeSixSasmo
-        ? "2019 Grade 6 원본 25문항을 파일 지문 확인 후 그대로 표시하고, 별도 OMR로 실제 배점 채점을 할 수 있습니다."
+        ? sasmoStatus
         : gradeSixCompetition
         ? `${gradeName(grade)} GFIELD 자체 제작 실제 유형 10개를 학생용·교사용으로 풀 수 있습니다. 공식 원문 제공 여부는 주최기관에서 따로 확인합니다.`
         : programId === "sasmo-k2-8"
@@ -256,7 +257,7 @@
     anchor.textContent = `${yearLabel} ${gradeName(grade)} 공식 원본 접근 ↗`;
     const coverageLabel = record.coverageLabelKo || record.coverageLabel;
     status.textContent = gradeSixSasmo
-      ? `${coverageLabel}. 2019 Grade 6 원본 25문항은 별도 OMR과 실제 배점 채점으로 연결됩니다.`
+      ? `${coverageLabel}. ${sasmoStatus}`
       : gradeSixCompetition
       ? `${coverageLabel}. 공식 원문은 주최기관에서 확인하고, GFIELD 자체 제작 실제 유형 10개는 지금 학생용·교사용으로 풀 수 있습니다.`
       : record.sourceKind === "organizer-lms"
@@ -393,8 +394,7 @@
     }
   }
 
-  const publicGrade7Workbooks = new Set(["7.RP.A"]);
-  const localGrade7Workbooks = new Set(["7.NS.A"]);
+  const publicGrade7Workbooks = new Set(["7.NS.A", "7.RP.A", "7.SP.C"]);
 
   function isPublicUnit(unit) {
     return String(unit.grade) === "6" || publicGrade7Workbooks.has(unit.clusterId);
@@ -409,14 +409,13 @@
         public: true
       };
     }
-    if (publicGrade7Workbooks.has(unit.clusterId) || localGrade7Workbooks.has(unit.clusterId)) {
+    if (publicGrade7Workbooks.has(unit.clusterId)) {
       const audience = state.roleId === "teacher" ? "teacher" : "student";
-      const released = publicGrade7Workbooks.has(unit.clusterId);
       return {
         label: state.roleId === "teacher" ? "교사용 지도서 열기" : "단원 워크북 열기",
         href: `./unit-workbook.html?cluster=${encodeURIComponent(unit.clusterId)}&mode=workbook&audience=${audience}&locale=ko`,
-        state: released ? "워크북 공개" : "워크북 시안",
-        public: released
+        state: "워크북 공개",
+        public: true
       };
     }
     return {
@@ -465,13 +464,14 @@
     const domains = spine.gradeDomains[grade] || [];
     const units = registry.units.filter(function (unit) { return sameGrade(unit.grade, grade); });
     const publicGrade = String(grade) === "6";
+    const publicWorkbookCount = units.filter(isPublicUnit).length;
     const mapGradeName = String(grade) === "K" ? "유치원" : `${grade}학년`;
     const boardingRoadmapLink = document.getElementById("boarding-roadmap-link");
     boardingRoadmapLink.hidden = !Number.isInteger(Number(grade)) || Number(grade) < 3;
     if (!boardingRoadmapLink.hidden) boardingRoadmapLink.href = `./boarding-roadmap.html?grade=${grade}`;
     renderReasoningLanes(grade);
     document.getElementById("selected-grade").textContent = gradeShort(grade);
-    document.getElementById("grade-title").textContent = publicGrade ? `${mapGradeName} · 개념 10개 · 공개 워크북 6개` : String(grade) === "7" ? "7학년 · 워크북 1개 · 검수 시안 1개" : `${mapGradeName} · 배울 영역`;
+    document.getElementById("grade-title").textContent = publicGrade ? `${mapGradeName} · 개념 10개 · 공개 워크북 6개` : String(grade) === "7" ? `7학년 · 공개 워크북 ${publicWorkbookCount}개` : `${mapGradeName} · 배울 영역`;
     document.getElementById("skill-rows").innerHTML = domains.map(function (domain, index) {
       const localized = spine.domainTitles[domain];
       const domainUnits = units.filter(function (unit) {
@@ -490,13 +490,12 @@
         </li>`;
       }).join("");
       const domainPublic = domainUnits.some(isPublicUnit);
-      const domainPreview = domainUnits.some(function (unit) { return localGrade7Workbooks.has(unit.clusterId); });
       return `<details class="domain-directory-row" data-domain-code="${domain}"${index === 0 ? " open" : ""}>
         <summary class="domain-summary">
           <span class="domain-code">${domain}</span>
           <span><strong>${localized.ko}</strong><small>${localized.en}</small></span>
           <span class="domain-count">${domainUnits.length}개 단원</span>
-          <span class="status-chip ${domainPublic ? "public" : "metadata"}">${publicGrade ? "개념 공개" : domainPublic ? "워크북 공개" : domainPreview ? "워크북 시안" : "범위만 공개"}</span>
+          <span class="status-chip ${domainPublic ? "public" : "metadata"}">${publicGrade ? "개념 공개" : domainPublic ? "워크북 공개" : "범위만 공개"}</span>
           <i aria-hidden="true">＋</i>
         </summary>
         <ul class="domain-units">${rows}</ul>
@@ -505,7 +504,7 @@
     document.getElementById("map-footnote").textContent = publicGrade
       ? `${mapGradeName} · ${domains.length}개 영역 · 자체 제작 개념 10개와 공개 단원 워크북 6개 · 진단은 검수 중`
       : String(grade) === "7"
-        ? `7학년 · ${domains.length}개 영역 · 워크북 1개와 검수 시안 1개 · 진단은 검수 중`
+        ? `7학년 · ${domains.length}개 영역 · 공개 워크북 ${publicWorkbookCount}개 · 정식 진단은 검수 중`
       : `${mapGradeName} · ${domains.length}개 영역 · ${units.length}개 클러스터 구조 공개 · 학습 자료는 검수 대기`;
   }
 
@@ -538,10 +537,7 @@
         const isPublic = registry.units.some(function (unit) {
           return sameGrade(unit.grade, grade) && unit.domainCode === domain && isPublicUnit(unit);
         });
-        const isPreview = registry.units.some(function (unit) {
-          return sameGrade(unit.grade, grade) && unit.domainCode === domain && localGrade7Workbooks.has(unit.clusterId);
-        });
-        const stateLabel = String(grade) === "6" ? "개념 공개" : isPublic ? "워크북 공개" : isPreview ? "워크북 시안" : "범위";
+        const stateLabel = String(grade) === "6" ? "개념 공개" : isPublic ? "워크북 공개" : "범위";
         return `<button class="domain-grade-link${isPublic ? " is-public" : ""}" type="button" data-domain-grade="${grade}" data-domain-code="${domain}" aria-label="${localized.ko} ${gradeName(grade)} ${count}개 단원 보기">
           <strong>${gradeShort(grade)}</strong><small>${count}개</small><span>${stateLabel}</span>
         </button>`;

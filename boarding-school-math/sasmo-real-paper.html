@@ -6,7 +6,7 @@
   <meta name="description" content="SASMO Grade 6 실제 기출을 이 기기 안에서 채점하고, 검수 중인 영역 관찰과 학습계획을 분리해 보여주는 GFIELD 로컬 진단실">
   <title>SASMO 실제 기출 진단실 | GFIELD Math</title>
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260922-1">
-  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261009-2">
+  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261213-ask-step-2">
 </head>
 <body class="gfield-ui">
   <a class="skip-link" href="#main">진단실로 바로 가기</a>
@@ -14,24 +14,36 @@
     <a class="paper-brand" href="./sasmo.html"><span>G·MAP</span><strong>SASMO</strong></a>
     <nav aria-label="SASMO 진단실 탐색">
       <a href="./sasmo.html">프로그램 소개</a>
-      <a href="#paper-title" aria-current="page">2019 원본 시험</a>
+      <a id="paper-nav-link" href="#paper-title" aria-current="page">2019 원본 시험</a>
       <a id="learning-plan-nav" href="./learning-plan.html?goal=sasmo-primary6">학습계획</a>
     </nav>
+    <div class="paper-language-control" data-boarding-language-buttons data-content-original role="group" aria-label="언어">
+      <button type="button" lang="ko" data-locale="ko" aria-pressed="true">한국어</button>
+      <button type="button" lang="en-SG" data-locale="en" aria-pressed="false">English</button>
+      <button type="button" lang="zh-Hans-SG" data-locale="zh-Hans" aria-pressed="false">中文（新加坡）</button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="intro-shell" aria-labelledby="page-title">
       <div>
-        <p class="section-label">REAL PAPER · LOCAL DIAGNOSTIC</p>
-        <h1 id="page-title">실제 기출을 풀고,<br>바로 다음 수업까지.</h1>
+        <h1 id="page-title">SASMO Grade 6 기출</h1>
         <p class="intro-copy">2019 SASMO Grade 6 원본 PDF를 선택해 파일 지문을 확인한 뒤 화면 또는 인쇄물로 풀고 답을 입력합니다. 현재 등록본은 제3자 공개 보관본과 문항별로 대조한 사본이며, 주최기관 공식 호스팅 여부와는 구분합니다. 채점 자료와 학생 답안은 서버로 전송하지 않습니다. 점수는 계산하되, 영역 분류는 검수 중이라 자동 약점 처방에 사용하지 않습니다.</p>
       </div>
       <dl class="format-facts" aria-label="진단 형식">
         <div><dt>문항</dt><dd>25</dd></div>
-        <div><dt>만점</dt><dd>70</dd></div>
+        <div><dt>만점</dt><dd id="format-max-score">70</dd></div>
         <div><dt>시간</dt><dd>90분</dd></div>
         <div><dt>영역 분류</dt><dd>검수 중</dd></div>
       </dl>
+    </section>
+
+    <section class="paper-history" id="paper-history" aria-labelledby="paper-history-title" hidden>
+      <details id="paper-history-disclosure" open>
+        <summary id="paper-history-title">회차별 기록</summary>
+        <p id="paper-history-copy">이 기기에 저장된 Grade 6 첫 응시 점수입니다. 답과 정답은 저장하지 않았습니다.</p>
+        <div class="paper-history-records" id="paper-history-records"></div>
+      </details>
     </section>
 
     <section class="privacy-strip" aria-label="로컬 처리 안내">
@@ -47,9 +59,10 @@
           <div><p class="section-label" id="setup-label">STUDENT SETUP</p><h2 id="setup-title">기출 자료 준비</h2></div>
         </div>
         <p class="runtime-note" id="runtime-note" hidden><strong>로컬 스튜디오 자동 연결</strong><span>검증된 문제지·채점팩·문항별 복습을 이 컴퓨터에서만 불러옵니다.</span></p>
+        <nav id="paper-rounds" class="paper-rounds" aria-label="Grade 6 회차"></nav>
 
         <label class="file-control" for="paper-file">
-          <span>2019 원본 문제 PDF <small>필수</small></span>
+          <span>시험지 PDF <small>필수</small></span>
           <strong id="paper-file-name">2019 Grade 6 원본 PDF 선택</strong>
           <input id="paper-file" type="file" accept="application/pdf,.pdf">
         </label>
@@ -64,9 +77,11 @@
           <p>원본 PDF와 검증팩을 선택하면 25문항 답안표가 활성화됩니다.</p>
         </div>
         <ul class="setup-rules">
-          <li>현재 검증 완료: 2019 · Grade 6</li>
+          <li id="selected-round">2019 · Grade 6</li>
           <li>Section A: 정답 +2, 오답 −1</li>
           <li>Section B: 정답 +4, 오답 감점 없음</li>
+          <li id="start-points-rule" hidden>기본점수 15점 · 22번의 시작 시각은 정오입니다.</li>
+          <li><a href="./sasmo.html?grade=6#past-papers">2024~2026 시험지 인쇄</a></li>
         </ul>
         <button class="secondary-action" id="clear-session" type="button">이 기기의 진단 내용 지우기</button>
       </aside>
@@ -98,11 +113,13 @@
           <div><p class="section-label">ANSWER SHEET</p><h2 id="answer-title">답안 입력</h2></div>
         </div>
         <div class="answer-progress"><strong id="answered-count">0 / 25 입력</strong><span>미입력 문항은 빈칸으로 채점합니다.</span></div>
+        <p id="answer-draft-note" hidden>시험지와 채점팩을 다시 열면 이 탭에서 답안을 이어 쓸 수 있어요.</p>
         <form id="answer-form" novalidate>
           <div id="answer-sheet" class="answer-sheet" aria-describedby="answer-status"></div>
           <p id="answer-status" class="answer-status" role="status" aria-live="polite">2019 원본 PDF와 채점팩을 모두 선택하세요.</p>
           <button class="primary-action" id="score-button" type="submit" disabled>70점 기준으로 채점하기</button>
         </form>
+        <a class="answer-sheet-return" id="blank-answer-sheet-link" href="./sasmo-g6-answer-sheet.html" hidden>A4 답안지 인쇄</a>
       </section>
     </section>
 
@@ -112,14 +129,19 @@
         <span class="evidence-chip">검증 기출 1회</span>
       </header>
       <div class="score-overview">
-        <div class="score-main"><span>실제 취득점수</span><strong><b id="raw-score">—</b> / 70</strong><small id="readiness-label">채점 전</small><small class="section-score-summary" id="section-score-summary">A영역 — / 30 · B영역 — / 40</small></div>
+        <div class="score-main"><span id="score-caption">실제 취득점수</span><strong><b id="raw-score">—</b> / <span id="score-total">70</span></strong><small id="readiness-label">채점 전</small><small class="section-score-summary" id="section-score-summary">A영역 — / 30 · B영역 — / 40</small><br><a id="official-results-link" class="source-page-link" hidden></a></div>
         <dl>
           <div><dt>정답</dt><dd id="correct-count">—</dd></div>
           <div><dt>오답</dt><dd id="incorrect-count">—</dd></div>
           <div><dt>미응답</dt><dd id="blank-count">—</dd></div>
         </dl>
         <p class="prediction-boundary">한 회 결과는 공식 수상 등급이나 다음 점수 예측이 아닙니다. 서로 다른 검증 기출 기록이 더 쌓여야 예상 범위를 계산합니다.</p>
+
       </div>
+
+      <nav class="paper-board-links" id="paper-board-links" aria-label="그림판서" hidden>
+        <h3>그림판서</h3><div id="paper-board-openers"></div>
+      </nav>
 
       <div class="axis-heading"><h3>영역별 관찰 · 분류 검수 중</h3><p id="axis-boundary">25문항은 모두 인쇄 정답 기준 점수에 포함합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, 19번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 불명확해 영역 관찰에서 제외합니다. 나머지 21문항만 관찰하며, 영역 분류 검수가 끝날 때까지 자동 약점 처방에는 사용하지 않습니다.</p></div>
       <div class="axis-grid" id="axis-grid"></div>
@@ -138,13 +160,93 @@
     </section>
   </main>
 
+  <dialog class="paper-board" id="paper-board" aria-labelledby="paper-board-title" data-content-original>
+    <div class="paper-board-shell">
+      <header class="paper-board-header">
+        <h2 id="paper-board-title" data-board="title"></h2>
+        <div class="paper-board-tools">
+          <div class="paper-board-languages" data-board="languages" role="group" aria-label="언어">
+            <button type="button" lang="ko" data-board-locale="ko">한국어</button>
+            <button type="button" lang="en-SG" data-board-locale="en">English</button>
+            <button type="button" lang="zh-Hans-SG" aria-label="中文（新加坡）" data-board-locale="zh-Hans">中文</button>
+          </div>
+          <button type="button" data-board="close" aria-label="닫기" autofocus>×</button>
+        </div>
+      </header>
+      <div class="paper-board-content">
+        <nav class="paper-board-questions" data-board="questions" aria-label="문항"></nav>
+        <div class="paper-board-sheet">
+          <figure class="paper-board-source" data-board="source" hidden>
+            <canvas data-board="canvas" role="img"></canvas>
+            <svg data-board="marks" aria-hidden="true"></svg>
+          </figure>
+          <p class="paper-board-status" data-board="pdf-status" role="status"></p>
+          <div class="paper-board-ink" data-board="ink"></div>
+          <div class="paper-board-diagram" data-board="diagram"></div>
+          <div data-board="table"></div>
+        </div>
+        <div class="paper-board-copy">
+          <section data-board="explanation" aria-live="polite" aria-atomic="true">
+            <p class="paper-board-count" data-board="count"></p>
+            <h3 data-board="step-title" tabindex="-1"></h3>
+            <p data-board="step-text"></p>
+            <p class="paper-board-answer" data-board="answer" hidden></p>
+          </section>
+          <details class="paper-board-question" data-board="question-panel" hidden>
+            <summary data-board="question-summary"></summary>
+            <form data-board="question-form" novalidate>
+              <label data-board="question-label"><span data-board="question-label-text"></span><input data-board="question-input" type="text" autocomplete="off" maxlength="200" spellcheck="false"></label>
+              <p class="paper-board-question-example" data-board="question-example"></p>
+              <button type="submit" class="paper-board-question-submit" data-board="question-submit"></button>
+              <div class="paper-board-question-response" data-board="question-response" role="status" aria-live="polite" aria-atomic="true"></div>
+            </form>
+          </details>
+          <form data-board="practice" novalidate hidden>
+            <h3 data-board="practice-title"></h3>
+            <p data-board="practice-question"></p>
+            <ul class="paper-board-clues" data-board="practice-clues" hidden></ul>
+            <div class="paper-board-diagram" data-board="practice-diagram"></div>
+            <div class="paper-board-practice-math" data-board="practice-math"></div>
+            <label data-board="integer-field"><span data-board="input-label"></span><input data-board="input" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false"></label>
+            <fieldset class="paper-board-fraction" data-board="fraction-field">
+              <legend data-board="fraction-label"></legend>
+              <input data-board="numerator" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false">
+              <input data-board="denominator" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false">
+            </fieldset>
+            <fieldset class="paper-board-choices" data-board="choices-field" hidden>
+              <legend data-board="choices-label"></legend>
+              <div data-board="choices"></div>
+            </fieldset>
+            <button type="submit" class="paper-board-primary" data-board="check"></button>
+            <p data-board="feedback" aria-live="polite"></p>
+            <div data-board="practice-solution"></div>
+            <div class="paper-board-diagram" data-board="solution-diagram"></div>
+          </form>
+        </div>
+      </div>
+      <div class="paper-board-navigation">
+        <button type="button" data-board="previous"></button>
+        <button type="button" class="paper-board-primary" data-board="next"></button>
+        <button type="button" class="paper-board-primary" data-board="practice-toggle" hidden></button>
+      </div>
+    </div>
+  </dialog>
+
   <footer><span>GFIELD BOARDING SCHOOL MATHEMATICS</span><a href="./sasmo.html">SASMO 프로그램으로 돌아가기</a></footer>
 
-  <script src="./competition/sasmo-mock-catalog.js?v=20261009-1"></script>
+  <script src="./competition/sasmo-mock-catalog.js?v=20261213-results-1"></script>
   <script src="./assessment/sasmo-mock-readiness.js?v=20261007-1"></script>
-  <script src="./assessment/sasmo-local-paper-session.js?v=20261009-2"></script>
-  <script src="./shared/gmap-local-learning-record.js?v=20261104-4"></script>
+  <script src="./assessment/sasmo-local-paper-session.js?v=20261213-1"></script>
+  <script src="./shared/gmap-local-learning-record.js?v=20261213-37"></script>
+  <script src="./shared/similar-practice-completion.js?v=20261213-similar-practice-1"></script>
   <script src="../reading-world/vendor/pdfjs/pdf.min.js?v=20260922-1"></script>
-  <script src="./sasmo-real-paper.js?v=20261009-2"></script>
+  <script src="./competition/sasmo-worked-review.js?v=20261212-10"></script>
+  <script src="./sasmo-worked-review.js?v=20261213-ask-step-1"></script>
+  <script src="./shared/sasmo-real-paper-translations.js?v=20261213-5"></script>
+  <script src="./shared/boarding-content-i18n.js?v=20261203-1"></script>
+  <script src="./learning/boarding-concept-paths.js?v=20261217-2"></script>
+  <script src="./competition/sasmo-study-tags.js?v=20261213-2"></script>
+  <script src="./sasmo-real-paper.js?v=20261213-results-1"></script>
+  <script src="./shared/boarding-study-return.js?v=20261217-4"></script>
 </body>
 </html>

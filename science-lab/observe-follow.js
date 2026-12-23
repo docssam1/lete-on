@@ -7,6 +7,7 @@ import { sampleFor } from './data/observe-samples.js';
 import { reportCfg } from './data/reports.js';
 import { withMean } from './report-model.js';
 import { esc, para, treeHtml } from './observe-sample.js';
+import { ic } from './icons.js';
 
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
 const view = (t) => `<div class="rp-view sv">${para(t)}</div>`;
@@ -90,12 +91,12 @@ export function openFollow(set, { $app, showSpecimen }) {
     stopDraw(); const st = steps[k]; mark();
     if (st.spec != null) showSpecimen?.(st.spec);
     $f.classList.toggle('min', min);
-    $f.innerHTML = `<header><b>📝 예시 따라 하기</b><span class="fw-step">${k + 1} / ${steps.length}</span><span class="fw-sp"></span>
+    $f.innerHTML = `<header><b>${ic('pencil')}예시 따라 하기</b><span class="fw-step">${k + 1} / ${steps.length}</span><span class="fw-sp"></span>
         <button type="button" data-fw="min" aria-expanded="${!min}">${min ? '펴기 ▴' : '접기 ▾'}</button><button type="button" data-fw="end">✕ 끝내기</button></header>
       <h3>${esc(st.title)}</h3>
-      <div class="fw-body"><div class="fw-ex"><span class="fw-tag">예시</span>${st.ex}<p class="fw-tip">💡 ${esc(TIP[st.key] || '예시가 무엇을 어떤 순서로 썼는지 보고, 내가 본 것으로 써요.')}</p></div>
+      <div class="fw-body"><div class="fw-ex"><span class="fw-tag">예시</span>${st.ex}<p class="fw-tip">${ic('bulb')}${esc(TIP[st.key] || '예시가 무엇을 어떤 순서로 썼는지 보고, 내가 본 것으로 써요.')}</p></div>
         <div class="fw-me"><span class="fw-tag me">내 차례</span><p>${st.draw ? `왼쪽 표본 보기가 <b>${esc(CIRCLED[st.spec])}</b>으로 바뀌었어요. 돌려 보고, 확대해 보고, 내 보고서 <b>관찰그림 ${esc(CIRCLED[st.spec])}</b> 줄에 그려요. 예시를 <b>베끼지 말고</b> 내가 본 대로.` : `아래 내 보고서의 <b>「${esc(st.title)}」</b> 칸(밝게 표시)을 채워요. 예시 문장을 옮겨 쓰지 말고 내가 본 것으로.`}</p>
-          <div class="fw-acts">${st.draw ? '<button type="button" class="fw-main" data-fw="draw">✎ 내 그림 그리기</button>' : ''}<button type="button" data-fw="go">내 칸으로 ↓</button></div></div></div>
+          <div class="fw-acts">${st.draw ? `<button type="button" class="fw-main" data-fw="draw">${ic('pencil')}내 그림 그리기</button>` : ''}<button type="button" data-fw="go">내 칸으로 ↓</button></div></div></div>
       <footer><button type="button" data-fw="prev" ${k ? '' : 'disabled'}>◀ 이전</button><span class="fw-dots">${steps.map((_, i) => `<i class="${i === k ? 'on' : i < k ? 'done' : ''}"></i>`).join('')}</span><button type="button" class="fw-main" data-fw="next">${k < steps.length - 1 ? '다음 ▶' : '다 했어요 ✓'}</button></footer>`;
     const svg = $f.querySelector('.fw-ex svg'); if (svg && !min) stopDraw = drawIn(svg, reduced);
     // 아래쪽은 안내 카드가 가리므로 칸을 화면 위로

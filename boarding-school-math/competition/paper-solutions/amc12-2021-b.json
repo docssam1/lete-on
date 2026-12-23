@@ -83,7 +83,7 @@
           "steps": [
             "먼저 양변에서 2를 빼면 38/53이 남아. 역수를 취한 뒤 1을 빼면 53/38 − 1 = 15/38이야.",
             "그 값의 역수에서 2를 빼면 38/15 − 2 = 8/15야. 이 값은 2/(3 + x)와 같아.",
-            "따라서 3 + x = 15/4이므로 x = 3/4야."
+            "양변의 역수를 취하고 2를 곱하면 3 + x = 15/4야. 양변에서 3을 빼면 x = 3/4야."
           ],
           "check": "구한 x를 가장 안쪽 분수에 넣고 바깥쪽까지 거꾸로 검산해 봐."
         },
@@ -92,7 +92,7 @@
           "steps": [
             "Subtracting 2 gives 38/53. Taking its reciprocal and subtracting 1 gives 53/38 − 1 = 15/38.",
             "Taking the reciprocal again and subtracting 2 gives 38/15 − 2 = 8/15. This equals 2/(3 + x).",
-            "Therefore 3 + x = 15/4 and x = 3/4."
+            "Take reciprocals and multiply both sides by 2 to get 3 + x = 15/4. Subtract 3 from both sides to get x = 3/4."
           ],
           "check": "Substitute this x at the innermost level and check the expression outward."
         },
@@ -101,7 +101,7 @@
           "steps": [
             "两边减去2得到 38/53。取倒数后减去1，得 53/38 − 1 = 15/38。",
             "再次取倒数并减去2，得 38/15 − 2 = 8/15。这等于 2/(3 + x)。",
-            "因此 3 + x = 15/4，得 x = 3/4。"
+            "两边取倒数后同乘2，得 3 + x = 15/4。两边减去3，得 x = 3/4。"
           ],
           "check": "从最内层代入所得的 x，再逐层向外检验。"
         }
@@ -303,7 +303,7 @@
         "en": {
           "title": "Put all logarithms in one base and cancel like terms",
           "steps": [
-            "Changing bases gives 1 divided by log base 40 of 2 as log₂40. Similarly the reciprocal of log base 20 of 2 is log₂20.",
+            "The reciprocals of log₄₀ 2 and log₂₀ 2 are log₂ 40 and log₂ 20, respectively.",
             "Set t = log₂5. Factor each argument as a power of 2 times 5. The expression becomes (4 + t)(3 + t) − (5 + t)(2 + t).",
             "The t² and 7t terms cancel, leaving 12 − 10 = 2."
           ],
@@ -364,8 +364,8 @@
         "ko": {
           "title": "평행선이 만드는 닮음으로 두 교점 사이 거리 구하기",
           "steps": [
-            "P는 AC 위에 있고 AP = 5, CP = 10이야. 사다리꼴의 조건 CD ∥ AB를 쓰면 삼각형 PCD와 PAB가 닮아 PD = 2PB야. 다른 조건 AE ∥ BC에서는 삼각형 PAE와 PCB가 닮아 PE = PB/2야.",
-            "D와 E는 모두 P에서 B의 반대쪽에 놓여. 따라서 DE = PD − PE = 3PB/2야.",
+            "P는 AC 위에 있고 AP = 5, CP = 10이야. 사다리꼴의 조건 CD ∥ AB를 쓰면 삼각형 PCD와 PAB가 닮아 PD = 2PB야. 다른 조건 AE ∥ BC에서는 삼각형 PAE와 PCB가 닮아 PE = (PB)/2야.",
+            "D와 E는 모두 P에서 B의 반대쪽에 놓여. 따라서 DE = PD − PE = (3PB)/2야.",
             "A = (0, 0), C = (15, 0), B = (u, v)로 놓자. AB² = 169와 BC² = 196을 빼면 u = 33/5이고, AB²에서 v² = (56/5)²를 얻어.",
             "P = (5, 0)이므로 PB = √((8/5)² + (56/5)²) = 8√2야. 그러므로 DE = 12√2야."
           ],
@@ -374,8 +374,8 @@
         "en": {
           "title": "Find the distance between the two intersections using similar triangles",
           "steps": [
-            "Point P splits AC into AP = 5 and CP = 10. With CD parallel to AB, triangles PCD and PAB are similar, giving PD = 2PB. With AE parallel to BC, triangles PAE and PCB are similar, giving PE = PB/2.",
-            "Both D and E are on the opposite side of P from B. Hence DE = PD − PE = 3PB/2.",
+            "Point P splits AC into AP = 5 and CP = 10. With CD parallel to AB, triangles PCD and PAB are similar, giving PD = 2PB. With AE parallel to BC, triangles PAE and PCB are similar, giving PE = (PB)/2.",
+            "Both D and E are on the opposite side of P from B. Hence DE = PD − PE = (3PB)/2.",
             "Place A = (0, 0), C = (15, 0) and B = (u, v). Subtracting the squared-distance equations AB² = 169 and BC² = 196 gives u = 33/5, and the first equation gives v² = (56/5)².",
             "Since P = (5, 0), PB = √((8/5)² + (56/5)²) = 8√2. Hence DE = 12√2."
           ],
@@ -384,8 +384,8 @@
         "zh-Hans": {
           "title": "利用平行线构成的相似三角形求两交点的距离",
           "steps": [
-            "P 把 AC 分成 AP = 5 与 CP = 10。若 CD 平行 AB，三角形 PCD 与 PAB 相似，得 PD = 2PB。若 AE 平行 BC，三角形 PAE 与 PCB 相似，得 PE = PB/2。",
-            "D、E 都在 P 的另一侧，与 B 相对。因此 DE = PD − PE = 3PB/2。",
+            "P 把 AC 分成 AP = 5 与 CP = 10。若 CD 平行 AB，三角形 PCD 与 PAB 相似，得 PD = 2PB。若 AE 平行 BC，三角形 PAE 与 PCB 相似，得 PE = (PB)/2。",
+            "D、E 都在 P 的另一侧，与 B 相对。因此 DE = PD − PE = (3PB)/2。",
             "设 A = (0, 0)、C = (15, 0)、B = (u, v)。将距离方程 AB² = 169 与 BC² = 196 相减，得 u = 33/5，再由第一个方程得 v² = (56/5)²。",
             "由于 P = (5, 0)，所以 PB = √((8/5)² + (56/5)²) = 8√2。因此 DE = 12√2。"
           ],
@@ -440,7 +440,7 @@
         "ko": {
           "title": "부호가 바뀌는 여섯 구간과 근의 개수 상한 확인하기",
           "steps": [
-            "θ = kπ/3에서 cos 3θ = (−1)ᵏ이야. 항상 −2 ≤ 1 − 3sin θ ≤ 4이므로, 이 점들에서 식 전체의 부호는 번갈아 바뀌어.",
+            "θ = (kπ)/3에서 cos 3θ = (−1)ᵏ이야. 항상 −2 ≤ 1 − 3sin θ ≤ 4이므로, 이 점들에서 식 전체의 부호는 번갈아 바뀌어.",
             "따라서 0에서 2π까지 연속한 두 점 사이의 여섯 열린 구간마다 해가 적어도 하나씩 있어.",
             "z = cos θ + i sin θ라 하면 2i sin θ = z − z⁻¹이고 2cos 3θ = z³ + z⁻³이야. 식에 z³을 곱해 음의 지수를 없애면 최고차항이 0이 아닌 6차 다항식이 돼.",
             "서로 다른 θ는 서로 다른 z에 대응하므로 주어진 구간의 해는 많아야 여섯 개야. 따라서 정확히 여섯 개야."
@@ -450,7 +450,7 @@
         "en": {
           "title": "Find six sign changes and bound the total number of roots",
           "steps": [
-            "At θ = kπ/3, we have cos 3θ = (−1)ᵏ. The term 1 − 3sin θ lies between −2 and 4, so the whole expression alternates in sign at these points.",
+            "At θ = (kπ)/3, we have cos 3θ = (−1)ᵏ. The term 1 − 3sin θ lies between −2 and 4, so the whole expression alternates in sign at these points.",
             "By continuity there is at least one root in each of the six open intervals between consecutive points from 0 to 2π.",
             "Set z = cos θ + i sin θ. Then 2i sin θ = z − z⁻¹ and 2cos 3θ = z³ + z⁻³. Multiplying the equation by z³ clears the negative powers and produces a degree-six polynomial with nonzero leading coefficient.",
             "Distinct θ in the given interval give distinct z. There are at most six roots, so the six sign changes account for all of them."
@@ -460,7 +460,7 @@
         "zh-Hans": {
           "title": "找出六次变号，再证明解的个数上限",
           "steps": [
-            "在 θ = kπ/3 时，cos 3θ = (−1)ᵏ。由于 −2 ≤ 1 − 3sin θ ≤ 4，原式在这些点的符号正负交替。",
+            "在 θ = (kπ)/3 时，cos 3θ = (−1)ᵏ。由于 −2 ≤ 1 − 3sin θ ≤ 4，原式在这些点的符号正负交替。",
             "由连续性，从0到 2π 的相邻取点之间有六个开区间，每个开区间至少有一个解。",
             "设 z = cos θ + i sin θ。则 2i sin θ = z − z⁻¹，且 2cos 3θ = z³ + z⁻³。原方程乘以 z³，消去负指数，得到首项系数非零的六次多项式。",
             "题给区间内不同的 θ 对应不同的 z，所以最多有六个解，恰好等于上面得到的六个。"
@@ -554,7 +554,7 @@
         "ko": {
           "title": "다항식의 계수 순서를 뒤집어 역수인 근 만들기",
           "steps": [
-            "f의 근 r은 0이 아니야. x = 1/r라 하면 f(1/x) = 0이므로 x³f(1/x)도 0이 돼.",
+            "조건에서 c > 1이므로 f(0) = c는 0이 아니야. f의 근 r에 대해 x = 1/r이면 f(1/x) = 0이므로 x³f(1/x) = 0이야.",
             "전개하면 x³f(1/x) = 1 + ax + bx² + cx³이야. 이 식을 c로 나누면 최고차항의 계수가 1이면서 원하는 근을 모두 갖는 g가 돼.",
             "따라서 g(1) = (1 + a + b + c)/c야."
           ],
@@ -563,7 +563,7 @@
         "en": {
           "title": "Reverse the coefficients to obtain reciprocal roots",
           "steps": [
-            "No root r of f is zero. At x = 1/r, we have f(1/x) = 0, so x³f(1/x) is zero too.",
+            "Since c > 1, f(0) is nonzero. If r is a root, then x = 1/r gives f(1/x) = 0 and therefore x³f(1/x) = 0.",
             "Expanding gives x³f(1/x) = 1 + ax + bx² + cx³. Dividing by c makes it monic and preserves the three reciprocal roots, so this is g.",
             "Substitution gives g(1) = (1 + a + b + c)/c."
           ],
@@ -572,7 +572,7 @@
         "zh-Hans": {
           "title": "把多项式系数倒序，得到根的倒数",
           "steps": [
-            "f 的根 r 不为0。若 x = 1/r，则 f(1/x) = 0，因此 x³f(1/x) 也为0。",
+            "由 c > 1 可知 f(0) 不为0。若 r 是 f 的一个根，则在 x = 1/r 时 f(1/x) = 0，所以 x³f(1/x) = 0。",
             "展开得 x³f(1/x) = 1 + ax + bx² + cx³。除以 c 后，首项系数为1且保留三个倒数根，所以就是 g。",
             "代入得 g(1) = (1 + a + b + c)/c。"
           ],
@@ -647,7 +647,7 @@
         "zh-Hans": {
           "title": "展开复数的模，配成两个平方之和",
           "steps": [
-            "记 z 与其共轭复数的乘积为 p，即 p = |z|²，两者的和为 s。p 和 s 都是实数。",
+            "令 p 为 z 与其共轭复数之积，即 p = |z|²。再令 s = z + z̄。p 与 s 都是实数。",
             "利用复数与其共轭的乘积展开，得 |z + 2|² = p + 2s + 4，以及 |z² + 1|² = p² + s² − 2p + 1。",
             "代入原式得 p² − 12p + s² + 4s + 40 = 0。配方得 (p − 6)² + (s + 2)² = 0，所以 p = 6、s = −2。",
             "由于 |z|² = 6，6/z 就是 z 的共轭复数，所以所求之和为 s = −2。"
@@ -704,7 +704,7 @@
           "title": "세제곱마다 되풀이되는 나머지 이용하기",
           "steps": [
             "z³ − 1 = (z − 1)(z² + z + 1)이므로 z³을 z² + z + 1로 나눈 나머지는 1이야.",
-            "2021 = 3 × 673 + 2이므로 세제곱 인수를 모두 1로 바꾸면 z² + 1과 나머지가 같아.",
+            "z² + z + 1로 나눈 나머지를 기준으로 z³ ≡ 1이야. 2021 = 3 × 673 + 2이므로 z²⁰²¹ + 1과 z² + 1의 나머지는 같아.",
             "z² + 1 = (z² + z + 1) − z이므로 차수가 2 미만인 나머지는 −z야."
           ],
           "check": "같은 방법으로 z²⁰²² + 1의 나머지를 구해 봐."
@@ -788,7 +788,7 @@
           "steps": [
             "Write g(j) for the game value of a wall of length j, with g(0) = 0. After removing one brick or two adjacent bricks, the leftover lengths a and b have combined value g(a) XOR g(b). Here XOR is bitwise exclusive or.",
             "Define g(j) as the least nonnegative integer missing among its reachable values. For lengths 0 through 6, the values are 0, 1, 2, 3, 1, 4, 3. For example, length 4 reaches values 0, 2 and 3, so g(4) = 1.",
-            "A zero XOR across the walls is a losing position for the player to move. Any move changes one wall value, breaking zero. If the XOR is nonzero, choose a wall with a set bit at the highest set bit of the XOR. Reducing its value to its XOR with the total is possible by the least-missing rule and makes the total zero.",
+            "Every move changes one wall value, so zero XOR cannot stay zero. For nonzero XOR T, choose a wall value v sharing the highest set bit of T. Then v XOR T < v, so it is reachable by the least-missing rule and makes the total zero.",
             "Only the option (6, 2, 1) has zero XOR, since its wall values are 3, 2 and 1. Beth can win from that position as the second player."
           ],
           "check": "Explain why the value assigned to a wall never equals the value immediately after a move on it."
@@ -815,7 +815,7 @@
           "title": "등차수열의 첫 항과 공차를 따로 합하기",
           "steps": [
             "작은 번호부터 세 통을 a, a + d, a + 2d라 하자. a와 d는 양의 정수야. 세 공을 이 통들에 넣는 순서를 정하면 확률은 2의 −3(a + d)제곱이야.",
-            "세 통은 서로 다르므로 공을 배정하는 순서는 3! = 6가지야. 각 확률은 a와 d에 대해 각각 8의 음의 거듭제곱을 곱한 형태야.",
+            "서로 다른 세 공을 세 상자에 하나씩 대응시키는 방법은 3! = 6가지야. 각 배치의 확률은 8의 a제곱의 역수와 8의 d제곱의 역수를 곱한 값이야.",
             "따라서 전체 확률은 6 × (1/8 + 1/64 + ⋯)²야. 괄호 안의 등비급수 합은 1/7이므로 확률은 6/49, p + q = 55야."
           ],
           "check": "(3, 10, 17)인 경우 a와 d가 무엇인지 찾아 한 순서의 확률을 써 봐."
@@ -824,7 +824,7 @@
           "title": "Sum separately over the first bin and the common difference",
           "steps": [
             "Three distinct equally spaced bins are a, a + d and a + 2d for positive integers a and d. In a specified assignment the product of the three probabilities is 2 raised to −3(a + d).",
-            "The three distinct bins can receive the labelled balls in 3! = 6 orders. The probability for each order factors into the reciprocal of 8 raised to a times the reciprocal of 8 raised to d.",
+            "The three labelled balls can be assigned one-to-one to the three bins in 3! = 6 ways. The probability of each assignment factors as 8 to the power −a times 8 to the power −d.",
             "The total is 6 × (1/8 + 1/64 + ⋯)². This geometric series equals 1/7, giving probability 6/49 and p + q = 55."
           ],
           "check": "For bins (3, 10, 17), identify a and d and find the probability for one specified assignment."
@@ -833,7 +833,7 @@
           "title": "按等差数列的首项与公差分别求和",
           "steps": [
             "把三个等距且不同的箱号从小到大写成 a、a + d、a + 2d，其中 a、d 都是正整数。固定球的放置顺序时，三个概率的乘积是2的 −3(a + d) 次方。",
-            "三个箱子不同，三个球共有 3! = 6 种放法。每一种的概率都可拆为8的 a 次方的倒数与8的 d 次方的倒数的乘积。",
+            "把三个有编号的球与三个箱子一一对应，有 3! = 6 种分配。每种分配的概率可写为 8 的 −a 次幂乘以 8 的 −d 次幂。",
             "因此总概率为 6 × (1/8 + 1/64 + ⋯)²。括号内的等比级数和为 1/7，得到概率 6/49，且 p + q = 55。"
           ],
           "check": "对箱号 (3, 10, 17)，找出 a、d，并算出某一种指定放法的概率。"
@@ -899,7 +899,7 @@
           "steps": [
             "At m = 2/3, column x contains ⌊2x/3⌋ points on or below the line. For x = 3k − 2, 3k − 1 and 3k, these counts are 2k − 2, 2k − 1 and 2k. Summing for k from 1 to 10 gives 300.",
             "Moving below m = 2/3 loses points on that line, including (3, 2). The upper endpoint is the least point slope y/x greater than 2/3.",
-            "Write the gap as (3y − 2x)/(3x). If the numerator is at least 2, the gap is at least 2/90. With numerator 1, x must leave remainder 1 modulo 3, so its maximum is 28. This gives y = 19 and a smaller gap, 1/84.",
+            "The gap is (3y − 2x)/(3x). A numerator of at least 2 gives a gap of at least 2/90. For numerator 1, x has remainder 1 mod 3. Its largest value is 28, giving y = 19 and the smaller gap 1/84.",
             "Thus 2/3 ≤ m < 19/28. The interval length is 1/84, giving a + b = 85."
           ],
           "check": "Explain why (28, 19) is already counted at the upper endpoint."

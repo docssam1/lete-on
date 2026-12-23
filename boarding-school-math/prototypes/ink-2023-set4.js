@@ -26,7 +26,7 @@
     for (let j = 0; j < 12; j++) s += wedge(j, '#e6efee', 1);
     s += '<circle cx="' + PX + '" cy="' + PY + '" r="' + PR + '" fill="none" stroke="' + ink + '" stroke-width="2"/>';
     for (let j = 0; j < 12; j++) { const e = pol(j / 12, PR); s += ln(PX, PY, e[0], e[1], rule, 1); }
-    s += tx(PX, 150, T(l, '파이 한 판 = 12조각', 'One pie = 12 pieces', '一个派 = 12块'), 15, muted);
+    s += tx(PX, 162, T(l, '파이 한 판 = 12조각', 'One pie = 12 pieces', '一个派 = 12块'), 15, muted);
     return s;
   }
   const SETS = [[0, 3, red], [3, 6, blue], [6, 8, teal]];

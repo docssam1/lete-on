@@ -44,7 +44,7 @@
   ]);
   const BAND_FIELDS = Object.freeze(["id", "minPercent"]);
   const PROMOTION_REVIEW_FIELDS = Object.freeze(["minimumBandId", "minDomainPercent", "maxPrerequisiteGaps"]);
-  const RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType", "scoringReview"]);
+  const RESULT_FIELDS = Object.freeze(["itemId", "awardedPoints", "errorType", "scoringReview", "omitted"]);
   const SCORING_REVIEW_FIELDS = Object.freeze(["reviewId", "reviewerId", "reviewedAt", "attemptId", "itemId"]);
   const EVIDENCE_INPUT_FIELDS = Object.freeze(["unit-mastery", "retention-check", "teacher-review"]);
   const EVIDENCE_RECORD_FIELDS = Object.freeze([
@@ -54,6 +54,7 @@
 
   const FEEDBACK = Object.freeze({
     secure: Object.freeze({ ko: "핵심 조건과 계산이 모두 정확합니다.", en: "The key conditions and calculation are both correct.", "zh-Hans": "关键条件与计算均正确。" }),
+    unanswered: Object.freeze({ ko: "이 문항에 답안을 제출하지 않았습니다.", en: "No response was submitted for this question.", "zh-Hans": "本题未作答。" }),
     "partial-evidence": Object.freeze({ ko: "풀이의 일부는 맞지만 끝까지 확인할 근거가 더 필요합니다.", en: "Part of the work is correct, but more evidence is needed to finish it.", "zh-Hans": "部分过程正确，但还需要更多依据完成解答。" }),
     "prerequisite-gap": Object.freeze({ ko: "먼저 연결되는 선수 개념을 다시 확인합니다.", en: "Review the prerequisite idea that this skill depends on.", "zh-Hans": "先复习本技能所依赖的前置概念。" }),
     "concept-gap": Object.freeze({ ko: "개념의 뜻과 사용 조건을 다시 연결합니다.", en: "Reconnect the meaning of the concept with when to use it.", "zh-Hans": "重新理解概念含义及其使用条件。" }),
@@ -250,6 +251,22 @@
     return true;
   }
 
+  function validateResultPoints(result, item, field, allowOmission) {
+    if (typeof result.awardedPoints !== "number" || !Number.isFinite(result.awardedPoints) || result.awardedPoints < 0 || result.awardedPoints > item.maxPoints) {
+      fail(`${field}.awardedPoints is outside the item range`);
+    }
+    if (Object.hasOwn(result, "omitted")) {
+      if (!allowOmission || result.omitted !== true || result.awardedPoints !== 0 || result.errorType != null) {
+        fail(`${field}.omitted requires a unit-screener result with zero points and no error type`);
+      }
+      return;
+    }
+    if (result.awardedPoints < item.maxPoints && !ERROR_TYPES.includes(result.errorType)) {
+      fail(`${field}.errorType is required for lost points`);
+    }
+    if (result.awardedPoints === item.maxPoints && result.errorType != null) fail(`${field}.errorType must be empty for full credit`);
+  }
+
   function validateAttempt(blueprint, attempt) {
     validateBlueprint(blueprint);
     if (!isRecord(attempt)) fail("attempt must be an object");
@@ -277,13 +294,7 @@
       assertKnownFields(result, RESULT_FIELDS, field);
       const item = itemById.get(result.itemId);
       if (!item) fail(`${field}.itemId is not in the blueprint`);
-      if (typeof result.awardedPoints !== "number" || !Number.isFinite(result.awardedPoints) || result.awardedPoints < 0 || result.awardedPoints > item.maxPoints) {
-        fail(`${field}.awardedPoints is outside the item range`);
-      }
-      if (result.awardedPoints < item.maxPoints && !ERROR_TYPES.includes(result.errorType)) {
-        fail(`${field}.errorType is required for lost points`);
-      }
-      if (result.awardedPoints === item.maxPoints && result.errorType != null) fail(`${field}.errorType must be empty for full credit`);
+      validateResultPoints(result, item, field, blueprint.purpose === "unit-screener");
       if (item.scoringMode === "teacher") {
         if (!isRecord(result.scoringReview)) fail(`${field} requires a bound teacher scoring review`);
         assertKnownFields(result.scoringReview, SCORING_REVIEW_FIELDS, `${field}.scoringReview`);
@@ -626,13 +637,17 @@
         fail("unit-screener standardFocus lineage must be consistent");
       }
       focus.skillIds.add(item.skillId);
-      add(focus, item, result);
-      const difficulty = overallDifficulty[item.difficulty];
-      difficulty.earnedPoints += result.awardedPoints;
-      difficulty.maxPoints += item.maxPoints;
-      difficulty.itemCount += 1;
-      const outcomeCode = result.awardedPoints === item.maxPoints ? "full-credit" : result.awardedPoints > 0 ? "partial-credit" : "no-credit";
-      const commentCode = result.awardedPoints === item.maxPoints ? "secure" : result.errorType;
+      const omitted = Object.hasOwn(result, "omitted");
+      if (!omitted) {
+        add(focus, item, result);
+        const difficulty = overallDifficulty[item.difficulty];
+        difficulty.earnedPoints += result.awardedPoints;
+        difficulty.maxPoints += item.maxPoints;
+        difficulty.itemCount += 1;
+      }
+      const fullCredit = result.awardedPoints === item.maxPoints;
+      const outcomeCode = omitted ? "unanswered" : fullCredit ? "full-credit" : result.awardedPoints > 0 ? "partial-credit" : "no-credit";
+      const commentCode = omitted ? "unanswered" : fullCredit ? "secure" : result.errorType;
       return Object.freeze({
         slotId: item.slotId,
         itemId: item.itemId,
@@ -658,7 +673,7 @@
         earnedPoints: focus.earnedPoints,
         maxPoints: focus.maxPoints,
         itemCount: focus.itemCount,
-        percentage: round1(100 * focus.earnedPoints / focus.maxPoints),
+        percentage: focus.maxPoints ? round1(100 * focus.earnedPoints / focus.maxPoints) : null,
         errorCounts: Object.freeze(Object.assign({}, focus.errorCounts)),
         difficultyEvidence: freezeDifficulty(focus.difficultyEvidence),
         minimumObservationsMet: focus.itemCount >= 2,
@@ -705,6 +720,7 @@
     validateBlueprint,
     validatePolicy,
     validateAttempt,
+    validateResultPoints,
     analyzeAttempt,
     analyzeUnitScreener
   });

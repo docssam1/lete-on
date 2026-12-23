@@ -601,7 +601,7 @@
             "15로 나눈 나머지에서 15a는 0이고 14b는 −b와 같으므로 gcd(c, 15) = gcd(b, 15)야. 따라서 c가 210과 서로소일 필요충분조건은 a가 14와 서로소이고 b가 15와 서로소인 것이야.",
             "이로써 Ⅲ이 참이고, 두 조건이 모두 참이면 적어도 하나는 참이라서 Ⅱ도 참이야. Ⅰ은 a = 1, b = 3, c = 57에서 반례가 생겨. a와 14는 서로소지만 c와 210은 3을 공약수로 가져."
           ],
-          "check": "같은 방법이 14와 15처럼 서로소인 분모에서 어떻게 작동하는지 설명해 봐."
+          "check": "풀이의 어느 부분에서 분모 14와 15가 서로소라는 사실을 사용했을까?"
         },
         "en": {
           "title": "Clear the denominators and separate the two coprimality tests",
@@ -713,7 +713,7 @@
           "title": "Add two balls at a time and track the parity states",
           "steps": [
             "After an odd number n of balls, either one bin or three bins have odd counts. Let pₙ be the probability that all three are odd.",
-            "From three odd bins, the next two balls must enter the same bin to preserve all three odd counts, with probability 1/3. From one odd bin, the two even bins must receive one each, with probability 2/9.",
+            "From three odd bins, both balls go into the same bin, with probability 1/3. From one odd bin, each even bin gets one ball. The two orders give probability 2/9.",
             "Thus pₙ₊₂ = (1/3)pₙ + (2/9)(1 − pₙ) = 2/9 + pₙ ÷ 9. Equivalently, 1/4 − pₙ₊₂ = (1/4 − pₙ) ÷ 9.",
             "Since p₁ = 0, p₂₀₂₃ is just below 1/4. All the other options are above 1/4, so 1/4 is closest."
           ],
@@ -780,7 +780,7 @@
           "steps": [
             "한 항만 1만큼 잘못 적었으므로 정확한 합 S는 221 또는 223이야. 등차수열 합 공식으로 2S = n[2a + (n − 1)d]라서 n은 2S의 약수야.",
             "a ≥ 1이고 d ≥ 2라 각 항은 적어도 1, 3, 5, …야. 처음 n개 홀수의 합이 n²이므로 n² ≤ S야. 15² = 225라 3 ≤ n ≤ 14야.",
-            "221 = 13 × 17이고 223은 소수야. 이 범위에서 2 × 221이나 2 × 223의 약수는 13뿐이므로 n = 13, S = 221이야.",
+            "2 × 221 = 2 × 13 × 17의 약수 중 3부터 14까지는 13뿐이야. 223은 소수라 2 × 223에는 그 범위의 약수가 없어. 따라서 n = 13, S = 221이야.",
             "합 공식에 대입하면 2a + 12d = 34, 즉 a + 6d = 17이야. d ≥ 2와 a ≥ 1을 만족하려면 d = 2, a = 5가 되어 a + d + n = 20이야."
           ],
           "check": "공차가 2 이상이라는 조건은 항의 개수를 제한하는 데 어떻게 쓰였을까?"
@@ -790,7 +790,7 @@
           "steps": [
             "One entry was off by 1, so the correct sum S is either 221 or 223. The sum formula gives 2S = n[2a + (n − 1)d], so n divides 2S.",
             "Since a ≥ 1 and d ≥ 2, the terms are at least 1, 3, 5 and so on. Consequently S ≥ n². Because 15² = 225, we have 3 ≤ n ≤ 14.",
-            "We have 221 = 13 × 17, while 223 is prime. The only divisor of either 2 × 221 or 2 × 223 in the required range is 13. Thus n = 13 and S = 221.",
+            "Only 13 divides 2 × 221 = 2 × 13 × 17 in the range 3 to 14. Since 223 is prime, 2 × 223 has no divisor in that range. So n = 13 and S = 221.",
             "The sum formula now gives 2a + 12d = 34, or a + 6d = 17. Only d = 2 and a = 5 satisfy d ≥ 2 and a ≥ 1. Hence a + d + n = 20."
           ],
           "check": "How did the lower bound on the common difference limit the number of terms?"
@@ -800,7 +800,7 @@
           "steps": [
             "只有一项写错1，所以正确的和 S 只能为221或223。由等差数列求和公式，2S = n[2a + (n − 1)d]，于是 n 整除 2S。",
             "因为 a ≥ 1、d ≥ 2，各项至少为 1、3、5……。前 n 个正奇数的和为 n²，故 S ≥ n²。由于 15² = 225，得到 3 ≤ n ≤ 14。",
-            "221 = 13 × 17，而223是质数。在规定范围内，2 × 221 与 2 × 223 的约数只有13。所以 n = 13、S = 221。",
+            "2 × 221 = 2 × 13 × 17 在3到14之间只有因数13。223是质数，所以 2 × 223 在这个范围内没有因数。因此 n = 13、S = 221。",
             "代入求和公式得到 2a + 12d = 34，即 a + 6d = 17。满足 d ≥ 2 且 a ≥ 1 的只有 d = 2、a = 5。因此 a + d + n = 20。"
           ],
           "check": "公差至少为2的条件怎样帮助我们限制项数？"
@@ -827,7 +827,7 @@
           "title": "Find the perimeter swept out by a sliding rectangle",
           "steps": [
             "Set w = 0. Then (2u, v) fills a rectangle of width 2 and height 1. Increasing w from 0 to 1 slides it by the vector (−3, 4).",
-            "The sweep is the smallest convex region containing both endpoint rectangles. It contains every segment between corresponding points of the two rectangles, and is convex because taking weighted averages of u, v and w keeps each parameter between 0 and 1.",
+            "The sweep consists of segments joining corresponding points of the end rectangles. It is convex because weighted averages keep u, v and w in [0, 1]. So the sweep is their convex hull.",
             "Its boundary vertices in order are (0, 0), (2, 0), (2, 1), (−1, 5), (−3, 5), (−3, 4). Two horizontal sides have length 2, two vertical sides have length 1, and the two slanted sides have the translation length 5.",
             "Thus the perimeter is 2(2 + 1 + 5) = 16."
           ],

@@ -70,10 +70,14 @@ test("course pathway is selected by course and links Grade 7 Algebra 1 to GFIELD
   assert.deepEqual(await page.locator("#course-path-cards h3").allInnerTexts(), ["Pre-Algebra", "Algebra 1", "Geometry"]);
   assert.deepEqual(await page.locator(".course-path-material-link").evaluateAll(function (nodes) { return nodes.map(function (node) { return node.getAttribute("href"); }); }), ["./prealgebra-path.html", "./algebra1-workbook.html", "./geometry-workbook.html"]);
   assert.match(await page.locator("#course-path-cards").innerText(), /Pre-Algebra 4단원·27차시·54문항 공개[\s\S]*5단원·32차시·64문항 공개[\s\S]*5단원·16차시·32문항 공개/);
-  await page.locator("#annual-plan-periods a").first().click();
-  await page.waitForURL(/algebra1-workbook\.html\?edition=student$/);
+  await page.locator('#annual-plan-periods a[href*="algebra1-workbook.html"]').click();
+  await page.waitForURL(target => target.pathname.endsWith("/algebra1-workbook.html") && target.searchParams.get("view") === "practice");
+  await page.locator("#workbook-pages .lesson-page").first().waitFor({ state: "attached" });
+  assert.equal(new URL(page.url()).searchParams.get("edition"), "student");
+  assert.equal(await page.locator("#practice-view").isVisible(), true);
   assert.equal(await page.locator("#workbook-title").innerText(), "Algebra 1 단원 교재");
-  assert.match(await page.locator("#workbook-status").innerText(), /5개 단원 · .*차시 · 연습 .*문항 · A4/);
+  assert.equal(await page.locator("#workbook-status").innerText(), "5개 단원 · 32차시 · 연습 64문항 · 심화 32문항 · A4");
+  assert.equal(await page.locator("#workbook-pages .challenge-page").count(), 32);
   await page.goto(`${url}?grade=7#algebra1-course`, { waitUntil: "networkidle" });
   assert.match(await page.locator("#algebra1-course").innerText(), /식의 계산과 방정식[\s\S]*지필드 원본[\s\S]*3\(2x − 1\) = 15/);
   assert.equal(await page.locator(".algebra1-unit-card").count(), 5);
@@ -110,6 +114,44 @@ test("course pathway is selected by course and links Grade 7 Algebra 1 to GFIELD
   assert.match(await page.locator(".algebra1-unit-lesson").nth(2).innerText(), /입장권[\s\S]*a \+ s = 28[\s\S]*a = 13, s = 15/);
   assert.doesNotMatch(await page.locator("body").innerText(), /추정안|AoPS Introduction to Algebra/);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("upper-grade school comparison follows grade, locale and workbook navigation", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(`${url}?grade=8#grade-map`);
+  const shortcut = page.locator("#school-course-shortcut");
+  const comparison = page.locator("#school-course-comparison");
+  assert.equal(await shortcut.isVisible(), false);
+  assert.equal(await comparison.isVisible(), false);
+  await page.locator("#next-grade").click();
+  assert.equal(await comparison.isVisible(), true);
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), false);
+  await shortcut.click();
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+  assert.deepEqual(await comparison.locator("h3").allInnerTexts(), ["Phillips Academy Andover", "Phillips Exeter Academy", "Choate Rosemary Hall"]);
+  assert.match(await comparison.innerText(), /배치 평가[\s\S]*Math 3[\s\S]*Algebra II 속진반은 Algebra I과 Geometry, 심화반은 Algebra I과 Geometry 심화반/);
+  const sources = comparison.locator('a[target="_blank"][rel="noopener noreferrer"]');
+  assert.equal(await sources.count(), 4);
+  assert.equal(await sources.nth(2).getAttribute("href"), "https://www.choate.edu/academics/curriculum/courses");
+  assert.match(await sources.nth(3).getAttribute("href"), /College-Profile-25-26\.pdf#page=2$/);
+  assert.equal(await page.locator("#current-course-select").inputValue(), "");
+  for (const [locale, heading, passage, requirements] of [
+    ["en", "Compare school course sequences", /discrete mathematics[\s\S]*Algebra II, Honors requires Algebra I and Geometry, Honors\. Both courses require department approval/, "Choate 2026–27 graduation requirements ↗"],
+    ["zh-Hans", "比较各校的修课顺序", /离散数学[\s\S]*代数 II 荣誉课程的先修课程为代数 I 和几何荣誉课程。两门课程均须获数学部门批准/, "Choate 2026–27 毕业要求 ↗"]
+  ]) {
+    await page.locator("#study-locale").selectOption(locale);
+    await page.getByText(heading, { exact: true }).waitFor();
+    assert.match(await comparison.innerText(), passage);
+    assert.equal(await sources.nth(3).innerText(), requirements);
+    assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+    assert.equal(await comparison.evaluate(function (node) { return node.scrollWidth <= node.clientWidth; }), true);
+  }
+  await comparison.getByRole("link", { name: "微积分预备课程练习册" }).click();
+  await page.waitForURL(/precalculus-workbook\.html\?locale=zh-Hans/);
+  await page.goto(`${url}?grade=12&locale=en#school-course-comparison`);
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+  assert.equal(await page.locator("#current-course-select").inputValue(), "");
   await page.close();
 });
 
@@ -246,6 +288,19 @@ test("the original Algebra 2 workbook uses stacked fractions and keeps student/t
   assert.equal(await seriesAnswer.count(), 1);
   assert.ok(await seriesAnswer.locator(".math-fraction").count() > 0);
   assert.ok(await page.locator('.lesson-page .math-fraction[aria-label="x분의 1"]').count() > 0);
+  await page.locator('button[data-locale="en"]').click();
+  assert.equal(await page.title(), "Algebra 2 workbook · Teacher edition · GFIELD Math");
+  await page.locator('button[data-locale="zh-Hans"]').click();
+  assert.equal(await page.title(), "代数二练习册 · 教师版 · GFIELD Math");
+  assert.equal(await page.locator(".cover-page h1").innerText(), "代数二练习册");
+  await page.locator("#edition-select").selectOption("student");
+  assert.equal(await page.title(), "代数二练习册 · 学生版 · GFIELD Math");
+  await page.locator("#unit-select").selectOption({ index: 1 });
+  assert.equal(await page.title(), "多项式的结构与运算 · 学生版 · GFIELD Math");
+  await page.reload();
+  assert.equal(await page.title(), "多项式的结构与运算 · 学生版 · GFIELD Math");
+  await page.locator('button[data-locale="ko"]').click();
+  assert.equal(await page.title(), "다항식의 구조와 연산 · 학생용 · GFIELD Math");
   await page.setViewportSize({ width: 320, height: 740 });
   assert.deepEqual(await page.evaluate(function () { return [document.documentElement.clientWidth, document.documentElement.scrollWidth]; }), [320, 320]);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -265,8 +320,8 @@ test("the original Geometry workbook prints proof, similarity, circle, coordinat
   assert.equal(await page.locator(".lesson-page").count(), 16);
   assert.equal(await page.locator(".practice-page").count(), 16);
   assert.equal(await page.locator(".answer-page").count(), 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="컴퍼스·자 작도"]').count() > 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="삼각비로 거리와 높이"]').count() > 0);
+  assert.ok(await page.getByRole("article", { name: /컴퍼스·자 작도/ }).and(page.locator(".lesson-page")).count() > 0);
+  assert.ok(await page.getByRole("article", { name: /삼각비로 거리와 높이/ }).and(page.locator(".lesson-page")).count() > 0);
   assert.ok(await page.locator('.math-fraction[aria-label="360분의 90"]').count() > 0);
   const symbolicFractions = await page.evaluate(function () {
     const probe = document.createElement("span");
@@ -278,12 +333,12 @@ test("the original Geometry workbook prints proof, similarity, circle, coordinat
   });
   assert.deepEqual(symbolicFractions.labels, ["빗변분의 맞은편", "360분의 θ", "2분의 −√3", "|B|분의 2π", "6분의 πt"]);
   assert.match(symbolicFractions.remainingText, /km\/h; m\/s; 기울기 단위 달러\/km; AMC 10\/12; AMC 12\/AIME/);
-  const trigLabels = await page.locator('.lesson-page[aria-label*="삼각비로 거리와 높이"]').locator(".math-fraction").evaluateAll(function (nodes) {
+  const trigLabels = await page.getByRole("article", { name: /삼각비로 거리와 높이/ }).and(page.locator(".lesson-page")).locator(".math-fraction").evaluateAll(function (nodes) {
     return nodes.map(function (node) { return node.getAttribute("aria-label"); });
   });
-  assert.ok(trigLabels.includes("빗변분의 맞은편"));
-  assert.ok(trigLabels.includes("빗변분의 이웃변"));
-  assert.ok(trigLabels.includes("이웃변분의 맞은편"));
+  assert.ok(trigLabels.includes("빗변분의 맞은편 변"));
+  assert.ok(trigLabels.includes("빗변분의 이웃한 변"));
+  assert.ok(trigLabels.includes("이웃한 변분의 맞은편 변"));
   assert.equal(trigLabels.some(function (label) { return /이에요|입니다|이므로/.test(label); }), false);
   assert.ok(await page.locator(".math-fraction").evaluateAll(function (nodes) { return nodes.every(function (node) {
     return getComputedStyle(node).display === "inline-grid" && getComputedStyle(node.querySelector(".math-fraction-numerator")).borderBottomWidth !== "0px";
@@ -310,11 +365,11 @@ test("the original Precalculus workbook connects functions, trigonometry, vector
   assert.equal(await page.locator(".lesson-page").count(), 16);
   assert.equal(await page.locator(".practice-page").count(), 16);
   assert.equal(await page.locator(".answer-page").count(), 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="단위원에서 삼각함수 값"]').count() > 0);
-  const polarPage = page.locator('.lesson-page[aria-label*="극좌표와 직교좌표 연결"]');
+  assert.ok(await page.getByRole("article", { name: /단위원에서 삼각함수 값/ }).and(page.locator(".lesson-page")).count() > 0);
+  const polarPage = page.getByRole("article", { name: /극좌표와 직교좌표 연결/ }).and(page.locator(".lesson-page"));
   assert.equal(await polarPage.count(), 1);
   assert.ok(await polarPage.locator(".math-fraction[aria-label='2분의 3π']").count() > 0);
-  const polarPracticePage = page.locator('.practice-page[aria-label*="극좌표와 직교좌표 연결"]');
+  const polarPracticePage = page.getByRole("article", { name: /극좌표와 직교좌표 연결/ }).and(page.locator(".practice-page"));
   assert.ok(await polarPracticePage.locator(".math-fraction[aria-label='3분의 π']").count() > 0);
   assert.equal(await polarPracticePage.evaluate(function (node) { return /\d\s*\/\s*\d/.test(node.innerText); }), false, "polar-coordinate fractions should render with a bar, not a slash");
   assert.ok(await page.locator('.math-fraction[aria-label="2분의 x+3"]').count() > 0);
@@ -371,7 +426,7 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.deepEqual(footerLinkStyle, { color: "rgb(86, 98, 116)", textDecoration: "none" });
   assert.match(await page.locator("#grade-title").innerText(), /유리수/);
   assert.equal(await page.locator(".grade-button").count(), 10);
-  assert.equal(await page.locator(".stage-button").count(), 4);
+  assert.equal(await page.locator(".stage-button").count(), 5);
   assert.match(await page.locator(".journey-position-card").innerText(), /지필드 7\.NS\.A 유리수 연산 단원 모의고사/);
   assert.match(await page.locator("#journey-next-preview").innerText(), /경로 지점을 눌러/);
   assert.equal(await page.locator("#journey-next-stop").isHidden(), true);
@@ -384,9 +439,10 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.deepEqual(await page.locator("#grade-focus-list strong").allInnerTexts(), ["학교 수학", "경시 · 선택", "SAT · 맛보기"]);
   assert.match(await page.locator(".level-boundary").innerText(), /진단 결과가 없어서/);
   assert.match(await page.locator("#grade-note").innerText(), /7.NS.A·7.RP.A 워크북은 연습용.*개인 진단은 별도 검수 중/);
-  assert.equal(await page.locator("#grade-practice-links a").count(), 2);
+  assert.equal(await page.locator("#grade-practice-links a").count(), 3);
   assert.match(await page.locator("#grade-practice-links a").first().innerText(), /36문항/);
   assert.match(await page.locator("#grade-practice-links a").first().getAttribute("href"), /cluster=7.NS.A/);
+  assert.match(await page.locator('#grade-practice-links a[href*="7.SP.C"]').innerText(), /8문항/);
   assert.deepEqual(await page.locator(".route-button[aria-pressed='true']").allInnerTexts(), []);
   assert.equal(await page.locator(".route-explanation").isHidden(), true);
   assert.equal(await page.locator("#route-check-block").isHidden(), true);
@@ -397,9 +453,9 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.equal(await page.locator("#route-check-block").isVisible(), true);
   assert.equal(await page.locator("#competition-diagnostic .map-head h2").innerText(), "지필드 모의고사 · 경시 연습");
   assert.match(await page.locator("#competition-diagnostic .map-head > p").innerText(), /지필드가 직접 만든 모의고사를 풀고.*문항별 결과와 오답 이유/);
-  assert.equal(await page.locator(".competition-own-mocks article").count(), 4);
+  assert.equal(await page.locator(".competition-own-mocks article").count(), 8);
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-sp-a-mock-exam.html?locale=ko", "./grade7-sp-b-mock-exam.html?locale=ko", "./grade7-sp-c-models-mock-exam.html?locale=ko", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
@@ -416,7 +472,7 @@ test("roadmap mock catalog lists GFIELD-authored assessment routes", async funct
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   assert.deepEqual(await page.locator(".competition-own-mocks a").evaluateAll(function (links) { return links.map(function (link) { return link.getAttribute("href"); }); }), [
-    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
+    "./grade7-ns-a-mock-exam.html", "./grade7-rp-a-mock-exam.html", "./grade7-sp-c-mock-exam.html", "./grade7-sp-a-mock-exam.html?locale=ko", "./grade7-sp-b-mock-exam.html?locale=ko", "./grade7-sp-c-models-mock-exam.html?locale=ko", "./grade7-ee-a-mock-exam.html?locale=ko", "./grade7-ee-b-mock-exam.html?locale=ko", "./grade7-g-a-mock-exam.html?locale=ko", "./grade7-g-b-mock-exam.html?locale=ko", "./amc8-grade7-mock-exam.html", "./competition-practice.html?program=amc8"
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input:visible").count(), 0);
@@ -476,7 +532,23 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./unit-workbook.html?cluster=7.RP.A&mode=workbook&audience=student&locale=ko&paper=A4",
     "./algebra1-workbook.html",
-    "./geometry-workbook.html"
+    "./geometry-workbook.html",
+    "./grade7-sp-a-mock-exam.html?locale=ko",
+    "./grade7-sp-b-mock-exam.html?locale=ko",
+    "./grade7-sp-c-mock-exam.html?locale=ko",
+    "./grade7-sp-c-models-mock-exam.html?locale=ko",
+    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./grade7-ee-a-mock-exam.html?locale=ko",
+    "./grade7-ee-b-mock-exam.html?locale=ko",
+    "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./grade7-g-a-mock-exam.html?locale=ko",
+    "./grade7-g-b-mock-exam.html?locale=ko",
+    "./unit-workbook.html?cluster=7.SP.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.SP.C.models&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -497,8 +569,16 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [390, 390]);
   await page.locator(".grade-track > summary").click();
   await page.getByRole("button", { name: "Grade 7 지도 보기" }).click();
-  assert.equal(await page.locator("#grade-practice-links a").count(), 2);
-  assert.equal(await page.locator("#grade-practice-more").isHidden(), true);
+  assert.equal(await page.locator("#grade-practice-links a").count(), 3);
+  assert.equal(await page.locator("#grade-practice-more").isHidden(), false);
+  await page.locator("#grade-practice-more summary").click();
+  const additionalLinks = page.locator("#grade-practice-more-links a");
+  assert.deepEqual(await additionalLinks.evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get("cluster"))),
+    ["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C.models"]);
+  const additionalLabels = await additionalLinks.allInnerTexts();
+  assert.deepEqual(additionalLabels.slice(0, 2), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
+  assert.match(additionalLabels[2], /축척.*삼각형.*단면.*9문항/);
+  assert.match(additionalLabels[3], /원·각·넓이와 부피.*9문항/);
   await page.locator("#grade-practice-links a").first().click();
   await page.waitForURL(/unit-workbook\.html\?cluster=7.NS.A/);
   assert.match(await page.locator("body").innerText(), /단원 워크북/);
@@ -691,7 +771,7 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /현재 위치 미확인/);
   assert.doesNotMatch(await page.locator("#grade7-position").innerText(), /진단 후/);
   assert.equal(await page.locator(".stage-detail").isHidden(), true);
-  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제"]);
+  assert.deepEqual(await page.locator(".grade7-path .stage-button strong").allInnerTexts(), ["유리수", "비례 관계", "식·방정식", "기하·혼합 문제", "자료·통계·확률"]);
   assert.deepEqual(await page.locator(".grade7-path .stage-button[aria-pressed='true']").allInnerTexts(), []);
   await page.getByRole("button", { name: /살펴볼 지점 2, 비례 관계/ }).click();
   assert.equal(await page.getByText("살펴보는 중", { exact: true }).count(), 1, "the selected-state label is real DOM text");
@@ -706,8 +786,15 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.equal(await page.locator("#grade7-contest-branch").getAttribute("href"), "./competition-practice.html?program=amc8");
   assert.match(await page.locator("#grade7-contest-title").innerText(), /6학년 기초 연결/);
   await page.goto(`${url}?grade=7&program=kangaroo#grade7-branches`, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("#grade7-contest-branch").getAttribute("href"), "https://mathkangaroo.org/mks/practice/grades-7-8/", "a direct Math Kangaroo visit opens its matching official paper band");
-  assert.match(await page.locator("#grade7-contest-title").innerText(), /Math Kangaroo · 공식 기출 시험지/);
+  for (const id of ["grade7-contest-branch", "competition-kangaroo-original-route", "competition-paper-review-route"]) {
+    const href = new URL(await page.locator("#" + id).getAttribute("href"), url);
+    assert.match(href.pathname, /\/competition-paper-review\.html$/);
+    assert.equal(href.searchParams.get("program"), "kangaroo");
+    assert.equal(href.searchParams.get("grade"), "7");
+    assert.equal(href.searchParams.get("locale"), "ko");
+    assert.notEqual(await page.locator("#" + id).getAttribute("target"), "_blank");
+  }
+  assert.match(await page.locator("#grade7-contest-title").innerText(), /Math Kangaroo.*기출/);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
   assert.ok(await page.locator(".competition-own-mocks a").count() >= 3, "the diagnostic remains in GFIELD-authored mock routes");
   await page.locator(".grade-track > summary").focus();
@@ -825,10 +912,17 @@ test("Grade 7 NS.A roadmap breaks the strand into four observable checks with re
   const standardItems = require("../learning/grade7-ns-a-unit-workbook.js").pack.workbookItems.filter(function (item) { return item.standardIds.some(function (standard) { return standard === "7.NS.A.1" || /^7\.NS\.A\.1[a-z]$/.test(standard); }); });
   for (const item of standardItems) await page.locator(`[data-item-id="${item.id}"] [data-answer-id="${require("../learning/grade7-ns-a-unit-workbook.js").solveItem(item)}"]`).click();
   assert.equal(await page.locator("#progress-chip").innerText(), "18 / 18");
-  assert.equal(await page.locator("[data-mode='recheck']").isDisabled(), true, "mastering a filtered standard must not unlock the full-unit recheck");
+  const recheck = page.locator("[data-mode='recheck']");
+  assert.equal(await recheck.isEnabled(), true, "the completed standard unlocks its own four questions");
+  await recheck.click();
+  assert.equal(await page.locator("#standard-filter").inputValue(), "7.NS.A.1");
+  assert.equal(await page.locator(".book-problem").count(), 4);
+  assert.equal(await page.locator('#standard-filter option[value=""]').evaluate(option => option.disabled), true, "cannot expand a standard recheck to a full unit");
+  await page.locator("[data-mode='workbook']").click();
   await page.locator("#standard-filter").selectOption("");
   assert.equal(await page.locator(".book-problem").count(), 36);
   assert.equal(await page.locator("#progress-chip").innerText(), "18 / 36");
+  assert.equal(await recheck.isDisabled(), true, "mastering a filtered standard must not unlock the full-unit recheck");
   assert.doesNotMatch(page.url(), /standard=/);
   await page.close();
 });
@@ -837,8 +931,28 @@ test("roadmap checkpoints open their matching course references", async function
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   const cases = [
-    { stage: 3, name: /살펴볼 지점 3, 식·방정식/, titles: ["지필드 Algebra 1 원본 수업·A4 교재"], urls: ["./algebra1-workbook.html"] },
-    { stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, titles: ["지필드 Geometry 원본 수업·A4 교재"], urls: ["./geometry-workbook.html"] }
+    {
+      stage: 3, name: /살펴볼 지점 3, 식·방정식/, open: true,
+      titles: ["지필드 7.EE.A 식과 상황 표현 · 워크북", "지필드 7.EE.B 방정식과 부등식 · 워크북", "지필드 Algebra 1 원본 수업·A4 교재", "식과 상황 표현 모의고사", "방정식과 부등식 모의고사"],
+      urls: [
+        "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./algebra1-workbook.html",
+        "./grade7-ee-a-mock-exam.html?locale=ko",
+        "./grade7-ee-b-mock-exam.html?locale=ko"
+      ]
+    },
+    {
+      stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, open: true,
+      titles: ["지필드 7.G.A 축척·삼각형·단면 · 워크북", "지필드 7.G.B 원·각·넓이와 부피 · 워크북", "지필드 Geometry 원본 수업·A4 교재", "7.G.A 축척·삼각형·단면 모의고사", "7.G.B 원·각·넓이와 부피 모의고사"],
+      urls: [
+        "./unit-workbook.html?cluster=7.G.A&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./unit-workbook.html?cluster=7.G.B&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./geometry-workbook.html",
+        "./grade7-g-a-mock-exam.html?locale=ko",
+        "./grade7-g-b-mock-exam.html?locale=ko"
+      ]
+    }
   ];
   for (const item of cases) {
     await page.getByRole("button", { name: item.name }).click();
@@ -846,8 +960,8 @@ test("roadmap checkpoints open their matching course references", async function
     assert.equal(await disclosure.isVisible(), true);
     assert.deepEqual(await disclosure.locator("summary").innerText(), "단계별 참고 자료");
     assert.ok((await disclosure.locator("summary").boundingBox()).height >= 44);
-    assert.equal(await disclosure.evaluate(function (node) { return node.open; }), false);
-    await disclosure.locator("summary").click();
+    assert.equal(await disclosure.evaluate(function (node) { return node.open; }), Boolean(item.open));
+    if (!item.open) await disclosure.locator("summary").click();
     assert.equal(await disclosure.evaluate(function (node) { return node.open; }), true);
     assert.deepEqual(await disclosure.locator("ul a").allInnerTexts(), item.titles);
     const links = await disclosure.locator("ul a").evaluateAll(function (nodes) { return nodes.map(function (node) { return { href: node.getAttribute("href"), target: node.target, rel: node.rel }; }); });
@@ -857,7 +971,7 @@ test("roadmap checkpoints open their matching course references", async function
     assert.deepEqual(labels, item.titles.map(function () { return null; }));
     assert.ok(await disclosure.locator("ul a").evaluateAll(function (nodes) { return nodes.every(function (node) { return parseFloat(getComputedStyle(node).minHeight) >= 44; }); }));
     if (item.name.toString().includes("식·방정식")) assert.match(await page.locator("#stage-copy").innerText(), /방정식·부등식/);
-    if (item.name.toString().includes("기하·혼합")) assert.match(await page.locator("#stage-copy").innerText(), /닮음·각·삼각형·원·넓이·부피/);
+    if (item.name.toString().includes("기하·혼합")) assert.match(await page.locator("#stage-copy").innerText(), /축척·삼각형·단면과 원·각·넓이·부피/);
     assert.equal(await page.locator("#grade7-no-resource").isVisible(), false);
     assert.equal(await disclosure.locator("ul").isVisible(), true);
     assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [390, 390]);
@@ -989,7 +1103,8 @@ test("cross-grade concept flows render as examples on phone, tablet, and desktop
       "./competition-paper-review.html?grade=9&program=amc10",
       "https://maa.org/student-programs/amc/",
       "https://maa.org/maa-invitational-competitions/",
-      "https://mathkangaroo.org/mks/practice/grades-9-10/"
+      "./competition-paper-review.html?grade=9&program=kangaroo&locale=ko",
+      "./kmo.html?locale=ko"
     ]);
     assert.equal(await studySequence.locator("li").count(), 4);
     assert.deepEqual(await studySequence.locator("h4").allInnerTexts(), ["목표 대회 원본을 풀어요", "공식 해설로 풀이를 분석해요", "지필드 모의고사로 약점을 찾아요", "개념을 보완하고 새 문제로 확인해요"]);
@@ -1012,10 +1127,11 @@ test("the branded learning-world map frames every grade and phones keep the vert
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const grade of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     await desktop.goto(`${url}?grade=${grade}#grade-map`, { waitUntil: "networkidle" });
-    assert.equal(await desktop.locator("#stage-list button").count(), 4, `Grade ${grade} has four named route stops`);
+    const stopCount = grade === 7 ? 5 : 4;
+    assert.equal(await desktop.locator("#stage-list button").count(), stopCount, `Grade ${grade} route stops`);
     assert.ok(await desktop.locator("#stage-list button strong").allTextContents().then((labels) => labels.every((label) => label.trim())), `Grade ${grade} route labels are HTML text`);
     assert.match(await desktop.locator(".stage-map-scene").evaluate((node) => getComputedStyle(node).backgroundImage), /mathematics-learning-world-gmap-v2\.webp/, `Grade ${grade} uses the shared branded map scene`);
-    assert.equal(await desktop.locator("#stage-map-markers button").count(), 4, `Grade ${grade} exposes four matching map markers`);
+    assert.equal(await desktop.locator("#stage-map-markers button").count(), stopCount, `Grade ${grade} map markers match its route`);
     const sceneBottom = await desktop.locator(".stage-map-scene").evaluate((node) => node.getBoundingClientRect().bottom);
     const cardsTop = await desktop.locator("#stage-list").evaluate((node) => node.getBoundingClientRect().top);
     assert.ok(cardsTop >= sceneBottom, `Grade ${grade} route cards sit below the artwork`);
@@ -1148,4 +1264,43 @@ test("Grade 7 roadmap opens original AMC 10 concept practice with topic filters 
   assert.equal(await page.locator("#review-program").inputValue(), "amc10");
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test("the roadmap preserves prerequisite terminology and both AIME eligibility conditions in three languages", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    const cases = [
+      [8, /단계 3, 준비되면 심화 보기/],
+      [9, /단계 1, 빈 곳 메우기 보기/],
+      [10, /단계 3, 필요한 실전 연습 보기/]
+    ];
+    for (const [grade, button] of cases) {
+      await page.goto(`${url}?grade=${grade}&locale=ko#grade-map`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: button }).click();
+      await page.locator("#stage-external-resources summary").click();
+      const note = page.locator("#stage-external-resource-note");
+      const original = await note.innerText();
+      const expected = grade === 9 ? {
+        zh: /先修概念/u,
+        en: /prerequisite concepts/u
+      } : {
+        zh: /通过\s*AMC\s*成绩.*年满\s*13\s*岁.*(?:并且|并|且).*AMC 10.*100.*或.*AMC 12.*85/u,
+        en: /qualify through the AMC.*(?:at least 13|13 or older)\s+and\b.*\b100\b.*\bAMC 10\b.*\bor\b.*\b85\b.*\bAMC 12\b/iu
+      };
+      await page.locator("#study-locale").selectOption("zh-Hans");
+      await page.waitForFunction(() => document.documentElement.lang === "zh-Hans");
+      assert.match(await note.innerText(), expected.zh);
+      assert.doesNotMatch(await note.innerText(), /[가-힣]|玩家|球员|运动员|年满\s*13\s*岁\s*或/u);
+      await page.locator("#study-locale").selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      assert.match(await note.innerText(), expected.en);
+      assert.doesNotMatch(await note.innerText(), /player concepts|athlete concepts|[가-힣]/iu);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.locator("#study-locale").selectOption("ko");
+      await page.waitForFunction(() => document.documentElement.lang === "ko");
+      assert.equal(await note.innerText(), original);
+    }
+  } finally {
+    await page.close();
+  }
 });

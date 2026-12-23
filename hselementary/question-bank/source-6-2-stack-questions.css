@@ -1,6 +1,11 @@
 .source62-stack-projections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 8px; max-width: 400px; margin: 10px auto; break-inside: avoid; }
 .source62-stack-projections figure { min-width: 0; margin: 0; text-align: center; }
 .source62-stack-projections figcaption { font: 400 14px var(--bank-font, Pretendard, "Malgun Gothic", Arial, sans-serif); color: #000; }
+.source62-stack-projections .stack-view-badge { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; padding: 0 4px; border-radius: 12px; background: #666; color: #fff; font: 400 13px/24px var(--bank-font, Pretendard, "Malgun Gothic", Arial, sans-serif); text-align: center; margin: 2px 0; }
+.source62-stack-projections .stack-view-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.source62-stack-projections .stack-view-row .stack-view-badge { margin: 0; flex: none; }
+.source62-stack-projections .source62-stack-view .stack-view-cell { fill: #8c8c8c; stroke: #222; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.source62-stack-projections .source62-stack-view line { stroke-dasharray: 3 2; stroke-width: .9; }
 .source62-stack-view { display: block; max-width: 100%; height: auto; margin: 4px auto; }
 .source62-stack-view .stack-view-cell { fill: #d5d5d5; stroke: none; }
 .source62-stack-view line { stroke: #000; stroke-width: .8; vector-effect: non-scaling-stroke; }

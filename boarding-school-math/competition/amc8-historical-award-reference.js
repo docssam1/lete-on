@@ -25,6 +25,8 @@
       year: selectedYear,
       honorRollTop5: scores[0],
       distinguishedHonorRollTop1: scores[1],
+      certificateOfAchievement: Object.freeze({ maxGrade: 6, minScore: 15 }),
+      perfectScore: 25,
       population: "MAA national AMC 8 cohort",
       sourceStatus: report ? "MAA-K12-EduView-score-distribution-report" : "secondary-historical-table",
       sourceUrl: report ? `${maaReportBase}&schoolyear=${report[0]}&amccomp=${report[1]}&viewClicked=true` : sourceUrl

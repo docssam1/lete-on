@@ -6,6 +6,11 @@ import { pencilSvg, shapes as S } from './pencil-svg.js';
 import { STROKES } from './sketch-strokes.js';
 import { PLACES as LP } from '../scenes/specimens-litter.js';
 import { PLACES as BP } from '../scenes/specimens-beach.js';
+import { PLACES as DP } from '../scenes/specimens-dragonfly.js';
+import { MEAS as SM } from '../scenes/specimens-stems.js';
+import { TRAITS as VT, FLEX_NAME } from '../scenes/specimens-vines.js';
+import { ROCKS as RK, HARD_NAME, WATER_NAME } from '../scenes/specimens-rocks.js';
+import { TRAITS as SD, BLOW_NAME } from '../scenes/specimens-seeds.js';
 
 // 관찰그림 = 연필 스케치(원장 2026-10-25: 「스케치 느낌이 나야지」 — 도형으로 그린 그림을 거절).
 // 스케치 원본은 3D 표본 렌더(곤충은 실사 사진) → tools/sketch/build.py. 이름표·확대 원·자는 그 위에 연필 SVG로 더한다.
@@ -291,6 +296,198 @@ const bSand = () => pencilSvg(400, 230, (d) => {
   return [d.text(14, 22, '모래알(돋보기 · 한 칸 1 mm)', { size: 14 }), ...grid(30, BP.A, '장소 A 젖은 모래'), ...grid(230, BP.B, '장소 B 마른 모래'), d.text(200, 222, `A 한 알 ${BP.A.grain} mm쯤 · B 한 알 ${BP.B.grain} mm쯤`, { size: 11, anchor: 'middle', dim: true })];
 }, { seed: 66 });
 
+// ── 연못의 잠자리: 물속 유충과 물가의 허물·잠자리(초등) ── 3D 표본을 위에서 렌더한 스케치(tools/sketch, dfly-*)
+// 자: 스케치의 몸길이 픽셀 ÷ 표본 길이(cm) = 1 cm의 픽셀 수(유충 760/2.5, 실잠자리 유충 770/2.2, 허물 675/2.5, 잠자리 850/4.5)
+const dLarva = () => fig('① 위에서 본 모습', 'dfly-larva', [10, 50, 380, 170], (d, P, dr) => [
+  d.label(...P(40, 118), 14, 40, '꼬리 끝 짧은 가시 5개', { size: 11.5 }), d.label(...P(470, 150), 230, 40, '등 위 날개싹 2쌍', { size: 12 }),
+  d.label(...P(250, 250), 14, 240, '배 10마디 · 넓적하다', { size: 11.5 }), d.label(...P(600, 365), 14, 258, '다리 3쌍 — 모두 가슴에', { size: 11.5 }),
+  d.label(...P(820, 212), 392, 240, '머리 아래 접힌 아랫입술', { anchor: 'end', size: 11.5 }), d.label(...P(750, 330), 392, 258, '머리 양옆 큰 겹눈', { anchor: 'end', size: 11.5 }),
+  d.ruler(14, 276, +((760 * dr.s) / 2.5 * 2).toFixed(1), 2),
+], 71);
+const dDamsel = () => fig('② 위에서 본 모습', 'dfly-damsel', [10, 50, 380, 170], (d, P, dr) => [
+  d.label(...P(60, 60), 14, 40, '꼬리 끝 잎 같은 것 3장(맥이 보임)', { size: 11.5 }), d.label(...P(330, 145), 14, 240, '배 10마디 · 가늘고 길다', { size: 11.5 }),
+  d.label(...P(560, 170), 270, 40, '등 위 날개싹', { size: 12 }), d.label(...P(860, 170), 392, 240, '더듬이: ①보다 길다', { anchor: 'end', size: 11.5 }),
+  d.label(...P(620, 370), 14, 258, '다리 3쌍', { size: 12 }), d.label(...P(735, 280), 392, 258, '눈이 머리 양옆으로 튀어나옴', { anchor: 'end', size: 11 }),
+  d.ruler(14, 276, +((770 * dr.s) / 2.2 * 2).toFixed(1), 2),
+], 72);
+const dExuvia = () => fig('③ 위에서 본 모습(갈대 토막째)', 'dfly-exuvia', [10, 50, 380, 170], (d, P, dr) => [
+  d.label(...P(560, 160), 250, 40, '등 가슴이 세로로 갈라짐', { size: 11.5 }), d.label(...P(540, 192), 392, 58, '흰 실 같은 것 4가닥', { anchor: 'end', size: 11.5 }),
+  d.label(...P(60, 105), 14, 40, '갈대 줄기', { size: 12 }), d.label(...P(300, 150), 140, 244, '속이 비어 빛이 비침', { size: 11.5 }),
+  d.label(...P(520, 330), 392, 262, '다리 끝이 줄기를 꽉 잡은 채 굳음', { anchor: 'end', size: 11 }), d.label(...P(150, 112), 14, 244, '꼬리 끝 가시', { size: 11.5 }),
+  d.ruler(14, 278, +((675 * dr.s) / 2.5 * 2).toFixed(1), 2),
+], 73);
+const dAdult = () => fig('④ 위에서 본 모습', 'dfly-adult', [100, 32, 200, 250], (d, P, dr) => [
+  d.label(...P(800, 120), 392, 44, '앞날개: 가늘다', { anchor: 'end', size: 11.5 }), d.label(...P(560, 880), 14, 214, '뒷날개: 밑동이 넓다', { size: 11.5 }),
+  d.label(...P(840, 60), 392, 74, '날개 끝 가까이 검은 점', { anchor: 'end', size: 11 }), d.label(...P(820, 560), 392, 160, '큰 겹눈 2개(머리 대부분)', { anchor: 'end', size: 11 }),
+  d.label(...P(300, 520), 14, 120, '배 10마디 · 가늘고 길다', { size: 11.5 }), d.label(...P(740, 690), 392, 214, '다리 3쌍 — 앞으로 모임', { anchor: 'end', size: 11 }),
+  d.label(...P(660, 990), 392, 250, '그물 같은 맥 · 날개 4장', { anchor: 'end', size: 11 }),
+  d.ruler(14, 278, +((850 * dr.s) / 4.5 * 3).toFixed(1), 3),
+], 74);
+// 유충과 허물 견주기 — 같은 자리를 세어 나란히(표본 모형의 수와 같다: 다리 6 · 날개싹 2쌍 · 배 10마디 · 꼬리 끝 가시 5)
+const dCompare = () => pencilSvg(400, 230, (d) => {
+  const rows = [['다리', '6개(가슴)', '6개(가슴)'], ['등 위 날개싹', '2쌍', '2쌍(자리)'], ['배 마디', '10', '10'], ['꼬리 끝 가시', '5개', '5개'], ['길이', '2.5 cm', '2.5 cm'], ['속', '차 있음', '비어 있음'], ['있던 곳', '물속(A)', '갈대(B)']];
+  const out = [d.text(14, 22, '①과 ③ 나란히 세어 보기', { size: 14 }), d.text(170, 44, '① 유충', { size: 12.5, anchor: 'middle' }), d.text(300, 44, '③ 허물', { size: 12.5, anchor: 'middle' }), d.line('M20 52 L380 52', { w: 1.1 }), d.line('M110 32 L110 206 M235 32 L235 206', { w: 0.8 })];
+  rows.forEach(([k, a, b], i) => { const y = 70 + i * 22; out.push(d.text(24, y, k, { size: 11.5 }), d.text(170, y, a, { size: 11.5, anchor: 'middle' }), d.text(300, y, b, { size: 11.5, anchor: 'middle' })); if (i === 4) out.push(d.line('M20 186 L380 186', { w: 0.6 })); });
+  out.push(d.text(200, 224, '위 다섯 줄은 같고, 아래 두 줄만 다르다', { size: 10.5, anchor: 'middle', dim: true }));
+  return out;
+}, { seed: 75 });
+
+// ── 나무와 풀의 줄기: 겉면(3D 표본을 옆에서 렌더한 스케치, stem-*) + 자른 면(연필 SVG, MEAS 값으로 그림) ──
+// 자: 스케치 폭 = 토막 길이(MEAS.len cm). 나무 자른 면은 겉면 그림과 같은 비율, 풀 자른 면은 5배로 키움.
+const ringPath = (cx, cy, r) => S.ellipse(cx, cy, +r.toFixed(1), +r.toFixed(1));
+const treeX = (d, cx, cy, R, M, seed) => {
+  const mm = R / (M.d * 5), wood = R - M.barkMm * mm, out = [];
+  let rad = M.pith * mm; const edges = M.rings.map((w) => (rad += w * mm));
+  out.push(d.line(ringPath(cx, cy, R), { w: 1.4 }), d.line(ringPath(cx, cy, wood), { w: 1.1 }));
+  if (M.barkMm >= 2) { let p = ''; for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + seed; p += `M${(cx + Math.cos(a) * R).toFixed(1)} ${(cy + Math.sin(a) * R).toFixed(1)} L${(cx + Math.cos(a) * (R - M.barkMm * mm * 0.75)).toFixed(1)} ${(cy + Math.sin(a) * (R - M.barkMm * mm * 0.75)).toFixed(1)} `; } out.push(d.line(p, { w: 0.8, dark: 0.7 })); }
+  edges.slice(0, -1).forEach((e) => out.push(d.line(ringPath(cx, cy, e), { w: 0.8, dark: 0.75 })));
+  out.push(d.tone(ringPath(cx, cy, M.pith * mm), 0.6));
+  return { out, mm, wood, edges };
+};
+// 이름표 자리: 왼쪽 글은 오른쪽 끝(anchor end)에서, 아래 글은 글 머리에서 지시선이 닿게 둔다 — 선이 글자를 긋지 않게.
+const sideFig = (title, key, M, H, body, seed) => fig(title, key, [10, 30, 380, H], (d, P, dr) => body(d, P, dr, (dr.s * STROKES[key].w) / M.len), seed);
+const xTitle = (d, y, t) => d.text(14, y, t, { size: 12.5 });
+const stBark = () => sideFig('① 겉면(옆에서) · 자른 면', 'stem-bark', SM.bark, 92, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 228, R = (SM.bark.d / 2) * pxcm, x = treeX(d, cx, cy, R, SM.bark, 0.2), at = (rr, deg) => [+(cx + Math.cos((deg * Math.PI) / 180) * rr).toFixed(1), +(cy - Math.sin((deg * Math.PI) / 180) * rr).toFixed(1)];
+  const crack = 0.2 + (10 / 18) * Math.PI * 2;
+  return [d.label(...P(250, 80), 120, 140, '두꺼운 껍질 · 길게 갈라짐', { size: 11 }), d.label(...P(663, 147), 262, 158, '끈끈한 노란 방울', { size: 11 }), d.ruler(14, 134, +(pxcm * 2).toFixed(1), 2),
+    ...x.out, xTitle(d, 184, '자른 면(같은 비율)'),
+    d.label(+(cx + Math.cos(crack) * (R - 2)).toFixed(1), +(cy + Math.sin(crack) * (R - 2)).toFixed(1), 232, 200, '껍질의 곧은 금', { anchor: 'end', size: 11 }),
+    d.label(...at(R - x.mm * 1.5, 175), 232, 222, `껍질 약 ${SM.bark.barkMm} mm`, { anchor: 'end', size: 11.5 }),
+    d.label(...at(x.edges[2], 200), 232, 246, `둥근 줄 ${SM.bark.rings.length}개 · 간격이 고름`, { anchor: 'end', size: 11 }),
+    d.label(cx, cy, 232, 270, '가운데 작은 심', { anchor: 'end', size: 11.5 })];
+}, 81);
+const stSmooth = () => sideFig('② 겉면(옆에서) · 자른 면', 'stem-smooth', SM.smooth, 92, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 228, R = (SM.smooth.d / 2) * pxcm, x = treeX(d, cx, cy, R, SM.smooth, 0), at = (rr, deg) => [+(cx + Math.cos((deg * Math.PI) / 180) * rr).toFixed(1), +(cy - Math.sin((deg * Math.PI) / 180) * rr).toFixed(1)];
+  return [d.label(...P(200, 90), 110, 140, '매끈하고 붉은 밤색', { size: 11.5 }), d.label(...P(640, 150), 268, 158, '둘레 방향 짧은 점무늬', { size: 11 }), d.ruler(14, 134, +(pxcm * 2).toFixed(1), 2),
+    ...x.out, xTitle(d, 184, '자른 면(같은 비율)'),
+    d.label(...at(R - x.mm * 0.5, 160), 236, 204, `껍질이 아주 얇다(약 ${SM.smooth.barkMm} mm)`, { anchor: 'end', size: 11 }),
+    d.label(...at((x.edges[0] + x.edges[1]) / 2, 180), 236, 228, '안쪽 줄 사이가 넓다', { anchor: 'end', size: 11 }),
+    d.label(...at((x.edges[3] + x.edges[4]) / 2, 215), 236, 252, '바깥쪽 줄 사이는 좁다', { anchor: 'end', size: 11 }),
+    d.label(cx, cy, 236, 276, `가운데 심 · 둥근 줄 ${SM.smooth.rings.length}개`, { anchor: 'end', size: 11 })];
+}, 82);
+const stSquare = () => sideFig('③ 겉면(옆에서) · 자른 면(5배)', 'stem-square', SM.square, 50, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 220, h = (SM.square.d / 2) * pxcm * 5, r = h * 0.3, q = (k) => `M${cx - k + r} ${cy - k} L${cx + k - r} ${cy - k} Q${cx + k} ${cy - k} ${cx + k} ${cy - k + r} L${cx + k} ${cy + k - r} Q${cx + k} ${cy + k} ${cx + k - r} ${cy + k} L${cx - k + r} ${cy + k} Q${cx - k} ${cy + k} ${cx - k} ${cy + k - r} L${cx - k} ${cy - k + r} Q${cx - k} ${cy - k} ${cx - k + r} ${cy - k} Z`;
+  let dots = ''; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) dots += S.ellipse(cx + a * h * 0.74, cy + b * h * 0.74, 5, 5) + ' ';
+  for (let i = 0; i < 4; i++) for (let k = 1; k < 4; k++) { const t = -1 + k / 2, pt = [[t, -1], [1, t], [t, 1], [-1, t]][i]; dots += S.ellipse(cx + pt[0] * h * 0.8, cy + pt[1] * h * 0.8, 2.2, 2.2) + ' '; }
+  return [d.label(...P(150, 40), 60, 104, '모서리마다 굵은 줄', { size: 11.5 }), d.label(...P(420, 8), 185, 104, '잔털이 많다', { size: 11.5 }), d.ruler(296, 96, +(pxcm * 2).toFixed(1), 2),
+    d.line(q(h), { w: 1.4 }), d.line(q(h * 0.84), { w: 0.8, dark: 0.6 }), d.tone(dots, 0.8), xTitle(d, 150, '자른 면(5배로 키움)'),
+    d.label(cx - h * 0.74, cy - h * 0.74, 226, 182, '모서리 4곳에 굵은 점', { anchor: 'end', size: 11 }), d.label(cx - h * 0.8, cy, 226, 210, '가장자리에 작은 점', { anchor: 'end', size: 11 }),
+    d.label(cx - 6, cy + 14, 226, 240, '속이 하얗게 차 있다', { anchor: 'end', size: 11.5 }), d.text(226, 274, '둥근 줄(나이테) 없음', { anchor: 'end', size: 11 })];
+}, 83);
+const stHollow = () => sideFig('④ 겉면(옆에서) · 자른 면(5배)', 'stem-hollow', SM.hollow, 44, (d, P, dr, pxcm) => {
+  const cx = 300, cy = 220, R = (SM.hollow.d / 2) * pxcm * 5, ri = R * 0.72, mid = (R + ri) / 2;
+  let dots = ''; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; dots += S.ellipse(cx + Math.cos(a) * mid, cy + Math.sin(a) * mid, 2.2, 2.2) + ' '; }
+  const dot = (k) => [+(cx + Math.cos((k / 16) * Math.PI * 2) * mid).toFixed(1), +(cy + Math.sin((k / 16) * Math.PI * 2) * mid).toFixed(1)];
+  return [d.label(...P(270, 30), 110, 100, '줄기를 감싼 잎', { size: 11.5 }), d.label(...P(440, 44), 205, 100, '볼록한 마디', { size: 11.5 }), d.ruler(296, 92, +(pxcm * 2).toFixed(1), 2),
+    d.line(ringPath(cx, cy, R), { w: 1.4 }), d.line(ringPath(cx, cy, ri), { w: 1.1 }), d.tone(dots, 0.8), xTitle(d, 150, '자른 면(5배로 키움)'),
+    d.label(...dot(10), 236, 186, '벽에 작은 점이 고리 모양으로', { anchor: 'end', size: 10.5 }), d.label(cx - 12, cy, 236, 216, '속이 비었다(빨대처럼)', { anchor: 'end', size: 11.5 }),
+    d.label(...dot(7), 236, 246, '벽이 얇다', { anchor: 'end', size: 11.5 }), d.text(236, 274, '둥근 줄(나이테) 없음', { anchor: 'end', size: 11 })];
+}, 84);
+// 견주기 표 — 값은 MEAS에서
+const cmpTable = (title, cols, rows, foot, seed) => pencilSvg(400, 230, (d) => {
+  const out = [d.text(14, 22, title, { size: 14 }), d.text(195, 44, cols[0], { size: 12.5, anchor: 'middle' }), d.text(315, 44, cols[1], { size: 12.5, anchor: 'middle' }), d.line('M20 52 L380 52', { w: 1.1 }), d.line('M130 32 L130 206 M258 32 L258 206', { w: 0.8 })];
+  rows.forEach(([k, a, b], i) => { const y = 70 + i * 22; out.push(d.text(24, y, k, { size: 11.5 }), d.text(195, y, a, { size: 11, anchor: 'middle' }), d.text(315, y, b, { size: 11, anchor: 'middle' })); });
+  out.push(d.text(200, 224, foot, { size: 10.5, anchor: 'middle', dim: true }));
+  return out;
+}, { seed });
+const stTrees = () => cmpTable('①과 ② 나란히(나무끼리)', ['① 거친 껍질', '② 매끈한 껍질'], [['굵기(지름)', `${SM.bark.d} cm`, `${SM.smooth.d} cm`], ['껍질 두께', `약 ${SM.bark.barkMm} mm`, `약 ${SM.smooth.barkMm} mm`], ['둥근 줄', `${SM.bark.rings.length}개`, `${SM.smooth.rings.length}개`], ['줄 간격', '고르다', '안쪽 넓고 바깥 좁다'], ['껍질 벗기기', '두꺼운 조각으로', '얇게 말리며'], ['구부리기', '거의 안 휨', '거의 안 휨'], ['가운데', '심이 있다', '심이 있다']], '둘 다 둥근 줄과 심이 있고 단단하다', 85);
+const stHerbs = () => cmpTable('③과 ④ 나란히(풀끼리)', ['③ 네모난 줄기', '④ 마디 줄기'], [['굵기(지름)', `${SM.square.d} cm`, `${SM.hollow.d} cm`], ['자른 면 모양', '네모', '둥근 고리'], ['속', '하얗게 차 있다', '비어 있다'], ['겉', '잔털 · 모서리 줄', '매끈 · 마디와 감싼 잎'], ['둥근 줄', '없다', '없다'], ['구부리기', '잘 휨 · 모서리가 꺾임', '아주 잘 휨 · 다시 펴짐'], ['누르기', '초록 물이 나옴', '납작해짐(마디는 단단)']], '둘 다 초록이고 둥근 줄이 없으며 잘 휜다', 86);
+
+// ── 덩굴식물 5종: 3D 표본을 비스듬히 옆에서 렌더한 스케치(vine-*) + 붙잡는 부분 확대 원 ──
+// 그림은 왼쪽 세로 칸, 이름표는 오른쪽(지시선이 글 머리로 들어오게 anchor start).
+const vineFig = (title, key, labels, mag, seed) => fig(title, key, [8, 30, 168, 264], (d, P, dr) => {
+  const out = labels.map(([px, py, y, t]) => d.label(...P(px, py), 188, y, t, { size: 11 }));
+  if (mag) { const [px, py, cap] = mag, [fx, fy] = P(px, py); out.push(d.loupe(dr, key, 318, 236, 50, fx, fy, 3.2), d.text(318, 298, cap, { size: 10.5, anchor: 'middle' })); }
+  return out;
+}, seed);
+const vTwine = () => vineFig('① 비스듬히 옆에서 본 모습', 'vine-twine', [[590, 310, 48, '줄기 끝이 둘레를 더듬듯 휨'], [650, 640, 74, '심장 모양 잎(홑잎, 약 5 cm)'], [720, 820, 100, '나팔 모양 꽃 · 보라'], [470, 1050, 126, '줄기가 막대를 빙빙 감음'], [500, 1300, 152, '가는 줄기 · 잔털']], [480, 1110, '감은 줄기(3배) — 덩굴손 없음'], 91);
+const vTendril = () => vineFig('② 비스듬히 옆에서 본 모습', 'vine-tendril', [[470, 420, 48, '용수철 모양 덩굴손'], [620, 580, 74, '덩굴손 끝이 그물을 감음'], [420, 760, 100, '노란 별 모양 꽃(5갈래)'], [460, 860, 126, '손바닥 모양 잎 · 꺼칠'], [390, 1080, 152, '굵은 줄기 · 거친 털']], [470, 430, '덩굴손(3배) — 가운데가 용수철'], 92);
+const vPad = () => vineFig('③ 비스듬히 옆에서 본 모습', 'vine-pad', [[640, 250, 48, '돌담(벽돌)에 붙어 오름'], [380, 520, 74, '세 갈래 잎 · 반짝임'], [450, 400, 100, '덩굴손이 여러 갈래'], [380, 1050, 126, '아래쪽 줄기는 갈색 · 단단']], [450, 405, '덩굴손 끝 동그란 빨판(3배)'], 93);
+const vHook = () => vineFig('④ 비스듬히 옆에서 본 모습', 'vine-hook', [[420, 300, 48, '막대를 감음 — ①과 반대 방향'], [560, 800, 74, '깊게 5갈래 · 톱니 잎'], [700, 1080, 100, '잎이 꺼칠 · 털'], [420, 960, 126, '줄기에 잔가시']], [420, 1000, '아래로 굽은 잔가시(3배)'], 94);
+const vLeaftip = () => vineFig('⑤ 비스듬히 옆에서 본 모습', 'vine-leaftip', [[450, 650, 48, '흰 나비 모양 꽃'], [200, 790, 74, '작은 잎 2쌍(겹잎)'], [620, 1000, 100, '잎 끝 덩굴손이 끈을 감음'], [480, 1490, 126, '잎자루 밑 큰 턱잎'], [450, 1620, 152, '매끈한 청록색 줄기']], [610, 1000, '겹잎 끝의 덩굴손(3배)'], 95);
+const vOrder = ['twine', 'tendril', 'pad', 'hook', 'leaftip'];
+const vCompare = () => cmpTable('물방울과 휘는 정도', ['물방울', '휘는 정도'], vOrder.map((id, i) => [`${'①②③④⑤'[i]} ${{ twine: '막대 감기', tendril: '덩굴손', pad: '빨판', hook: '잔가시', leaftip: '잎 끝 덩굴손' }[id]}`, VT[id].water === 'bead' ? '맺혀 굴러떨어짐' : '퍼져서 젖음', FLEX_NAME[VT[id].flex]]), '반짝이거나 매끈한 잎(③⑤)만 물방울이 맺혔다', 96);
+// 생활에 쓰기 — ②의 용수철 덩굴손 + ③의 빨판으로 만든 「창에 붙이는 늘어나는 지지대」(예시 아이 생각, 그림은 연필 도형)
+const vInvent = () => pencilSvg(400, 260, (d) => {
+  let coil = 'M152 96'; for (let i = 1; i <= 22; i++) { const x = 152 + i * 7.5, y = 96 + (i % 2 ? -9 : 9); coil += ` Q${x - 3.7} ${y} ${x} 96`; }
+  return [d.text(14, 22, '창에 붙이는 늘어나는 지지대', { size: 14 }),
+    d.line('M40 40 L40 230 M40 40 L132 40 L132 230', { w: 1.6 }), d.sketch('M50 50 L122 50 L122 220 L50 220 Z'), d.text(86, 246, '유리창', { size: 11, anchor: 'middle' }),
+    d.line(S.ellipse(140, 96, 10, 14), { w: 1.4 }), d.tone(S.ellipse(140, 96, 10, 14), 0.18), d.line(coil, { w: 1.1 }),
+    d.line('M311 232 L299 192 L361 192 L349 232 Z', { w: 1.4 }), d.line('M330 192 C328 160, 333 128, 330 88', { w: 1.3 }),
+    d.line('M330 150 C346 140, 362 144, 368 154 C352 160, 340 160, 330 150', { w: 0.9 }), d.line('M330 124 C314 114, 298 118, 292 128 C308 134, 320 134, 330 124', { w: 0.9 }),
+    d.line('M318 96 C334 86, 346 100, 334 108 C322 113, 316 101, 327 93', { w: 1.3 }),
+    d.label(140, 84, 150, 54, '③처럼 빨판으로 유리에 붙인다', { size: 11 }), d.label(206, 104, 146, 172, '②처럼 늘었다 줄었다 하는 줄', { size: 11 }),
+    d.label(338, 104, 300, 70, '줄기를 감는 고리', { size: 11 }), d.text(330, 252, '어린 모종 화분', { size: 11, anchor: 'middle' })];
+}, { seed: 97 });
+
+// ── 공원의 돌 5종: 3D 표본을 비스듬히 위에서 렌더한 스케치(rock-*) + 돋보기로 본 알갱이(연필로 손으로 그림) ──
+// 스케치는 윤곽만 남아 알갱이가 잘 안 보이므로, 오른쪽 아래 확대 원에 알갱이를 따로 그린다(아이 보고서도 그렇게 그린다).
+const rkRand = (seed) => { let t = seed * 9301 + 49297; return () => ((t = (t * 9301 + 49297) % 233280) / 233280); };
+const blob = (r, x, y, s, k = 6) => { let p = ''; for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + r() * 0.6, rr = s * (0.65 + r() * 0.45); p += `${i ? ' L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr * 0.85).toFixed(1)}`; } return p + ' Z'; };
+// 확대 원 안 그림(가운데 cx, cy · 반지름 R) — 돌마다 본 것만: 맞물린 세 가지 알갱이 · 구멍 · 둥근 자갈 · 모래알 · 얇은 층
+const GRAIN = {
+  granite: (d, cx, cy, R) => { const r = rkRand(7), out = []; let i = 0; for (let gy = -R; gy < R; gy += 15) for (let gx = -R + (gy / 15 % 2 ? 7 : 0); gx < R; gx += 15) { const x = cx + gx + (r() - 0.5) * 5, y = cy + gy + (r() - 0.5) * 5; if (Math.hypot(x - cx, y - cy) > R + 4) continue; const k = i++ % 3, path = blob(r, x, y, k ? 7.5 : 5); out.push(k === 0 ? d.hatch(path, 2) : k === 1 ? d.tone(path, 0.16) : '', d.line(path, { w: 0.8, dark: 0.7 })); } return out; },
+  basalt: (d, cx, cy, R) => { const r = rkRand(8), out = [d.tone(S.ellipse(cx, cy, R, R), 0.22)]; for (let i = 0; i < 60; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(`M${(cx + Math.cos(a) * q).toFixed(1)} ${(cy + Math.sin(a) * q).toFixed(1)} l0.6 0.4`, { w: 1, dark: 0.5 })); } [[-16, -14, 9], [14, -6, 12], [-6, 16, 7], [20, 20, 6], [-24, 6, 5]].forEach(([x, y, s]) => { const e = S.ellipse(cx + x, cy + y, s, s * 0.7); out.push(d.tone(e, 0.55), d.line(e, { w: 1.1 })); }); return out; },
+  conglo: (d, cx, cy, R) => { const r = rkRand(9), out = []; for (let i = 0; i < 90; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(S.ellipse(+(cx + Math.cos(a) * q).toFixed(1), +(cy + Math.sin(a) * q).toFixed(1), 0.9, 0.8), { w: 0.6, dark: 0.55 })); } [[-14, -12, 14, 10, 0.1], [16, -8, 11, 9, 0.3], [-4, 18, 13, 8, 0], [22, 18, 7, 6, 0.2]].forEach(([x, y, a, b, t]) => { const e = S.ellipse(cx + x, cy + y, a, b); out.push(t ? d.tone(e, t) : '', d.line(e, { w: 1.2 })); }); return out; },
+  sand: (d, cx, cy, R) => { const r = rkRand(10), out = []; for (let i = 0; i < 150; i++) { const a = r() * 6.3, q = Math.sqrt(r()) * R; out.push(d.line(S.ellipse(+(cx + Math.cos(a) * q).toFixed(1), +(cy + Math.sin(a) * q).toFixed(1), 2.2, 1.8), { w: 0.6, dark: 0.6 })); } out.push(d.sketch(`M${cx - R} ${cy - 10} L${cx + R} ${cy - 13} M${cx - R} ${cy + 16} L${cx + R} ${cy + 13}`, 1.4)); return out; },
+  mud: (d, cx, cy, R) => { const out = [d.tone(S.ellipse(cx, cy, R, R), 0.12)]; for (let y = -R + 8; y < R; y += 9) out.push(d.line(`M${cx - R} ${cy + y} C${cx - R / 3} ${cy + y - 1.5}, ${cx + R / 3} ${cy + y + 1.5}, ${cx + R} ${cy + y}`, { w: 0.7, dark: 0.55 })); return out; },
+};
+// labels = [[px, py, 글 x, 글 y, 글, anchor?]] (스케치 픽셀 → 이름표), mag = [px, py, 확대 원 아래 글]
+// labels = [[px, py, 글]] (스케치 픽셀) — 오른쪽 한 줄로, 가리키는 자리가 위인 것부터(지시선이 서로 덜 엇갈리게). mag = [px, py, 확대 원 아래 글]
+const rockFig = (title, id, labels, mag, seed) => fig(title, `rock-${id}`, [12, 34, 226, 150], (d, P, dr) => {
+  const w = STROKES[`rock-${id}`].w * dr.s, cx = 328, cy = 236, R = 46, [fx, fy] = P(mag[0], mag[1]);
+  return [...[...labels].sort((a, b) => a[1] - b[1]).map(([px, py, t], i) => d.label(...P(px, py), 252, 46 + i * 25, t, { size: 11 })),
+    dim(d, dr.x, 204, +(dr.x + w).toFixed(1), 204), d.text(+(dr.x + w / 2).toFixed(1), 222, `가장 긴 곳 약 ${RK[id].cm} cm`, { size: 11, anchor: 'middle' }),
+    d.magnifier(cx, cy, R, GRAIN[id](d, cx, cy, R).join(''), [fx, fy, 7]), d.text(cx, 296, mag[2], { size: 10.5, anchor: 'middle' })];
+}, seed);
+const rGranite = () => rockFig('① 비스듬히 위에서 본 모습', 'granite', [[480, 60, '밝은 회색 바탕'], [600, 280, '검은 점이 고루 박힘'], [700, 380, '분홍 알갱이 · 반짝임'], [790, 470, '모가 난 깨진 면'], [560, 560, '못으로 긁어도 자국만']], [420, 330, '알갱이 3가지가 맞물림(5배)'], 101);
+const rBasalt = () => rockFig('② 비스듬히 위에서 본 모습', 'basalt', [[600, 60, '검은색 · 알갱이 안 보임'], [790, 390, '구멍 둘레가 매끈'], [595, 195, '작은 구멍이 많다'], [700, 520, '못으로 긁어도 자국만']], [540, 270, '구멍(5배) · 속이 비었다'], 102);
+const rConglo = () => rockFig('③ 비스듬히 위에서 본 모습', 'conglo', [[470, 40, '둥근 자갈이 박힘'], [650, 340, '자갈 색이 여러 가지'], [720, 440, '자갈 사이는 모래'], [560, 600, '긁으면 모래가 떨어짐']], [560, 520, '자갈(5배) · 모서리가 둥글다'], 103);
+const rSand = () => rockFig('④ 비스듬히 위에서 본 모습', 'sand', [[400, 80, '누런 갈색'], [600, 250, '모래알이 보인다'], [860, 330, '옆면에 줄무늬(층)'], [650, 480, '물이 금방 스며 얼룩']], [450, 250, '모래알(5배) · 크기가 고르다'], 104);
+const rMud = () => rockFig('⑤ 비스듬히 위에서 본 모습', 'mud', [[400, 40, '짙은 회색 · 매끈'], [600, 200, '알갱이가 안 보인다'], [860, 260, '옆면에 얇은 층'], [600, 390, '못으로 쉽게 긁혀 가루가 남']], [450, 220, '매끈한 면(5배) · 얇은 층만'], 105);
+const rOrder = ['granite', 'basalt', 'conglo', 'sand', 'mud'];
+// 보고서 글의 「확인한 것」(지난 일로) — 모형 값(HARD_NAME·WATER_NAME)과 같은 뜻
+const HARD_DID = ['', '쉽게 긁혀 가루가 남았다', '바탕이 긁혀 알갱이가 떨어졌다', '긁히지 않고 못 자국만 남았다'];
+const WATER_DID = { stay: '그대로 맺혀 있었다', slow: '천천히 스며들었다', fast: '금방 스며 어두운 얼룩이 졌다' };
+// 다섯 돌 견주기 표(알갱이 · 긁기 · 물)
+const GRAIN_SHORT = { granite: '크다 · 맞물림', basalt: '안 보임 · 구멍', conglo: '자갈 + 모래', sand: '모래알', mud: '안 보임' };
+const rCompare = () => pencilSvg(400, 230, (d) => {
+  const X = [24, 150, 262, 350], out = [d.text(14, 22, '다섯 돌 나란히', { size: 14 }), d.line('M20 52 L386 52', { w: 1.1 }), d.line('M112 32 L112 192 M206 32 L206 192 M312 32 L312 192', { w: 0.8 })];
+  ['알갱이', '쇠못 긁기', '물 한 방울'].forEach((t, i) => out.push(d.text(X[i + 1], 44, t, { size: 12, anchor: 'middle' })));
+  rOrder.forEach((id, i) => { const y = 72 + i * 26, R0 = RK[id]; out.push(d.text(X[0], y, `${'①②③④⑤'[i]} ${R0.color.split(' · ')[0]}`, { size: 11 }), d.text(X[1] + 9, y, GRAIN_SHORT[id], { size: 10.5, anchor: 'middle' }), d.text(X[2], y, ['', '쉽게 긁힘', '바탕이 긁힘', '자국만'][R0.hard], { size: 10.5, anchor: 'middle' }), d.text(X[3], y, { stay: '맺혀 있음', slow: '천천히 스밈', fast: '금방 스밈' }[R0.water], { size: 10.5, anchor: 'middle' })); });
+  out.push(d.text(200, 218, '알갱이 사이가 성긴 ③④는 물이 금방 스몄다', { size: 10.5, anchor: 'middle', dim: true }));
+  return out;
+}, { seed: 106 });
+// 옆에서 본 층 — ④ 모래알 층(두껍다)과 ⑤ 얇은 층
+const rLayers = () => pencilSvg(400, 220, (d) => {
+  const side = (x, w, h, n, label, mm) => { const top = 150 - h, out = [d.line(`M${x} 150 L${x + w} 150 L${x + w - 8} ${top + 6} C${x + w * 0.6} ${top - 4}, ${x + w * 0.3} ${top + 2}, ${x + 10} ${top + 4} Z`, { w: 1.4 })]; for (let i = 1; i < n; i++) { const y = 150 - (h * i) / n; out.push(d.line(`M${x + 3} ${y.toFixed(1)} C${x + w * 0.35} ${(y - 1.5).toFixed(1)}, ${x + w * 0.65} ${(y + 1.5).toFixed(1)}, ${x + w - 4} ${y.toFixed(1)}`, { w: 0.8, dark: 0.6 })); } out.push(d.text(x + w / 2, 176, label, { size: 11.5, anchor: 'middle' }), d.text(x + w / 2, 196, mm, { size: 10.5, anchor: 'middle', dim: true })); return out; };
+  return [d.text(14, 22, '옆에서 본 층(④와 ⑤)', { size: 14 }), ...side(30, 160, 72, 5, '④ 층 5개 · 두께가 고르지 않다', '한 층 약 3~5 mm'), ...side(222, 150, 44, 11, '⑤ 층이 아주 얇다', '한 층 약 1 mm'), d.label(110, 96, 140, 52, '층마다 모래알 크기가 조금 다르다', { size: 10.5 }), d.label(296, 122, 250, 72, '손톱으로 얇게 떨어짐', { size: 10.5 })];
+}, { seed: 107 });
+
+// ── 씨앗 5종: 3D 표본 스케치(seed-*) + 퍼지는 데 쓰는 부분을 연필로 크게 그린 확대 원 ──
+// labels = [[px, py, 글]] — 오른쪽 한 줄로(가리키는 자리가 위인 것부터). mag = [px, py, 확대 원 아래 글, 그리는 함수(d, cx, cy, R)]
+const seedFig = (title, key, box, lx, labels, mag, foot, seed) => fig(title, key, box, (d, P, dr) => {
+  const w = STROKES[key].w * dr.s, cx = 328, cy = 236, R = 46, [fx, fy] = P(mag[0], mag[1]), wide = box[2] > 200;
+  return [...[...labels].sort((a, b) => a[1] - b[1]).map(([px, py, t], i) => d.label(...P(px, py), lx, 46 + i * 25, t, { size: 11 })),
+    ...(wide ? [dim(d, dr.x, 204, +(dr.x + w).toFixed(1), 204), d.text(+(dr.x + w / 2).toFixed(1), 222, foot[0], { size: 11, anchor: 'middle' }), d.text(14, 252, foot[1], { size: 11 })] : []),
+    d.magnifier(cx, cy, R, mag[3](d, cx, cy, R).join(''), [fx, fy, 7]), d.text(cx, 296, mag[2], { size: 10.5, anchor: 'middle' })];
+}, seed);
+const fan = (d, x, y, n, len, a0, a1) => { let p = ''; for (let i = 0; i < n; i++) { const a = a0 + (i / (n - 1)) * (a1 - a0); p += `M${x} ${y} L${(x + Math.cos(a) * len).toFixed(1)} ${(y + Math.sin(a) * len).toFixed(1)} `; } return d.line(p, { w: 0.6, dark: 0.6 }); };
+const sWing = () => seedFig('① 위에서 본 모습', 'seed-wing', [12, 40, 226, 150], 252, [[100, 60, '씨: 단단하고 볼록'], [600, 80, '얇은 날개 · 줄무늬'], [860, 120, '날개 끝은 둥글다'], [450, 215, '아래 가장자리가 두껍다']], [120, 100, '씨와 날개가 붙은 곳(5배)', (d, cx, cy) => [d.line(S.ellipse(cx - 18, cy + 4, 22, 16), { w: 1.3 }), d.tone(S.ellipse(cx - 18, cy + 4, 22, 16), 0.2), d.line(`M${cx + 2} ${cy - 8} C${cx + 20} ${cy - 20}, ${cx + 40} ${cy - 22}, ${cx + 50} ${cy - 24} M${cx + 2} ${cy + 16} L${cx + 50} ${cy + 10}`, { w: 1.1 }), fan(d, cx + 2, cy + 8, 7, 50, -0.45, 0.05)]], [`가장 긴 곳 약 ${SD.wing.cm} cm`, `떨어질 때: 빙글빙글 돌며 · 2 m에서 약 ${SD.wing.fall}초`], 111);
+const sPara = () => seedFig('② 옆에서 본 모습', 'seed-para', [12, 34, 226, 150], 252, [[200, 130, '흰 솜털 60가닥쯤'], [330, 40, '우산처럼 둥글게 펼쳐짐'], [620, 345, '솜털이 한 점에 모임'], [720, 380, '가는 자루'], [850, 450, '씨: 가늘고 갈색']], [620, 345, '솜털이 모인 곳(5배)', (d, cx, cy) => [fan(d, cx + 20, cy + 14, 13, 58, Math.PI * 1.05, Math.PI * 1.75), d.line(`M${cx + 20} ${cy + 14} L${cx + 46} ${cy + 26}`, { w: 1.4 }), d.line(S.ellipse(cx + 20, cy + 14, 3, 3), { w: 1.2 })]], [`가장 긴 곳 약 ${SD.para.cm} cm`, `떨어질 때: 흔들흔들 · 2 m에서 약 ${SD.para.fall}초`], 112);
+const sHook = () => seedFig('③ 옆에서 본 모습', 'seed-hook', [12, 34, 226, 150], 252, [[180, 110, '끝이 굽은 갈고리 가시'], [450, 330, '럭비공 모양 · 누런 갈색'], [860, 290, '양 끝에 굵은 뿔 2개'], [400, 545, '가시가 빽빽']], [180, 110, '갈고리 가시 하나(5배)', (d, cx, cy) => [d.line(`M${cx - 10} ${cy + 40} C${cx - 8} ${cy + 10}, ${cx - 6} ${cy - 18}, ${cx + 2} ${cy - 30} C${cx + 10} ${cy - 40}, ${cx + 24} ${cy - 36}, ${cx + 22} ${cy - 22}`, { w: 2.2 }), d.line(`M${cx - 40} ${cy + 40} Q${cx} ${cy + 34} ${cx + 40} ${cy + 40}`, { w: 1 }), d.tone(`M${cx - 40} ${cy + 40} Q${cx} ${cy + 34} ${cx + 40} ${cy + 40} L${cx + 40} ${cy + 48} L${cx - 40} ${cy + 48} Z`, 0.2)]], [`가장 긴 곳 약 ${SD.hook.cm} cm`, '털옷에 대었다 떼니 가시가 걸려 함께 들려 옴'], 113);
+const sPod = () => seedFig('④ 옆에서 본 모습', 'seed-pod', [12, 40, 226, 150], 252, [[480, 40, '잔털 · 초록'], [60, 90, '꼭지'], [520, 205, '세로 줄 5개(껍질 조각)'], [880, 212, '끝이 뾰족']], [500, 250, '가로로 자른 면(5배) · 씨', (d, cx, cy, R) => { const out = [d.line(S.ellipse(cx, cy, 34, 34), { w: 1.3 })]; for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; out.push(d.line(`M${cx} ${cy} L${(cx + Math.cos(a) * 34).toFixed(1)} ${(cy + Math.sin(a) * 34).toFixed(1)}`, { w: 0.9 })); const b = a + Math.PI / 5; out.push(d.hatch(S.ellipse(+(cx + Math.cos(b) * 16).toFixed(1), +(cy + Math.sin(b) * 16).toFixed(1), 7, 7), 2), d.line(S.ellipse(+(cx + Math.cos(b) * 16).toFixed(1), +(cy + Math.sin(b) * 16).toFixed(1), 7, 7), { w: 0.9 })); } return out; }], [`가장 긴 곳 약 ${SD.pod.cm} cm`, `건드리면 터져 씨가 약 ${SD.pod.burst} cm까지 튐`], 114);
+const sBerry = () => seedFig('⑤ 옆에서 본 모습', 'seed-berry', [10, 30, 130, 262], 156, [[345, 150, '가는 꼭지'], [150, 640, '빨갛고 윤기 남'], [620, 860, `지름 약 ${SD.berry.cm} cm · 말랑`], [330, 1140, '아래에 꽃받침 자국']], [380, 820, '반으로 가른 면(5배)', (d, cx, cy) => [d.line(S.ellipse(cx, cy, 34, 40), { w: 1.4 }), d.tone(S.ellipse(cx, cy, 34, 40), 0.1), d.hatch(S.ellipse(cx, cy, 12, 24), 2), d.line(S.ellipse(cx, cy, 12, 24), { w: 1.2 })]], ['', ''], 115);
+const sOrder = ['wing', 'para', 'hook', 'pod', 'berry'];
+// 떨어지는 시간 막대그래프(세 번 잰 평균, 2 m)
+const sFall = () => pencilSvg(400, 230, (d) => {
+  const x0 = 70, W = 260, max = 8, out = [d.text(14, 22, '2 m에서 떨어지는 시간(세 번 잰 평균)', { size: 13.5 }), d.line(`M${x0} 36 L${x0} 192 L${x0 + W + 10} 192`, { w: 1.1 })];
+  for (let s = 0; s <= max; s += 2) out.push(d.line(`M${x0 + (s / max) * W} 192 L${x0 + (s / max) * W} 197`, { w: 0.8 }), d.text(x0 + (s / max) * W, 210, `${s}초`, { size: 10, anchor: 'middle' }));
+  sOrder.forEach((id, i) => { const y = 46 + i * 29, bw = (SD[id].fall / max) * W, bar = `M${x0} ${y} L${(x0 + bw).toFixed(1)} ${y} L${(x0 + bw).toFixed(1)} ${y + 18} L${x0} ${y + 18} Z`; out.push(d.text(14, y + 14, '①②③④⑤'[i], { size: 12 }), d.line(bar, { w: 1 }), d.hatch(bar, 1), d.text(+(x0 + bw + 6).toFixed(1), y + 14, `${SD[id].fall}초`, { size: 10.5 })); });
+  return out;
+}, { seed: 116 });
+
 // ⑤~⑧(제25회 중학교 문제지는 8종) — 3D 표본 렌더 스케치(water-mars·cerat·alisma·typha)
 const waterMars = () => fig('⑤ 옆에서 본 모습', 'water-mars', [10, 34, 380, 230], (d, P, dr) => [
   d.label(...P(460, 40), 300, 44, '작은잎 4장이 십자로', { size: 12 }), d.label(...P(330, 300), 40, 128, '잎자루: 가늘고 길게 휨', { size: 12 }),
@@ -424,6 +621,111 @@ export const SAMPLES = {
     venn: { la: '① 바지락형', lb: '② 가리비형', a: '둥근 모양 · 가는 격자 줄 · 귀가 없다 · 안쪽 자국 2개 · 젖은 모래(A)에 많음', both: '껍데기 2장이 짝을 이룸 · 꼭지에서 자라 가장자리와 나란한 줄이 있다 · 안쪽이 매끈하다', b: '부채 모양 · 굵은 골 20개 · 꼭지 양옆에 귀 · 안쪽 자국 1개(크다) · 마른 모래(B)에 많음' },
     adapt: '[생김새와 하는 일] ①은 두 장을 꼭 닫아 모래 속에서 몸을 지키는 것 같다. ②는 골이 있어 얇아도 튼튼하고, 가벼워서 헤엄치기 좋을 것 같다. ③은 한쪽이 바위에 붙어 자라서 모양이 제각각이고, 날카로운 층이 몸을 지키는 것 같다. ④는 한 장이 감겨 있어 몸을 껍데기 안으로 쏙 넣을 수 있을 것 같다.\n[있던 곳] ①은 A(젖은 모래)에 훨씬 많았고, ②·③은 B(위쪽 마른 모래)에 더 많았다. 가볍고 납작한 껍데기는 밀물 때 파도에 실려 위쪽까지 밀려 올라가고, 무거운 ①은 모래 속에 살던 곳 가까이 남은 것으로 추정된다.',
     next: '[바다와 해변을 지키기 위해 할 수 있는 일] ① 살아 있는 조개·고둥은 그 자리에 돌려놓는다 — 껍데기 속 동물이 모래와 물을 깨끗하게 하는 것으로 알려져 있다. ② 해변에 쓰레기를 두고 오지 않는다 — B의 해초 줄에는 껍데기와 함께 플라스틱 조각도 밀려와 있었다. ③ 관찰한 껍데기는 몇 개만 보고 제자리에 둔다.\n[더 알아보고 싶은 것] 밀물 때 껍데기가 얼마나 위로 밀려 올라갈까? 같은 해변에 무게가 다른 껍데기 세 종류를 물가에 같은 수만큼 놓고(바꿀 것: 껍데기 종류), 다음 썰물 때 물가에서 옮겨 간 거리를 잰다(잴 것), 같은 장소·같은 날·같은 수(같게 할 것).',
+  },
+  'observe-dragonfly': {
+    who: { name: '한예시', grade: '5학년 2반', date: '2026-06-20' },
+    target: '장소 A: 공원 연못 가장자리 물속 — 수초가 많고 물이 얕다(무릎 아래)\n장소 B: 같은 연못 물가의 갈대 줄기 — 물 위 1 m까지\n대상: 유충·허물·어른벌레 ①~④ (이름을 몰라 번호로 씀)\n날씨: 맑음, 오전 11시 · 두 장소를 30분 안에 봄 · 물가는 선생님과 함께',
+    table: [['①', '흙빛, 넓적한 배, 꼬리 끝 가시', String(DP.A.count[0]), String(DP.B.count[0])], ['②', '가는 몸, 꼬리 끝 잎 3장', String(DP.A.count[1]), String(DP.B.count[1])], ['③', '①과 닮은 빈 껍질, 등이 갈라짐', String(DP.A.count[2]), String(DP.B.count[2])], ['④', '날개 4장, 빨간 배', String(DP.A.count[3]), String(DP.B.count[3])]],
+    titles: { tableAsk: '장소 A는 뜰채로 세 번 떠서, 장소 B는 갈대 20줄기를 물 위 1 m까지 살펴서 센 수.' },
+    obs: [
+      { label: '①', draw: dLarva, text: '[본 것] 길이 약 2.5 cm. 흙빛이고 배가 넓적하다. 다리 6개가 모두 가슴에 붙어 있다. 등 위에 작은 판(싹) 같은 것이 2쌍 겹쳐 누워 있다. 배는 10마디. 꼬리 끝에 짧은 가시가 5개 모여 있다. 머리 양옆에 큰 눈, 더듬이는 짧다.\n[확인한 것] 핀셋으로 살짝 건드리니 머리 아래에 접혀 있던 넓적한 것이 앞으로 쭉 펴졌다가 다시 접혔다. 빨대로 뒤를 툭 치니 배 끝에서 물이 나오며 앞으로 쏙 나갔다. 아가미는 보이지 않았다.\n[추정] 펴지는 아랫입술로 먹이를 잡는 것 같다. 배 끝으로 물을 들이고 내보내며 숨을 쉬고 헤엄도 치는 것으로 추정된다.' },
+      { label: '②', draw: dDamsel, text: '[본 것] 길이 약 2.2 cm(꼬리 끝 잎까지). 몸이 가늘고 연두색이다. 더듬이가 ①보다 길다. 꼬리 끝에 잎 같은 것이 3장 붙어 있고 잎맥 같은 줄이 보인다. 다리 6개, 등 위에 날개싹, 배 10마디.\n[확인한 것] 컵에 두니 몸을 좌우로 흔들며 헤엄쳤고, 꼬리 끝 잎 세 장이 노처럼 물을 밀었다. 건드리니 ①처럼 머리 아래에서 아랫입술이 나왔다.\n[추정] 꼬리 끝 잎은 헤엄칠 때 물을 밀고, 숨 쉬는 데에도 쓰이는 것 같다.' },
+      { label: '③', draw: dExuvia, text: '[본 것] 길이 약 2.5 cm. 갈대 줄기에 머리를 위로 하고 붙어 있었다(물 위 약 30 cm). 옅은 갈색이고 반투명하다. 모양이 ①과 똑같다 — 다리 6개, 등 위 날개싹 자리 2쌍, 배 10마디, 꼬리 끝 가시 5개. 등 가슴 한가운데가 세로로 갈라져 있고, 그 틈에서 흰 실 같은 것이 4가닥 나와 있다.\n[확인한 것] 빛에 비추니 속이 비어 환하게 비쳤다. 다리 끝이 줄기를 꽉 잡은 채 굳어 있어서 살짝 당겨도 잘 떨어지지 않았다.\n[추정] 안에 있던 것이 등을 가르고 빠져나간 빈 껍질로 추정된다.' },
+      { label: '④', draw: dAdult, text: '[본 것] 길이 약 4.5 cm. 날개가 4장 — 앞날개 2장은 가늘고 뒷날개 2장은 밑동이 넓다. 날개는 투명하고 그물 같은 맥이 있으며 끝 가까이 검은 점이 있다. 큰 겹눈 2개가 머리 대부분을 차지하고 위에서 맞닿는다. 배는 가늘고 빨가며, 칠해서 세어 보니 10마디. 다리 6개가 가슴에서 앞으로 모여 있다.\n[확인한 것] 날 때 앞날개와 뒷날개가 따로 움직였다. 갈대에 앉을 때 날개를 접지 않고 옆으로 폈다.\n[추정] 큰 눈으로 사방을 보며 날면서 먹이를 찾는 것 같다.' },
+    ],
+    extra: [{ title: '가설 세우기 — ③은 어디서 왔을까?', text: `[같은 점] ①과 ③은 다리 수·날개싹 수·배 마디 수·꼬리 끝 가시 수·길이가 모두 같았다.\n[다른 점] ③은 속이 비었고, 등이 갈라졌고, 물이 아니라 물 위 갈대에 붙어 있었다.\n[또 본 것] ④도 다리 6개·배 10마디이고, 날개 2쌍은 ①의 날개싹 2쌍과 수가 같다. ④는 ③이 있던 갈대 근처에서만 보였다.\n[가설] ③은 ①이 물 밖 갈대로 기어 올라와 등을 가르고 ④가 빠져나간 껍질일 것이다.`, draw: dCompare }],
+    env: `[온도] 방법: 같은 시각(오전 11시)에 온도계를 A는 물속 10 cm에, B는 갈대 사이 그늘진 공기에 1분 두었다가 읽음. A ${DP.A.temp}℃, B ${DP.B.temp}℃.\n[찾은 곳] ①·②는 물속(A)에서만, ③·④는 갈대(B)에서만 나왔다. ③은 모두 물 위 갈대 줄기에 붙어 있었고 물속에는 없었다.\n[추정] ①·②는 물속에서 살고, 다 자라면 물 밖 갈대로 올라오는 것 같다. 물속은 공기보다 시원해서 한낮에도 덜 더울 것 같다.`,
+    tree: { items: ['①', '②', '③', '④'], q: '날개가 있는가?', yes: { items: ['④'] }, no: { items: ['①', '②', '③'], q: '속이 비어 빛이 비치는가?', yes: { items: ['③'] }, no: { items: ['①', '②'], q: '꼬리 끝에 잎 같은 것이 있는가?', yes: { items: ['②'] }, no: { items: ['①'] } } } },
+    classify: '첫 기준은 날개가 있는지로 정했다. 누가 봐도 같게 나뉘기 때문이다. 다음은 속이 비었는지(빛에 비춰 봄), 마지막은 꼬리 끝 모양으로 나눴다. 색은 같은 종류도 조금씩 달라서 기준으로 쓰지 않았다.',
+    venn: { la: '① 유충', lb: '④ 잠자리', a: '물속에 산다 · 등 위 날개싹 2쌍 · 아랫입술이 앞으로 펴진다 · 배가 넓적하다 · 꼬리 끝 가시 5개', both: '다리 6개가 모두 가슴에 · 배 10마디 · 머리 양옆에 큰 눈 · 머리·가슴·배로 나뉜다', b: '갈대 근처를 난다 · 날개 4장 · 배가 가늘고 길다 · 빨갛다 · ①보다 훨씬 길다(4.5 cm)' },
+    adapt: '[아랫입술(①·②)] 접혀 있다가 쭉 펴져서, 가만히 있다가도 가까이 온 먹이를 멀리서 잡을 수 있을 것 같다.\n[배 끝(①) · 꼬리 끝 잎(②)] ①은 배 끝으로 물을 내뿜어 쏙 달아나고, ②는 잎 세 장으로 물을 밀며 헤엄친다. 둘 다 물속에서 숨 쉬고 움직이기에 좋을 것 같다.\n[날개와 눈(④)] 날개 4장이 따로 움직여 방향을 잘 바꿀 것 같고, 큰 눈으로 사방을 볼 수 있어 날면서 먹이를 찾기에 좋을 것 같다.\n[사는 곳] 같은 잠자리라도 어릴 때는 물속, 다 자라서는 물 위 하늘에 사는 것으로 추정된다. 그래서 연못과 물가 풀이 함께 있어야 할 것 같다.',
+    next: '[가설을 확인할 방법] 날개싹이 긴 유충 몇 마리를 연못 물과 함께 수조에 넣고, 물 밖으로 나온 갈대 막대를 꽂아 둔다(볼 것: 날마다 같은 시각에 유충이 막대에 올라왔는지, 등이 갈라지는지, 남은 껍질이 ③과 같은 모양인지). 물·온도·먹이는 연못과 같게 한다(같게 할 것). 다 보고 나면 연못에 돌려보낸다.\n[더 알아보고 싶은 것] ④는 ③보다 훨씬 긴데, 껍질에서 나온 뒤 몸이 어떻게 길어질까? 나온 직후부터 1시간마다 배 길이를 잰다.',
+  },
+  'observe-stems': {
+    who: { name: '윤예시', grade: '5학년 1반', date: '2026-09-19' },
+    target: '장소 A: 공원 산책로 옆, 가지치기한 나뭇가지를 쌓아 둔 곳 — 선생님이 미리 토막 냄\n장소 B: 같은 공원 화단 가장자리 풀밭 — 꺾어도 되는 풀만\n대상: 나무 줄기 ①② · 풀 줄기 ③④ (이름을 몰라 번호로 씀)\n날씨: 흐림, 오후 2시 · 흰 쟁반 위에서 돋보기로 봄',
+    table: [['①', SM.bark.kind, `${SM.bark.d} cm`, '원 · 껍질 두꺼움', '차 있음(가운데 심)', `${SM.bark.rings.length}개 · 고름`], ['②', SM.smooth.kind, `${SM.smooth.d} cm`, '원 · 껍질 얇음', '차 있음(가운데 심)', `${SM.smooth.rings.length}개 · 안쪽이 넓음`], ['③', SM.square.kind, `${SM.square.d} cm`, '네모', '하얗게 차 있음', '없음'], ['④', SM.hollow.kind, `${SM.hollow.d} cm`, '둥근 고리', '비어 있음(마디는 막힘)', '없음']],
+    titles: { tableAsk: '굵기는 자른 면을 자에 대고 가장 넓은 곳을 잼. 둥근 줄은 돋보기로 안쪽부터 셈.' },
+    obs: [
+      { label: '①', draw: stBark, text: `[본 것] 길이 ${SM.bark.len} cm, 굵기 ${SM.bark.d} cm인 토막. 짙은 갈색 껍질이 줄기 길이 방향으로 깊게 갈라져 두꺼운 판처럼 보인다. 겉에 노랗고 끈끈한 방울이 몇 개 맺혀 있다.\n[자른 면] 바깥에 두꺼운 껍질(약 ${SM.bark.barkMm} mm), 그 안은 연한 노란 나무, 가운데에 작은 심. 둥근 줄이 ${SM.bark.rings.length}개 있고 간격이 거의 같다. 자른 면에도 노란 방울이 배어 나왔다.\n[확인한 것] 두 손으로 구부려도 거의 휘지 않았다. 껍질은 두꺼운 조각으로 쉽게 들렸고 안쪽이 축축했다.\n[추정] 둥근 줄이 한 해에 하나씩 생긴다면 이 가지는 ${SM.bark.rings.length}년쯤 자란 것 같다. 간격이 고르니 해마다 비슷하게 굵어진 것 같다.` },
+      { label: '②', draw: stSmooth, text: `[본 것] 길이 ${SM.smooth.len} cm, 굵기 ${SM.smooth.d} cm. 껍질이 매끈하고 붉은 밤색이며 윤이 난다. 둘레 방향(가로)으로 짧은 점 줄무늬가 흩어져 있다.\n[자른 면] 껍질이 아주 얇다(약 ${SM.smooth.barkMm} mm). 가운데 심이 있고 둥근 줄이 ${SM.smooth.rings.length}개 — 안쪽 줄 사이는 넓고 바깥으로 갈수록 좁다.\n[확인한 것] ①처럼 단단해서 거의 휘지 않았다. 껍질은 얇게 둘레 방향으로 말리며 벗겨졌고 바로 밑이 초록빛이었다.\n[추정] 어릴 때는 빨리 굵어지다가 나중에는 천천히 굵어진 것 같다.` },
+      { label: '③', draw: stSquare, text: `[본 것] 길이 ${SM.square.len} cm, 굵기 ${SM.square.d} cm. 줄기를 돌려 보니 모서리가 4개인 네모 줄기다. 모서리마다 굵은 줄이 길게 있고 잔털이 많다.\n[자른 면] 네모 모양. 겉은 초록이고 속은 하얗게 차 있다. 모서리 4곳에 굵은 점, 가장자리를 따라 작은 점이 있다. 둥근 줄은 없다.\n[확인한 것] 나무 가지보다 훨씬 잘 휘고, 많이 구부리니 모서리 쪽이 꺾였다. 꾹 누르니 초록 물이 배어 나왔다.\n[추정] 줄기에 물이 많아 부드럽고, 모서리의 굵은 줄이 줄기를 버티게 하는 것 같다.` },
+      { label: '④', draw: stHollow, text: `[본 것] 길이 ${SM.hollow.len} cm, 굵기 ${SM.hollow.d} cm. 둥글고 매끈한 연두색 줄기에 볼록한 마디가 있고, 마디 아래쪽은 잎이 줄기를 감싸고 있다.\n[자른 면] 둥근 고리 모양. 벽이 얇고 속이 비었다(빨대처럼). 벽에 작은 점이 고리 모양으로 늘어서 있다. 둥근 줄은 없다.\n[확인한 것] 아주 잘 휘고 놓으면 다시 곧게 펴졌다. 마디 사이를 누르면 납작해졌지만 마디는 단단해서 잘 눌리지 않았다.\n[추정] 속이 비어 가볍고, 마디가 중간중간 막혀 있어 꺾이지 않고 버티는 것 같다.` },
+    ],
+    extra: [
+      { title: '나무끼리 견주기 — ①과 ②', text: '[같은 점] 둘 다 자른 면이 원이고 둥근 줄과 가운데 심이 있다. 둘 다 단단해서 거의 휘지 않았다.\n[다른 점] ①은 껍질이 두껍고 세로로 갈라졌으며 둥근 줄 간격이 고르다. ②는 껍질이 얇고 매끈하며 안쪽 줄 사이가 넓고 바깥이 좁다.', draw: stTrees },
+      { title: '풀끼리 견주기 — ③과 ④', text: '[같은 점] 둘 다 초록이고 둥근 줄이 없으며 나무 가지보다 훨씬 잘 휜다.\n[다른 점] ③은 자른 면이 네모이고 속이 차 있으며 잔털이 있다. ④는 자른 면이 둥근 고리이고 속이 비었으며 마디가 있다.', draw: stHerbs },
+    ],
+    tree: { items: ['①', '②', '③', '④'], q: '자른 면에 둥근 줄(나이테)이 있는가?', yes: { items: ['①', '②'], q: '껍질이 두꺼운 조각으로 일어나는가?', yes: { items: ['①'] }, no: { items: ['②'] } }, no: { items: ['③', '④'], q: '자른 면의 속이 비어 있는가?', yes: { items: ['④'] }, no: { items: ['③'] } } },
+    classify: '첫 기준은 자른 면에 둥근 줄이 있는지로 정했다. 돋보기로 보면 누구나 같게 나눌 수 있고, 나무와 풀이 바로 갈린다. 나무는 껍질이 두꺼운 조각으로 일어나는지, 풀은 속이 비었는지로 나눴다. 색은 같은 줄기도 마른 정도에 따라 달라서 기준으로 쓰지 않았다.',
+    venn: { la: '나무 줄기(①②)', lb: '풀 줄기(③④)', a: '자른 면에 둥근 줄(나이테) · 껍질이 있다 · 가운데 심 · 단단해 거의 안 휨 · 더 굵다(2 cm 넘음)', both: '자른 면이 둥글거나 각이 진 한 덩어리 · 겉과 속이 다르게 생김 · 위로 곧게 뻗는다 · 자른 면에서 물기가 배어 나옴', b: '둥근 줄 없음 · 초록 겉 · 잘 휜다 · 가늘다(1 cm 안 됨) · 속이 하얗게 차거나 비어 있다' },
+    adapt: '[껍질(①②)] 두꺼운 껍질은 안쪽 나무를 감싸 다치거나 마르지 않게 하는 것 같다. ①처럼 껍질이 갈라져도 판이 겹쳐 있어 속이 드러나지 않는다.\n[둥근 줄(①②)] 나무 줄기는 해마다 바깥에 새 층이 더해져 굵어지는 것 같다. 그래서 여러 해 동안 단단하게 서 있을 수 있다.\n[빈 속과 마디(④)] 속이 비어 가볍고, 마디가 막고 있어 바람에 휘어도 부러지지 않고 다시 펴지는 것 같다.\n[모서리 줄(③)] 네모 줄기 모서리의 굵은 줄이 기둥처럼 줄기를 받쳐 주는 것 같다.',
+    next: `[둥근 줄 간격은 무엇에 따라 달라질까?] ②는 안쪽 간격이 넓고 바깥이 좁았다. 가지치기한 같은 나무의 가지 5개를 골라(같게 할 것: 나무 종류·자른 높이) 해가 잘 드는 쪽과 그늘진 쪽의 가지로 나누고(바꿀 것), 자른 면의 둥근 줄 간격을 자로 잰다(잴 것).\n[더 알아보고 싶은 것] ④의 마디는 왜 속이 막혀 있을까? 마디가 있는 토막과 없는 토막에 같은 무게를 매달아 얼마나 휘는지 견준다.`,
+  },
+  'observe-vines': {
+    who: { name: '서예시', grade: '6학년 3반', date: '2026-08-29' },
+    target: '장소 A: 공원 울타리 아래 — 막대·그물·끈을 세워 둔 곳(①②④⑤)\n장소 B: 같은 공원 돌담(③)\n대상: 덩굴식물 ①~⑤ (이름을 몰라 번호로 씀) · 뽑거나 꺾지 않고 그 자리에서 봄\n날씨: 맑음, 오전 10시 · 잔가시가 있는 ④는 장갑을 끼고 만짐',
+    table: vOrder.map((id, i) => ['①②③④⑤'[i], VT[id].climb.replace(/\(.*\)/, '').replace(' + ', ' · '), VT[id].leaf, VT[id].flower, VT[id].water === 'bead' ? '맺힘' : '퍼짐', FLEX_NAME[VT[id].flex].slice(2)]),
+    titles: { tableAsk: '물방울은 스포이트로 잎 한가운데에 한 방울. 휘는 정도는 떨어져 있던 줄기 토막을 눈금판에 대고 ①~④로.' },
+    obs: [
+      { label: '①', draw: vTwine, text: `[본 것] 줄기가 대나무 막대를 3바퀴쯤 감고 올라갔다. 위에서 내려다보니 줄기 끝으로 갈수록 시계 반대 방향으로 감겼다. 덩굴손은 없다. 잎은 심장 모양 홑잎(약 5 cm)이고 잎자루가 길다. 꽃은 나팔 모양이고 보라색이다. 줄기는 가늘고 잔털이 있다.\n[확인한 것] 살짝 당겨도 감은 줄기가 막대에서 빠지지 않았다. 물방울은 잎에 퍼졌고 잎이 젖었다. 떨어진 줄기 토막은 ${FLEX_NAME[VT.twine.flex]}.\n[추정] 줄기 끝이 둘레를 더듬듯 돌다가 막대에 닿으면 감고 올라가는 것 같다.` },
+      { label: '②', draw: vTendril, text: `[본 것] 굵은 줄기가 그물 앞으로 비스듬히 올라갔다. 잎이 붙은 마디마다 가는 덩굴손이 나왔고, 덩굴손 끝은 그물 줄을 2~3바퀴 감았다. 덩굴손 가운데는 용수철처럼 꼬여 있다. 잎은 손바닥 모양으로 얕게 갈라졌고 꺼칠하다. 꽃은 노란 별 모양(5갈래).\n[확인한 것] 당기니 용수철 부분이 늘어났다가 놓으니 다시 줄어들었다. 물방울은 털 많은 잎에 퍼졌다. 줄기 토막은 ${FLEX_NAME[VT.tendril.flex]}.\n[추정] 바람에 흔들려도 용수철이 늘었다 줄어들어 덩굴손이 끊어지지 않을 것 같다.` },
+      { label: '③', draw: vPad, text: `[본 것] 감을 것이 없는 돌담에 줄기가 납작하게 붙어 올라갔다. 덩굴손이 여러 갈래로 갈라지고, 갈래 끝마다 동그란 빨판이 벽에 붙어 있다. 잎은 세 갈래이고 겉이 반짝인다. 꽃은 보지 못했다. 아래쪽 줄기는 갈색이고 단단하다.\n[확인한 것] 살짝 당겨도 빨판이 떨어지지 않았다. 물방울이 동그랗게 맺혔다가 굴러떨어졌다. 줄기 토막은 ${FLEX_NAME[VT.pad.flex]}.\n[추정] 빨판으로 붙기 때문에 막대나 그물이 없어도 벽을 타고 오를 수 있는 것 같다.` },
+      { label: '④', draw: vHook, text: `[본 것] ①처럼 줄기로 막대를 감았는데, 위에서 내려다보니 시계 방향으로 감겨 ①과 반대였다. 줄기에 아래쪽으로 굽은 잔가시가 많다. 잎은 손바닥 모양으로 깊게 5갈래이고 가장자리에 톱니가 있으며 꺼칠하다. 꽃은 보지 못했다.\n[확인한 것] 당기니 잔가시가 막대에 걸려 막대까지 흔들렸다(장갑을 낌). 물방울은 퍼졌다. 줄기 토막은 ${FLEX_NAME[VT.hook.flex]}.\n[추정] 잔가시가 아래로 굽어 있어서 위로 감아 오를 때 아래로 미끄러지지 않게 잡아 주는 것 같다.` },
+      { label: '⑤', draw: vLeaftip, text: `[본 것] 줄기가 가늘고 매끈하며 청록색이다. 잎은 작은 잎 2쌍이 달린 겹잎이고, 겹잎 끝이 가는 덩굴손으로 바뀌어 끈을 감았다. 잎자루 밑에 큰 턱잎이 2장씩 있다. 꽃은 흰 나비 모양이다.\n[확인한 것] 당기니 덩굴손이 조금 늘어났다가 다시 감겼다. 물방울이 동그랗게 맺혔다가 굴러떨어져 잎이 거의 젖지 않았다. 줄기 토막은 ${FLEX_NAME[VT.leaftip.flex]}.\n[추정] 줄기가 가늘어도 잎 끝 덩굴손이 끈을 붙잡아 쓰러지지 않는 것 같다.` },
+    ],
+    extra: [
+      { title: '물방울과 휘는 정도 견주기', text: '[물방울] 반짝이거나 매끈한 잎(③·⑤)은 물방울이 맺혀 굴러떨어졌고, 털이 많아 꺼칠한 잎(①·②·④)은 퍼져서 젖었다.\n[휘는 정도] 가장 잘 휜 것은 가는 줄기의 ⑤, 가장 단단한 것은 아래쪽이 나무 같은 ③이었다.', draw: vCompare },
+      { title: '생활에 쓰기 — ②와 ③을 골라', text: '[고른 특징] ②의 덩굴손은 가운데가 용수철이라 늘었다 줄어든다. ③의 빨판은 감을 것이 없는 매끈한 벽에도 붙는다.\n[만든 물건] 창에 붙이는 늘어나는 지지대 — 빨판을 유리창에 붙이고, 용수철 줄 끝의 고리로 어린 모종의 줄기를 감는다.\n[좋은 점] 바람이나 물 줄 때 모종이 흔들려도 줄이 늘었다 줄어들어 줄기가 꺾이지 않는다. 벽에 못을 박지 않아도 된다.', draw: vInvent },
+    ],
+    tree: { items: ['①', '②', '③', '④', '⑤'], q: '덩굴손이 있는가?', yes: { items: ['②', '③', '⑤'], q: '덩굴손 끝에 빨판이 있는가?', yes: { items: ['③'] }, no: { items: ['②', '⑤'], q: '덩굴손이 잎 끝에서 나오는가?', yes: { items: ['⑤'] }, no: { items: ['②'] } } }, no: { items: ['①', '④'], q: '줄기에 아래로 굽은 잔가시가 있는가?', yes: { items: ['④'] }, no: { items: ['①'] } } },
+    classify: '첫 기준은 덩굴손이 있는지로 정했다. 붙잡고 오르는 방법이 크게 「줄기로 감기」와 「덩굴손으로 붙잡기」로 나뉘기 때문이다. 덩굴손은 끝 모양(빨판)과 나오는 자리(잎 끝)로, 감는 줄기는 잔가시로 나눴다. 꽃은 ③·④에서 보지 못해 기준으로 쓰지 않았다.',
+    venn: { la: '② 덩굴손이 감기는 덩굴', lb: '⑤ 잎 끝이 덩굴손인 덩굴', a: '덩굴손이 잎이 붙은 마디 옆에서 나온다 · 손바닥 모양 잎 · 털이 많아 꺼칠 · 물방울이 퍼진다 · 노란 꽃 · 조금 휜다', both: '덩굴손이 용수철처럼 꼬인다 · 끝으로 그물·끈을 감는다 · 당기면 늘었다 줄어든다', b: '덩굴손이 겹잎 끝에서 나온다 · 작은 잎 2쌍과 큰 턱잎 · 매끈한 청록색 · 물방울이 맺혀 굴러떨어진다 · 흰 꽃 · 아주 잘 휜다' },
+    adapt: '[감는 줄기(①·④)] 막대처럼 가는 것을 빙빙 감아 올라가 해가 드는 위쪽으로 잎을 펼 수 있을 것 같다. ④는 아래로 굽은 잔가시가 걸려 미끄러지지 않는다.\n[덩굴손(②·⑤)] 용수철 모양이라 바람에 흔들려도 늘었다 줄어들어 붙잡은 곳을 놓치지 않을 것 같다.\n[빨판(③)] 감을 것이 없는 돌담에서도 붙어 오를 수 있어, 벽이 많은 곳에서 살기에 좋을 것 같다.\n[물방울] ③·⑤처럼 물방울이 굴러떨어지는 잎은 비가 와도 덜 젖어 잎이 무거워지지 않을 것 같다.',
+    next: '[덩굴손은 무엇에 닿으면 감기기 시작할까?] 같은 덩굴에서 아직 곧은 덩굴손 6개를 골라, 가는 막대·끈·유리 막대에 각각 두 개씩 살짝 닿게 하고(바꿀 것), 10분마다 감긴 바퀴 수를 센다(잴 것). 같은 시각·같은 덩굴·같은 높이의 덩굴손으로 한다(같게 할 것).\n[더 알아보고 싶은 것] ①과 ④는 감는 방향이 반대였다. 막대를 굵은 것으로 바꾸거나 거꾸로 감아 주면 방향이 바뀔까?',
+  },
+  'observe-rocks': {
+    who: { name: '유예시', grade: '5학년 4반', date: '2026-09-12' },
+    target: '장소: 공원 암석원 — 여러 곳에서 가져온 조경석을 모아 둔 화단\n대상: 화단 가장자리에 떨어져 있던 돌 조각 ①~⑤ (이름을 몰라 번호로 씀) · 큰 조경석은 그 자리에서만 보고 깨뜨리지 않음\n날씨: 흐림, 오후 2시 · 준비물: 돋보기, 쇠못, 스포이트, 자',
+    table: rOrder.map((id, i) => ['①②③④⑤'[i], RK[id].color, RK[id].grain, HARD_NAME[RK[id].hard], WATER_NAME[RK[id].water], RK[id].layers ? '층이 있다' : RK[id].holes ? '작은 구멍이 많다' : '없다']),
+    titles: { tableAsk: '쇠못은 같은 힘으로 한 번 긋고, 물은 스포이트로 평평한 곳에 한 방울. 손바닥에 묻은 가루도 함께 봤다.' },
+    obs: [
+      { label: '①', draw: rGranite, text: `[본 것] 밝은 회색 바탕에 검은 점이 고루 박혀 있고, 분홍빛 알갱이도 섞여 있다. 알갱이가 1~5 mm로 커서 맨눈으로도 보이고, 돋보기로 보니 세 가지 알갱이가 빈틈없이 맞물려 있었다. 비스듬히 비추면 반짝였다. 가장 긴 곳은 약 ${RK.granite.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.granite.hard]}. 물 한 방울은 ${WATER_DID[RK.granite.water]}.\n[추정] 알갱이가 크고 맞물려 있어 단단한 것 같다. 교과서에서 본 화강암과 닮았다(이름은 추정).` },
+      { label: '②', draw: rBasalt, text: `[본 것] 검은색이고 알갱이가 너무 작아 돋보기로도 잘 안 보인다. 겉에 작은 구멍이 많은데 크기가 제각각(1~6 mm)이고, 구멍 둘레는 매끈하다. 한쪽은 깨진 평평한 면이다. 가장 긴 곳은 약 ${RK.basalt.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.basalt.hard]}. 물 한 방울은 구멍이 없는 곳에서 ${WATER_DID[RK.basalt.water]}.\n[추정] 구멍은 돌이 굳을 때 속에 있던 공기가 빠져나간 자리일 것 같다. 교과서의 현무암과 닮았다(이름은 추정).` },
+      { label: '③', draw: rConglo, text: `[본 것] 회갈색 모래 바탕에 둥근 자갈(5~20 mm)이 박혀 있다. 자갈은 흰색·회색·붉은색 등 여러 가지이고, 모서리가 모두 둥글다. 가장 긴 곳은 약 ${RK.conglo.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.conglo.hard]}. 자갈은 긁히지 않았다. 물 한 방울은 ${WATER_DID[RK.conglo.water]}.\n[추정] 자갈이 둥근 것은 물에 오래 굴러 닳았기 때문인 것 같다. 교과서의 역암과 닮았다(이름은 추정).` },
+      { label: '④', draw: rSand, text: `[본 것] 누런 갈색이고 모래알(약 0.5 mm)이 맨눈으로 보인다. 돋보기로 보니 모래알 크기가 고르다. 옆면에 줄무늬가 있어 층이 5개쯤 보인다. 납작한 모양이고 가장 긴 곳은 약 ${RK.sand.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.sand.hard]}. 손으로 문지르니 모래알이 조금 묻어났다. 물 한 방울은 ${WATER_DID[RK.sand.water]}.\n[추정] 모래가 물에 실려 와 차례로 쌓여 굳은 것 같다. 교과서의 사암과 닮았다(이름은 추정).` },
+      { label: '⑤', draw: rMud, text: `[본 것] 짙은 회색이고 알갱이가 안 보이며 매끈하다. 옆면에 아주 얇은 층(약 1 mm)이 겹겹이 있다. 아주 납작하고 가장 긴 곳은 약 ${RK.mud.cm} cm이다.\n[확인한 것] 쇠못으로 그으니 ${HARD_DID[RK.mud.hard]}. 손톱으로 모서리를 밀자 층을 따라 얇게 떨어졌다. 물 한 방울은 ${WATER_DID[RK.mud.water]}.\n[추정] 아주 고운 진흙이 조용한 물 밑에 천천히 쌓여 굳은 것 같다. 교과서의 이암과 닮았다(이름은 추정).` },
+    ],
+    extra: [
+      { title: '다섯 돌 견주기', text: '[긁기] 알갱이가 맞물린 ①과 구멍이 있는 ②는 긁히지 않았고, 알갱이가 안 보이는 ⑤가 가장 쉽게 긁혔다.\n[물] 모래알·자갈 사이가 성긴 ③④는 물이 금방 스몄고, ①②는 물방울이 그대로 맺혀 있었다.\n[알아낸 것] 알갱이 크기만으로는 단단함을 알 수 없다(알갱이가 안 보이는 ②는 단단했고 ⑤는 무르다).', draw: rCompare },
+      { title: '층 견주기 — ④와 ⑤를 옆에서', text: '[본 것] ④는 층이 5개쯤이고 두께가 3~5 mm로 고르지 않다. ⑤는 층이 1 mm쯤으로 아주 얇고 고르다.\n[추정] 굵은 모래는 물살이 셀 때, 고운 진흙은 물이 잔잔할 때 쌓였을 것 같다.', draw: rLayers },
+    ],
+    tree: { items: ['①', '②', '③', '④', '⑤'], q: '알갱이가 맨눈으로 보이는가?', yes: { items: ['①', '③', '④'], q: '자갈만큼 큰 알갱이가 있는가?', yes: { items: ['③'] }, no: { items: ['①', '④'], q: '알갱이가 맞물려 반짝이는가?', yes: { items: ['①'] }, no: { items: ['④'] } } }, no: { items: ['②', '⑤'], q: '작은 구멍이 많은가?', yes: { items: ['②'] }, no: { items: ['⑤'] } } },
+    classify: '첫 기준은 알갱이가 맨눈으로 보이는지로 정했다. 돋보기 없이도 누구나 같게 나눌 수 있기 때문이다. 보이는 돌은 알갱이 크기(자갈)와 반짝임으로, 안 보이는 돌은 구멍으로 나눴다. 색은 젖으면 달라 보여서 기준으로 쓰지 않았다.',
+    venn: { la: '① 맞물린 알갱이 돌', lb: '② 구멍 많은 돌', a: '밝은 회색 · 검은 점과 분홍 알갱이 · 알갱이가 크다(1~5 mm) · 반짝인다 · 구멍이 없다', both: '쇠못으로 긁히지 않는다 · 물방울이 그대로 맺힌다 · 층이 없다 · 깨진 면이 모가 나 있다', b: '검은색 · 알갱이가 안 보인다 · 작은 구멍이 많다 · 반짝이지 않는다 · 조금 더 가볍다' },
+    adapt: '[둥근 자갈(③)] 모서리가 닳아 둥근 것은 물에 실려 오래 굴렀다는 뜻 같다. 그래서 ③은 물가에서 생긴 돌로 추정된다.\n[층(④⑤)] 알갱이가 차례로 쌓여야 층이 생긴다. ④⑤도 물속에 쌓인 것이 굳어 생긴 것으로 추정된다.\n[맞물린 알갱이·구멍(①②)] 쌓인 흔적(층·둥근 자갈)이 없고 알갱이가 맞물리거나 구멍이 있다. 뜨거운 물질이 식어 굳은 돌로 추정된다. 구멍이 있는 ②는 공기가 빠져나갈 만큼 빨리 식은 것 같다.\n[주의] 여기서 본 것은 조경석 조각이라, 이 돌이 처음 어디서 생겼는지는 알 수 없다.',
+    next: '[돌에 물이 얼마나 스며들까?] ①·③·④·⑤를 비슷한 크기로 골라(같게 할 것: 크기·말린 시간·물 온도) 물에 10분 담근 뒤(바꿀 것: 돌의 종류) 담그기 전과 뒤의 무게를 저울로 잰다(잴 것). 늘어난 무게가 많을수록 물이 많이 스민 것이다.\n[더 알아보고 싶은 것] ③의 자갈은 원래 어떤 돌이었을까? 자갈마다 색과 알갱이를 ①·②와 견줘 본다.',
+  },
+  'observe-seeds': {
+    who: { name: '문예시', grade: '4학년 1반', date: '2026-10-17' },
+    target: '장소: 공원 큰 나무 아래와 풀밭 가장자리(가을)\n대상: 땅에 떨어진 씨·열매 ①~⑤ (이름을 몰라 번호로 씀) · 나무와 풀은 꺾지 않고 떨어진 것만 주움\n날씨: 맑고 바람 약함, 오전 11시 · 떨어뜨리기는 바람이 없는 복도에서',
+    table: sOrder.map((id, i) => ['①②③④⑤'[i], SD[id].look, `약 ${SD[id].fall}초`, BLOW_NAME(SD[id].blow), SD[id].cloth ? '붙는다' : '안 붙는다', SD[id].way]),
+    titles: { tableAsk: '떨어지는 시간은 2 m 높이에서 손을 펴서 놓고 세 번 잰 평균. 불었을 때는 책상 위에서 한 번 세게 분 거리.' },
+    obs: [
+      { label: '①', draw: sWing, text: `[본 것] 볼록하고 단단한 씨 하나에 얇은 날개가 한쪽으로 붙어 있다. 날개에는 씨 쪽에서 끝으로 퍼지는 줄무늬가 있고, 아래 가장자리가 두껍다. 가장 긴 곳은 약 ${SD.wing.cm} cm이다.\n[확인한 것] 2 m에서 떨어뜨리니 씨 쪽이 아래로 오면서 날개가 빙글빙글 돌며 천천히 내려왔다(약 ${SD.wing.fall}초). 입으로 부니 ${BLOW_NAME(SD.wing.blow)}. 털옷에는 붙지 않았다.\n[추정] 날개가 돌면서 바람을 받아 천천히 떨어지니, 그동안 바람에 실려 나무에서 멀리 갈 것 같다.` },
+      { label: '②', draw: sPara, text: `[본 것] 가늘고 갈색인 씨 위에 가는 자루가 있고, 자루 끝 한 점에서 흰 솜털 60가닥쯤이 우산처럼 둥글게 펼쳐져 있다. 가장 긴 곳은 약 ${SD.para.cm} cm이다.\n[확인한 것] 2 m에서 떨어뜨리니 솜털을 위로 펴고 흔들흔들 내려왔다(약 ${SD.para.fall}초 — 다섯 가지 중 가장 오래). 살짝만 불어도 떠올라 ${BLOW_NAME(SD.para.blow)}. 털옷에는 붙지 않았다.\n[추정] 솜털 우산이 낙하산처럼 바람을 받아 오래 떠 있어서, 다섯 가지 중 가장 멀리 퍼질 것 같다.` },
+      { label: '③', draw: sHook, text: `[본 것] 럭비공 모양의 누런 갈색 열매에 끝이 굽은 갈고리 가시가 빽빽하다. 양 끝에는 굵은 뿔이 2개 있다. 가장 긴 곳은 약 ${SD.hook.cm} cm이다.\n[확인한 것] 털옷 조각에 대었다 떼니 굽은 가시 끝이 털실에 걸려 열매가 함께 들려 왔다. 2 m에서는 곧게 툭 떨어졌고(약 ${SD.hook.fall}초), 불어도 ${BLOW_NAME(SD.hook.blow)}.\n[추정] 지나가는 동물의 털이나 사람 옷에 붙어서 멀리 옮겨질 것 같다.` },
+      { label: '④', draw: sPod, text: `[본 것] 잔털이 난 초록 꼬투리이고 세로 줄이 5개 있다. 한쪽에 꼭지, 반대쪽 끝은 뾰족하다. 가장 긴 곳은 약 ${SD.pod.cm} cm이다.\n[확인한 것] 살짝 건드리자마자 껍질 5조각이 안쪽으로 돌돌 말리며 터지고 둥근 씨 5개가 튀어 나갔다. 가장 먼 씨는 약 ${SD.pod.burst} cm 떨어진 곳에 있었다. 2 m에서는 곧게 떨어졌고(약 ${SD.pod.fall}초), 털옷에는 붙지 않았다.\n[추정] 껍질이 말리는 힘으로 씨를 튕겨 엄마 식물에서 조금 떨어진 곳에 퍼뜨리는 것 같다.` },
+      { label: '⑤', draw: sBerry, text: `[본 것] 빨갛고 윤기 나는 둥근 열매(지름 약 ${SD.berry.cm} cm)이고 가는 꼭지가 있다. 누르면 말랑하다.\n[확인한 것] 반으로 가르니 주황빛 말랑한 살 가운데에 길쭉하고 단단한 씨가 1개 있었다. 2 m에서는 곧게 떨어졌고(약 ${SD.berry.fall}초), 불어도 ${BLOW_NAME(SD.berry.blow)}. 털옷에는 붙지 않았다.\n[추정] 눈에 띄는 빨간 열매를 새가 먹고, 단단한 씨는 소화되지 않고 다른 곳에 떨어질 것 같다(직접 보지는 못함).` },
+    ],
+    extra: [
+      { title: '떨어지는 시간 견주기', text: `[잰 것] 바람을 받는 부분이 있는 ①(약 ${SD.wing.fall}초)과 ②(약 ${SD.para.fall}초)는 오래 떠 있었고, ③④⑤는 1초도 안 걸려 곧게 떨어졌다.\n[알아낸 것] 오래 떠 있는 씨일수록 입으로 불었을 때도 멀리 갔다. 오래 떠 있으면 그동안 바람에 실려 더 멀리 갈 수 있다.`, draw: sFall },
+    ],
+    tree: { items: ['①', '②', '③', '④', '⑤'], q: '바람을 받는 부분(날개·솜털)이 있는가?', yes: { items: ['①', '②'], q: '솜털이 우산처럼 펼쳐져 있는가?', yes: { items: ['②'] }, no: { items: ['①'] } }, no: { items: ['③', '④', '⑤'], q: '털옷에 걸리는 갈고리 가시가 있는가?', yes: { items: ['③'] }, no: { items: ['④', '⑤'], q: '말랑한 열매 살이 있는가?', yes: { items: ['⑤'] }, no: { items: ['④'] } } } },
+    classify: '첫 기준은 바람을 받는 부분(날개·솜털)이 있는지로 정했다. 떨어뜨리기에서 이 둘만 오래 떠 있어 바람으로 퍼지는 씨와 아닌 씨가 바로 갈렸다. 나머지는 털옷에 붙는지, 말랑한 살이 있는지로 나눴다. 크기와 색은 퍼지는 방법과 이어지지 않아 기준으로 쓰지 않았다.',
+    venn: { la: '① 날개 달린 씨', lb: '② 솜털 우산 씨', a: '날개가 한쪽에 하나 · 빙글빙글 돌며 떨어짐 · 씨가 볼록하고 단단 · 불면 미끄러짐', both: '바람으로 퍼진다 · 1초보다 오래 떠 있다 · 씨 하나에 바람 받는 부분 하나 · 털옷에 안 붙는다', b: '솜털 60가닥쯤이 우산처럼 · 흔들흔들 떨어짐 · 가장 오래 떠 있음 · 살짝만 불어도 날아감' },
+    adapt: '[날개(①)·솜털(②)] 넓고 가벼운 부분이 바람을 받아 오래 떠 있게 한다. 그동안 바람에 실려 엄마 나무에서 멀리 갈 것 같다.\n[갈고리 가시(③)] 털옷에 걸린 것처럼 동물 털에 붙어, 동물이 움직이는 만큼 멀리 갈 것 같다.\n[꼬투리(④)] 껍질이 말리며 터지는 힘으로 씨를 튕겨 낸다. 바람이나 동물이 없어도 스스로 퍼진다.\n[열매 살(⑤)] 빨갛고 말랑한 살은 동물을 부르고, 단단한 씨는 먹혀도 살아남을 것 같다(추정).\n[정리] 다섯 가지 모두 씨가 엄마 식물 바로 밑에 떨어지지 않게 하는 생김새를 가졌다 — 바로 밑이면 햇빛과 물을 엄마 식물과 나눠야 해서 불리할 것 같다.',
+    next: '[날개가 작아지면 떨어지는 시간이 어떻게 달라질까?] ①과 같은 씨 4개의 날개를 그대로 · 3/4 · 1/2 · 모두 떼어(바꿀 것) 2 m에서 떨어뜨려 바닥에 닿는 시간을 세 번씩 잰다(잴 것). 높이·놓는 방법·바람 없는 곳은 같게 한다(같게 할 것).\n[더 알아보고 싶은 것] ⑤의 씨를 새가 정말 먹을까? 열매를 새 모이대에 올려 두고 하루 동안 몇 개가 없어지는지 센다.',
   },
   'observe-grow': {
     who: { name: '정예시', grade: '4학년 3반', date: '2026-04-29' },

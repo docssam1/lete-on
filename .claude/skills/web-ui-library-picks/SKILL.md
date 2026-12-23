@@ -59,6 +59,18 @@ node <임시>/hallmark/skills/hallmark/scripts/sloplint.mjs fields-classic/quest
 
 결과 대부분은 우리 결정과 부딪혀 **버린다**: 4px 단위 여백(24b), 모든 색을 토큰으로(48), 가운뎃점 묶음(63 — 우리 화면 글에 많이 씀), 「다음 →」 화살표(63). **볼 것만 골라 본다**: 글씨 대비 4.5:1 미만(40), 단추 글의 이모지(30a), 영어 대문자 꼬리표(54·67 — 단, 첫 화면 「WELCOME TO」는 **원장이 영어 그대로 두기로 함**(2026-11-05 「WELCOME TO 는 영어가 좋아」), 검사기가 잡아도 고치지 않는다), `:focus-visible`·움직임 줄이기 빠짐. 2026-11-05에 처음 돌렸을 때 걸린 진짜는 home.html 세 번째 카드 작은 글 대비 3.22:1, start.html `.st-step.is-empty`·`.st-lock-tag` 4.42:1, study.html·home.html 소리 단추의 🔊·⏸·🔇 이모지였다→ 2026-11-05 원장 「대비랑 이모지 단추 고쳐」로 고쳤다(아래 「AI 티 지우기」).
 
+## 스킬 지도 다섯(2026-12-23 원장 「Hallmark · Unslop · 21st · Astryx · Hairline 살펴봐」)
+
+저장소를 받아 README·스킬 글·라이선스를 읽고 사이언스 랩 화면에 맞춰 판정했다. 자세한 점검과 개선 설계는 `science-lab/REDESIGN-20261223.md`.
+
+| 도구 | 판 · 라이선스 | 판정 | 이유 |
+|---|---|---|---|
+| Unslop (heydamir/unslop) | 2026-12-18 · CC BY 4.0 | **씀 — 기존 화면 고치는 방법** | 점검 → 방향 다섯 줄 → 아홉 단계(여백·색·아이콘·글·글꼴·배치·세부·그림·움직임). 일반 HTML·CSS에도 되고 한국어 규칙(`references/cjk.md`)이 있다. 플러그인으로 쓰고 저장소에 복사하지 않는다(복사하면 저작자 표시). 유료 이미지 생성은 안 씀 |
+| Hallmark (Nutlope/hallmark) | 2026-11-11 · MIT | 11-05 판정 그대로(검사기만) | 검사기는 html 안 `<style>`만 읽어 CSS 파일이 따로 있는 화면은 거의 못 본다 |
+| 21st (21st-dev/codex-plugin) | 2026-12-16 · Apache 2.0 | **안 씀** | 21st 계정 OAuth + 원격 MCP, 부품이 React·shadcn |
+| Astryx (meta/astryx) | 2026-12-22 · MIT · 베타 | **안 씀** | React 19 + StyleX |
+| Hairline (lucasmarkes/hairline) | npm 0.5.1 · MIT | **지금은 안 씀(시험 후보)** | 의존성 없는 ESM이라 React 없이 돌고 움직임 줄이기도 지키지만, 그림 33개가 서버·키보드·사물함 같은 개발 물건이라 과학 화면과 안 맞는다. 맞는 것은 `loupe`(돋보기)·`sieve`(체) 정도 |
+
 ## 새 라이브러리가 또 오면
 
 1. React·빌드 도구가 필요한지 본다 — 필요하면 그대로는 못 쓴다.

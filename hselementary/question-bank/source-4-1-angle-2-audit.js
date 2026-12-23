@@ -23,7 +23,7 @@ const expectedSourceIds = [
 ];
 const expectedKinds = [
   "paired-right-triangle-angle-list",
-  "shifted-equilateral-union-angle",
+  "overlapped-equilateral-sheets-angle",
   "right-line-nested-and-reflex-angles",
   "right-angle-multiple-chain",
   "two-lines-extra-rays-angle-difference",
@@ -89,7 +89,8 @@ function independentAnswer(kind, payload) {
     assert(values.join(",") === payload.possibleAngles.join(","), "두 삼각형으로 만든 각 목록이 독립 열거와 다릅니다.");
     return values.map(value => `${value}°`).join(", ");
   }
-  if (kind === "shifted-equilateral-union-angle") return String(60 + (payload.triangleCount - 1) * payload.shift);
+  // 2026-12-08 원본 대조: 심화 20쪽 예제 2-1은 3장을 15°씩 "겹치게" 붙인다(각 ㄱㄴㄷ 150°). 예전 기대값 90°는 15°씩 벌린 다른 문제였다.
+  if (kind === "overlapped-equilateral-sheets-angle") return String(60 * 3 - payload.overlap * 2);
   if (kind === "right-line-nested-and-reflex-angles") {
     const first = 90 - payload.leftGiven + payload.rightGiven;
     const second = 180 - payload.leftGiven;
@@ -123,6 +124,13 @@ function independentAnswer(kind, payload) {
   throw new Error(`알 수 없는 검산 구조 ${kind}입니다.`);
 }
 
+function cornerAngle(o, p, q) {
+  const d = Math.abs(Math.atan2(p[1] - o[1], p[0] - o[0]) - Math.atan2(q[1] - o[1], q[0] - o[0])) * 180 / Math.PI;
+  return d > 180 ? 360 - d : d;
+}
+const readPoints = text => text.trim().split(/\s+/).map(item => item.split(",").map(Number));
+const near = (a, b, tolerance = 1.5) => Math.abs(a - b) <= tolerance;
+
 function auditDiagram(prompt, variant) {
   if (variant === 0) {
     assert(prompt.includes("source41-triangle-pair"), "두 직각삼각형 그림이 없습니다.");
@@ -131,6 +139,14 @@ function auditDiagram(prompt, variant) {
   }
   if (variant === 1) {
     assert(prompt.includes("source41-equilateral-fan"), "겹친 정삼각형 그림이 없습니다.");
+    const sheets = [...prompt.matchAll(/data-triangle-index="\d+" points="([^"]+)"/g)].map(match => readPoints(match[1]));
+    const overlap = Number(prompt.match(/data-overlap="(\d+)"/)?.[1]);
+    assert(sheets.length === 3 && overlap > 0, "색종이 3장 또는 겹친 각 자료가 없습니다.");
+    const apex = sheets[0][0];
+    assert(sheets.every(sheet => near(cornerAngle(sheet[0], sheet[1], sheet[2]), 60, 1)), "색종이의 각이 60°로 그려지지 않았습니다.");
+    assert([0, 1].every(index => near(cornerAngle(apex, sheets[index + 1][1], sheets[index][2]), overlap, 1)), "그림의 겹친 각이 지문과 다릅니다.");
+    assert(near(cornerAngle(apex, sheets[0][1], sheets[2][2]), 180 - overlap * 2, 1), "그림의 각 ㄱㄴㄷ이 답과 다릅니다.");
+    assert(prompt.includes('data-hidden="1"') && ["ㄱ", "ㄴ", "ㄷ"].every(name => prompt.includes(`>${name}</text>`)), "점선 또는 점 이름이 없습니다.");
     return;
   }
   assert(prompt.includes("source41-angle-web"), "각도 계산 그림이 없습니다.");
@@ -155,7 +171,7 @@ function auditDiagram(prompt, variant) {
 function auditSourceAnchors() {
   const sourceAngles = compositeTriangleAngles([45, 45, 90], [30, 60, 90]);
   check(sourceAngles.join(",") === "15,30,45,60,75,90,105,120,135,150,165,180", "원문 본문의 15°부터 180°까지 각 목록이 다릅니다.");
-  check(60 + 15 + 15 === 90, "원문 예제 2-1의 답이 90°가 아닙니다.");
+  check(60 * 3 - 15 * 2 === 150, "원문 예제 2-1의 답이 150°가 아닙니다."); // 2026-12-08 원본(15°씩 겹침)으로 90°에서 150°로 바꿈
   check(90 - 30 + 40 === 100 && 180 - 30 === 150 && 270 - 40 === 230, "원문 예제 2-2의 100°·150°·230°가 다릅니다.");
   check(90 / (4 - 1) + (90 - 30) / 5 === 42, "원문 예제 2-3의 답이 42°가 아닙니다.");
   check(Math.abs((88 + 32 - 41) - (180 - 88 - 32)) === 19, "원문 예제 2-4의 답이 19°가 아닙니다.");
@@ -237,4 +253,4 @@ if (failures.length) {
 }
 
 console.log(`4-1 각도 개념탐구 2 전용 감사 통과: 원문 11항목 · 11구조 · ${generatedCount.toLocaleString()}회 독립 검산 · 원본 정답/단일답/가시성 확인`);
-console.log("원본 기준 답: 본문 15° 간격 12개 · 예제 90°/100°·150°·230°/42°/19° · Mission 111°/36°/52°/80°/40°/55°");
+console.log("원본 기준 답: 본문 15° 간격 12개 · 예제 150°/100°·150°·230°/42°/19° · Mission 111°/36°/52°/80°/40°/55°");

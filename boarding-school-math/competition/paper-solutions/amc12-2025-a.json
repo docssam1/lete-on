@@ -609,7 +609,7 @@
         "ko": {
           "title": "세 수를 순서대로 놓고 가장 강한 부등식 세기",
           "steps": [
-            "0이 들어가면 0을 곱한 값이 나머지 수보다 클 수 없어. 따라서 서로 다른 세 양수를 a < b < c로 정렬하자.",
+            "0이 들어가면 0을 곱한 값이 나머지 수보다 클 수 없어. 따라서 서로 다른 세 양의 정수를 a < b < c로 정렬하자.",
             "세 부등식 중 ab > c만 확인하면 돼. a와 b가 1 이상이므로 ac ≥ c > b, bc ≥ c > a는 항상 성립해.",
             "a와 b를 정하면 c는 b + 1부터 min(8, ab − 1)까지야. 가장 작은 수 a가 1, 2, 3, 4, 5, 6일 때 가능한 (b, c)의 개수는 각각 0, 11, 10, 6, 3, 1이야.",
             "세 수를 순서 없이 고른 경우가 31가지이고, 각 선택의 여섯 순서가 모두 가능하므로 답은 186가지야."
@@ -619,7 +619,7 @@
         "en": {
           "title": "Order the three values and count using the strongest inequality",
           "steps": [
-            "If a value is zero, some product with zero would have to exceed a nonnegative number. Thus all three values are positive; sort them as a < b < c.",
+            "If a value is zero, some product with zero would have to exceed a nonnegative number. Thus the three values are positive integers. Sort them as a < b < c.",
             "It suffices to check ab > c. Since a and b are at least 1, the other inequalities follow from ac ≥ c > b and bc ≥ c > a.",
             "For each a and b, the possible c run from b + 1 to min(8, ab − 1). The counts for a = 1, 2, 3, 4, 5, 6 are 0, 11, 10, 6, 3, 1.",
             "There are 31 selections without regard to order, and all six orders work. The answer is 186."
@@ -876,8 +876,8 @@
           "title": "Count functions by both their reduced formula and their domain",
           "steps": [
             "At the closed endpoints a and b, the numerator vanishes and the denominator does not. The sign must change at each, so both multiplicities are odd. In a cubic numerator each must occur once.",
-            "At the open endpoints c and d, the denominator vanishes and the sign changes. With only one remaining numerator factor, each endpoint remains as a simple denominator factor after cancellation.",
-            "Any other uncancelled factor would introduce an additional zero outside the intervals or an extra sign change. The remaining numerator and denominator factors must therefore agree. The reduced formula is ((x − a)(x − b))/((x − c)(x − d)).",
+            "The poles c and d change the sign, so both have odd multiplicity after cancellation. The denominator has degree at most 3, so both poles are simple.",
+            "Any extra uncancelled root adds a zero or a sign change. The leftover factors must cancel, giving ((x − a)(x − b))/((x − c)(x − d)).",
             "When the common root is c or d, both choices give the same formula with the same domain. This gives one function for each of the five choices of four endpoints.",
             "When the common root is the fifth distinct value, it removes an extra point from the domain. It may lie before a, between b and c, or after d. These three orders give three more functions.",
             "The total is 5 + 3 = 8. Since 8 is absent from the options, the question was voided and received six points under official scoring regardless of response."

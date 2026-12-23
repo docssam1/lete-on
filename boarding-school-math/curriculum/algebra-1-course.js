@@ -38,7 +38,7 @@
         Object.freeze({
           title: "말로 된 관계를 문자를 사용한 식으로 쓰기",
           objective: "말로 주어진 연산의 순서와 수량 관계를 식으로 나타내고 괄호의 필요성을 설명한다.",
-          idea: "‘어떤 수보다 몇 큰 수’와 ‘어떤 수에 몇을 더한 값’은 덧셈 순서가 달라요. ‘뺀 값의 두 배’처럼 먼저 할 계산은 괄호로 나타내요.",
+          idea: "n − 3은 n에서 3을 뺀 식이고, 3 − n은 3에서 n을 뺀 식이에요. 빼는 순서가 달라지면 식의 뜻도 달라져요. 먼저 할 계산은 괄호로 나타내요.",
           example: Object.freeze({ prompt: "수 n에서 3을 뺀 값의 두 배를 식으로 나타내세요.", solution: "먼저 n에서 3을 빼고 그 결과를 두 배로 하므로 2(n − 3)이에요. 2n − 3은 3을 뺀 뒤 두 배를 한 식이 아니에요." }),
           practice: Object.freeze([
             Object.freeze({ prompt: "한 수 t의 5배보다 4 큰 수를 나타내세요.", answer: "5t + 4", feedback: "먼저 수 t를 5배 한 뒤 4를 더해요." }),
@@ -262,7 +262,7 @@
           example: Object.freeze({ prompt: "(x + 3)(x + 2)를 전개하세요.", solution: "x(x + 2) + 3(x + 2) = x² + 2x + 3x + 6 = x² + 5x + 6이에요." }),
           practice: Object.freeze([
             Object.freeze({ prompt: "4x(2x − 3)을 전개하세요.", answer: "8x² − 12x", feedback: "4x를 괄호 안의 두 항에 각각 곱해요." }),
-            Object.freeze({ prompt: "(x + 5)(x − 2)를 전개하세요.", answer: "x² + 3x − 10", feedback: "각 항의 곱을 모두 쓴 뒤 5x와 −2x를 결합해요." })
+            Object.freeze({ prompt: "(x + 4)(x − 7)를 전개하세요.", answer: "x² − 3x − 28", feedback: "분배법칙으로 x² − 7x + 4x − 28을 얻어요. 동류항 −7x와 4x를 정리해요." })
           ])
         }),
         Object.freeze({

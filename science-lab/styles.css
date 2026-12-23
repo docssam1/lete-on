@@ -317,3 +317,29 @@ html:has(.archive-theme), body:has(.archive-theme) { background: #071011; }
   .arch-card { bottom: calc(2.4% + 112px); }
   .ac-contest { display: none; }
 }
+/* 사이언스 랩 대문(v2)으로 — REDESIGN-20261223 0단계 */
+.arch-home { color: var(--ar-mute); font-size: 13px; padding: 6px 10px; border: 1px solid var(--ar-line); border-radius: 999px; white-space: nowrap; text-decoration: none; margin-right: 8px; }
+.arch-home:hover { color: var(--ar-ink); background: rgba(255, 255, 255, .06); }
+@media (max-width: 640px) { .arch-home { font-size: 12px; padding: 5px 8px; } }
+/* 첫 화면 겹침 — REDESIGN-20261223 0단계: 왼쪽 고르기 단추·넘기기와 오른쪽 분야 단추가 가운데 카드(left 33%, 폭 min(640px, 46vw)) 안으로 들어오지 않게 */
+@media (min-width: 761px) {
+  .arch-pills.arch-contests, .arch-pills.arch-levels { max-width: calc(30% - 16px); flex-wrap: wrap; }
+  .arch-card:not(.front) h3 { visibility: hidden; }
+}
+@media (min-width: 761px) and (max-width: 1599px) {
+  .arch-pills:not(.arch-levels):not(.arch-contests) button:nth-child(n) { margin-right: 0; }
+  .arch-pills:not(.arch-levels):not(.arch-contests) { gap: 10px; }
+}
+@media (min-width: 761px) and (max-width: 1279px) { .arch-ctrl small { display: none; } }
+@media (min-width: 761px) and (max-width: 1099px) { .arch-card { width: 40vw; } }
+@media (max-width: 760px) { .arch-search { flex: 1 1 auto; min-width: 0; } .arch-home { margin-right: 0; } }
+/* 선 그림 아이콘(icons.js) — 크기 하나·굵기 하나, 글자색을 따른다 */
+.ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex: none; display: inline-block; }
+:where(button, a, b, span, p, h2, h3, summary, label, small, i) > .ic:first-child { margin-right: .35em; }
+/* 1단계(REDESIGN-20261223): 영어 꼬리표를 한국어로 바꿔 — 한국어에는 넓은 자간·세로 늘이기를 쓰지 않는다 */
+.arch-brand, .archive-theme .brand { font-family: inherit; letter-spacing: 0; font-size: 14px; }
+.arch-brand b { font-weight: 700; }
+.arch-wall small, .ac-meta, .arch-shelf h3 span, .label-tab { letter-spacing: .02em; }
+.arch-wall small { font-family: inherit; font-size: 12px; }
+.arch-wall b, .arch-wall b:where(*) { transform: none; letter-spacing: -.01em; }
+.ac-meta { font-family: inherit; font-size: 12px; }

@@ -257,7 +257,7 @@ a.st-step:hover { border-color: var(--accent); color: var(--accent-ink); }
 .st-quick-card.is-main { border-color: var(--accent-ink); background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-ink); }
 .st-quick-card.is-main span { color: #cfe0ff; }
 .st-quick-card.is-main:hover { background: var(--accent-ink); }
-.st-quick-card[hidden] { display: none; }
+.st-quick-card[hidden], .st-quick[hidden] { display: none; }   /* 2·3과정·강사용에서는 바로 시작 줄을 감춘다(예전엔 display:grid가 hidden을 덮어 「1권 1단원」이 2과정에도 보였다) */
 .st-pick-title { margin: 22px 0 0; font-size: 15px; font-weight: 600; color: var(--muted); scroll-margin-top: 16px; }
 .st-pick-title + .st-book-list { margin-top: 8px; }
 
@@ -415,3 +415,9 @@ body.sm:has(#pickOptions:not([hidden])) { padding-bottom: 150px; }
   .sm-paper iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
 }
 .sm-paper-empty[hidden], .sm-paper iframe[hidden] { display: none !important; }
+
+/* 과정 탭(원장 2026-12-06) — 권 고르기 맨 위, 사고력 문제은행 과정 탭과 같은 모양 */
+.st-course { margin: 0 0 16px; }
+.st-course a { display: inline-flex; align-items: center; min-height: 42px; padding: 6px 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); font-size: 15px; color: var(--ink); text-decoration: none; }
+.st-course a:hover { border-color: var(--accent); }
+.st-course a[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }

@@ -11,12 +11,64 @@ test("published interval bounds include their lower bound and exclude the next c
   assert.equal(engine.intervalFor(151,150,reference,bands),null);
   assert.equal(engine.intervalFor(75,150,null,bands),null);
 });
+test("score position uses strict-below and inclusive-at-or-below counts with outward range bounds",()=>{
+  assert.deepEqual(engine.scorePositionBand(91676,918,2040,94634), { total: 94634, lower: 96.8, upper: 97.9 });
+  assert.deepEqual(engine.scorePositionBand(3210,400,629,4239), { total: 4239, lower: 75.7, upper: 85.2 });
+  assert.deepEqual(engine.scorePositionBand([10,12],[2,4],[3,5],20), { total: 20, lower: 50, upper: 85 });
+  assert.deepEqual(engine.scorePositionBand(0,5,0,5), { total: 5, lower: 0, upper: 100 });
+  assert.equal(engine.scorePositionBand(0,0,5,5).upper, 0);
+  assert.equal(engine.scorePositionBand(1,1,1,2), null);
+  assert.equal(engine.scorePositionBand(1,1,1,0), null);
+  assert.equal(engine.scorePositionBand([2,1],0,0,3), null);
+  assert.equal(engine.scorePositionBand(1,1,-1,3), null);
+});
+test("gapped MAA charts allow identified bars only when both cumulative boundaries exist",()=>{
+  const reference=require("../competition/amc-historical-score-count-reference.js");
+  const chart=reference.chartRangeFor("amc10",2025,"B");
+  assert.equal(chart.participants,25204);
+  assert.equal(reference.chartCoverageForPosition(chart,90),true);
+  assert.deepEqual(reference.chartPositionFor(chart,90).below,[22780,22883]);
+  assert.deepEqual(reference.chartPositionFor(chart,90).above,[25204-23031,25204-22930]);
+  assert.deepEqual(engine.scorePositionBand([22780,22883],[146,152],[2173,2274],25204),
+    {total:25204,lower:90.3,upper:91.4});
+  assert.equal(reference.chartCoverageForPosition(chart,6),false);
+  assert.equal(reference.chartPositionFor(chart,6),null);
+  const complete={minimum:0,participants:10,countRanges:[[2,3],[2,3]],plottedScores:[0,1]};
+  assert.equal(reference.chartCoverageForPosition(complete,0),true);
+});
+test("published bands use actual scoring endpoints including holes and fixed item awards", function () {
+  const library = require("../competition/amc-original-paper-library.js");
+  const modern = library.formatFor("amc10", 2025, "A");
+  assert.deepEqual(engine.intervalsFor(150, { top1: 147, top5: 112.5 }, bands, modern)
+    .map(({lower,upper,upperInclusive}) => [lower,upper,upperInclusive]), [[150,150,true],[112.5,145.5,true],[0,111,true]]);
+  const adjusted = library.formatFor("amc12", 2025, "A");
+  assert.deepEqual(engine.intervalsFor(150, { top1: 123 }, bands, adjusted)
+    .map(({lower,upper}) => [lower,upper]), [[123,150],[6,121.5]]);
+  assert.equal(engine.intervalsFor(149, { top1: 123 }, bands, adjusted).at(-1).upperInclusive, false);
+  assert.deepEqual(engine.intervalsFor(150, null, bands, modern), []);
+});
 test("ties, sparse cutoffs and a cutoff at the maximum never create empty intervals",()=>{
   assert.deepEqual(engine.intervalsFor(15,{top1:15,top5:15,top25:8},bands).map(x=>[x.id,x.lower,x.upper,x.upperInclusive]),[["top1",15,15,true],["top25",8,15,false],["below",0,8,false]]);
   assert.deepEqual(engine.intervalsFor(15,{top5:0},bands).map(x=>[x.lower,x.upper]),[[0,15]]);
   assert.equal(engine.intervalsFor(150,{top1:100,top5:120},bands).length,0);
   assert.equal(engine.intervalsFor(150,{top1:NaN,top5:151},bands).length,0);
   assert.equal(engine.intervalsFor(150,{top1:130.5},bands).length,2);
+});
+test("current AIME requirements are bracketed by the actual attainable scores for both forms", () => {
+  const library = require("../competition/amc-original-paper-library.js");
+  for (const form of ["A", "B"]) {
+    assert.deepEqual(engine.attainableCutoffBands(library.formatFor("amc10", 2026, form), 100), {
+      below: {lower: 0, upper: 99}, reached: {lower: 100.5, upper: 150}
+    });
+    assert.deepEqual(engine.attainableCutoffBands(library.formatFor("amc12", 2026, form), 85), {
+      below: {lower: 0, upper: 84}, reached: {lower: 85.5, upper: 150}
+    });
+  }
+  const adjusted = library.formatFor("amc12", 2025, "A");
+  assert.deepEqual(engine.attainableCutoffBands(adjusted, 90), {
+    below: {lower: 6, upper: 88.5}, reached: {lower: 90, upper: 150}
+  });
+  assert.equal(engine.attainableCutoffBands(adjusted, 151), null);
 });
 const context={programId:"amc10",grade:9,max:150,scoringKey:"0:6:0:1.5:150:25",asOf:"2026-11-15"};
 function entry(year,points,date="2026-11-01",extra={}) {return {programId:"amc10",grade:9,max:150,scoringKey:context.scoringKey,year,form:"A",points,examDate:date,complete:true,...extra};}
@@ -81,4 +133,22 @@ test("paper identity survives partial marks and custom notes independently from 
  assert.equal(engine.identityFromDiagnostic({...record,paper:{year:2025,form:"C"}},library),null);
  assert.deepEqual(engine.identityFromDiagnostic({programId:"amc10",paperLabel:"2020 AMC 10 A"},library),{year:2020,form:"A"});
  assert.equal(engine.identityFromDiagnostic({programId:"amc10",paperLabel:"Review in 2020"},library),null);
+});
+
+test("legacy 2025 AMC 12 A records are adjusted and excluded from ordinary forecast ranges",()=>{
+ const library=require("../competition/amc-original-paper-library.js");
+ const format=library.formatFor("amc12",2025,"A");
+ const legacy={programId:"amc12",grade:10,paperLabel:"2025 AMC 12 A",examDate:"2026-11-01",summary:{itemCount:25,unmarked:0,correct:20,wrong:5,blank:0}};
+ const recovered=engine.attemptFromDiagnostic({...legacy,paper:{year:2025,form:"A",points:126,max:150}},library);
+ assert.equal(recovered.adjusted,true);
+ assert.equal(recovered.points,126);
+ const ctx={programId:"amc12",grade:10,max:150,scoringKey:engine.scoringKey(format),asOf:"2026-11-15"};
+ const entries=[
+  {programId:"amc12",grade:10,year:2023,form:"A",points:108,max:150,scoringKey:ctx.scoringKey,examDate:"2026-09-01",complete:true},
+  {programId:"amc12",grade:10,year:2024,form:"A",points:120,max:150,scoringKey:ctx.scoringKey,examDate:"2026-10-01",complete:true},
+  {programId:"amc12",grade:10,year:2026,form:"A",points:138,max:150,scoringKey:ctx.scoringKey,examDate:"2026-11-01",complete:true}
+ ];
+ assert.equal(engine.forecast([recovered,...entries.slice(0,2)],ctx).ready,false);
+ const result=engine.forecast([recovered,...entries],ctx);
+ assert.deepEqual([result.ready,result.count,result.lower,result.upper],[true,3,108,138]);
 });

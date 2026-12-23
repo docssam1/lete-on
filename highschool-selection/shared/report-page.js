@@ -128,6 +128,12 @@
     const axes = profile.primaryAxes.map(function (value) { return `<span>${esc(value)}</span>`; }).join("");
     return `<section class="panel academy-evaluation"><header><div><p class="eyebrow">학원별 평가 프로필</p><h2>${esc(profile.reportTitle)}</h2></div><b>${esc(profile.displayName)}</b></header><div class="evaluation-badges">${badges}</div><p>${esc(profile.paperStyle)} · ${esc(profile.difficultyFlow)}</p><div class="evaluation-axes">${axes}</div><ol>${criteria}</ol><p class="notice">${esc(profile.decisionPolicy)}</p></section>`;
   }
+  function wrongStudySection(report) {
+    if (!report.wrongCount) return `<section class="panel wrong-study-panel is-clear"><div><p class="eyebrow">다음 학습</p><h2>오답 복습</h2><p>이번 시험에서 오답이 없습니다. 풀이 과정을 다시 설명해 보며 개념을 확인하세요.</p></div></section>`;
+    const numbers = report.items.filter(function (item) { return item.state === "wrong"; }).map(function (item) { return item.number; });
+    // This separate report uses its own session, not a Pages exam attempt.
+    return `<section class="panel wrong-study-panel"><div><p class="eyebrow">오답 ${numbers.length}문항</p><h2>다시 풀 문제</h2><p>${numbers.map(number => esc(number) + '번').join(', ')}</p></div><a class="button accent" href="#mistake-plan">오답별 학습 내용 보기 <span aria-hidden="true">↓</span></a></section>`;
+  }
   function render(report) {
     const plan = HIGHSELECT_REPORT_LEARNING_PLAN.buildPlan(report);
     const priority = new Set(plan.priorityNumbers);
@@ -145,7 +151,7 @@
     }).join("");
     const rows = report.items.map(function (item) {
       const mark = resultMark(item);
-      return `<tr class="${priority.has(item.number) ? "review-first" : ""}"><td data-label="문항">${item.number}번${priority.has(item.number) ? '<span class="priority-mark">★ 먼저 다시 풀기</span>' : ''}</td><td data-label="결과"><b title="${mark.label}">${mark.symbol}</b></td><td data-label="득점 / 배점">${item.state === "correct" ? item.points : 0} / ${item.points}</td><td data-label="문항 정답률">미등록</td><td data-label="영역">${esc(item.domain)}</td><td data-label="학년·학기·단원">${esc(item.gradeSemesterUnit)}</td><td data-label="세부 유형">${esc(item.detailType)}</td><td data-label="난이도">${esc(difficultyLabel(item.difficulty))}</td></tr>`;
+      return `<tr class="${priority.has(item.number) ? "review-first" : ""}"><td data-label="문항">${item.number}번${priority.has(item.number) ? '<span class="priority-mark">★ 먼저 다시 풀기</span>' : ''}</td><td data-label="결과"><b title="${mark.label}">${mark.symbol}</b></td><td data-label="득점 / 배점">${item.state === "correct" ? item.points : 0} / ${item.points}</td><td data-label="영역">${esc(item.domain)}</td><td data-label="학년·학기·단원">${esc(item.gradeSemesterUnit)}</td><td data-label="세부 유형">${esc(item.detailType)}</td><td data-label="난이도">${esc(difficultyLabel(item.difficulty))}</td></tr>`;
     }).join("");
     const weak = report.weakPriorities.map(function (item, index) {
       return `<li><b>${index + 1}. ${esc(item.label)}</b><span>${esc(item.reason)}</span><small>근거: ${item.evidence.join(", ")}번 오답 · 정답률 ${item.rate}% (${item.correctCount}/${item.questionCount})</small></li>`;
@@ -154,21 +160,23 @@
     const commentsSection = `<section class="panel report-comments"><p class="eyebrow">근거 있는 코멘트</p><h2>지금 먼저 보완할 내용</h2>${commentList(learningComments)}</section>`;
     const prescriptions = report.comments.filter(function (comment) { return comment.type === "item-prescription"; });
     const prescriptionRows = prescriptions.map(function (comment) {
-      const setState = comment.similarProblemSet ? "연습 세트가 연결되어 있습니다. 문항별 3문제의 준비 상태는 선생님에게 확인해 주세요." : "연습할 3문제를 준비 중입니다.";
+      const setState = comment.similarProblemSet ? "유사문제 준비 완료" : "준비 중";
       return `<tr><td>${comment.evidence.itemNumbers.join(", ")}번</td><td><b>${esc(comment.title)}</b><br>${esc(comment.text)}</td><td>${setState}</td></tr>`;
     }).join("");
     const comparisonComments = report.comments.filter(function (comment) { return comment.type === "round-comparison"; });
     const comparison = report.previousAttempt;
     const comparisonSection = comparison ? `<section class="panel round-comparison"><h2>응시 기록 · 회차 비교</h2><p><b>점수 변화</b> · ${comparison.score}점 → ${report.score}점 (${comparison.scoreDelta > 0 ? "+" : ""}${comparison.scoreDelta}점)</p><div class="analysis-grid">${roundGroup("흔들린 문항", comparison.groups.shaky)}${roundGroup("미해결 문항", comparison.groups.unresolved)}${roundGroup("해결된 문항", comparison.groups.resolved)}${roundGroup("유지 문항", comparison.groups.stable)}${roundGroup("이번 회차 미응시", comparison.groups.not_attempted)}${roundGroup("새로 응시한 문항", comparison.groups.newly_attempted)}</div>${commentList(comparisonComments)}</section>` : "";
     const axes = curriculumAxes(report.items);
-    root.innerHTML = `<section class="diagnostic-cover"><article class="panel diagnostic-overview"><header><div><p class="eyebrow">진단 요약</p><h2>총점과 문항별 결과</h2></div><span class="report-stamp">${report.questionCount}문항</span></header><div class="overview-score"><div class="score-card"><span>총점</span><strong>${report.score}<small> / ${report.totalPoints}</small></strong><div class="score-facts"><b>맞힌 문항 비율 ${report.accuracy}%</b><b>정답 ${report.correctCount}</b><b>오답 ${report.wrongCount}</b><b>미응시 ${report.blankCount}</b></div></div><div class="overview-items"><h3>문항별 ○/×/—</h3><div class="item-results">${dots}</div></div></div></article></section>
+    root.innerHTML = `<section class="diagnostic-cover"><article class="panel diagnostic-overview"><header><div><p class="eyebrow">진단 요약</p><h2>총점과 문항별 결과</h2></div><span class="report-stamp">${report.questionCount}문항</span></header><div class="overview-score"><div class="score-card"><span>총점</span><strong>${report.score}<small> / ${report.totalPoints}</small></strong><div class="score-facts"><b>맞힌 문항 비율 ${report.accuracy}%</b><b>정답 ${report.correctCount}</b><b>오답 ${report.wrongCount}</b><b>미응시 ${report.blankCount}</b></div></div><div class="overview-items"><h3>문항별 결과</h3><div class="item-results">${dots}</div><p class="chart-detail">○ 정답 · × 오답 · — 미응시</p></div></div></article></section>
+      ${cutlineSection(report.cutline)}
+      ${wrongStudySection(report)}
       ${evaluationSection(report)}
       <section class="weighted-results"><h2>영역별 수행률 · 배점 기준</h2><p>개인 득점률은 얻은 점수를 해당 영역의 배점으로 나눈 값입니다.</p>${pointsChart("영역별 득점률", plan.byDomain)}</section>
       <section class="point-band-results"><h2>배점대별 학습 결과</h2>${pointsChart("배점대별 득점률", plan.byPoints)}</section>
-      <section class="panel item-detail"><h2>문항별 진단</h2><p class="chart-detail">○ 정답 · × 오답 · — 미응시입니다. 미응시는 오답 유형에 포함하지 않습니다. 문항 정답률은 확인된 자료가 없어 미등록으로 표시합니다.</p><div class="table-scroll" tabindex="0" role="region" aria-label="문항별 진단 표"><table class="data-table diagnostic-items"><colgroup><col style="width:11%"><col style="width:5%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:22%"><col style="width:28%"><col style="width:8%"></colgroup><thead><tr><th scope="col">문항</th><th scope="col">결과</th><th scope="col">득점 / 배점</th><th scope="col">문항 정답률</th><th scope="col">영역</th><th scope="col">학년·학기·단원</th><th scope="col">세부 유형</th><th scope="col">난이도</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      <section class="panel item-detail"><h2>문항별 진단</h2><p class="chart-detail">×는 오답, —는 풀지 않은 문제입니다. 별표가 있는 문제부터 다시 풀어 보세요.</p><div class="table-scroll" tabindex="0" role="region" aria-label="문항별 진단 표"><table class="data-table diagnostic-items"><colgroup><col style="width:11%"><col style="width:7%"><col style="width:10%"><col style="width:12%"><col style="width:22%"><col style="width:28%"><col style="width:10%"></colgroup><thead><tr><th scope="col">문항</th><th scope="col">결과</th><th scope="col">득점 / 배점</th><th scope="col">영역</th><th scope="col">학년·학기·단원</th><th scope="col">세부 유형</th><th scope="col">난이도</th></tr></thead><tbody>${rows}</tbody></table></div></section>
       ${learningPlanSection(plan)}
       <section class="panel additional-axes"><h2>다른 기준으로 살펴보기</h2><p class="chart-detail">아래 수행률은 배점이 아닌 맞힌 문항 수의 비율이며 미응시 문항도 분모에 포함합니다. 미응시만으로 약점을 단정하지 않습니다.</p><div class="analysis-grid axis-grid">${bars("학년·학기별 수행률", axes.gradeTerm)}${bars("단원별 수행률", axes.unit)}${bars("세부 유형별 수행률", report.byType)}${bars("난이도별 수행률", localizedDifficultyRows(report.byDifficulty))}</div></section>
-      ${cutlineSection(report.cutline)}${commentsSection}<section class="panel priority-panel"><h2>취약 유형 우선순위</h2>${weak ? `<ol class="priority-list">${weak}</ol>` : '<p class="status ok">확인된 취약 우선순위가 없습니다.</p>'}</section><section class="panel prescription-panel"><h2>오답 문항 처방</h2><p class="status">연습 문제의 준비가 끝나면 배정된 학습으로 이어집니다.</p><div class="table-scroll" tabindex="0" role="region" aria-label="오답 문항 처방 표"><table class="data-table"><thead><tr><th>문항</th><th>다시 공부할 내용</th><th>연습 문제 준비</th></tr></thead><tbody>${prescriptionRows || `<tr><td colspan="3">${report.blankCount ? `미응시 ${report.blankCount}문항은 먼저 풀어 본 뒤 판단합니다.` : '이번 시험에는 오답이 없습니다.'}</td></tr>`}</tbody></table></div></section>${comparisonSection}`;
+      ${commentsSection}<section class="panel priority-panel"><h2>취약 유형 우선순위</h2>${weak ? `<ol class="priority-list">${weak}</ol>` : '<p class="status ok">확인된 취약 우선순위가 없습니다.</p>'}</section><section class="panel prescription-panel" id="mistake-plan" tabindex="-1"><h2>오답 문항별 학습 자료</h2><p class="chart-detail">각 문항에서 다시 공부할 내용과 유사문제 준비 상태를 확인하세요.</p><div class="table-scroll" tabindex="0" role="region" aria-label="오답 문항별 학습 자료 표"><table class="data-table"><thead><tr><th>문항</th><th>다시 공부할 내용</th><th>학습 자료</th></tr></thead><tbody>${prescriptionRows || `<tr><td colspan="3">${report.blankCount ? `미응시 ${report.blankCount}문항은 먼저 풀어 본 뒤 판단합니다.` : '이번 시험에는 오답이 없습니다.'}</td></tr>`}</tbody></table></div></section>${comparisonSection}`;
   }
   async function load() {
     const version = ++loadVersion;

@@ -56,7 +56,7 @@
     if(step===3){
       const [a,b]=p,tip=blend(o,blend(a,b,.5),2/3);
       art+=mark('reflected-arc-tangent-wedge',poly([a,b,tip],C.gold,'none',2.2)+
-        label(207,144,'30°',C.gold,15)+note(375,216,locale,'세 선이 만드는 삼각형 안에 있어요','Each segment stays in its triangle','每个弓形留在对应三角形内'));
+        label(207,144,'30°',C.gold,15)+note(375,216,locale,'세 선이 만드는 삼각형 안에 있어요','Each arc stays in its triangle','每个弓形留在对应三角形内'));
     }
     if(step===4)art+=mark('reflected-hexagon-area',poly(p.flatMap((_,i)=>samples(i)),C.teal,'#d9eee8',2.4)+
       write(377,241,['3√3 − π'],t,{size:24}));
@@ -205,8 +205,273 @@
     'Find both placements where the sides of rectangle R are perpendicular.',
     '找出使长方形 R 的两条邻边垂直的两种位置。'];
 
+  function sumByPlace(step,t,locale){
+    const numbers=['1234','2341','3412','4123'];
+    let scene=mark('places-add-digit-columns',
+      numbers.map((number,i)=>[...number].map((digit,j)=>label(91+86*j,62+34*i,digit,j===0?C.teal:C.blue,22)).join('')).join('')+
+      segment([55,184],[404,184],C.line,2)+
+      [0,1,2,3].map(i=>label(91+86*i,216,'10',C.teal,23)).join(''));
+    if(step===2)scene+=mark('places-weight-sums',write(241,272,['10 × 1111 = 11110'],t,{size:24}));
+    return scene;
+  }
+  sumByPlace.prompt=['각 자릿수 아래에 있는 숫자를 따로 더해 보자.',
+    'Add the digits in each place separately.',
+    '分别把每一位上的数字相加。'];
+
+  function differenceOfFractions(step,t,locale){
+    let scene=mark('fractions-difference-of-squares',
+      frac(97,63,'2021','2020',{color:C.blue,size:18})+label(159,68,'−',C.muted)+
+      frac(216,63,'2020','2021',{color:C.blue,size:18})+label(282,68,'=',C.muted)+
+      frac(376,63,'2021² − 2020²','2020 × 2021',{color:C.teal,size:18})+
+      label(240,133,'2021² − 2020² = 4041',C.blue,22));
+    if(step>=2)scene+=mark('fractions-numerator-coprime',label(240,185,'4041 = 2 × 2020 + 1 = 2 × 2021 − 1',C.blue,18));
+    if(step===3)scene+=mark('fractions-reduced-numerator',write(240,254,['p = 4041'],t,{size:25}));
+    return scene;
+  }
+  differenceOfFractions.prompt=['통분한 뒤 분자의 제곱 차를 정리하고 약분 여부를 확인하자.',
+    'Find a common denominator, factor the numerator and check for cancellation.',
+    '先通分并分解分子，再检查能否约分。'];
+
+  function temperatureDifference(step,t,locale){
+    let scene=mark('temperature-noon-to-afternoon',
+      label(103,64,words(locale,'정오','Noon','中午'),C.muted,19)+label(346,64,words(locale,'오후 4시','4 p.m.','下午4点'),C.muted,19)+
+      label(105,121,'N',C.blue,24)+label(237,121,'→',C.muted,23)+label(348,121,'N − 5 − 3',C.teal,23));
+    if(step>=2)scene+=mark('temperature-two-directions',label(128,184,'|N − 8| = 2',C.blue,23)+
+      label(354,184,'N = 6, 10',C.teal,24));
+    if(step===3)scene+=mark('temperature-product',write(240,258,['6 × 10 = 60'],t,{size:24}));
+    return scene;
+  }
+  temperatureDifference.prompt=['오후의 기온 차를 부호가 있는 식으로 나타낸 뒤 절댓값 조건을 쓰자.',
+    'Write the signed afternoon difference, then use its absolute value.',
+    '先写出带符号的下午温差，再使用它的绝对值。'];
+
+  function convertPowerBase(step,t,locale){
+    let scene=mark('exponents-eight-to-two',label(240,78,'8²⁰²² = (2³)²⁰²² = 2⁶⁰⁶⁶',C.blue,24)+
+      label(240,124,'4 = 2²',C.teal,23));
+    if(step===2)scene+=mark('exponents-convert-to-four',
+      frac(109,212,'2⁶⁰⁶⁶','2²',{color:C.blue,size:22})+label(185,217,'=',C.muted,21)+
+      label(260,217,'2⁶⁰⁶⁴',C.blue,25)+label(320,217,'=',C.muted,21)+label(390,217,'4³⁰³²',C.teal,26));
+    return scene;
+  }
+  convertPowerBase.prompt=['8과 4를 모두 2의 거듭제곱으로 나타내자.',
+    'Write both 8 and 4 as powers of 2.',
+    '把8和4都写成2的幂。'];
+
+  function leastFromDivisorCount(step,t,locale){
+    let scene=mark('divisors-factor-target',label(240,62,'2021 = 43 × 47',C.blue,23)+
+      label(121,115,'e = 2020',C.ink,20)+label(356,115,'e₁ = 42, e₂ = 46',C.ink,19));
+    if(step>=2)scene+=mark('divisors-match-small-prime',label(132,177,'2²⁰²⁰',C.gold,24)+
+      label(349,177,'2⁴⁶ × 3⁴²',C.teal,23));
+    if(step===3)scene+=mark('divisors-extract-six-powers',label(150,246,'16 × 6⁴²',C.teal,23)+
+      write(357,247,['16 + 42 = 58'],t,{size:21}));
+    return scene;
+  }
+  leastFromDivisorCount.prompt=['약수 개수를 인수분해해 소인수의 지수를 정하자.',
+    'Factor the divisor count to determine the prime exponents.',
+    '分解约数个数，从而确定素因数的指数。'];
+
+  function specialFractionDenominators(step,t,locale){
+    let scene=mark('special-fractions-denominator-pair',
+      frac(134,74,'15 − b','b',{color:C.blue,size:23})+label(289,78,'b = 1, 2, …, 14',C.muted,19));
+    if(step>=2)scene+=mark('special-fractions-denominator-one',
+      label(109,133,words(locale,'분모 1','Denominator 1','分母为1'),C.muted,17)+label(327,133,'4, 6, 8, 16, 18, 28',C.blue,17));
+    if(step>=3)scene+=mark('special-fractions-denominator-two',
+      label(109,180,words(locale,'분모 2','Denominator 2','分母为2'),C.muted,17)+label(327,180,'1, 2, 3, 7, 8, 13',C.teal,17));
+    if(step===4)scene+=mark('special-fractions-distinct-sums',write(240,254,['6 + 6 − 1 = 11'],t,{size:24}));
+    return scene;
+  }
+  specialFractionDenominators.prompt=['합이 정수가 되는 두 분수를 기약분수의 분모에 따라 묶어 보자.',
+    'Group pairs that add to integers by their reduced denominators.',
+    '按最简分数的分母分类，找出和为整数的分数组合。'];
+
+  function powerTwoMinusOne(step,t,locale){
+    let scene=mark('largest-prime-difference-of-squares',
+      label(240,58,'16383 = 128² − 1',C.ink,24)+label(240,105,'127 × 129 = 127 × 3 × 43',C.blue,22));
+    if(step>=2)scene+=mark('largest-prime-test-divisors',
+      label(240,158,'√127 < 12',C.blue,21)+label(240,191,'2, 3, 5, 7, 11',C.muted,21));
+    if(step===3)scene+=mark('largest-prime-digit-sum',write(240,260,['1 + 2 + 7 = 10'],t,{size:23}));
+    return scene;
+  }
+  powerTwoMinusOne.prompt=['제곱의 차로 인수분해하고 가장 큰 인수가 소수인지 확인하자.',
+    'Factor the difference of squares and check that the largest factor is prime.',
+    '用平方差分解，再判断最大的因数是不是质数。'];
+
+  function magicalWeightedGroups(step,t,locale){
+    let scene=mark('magical-knight-shares',
+      rect(55,77,106,55,{rx:6,fill:'#f4e1d5'})+rect(161,77,264,55,{rx:6,fill:'#e1edf8'})+
+      frac(108,101,'2','7',{color:C.gold,size:19})+frac(289,101,'5','7',{color:C.blue,size:19})+
+      label(108,155,'2p',C.gold,21)+label(289,155,'p',C.blue,21));
+    if(step>=2)scene+=mark('magical-knights-weighted-sum',
+      frac(103,210,'9p','7',{color:C.blue,size:20})+label(157,216,'=',C.muted)+
+      frac(203,210,'1','6',{color:C.blue,size:20})+label(263,216,'→',C.muted,20)+
+      label(312,216,'p =',C.blue,20)+frac(374,210,'7','54',{color:C.blue,size:20}));
+    if(step===3)scene+=mark('magical-knights-red-fraction',label(186,266,'2p =',C.gold,20)+
+      frac(269,260,'7','27',{color:C.teal,size:23}));
+    return scene;
+  }
+  magicalWeightedGroups.prompt=['빨간 기사와 파란 기사의 비율로 가중 평균을 구하자.',
+    'Weight each group’s magical fraction by its share of all knights.',
+    '按红蓝两组骑士所占的比例计算加权平均。'];
+
+  function logicNumbers(step,t,locale){
+    let scene=mark('numbers-remove-endpoints',label(240,62,'1, 2, …, 39, 40',C.ink,23)+
+      label(240,105,'2 ≤ A ≤ 39',C.blue,21));
+    if(step>=2)scene+=mark('numbers-bob-prime',label(154,155,'B: 1, 2, 39, 40',C.blue,21)+label(360,155,'B = 2',C.teal,22));
+    if(step>=3)scene+=mark('numbers-alice-square',label(144,204,'203 ≤ A + 200 ≤ 239',C.blue,18)+label(357,204,'225 = 15²',C.teal,21));
+    if(step===4)scene+=mark('numbers-sum-determined',write(240,268,['2 + 25 = 27'],t,{size:25}));
+    return scene;
+  }
+  logicNumbers.prompt=['앨리스와 밥의 말을 순서대로 적용해 가능한 수를 좁혀 보자.',
+    'Use Alice’s and Bob’s statements in order to narrow the possible numbers.',
+    '依次利用爱丽丝和鲍勃的陈述缩小可能数值。'];
+
+  function threeSquaredDifferences(step,t,locale){
+    let scene=mark('squares-rewrite-expression',
+      label(240,62,'x² + y² + z² − xy − yz − zx',C.ink,23)+
+      frac(240,113,'(x − y)² + (y − z)² + (z − x)²','2',{color:C.blue,size:21}));
+    if(step>=2)scene+=mark('squares-integer-possibilities',label(240,181,'1 + 1 + 0 = 2',C.teal,24));
+    if(step===3)scene+=mark('squares-choice-d',label(240,251,'x = z,  y − 1 = x',C.teal,25));
+    return scene;
+  }
+  threeSquaredDifferences.prompt=['식을 두 수의 차를 제곱한 항 세 개의 합으로 바꾸자.',
+    'Rewrite the expression using the three squared differences.',
+    '把原式化为三个差的平方和。'];
+
+  function productDivisibleByFour(step,t,locale){
+    let scene=mark('dice-no-factor-two',
+      label(145,68,words(locale,'2가 한 번도 안 나오는 경우','No factor of 2','没有因数2'),C.muted,17)+
+      label(150,110,'1, 3, 5',C.blue,23)+frac(345,104,'1','64',{color:C.blue,size:22}));
+    if(step>=2)scene+=mark('dice-exactly-one-factor-two',
+      label(145,166,words(locale,'2가 한 번만 곱해지는 경우','Exactly one factor of 2','恰有一个因数2'),C.muted,17)+
+      label(148,207,'2, 6',C.gold,23)+frac(344,200,'4','64',{color:C.blue,size:22}));
+    if(step===3)scene+=mark('dice-product-divisibility-complement',
+      label(124,263,'1 −',C.ink,22)+frac(185,256,'5','64',{color:C.blue,size:20})+
+      label(238,263,'=',C.muted,20)+frac(309,256,'59','64',{color:C.teal,size:23}));
+    return scene;
+  }
+  productDivisibleByFour.prompt=['곱에 인수 2가 두 개 미만인 경우를 빼자.',
+    'Subtract products that contain fewer than two factors of 2.',
+    '减去质因数2的个数不足两个的情况。'];
+
+  function adjacentSwapsExpectation(step,t,locale){
+    const o=[140,152],pts=Array.from({length:5},(_,i)=>polar(o,85,90-i*72));
+    let scene=poly(pts,C.line,'none',1.5)+pts.map((p,i)=>vertex(p,String(i+1),
+      (p[0]-o[0])*.16,(p[1]-o[1])*.16+5,C.blue)).join('');
+    scene+=mark('swaps-fixed-first-pair',segment(pts[0],pts[1],C.blue,4)+
+      note(357,65,locale,'첫 교환은 하나로 고정','Fix the first swap','固定第一次交换'));
+    if(step>=2)scene+=mark('swaps-repeat-or-overlap',segment(pts[4],pts[0],C.teal,3)+segment(pts[1],pts[2],C.teal,3)+
+      label(357,115,'1 × 5 + 2 × 2',C.teal,20));
+    if(step===3)scene+=mark('swaps-disjoint-and-average',
+      segment(pts[2],pts[3],C.gold,3)+segment(pts[3],pts[4],C.gold,3)+
+      frac(357,187,'5 + 2 × 2 + 2 × 1','5',{color:C.blue,size:18})+
+      label(357,247,'= 2.2',C.teal,25));
+    return scene;
+  }
+  adjacentSwapsExpectation.prompt=['두 번째 교환이 첫 교환과 몇 자리를 공유하는지 나누어 보자.',
+    'Group the second swaps by how many positions they share with the first.',
+    '按第二次交换与第一次共享几个位置来分类。'];
+
+  function leadingDigitsFromRoots(step,t,locale){
+    let scene=mark('roots-bound-by-place-value',label(240,53,'7 × 10³¹² < N < 8 × 10³¹²',C.ink,23));
+    if(step>=2)scene+=mark('roots-exact-place-exponents',
+      label(121,110,words(locale,'제곱근','Square root','平方根'),C.muted,17)+label(352,110,'2',C.teal,22)+
+      label(134,148,words(locale,'세제곱근, 네제곱근, 여섯제곱근','Third, fourth and sixth roots','三次、四次和六次方根'),C.muted,15)+
+      label(352,148,'1, 1, 1',C.teal,21));
+    if(step>=3)scene+=mark('roots-fifth-digit',
+      label(126,198,'312 = 5 × 62 + 2',C.blue,19)+label(365,198,'3⁵ < 700 < 800 < 4⁵',C.blue,17));
+    if(step===4)scene+=mark('roots-leading-digit-sum',write(240,261,['2 + 1 + 1 + 3 + 1 = 8'],t,{size:22}));
+    return scene;
+  }
+  leadingDigitsFromRoots.prompt=['10의 거듭제곱을 떼어 낸 뒤 앞자리 숫자가 들어갈 구간을 찾자.',
+    'Separate the power of ten, then bound the leading digit.',
+    '先分离10的幂，再确定首位数字的范围。'];
+
+  function conditionalDieWinner(step,t,locale){
+    let scene=mark('dice-winner-symmetry',label(158,48,words(locale,'휴고가 이길 확률','Hugo’s chance of winning','Hugo 获胜的概率'),C.muted,18)+
+      frac(347,45,'1','4',{color:C.blue,size:20}));
+    if(step>=2)scene+=mark('dice-first-five-tie-counts',
+      [64,48,12,1].map((n,i)=>{
+        const x=80+105*i;
+        return rect(x-42,95,84,73,{rx:7,fill:'#e7f1f9'})+
+          label(x,115,'k = '+i,C.muted,14)+label(x,142,String(n),C.blue,22)+
+          (step>=3?label(x,162,['× 1','× ½','× ⅓','× ¼'][i],C.teal,15):'');
+      }).join(''));
+    if(step>=3)scene+=mark('dice-winner-joint-probability',frac(240,210,'41','576',{color:C.blue,size:21}));
+    if(step===4)scene+=mark('dice-winner-conditional-probability',frac(134,264,'41','576',{color:C.blue,size:15})+
+      label(183,268,'÷',C.muted)+frac(229,264,'1','4',{color:C.blue,size:15})+
+      label(279,268,'=',C.muted)+frac(337,264,'41','144',{color:C.teal,size:18}));
+    return scene;
+  }
+  conditionalDieWinner.prompt=['첫 눈이 5일 때, 최고 점수에서 동점인 사람 수에 따라 나누자.',
+    'When the first roll is 5, classify outcomes by the number tied for first.',
+    '首次掷出5时，按并列第一的人数分类。'];
+
+  function productsModuloThree(step,t,locale){
+    let scene=mark('product-residue-classes',
+      rect(55,49,162,53,{rx:6,fill:'#e8f1f9'})+rect(263,49,162,53,{rx:6,fill:'#e2f0ea'})+
+      label(136,82,'1: A',C.blue,22)+label(343,82,'2: B',C.teal,22));
+    if(step>=2)scene+=mark('product-residue-binomial',label(240,137,'2Sₙ ≡ (A − B)² − A − B',C.blue,22));
+    if(step>=3)scene+=mark('product-residue-substitute',label(127,188,'n = 3q + r',C.ink,20)+
+      label(341,188,'n ≡ 0, 1, 8 (mod 9)',C.teal,20));
+    if(step===4)scene+=mark('product-residue-ten-values',
+      label(240,234,'8, 9, 10, 17, 18, 19, 26, 27, 28, 35',C.blue,18)+
+      write(240,278,['197'],t,{size:24}));
+    return scene;
+  }
+  productsModuloThree.prompt=['3으로 나눈 나머지가 1과 2인 수를 각각 세어 보자.',
+    'Count the numbers in the two nonzero residue classes modulo 3.',
+    '分别统计除以3余1和余2的数。'];
+
+  function twoColouredFiveCycles(step,t,locale){
+    const o=[126,146],pts=Array.from({length:5},(_,i)=>polar(o,88,90-i*72));
+    let scene='';
+    if(step===1)scene+=mark('colour-star-three-edges',
+      [1,2,3].map(i=>segment(pts[0],pts[i],'#b64b3d',3)).join('')+poly([pts[1],pts[2],pts[3]],C.blue,'none',2)+
+      note(346,124,locale,'세 변이 같은 색이면','Three same-colour edges','三条边同色时')+
+      note(346,157,locale,'한 색 삼각형이 생겨요.','force a one-colour triangle.','必出现单色三角形。'));
+    if(step>=2)scene+=mark('colour-red-five-cycle',poly(pts,'#b64b3d','none',3));
+    if(step>=3)scene+=mark('colour-blue-five-cycle',poly([0,2,4,1,3].map(i=>pts[i]),C.blue,'none',2.6)+
+      label(347,142,'4! ÷ 2 = 12',C.blue,23));
+    if(step===4)scene+=mark('colour-triangle-probability',
+      label(281,229,'1 −',C.ink,21)+frac(323,223,'12','1024',{color:C.blue,size:17})+
+      label(370,229,'=',C.muted,21)+frac(419,223,'253','256',{color:C.teal,size:19}));
+    return scene+pts.map((p,i)=>vertex(p,String(i+1),(p[0]-o[0])*.16,(p[1]-o[1])*.16+4,C.ink)).join('');
+  }
+  twoColouredFiveCycles.prompt=['단색 삼각형이 생기지 않으려면 각 꼭짓점에 어떤 변이 모여야 할까?',
+    'Find which edges must meet at each vertex to avoid a one-colour triangle.',
+    '为避免单色三角形，看看每个顶点应连接哪些颜色的边。'];
+
+  function cubeColouringRotationClasses(step,t,locale){
+    const rows=[
+      [words(locale,'그대로 두기','Identity','恒等旋转'),1,70],
+      [words(locale,'면 중심축 90°','Face-axis quarter turns','面心轴四分之一转'),6,2],
+      [words(locale,'180° 회전','Half turns','半转'),9,6],
+      [words(locale,'꼭짓점축 회전','Vertex-axis turns','顶点轴旋转'),8,4]
+    ];
+    let scene=mark('rotations-average-fixed',
+      label(113,49,words(locale,'회전 종류','Rotation type','旋转类型'),C.muted,17)+
+      label(277,49,words(locale,'개수','Number','次数'),C.muted,17)+
+      label(390,49,words(locale,'그대로인 색칠','Fixed colourings','固定涂色数'),C.muted,16));
+    for(const [i,[name,n,fixed]] of rows.slice(0,step===1?0:step===2?2:step===3?3:4).entries()){
+      const y=88+42*i;
+      scene+=mark('rotation-class-'+i,rect(30,y-23,419,37,{rx:5,fill:i%2?'#e2f0e9':'#e8f0f8'})+
+        label(113,y,name,C.blue,16)+label(277,y,String(n),C.blue,19)+label(390,y,String(fixed),C.teal,20));
+    }
+    if(step===5)scene+=mark('rotation-class-count-result',frac(191,260,'70 + 6 × 2 + 9 × 6 + 8 × 4','24',{color:C.blue,size:17})+
+      label(390,267,'= 7',C.teal,23));
+    return scene;
+  }
+  cubeColouringRotationClasses.prompt=['회전해도 바뀌지 않는 색칠 수를 회전의 종류별로 세자.',
+    'Count the colourings fixed by each type of cube rotation.',
+    '按正方体旋转的类型，数出旋转后不变的涂色。'];
+
   window.GFIELDProcessAMC10D2021=Object.freeze({
-    2:gridTriangles,11:reflectedHexagon,13:stackedSquares,15:perpendicularSquare,17:twoMirrors,
-    18:rotatedSquareUnion,21:crossingPolygons,25:inscribedRectangles
+    1:sumByPlace,2:gridTriangles,3:differenceOfFractions,4:temperatureDifference,
+    5:convertPowerBase,6:leastFromDivisorCount,7:specialFractionDenominators,8:powerTwoMinusOne,
+    9:magicalWeightedGroups,10:logicNumbers,11:reflectedHexagon,12:threeSquaredDifferences,
+    13:stackedSquares,14:productDivisibleByFour,15:perpendicularSquare,16:adjacentSwapsExpectation,
+    17:twoMirrors,18:rotatedSquareUnion,19:leadingDigitsFromRoots,20:conditionalDieWinner,
+    21:crossingPolygons,22:productsModuloThree,23:twoColouredFiveCycles,
+    24:cubeColouringRotationClasses,25:inscribedRectangles
   });
 })();

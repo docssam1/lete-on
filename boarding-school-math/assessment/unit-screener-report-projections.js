@@ -158,6 +158,47 @@
       if (!engine.ERROR_TYPES.includes(entry[0]) || !Number.isInteger(entry[1]) || entry[1] < 1) fail(`${label} is invalid`);
     });
   }
+  function validateFocusEvidence(focus, label) {
+    requireNumber(focus.earnedPoints, `${label}.earnedPoints`);
+    requireNumber(focus.maxPoints, `${label}.maxPoints`);
+    requireInteger(focus.itemCount, `${label}.itemCount`);
+    if (!focus.itemCount) {
+      if (focus.earnedPoints || focus.maxPoints || focus.percentage !== null) fail(`${label} is inconsistent`);
+    } else {
+      requirePercent(focus.percentage, `${label}.percentage`);
+      if (!focus.maxPoints || focus.earnedPoints > focus.maxPoints || focus.percentage !== round1(100 * focus.earnedPoints / focus.maxPoints)) fail(`${label} is inconsistent`);
+    }
+    validateErrorCounts(focus.errorCounts, `${label}.errorCounts`);
+  }
+  function validateItemEvidence(item, label) {
+    requireNumber(item.earnedPoints, `${label}.earnedPoints`);
+    requireNumber(item.maxPoints, `${label}.maxPoints`);
+    if (!item.maxPoints || item.earnedPoints > item.maxPoints) fail(`${label} is inconsistent`);
+    if (item.outcomeCode === "unanswered") {
+      if (item.earnedPoints !== 0 || item.errorType !== null || item.commentCode !== "unanswered") fail(`${label} feedback is invalid`);
+    } else {
+      const fullCredit = item.earnedPoints === item.maxPoints;
+      const expectedOutcome = fullCredit ? "full-credit" : item.earnedPoints > 0 ? "partial-credit" : "no-credit";
+      if (item.outcomeCode !== expectedOutcome) fail(`${label}.outcomeCode is invalid`);
+      if (fullCredit) {
+        if (item.errorType !== null || item.commentCode !== "secure") fail(`${label} feedback is invalid`);
+      } else if (!engine.ERROR_TYPES.includes(item.errorType) || item.commentCode !== item.errorType) fail(`${label} feedback is invalid`);
+    }
+    validateLocalized(item.comment, engine.FEEDBACK[item.commentCode], `${label}.comment`);
+  }
+  function addObservation(grouped, overallDifficulty, item) {
+    if (!grouped.has(item.standardFocus)) grouped.set(item.standardFocus, {
+      earnedPoints: 0, maxPoints: 0, itemCount: 0, errorCounts: {}, difficultyEvidence: emptyDifficultyTotals()
+    });
+    if (item.outcomeCode === "unanswered") return;
+    const group = grouped.get(item.standardFocus);
+    group.earnedPoints += item.earnedPoints;
+    group.maxPoints += item.maxPoints;
+    group.itemCount += 1;
+    if (item.errorType) group.errorCounts[item.errorType] = (group.errorCounts[item.errorType] || 0) + 1;
+    addDifficultyTotal(group.difficultyEvidence, item.difficulty, item.earnedPoints, item.maxPoints);
+    addDifficultyTotal(overallDifficulty, item.difficulty, item.earnedPoints, item.maxPoints);
+  }
   function validateDifficulty(value, label) {
     knownFields(value, engine.DIFFICULTIES, label);
     engine.DIFFICULTIES.forEach(function (difficulty) {
@@ -208,12 +249,7 @@
       if (focusMap.has(focus.standardFocus)) fail("unit-screener analysis focuses contain duplicates");
       denseArray(focus.skillIds, `${label}.skillIds`).forEach(function (skillId) { requireText(skillId, `${label}.skillIds`, ID_PATTERNS.skillId); });
       if (!focus.skillIds.length || new Set(focus.skillIds).size !== focus.skillIds.length) fail(`${label}.skillIds is invalid`);
-      requireNumber(focus.earnedPoints, `${label}.earnedPoints`);
-      requireNumber(focus.maxPoints, `${label}.maxPoints`);
-      requireInteger(focus.itemCount, `${label}.itemCount`);
-      requirePercent(focus.percentage, `${label}.percentage`);
-      if (!focus.maxPoints || !focus.itemCount || focus.earnedPoints > focus.maxPoints || focus.percentage !== round1(100 * focus.earnedPoints / focus.maxPoints)) fail(`${label} is inconsistent`);
-      validateErrorCounts(focus.errorCounts, `${label}.errorCounts`);
+      validateFocusEvidence(focus, label);
       validateDifficulty(focus.difficultyEvidence, `${label}.difficultyEvidence`);
       if (focus.minimumObservationsMet !== (focus.itemCount >= 2) || focus.evidenceState !== EVIDENCE_STATE) fail(`${label} has an unsupported interpretation`);
       focusMap.set(focus.standardFocus, focus);
@@ -234,25 +270,8 @@
       slotIds.add(item.slotId);
       itemIds.add(item.itemId);
       if (!engine.DIFFICULTIES.includes(item.difficulty)) fail(`${label}.difficulty is invalid`);
-      requireNumber(item.earnedPoints, `${label}.earnedPoints`);
-      requireNumber(item.maxPoints, `${label}.maxPoints`);
-      if (!item.maxPoints || item.earnedPoints > item.maxPoints) fail(`${label} is inconsistent`);
-      const expectedOutcome = item.earnedPoints === item.maxPoints ? "full-credit" : item.earnedPoints > 0 ? "partial-credit" : "no-credit";
-      if (item.outcomeCode !== expectedOutcome) fail(`${label}.outcomeCode is invalid`);
-      if (item.earnedPoints === item.maxPoints) {
-        if (item.errorType !== null || item.commentCode !== "secure") fail(`${label} feedback is invalid`);
-      } else if (!engine.ERROR_TYPES.includes(item.errorType) || item.commentCode !== item.errorType) fail(`${label} feedback is invalid`);
-      validateLocalized(item.comment, engine.FEEDBACK[item.commentCode], `${label}.comment`);
-      if (!grouped.has(item.standardFocus)) grouped.set(item.standardFocus, {
-        earnedPoints: 0, maxPoints: 0, itemCount: 0, errorCounts: {}, difficultyEvidence: emptyDifficultyTotals()
-      });
-      const group = grouped.get(item.standardFocus);
-      group.earnedPoints += item.earnedPoints;
-      group.maxPoints += item.maxPoints;
-      group.itemCount += 1;
-      if (item.errorType) group.errorCounts[item.errorType] = (group.errorCounts[item.errorType] || 0) + 1;
-      addDifficultyTotal(group.difficultyEvidence, item.difficulty, item.earnedPoints, item.maxPoints);
-      addDifficultyTotal(overallDifficulty, item.difficulty, item.earnedPoints, item.maxPoints);
+      validateItemEvidence(item, label);
+      addObservation(grouped, overallDifficulty, item);
     });
     if (!itemIds.size) fail("unit-screener analysis requires item feedback");
 
@@ -386,12 +405,7 @@
       requireText(focus.clusterId, `${label}.clusterId`, ID_PATTERNS.clusterId);
       if (focusMap.has(focus.standardFocus)) fail(`${label} is duplicated`);
       focusMap.set(focus.standardFocus, focus);
-      requireNumber(focus.earnedPoints, `${label}.earnedPoints`);
-      requireNumber(focus.maxPoints, `${label}.maxPoints`);
-      requireInteger(focus.itemCount, `${label}.itemCount`);
-      requirePercent(focus.percentage, `${label}.percentage`);
-      if (!focus.maxPoints || !focus.itemCount || focus.earnedPoints > focus.maxPoints || focus.percentage !== round1(100 * focus.earnedPoints / focus.maxPoints)) fail(`${label} is inconsistent`);
-      validateErrorCounts(focus.errorCounts, `${label}.errorCounts`);
+      validateFocusEvidence(focus, label);
       if (focus.minimumObservationsMet !== (focus.itemCount >= 2) || focus.evidenceState !== EVIDENCE_STATE) fail(`${label} has an unsupported interpretation`);
       if (teacher) {
         requireText(focus.unitId, `${label}.unitId`, ID_PATTERNS.unitId);
@@ -421,25 +435,8 @@
         slotIds.add(item.slotId);
         itemIds.add(item.itemId);
       }
-      requireNumber(item.earnedPoints, `${label}.earnedPoints`);
-      requireNumber(item.maxPoints, `${label}.maxPoints`);
-      if (!item.maxPoints || item.earnedPoints > item.maxPoints) fail(`${label} is inconsistent`);
-      const expectedOutcome = item.earnedPoints === item.maxPoints ? "full-credit" : item.earnedPoints > 0 ? "partial-credit" : "no-credit";
-      if (item.outcomeCode !== expectedOutcome) fail(`${label}.outcomeCode is invalid`);
-      if (item.earnedPoints === item.maxPoints) {
-        if (item.errorType !== null || item.commentCode !== "secure") fail(`${label} feedback is invalid`);
-      } else if (!engine.ERROR_TYPES.includes(item.errorType) || item.commentCode !== item.errorType) fail(`${label} feedback is invalid`);
-      validateLocalized(item.comment, engine.FEEDBACK[item.commentCode], `${label}.comment`);
-      if (!grouped.has(item.standardFocus)) grouped.set(item.standardFocus, {
-        earnedPoints: 0, maxPoints: 0, itemCount: 0, errorCounts: {}, difficultyEvidence: emptyDifficultyTotals()
-      });
-      const group = grouped.get(item.standardFocus);
-      group.earnedPoints += item.earnedPoints;
-      group.maxPoints += item.maxPoints;
-      group.itemCount += 1;
-      if (item.errorType) group.errorCounts[item.errorType] = (group.errorCounts[item.errorType] || 0) + 1;
-      addDifficultyTotal(group.difficultyEvidence, item.difficulty, item.earnedPoints, item.maxPoints);
-      addDifficultyTotal(overallDifficulty, item.difficulty, item.earnedPoints, item.maxPoints);
+      validateItemEvidence(item, label);
+      addObservation(grouped, overallDifficulty, item);
     });
     focusMap.forEach(function (focus, focusId) {
       const group = grouped.get(focusId);
@@ -453,6 +450,8 @@
     if (earned !== projection.score.earnedPoints || maximum !== projection.score.maxPoints) fail(`${audience} unit-screener projection score does not match item evidence`);
     if (teacher && !difficultyMatches(projection.difficultyEvidence, overallDifficulty)) fail("teacher unit-screener projection difficulty evidence does not match item evidence");
     validateInterpretation(projection.interpretation, new Set(focusMap.keys()), `${audience} unit-screener projection.interpretation`);
+    const expectedMissing = projection.focuses.filter(function (focus) { return !focus.minimumObservationsMet; }).map(function (focus) { return focus.standardFocus; });
+    if (!sameJson(projection.interpretation.missingObservationFocusIds, expectedMissing)) fail(`${audience} unit-screener projection interpretation does not match focus evidence`);
     return true;
   }
 

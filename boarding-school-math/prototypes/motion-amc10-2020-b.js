@@ -1,9 +1,12 @@
 (() => {
   'use strict';
-  const {C,text,line,dot,frac,part,mix,group}=window.GFIELDProcessInk;
+  const {C,text,line,rect,dot,frac,part,mix,group}=window.GFIELDProcessInk;
   const {write}=window.GFIELDHandwriting;
   const mark=(name,body)=>group(body,'data-mark="'+name+'"');
   const label=(x,y,value,color=C.ink,size=18)=>text(x,y,value,{color,size});
+  const words=(i,ko,en,zh)=>[ko,en,zh][i];
+  const note=(x,y,locale,ko,en,zh)=>label(x,y,words(locale,ko,en,zh),C.muted,16);
+  const circle=(p,r,color,fill="none",width=2)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" stroke="'+color+'" fill="'+fill+'" stroke-width="'+width+'"/>';
   const segment=(a,b,color=C.ink,width=2,dash)=>line(...a,...b,{color,width,dash});
   const blend=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
   const draw=(a,b,t,color,width=3)=>segment(a,blend(a,b,t),color,width);
@@ -152,8 +155,273 @@
   }
   squareTransformationPairs.prompt=['변환을 두 번씩 묶었을 때 나오는 네 결과를 확인하고, 마지막 묶음이 무엇을 하는지 보자.','List the four pair results, then choose what the final pair must do.','列出两次合成的四种结果，再确定最后一组需要实现的变换。'];
 
+  function subtractNegativeTerms(step,t,locale){
+    let art=mark('subtraction-rewrite-negative-terms',
+      label(240,64,'1 − (−2) − 3 − (−4) − 5 − (−6)',C.ink,21)+
+      label(240,128,'1 + 2 − 3 + 4 − 5 + 6',C.blue,24));
+    if(step===2)art+=mark('subtraction-group-by-sign',
+      label(240,191,'13 − 8',C.gold,25)+write(240,258,['= 5'],t,{size:27}));
+    return art;
+  }
+  subtractNegativeTerms.prompt=['음수를 빼는 곳을 덧셈으로 고친 뒤 양수 항과 음수 항을 묶자.',
+    'Turn subtraction of negatives into addition, then group by sign.',
+    '先把减负数改为加正数，再按符号分组。'];
+
+  function twoCubeVolumes(step,t,locale){
+    const cube=(x,y,a,color)=>{
+      const d=a*.43;
+      const pts=[[x,y],[x+a,y],[x+a,y+a],[x,y+a]];
+      const back=pts.map(([u,v])=>[u+d,v-d]);
+      return poly(pts,color,'#e4eef7')+poly([pts[0],pts[1],back[1],back[0]],color,'#f0f6fa')+
+        poly([pts[1],pts[2],back[2],back[1]],color,'#d9e9f5');
+    };
+    let art=mark('cube-volumes-one-unit',
+      cube(86,106,41,C.blue)+label(111,168,'1',C.blue,20)+label(255,126,'5 × 1³ = 5',C.blue,24));
+    if(step===2)art+=mark('cube-volumes-two-unit',
+      cube(302,100,82,C.teal)+label(343,205,'2',C.teal,20)+label(158,211,'5 × 2³ = 40',C.teal,23)+
+      write(246,269,['5 + 40 = 45'],t,{size:24}));
+    return art;
+  }
+  twoCubeVolumes.prompt=['정육면체 한 개의 부피를 구하고 같은 크기의 개수를 곱하자.',
+    'Find the volume of one cube, then multiply by the number of that size.',
+    '求出一个正方体的体积，再乘以同样大小的个数。'];
+
+  function matchSharedRatioTerms(step,t,locale){
+    let art=mark('ratios-match-shared-values',
+      label(118,67,'y : z = 3 : 2',C.blue,24)+label(350,67,'x = 6z = 12',C.teal,23));
+    if(step===2)art+=mark('ratios-scale-to-shared-x',
+      label(241,144,'w : x = 4 : 3 = 16 : 12',C.gold,22)+
+      write(240,251,['w : y = 16 : 3'],t,{size:25}));
+    return art;
+  }
+  matchSharedRatioTerms.prompt=['두 관계에 같은 문자가 나오면 그 값을 먼저 맞춰 보자.',
+    'Match the value of the shared term between ratios.',
+    '先把两个关系式中公共项的数值统一。'];
+
+  function primeAcuteAnglePair(step,t,locale){
+    const row=(y,items,color)=>items.map((n,i)=>label(104+i*92,y,String(n),color,24)).join('');
+    let art=mark('prime-angles-sum-to-ninety',
+      label(240,59,'a + b = 90°',C.blue,26));
+    if(step>=2)art+=mark('prime-angles-test-small-primes',
+      row(115,[2,3,5,7],C.muted)+
+      label(104,176,'88',C.gold,23)+label(196,176,'87',C.gold,23)+label(288,176,'85',C.gold,23)+
+      [104,196,288].map(x=>segment([x-16,171],[x+16,171],C.gold,2)).join(''));
+    if(step===3)art+=mark('prime-angles-eighty-three',
+      label(380,176,'83',C.teal,24)+write(240,256,['b = 7'],t,{size:26}));
+    return art;
+  }
+  primeAcuteAnglePair.prompt=['작은 예각을 작은 소수부터 대입해 다른 예각도 소수인지 확인하자.',
+    'Try the smaller primes for one acute angle and test the other angle.',
+    '从较小的质数开始代入一个锐角，再检验另一个角是否为质数。'];
+
+  function positionsOfColouredTiles(step,t,locale){
+    const xs=[48,105,162,219,276,333,390];
+    const tile=(i,ink,fill)=>rect(xs[i],85,51,47,{fill,stroke:ink});
+    let art=mark('tiles-choose-three-yellow-positions',
+      xs.map((_,i)=>tile(i,i<3?C.gold:C.line,i<3?'#f3e8c5':'#fafbfc')).join('')+
+      label(123,163,'C(7, 3) = 35',C.gold,20));
+    if(step>=2)art+=mark('tiles-choose-two-greens',
+      tile(3,C.teal,'#d8eee2')+tile(4,C.teal,'#d8eee2')+tile(5,C.ink,'#dcd0bd')+tile(6,C.blue,'#e6dcf0')+
+      label(301,163,'C(4, 2) = 6',C.teal,20)+label(241,209,'2! = 2',C.blue,21));
+    if(step===3)art+=mark('tiles-product-of-position-choices',write(240,268,['35 × 6 × 2 = 420'],t,{size:23}));
+    return art;
+  }
+  positionsOfColouredTiles.prompt=['같은 색 타일은 자리만 고르고, 서로 다른 두 타일의 순서를 따로 세자.',
+    'Choose positions for each repeated colour, then order the two distinct tiles.',
+    '先选出同色砖的位置，再给两个不同颜色的砖排序。'];
+
+  function nextPalindromeSpeed(step,t,locale){
+    let art=mark('palindrome-next-three-digit-prefix',
+      label(125,63,'159 → 160',C.blue,22)+label(351,63,'160 → 16061',C.teal,23));
+    if(step===2)art+=mark('palindrome-change-per-hour',
+      label(240,147,'16061 − 15951 = 110',C.ink,25)+write(241,249,['110 ÷ 2 = 55'],t,{size:26}));
+    return art;
+  }
+  nextPalindromeSpeed.prompt=['앞 세 자리를 한 칸 늘린 뒤 뒤쪽 두 자리를 대칭으로 채우자.',
+    'Advance the three-digit prefix, then reflect to complete the palindrome.',
+    '将前三位增加1，再镜像补齐后两位。'];
+
+  function evenSquareMultiplesOfThree(step,t,locale){
+    let art=mark('square-roots-must-be-multiples-of-six',
+      label(241,59,'2 | n²,  3 | n² ⇒ 6 | n',C.blue,24));
+    if(step>=2)art+=mark('square-roots-bound-by-forty-two',
+      label(240,131,'42² < 2020 < 48²',C.gold,24)+label(240,179,'6, 12, 18, …, 42',C.teal,23));
+    if(step===3)art+=mark('square-roots-seven-candidates',write(240,259,['42 ÷ 6 = 7'],t,{size:26}));
+    return art;
+  }
+  evenSquareMultiplesOfThree.prompt=['제곱수가 2와 3의 배수이면 그 제곱근은 어떤 수의 배수인지 생각해 보자.',
+    'Find what divides the square root if both 2 and 3 divide its square.',
+    '若平方数同时被2和3整除，判断它的平方根能被什么数整除。'];
+
+  function integerSolutionsOfTwoSquares(step,t,locale){
+    let art=mark('integer-squares-nonnegative-sum',
+      label(240,63,'x²⁰²⁰ + (y − 1)² = 1',C.blue,25)+label(240,115,'0 + 1   or   1 + 0',C.gold,24));
+    if(step===2)art+=mark('integer-squares-four-pairs',
+      label(241,184,'(0, 0), (0, 2), (−1, 1), (1, 1)',C.teal,23)+write(240,258,['4'],t,{size:29}));
+    return art;
+  }
+  integerSolutionsOfTwoSquares.prompt=['음이 아닌 두 정수의 합이 1이 되는 경우를 모두 적어 보자.',
+    'List all ways two nonnegative integers can sum to 1.',
+    '列出两个非负整数之和为1的所有情况。'];
+
+  function sharedBookTitles(step,t,locale){
+    let art=mark('books-choose-two-matching-three-other',
+      note(125,53,locale,'Harold가 고른 제목','Harold’s titles','Harold 选的书')+
+      note(350,53,locale,'나머지 다섯 제목','The other five titles','其余五本书')+
+      label(125,106,'C(5, 2)',C.blue,24)+label(351,106,'C(5, 3)',C.gold,24));
+    if(step>=2)art+=mark('books-one-hundred-selections',label(240,174,'10 × 10 = 100',C.teal,25));
+    if(step===3)art+=mark('books-probability',
+      label(116,223,'C(10, 5) = 252',C.blue,19)+frac(287,250,'100','252',{color:C.blue,size:20})+
+      label(336,257,'=',C.muted,20)+write(412,250,[['25','63']],t,{size:23}));
+    return art;
+  }
+  sharedBookTitles.prompt=['두 사람의 책 목록이 정확히 두 권 겹치도록 나머지 세 권도 따로 고르자.',
+    'Choose the two shared titles and the three other titles separately.',
+    '分别选择两本相同的书和另外三本书。'];
+
+  function reciprocalAsTerminatingDecimal(step,t,locale){
+    let art=mark('fraction-to-denominator-ten-power',
+      frac(124,78,'1','20²⁰',{color:C.blue,size:24})+
+      label(240,83,'=',C.muted,24)+frac(354,78,'5²⁰','10⁴⁰',{color:C.teal,size:24}));
+    if(step===2)art+=mark('decimal-leading-zero-count',
+      label(240,163,'5²⁰ = 95367431640625',C.blue,23)+
+      note(240,202,locale,'분자의 자릿수는 14개','The numerator has 14 digits','分子有14位')+
+      write(240,266,['40 − 14 = 26'],t,{size:25}));
+    return art;
+  }
+  reciprocalAsTerminatingDecimal.prompt=['분모를 10의 거듭제곱으로 바꿔 소수점과 첫 유효 숫자 사이의 자리를 세자.',
+    'Use a power of ten as the denominator and count the places before the first nonzero digit.',
+    '把分母写成10的幂，再数出第一个非零数位前的0。'];
+
+  function undoPeriodicDeletions(step,t,locale){
+    let art=mark('deletions-undo-survivor-position',
+      label(241,46,'k + ⌊(k − 1) ÷ (m − 1)⌋',C.blue,20)+
+      note(240,81,locale,'삭제 전 자리를 복원해요','Recover the position before deletion','还原删除前的位置'));
+    if(step>=2)art+=mark('deletions-reverse-position-table',
+      [['2019','2523','3363','5044'],['2020','2524','3365','5047'],['2021','2526','3367','5050']]
+        .map((r,i)=>r.map((n,j)=>label(60+j*119,123+i*37,n,j===3?C.teal:C.blue,19)).join('')).join(''));
+    if(step===3)art+=mark('deletions-add-restored-digits',write(240,270,['4 + 2 + 5 = 11'],t,{size:24}));
+    return art;
+  }
+  undoPeriodicDeletions.prompt=['가장 마지막 삭제부터 되돌리며 몇 칸이 앞에서 빠졌는지 세자.',
+    'Undo the last deletion first and count the missing positions before each survivor.',
+    '从最后一次删除开始倒推，数每个保留位置之前被删去的位数。'];
+
+  function circlePairsByOppositeGaps(step,t,locale){
+    const o=[131,142],r=93,pts=Array.from({length:10},(_,i)=>polar(o,r,90-36*i));
+    let art=mark('pairings-neighbours-on-circle',circle(o,r,C.line,'#eef5fa',1.5)+
+      pts.map((p,i)=>dot(...p,4.6,{fill:i%2?C.blue:C.teal})).join('')+
+      note(348,95,locale,'이웃끼리만 짝을 이룸','Neighbour pairs only','只配对相邻的人')+
+      label(349,129,'2',C.teal,24));
+    if(step>=2)art+=mark('pairings-mark-opposite-endpoints',
+      [0,1,2].map(i=>segment(pts[i],pts[i+5],C.gold,2.3)).join('')+
+      label(348,176,'1 + 1 + 3 = 5',C.gold,23));
+    if(step>=3)art+=mark('pairings-count-by-opposite-pairs',
+      label(348,217,'5, 5, 1',C.blue,24));
+    if(step===4)art+=mark('pairings-circle-total',write(347,268,['2 + 5 + 5 + 1 = 13'],t,{size:20}));
+    return art;
+  }
+  circlePairsByOppositeGaps.prompt=['마주 보는 짝을 정한 뒤 그 사이에 남은 사람을 이웃끼리 짝지어 보자.',
+    'Choose opposite pairs, then match the remaining neighbours in each gap.',
+    '先选出相对配对，再把每个空段内剩下的人相邻配对。'];
+
+  function repeatedColourDraws(step,t,locale){
+    let art=mark('urn-two-of-each-colour-needed',
+      [C.gold,C.blue,C.gold,C.blue].map((c,i)=>circle([86+i*103,80],22,c,i%2?'#def0fb':'#f6e5d2',2)+
+        label(86+i*103,87,words(locale,i%2?'파랑':'빨강',i%2?'Blue':'Red',i%2?'蓝':'红'),c,16)).join(''));
+    if(step>=2)art+=mark('urn-any-specific-order',
+      frac(213,167,'1 × 2 × 1 × 2','2 × 3 × 4 × 5',{color:C.blue,size:20})+
+      label(333,172,'=',C.muted,21)+frac(400,167,'1','30',{color:C.teal,size:20}));
+    if(step===3)art+=mark('urn-six-compatible-orders',
+      label(81,264,'C(4, 2) = 6',C.gold,18)+
+      label(182,264,'6 ×',C.ink,20)+frac(253,256,'1','30',{color:C.blue,size:19})+
+      label(308,264,'=',C.muted,20)+write(403,257,[['1','5']],t,{size:22}));
+    return art;
+  }
+  repeatedColourDraws.prompt=['네 번 중 같은 색을 두 번씩 뽑는 순서를 정해 각 확률을 비교해 보자.',
+    'Choose an order with two draws of each colour and compare its probability with the others.',
+    '选出一种两种颜色各抽两次的次序，并与其他次序的概率比较。'];
+
+  function unorderedTenCardHands(step,t,locale){
+    let art=mark('cards-ten-ways-to-add-last',
+      label(130,68,'9 + 1 → 10',C.blue,24)+note(356,69,locale,'마지막 카드는 10가지','Ten choices for the last card','最后加入的牌有10种选择'));
+    if(step>=2)art+=mark('cards-hand-recurrence',
+      label(119,152,'Cₖ =',C.ink,23)+frac(267,145,'Cₖ₋₁ × (53 − k)','k',{color:C.blue,size:23}));
+    if(step===3)art+=mark('cards-find-missing-digit',
+      label(241,222,'C₁₀ = 15820024220',C.teal,24)+write(241,273,['A = 2'],t,{size:24}));
+    return art;
+  }
+  unorderedTenCardHands.prompt=['한 장을 마지막에 추가할 때 같은 카드 묶음이 몇 번 세어지는지 따져 보자.',
+    'Count how many times each hand is obtained by adding one card last.',
+    '判断最后再加一张牌时，同一手牌会被算多少次。'];
+
+  function roundedBoxVolumeTerms(step,t,locale){
+    const a=[52,175],b=[175,175],c=[220,137],d=[97,137],up=([x,y])=>[x,y-70];
+    let art=mark('box-offset-faces',
+      poly([a,b,up(b),up(a)],C.blue,'#e1edf6')+poly([b,c,up(c),up(b)],C.teal,'#dceee8')+
+      poly([up(a),up(b),up(c),up(d)],C.blue,'#f1f6fb')+
+      label(108,201,'1 × 3 × 4',C.blue,19)+
+      label(345,66,'d = 12',C.blue,23)+label(345,104,'c = 38',C.teal,23));
+    if(step>=2)art+=mark('box-offset-quarter-cylinders',
+      segment(up(a),up(b),C.gold,4.2)+segment(b,up(b),C.gold,4.2)+label(345,153,'b = 8π',C.gold,23));
+    if(step>=3)art+=mark('box-offset-eighth-spheres',
+      [a,b,up(a),up(b),up(c)].map(p=>dot(...p,5,{fill:C.teal})).join('')+
+      label(294,201,'a =',C.teal,22)+frac(367,194,'4π','3',{color:C.teal,size:21}));
+    if(step===4)art+=mark('box-offset-coefficient-ratio',
+      frac(142,258,'bc','ad',{color:C.ink,size:21})+write(353,264,['= 19'],t,{size:25}));
+    return art;
+  }
+  roundedBoxVolumeTerms.prompt=['면·모서리·꼭짓점 주위에 추가되는 부피를 따로 구하자.',
+    'Find the added volumes along faces, edges and vertices separately.',
+    '分别求出各面、各棱和各顶点周围增加的体积。'];
+
+  function remainderFromDifferenceOfSquares(step,t,locale){
+    let art=mark('large-remainder-conjugate-factors',
+      label(240,61,'(2¹⁰¹ + 1 + 2⁵¹)(2¹⁰¹ + 1 − 2⁵¹)',C.ink,21));
+    if(step>=2)art+=mark('large-remainder-square-difference',
+      label(240,132,'(2¹⁰¹ + 1)² − (2⁵¹)²',C.blue,24)+label(240,179,'= 2²⁰² + 1',C.teal,25));
+    if(step===3)art+=mark('large-remainder-last-201',
+      write(240,263,['202 − 1 = 201'],t,{size:25}));
+    return art;
+  }
+  remainderFromDifferenceOfSquares.prompt=['주어진 제수를 제곱의 차를 만드는 한 인수로 써 보자.',
+    'Use the divisor as one factor of a difference of squares.',
+    '把给定除数作为一个平方差的因数。'];
+
+  function floorRootAllowedIntegers(step,t,locale){
+    let art=mark('floor-root-two-bounds',label(240,58,'k² ≤ 70k − 1000 < (k + 1)²',C.ink,23));
+    if(step>=2)art+=mark('floor-root-close-range',
+      label(240,109,'(k − 35)² ≤ 225',C.blue,23)+label(240,145,'20 ≤ k ≤ 50',C.blue,21));
+    if(step>=3)art+=mark('floor-root-exclude-centre',
+      label(240,193,'(k − 34)² > 155',C.gold,23)+label(240,226,'k ≤ 21   or   k ≥ 47',C.gold,21));
+    if(step===4)art+=mark('floor-root-six-values',label(240,275,'20, 21, 47, 48, 49, 50',C.teal,24));
+    return art;
+  }
+  floorRootAllowedIntegers.prompt=['제곱근의 정수 부분이 k라는 조건을 두 부등식으로 나타내자.',
+    'Express the floor of the square root using two inequalities.',
+    '用两个不等式表示平方根的整数部分。'];
+
+  function orderedFactorsOfNinetySix(step,t,locale){
+    let art=mark('factors-choose-where-three-goes',
+      label(240,57,'96 = 3 × 2⁵',C.blue,25)+
+      note(240,90,locale,'3이 들어갈 자리부터 결정','Choose the factor containing 3','先选出含质因数3的因数'));
+    if(step>=2)art+=mark('factors-assign-one-two-to-others',
+      note(240,144,locale,'나머지 각 자리에는 2를 하나씩','Give each other factor a 2','给其余每个因数分一个2')+
+      label(240,180,'5 − (k − 1) = 6 − k',C.gold,22));
+    if(step>=3)art+=mark('factors-distribute-remaining-twos',label(240,222,'k × C(5, k − 1)',C.teal,23));
+    if(step===4)art+=mark('factors-sum-all-order-lengths',write(240,271,['1 + 10 + 30 + 40 + 25 + 6 = 112'],t,{size:19}));
+    return art;
+  }
+  orderedFactorsOfNinetySix.prompt=['먼저 3이 들어갈 인수를 정하고, 남은 2를 각 인수에 나누어 주자.',
+    'Choose the factor containing 3, then distribute the copies of 2.',
+    '先确定含质因数3的因数，再分配各个质因数2。'];
+
   window.GFIELDProcessAMC10B2020=Object.freeze({
-    8:rightTriangleLocations,10:sectorCone,13:antTurns,14:hexagonOverlaps,
-    16:symmetricMoves,21:squareAreaDifference,23:squareTransformationPairs
+    1:subtractNegativeTerms,2:twoCubeVolumes,3:matchSharedRatioTerms,4:primeAcuteAnglePair,
+    5:positionsOfColouredTiles,6:nextPalindromeSpeed,7:evenSquareMultiplesOfThree,8:rightTriangleLocations,
+    9:integerSolutionsOfTwoSquares,10:sectorCone,11:sharedBookTitles,12:reciprocalAsTerminatingDecimal,
+    13:antTurns,14:hexagonOverlaps,15:undoPeriodicDeletions,16:symmetricMoves,17:circlePairsByOppositeGaps,
+    18:repeatedColourDraws,19:unorderedTenCardHands,20:roundedBoxVolumeTerms,21:squareAreaDifference,
+    22:remainderFromDifferenceOfSquares,23:squareTransformationPairs,24:floorRootAllowedIntegers,25:orderedFactorsOfNinetySix
   });
 })();

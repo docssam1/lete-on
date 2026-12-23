@@ -46,6 +46,37 @@ function mixedV6Evidence() {
   return session.analyze(pack, responses, { catalog, readiness }).localEvidence;
 }
 
+function syntheticV7Evidence(formId) {
+  const form = catalog.getForm(formId);
+  const round = catalog.roundInfo(form.year);
+  const pack = {
+    schemaVersion: session.PACK_SCHEMA_VERSION,
+    paper: {
+      programId: "sasmo", year: form.year, levelId: "G6", sourceType: "verified-private-reference",
+      sourcePageUrl: "https://example.invalid/synthetic-sasmo-paper.pdf",
+      sourceFingerprintSha256: form.sourceFingerprintSha256, rightsState: "private-reference-only"
+    },
+    items: form.items.map(function (entry, index) {
+      const multipleChoice = index < 15;
+      return {
+        itemId: `sasmo-${form.year}-g6-q${String(index + 1).padStart(2, "0")}`,
+        sourceLocator: form.year === 2020 ? `p. ${round.questionPages[index]}, Q${index + 1}` : `synthetic question ${index + 1}`,
+        axisId: entry.axisId, skillId: entry.skillId, responseType: multipleChoice ? "multiple-choice" : "numeric-exact",
+        primaryErrorType: "reasoning-error",
+        answerProof: form.year === 2020
+          ? { answerProof: "publisher-solution-transcription", publishedSolutionLocator: `p. ${round.solutionPages[index]}, Q${index + 1}` }
+          : { answerProof: "printed-key-transcription", printedKeyLocator: `synthetic key Q${index + 1}`, correctionVerified: index + 1 === 22 },
+        privateScoring: { answerKind: multipleChoice ? "option-id" : "numeric-exact", answerValue: multipleChoice ? "B" : String(index + 1) }
+      };
+    })
+  };
+  const responses = pack.items.map(function (item) { return item.privateScoring.answerValue; });
+  responses[0] = "A";
+  responses[1] = "";
+  responses[15] = "0";
+  return session.analyze(pack, responses, { catalog, readiness }).localEvidence;
+}
+
 test("practice records retain only sanitized local first-attempt evidence", function () {
   const store = records.create(memoryStorage());
   store.savePractice("sasmo-g6", new Map([
@@ -365,6 +396,33 @@ test("saved AMC 8 diagnostics accept the five official-scope groups without expo
   assert.equal(store.saveCompetitionDiagnostic(invalidOtherContest), false);
 });
 
+test("authored AMC review keeps the adjusted score and only reconciled sorted wrong/blank numbers", function () {
+  const diagnostic = {
+    schemaVersion: "gfield-competition-diagnostic-v1", id: "diag-amc10-1395", programId: "amc10", programTitle: "AMC 10", grade: 10,
+    paper: { year: 2024, form: "A", points: 139.5, max: 150 },
+    summary: { itemCount: 25, correct: 23, wrong: 1, blank: 1, unmarked: 0, attempted: 24, domainClassified: 0, reasonClassified: 0 },
+    domains: ["algebra", "number", "geometry", "counting", "data", "functions"].map(id => ({ id, attempted: 0, correct: 0, wrong: 0, blank: 0 })),
+    reasons: [], reviewQuestions: { wrong: [24], blank: [25] }
+  };
+  const store = records.create(memoryStorage());
+  const saved = store.saveCompetitionDiagnostic(diagnostic);
+  assert.equal(saved.paper.points, 139.5);
+  assert.equal(saved.summary.correct, 23);
+  assert.deepEqual(saved.reviewQuestions, { wrong: [24], blank: [25] });
+  assert.equal(store.loadCompetitionDiagnosticHistory(10, "amc10")[0].paper.points, 139.5);
+
+  for (const reviewQuestions of [
+    { wrong: [24, 24], blank: [25] },
+    { wrong: [24], blank: [24] },
+    { wrong: [25], blank: [] }
+  ]) {
+    const invalid = { ...diagnostic, id: "diag-amc10-invalid-" + JSON.stringify(reviewQuestions), reviewQuestions };
+    const result = records.create(memoryStorage()).saveCompetitionDiagnostic(invalid);
+    assert.equal(result.paper.points, 139.5);
+    assert.equal(Object.hasOwn(result, "reviewQuestions"), false);
+  }
+});
+
 test("AIME review saves aggregate-only evidence for grade 8+ and rejects lower grades", function () {
   const storage = memoryStorage();
   const store = records.create(storage);
@@ -406,6 +464,69 @@ test("Math Kangaroo paper-review summaries persist for cross-grade same-paper co
   assert.equal(store.loadCompetitionDiagnosticHistory(8, "kangaroo").length, 0);
   const invalidPercentile = Object.assign({}, saved, { id: "diag-kangaroo-invalid-percentile", officialPercentile: 100.1 });
   assert.equal(store.saveCompetitionDiagnostic(invalidPercentile), false);
+
+  const attempt = {
+    ...saved, grade: 11,
+    paper: { year: 2021, form: "11-12", points: 5, max: 120 },
+    summary: { ...saved.summary, blank: 29, unmarked: 0 }
+  };
+  store.saveCompetitionDiagnostic({ ...attempt, id: "us-grade11" });
+  store.saveCompetitionDiagnostic({ ...attempt, id: "mawhiba-grade11", paper: { ...attempt.paper, edition: "mawhiba" } });
+  const grade11 = store.loadCompetitionDiagnosticHistory(11, "kangaroo");
+  assert.equal(grade11.length, 2);
+  assert.equal(grade11.find(item => item.id === "mawhiba-grade11").paper.edition, "mawhiba");
+  assert.equal(grade11.find(item => item.id === "us-grade11").paper.edition, undefined);
+});
+
+test("Math Kangaroo saved question numbers are score-reconciled and invalid optional data stays legacy", function () {
+  const diagnostic = {
+    schemaVersion: "gfield-competition-diagnostic-v1", id: "diag-kangaroo-review-questions",
+    programId: "kangaroo", programTitle: "Math Kangaroo", grade: 7, examDate: "2026-03-19",
+    paper: { year: 2019, form: "7-8", edition: "cyprus", points: 108, max: 117 },
+    summary: { itemCount: 30, voided: 1, correct: 26, wrong: 2, blank: 1, unmarked: 0, attempted: 28, domainClassified: 0, reasonClassified: 0 },
+    domains: [
+      { id: "algebra", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "number", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "geometry", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "counting", attempted: 0, correct: 0, wrong: 0, blank: 0 }
+    ],
+    reasons: [], reviewQuestions: { wrong: [1, 7], blank: [8] }
+  };
+  const storage = memoryStorage();
+  const saved = records.create(storage).saveCompetitionDiagnostic(diagnostic);
+  assert.deepEqual(saved.reviewQuestions, { wrong: [1, 7], blank: [8] });
+  assert.equal(saved.paper.points, 108);
+  assert.equal(saved.paper.max, 117);
+  assert.doesNotMatch(storage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1"), /answerValue|answerKey|studentName|fileName|solution/);
+
+  const invalidPayloads = [
+    { wrong: [7, 1], blank: [8] },
+    { wrong: [1, 7], blank: [1] },
+    { wrong: [1, 6], blank: [8] },
+    { wrong: [1, 7], blank: [8], answers: ["A"] },
+    { wrong: [1], blank: [8] },
+    { wrong: Array(2), blank: [8] },
+    { wrong: [11, 21], blank: [22] }
+  ];
+  invalidPayloads.forEach(function (reviewQuestions, index) {
+    const malformed = structuredClone(diagnostic);
+    malformed.id += "-invalid-" + index;
+    malformed.reviewQuestions = reviewQuestions;
+    const result = records.create(memoryStorage()).saveCompetitionDiagnostic(malformed);
+    assert.equal(result.summary.itemCount, 30);
+    assert.equal(result.summary.correct, 26);
+    assert.equal(result.paper.points, malformed.paper.points);
+    assert.equal(Object.hasOwn(result, "reviewQuestions"), false);
+  });
+
+  const empty = structuredClone(diagnostic);
+  empty.id = "diag-kangaroo-no-misses";
+  empty.summary = { ...empty.summary, correct: 29, wrong: 0, blank: 0, attempted: 29 };
+  empty.paper.points = 117;
+  empty.reviewQuestions = { wrong: [], blank: [] };
+  const noMisses = records.create(memoryStorage()).saveCompetitionDiagnostic(empty);
+  assert.equal(noMisses.summary.correct, 29);
+  assert.equal(Object.hasOwn(noMisses, "reviewQuestions"), false);
 });
 
 test("legacy assessment summaries retain only source-score inputs and cannot feed the learning plan", function () {
@@ -669,6 +790,53 @@ test("v6 keeps a score-reconciled answer-free first-attempt review queue and rej
   rejected(function (value) { value.reviewQueue.reverse(); });
   rejected(function (value) { value.reviewQueue.pop(); });
   rejected(function (value) { value.score.rawScore = 62; });
+});
+
+test("v7 2020 and 2023 evidence round-trips the exact neutral queue and rejects malformed queues", function () {
+  for (const formId of session.REVIEW_QUEUE_FORM_IDS) {
+    const evidence = syntheticV7Evidence(formId);
+    const storage = memoryStorage();
+    const store = records.create(storage);
+    assert.equal(evidence.schemaVersion, "gfield-competition-evidence-v7");
+    assert.equal(evidence.score.rawScore, 61);
+    assert.deepEqual(store.saveCompetitionFirstAttempt(evidence), { saved: true, count: 1 });
+    const saved = store.loadCompetitionEvidenceSeries()[0];
+    assert.equal(saved.schemaVersion, "gfield-competition-evidence-v7");
+    assert.equal(saved.formId, formId);
+    assert.deepEqual(saved.reviewQueue, evidence.reviewQueue);
+    assert.deepEqual(saved.strengths, []);
+    assert.deepEqual(saved.weaknesses, []);
+    assert.equal(saved.priorityAxis, null);
+    assert.deepEqual(store.getComparableCompetitionSeries(catalog, "G6").map(function (entry) { return entry.formId; }), [formId]);
+    assert.doesNotMatch(storage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"), /answerValue|sourceLocator|publishedSolutionLocator|privateScoring|sourcePageUrl/);
+
+    function rejected(mutator) {
+      const malformed = structuredClone(evidence);
+      mutator(malformed);
+      assert.deepEqual(records.create(memoryStorage()).saveCompetitionFirstAttempt(malformed), { saved: false, reason: "invalid-evidence" });
+    }
+    rejected(function (value) { value.reviewQueue[0].answerValue = "B"; });
+    rejected(function (value) { value.reviewQueue[0].diagnosticEligibility = "score-only"; });
+    rejected(function (value) { value.reviewQueue[0].reviewCommentCode = "diagnostic-exclusion"; });
+    rejected(function (value) { value.reviewQueue[0].sectionId = "B"; });
+    rejected(function (value) { value.reviewQueue[0].pointsEarned = 0; });
+    rejected(function (value) { value.reviewQueue.reverse(); });
+    rejected(function (value) { value.reviewQueue[1].questionNumber = value.reviewQueue[0].questionNumber; });
+    rejected(function (value) { value.score.rawScore = 62; });
+    rejected(function (value) { value.score.incorrect += 1; });
+    rejected(function (value) { value.formId = "sasmo-2021-g6-local-a"; value.year = 2021; });
+  }
+});
+
+test("legacy v1 score-only evidence remains readable without inferring a review queue", function () {
+  const evidence = { ...structuredClone(syntheticV7Evidence("sasmo-2020-g6-local-a")), schemaVersion: "gfield-competition-evidence-v1" };
+  delete evidence.reviewQueue;
+  const store = records.create(memoryStorage());
+  assert.deepEqual(store.saveCompetitionFirstAttempt(evidence), { saved: true, count: 1 });
+  const saved = store.loadCompetitionEvidenceSeries()[0];
+  assert.equal(saved.score.rawScore, 61);
+  assert.equal(saved.schemaVersion, "gfield-competition-evidence-v1");
+  assert.equal("reviewQueue" in saved, false);
 });
 
 test("first verified paper is retained once and only catalog-matched forms enter the prediction series", function () {

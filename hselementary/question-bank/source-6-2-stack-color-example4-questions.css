@@ -44,3 +44,4 @@
   .answer-key-page:has(.source62-color-answer) .answer-key-visuals>figure { flex:0 0 calc((100% - 8mm)/2); break-inside:avoid; }
   .answer-page:has(.source62-color-answer) .watermark,.answer-key-page:has(.source62-color-answer) .watermark { bottom:auto; height:240mm; }
 }
+.source62-color-given svg { display:block; width:100%; height:auto; }

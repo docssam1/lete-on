@@ -2,6 +2,93 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "미국판": ["US edition", "美国版"],
+  "키프로스판": ["Cyprus edition", "塞浦路斯版"],
+  "사우디판": ["Mawhiba edition", "沙特版"],
+  "미국판 시험지 열기": ["Open US edition", "打开美国版试卷"],
+  "지필드 진단 점수": ["GFIELD review score", "GFIELD诊断分数"],
+  "무효 문항을 제외한 점수": ["Score for the valid questions", "有效题目得分"],
+  "무효 문항 제외": ["Voided question excluded", "已扣除不计分题目"],
+  "회차별 점수": ["Scores by paper", "各场试卷得分"],
+  "전국 수상자 명단 속 점수 분포": ["Scores on the national winners list", "全国获奖名单中的分数分布"],
+  "공개 명단 __GFIELD_0__명 · 최저 __GFIELD_1__점": ["__GFIELD_0__ awardees listed · lowest score __GFIELD_1__", "公开名单 __GFIELD_0__人 · 最低 __GFIELD_1__分"],
+  "이 점수와 같은 수상자 __GFIELD_0__명 · 더 높은 점수 __GFIELD_1__명": ["Same score __GFIELD_0__ · higher scores __GFIELD_1__", "与此分数相同的获奖者 __GFIELD_0__人 · 更高分数 __GFIELD_1__人"],
+  "수상자 순위": ["Award rank", "获奖者排名"],
+  "공개 인원": ["Listed awardees", "公开人数"],
+  "전국 수상자 명단 열기": ["Open national award list", "打开全国获奖名单"],
+  "교재 열기": ["Open workbook", "打开练习册"],
+  "교재 열기 (새 탭)": ["Open workbook (new tab)", "在新标签页打开练习册"],
+  "학교별 과목": ["School courses", "各校课程"],
+  "학교별 과목 순서 비교": ["Compare school course sequences", "比较各校的修课顺序"],
+  "입학 전에 배운 내용과 학교의 배치 결과에 따라 시작 과목이 달라져요.": ["Your first course depends on what you have studied and your school’s placement decision.", "起修课程取决于入学前所学的内容和学校的分班结果。"],
+  "대수와 기하를 함께 배우는 과정에서 중급 대수와 미적분 준비로 이어져요. 첫 과목은 학교가 설문과 배치 평가로 정해요.": ["Integrated algebra and geometry leads to intermediate algebra and precalculus. The school uses a questionnaire and placement test to select your first course.", "先综合学习代数和几何，再学习中级代数与微积分预备课程。学校根据问卷和分班测试安排起修课程。"],
+  "보통 적응 과정에서 시작해 배치된 정규 과정으로 옮겨요. Math 3(미적분 준비 과정)을 마치면 통계·모델링·이산수학 등을 선택할 수 있어요.": ["Students usually start with a transition course, then join the regular sequence at their placement level. After Math 3 (precalculus), electives include statistics, modelling and discrete mathematics.", "学生通常先修过渡课程，再按分班结果修读正式课程。完成 Math 3（微积分预备课程）后，可选修统计、数学建模、离散数学等课程。"],
+  "졸업하려면 Algebra II까지 이수해야 해요. Algebra II 속진반은 Algebra I과 Geometry, 심화반은 Algebra I과 Geometry 심화반을 먼저 이수해야 해요. 두 반 모두 수학과 승인이 필요해요.": ["Algebra II is required for graduation. Algebra II, Accelerated requires Algebra I and Geometry. Algebra II, Honors requires Algebra I and Geometry, Honors. Both courses require department approval.", "毕业须完成代数 II。代数 II 加速课程的先修课程为代数 I 和几何。代数 II 荣誉课程的先修课程为代数 I 和几何荣誉课程。两门课程均须获数学部门批准。"],
+  "Algebra 1 교재": ["Algebra 1 workbook", "代数 1 练习册"],
+  "Geometry 교재": ["Geometry workbook", "几何练习册"],
+  "Algebra 2 교재": ["Algebra 2 workbook", "代数 2 练习册"],
+  "Precalculus 교재": ["Precalculus workbook", "微积分预备课程练习册"],
+  "Andover 2026–27 과정표 ↗": ["Andover 2026–27 course catalogue ↗", "Andover 2026–27 课程目录 ↗"],
+  "Exeter 수학 과정표 ↗": ["Exeter mathematics curriculum ↗", "Exeter 数学课程 ↗"],
+  "Choate 과목 안내 ↗": ["Choate course catalogue ↗", "Choate 课程目录 ↗"],
+  "Choate 2026–27 졸업 요건 ↗": ["Choate 2026–27 graduation requirements ↗", "Choate 2026–27 毕业要求 ↗"],
+  "Algebra 1 단원 교재": ["Algebra 1 workbook", "代数 1 练习册"],
+  "Algebra 1 단원 교재 · GFIELD Math": ["Algebra 1 workbook · GFIELD Math", "代数 1 练习册 · GFIELD Math"],
+  "← Algebra 1 과정으로": ["← Algebra 1 course", "← 返回代数 1 课程"],
+  "지필드 자체 과정": ["GFIELD course", "GFIELD课程"],
+  "단원과 용도를 고른 뒤 A4로 저장하거나 출력하세요.": ["Choose a unit and edition to print or save as an A4 PDF.", "选择单元和版本，即可打印或保存为 A4 PDF。"],
+  "출력할 단원": ["Unit", "单元"],
+  "전체 과정": ["All units", "全部单元"],
+  "자료 종류": ["Edition", "版本"],
+  "학생용 · 풀이 공간": ["Student · Working space", "学生版 · 解题空间"],
+  "교사용 · 정답과 풀이": ["Teacher · Answers and solutions", "教师版 · 答案与解答"],
+  "인쇄할 교재": ["Workbook print preview", "练习册打印预览"],
+  "교재 표지": ["Workbook cover", "练习册封面"],
+  "교재 본문": ["Workbook page", "练习册内页"],
+  "GFIELD MATH · 지필드 자체 과정": ["GFIELD MATH · GFIELD course", "GFIELD MATH · GFIELD课程"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 교사용 풀이 포함": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Teacher solutions included", "__GFIELD_0__个单元 · __GFIELD_1__课时 · 附教师版解答"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 연습 공간 포함": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Working space included", "__GFIELD_0__个单元 · __GFIELD_1__课时 · 附解题空间"],
+  "이름": ["Name", "姓名"],
+  "반": ["Class", "班级"],
+  "날짜": ["Date", "日期"],
+  "학습 범위 표시는 Common Core 기준 코드이며, 수업 내용과 문제는 지필드가 작성했습니다.": ["The codes refer to Common Core standards. GFIELD wrote the lessons and exercises.", "学习标准编号参照美国共同核心州立标准。课程与练习由 GFIELD 编写。"],
+  "단원 __GFIELD_0__ · __GFIELD_1__": ["Unit __GFIELD_0__ · __GFIELD_1__", "第__GFIELD_0__单元 · __GFIELD_1__"],
+  "지필드 __GFIELD_0__ · 단원 __GFIELD_1__": ["GFIELD __GFIELD_0__ · Unit __GFIELD_1__", "GFIELD __GFIELD_0__ · 第__GFIELD_1__单元"],
+  "이 단원에서 익힐 내용": ["What you’ll learn", "本单元学习目标"],
+  "학습 범위 코드 · __GFIELD_0__": ["Standards · __GFIELD_0__", "学习标准 · __GFIELD_0__"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__", "第__GFIELD_0__单元 · 第__GFIELD_1__课"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__ 연습": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__ practice", "第__GFIELD_0__单元 · 第__GFIELD_1__课练习"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__ 교사용": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__ teacher edition", "第__GFIELD_0__单元 · 第__GFIELD_1__课教师版"],
+  "예제": ["Worked example", "例题"],
+  "예제 풀이": ["Example solution", "例题解答"],
+  "__GFIELD_0__ · __GFIELD_1__ 연습 문제": ["__GFIELD_0__ · __GFIELD_1__ practice", "__GFIELD_0__ · __GFIELD_1__练习"],
+  "__GFIELD_0__ · __GFIELD_1__ 교사용 풀이": ["__GFIELD_0__ · __GFIELD_1__ teacher solutions", "__GFIELD_0__ · __GFIELD_1__教师版解答"],
+  "문제 __GFIELD_0__": ["Question __GFIELD_0__", "第__GFIELD_0__题"],
+  "풀이": ["Working", "解题过程"],
+  "연습문제 풀기": ["Go to practice", "开始练习"],
+  "답과 풀이": ["Answer and solution", "答案与解题过程"],
+  "답": ["Answer", "答案"],
+  "(x + 4)(x − 7)를 전개하세요.": ["Expand (x + 4)(x − 7).", "展开 (x + 4)(x − 7)。"],
+  "x² − 3x − 28": ["x² − 3x − 28", "x² − 3x − 28"],
+  "분배법칙으로 x² − 7x + 4x − 28을 얻어요. 동류항 −7x와 4x를 정리해요.": ["Use the distributive property to get x² − 7x + 4x − 28. Combine the like terms −7x and 4x.", "用分配律展开，得到 x² − 7x + 4x − 28。合并同类项 −7x 和 4x。"],
+  "정답과 풀이": ["Answers and solutions", "答案与解答"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 연습 __GFIELD_2__문항 · A4": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Practice questions: __GFIELD_2__ · A4", "__GFIELD_0__个单元 · __GFIELD_1__课时 · __GFIELD_2__道练习题 · A4"],
+  "교사용 자료 인쇄 · PDF 저장": ["Print teacher edition / Save as PDF", "打印教师版 / 保存为 PDF"],
+  "학생용 교재 인쇄 · PDF 저장": ["Print student edition / Save as PDF", "打印学生版 / 保存为 PDF"],
+  "개념·예제와 차시 연습 · 총 256문항": ["Concepts, examples & lesson practice · 256 questions", "概念、例题与课时练习 · 共 256 题"],
+  "한국어 학생용 PDF": ["Korean student PDF", "韩文学生版 PDF"],
+  "정답지 · Answer Keys · 参考答案": ["Answer keys", "答案册"],
+  "한국어 정답지 PDF": ["Korean answer key PDF", "韩文答案 PDF"],
+  "27차시 × 10문제 · 총 270문항": ["27 lessons × 10 questions · 270 questions total", "27 课时 × 10 题 · 共 270 题"],
+  "숙제 정답지 · Homework Answer Keys · 课后练习参考答案": ["Homework answer keys", "课后练习答案"],
+  "개정판 본책·홈워크북으로": ["Revised student and homework books", "修订版学生教材与作业册"],
+  "개념·예제와 차시 연습 · 총 178문항": ["Concepts, examples & lesson practice · 178 questions", "概念、例题与课时练习 · 共 178 题"],
+  "16차시 × 10문제 · 총 160문항": ["16 lessons × 10 questions · 160 questions total", "16 课时 × 10 题 · 共 160 题"],
+  "5단원 · 18차시 · 194문항 · A4 학생용 77쪽": ["5 units · 18 lessons · 194 questions · 77-page A4 student edition", "5 个单元 · 18 课时 · 194 题 · A4 学生版 77 页"],
+  "18차시 × 10문제 · 총 180문항 · 목차에서 필요한 차시만 골라 인쇄하세요.": ["18 lessons × 10 questions · 180 total · Choose lessons to print from the contents", "18 课时 × 10 题 · 共 180 题 · 可从目录中选择要打印的课时"],
+  "한국어 숙제 PDF": ["Korean homework PDF", "韩文作业册 PDF"],
+  "한국어 숙제 정답지 PDF": ["Korean homework answer key PDF", "韩文作业答案 PDF"],
+  "준비 중…": ["Preparing…", "正在准备…"],
   "관련 개념부터 공부하기": ["Study the related concepts", "从相关概念开始学习"],
   "__GFIELD_0__학년 성장 지도": [
     "Grade __GFIELD_0__ roadmap",
@@ -89,7 +176,7 @@ window.GFIELDContentTranslations = {
   ],
   "숫자와 자릿수": [
     "numbers and digits",
-    "数字和数字"
+    "数字与数位"
   ],
   "경우 나누기": [
     "Casework",
@@ -97,23 +184,23 @@ window.GFIELDContentTranslations = {
   ],
   "별과 막대": [
     "stars and bars",
-    "星星和酒吧"
+    "隔板法"
   ],
   "조합": [
     "combination",
     "组合"
   ],
   "계승": [
-    "succession",
-    "继承"
+    "factorial",
+    "阶乘"
   ],
   "거듭제곱": [
     "power",
-    "电源"
+    "幂"
   ],
   "거듭제곱의 나머지": [
-    "remainder of power",
-    "剩余电量"
+    "remainder of a power",
+    "幂的余数"
   ],
   "포함·배제": [
     "Inclusion/Exclusion",
@@ -128,8 +215,8 @@ window.GFIELDContentTranslations = {
     "正方形"
   ],
   "넓이 분할": [
-    "Area division",
-    "区域划分"
+    "area partitioning",
+    "面积分割"
   ],
   "좌표기하": [
     "coordinate geometry",
@@ -140,16 +227,16 @@ window.GFIELDContentTranslations = {
     "联立方程组"
   ],
   "대입과 치환": [
-    "Assignment and substitution",
-    "分配和替换"
+    "substitution and change of variable",
+    "代入与换元"
   ],
   "삼각함수 항등식": [
     "Trigonometric identity",
     "三角恒等式"
   ],
   "삼각함수": [
-    "trigonometry",
-    "三角学"
+    "trigonometric functions",
+    "三角函数"
   ],
   "최댓값·최솟값": [
     "Maximum/minimum value",
@@ -164,8 +251,8 @@ window.GFIELDContentTranslations = {
     "复数"
   ],
   "로그": [
-    "log",
-    "日志"
+    "logarithm",
+    "对数"
   ],
   "이차방정식": [
     "Quadratic equations",
@@ -180,12 +267,12 @@ window.GFIELDContentTranslations = {
     "面积比"
   ],
   "정수해": [
-    "Jeongseohae",
-    "正西海"
+    "integer solution",
+    "整数解"
   ],
   "점화식": [
-    "ignition type",
-    "点火类型"
+    "recurrence relation",
+    "递推关系"
   ],
   "대칭": [
     "symmetry",
@@ -604,8 +691,8 @@ window.GFIELDContentTranslations = {
     "通过包含或排除来计算 2、3 和 5 的倍数。要除的数是 500+333+200−166−100−66+33=734。有 266 个余数，所以概率为 266/1000=133/500。"
   ],
   "지필드 AMC 10 범위 모의고사 · 1회": [
-    "Gfield AMC 10 Range Mock Test · 1 time",
-    "Gfield AMC 10 范围模拟测试 · 1 次"
+    "GFIELD AMC 10 Practice · Mock Test 1",
+    "GFIELD AMC 10 模拟测验（第1份）"
   ],
   "지필드 AMC 10 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 10 Concept Practice →",
@@ -1056,8 +1143,8 @@ window.GFIELDContentTranslations = {
     "总共有 C(12,3)=220 个三角形。钝角或直角三角形的顶点之间有一条弧，该弧的长度至少为 6 个正方形。弧的起始顶点有12个，当弧长为6、7、8、9、10时，第三个顶点分别为5、4、3、2、1，所以有12(5+4+3+2+1)=180个非锐角三角形。有40个锐角三角形，所以概率是40/220=2/11。"
   ],
   "지필드 AMC 12 범위 개념 모의고사 · 1회": [
-    "Gfield AMC 12 Scope Concept Mock Test · 1 time",
-    "Gfield AMC 12 Scope 概念模拟测试 · 1 次"
+    "GFIELD AMC 12 Concepts · Mock Test 1",
+    "GFIELD AMC 12 概念模拟测验（第1份）"
   ],
   "지필드 AMC 12 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 12 Concept Practice →",
@@ -3556,24 +3643,24 @@ window.GFIELDContentTranslations = {
     "年级"
   ],
   "6학년": [
-    "6 Grade",
-    "6 级"
+    "Grade 6",
+    "6年级"
   ],
   "10명": [
     "10 people",
     "10人"
   ],
   "7학년": [
-    "7 Grade",
-    "7 级"
+    "Grade 7",
+    "7年级"
   ],
   "18명": [
     "18 people",
     "18人"
   ],
   "8학년": [
-    "8 Grade",
-    "8 级"
+    "Grade 8",
+    "8年级"
   ],
   "12명": [
     "12 people",
@@ -3644,8 +3731,8 @@ window.GFIELDContentTranslations = {
     "如果你要找的数字加1，它是2、3、4、5的公倍数，所以是60减1的倍数。59不是7的倍数，下一个候选是119=7×17，所以答案是119。"
   ],
   "지필드 AMC 8 스타일 모의고사 · 2회": [
-    "Gfield AMC 8 Style Mock Test · 2 times",
-    "Gfield AMC 8式模拟测试 · 2次"
+    "GFIELD AMC 8 Practice · Mock Test 2",
+    "GFIELD AMC 8 模拟测验（第2份）"
   ],
   "지필드 AMC 8 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 8 Concept Practice →",
@@ -4759,6 +4846,15 @@ window.GFIELDContentTranslations = {
     "Compare the learning topics and concept connections between __GFIELD_0__ and __GFIELD_1__ grades.",
     "比较 __GFIELD_0__ 和 __GFIELD_1__ 年级之间的学习主题和概念联系。"
   ],
+  "지필드 7.SP.C 확률과 결과의 목록 단원 워크북": ["GFIELD 7.SP.C Probability and possible outcomes workbook", "GFIELD 7.SP.C 概率与可能结果练习册"],
+  "확률과 결과의 목록": ["Probability and Sample Spaces", "概率与样本空间"],
+  "확률과 결과의 목록 모의고사": ["Probability and Sample Spaces Mock Exam", "概率与样本空间模拟测验"],
+  "7.SP.C 확률과 결과의 목록": ["7.SP.C Probability and Sample Spaces", "7.SP.C 概率与样本空间"],
+  "7.SP.C 확률과 결과의 목록 모의고사": ["7.SP.C Probability and Sample Spaces Mock Exam", "7.SP.C 概率与样本空间模拟测验"],
+  "확률과 결과의 목록 · 7.SP.C": ["Probability and Sample Spaces · 7.SP.C", "概率与样本空间 · 7.SP.C"],
+  "확률 모의고사 풀기 →": ["Take the probability mock exam →", "参加概率模拟测验 →"],
+
+  "확률과 결과의 목록 · 8문항 →": ["Probability and possible outcomes · 8 questions →", "概率与可能结果 · 8题 →"],
   "단원 워크북": [
     "unit workbook",
     "单元作业簿"
@@ -4852,8 +4948,8 @@ window.GFIELDContentTranslations = {
     "7.NS.A·7.RP.A练习册可以打开练习。个人诊断正在单独审查。"
   ],
   "9학년은 학교마다 수강 과목과 순서가 달라요. 실제 과목을 선생님과 확인해 주세요.": [
-    "9 The subjects and order of classes vary depending on the school. Please check the actual subject with your teacher.",
-    "9 科目和上课顺序因学校而异。请与您的老师核实实际科目。"
+    "In Grade 9, courses and their sequence vary by school. Please check which course you are taking with your teacher.",
+    "九年级的课程及修读顺序因学校而异。请与老师确认自己实际修读的课程。"
   ],
   "__GFIELD_0__학년은 학교별 과목과 선수 조건을 확인한 뒤 이 학습 예시를 조정해 주세요.": [
     "For grades __GFIELD_0__, please check the subjects and prerequisites for each school and adjust this study example.",
@@ -5187,6 +5283,34 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ · Full explanation ↗",
     "__GFIELD_0__ · 完整说明 ↗"
   ],
+  "__GFIELD_0__ · 공식 해설 ↗": [
+    "__GFIELD_0__ · Official solutions ↗",
+    "__GFIELD_0__ · 官方解析 ↗"
+  ],
+  "시험지·정답·해설": [
+    "Paper, answer key and solutions",
+    "试卷、答案与解答"
+  ],
+  "영어 원본 PDF ↗": [
+    "Original English PDF ↗",
+    "英文原版 PDF ↗"
+  ],
+  "영어 시험지 PDF ↗": [
+    "English paper PDF ↗",
+    "英文试卷 PDF ↗"
+  ],
+  "공식 해설 ↗": [
+    "Official solutions ↗",
+    "官方解答 ↗"
+  ],
+  "해설 보기 ↗": [
+    "View solutions ↗",
+    "查看解答 ↗"
+  ],
+  "웹에서 시험지 보기 ↗": [
+    "View paper online ↗",
+    "在线查看试卷 ↗"
+  ],
   "· __GFIELD_0__명": [
     "· __GFIELD_0__ people",
     "· __GFIELD_0__ 人"
@@ -5318,6 +5442,62 @@ window.GFIELDContentTranslations = {
   "답을 입력하고 공개 정답표와 대조해요": [
     "Enter your answer and check it against the public answer table.",
     "输入您的答案并根据公共答案表进行检查。"
+  ],
+  "답을 입력하고 결과를 확인해요": [
+    "Enter your answers, then view your results.",
+    "输入答案后查看结果。"
+  ],
+  "A–E에서 고른 답이나 AIME 정수 답을 입력하고 ‘결과 보기’를 누르세요. 공개 정답표가 있는 회차는 자동으로 채점합니다. 정답표가 없는 회차는 문항별 정답 확인을 직접 표시해 주세요.": [
+    "Enter your A–E choices or AIME integer answers, then select ‘View results’. Papers with a public answer key are scored automatically. Otherwise, mark each question as correct, incorrect or unanswered.",
+    "输入 A–E 选项或 AIME 整数答案，然后点击“查看结果”。有公开答案表的试卷会自动评分；没有答案表时，请逐题标记答对、答错或未作答。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항.": [
+    "__GFIELD_0__ · __GFIELD_1__ questions.",
+    "__GFIELD_0__ · __GFIELD_1__ 题。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항 · __GFIELD_2__분.": [
+    "__GFIELD_0__ · __GFIELD_1__ questions · __GFIELD_2__ min.",
+    "__GFIELD_0__ · __GFIELD_1__ 题 · __GFIELD_2__ 分钟。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__문항 · 정수 답(0–999)": [
+    "__GFIELD_0__ · __GFIELD_1__ questions · Integer answers (0–999)",
+    "__GFIELD_0__ · __GFIELD_1__ 题 · 整数答案（0–999）"
+  ],
+  "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요.": [
+    "Enter the integer you wrote for each question (0–999), then select ‘View results’ to score your answers against the public key. Blank fields count as unanswered. You can adjust the topic and reasons for incorrect answers in the results.",
+    "输入每题写下的整数答案（0–999），然后点击“查看结果”，系统会根据公开答案表自动评分。空白项按未作答处理。你可以在结果页调整知识领域和错因。"
+  ],
+  "각 문항에 내가 쓴 정수 답(0–999)을 입력한 뒤 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 직접 표시해 주세요.": [
+    "Enter the integer you wrote for each question (0–999), then select ‘View results’. If no public answer key is available, mark each question as correct, incorrect or unanswered.",
+    "输入每题写下的整数答案（0–999），然后点击“查看结果”。如果该场没有公开答案表，请在每题的“答案判定”中手动标记答对、答错或未作答。"
+  ],
+  "A–E에서 고른 답을 입력하고 ‘결과 보기’를 누르면 공개 정답표와 자동으로 대조해 채점합니다. 빈칸은 미응답으로 처리해요. 풀이 영역과 오답 이유는 결과 화면에서 조정할 수 있어요.": [
+    "Enter your A–E choices, then select ‘View results’ to score them against the public answer key. Blank fields count as unanswered. You can adjust the topic and reasons for incorrect answers in the results.",
+    "输入 A–E 选项后点击“查看结果”，系统会根据公开答案表自动评分。空白项按未作答处理。你可以在结果页调整知识领域和错因。"
+  ],
+  "A–E에서 고른 답을 입력한 뒤 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시하고 ‘결과 보기’를 누르세요. 공개 정답표가 없는 회차는 직접 표시해야 해요.": [
+    "Enter your A–E choices, mark each question as correct, incorrect or unanswered, then select ‘View results’. You’ll need to mark the answers yourself if no public key is available.",
+    "输入 A–E 选项后，在每题的“答案判定”中标记答对、答错或未作答，再点击“查看结果”。如果该场没有公开答案表，请自行判定答案。"
+  ],
+  "답이 바뀌었어요. ‘결과 보기’를 눌러 다시 확인해요.": [
+    "Your answer changed. Select ‘View results’ to check it again.",
+    "答案已更改。点击“查看结果”重新确认。"
+  ],
+  "이 탭에 임시 저장한 답안을 불러왔어요. 답안을 확인한 뒤 ‘결과 보기’를 누르세요.": [
+    "Your answers were restored from this tab’s temporary draft. Check them, then select ‘View results’.",
+    "已从此标签页的临时草稿中恢复答案。请核对后点击“查看结果”。"
+  ],
+  "이 회차는 공개 정답표가 없어요. 각 문항의 ‘정답 확인’에서 맞힘·오답·미응답을 표시한 뒤 결과 보기를 누르세요.": [
+    "There is no public answer key for this paper. Mark each question as correct, incorrect or unanswered, then select ‘View results’.",
+    "该场没有公开答案表。请在每题的“答案判定”中标记答对、答错或未作答，再点击“查看结果”。"
+  ],
+  "먼저 답을 하나 이상 입력해 주세요. 빈칸은 자동으로 미응답 처리됩니다.": [
+    "Enter at least one answer first. Blank fields will count as unanswered.",
+    "请先输入至少一个答案。空白项会自动按未作答处理。"
+  ],
+  "선택한 회차의 공개 정답표로 채점하지 못했어요. 문항별 정답 확인을 직접 표시해 주세요.": [
+    "The public answer key could not score this paper. Mark each question yourself instead.",
+    "无法使用该场的公开答案表评分。请改为逐题手动判定。"
   ],
   "각 문항에 내가 쓴 정수 답(0–999)을 입력하고 ‘정답표 대조’를 누르면 해당 회차의 공개 답안 키로 자동 채점합니다. 빈칸은 미응답으로 처리하며, 답과 진단은 이 화면에서만 사용합니다.": [
     "Enter the integer answer (0–999) you wrote for each question and click ‘Check Answer Table’ to automatically score using the public answer key for that round. Blank fields are treated as non-answers, and answers and diagnoses are used only on this screen.",
@@ -5723,6 +5903,30 @@ window.GFIELDContentTranslations = {
     "This is the reference point for all candidates from the same year and exam paper in the MAA public report. Because there may be a tie, it is not an individual's exact percentile, and it is not a ranking or grade by grade or official qualification determination. Do not compare directly with other years or rounds.",
     "这是 MAA 公开报告中同年所有考生和试卷的参考点。因为可能存在平局，所以它不是个人的确切百分位数，也不是按年级或官方资格确定的排名或年级。不要直接与其他年份或轮次进行比较。"
   ],
+  "2019 AMC 10A 상위 기준 출처 ↗": [
+    "2019 AMC 10A score thresholds ↗",
+    "2019 年 AMC 10A 高分标准来源 ↗"
+  ],
+  "응시 인원·학교 수 출처 ↗": [
+    "Participant and school counts source ↗",
+    "参赛人数和学校数来源 ↗"
+  ],
+  "평균 출처 ↗": [
+    "Average score source ↗",
+    "平均分来源 ↗"
+  ],
+  "만점자 수 출처 ↗": [
+    "Perfect-score count source ↗",
+    "满分人数来源 ↗"
+  ],
+  "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개된 보조 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.": [
+    "The MAA Michigan Section reports worldwide participant and school counts. Published secondary sources provide the average and number of perfect scores. Counts for each score are unavailable.",
+    "参赛人数和学校数来自 MAA 密歇根分会的全球统计。平均分和满分人数来自公开的二手资料。各分数对应的人数暂无资料。"
+  ],
+  "전체 응시 __GFIELD_0__명 · 학교 __GFIELD_1__곳 · 평균 __GFIELD_2__ · 만점 __GFIELD_3__명.": [
+    "__GFIELD_0__ participants · __GFIELD_1__ schools · Average score __GFIELD_2__ · __GFIELD_3__ perfect scores.",
+    "__GFIELD_0__ 人参赛 · __GFIELD_1__ 所学校 · 平均分 __GFIELD_2__ · __GFIELD_3__ 人获满分。"
+  ],
   "교차 확인 자료 ↗": [
     "Cross-check data ↗",
     "交叉检查数据 ↗"
@@ -5760,16 +5964,16 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ 指向参考点"
   ],
   "봄": [
-    "spring",
-    "春天"
+    "Spring",
+    "春季"
   ],
   "가을": [
-    "autumn",
-    "秋天"
+    "Fall",
+    "秋季"
   ],
-  "AIME 등록 자격 기준": [
-    "AIME Registration Eligibility Criteria",
-    "AIME 注册资格标准"
+  "AIME 등록 점수 기준": [
+    "AIME registration score requirement",
+    "AIME 报名分数要求"
   ],
   "당시 AIME 진출 점수선": [
     "AIME entry score line at the time",
@@ -5778,6 +5982,25 @@ window.GFIELDContentTranslations = {
   "__GFIELD_0__ · 응시 점수 __GFIELD_1__ / 150점 · __GFIELD_2__ __GFIELD_3__점": [
     "__GFIELD_0__ · Examination score __GFIELD_1__ / 150 points · __GFIELD_2__ __GFIELD_3__ points",
     "__GFIELD_0__ · 考试成绩 __GFIELD_1__ / 150 分 · __GFIELD_2__ __GFIELD_3__ 分"
+  ],
+  "__GFIELD_0__ · 연습 점수 __GFIELD_1__ / 150점 · __GFIELD_2__ __GFIELD_3__점": [
+    "__GFIELD_0__ · Practice score __GFIELD_1__ / 150 · __GFIELD_2__ __GFIELD_3__ points",
+    "__GFIELD_0__ · 练习得分 __GFIELD_1__ / 150 · __GFIELD_2__ __GFIELD_3__ 分"
+  ],
+  "배점에 따른 연습 점수 구간": [
+    "Practice score ranges",
+    "练习得分区间"
+  ],
+  "기준 미만": ["Below the requirement", "未达分数要求"],
+  "기준 이상": ["Meets the requirement", "达到分数要求"],
+  "__GFIELD_0__–__GFIELD_1__점": ["__GFIELD_0__–__GFIELD_1__ points", "__GFIELD_0__–__GFIELD_1__ 分"],
+  "이번 연습에서 기준 이상": [
+    "Practice score meets the requirement",
+    "本次练习已达分数要求"
+  ],
+  "기준에 도달하려면 __GFIELD_0__점 더 필요": [
+    "__GFIELD_0__ more points to reach the requirement",
+    "还差 __GFIELD_0__ 分达到要求"
   ],
   "기준보다 __GFIELD_0__점 위": [
     "__GFIELD_0__ points above the standard",
@@ -5791,9 +6014,9 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ points to standard",
     "__GFIELD_0__ 指向标准"
   ],
-  "MAA가 2026–27 시즌에 공지한 고정 기준입니다. 기준 이상이면 AIME 등록 자격이 주어지며, 등록·응시 가능 여부는 연령과 지역 등 공식 규정을 확인하세요.": [
-    "These are the fixed standards announced by the MAA for the 2026–27 season. If you exceed the standard, you are eligible to register for AIME. Please check the official regulations, such as age and region, to see whether you can register and take the test.",
-    "这些是 MAA 宣布的 2026-27 赛季的固定标准。如果您超过标准，您就有资格注册 AIME。请查看官方规定，例如年龄、地区等，以确定您是否可以报名参加考试。"
+  "미국·캐나다의 2027 AIME 등록 기준입니다. 실제 등록에는 공식 성적과 응시 자격 요건이 적용됩니다. 국제 참가자는 해당 지역 주관 기관의 안내를 확인하세요.": [
+    "This is the 2027 AIME registration requirement for the United States and Canada. Registration depends on your official result and eligibility. International participants should check with their local organiser.",
+    "这是美国和加拿大的 2027 年 AIME 报名分数要求。正式报名须符合官方成绩和参赛资格要求。国际参赛者请查阅当地举办机构的通知。"
   ],
   "선택한 연도·시험형에 발표된 점수선과 입력 점수를 나란히 봅니다. 당시 기준과의 비교이며 공식 초대·자격 판정은 아닙니다. 2021년은 봄·가을 시험을 구분합니다.": [
     "View the published score line and input score side by side for the selected year/test type. This is a comparison with the standards at the time and is not an official invitation or determination of eligibility. In 2021, there will be separate spring and fall exams.",
@@ -5828,28 +6051,28 @@ window.GFIELDContentTranslations = {
     "· MAA 报告位置：总体"
   ],
   "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · 기록된 학년 참가자 __GFIELD_3__명__GFIELD_4____GFIELD_5__": [
-    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · Grade Recorded Participants __GFIELD_3__ people__GFIELD_4____GFIELD_5__",
-    "__GFIELD_0__ 年级 · __GFIELD_1__ __GFIELD_2__ · 记录的参与者 __GFIELD_3__ 人__GFIELD_4____GFIELD_5__ 年级"
+    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · __GFIELD_3__ students__GFIELD_4____GFIELD_5__",
+    "__GFIELD_0__ 年级 · __GFIELD_1__ __GFIELD_2__ · 该年级有 __GFIELD_3__ 名考生__GFIELD_4____GFIELD_5__"
   ],
   "· 미국 위치 기준": [
     "· Based on US location",
     "· 基于美国位置"
   ],
   "· __GFIELD_0__ 보고서": [
-    "· __GFIELD_0__ Report",
-    "· __GFIELD_0__ 报告"
+    "· __GFIELD_0__",
+    "· __GFIELD_0__"
   ],
   "응시 점수 __GFIELD_0__점과 해당 학년 평균 __GFIELD_1__점 비교": [
     "Compare test score __GFIELD_0__ points with the grade average __GFIELD_1__ points",
     "将考试成绩 __GFIELD_0__ 分与平均成绩 __GFIELD_1__ 分进行比较"
   ],
   "이번 원본": [
-    "This original",
-    "这个原版的"
+    "Your practice score",
+    "你的练习分数"
   ],
   "해당 학년 평균": [
     "Grade average",
-    "平均成绩"
+    "同年级平均分"
   ],
   "__GFIELD_0__ · 선택 그룹": [
     "__GFIELD_0__ · Selection group",
@@ -5859,9 +6082,29 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ people",
     "__GFIELD_0__ 人"
   ],
-  "평균과 같은 점수": [
-    "score equal to average",
-    "分数等于平均分"
+  "해당 학년 평균과 같아요.": [
+    "Your score matches this grade’s average.",
+    "你的分数与同年级平均分相同。"
+  ],
+  "해당 학년 평균보다 __GFIELD_0__점 높아요.": [
+    "Your score is __GFIELD_0__ points above this grade’s average.",
+    "你的分数比同年级平均分高 __GFIELD_0__ 分。"
+  ],
+  "해당 학년 평균보다 __GFIELD_0__점 낮아요.": [
+    "Your score is __GFIELD_0__ points below this grade’s average.",
+    "你的分数比同年级平均分低 __GFIELD_0__ 分。"
+  ],
+  "__GFIELD_0__학년 이하": [
+    "Grade __GFIELD_0__ and below",
+    "__GFIELD_0__ 年级及以下"
+  ],
+  "__GFIELD_0__~__GFIELD_1__학년": [
+    "Grades __GFIELD_0__–__GFIELD_1__",
+    "__GFIELD_0__ 至 __GFIELD_1__ 年级"
+  ],
+  "__GFIELD_0__ · 선택 학년": [
+    "__GFIELD_0__ · Selected grade",
+    "__GFIELD_0__ · 所选年级"
   ],
   "__GFIELD_0__점 __GFIELD_1__": [
     "__GFIELD_0__points __GFIELD_1__",
@@ -5935,21 +6178,25 @@ window.GFIELDContentTranslations = {
     "This is the average of past test-taking groups for which the same year, test type, and record grade are confirmed. It is not a current reference point or ability level, and is not compared across different years or test types. Sample and range are based on linked sources.",
     "这是已确认的同一年份、考试类型和记录成绩的过去应试组的平均值。它不是当前的参考点或能力水平，并且不会在不同年份或测试类型之间进行比较。样本和范围基于链接来源。"
   ],
-  "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · 학년별 점수 경계": [
-    "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · Score boundaries for each grade",
-    "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · 每个年级的分数界限"
+  "__GFIELD_0__ · 학년별 점수 경계": [
+    "__GFIELD_0__ · Score cutoffs by grade",
+    "__GFIELD_0__ · 各年级的分数线"
   ],
-  "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2____GFIELD_3__ __GFIELD_4__ · 차트 학년 표본 n=__GFIELD_5__ · 입력 점수 __GFIELD_6__/150점": [
-    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ __GFIELD_4__ · Chart Grade Sample n= __GFIELD_5__ · Input Score __GFIELD_6__ / 150 Points",
-    "年级 __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ __GFIELD_4__ · 图表年级样本 n= __GFIELD_5__ · 输入分数 __GFIELD_6__ / 150 分数"
+  "__GFIELD_0__ · __GFIELD_1__학년 · 차트 학년 표본 n=__GFIELD_2__ · 입력 점수 __GFIELD_3__/150점": [
+    "__GFIELD_0__ · Grade __GFIELD_1__ · __GFIELD_2__ students in this grade · Your score __GFIELD_3__/150",
+    "__GFIELD_0__ · __GFIELD_1__ 年级 · 本年级样本共 __GFIELD_2__ 人 · 你的分数 __GFIELD_3__/150"
   ],
   "__GFIELD_0__백분위 경계": [
     "__GFIELD_0__Percentile Bounds",
     "__GFIELD_0__百分位界限"
   ],
   "__GFIELD_0__점": [
-    "__GFIELD_0__points",
-    "__GFIELD_0__ 点"
+    "__GFIELD_0__ points",
+    "__GFIELD_0__ 分"
+  ],
+  "내 점수는 __GFIELD_0__백분위 경계인 __GFIELD_1__점과 같아요.": [
+    "Your score matches the __GFIELD_0__th percentile cutoff of __GFIELD_1__ points.",
+    "你的分数等于第 __GFIELD_0__ 百分位的分数线 __GFIELD_1__ 分。"
   ],
   "입력 점수는 __GFIELD_0__백분위 경계(__GFIELD_1__점)를 넘었어요.": [
     "The input score exceeded the __GFIELD_0__ percentile boundary (__GFIELD_1__ points).",
@@ -6339,9 +6586,9 @@ window.GFIELDContentTranslations = {
     "The ratio of each question revealed is __GFIELD_0__ out of 25 questions.",
     "每个问题的显示比例为 __GFIELD_0__（共 25 个问题）。"
   ],
-  "MAA 보고서 Table 8은 151,367명, 같은 보고서 Table 1은 150,733명으로 서로 다르게 적습니다. 셀 추출이 불완전한 5문항은 표시하지 않습니다.": [
-    "Table 8 of the MAA report lists 151,367 people, while Table 1 of the same report lists 150,733 people. The 5 questions with incomplete cell extraction are not displayed.",
-    "MAA 报告的表 8 列出了 151,367 人，而同一报告的表 1 列出了 150,733 人。不显示细胞提取不完全的 5 个问题。"
+  "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요.": [
+    "This comparison uses the item-response table’s cohort. The same report uses a different count in its score summary.",
+    "本比较采用作答统计表中的参赛人数。该报告的成绩摘要采用另一组人数。"
   ],
   "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다.": [
     "This is a sample of a specific school test taker group and is not a national grade standard.",
@@ -6724,12 +6971,12 @@ window.GFIELDContentTranslations = {
     "GFIELD 解决您原创题并使用本地问题助手。这是与实际考试分开的练习材料。"
   ],
   "학생용": [
-    "For students",
-    "对于学生"
+    "Student edition",
+    "学生版"
   ],
   "교사용": [
-    "For teachers",
-    "对于教师"
+    "Teacher edition",
+    "教师版"
   ],
   "인쇄": [
     "print",
@@ -12856,32 +13103,32 @@ window.GFIELDContentTranslations = {
     "6x + 4；如果 x = 3，则 22 袋"
   ],
   "상자 안 연필은 6x자루이고, 여분 4자루를 더해요.": [
-    "There are 6x pencils in the box, plus 4 extra pencils.",
-    "盒子里有 6 支铅笔，外加 4 支额外的铅笔。"
+    "The x boxes contain 6x pencils altogether. Add the 4 spare pencils.",
+    "x 个盒子一共有 6x 支铅笔，再加 4 支备用铅笔。"
   ],
   "식의 항·계수·인수 읽기": [
-    "Reading terms, coefficients, and arguments of expressions",
-    "读取表达式的项、系数和参数"
+    "Reading terms, coefficients, and factors in expressions",
+    "辨认代数式中的项、系数和因式"
   ],
   "식에서 항, 계수, 상수, 인수를 구별하고 각 부분이 계산에서 맡는 역할을 말한다.": [
-    "Distinguish between terms, coefficients, constants, and arguments in an equation and tell the role each part plays in the calculation.",
-    "区分方程中的项、系数、常数和参数，并说明每个部分在计算中所扮演的角色。"
+    "Distinguish between terms, coefficients, constants, and factors in an expression, and explain the role each part plays.",
+    "区分代数式中的项、系数、常数和因式，并说明每个部分的作用。"
   ],
   "더하기와 빼기로 나뉘는 덩어리는 항이에요. 곱해지는 수와 문자는 인수이고, 문자 앞 수는 계수예요.": [
-    "The chunk that is divided into addition and subtraction is a term. The number and letter being multiplied are the factors, and the number before the letter is the coefficient.",
-    "分为加法和减法的块是一个术语。数字和字母相乘就是因数，字母前面的数字就是系数。"
+    "An expression is a sum of its terms, including their signs. A factor is multiplied by another factor, and a coefficient is the number multiplying the variable in a term.",
+    "代数式是各项（包括它们的符号）相加的和。因式与另一个因式相乘，系数是项中乘以字母的数。"
   ],
   "식 4x + 7에서 항, 계수, 상수를 찾아보세요.": [
-    "Find the terms, coefficients, and constants in the equation 4x + 7.",
-    "求方程 4x + 7 中的项、系数和常数。"
+    "For the expression 4x + 7, identify its terms, the coefficient of x, and the constant term.",
+    "对于代数式 4x + 7，请指出各项、x 的系数和常数项。"
   ],
   "항은 4x와 7이에요. 4x의 계수는 4, 상수항은 7이에요. x는 값이 달라질 수 있는 변수예요.": [
-    "The terms are 4x and 7. The coefficient of 4x is 4 and the constant term is 7. x is a variable whose value can vary.",
-    "项为 4x 和 7。4x 的系数为 4，常数项为 7。x 是一个变量，其值可以变化。"
+    "The terms are 4x and 7. The coefficient of x in 4x is 4 and the constant term is 7. x is a variable whose value can vary.",
+    "项为 4x 和 7。4x 中 x 的系数为 4，常数项为 7。x 是一个变量，其值可以变化。"
   ],
   "−3a + 8에서 항과 a의 계수를 말해 보세요.": [
-    "Name the terms and coefficients of a in −3a + 8.",
-    "说出 −3a + 8 中 a 的项和系数。"
+    "In −3a + 8, name all the terms and the coefficient of a.",
+    "说出 −3a + 8 中的所有项，以及 a 的系数。"
   ],
   "항은 −3a와 8, a의 계수는 −3": [
     "The terms are −3a and 8, the coefficient of a is −3",
@@ -12892,12 +13139,12 @@ window.GFIELDContentTranslations = {
     "该系数还包括一个符号。在-3a中，乘以a的数是-3。"
   ],
   "2(b + 5)에서 곱해지는 인수를 찾고, 괄호 안의 항을 말해 보세요.": [
-    "Find the factor by which 2(b + 5) is multiplied and state the terms in parentheses.",
-    "找出与 2(b + 5) 相乘的因子并在括号中说明各项。"
+    "For 2(b + 5), name both factors and the terms inside the parentheses.",
+    "对于 2(b + 5)，说出两个因式以及括号内的各项。"
   ],
   "인수는 2와 (b + 5), 괄호 안의 항은 b와 5": [
-    "The arguments are 2 and (b + 5), and the terms in parentheses are b and 5.",
-    "参数为 2 和 (b + 5)，括号中的项为 b 和 5。"
+    "The factors are 2 and (b + 5), and the terms inside the parentheses are b and 5.",
+    "因式为 2 和 (b + 5)，括号内的项为 b 和 5。"
   ],
   "괄호 바깥의 2가 괄호 전체에 곱해져요.": [
     "The 2 outside the parentheses is multiplied by the entire parentheses.",
@@ -12908,20 +13155,20 @@ window.GFIELDContentTranslations = {
     "将言语关系写成变量表达式"
   ],
   "말로 주어진 연산의 순서와 수량 관계를 식으로 나타내고 괄호의 필요성을 설명한다.": [
-    "Express the order of operations and quantity relationships given in words as equations and explain the need for parentheses.",
-    "将用文字给出的运算顺序和数量关系表达为方程，并解释括号的必要性。"
+    "Express the order of operations and quantity relationships given in words as algebraic expressions, and explain the need for parentheses.",
+    "将文字描述的运算顺序和数量关系表示为代数式，并解释括号的必要性。"
   ],
-  "‘어떤 수보다 몇 큰 수’와 ‘어떤 수에 몇을 더한 값’은 덧셈 순서가 달라요. ‘뺀 값의 두 배’처럼 먼저 할 계산은 괄호로 나타내요.": [
-    "The order of addition is different for ‘a number larger than a certain number’ and ‘a number added to a certain number.’ The calculation to be done first, such as ‘double the subtracted value’, is indicated in parentheses.",
-    "“比某个数大的数”和“某个数相加”的加法顺序不同。首先进行的计算，例如“减去的值的两倍”，在括号中表示。"
+  "n − 3은 n에서 3을 뺀 식이고, 3 − n은 3에서 n을 뺀 식이에요. 빼는 순서가 달라지면 식의 뜻도 달라져요. 먼저 할 계산은 괄호로 나타내요.": [
+    "The expressions n − 3 (subtract 3 from n) and 3 − n (subtract n from 3) have different meanings because the subtraction order is reversed. Parentheses show which calculation comes first.",
+    "代数式 n − 3（从 n 中减去 3）和 3 − n（从 3 中减去 n）的含义不同，因为减法顺序相反。括号表示先进行的计算。"
   ],
   "수 n에서 3을 뺀 값의 두 배를 식으로 나타내세요.": [
-    "Write an expression for twice the number n minus 3.",
-    "写一个数字 n 减 3 的两倍的表达式。"
+    "Subtract 3 from n, then double the result. Write an expression.",
+    "先从 n 中减去 3，再将结果加倍。写出代数式。"
   ],
   "먼저 n에서 3을 빼고 그 결과를 두 배로 하므로 2(n − 3)이에요. 2n − 3은 3을 뺀 뒤 두 배를 한 식이 아니에요.": [
-    "First, we subtract 3 from n and double the result, so we get 2 (n − 3 ). 2 n − 3 is not subtracted from 3 and then doubled.",
-    "首先，我们从 n 中减去 3 并将结果加倍，得到 2 (n − 3 )。 2 n - 3 不从 3 中减去，然后加倍。"
+    "Subtract 3 from n and double the result to get 2(n − 3). The expression 2n − 3 doubles n before subtracting 3.",
+    "先从 n 中减去 3，再将结果加倍，得到 2(n − 3)。2n − 3 则是先将 n 加倍，再减去 3。"
   ],
   "한 수 t의 5배보다 4 큰 수를 나타내세요.": [
     "Express the number 4 greater than 5 times the number t.",
@@ -13408,8 +13655,8 @@ window.GFIELDContentTranslations = {
     "解释为什么在坐标平面上画两条直线时，交点(13, 15)就是问题的答案。"
   ],
   "연립방정식의 해와 그래프의 교점": [
-    "Intersection of solution of simultaneous equations and graph",
-    "联立方程解与图的交集"
+    "Solutions of simultaneous equations and points of intersection",
+    "联立方程的解与图像的交点"
   ],
   "연립일차방정식의 해가 두 방정식을 모두 참으로 만드는 순서쌍이며 두 그래프의 교점임을 설명한다.": [
     "Explain that the solution to a system of linear equations is an ordered pair that makes both equations true and is the intersection point of the two graphs.",
@@ -14264,8 +14511,8 @@ window.GFIELDContentTranslations = {
     "如果我们将其更改为 2(3x + 4) = 5x + 17，那么在解的哪个阶段变量会聚集在一侧？口头检查两个方程是否执行相同的操作。"
   ],
   "지필드 Algebra 1": [
-    "Gfield Algebra 1",
-    "GFIELD代数 1"
+    "GFIELD Algebra 1",
+    "GFIELD 代数 1"
   ],
   "미국 고등학교 공통 기준의 대수·함수 영역을 참고해 만든 지필드 학습 순서예요. 학교별 단원 순서와 깊이는 교사가 조정해요.": [
     "This is a GFIELD learning sequence created with reference to the algebra and function sections of the common American high school standards. The order and depth of units for each school are adjusted by the teacher.",
@@ -14420,36 +14667,36 @@ window.GFIELDContentTranslations = {
     "小数加法"
   ],
   "계산하세요: −1.8 + 2.35": [
-    "Do the math: −1.8 + 2.35",
-    "算一下：−1.8 + 2.35"
+    "Calculate −1.8 + 2.35.",
+    "计算 −1.8 + 2.35。"
   ],
   "−1.80 + 2.35 = 0.55입니다. 수직선에서 2.35만큼 오른쪽으로 이동해도 확인할 수 있어요.": [
-    "−1.80 + 2.35 = 0.55. You can check this by moving 2.35 degrees to the right on the number line.",
-    "−1.80 + 2.35 = 0.55。您可以通过在数轴上向右移动 2.35 度来检查这一点。"
+    "−1.80 + 2.35 = 0.55. Check the sum by moving 2.35 units to the right on the number line.",
+    "−1.80 + 2.35 = 0.55。在数轴上向右移动 2.35 个单位，就能验证这个和。"
   ],
-  "상황에서 정수 연산": [
-    "Integer operations in context",
-    "上下文中的整数运算"
+  "기온 변화와 유리수의 덧셈": [
+    "Adding rational numbers to model temperature change",
+    "用有理数加法表示气温变化"
   ],
   "새벽 기온은 −4.5°C였고 낮 동안 7.25°C 올랐습니다. 낮 기온은 몇 °C인가요?": [
     "The early morning temperature was −4.5°C and rose by 7.25°C during the day. What is the daytime temperature?",
     "清晨气温为-4.5℃，白天上升7.25℃。白天温度是多少？"
   ],
   "처음 기온에 변화를 더해 −4.5 + 7.25 = 2.75°C입니다.": [
-    "Adding the change to the initial temperature is −4.5 + 7.25 = 2.75°C.",
-    "将变化添加到初始温度为 −4.5 + 7.25 = 2.75°C。"
+    "Adding the rise to the initial temperature gives −4.5 + 7.25 = 2.75°C.",
+    "原来的气温加上升高的温度，得到 −4.5 + 7.25 = 2.75°C。"
   ],
   "수직선에서 유리수의 이동": [
-    "Movement of rational numbers on a number line",
-    "有理数在数轴上的运动"
+    "Rational numbers on a number line",
+    "有理数在数轴上的移动"
   ],
   "수직선에서 −3/4에서 시작해 왼쪽으로 1/2만큼 이동합니다. 도착한 수는 무엇인가요?": [
-    "Start at −3/4 on the number line and move 1/2 to the left. What number arrived?",
-    "从数轴上的 −3/4 开始，向左移动 1/2。什么号码到了？"
+    "Start at −3/4 on the number line and move 1/2 unit to the left. Which number do you reach?",
+    "在数轴上从 −3/4 出发，向左移动 1/2 个单位。到达哪个数？"
   ],
   "왼쪽으로 1/2 이동하는 것은 −1/2을 더하는 것과 같아요. −3/4 + (−1/2) = −3/4 − 2/4 = −5/4입니다.": [
-    "Shifting 1/2 to the left is the same as adding −1/2. −3/4 + (−1/2) = −3/4 − 2/4 = −5/4.",
-    "向左移动 1/2 与添加 -1/2 相同。 −3/4 + (−1/2) = −3/4 − 2/4 = −5/4。"
+    "Moving 1/2 unit to the left is equivalent to adding −1/2. So −3/4 + (−1/2) = −3/4 − 2/4 = −5/4.",
+    "向左移动 1/2 个单位，相当于加上 −1/2。所以 −3/4 + (−1/2) = −3/4 − 2/4 = −5/4。"
   ],
   "유리수의 곱셈": [
     "multiplication of rational numbers",
@@ -14460,8 +14707,8 @@ window.GFIELDContentTranslations = {
     "计算：(−3/5) × (10/9)"
   ],
   "부호가 다르므로 곱은 음수입니다. 약분하면 −(3×10)/(5×9) = −2/3입니다.": [
-    "Since the signs are different, the product is negative. Reducing to −(3×10)/(5×9) = −2/3.",
-    "由于符号不同，乘积为负。减少到−(3×10)/(5×9) = −2/3。"
+    "The factors have opposite signs, so the product is negative. Simplifying gives −(3×10)/(5×9) = −2/3.",
+    "两个因数异号，积为负数。约分得 −(3×10)/(5×9) = −2/3。"
   ],
   "유리수의 나눗셈": [
     "Division of rational numbers",
@@ -14472,8 +14719,8 @@ window.GFIELDContentTranslations = {
     "计算：(−7/8) ÷ (14/15)"
   ],
   "0이 아닌 분수로 나누는 것은 그 역수를 곱하는 것과 같아요. (−7/8)×(15/14)=−15/16입니다.": [
-    "Dividing by a fraction other than 0 is the same as multiplying by its reciprocal. (− 7 / 8 )×( 15 / 14 )=− 15 / 16 .",
-    "除以 0 以外的分数与乘以其倒数相同。 (− 7 / 8 )×( 15 / 14 )=− 15 / 16 。"
+    "Dividing by a fraction other than 0 is equivalent to multiplying by its reciprocal. (−7/8)×(15/14) = −15/16.",
+    "除以一个不等于 0 的分数，等于乘以这个分数的倒数。(−7/8)×(15/14) = −15/16。"
   ],
   "부호와 곱셈": [
     "Sign and multiplication",
@@ -14484,8 +14731,8 @@ window.GFIELDContentTranslations = {
     "计算：(−2/3) × (−9/4)"
   ],
   "음수 두 수의 곱은 양수예요. 약분하면 (2×9)/(3×4)=18/12=3/2입니다.": [
-    "The product of two negative numbers is positive. Reducing it to (2×9)/(3×4)=18/12=3/2.",
-    "两个负数的乘积是正数。将其减少为(2×9)/(3×4)=18/12=3/2。"
+    "The product of two negative numbers is positive. Simplifying gives (2×9)/(3×4) = 18/12 = 3/2.",
+    "两个负数相乘，积为正数。约分得 (2×9)/(3×4) = 18/12 = 3/2。"
   ],
   "소수 나눗셈": [
     "Dividing decimals",
@@ -14496,8 +14743,8 @@ window.GFIELDContentTranslations = {
     "计算一下：4.2 ÷ (−0.7)"
   ],
   "42 ÷ 7 = 6이고 부호가 다르므로 −6입니다.": [
-    "42 ÷ 7 = 6 and the signs are different, so it is −6.",
-    "42 ÷ 7 = 6，符号不同，所以是-6。"
+    "The quotient of the absolute values is 42 ÷ 7 = 6. The signs are different, so the result is −6.",
+    "两个数的绝对值相除，商为 42 ÷ 7 = 6。两数异号，所以结果是 −6。"
   ],
   "분수를 소수로 나타내기": [
     "Convert fractions to decimals",
@@ -14508,8 +14755,8 @@ window.GFIELDContentTranslations = {
     "7/12化成小数是多少？"
   ],
   "7 ÷ 12 = 0.58333…입니다. 3이 반복되는 순환소수예요.": [
-    "7 ÷ 12 = 0.58333… no see. It is a repeating decimal number with 3 repeated.",
-    "7 ÷ 12 = 0.58333……没看到。它是一个重复的十进制数，重复 3。"
+    "7 ÷ 12 = 0.58333… The digit 3 repeats, so this is a recurring decimal.",
+    "7 ÷ 12 = 0.58333…，这是循环小数，循环节是 3。"
   ],
   "연산 순서와 유리수": [
     "Order of operations and rational numbers",
@@ -14532,56 +14779,53 @@ window.GFIELDContentTranslations = {
     "潜水员以每分钟 12 米的速度下降到海平面以下。 2.5 分钟内位置变化是多少？"
   ],
   "아래 방향을 음수로 나타내면 −12×2.5=−30m입니다. 위치 변화는 해수면 아래 30m예요.": [
-    "If the downward direction is expressed as a negative number, it is −12×2.5=−30m. The change in location is 30 meters below sea level.",
-    "如果将向下的方向表示为负数，则为-12×2.5=-30m。位置的变化是在海平面以下30米。"
+    "Taking downward movement as negative gives −12 × 2.5 = −30 m. The diver moves 30 m down.",
+    "把向下的变化记为负数，则 −12 × 2.5 = −30 米。潜水员向下移动了 30 米。"
   ],
   "나눗셈의 의미": [
     "Meaning of division",
-    "划分的意义"
+    "除法的意义"
   ],
   "주스 3/4L를 6개의 컵에 똑같이 나눕니다. 한 컵에 담기는 양은 몇 L인가요?": [
-    "Divide 3/4 L of juice equally among 6 cups. How many liters is contained in one cup?",
-    "将 3/4 升果汁平均分到 6 个杯子中。一个杯子里有多少升？"
+    "Share 3/4 L of juice equally among 6 cups. How much juice is in each cup, in litres?",
+    "把 3/4 升果汁平均倒入 6 个杯子。每杯有多少升果汁？"
   ],
   "각 컵의 양은 3/4÷6 = 3/24 = 1/8L입니다.": [
-    "The volume of each cup is 3/4÷6 = 3/24 = 1/8L.",
-    "每个杯子的体积为3/4÷6 = 3/24 = 1/8L。"
+    "Each cup contains 3/4 ÷ 6 = 3/24 = 1/8 L of juice.",
+    "每杯果汁的量是 3/4 ÷ 6 = 3/24 = 1/8 升。"
   ],
   "여러 단계 상황 문제": [
     "Multi-step situational problem",
     "多步骤情景问题"
   ],
   "계좌 잔액이 −$18.00입니다. 매주 $2.50씩 4주 동안 입금하면 잔액은 얼마인가요?": [
-    "Your account balance is −$18.00. What is my balance if I deposit $2.50 per week for 4 weeks?",
-    "您的账户余额为 −$18.00。如果我连续 4 周每周存入 2.50 美元，我的余额是多少？"
+    "An account has a balance of −$18.00. If $2.50 is deposited each week for 4 weeks, what is the new balance?",
+    "一个账户的余额为 −$18.00。连续 4 周每周存入 $2.50，余额是多少？"
   ],
   "입금액은 2.50×4=$10입니다. −18+10=−$8이므로 잔액은 −$8.00입니다.": [
-    "The deposit amount is 2.50×4=$10. Since −18+10=−$8, your balance is −$8.00.",
-    "存款金额为2.50×4=10美元。由于 −18+10=−$8，您的余额为 −$8.00。"
+    "The total deposited is $2.50 × 4 = $10. Since −18 + 10 = −8, the new balance is −$8.00.",
+    "存入的总额为 $2.50 × 4 = $10。因为 −18 + 10 = −8，所以新的余额是 −$8.00。"
   ],
   "7.NS.A 유리수 연산 단원 모의고사 · 1회": [
-    "7.NS.A Rational number operations unit mock test · 1 time",
-    "7.NS.A 有理数运算单元模拟测试·1次"
+    "7.NS.A Rational Number Operations · Mock Test 1",
+    "7.NS.A 有理数运算模拟测验（第1份）"
   ],
-  "문항 __GFIELD_0__": [
-    "Question __GFIELD_0__",
-    "问题 __GFIELD_0__"
-  ],
+
   "__GFIELD_0__ / __GFIELD_1__ 응답": [
     "__GFIELD_0__ / __GFIELD_1__ response",
     "__GFIELD_0__ / __GFIELD_1__ 响应"
   ],
   "제한 시간 종료 · 결과": [
-    "Time limit ends · Result",
-    "时限结束·结果"
+    "Time limit reached · Results",
+    "作答时间结束 · 成绩"
   ],
   "제출 완료 · 결과": [
-    "Submission completed · Result",
-    "提交完成·结果"
+    "Submitted · Results",
+    "已提交 · 成绩"
   ],
   "이번 회차 정답 · __GFIELD_0__문항 응답": [
-    "Correct answer for this session · __GFIELD_0__Question response",
-    "本次会议的正确答案 · __GFIELD_0__问题回复"
+    "correct · __GFIELD_0__ answered",
+    "答对题数 · 已作答 __GFIELD_0__ 题"
   ],
   "이번 지필드 모의고사의 결과 요약을 이 기기에 저장했어요. 이름·학교 성적·문항별 답은 저장하지 않습니다. 이 점수는 다른 회차·학년과 같은 기준으로 비교한 값이 아니며, 학년 등급을 판정하지 않아요.": [
     "I saved a summary of the results of this GFIELD mock test on this device. Names, school grades, and answers to each question are not saved. This score is not compared to other rounds and grades, and does not determine grade level.",
@@ -14627,6 +14871,22 @@ window.GFIELDContentTranslations = {
     "Solve one more time",
     "再解决一次"
   ],
+  "관련 연습 풀기": [
+    "Try related practice",
+    "做相关练习"
+  ],
+  "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요.": [
+    "Find related practice below each incorrect or unanswered question.",
+    "在答错或未作答的题目下方，可以打开相关练习。"
+  ],
+  "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다.": [
+    "Your score is the number correct on this test. The summary is saved on this device. Your answers stay in this tab.",
+    "本次得分是这份试卷的答对题数。结果摘要保存在此设备上，逐题答案仅保存在当前标签页。"
+  ],
+  "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요.": [
+    "Your score is the number correct on this test. You can practise and return to these results in this tab.",
+    "本次得分是这份试卷的答对题数。你可以在当前标签页练习，再返回此结果页面。"
+  ],
   "거리와 시간의 단위율": [
     "unit rate of distance and time",
     "距离和时间的单位比率"
@@ -14652,56 +14912,56 @@ window.GFIELDContentTranslations = {
     "54 英里"
   ],
   "단위율은 전체 거리를 시간으로 나눕니다. 156 ÷ 3 = 52이므로 시속 52마일입니다.": [
-    "The unit rate divides the total distance by time. 156 ÷ 3 = 52, so 52 miles per hour.",
-    "单位费率为总距离除以时间。 156 ÷ 3 = 52，即每小时 52 英里。"
+    "Divide the total distance by the travel time. 156 ÷ 3 = 52, so the unit rate is 52 miles per hour.",
+    "总路程除以时间，得到 156 ÷ 3 = 52，所以速度是每小时 52 英里。"
   ],
   "가격의 단위율": [
-    "unit rate of price",
-    "价格单位率"
+    "Finding the price per item",
+    "求单价"
   ],
   "공책 6권의 가격이 $15.30입니다. 공책 한 권의 가격은 얼마인가요?": [
-    "The price for 6 notebooks is $15.30. How much does one notebook cost?",
-    "6 台笔记本电脑的价格为 15.30 美元。一台笔记本要多少钱？"
+    "A pack of 6 exercise books costs $15.30. What is the price of one exercise book?",
+    "6 本练习本共售 $15.30。每本练习本的价格是多少？"
   ],
   "권당 가격은 전체 가격을 공책 수로 나눈 값입니다. $15.30 ÷ 6 = $2.55입니다.": [
-    "The price per book is the total price divided by the number of notebooks. $15.30 ÷ 6 = $2.55.",
-    "每本书的价格是总价格除以笔记本数量。 15.30 美元 ÷ 6 = 2.55 美元。"
+    "Divide the total price by the number of books. Each book costs $15.30 ÷ 6 = $2.55.",
+    "用总价除以本数，每本练习本的价格是 $15.30 ÷ 6 = $2.55。"
   ],
   "분수 시간의 단위율": [
-    "unit rate of fractional time",
-    "分数时间单位率"
+    "Unit rates with fractional times",
+    "时间为分数时的单位率"
   ],
   "프린터가 2/3시간 동안 18쪽을 인쇄합니다. 같은 속력으로 1시간 동안 인쇄하는 쪽수는 얼마인가요?": [
     "The printer prints 18 pages in 2/3 of an hour. How many pages can be printed in 1 hour at the same speed?",
     "打印机在 2/3 小时内打印 18 页。同样速度1小时可以打印多少页？"
   ],
   "12쪽": [
-    "page 12",
-    "第12页"
+    "12 pages",
+    "12 页"
   ],
   "24쪽": [
-    "page 24",
-    "第24页"
+    "24 pages",
+    "24 页"
   ],
   "27쪽": [
-    "page 27",
-    "第27页"
+    "27 pages",
+    "27 页"
   ],
   "30쪽": [
-    "page 30",
-    "第30页"
+    "30 pages",
+    "30 页"
   ],
   "시간당 쪽수는 18 ÷ (2/3)입니다. 18 × 3/2 = 27이므로 1시간에 27쪽을 인쇄합니다.": [
     "Pages per hour is 18 ÷ (2/3). 18 × 3/2 = 27, so 27 pages are printed in 1 hour.",
     "每小时页数为 18 ÷ (2/3)。 18 × 3/2 = 27，因此 1 小时打印 27 页。"
   ],
   "조리법의 단위율": [
-    "Unit Rate of Recipe",
-    "配方单位率"
+    "Finding the amount per serving",
+    "求每份用量"
   ],
   "4인분에 올리브유 2/5컵을 사용합니다. 같은 비율로 1인분을 만들 때 필요한 양은 얼마인가요?": [
-    "Use 2 / 5 cups of olive oil per 4 serving. How much is needed to make 1 servings in equal proportions?",
-    "每份 4 份使用 2 / 5 杯橄榄油。制作等比例的 1 份需要多少？"
+    "A recipe for 4 servings uses 2/5 cup of olive oil. At the same ratio, how much oil is needed for 1 serving?",
+    "做 4 份食物需要 2/5 杯橄榄油。按相同比例，做 1 份需要多少橄榄油？"
   ],
   "1/20컵": [
     "1/20 cup",
@@ -14720,56 +14980,56 @@ window.GFIELDContentTranslations = {
     "2/5 杯"
   ],
   "1인분 양은 2/5 ÷ 4입니다. 2/5 × 1/4 = 2/20 = 1/10컵입니다.": [
-    "1 serving size is 2 / 5 ÷ 4 . 2 / 5 × 1 / 4 = 2 / 20 = 1 / 10 cup.",
-    "1 份量为 2 / 5 ÷ 4 。 2 / 5 × 1 / 4 = 2 / 20 = 1 / 10 杯。"
+    "For 1 serving, divide 2/5 by 4. The calculation is 2/5 × 1/4 = 2/20 = 1/10 cup.",
+    "求 1 份的用量，要用 2/5 除以 4。计算得 2/5 × 1/4 = 2/20 = 1/10 杯。"
   ],
   "표에서 비례 상수 찾기": [
     "Find constant of proportionality in table",
     "在表中查找比例常数"
   ],
   "표에서 x가 2, 4, 6일 때 y가 7, 14, 21입니다. y=kx에서 비례 상수 k는 얼마인가요?": [
-    "In the table, when x is 2, 4, and 6, y is 7, 14, and 21. What is the constant of proportionality k at y=kx?",
-    "表中，当x为2、4、6时，y为7、14、21。y=kx时比例常数k是多少？"
+    "A table pairs x-values 2, 4 and 6 with y-values 7, 14 and 21, respectively. What is the constant of proportionality k in y = kx?",
+    "表中 x = 2、4、6 时，y 分别为 7、14、21。在 y = kx 中，比例常数 k 是多少？"
   ],
   "각 쌍에서 y를 x로 나눕니다. 7/2 = 14/4 = 21/6 = 3.5이므로 k=3.5입니다.": [
     "In each pair, divide y by x. 7/2 = 14/4 = 21/6 = 3.5, so k=3.5.",
     "在每一对中，将 y 除以 x。 7/2 = 14/4 = 21/6 = 3.5，所以 k=3.5。"
   ],
   "비례 관계 판별": [
-    "Proportional relationship determination",
-    "比例关系确定"
+    "Recognising proportional relationships",
+    "判断正比例关系"
   ],
   "다음 표 중 x와 y가 비례 관계인 것은 무엇인가요?": [
-    "In which of the following tables is x and y proportional?",
-    "下列哪个表中 x 和 y 成比例？"
+    "Which table shows a proportional relationship between x and y?",
+    "下列哪个表中的 x 和 y 成正比例？"
   ],
-  "비례 관계에서는 y/x가 항상 같습니다. 두 번째 표는 5/2 = 10/4 = 15/6 = 2.5입니다. 다른 표는 비가 일정하지 않습니다.": [
-    "In a proportional relationship, y/x is always equal. The second table is 5/2 = 10/4 = 15/6 = 2.5. In other tables the rain is not constant.",
-    "在比例关系中，y/x 始终相等。第二个表是 5/2 = 10/4 = 15/6 = 2.5。在其他桌子上，降雨不是持续不断的。"
+  "x가 0이 아닐 때, 비례 관계에서 y/x는 일정합니다. 두 번째 표는 5/2 = 10/4 = 15/6 = 2.5입니다. 다른 표는 비가 일정하지 않습니다.": [
+    "In a proportional relationship, y/x is constant for all x other than 0. In the second table, 5/2 = 10/4 = 15/6 = 2.5. In the other tables the ratio varies.",
+    "在正比例关系中，当 x 不为 0 时，y/x 是常数。第二个表中，5/2 = 10/4 = 15/6 = 2.5。其他表中的比值不相同。"
   ],
-  "비례식으로 나타내기": [
-    "express proportionally",
-    "按比例表达"
+  "비례 관계를 식으로 나타내기": [
+    "Writing an equation for a proportional relationship",
+    "用方程表示正比例关系"
   ],
   "사과의 가격이 1kg에 $3.60으로 일정합니다. x kg의 가격을 y달러라고 할 때 이를 나타내는 식은 무엇인가요?": [
-    "The price of apples is constant at $ 3.60 per kg 1 . If the price of x kg is in y dollars, what is the expression for this?",
-    "苹果的价格恒定为每公斤 3.60 美元 1 。如果x公斤的价格是y美元，那么这个表达式是什么？"
+    "Apples cost $3.60 for 1 kg. If x kilogrammes cost y dollars, which equation relates x and y?",
+    "苹果每 1 千克 $3.60。如果 x 千克苹果的价格是 y 美元，哪个方程表示 x 和 y 的关系？"
   ],
   "가격은 kg당 $3.60에 무게 x를 곱한 값입니다. 따라서 y=3.60x입니다.": [
     "The price is $3.60 per kg multiplied by weight x. So y=3.60x.",
     "价格为每公斤 3.60 美元乘以重量 x。所以 y=3.60x。"
   ],
   "그래프의 원점과 비례 관계": [
-    "Proportional relationship with the origin of the graph",
-    "与图形原点的比例关系"
+    "The origin of a proportional graph",
+    "正比例关系图像的原点"
   ],
   "직선 그래프가 (2, 5)와 (4, 10)을 지납니다. 이 관계가 비례 관계라면 그래프가 반드시 지나는 점은 무엇인가요?": [
     "The straight line graph passes through (2, 5) and (4, 10). If this relationship is proportional, what point does the graph necessarily pass through?",
     "直线图经过 (2, 5) 和 (4, 10)。如果这种关系是成比例的，那么图形必然经过什么点？"
   ],
-  "비례 관계의 식은 y=kx이고 그래프는 원점을 지납니다. 주어진 두 점에서 y/x=2.5로 일정하므로 (0,0)을 지납니다.": [
-    "The equation for the proportional relationship is y=kx and the graph passes through the origin. Since y/x=2.5 is constant at the two given points, it passes through (0,0).",
-    "比例关系的方程为 y=kx 并且图形经过原点。由于 y/x=2.5 在两个给定点处是常数，因此它穿过 (0,0)。"
+  "비례 관계의 식은 y=kx입니다. 주어진 점에서 y/x=2.5이므로 y=2.5x이고, 그래프는 원점 (0, 0)을 지납니다.": [
+    "A proportional relationship has the form y = kx. At the given points, y/x = 2.5, so y = 2.5x and the graph passes through the origin (0, 0).",
+    "正比例关系可以写成 y = kx。由已知点可得 y/x = 2.5，所以 y = 2.5x，图像经过原点 (0, 0)。"
   ],
   "단위율과 좌표의 의미": [
     "Meaning of unit rate and coordinates",
@@ -14804,12 +15064,12 @@ window.GFIELDContentTranslations = {
     "应用折扣率"
   ],
   "$120인 가방을 25% 할인합니다. 할인 후 가격은 얼마인가요?": [
-    "Get 25% off bags priced at $120. What is the price after discount?",
-    "售价 120 美元的包袋可享受 25% 折扣。折扣后价格是多少？"
+    "A $120 bag is discounted by 25%. What is the sale price?",
+    "一个原价 $120 的包减价 25%。折后价是多少？"
   ],
   "할인액은 120×0.25=$30입니다. 할인 후 가격은 120−30=$90입니다.": [
-    "The discount is 120×0.25=$30. The price after discount is 120−30=$90.",
-    "折扣为120×0.25=30美元。折扣后价格为120−30=$90。"
+    "The discount is 120 × 0.25 = $30, so the sale price is 120 − 30 = $90.",
+    "折扣额为 120 × 0.25 = $30，所以折后价是 120 − 30 = $90。"
   ],
   "할인 후 판매세": [
     "sales tax after discount",
@@ -14828,16 +15088,16 @@ window.GFIELDContentTranslations = {
     "用比例尺求出实际距离"
   ],
   "지도에서 1.5cm가 실제 거리 4km를 나타냅니다. 지도에서 6cm인 두 지점 사이의 실제 거리는 얼마인가요?": [
-    "On the map, 1.5 cm represents a real distance of 4 km. What is the actual distance between two points on the map that is 6 cm?",
-    "在地图上，1.5厘米代表实际距离4公里。地图上两点之间的实际距离是 6 厘米，那么实际距离是多少？"
+    "On a map, 1.5 cm represents an actual distance of 4 km. Two points on the map are 6 cm apart. What is the actual distance between them?",
+    "地图上 1.5 厘米代表实际距离 4 千米。地图上两点相距 6 厘米，实际相距多少千米？"
   ],
   "6cm는 1.5cm의 4배입니다. 실제 거리도 4km의 4배이므로 16km입니다.": [
     "6cm is 4 times as much as 1.5cm. The actual distance is also 4 times 4km, so it is 16km.",
     "6厘米是1.5厘米的4倍。实际距离也是4公里的4倍，所以是16公里。"
   ],
   "팁과 총액": [
-    "Tips and Totals",
-    "提示和总计"
+    "Tip and total cost",
+    "小费与总金额"
   ],
   "$48 식사비에 15% 팁을 더합니다. 팁을 포함한 총액은 얼마인가요?": [
     "$48 meal plus 15% tip. What is the total including tip?",
@@ -14848,20 +15108,20 @@ window.GFIELDContentTranslations = {
     "小费是48×0.15=7.20美元。总计为 48+7.20=55.20 美元。"
   ],
   "백분율 증가": [
-    "percentage increase",
-    "增加百分比"
+    "Percentage increase",
+    "增长百分率"
   ],
   "한 동아리 회원 수가 40명에서 50명으로 늘었습니다. 증가율은 몇 퍼센트인가요?": [
     "The number of club members increased from 40 to 50. What is the percentage increase?",
     "俱乐部会员人数从 40 人增加到 50 人。增加的百分比是多少？"
   ],
   "증가량은 50−40=10명입니다. 처음 수를 기준으로 10/40=0.25이므로 증가율은 25%입니다.": [
-    "The increase is 50−40=10 people. Based on the first number, 10/40=0.25, so the increase is 25%.",
-    "增加的是50−40=10人。根据第一个数字，10/40=0.25，因此增加了 25%。"
+    "The increase is 50 − 40 = 10 members. Dividing by the original number gives 10/40 = 0.25, so the percentage increase is 25%.",
+    "会员增加了 50 − 40 = 10 人。增加的人数除以原来的人数，得到 10/40 = 0.25，所以增长百分率为 25%。"
   ],
   "7.RP.A 비와 비례 관계 단원 모의고사 · 1회": [
-    "7.RP.A Ratio and proportionality unit mock test · 1 time",
-    "7.RP.A比率和比例单位模拟测试·1次"
+    "7.RP.A Ratios and Proportional Relationships · Mock Test 1",
+    "7.RP.A 比与比例关系模拟测验（第1份）"
   ],
   "유리수": [
     "rational number",
@@ -14910,6 +15170,46 @@ window.GFIELDContentTranslations = {
   "지필드 Algebra 1 원본 수업·A4 교재": [
     "Gfield Algebra 1 original lesson·A4 textbook",
     "Gfield代数1原课·A4教材"
+  ],
+  "자료·통계·확률": [
+    "Data, statistics and probability",
+    "数据、统计与概率"
+  ],
+  "표본과 모집단을 구분하고, 자료의 분포를 비교한 뒤 가능한 결과를 세어 확률을 살펴봐요.": [
+    "Distinguish a sample from a population, compare distributions and list possible outcomes to study probability.",
+    "区分样本与总体，比较数据的分布，并列举可能结果来学习概率。"
+  ],
+  "표본으로 모집단을 추정하고, 두 분포의 중심·산포·겹침을 비교할 수 있나요?": [
+    "Can you use a sample to estimate a population total and compare the centres, spread and overlap of two distributions?",
+    "你能用样本估计总体总数，并比较两个分布的中心、离散程度与重叠吗？"
+  ],
+  "표본으로 모집단을 추정하고 두 집단의 분포를 비교해요.": [
+    "Use a sample to estimate a population total and compare the distributions of two groups.",
+    "用样本估计总体总数，并比较两组数据的分布。"
+  ],
+  "7.SP.A–C 자료·통계·확률 워크북": [
+    "7.SP.A–C statistics and probability workbooks",
+    "7.SP.A–C 统计与概率练习册"
+  ],
+  "Digital SAT Math 영역별 연습": [
+    "Practice by Digital SAT Math domain",
+    "数字SAT数学分领域练习"
+  ],
+  "유리수 연산 → 비례 관계 → 식·방정식 → 기하·혼합 문제 → 자료·통계·확률": [
+    "Rational numbers → proportional relationships → expressions and equations → geometry → statistics and probability",
+    "有理数运算 → 正比例关系 → 代数式与方程 → 几何 → 统计与概率"
+  ],
+  "유리수, 비례, 식과 방정식, 기하와 자료·확률을 연결해 보세요. 학교 과목 순서는 실제 수업에 맞춰 확인해요.": [
+    "Connect rational numbers, proportions, expressions and equations, geometry, statistics and probability. Follow your school's course sequence.",
+    "联系有理数、比例、代数式与方程、几何、统计与概率。课程顺序以学校安排为准。"
+  ],
+  "축척·삼각형·단면과 원·각·넓이·부피를 그림과 식으로 연결해요.": [
+    "Use diagrams and equations to study scale, triangles, cross sections, circles, angles, area and volume.",
+    "用图和算式联系比例、三角形、截面、圆、角、面积与体积。"
+  ],
+  "축척과 삼각형 조건, 원·각·넓이·부피의 관계를 그림과 식으로 설명할 수 있나요?": [
+    "Can you explain scale, triangle conditions, circles, angles, area and volume using diagrams and equations?",
+    "你能用图和算式解释比例、三角形的条件、圆、角、面积和体积吗？"
   ],
   "기하·혼합 문제": [
     "Geometry/Mixture Problems",
@@ -15032,12 +15332,12 @@ window.GFIELDContentTranslations = {
     "大学理事会蓝皮书实践"
   ],
   "지필드 Algebra 2 개념 복습 · 현재 과목일 때 선택": [
-    "Gfield Algebra 2 concept review · Select when current subject",
-    "Gfield 代数 2 概念复习·选择当前科目"
+    "Gfield Algebra 2 concept review · Select when this is your current course",
+    "Gfield 代数 2 概念复习·当前修读此课程时选择"
   ],
   "지필드 Geometry 개념 연결 · 현재 과목일 때 선택": [
-    "Connection to GFIELD Geometry concept · Select when it is the current subject",
-    "与 GFIELD几何概念的连接 · 当它是当前主题时选择"
+    "Connect concepts with GFIELD Geometry · Select when this is your current course",
+    "衔接 GFIELD 几何概念·当前修读此课程时选择"
   ],
   "지필드 Algebra 2 개념 복습 · 필요한 단원 선택": [
     "Review of Gfield Algebra 2 concepts · Select necessary units",
@@ -15067,21 +15367,21 @@ window.GFIELDContentTranslations = {
     "Check college/career conditions",
     "检查大学/职业条件"
   ],
-  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. 다른 연도·지역은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the test are different. The 2027 AIME in the United States and Canada applies eligibility criteria such as being 13 years of age or older and AMC 10 100 points or AMC 12 85 points. For other years and regions, please check the MAA information.",
-    "学习 AIME 类型的问题和实际参加考试是不同的。美国和加拿大的2027年AIME适用资格标准，例如年满13岁或AMC 10 100分或AMC 12 85分。其他年份和地区请查看MAA信息。"
+  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. 다른 연도·지역은 MAA 안내를 확인하세요.": [
+    "Studying AIME-type questions and actually taking the test are different. To qualify through the AMC for the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for the full eligibility rules and for other years or regions.",
+    "学习 AIME 类型题目与实际参加考试是两回事。通过 AMC 成绩申请参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求及其他年份或地区的规定，请查看 MAA 指引。"
   ],
   "9학년은 학교마다 수강 과목과 순서가 달라요. 현재 과목과 선수 개념에 맞는 자료를 골라 보세요.": [
-    "9 The subjects and order of classes vary depending on the school. Choose materials that fit the current subject and player concepts.",
-    "9 科目和上课顺序因学校而异。选择适合当前主题和玩家概念的材料。"
+    "In Grade 9, courses and their sequence vary by school. Choose materials that fit the course you are taking and the prerequisite concepts you need.",
+    "九年级的课程及修读顺序因学校而异。请根据当前修读的课程和所需的先修概念选择学习资料。"
   ],
-  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the exam are different. The 2027 AIME in the United States and Canada applies eligibility criteria such as being 13 years of age or older and AMC 10 100 points or AMC 12 85 points. Please check the MAA information for year/region regulations different from USAJMO/USAMO selection.",
-    "学习 AIME 类型的问题和实际参加考试是不同的。美国和加拿大的2027年AIME适用资格标准，例如年满13岁或AMC 10 100分或AMC 12 85分。请检查与 USAJMO/USAMO 选择不同的年份/地区规定的 MAA 信息。"
+  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요.": [
+    "Studying AIME-type questions and actually taking the exam are different. To qualify through the AMC for the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for full eligibility rules, including USAJMO and USAMO selection.",
+    "学习 AIME 类型题目与实际参加考试是两回事。通过 AMC 成绩申请参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求和 USAJMO、USAMO 选拔规定，请查看 MAA 指引。"
   ],
   "11학년은 학교마다 과목 순서가 달라요. 수강 과목과 선수 개념을 먼저 확인한 뒤 선택 자료를 골라요.": [
-    "In 11th grade, the order of subjects varies depending on the school. Check the course subjects and prerequisite concepts first, then select the optional materials.",
-    "在 11 年级，科目顺序因学校而异。首先检查课程主题和先决条件概念，然后选择可选材料。"
+    "In Grade 11, course sequences vary by school. First check your current courses and prerequisite concepts, then choose the materials you need.",
+    "十一年级的课程顺序因学校而异。请先确认当前修读的课程和先修概念，再选择所需的学习资料。"
   ],
   "12학년은 이수 과목·졸업 요건·진로에 맞춰 필요한 자료만 선택해요.": [
     "Grade 12 students select only the materials they need based on their subjects, graduation requirements, and career path.",
@@ -15412,20 +15712,20 @@ window.GFIELDContentTranslations = {
     "按学校科目顺序连接"
   ],
   "11학년의 수학 과목은 학교와 학생의 이수 경로에 따라 달라요. 현재 과목과 선수 개념을 확인한 뒤 함수·모델링·자료·증명을 필요한 범위에서 연결해요.": [
-    "Mathematics subjects in 11th grade vary depending on the school and student’s path to completion. After checking the current subject and prerequisite concepts, we connect functions, modeling, data, and proof to the necessary extent.",
-    "11 年级的数学科目因学校和学生的完成路径而异。在检查了当前主题和先决条件概念后，我们将函数、建模、数据和证明连接到必要的程度。"
+    "The mathematics courses taken in Grade 11 vary by school and by each student’s completed coursework. After checking the current course and prerequisite concepts, connect functions, modeling, data, and proof as needed.",
+    "十一年级所修的数学课程因学校及学生已完成的课程而异。确认当前课程和先修概念后，再按需衔接函数、建模、数据与证明。"
   ],
   "현재 수강 과목 확인 → 함수·모델·자료 연결 → 선택 심화": [
     "Check currently enrolled courses → Connect functions, models, and data → Advanced selection",
     "查看当前注册的课程 → 连接函数、模型和数据 → 高级选择"
   ],
   "과목과 선수 개념 확인": [
-    "Check subjects and player concepts",
-    "检查主题和玩家概念"
+    "Check courses and prerequisite concepts",
+    "确认课程与先修概念"
   ],
   "지필드 모의고사 결과로 현재 과목의 핵심 개념과 선수 내용을 살펴봐요.": [
-    "Let’s take a look at the core concepts and content of the current subject with the results of the GFIELD mock test.",
-    "我们通过G场模拟测试的结果来了解一下当前科目的核心概念和内容。"
+    "Use the GFIELD mock-test results to review the core concepts and prerequisite knowledge for the current course.",
+    "根据 GFIELD 模拟测试结果，复习当前课程的核心概念和先修知识。"
   ],
   "표현을 오가며 설명": [
     "Explanation by going back and forth between expressions",
@@ -15468,8 +15768,8 @@ window.GFIELDContentTranslations = {
     "当前课程概念总结"
   ],
   "지필드 모의고사 결과로 이미 익힌 내용과 더 살펴볼 선수 개념을 정리해요.": [
-    "Based on the results of the GFIELD mock test, we will summarize what you have already learned and what player concepts you will explore further.",
-    "根据GFIELD模拟测试的结果，我们将总结您已经学到的内容以及您将进一步探索的球员概念。"
+    "Based on the GFIELD mock-test results, we will summarize what you have already learned and which prerequisite concepts to review further.",
+    "根据 GFIELD 模拟测试结果，整理已经学过的内容以及还需要进一步复习的先修概念。"
   ],
   "실제 문제에 적용": [
     "Apply to real-world problems",
@@ -15748,8 +16048,8 @@ window.GFIELDContentTranslations = {
     "从代数和几何到 AIME 和 SAT 选择"
   ],
   "가속 학습 예시예요. 학교 Geometry는 정규 진도에서 이어가고, 고급 대수 주제는 선수 개념과 준비도에 맞춰 선택 심화해요. 과목 선행이나 AIME 진출을 보장하지 않아요.": [
-    "This is an example of accelerated learning. School Geometry continues at a regular pace, and advanced algebra topics are selected and advanced according to player concepts and readiness. It does not guarantee that you will advance in the subject or advance to AIME.",
-    "这是加速学习的一个例子。学校几何继续按常规节奏进行，高级代数主题根据玩家的概念和准备情况进行选择和推进。它不保证您将在该科目中取得进步或进入 AIME。"
+    "This is an example of accelerated learning. School Geometry continues at a regular pace, while advanced algebra topics are selected and paced according to prerequisite concepts and readiness. It does not guarantee advancement in a school course or qualification for AIME.",
+    "这是加速学习的一个示例。学校几何课程仍按常规进度进行；高级代数内容则根据先修概念和准备情况选择并安排进度。这不保证学生能在学校课程中超前学习，也不保证取得 AIME 参赛资格。"
   ],
   "대수 개념과 문제 해결": [
     "Algebra Concepts and Problem Solving",
@@ -15804,12 +16104,12 @@ window.GFIELDContentTranslations = {
     "代数2·检查几何并使用初级微积分"
   ],
   "9학년의 과목 구성과 순서는 학교마다 달라요. 실제 수강 과목과 선수 개념을 확인한 뒤 필요한 연결을 골라요.": [
-    "9 The composition and order of subjects for each grade varies from school to school. After checking the actual course subjects and prerequisite concepts, select the necessary connection.",
-    "9 每个年级的科目构成和顺序因学校而异。检查实际课程主题和先决条件概念后，选择必要的连接。"
+    "In Grade 9, course offerings and sequence vary by school. Check the courses you are actually taking and their prerequisite concepts, then choose the connections you need.",
+    "九年级的课程设置和修读顺序因学校而异。请先确认实际修读的课程及其先修概念，再选择所需的衔接内容。"
   ],
   "현재 과목과 핵심 개념 확인": [
-    "Check current subjects and key concepts",
-    "检查当前主题和关键概念"
+    "Check current courses and key concepts",
+    "确认当前课程和核心概念"
   ],
   "함수·다항식·방정식 중 현재 수업에서 다루는 내용을 확인하고 필요한 부분을 보완해요.": [
     "Check the content covered in the current class among functions, polynomials, and equations and supplement the necessary parts.",
@@ -15848,12 +16148,12 @@ window.GFIELDContentTranslations = {
     "检查您对下一科目的准备情况"
   ],
   "함수·삼각비의 기초를 살펴보고 다음 과목의 선수 개념을 교사와 확인해요.": [
-    "Let's look at the basics of functions and trigonometric ratios and check the prerequisite concepts for the next subject with the teacher.",
-    "让我们看一下函数和三角比的基础知识，并与老师一起检查下一科目的必备概念。"
+    "Review the basics of functions and trigonometric ratios, then ask your teacher about prerequisite concepts for the next course.",
+    "复习函数和三角比的基础知识，再向老师确认下一门课程的先修概念。"
   ],
   "학교 과목 계획 · 선수 개념 복습": [
-    "School subject planning and player concept review",
-    "学校科目规划和球员概念审查"
+    "School course planning and prerequisite concept review",
+    "学校课程规划与先修概念复习"
   ],
   "Pre-Calculus에서 증명·시험 선택까지": [
     "From Pre-Calculus to certification and exam selection",
@@ -15924,8 +16224,8 @@ window.GFIELDContentTranslations = {
     "检查当前概念和下一主题"
   ],
   "지필드 모의고사 결과로 필요한 선수 개념을 살펴보고, 학교 과목 안내에서 다음 선택지를 확인해요.": [
-    "Take a look at the necessary athlete concepts based on the Gfield mock test results, and check the following options in the school subject guide.",
-    "根据 Gfield 模拟测试结果查看必要的运动员概念，并检查学校科目指南中的以下选项。"
+    "Review the prerequisite concepts indicated by the GFIELD mock-test results, then check the next course options in your school’s course guide.",
+    "根据 GFIELD 模拟测试结果复习所需的先修概念，再查看学校课程指南中的后续课程选项。"
   ],
   "학교 course catalog · 지필드 모의고사 · 현재 수업 자료": [
     "School course catalog · Gfield mock test · Current class materials",
@@ -15936,8 +16236,8 @@ window.GFIELDContentTranslations = {
     "函数/表达式连接"
   ],
   "현재 과목의 함수를 식·그래프·표로 나타내고 표현 사이의 관계를 설명해요.": [
-    "Express the function of the current subject in equations, graphs, and tables and explain the relationships between expressions.",
-    "用方程、图表和表格表达当前主题的功能，并解释表达式之间的关系。"
+    "Represent the functions studied in your current course with equations, graphs, and tables, and explain how the representations are related.",
+    "用方程、图像和表格表示当前课程学习的函数，并说明这些表示方式之间的联系。"
   ],
   "현재 과목 교재 · 함수와 그래프 복습": [
     "Current subject textbook · Review of functions and graphs",
@@ -17200,8 +17500,8 @@ window.GFIELDContentTranslations = {
     "G·MAP·寄宿学校数学学习路线"
   ],
   "경시 문제 복습 | G·MAP": [
-    "Review of minor problems | G·MAP",
-    "小问题回顾 | G·MAP"
+    "Contest paper review | G·MAP",
+    "竞赛试卷复习 | G·MAP"
   ],
   "G·MAP 홈": [
     "G·MAP Home",
@@ -17212,8 +17512,8 @@ window.GFIELDContentTranslations = {
     "年级图"
   ],
   "경시 문제 복습": [
-    "Review of minor problems",
-    "小问题回顾"
+    "Contest paper review",
+    "竞赛试卷复习"
   ],
   "경시 · 원본 기출 분석": [
     "Analysis of past examinations/original exams",
@@ -17240,8 +17540,8 @@ window.GFIELDContentTranslations = {
     "选择比赛、年份、试卷，然后打印已经发布的原题试卷。完成测试后，输入您选择的答案和解决方案结果。"
   ],
   "연도별 원본 기출": [
-    "Original past papers by year",
-    "往年原始论文"
+    "Past contest papers",
+    "历年竞赛试卷"
   ],
   "회차를 고르면 실제 시험지 PDF, 정답표, 전문 풀이와 문항별 풀이를 각각 열 수 있어요.": [
     "When you select an episode, you can open the PDF of the actual test paper, answer table, full text solution, and solution for each question.",
@@ -17252,16 +17552,16 @@ window.GFIELDContentTranslations = {
     "试卷"
   ],
   "선택한 회차 자료": [
-    "Selected episode material",
-    "精选剧集素材"
+    "Selected paper",
+    "已选试卷"
   ],
   "시험지 PDF 인쇄 ↗": [
     "Print test paper PDF ↗",
     "打印试卷 PDF ↗"
   ],
   "정답표 ↗": [
-    "Answer table ↗",
-    "答案表 ↗"
+    "Answer key ↗",
+    "答案 ↗"
   ],
   "전문 풀이 ↗": [
     "Professional explanation ↗",
@@ -17303,13 +17603,13 @@ window.GFIELDContentTranslations = {
     "Enter only the national percentile for the grade listed on the Math Kangaroo official report card.",
     "仅输入袋鼠数学官方成绩单上所列成绩的全国百分位数。"
   ],
-  "채점한 AIME 문제나 개인 연습 세트를 다시 보는 용도예요. 이 결과는 AIME 초대·응시 자격·선발을 판단하지 않습니다.": [
-    "It is used to review graded AIME problems or personal practice sets. These results do not determine AIME invitation, eligibility, or selection.",
-    "它用于复习评分的 AIME 问题或个人练习集。这些结果并不决定 AIME 的邀请、资格或选择。"
+  "기출 타이머는 한 번에 180분입니다. 미국·캐나다의 2027 AIME는 90분씩 두 구간으로 나뉘며, 1구간 8문항과 2구간 7문항을 풉니다.": [
+    "Past papers use a single 180-minute timer. In the U.S. and Canada, the 2027 AIME has two 90-minute sections, with 8 questions in section 1 and 7 in section 2.",
+    "历年试卷的计时为一次 180 分钟。美国和加拿大的 2027 年 AIME 分为两个 90 分钟的部分，第 1 部分有 8 题，第 2 部分有 7 题。"
   ],
-  "MAA 공식 형식·해당 연도 안내 ↗": [
-    "MAA official format/year information ↗",
-    "MAA 官方格式/年份信息 ↗"
+  "MAA 시험 안내 ↗": [
+    "MAA exam guide ↗",
+    "MAA 考试指南 ↗"
   ],
   "Math Kangaroo는 순위와 백분위를 학년별로 계산해요.": [
     "Math Kangaroo calculates ranks and percentiles by grade.",
@@ -17395,13 +17695,29 @@ window.GFIELDContentTranslations = {
     "Past AMC 8 All Candidate Award Baselines",
     "过去的 AMC 8 所有候选者奖项基线"
   ],
+  "AMC 8 수상 기준 비교": [
+    "AMC 8 award criteria comparison",
+    "AMC 8 奖项标准对照"
+  ],
   "과거 MAA 전국 응시자 표의 Honor Roll·Distinguished Honor Roll 최저점이에요. 선택 학년의 등급이나 이번 답안의 공식 수상 여부를 판정하지 않습니다. 2021년 대회는 없어 기준선이 없습니다. 출처는 과거 MAA 보고서 통계의 2차 정리입니다.": [
     "This is the lowest score on the Honor Roll/Distinguished Honor Roll in the past MAA national test taker table. We will not determine your chosen grade level or whether this answer will receive an official award.  There is no competition in 2021 so there is no baseline. The source is the 2 difference summary of past MAA report statistics.",
     "这是历届 MAA 全国考生排行榜中荣誉榜/杰出荣誉榜的最低分。我们不会决定您选择的年级或该答案是否会获得官方奖项。 2021 中没有竞争，因此没有基线。来源为以往MAA报告统计的 2 差异汇总。"
   ],
+  "Honor Roll·Distinguished Honor Roll 점수는 해당 연도 전체 응시자 기준선입니다. Certificate of Achievement 기준은 6학년 이하 15점 이상이며, 만점은 25점입니다. 연습 결과 비교이며 실제 수상 여부를 판정하지 않습니다.": [
+    "Honor Roll and Distinguished Honor Roll scores are cutoffs for all participants in that year. The Certificate of Achievement criterion is a score of at least 15 for Grade 6 and below, and a perfect score is 25. This compares practice results and does not determine an official award.",
+    "Honor Roll 和 Distinguished Honor Roll 分数是该年度全体参赛者的分数线。Certificate of Achievement 的条件为六年级及以下且得分至少为15分，满分为25分。这是练习成绩对照，不代表官方获奖结果。"
+  ],
   "연도별 컷 원자료 표 ↗": [
     "Cut raw data table by year ↗",
     "按年份剪切原始数据表 ↗"
+  ],
+  "연도별 컷 자료 ↗": [
+    "Award cutoffs by year ↗",
+    "历年获奖分数线 ↗"
+  ],
+  "MAA Certificate of Achievement 보기 ↗": [
+    "View the MAA Certificate of Achievement ↗",
+    "查看 MAA Certificate of Achievement ↗"
   ],
   "AIME 관련 점수 기준": [
     "AIME-related score criteria",
@@ -17440,16 +17756,16 @@ window.GFIELDContentTranslations = {
     "比较相同分数/报告成绩组"
   ],
   "기록 학년 그룹": [
-    "record grade group",
-    "记录成绩组"
+    "Grade",
+    "年级"
   ],
   "점수보다 낮은 응시자": [
     "Candidates with scores lower than",
     "分数低于以下的考生"
   ],
   "학년 표본": [
-    "grade specimen",
-    "年级标本"
+    "Students",
+    "考生人数"
   ],
   "점수보다 낮은 응시자 비율을 공개 분포에서 계산했습니다. 공식 percentile이나 현재 기준·실력 등급은 아닙니다. 원자료가 학년을 묶어 보고하면 그 묶음 그대로 표시합니다.": [
     "The proportion of test takers with a score lower than that was calculated from the public distribution. It is not an official percentile or current standard/skill level. If the raw data is reported by grouping grades, those groups are displayed as is.",
@@ -17464,12 +17780,12 @@ window.GFIELDContentTranslations = {
     "报告说明 ↗"
   ],
   "AMC 과거 학년별 평균": [
-    "AMC Past Grade Level Average",
-    "AMC过去年级平均水平"
+    "Historical AMC grade averages",
+    "AMC 历届各年级平均分"
   ],
   "같은 회차 · 학년별 평균": [
-    "Average for the same episode and grade",
-    "同一剧集和年级的平均值"
+    "Grade averages for this paper",
+    "本套试卷各年级平均分"
   ],
   "평균 점수": [
     "average score",
@@ -17495,9 +17811,33 @@ window.GFIELDContentTranslations = {
     "Cumulative percentage printed in table",
     "表格中打印的累计百分比"
   ],
-  "MAA 점수·학년 백분위 차트의 표시값입니다. “Location: Overall”의 지리적 범위는 공개돼 있지 않아요. 위 표본 수는 차트에 학년별로 실린 점수 인원을 합산한 값이며 별도 총원 표기는 아닙니다. 각 경계는 가장 낮은 표시 점수 중 표의 누적 백분율이 목표 누적 백분위에 도달한 점수예요. 이 과거 표본 비교는 공식 개인 백분위, 현재 실력 등급, 수상·진출 판정이 아닙니다.": [
-    "This is the displayed value of the MAA score/grade percentile chart. The geographic scope of “Location: Overall” is not disclosed. The sample number above is the sum of the number of scores listed by grade in the chart and is not a separate total number. Each boundary is the cumulative percentage of the lowest displayed scores in the table that reached the target cumulative percentile. This historical sample comparison is not an official individual percentile, current skill level, or award or advancement decision.",
-    "这是 MAA 分数/年级百分位数图表的显示值。 “位置：总体”的地理范围并未披露。上面的样本数是图表中按年级列出的分数数的总和，而不是单独的总数。每个边界是表中显​​示的最低分数达到目标累积百分位的累积百分比。此历史样本比较不是官方的个人百分位数、当前技能水平或奖励或晋升决定。"
+  "MAA 자료에 기록된 해당 회차·학년의 점수 분포입니다. 지역 범위는 명시돼 있지 않아요. 각 경계는 누적 비율이 해당 백분위에 처음 도달하는 점수입니다.": [
+    "This MAA report records the scores for the same paper and grade. It does not specify the geographic area. Each cutoff is the first score at which the cumulative share reaches that percentile.",
+    "美国数学协会的这份报告记录了同一场次、同一年级的成绩。报告未注明地理范围。累计比例首次达到相应百分位时的分数，就是该百分位的分数线。"
+  ],
+  "__GFIELD_0__ · __GFIELD_1__학년 · __GFIELD_2__점 이상 기록 __GFIELD_3__명 · 입력 점수 __GFIELD_4__/150점": [
+    "__GFIELD_0__ · Grade __GFIELD_1__ · __GFIELD_3__ scored __GFIELD_2__ or higher · Your score __GFIELD_4__/150",
+    "__GFIELD_0__ · __GFIELD_1__ 年级 · __GFIELD_2__ 分及以上共记录 __GFIELD_3__ 人 · 你的分数 __GFIELD_4__/150"
+  ],
+  "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25점 · 12점 이상 기록 __GFIELD_2__명": [
+    "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25 · __GFIELD_2__ recorded at 12 or higher",
+    "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25 分 · 12 分及以上共记录 __GFIELD_2__ 人"
+  ],
+  "이 학년 그룹에서 내 점수보다 높은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명": [
+    "In this grade group · __GFIELD_0__ above your score · __GFIELD_1__ at your score",
+    "此年级组 · __GFIELD_0__ 人分数较高 · __GFIELD_1__ 人与你同分"
+  ],
+  "보존된 MAA 학년별 점수표는 12점부터 확인할 수 있어요.": [
+    "The archived MAA grade table covers scores of 12 or higher.",
+    "美国数学协会的年级存档表收录 12 分及以上的成绩。"
+  ],
+  "같은 학년에서 내 점수보다 높은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명": [
+    "In your grade · __GFIELD_0__ above your score · __GFIELD_1__ at your score",
+    "同年级 · __GFIELD_0__ 人分数较高 · __GFIELD_1__ 人与你同分"
+  ],
+  "같은 학년에서 내 점수보다 낮은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명 · 높은 점수 __GFIELD_2__명": [
+    "In your grade · __GFIELD_0__ below your score · __GFIELD_1__ at your score · __GFIELD_2__ above your score",
+    "同年级 · __GFIELD_0__ 人分数较低 · __GFIELD_1__ 人与你同分 · __GFIELD_2__ 人分数较高"
   ],
   "MAA 차트 재게시 원문 ↗": [
     "MAA chart repost original text ↗",
@@ -17550,6 +17890,26 @@ window.GFIELDContentTranslations = {
   "직접 표시한 오답과 미응답입니다.": [
     "These are the questions you marked wrong or left blank.",
     "这些是您标记为答错或未作答的题目。"
+  ],
+  "문항별 풀이와 유사문제를 확인하세요.": [
+    "Open a worked solution and try its similar problem.",
+    "查看每道题的解答，并做一道同类题。"
+  ],
+  "준비된 문항은 유사문제나 개념 연습으로 이어집니다.": [
+    "Where available, try a similar problem or practise the concept.",
+    "部分题目备有同类题或概念练习。"
+  ],
+  "유사문제가 있는 문항은 이어서 풀 수 있어요.": [
+    "Try the similar problems where available.",
+    "部分题目备有同类题，可以接着练习。"
+  ],
+  "각 문항의 풀이와 연결된 개념 연습을 확인하세요.": [
+    "Open the solution and practise the related concept.",
+    "查看每道题的解答，再做相关的概念练习。"
+  ],
+  "개념 연습이 연결된 문항에서 이어서 풀 수 있어요.": [
+    "Try the concept practice where available.",
+    "部分题目备有概念练习，可以接着练习。"
   ],
   "각 문항의 원본 개념·힌트·해설을 확인하세요.": [
     "Check the original concept, hint, and explanation of each question.",
@@ -17704,8 +18064,8 @@ window.GFIELDContentTranslations = {
     "返回年级图 →"
   ],
   "G·MAP · 경시 문제 복습": [
-    "Review of G·MAP·Evaluation questions",
-    "G·MAP·评测题回顾"
+    "G·MAP · Contest paper review",
+    "G·MAP · 竞赛试卷复习"
   ],
   "경시 문제 유형 · G·MAP": [
     "Minority Problem Type · G · MAP",
@@ -18216,12 +18576,12 @@ window.GFIELDContentTranslations = {
     "按照您想要的顺序解决并选择答案。"
   ],
   "남은 시간": [
-    "time remaining",
+    "Time remaining",
     "剩余时间"
   ],
   "답을 고르지 않은 문항은 미응답으로 제출됩니다.": [
-    "Questions for which you do not select an answer will be submitted as unresponsive.",
-    "您未选择答案的问题将被视为无响应而提交。"
+    "Unanswered questions will be left blank.",
+    "未作答的题目将按空白提交。"
   ],
   "답안 제출": [
     "Submit your answer",
@@ -18379,6 +18739,18 @@ window.GFIELDContentTranslations = {
     "View official study scope ↗",
     "查看官方研究范围↗"
   ],
+  "제한 시간 사용": [
+    "Use the time limit",
+    "启用答题时限"
+  ],
+  "문항별 답은 이 탭에서 이어 풀 수 있어요. 제출한 결과 요약은 이 기기에 저장돼요. 이름이나 외부 성적을 입력하지 않아요.": [
+    "You can resume with your answers in this tab. After you submit, the result summary stays on this device. You do not need to enter your name or school grades.",
+    "你可以在此标签页继续答题。提交后的成绩摘要保存在此设备上。无需填写姓名或学校成绩。"
+  ],
+  "답안을 저장할 수 없어요. 제출할 때까지 이 화면을 열어 두세요.": [
+    "Your answers couldn’t be saved here. Keep this page open until you submit.",
+    "此标签页无法保存答案。请保持页面打开，直到提交。"
+  ],
   "14문항을 40분 동안 풀어요. 답을 고친 뒤 제출할 수 있고, 제출 전에는 정답과 풀이가 보이지 않습니다. 이름이나 외부 성적을 입력하지 않아요. 결과 요약은 이 기기에만 저장됩니다.": [
     "Solve 14 questions in 40 minutes. You can edit your answer and then submit it, but the correct answer and solution will not be visible until you submit it. I do not enter my name or external grades. Results summaries are stored only on this device.",
     "40 分钟内解决 14 个问题。您可以编辑答案然后提交，但只有在提交后才能看到正确的答案和解决方案。我不输入我的名字或外部成绩。结果摘要仅存储在此设备上。"
@@ -18518,6 +18890,22 @@ window.GFIELDContentTranslations = {
   "점수 분포와 등급 구간": [
     "Score distribution and performance bands",
     "分数分布与表现区间"
+  ],
+  "점수와 응시자 비교": [
+    "Your score and the cohort",
+    "你的分数与同场成绩"
+  ],
+  "같은 회차 비교": [
+    "Same-paper comparison",
+    "同场成绩比较"
+  ],
+  "점수별 인원 보기": [
+    "View counts by score",
+    "查看各分数的人数"
+  ],
+  "성적 자료 보기": [
+    "View archived results",
+    "查看成绩存档"
   ],
   "이번 시험 점수": [
     "Score on this paper",
@@ -18815,6 +19203,18 @@ window.GFIELDContentTranslations = {
     "Distribution cutoffs are not available for this paper yet.",
     "此场次暂无分布分数线资料。"
   ],
+  "이 시험지 열기": ["Open this paper", "打开本场试卷"],
+  "공개 기준 구간": ["Published score band", "已公布的分数区间"],
+  "기준점 출처": ["Score band source", "分数线出处"],
+  "인원 자료 출처": ["Contestant count source", "人数资料出处"],
+  "성적 자료 출처": ["Score summary source", "成绩摘要出处"],
+  "낮은 점수 __GFIELD_0__명": ["__GFIELD_0__ below your score", "__GFIELD_0__ 人分数较低"],
+  "동점 __GFIELD_0__명": ["__GFIELD_0__ at your score", "__GFIELD_0__ 人与你同分"],
+  "높은 점수 __GFIELD_0__명": ["__GFIELD_0__ above your score", "__GFIELD_0__ 人分数较高"],
+  "자료에서 내 점수의 인원은 확인되지 않아요.": ["This source does not identify the count at your score.", "资料未注明你所得分数的人数。"],
+  "이 자료에서 0점 인원은 확인되지 않아요.": ["The number of candidates who scored 0 is not available in this source.", "这份资料未确认 0 分人数。"],
+  "보존 성적 요약": ["Archived score summary", "存档成绩摘要"],
+  "중앙값 __GFIELD_0__": ["Median __GFIELD_0__", "中位数 __GFIELD_0__"],
   "이번 점수 __GFIELD_0__ / __GFIELD_1__": [
     "Score on this paper: __GFIELD_0__ / __GFIELD_1__",
     "本场次分数：__GFIELD_0__ / __GFIELD_1__"
@@ -18954,6 +19354,22 @@ window.GFIELDContentTranslations = {
   "시험지 펼쳐보기": [
     "Open paper",
     "打开试卷"
+  ],
+  "공식 시험지 열기 ↗": [
+    "Open official paper ↗",
+    "打开官方试卷 ↗"
+  ],
+  "화면용 시험지 보기": [
+    "Read on this page",
+    "在此页阅读"
+  ],
+  "새 탭에서 시험지를 보고 이곳에 답을 입력하세요.": [
+    "Read the paper in the new tab and enter your answers here.",
+    "请在新标签页阅读试卷，并在此处填写答案。"
+  ],
+  "화면용 시험지에는 일부 그림이 빠져 있어요.": [
+    "Some figures are missing from this preview.",
+    "此预览缺少部分图形。"
   ],
   "시험지를 펼치면 이곳에서 읽을 수 있어요.": [
     "Open the paper to read it here.",
@@ -19128,6 +19544,11 @@ window.GFIELDContentTranslations = {
     "MAA 正式参赛者样本"
   ],
   "AMC · AIME 기출": ["AMC · AIME past papers", "AMC · AIME 历年试题"],
+  "AMC 8 기출": ["AMC 8 past papers", "AMC 8 历年试题"],
+  "AMC 10 기출": ["AMC 10 past papers", "AMC 10 历年试题"],
+  "AMC 12 기출": ["AMC 12 past papers", "AMC 12 历年试题"],
+  "AIME 기출": ["AIME past papers", "AIME 历年试题"],
+  "풀이 기록 설정": ["Practice record settings", "练习记录设置"],
   "대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.": ["Choose a contest and paper, then solve it and enter your answers.", "选择竞赛与场次，解题后输入答案。"],
   "학년별 비교": ["Compare by grade", "按年级比较"],
   "풀이 날짜": ["Practice date", "练习日期"],
@@ -19183,5 +19604,65 @@ window.GFIELDContentTranslations = {
   "동류항의 정리": [
   "Collecting like terms",
   "合并同类项"
-]
+],
+  "표의 행으로 순서쌍 나타내기": ["Representing ordered pairs with a table row", "用表格行表示有序数对"],
+  "7.SP.C.8a 확률과 결과의 목록": ["7.SP.C.8a Probability and Sample Spaces", "7.SP.C.8a 概率与样本空间"],
+  "7.SP.C.8b 확률과 결과의 목록": ["7.SP.C.8b Probability and Sample Spaces", "7.SP.C.8b 概率与样本空间"],
+  "지필드 자체 단원 모의고사": ["GFIELD unit mock exam", "GFIELD 单元模拟测验"],
+  "8문항 · 20분. 확률과 순서쌍으로 가능한 결과를 나타내요.": ["8 questions · 20 minutes. Represent possible outcomes with probability and ordered pairs.", "8题 · 20分钟。用概率和有序数对表示可能结果。"],
+  "이 점수는 이 8문항의 응답을 보여 줍니다. 7.SP.C 전체 숙달을 판정하지 않습니다.": ["This score describes responses to these 8 items; it does not establish mastery of all 7.SP.C.", "此分数仅反映这8道题的作答情况，不代表已掌握全部7.SP.C内容。"],
+  "문항 복습": ["Review questions", "复习试题"],
+  "관련 연습 풀기": ["Open related practice", "打开相关练习"],
+  "확률과 결과의 목록 모의고사 · 1회": ["7.SP.C Probability and Sample Spaces Mock Exam · 1", "7.SP.C 概率与样本空间模拟测验 · 第1次"],
+  "모의고사 시작": ["Start mock exam", "开始模拟测验"],
+  "답안 제출": ["Submit answers", "提交答案"],
+  "언어": ["Study language", "学习语言"],
+  "같은 가능성의 결과 세기": ["Counting equally likely outcomes", "数等可能的结果"],
+  "각 색상의 개수로 확률 구하기": ["Using counts of each colour", "按颜色数量求概率"],
+  "불가능한 결과의 확률": ["Probability of an impossible outcome", "不可能结果的概率"],
+  "여사건을 이용한 확률": ["Using the complement", "利用对立事件求概率"],
+  "두 주사위 합의 순서쌍": ["Ordered pairs for a dice sum", "用有序数对求骰子点数和"],
+  "여사건으로 ‘한 번 이상’ 세기": ["A complement for ‘at least once’", "用对立事件计算“至少一次”"],
+  "해당 연도 공식 배점으로 계산합니다.": ["Scored using that year’s published rules.", "按该年份公布的计分规则计算。"],
+  "LIVE by Po-Shen Loh · 공개 답안 페이지": ["LIVE by Po-Shen Loh · public answer page", "LIVE by Po-Shen Loh · 公开答案页面"],
+  "이후 답안 상태를 직접 수정": ["Answer status edited by hand afterward", "之后手动修改了答案状态"],
+  "3문제 미만": ["Fewer than 3 questions", "少于 3 道题"],
+  "비교 보류": ["Comparison on hold", "暂不比较"],
+  "2021년 2월 시험의 MAA 전체 응시자 보고서입니다.": ["This is the MAA report for all participants in the February 2021 contest.", "这是 MAA 针对 2021 年 2 月考试全体参赛者的报告。"],
+  "응시자는 원본 표의 __GFIELD_0__명입니다.": ["The source table lists __GFIELD_0__ participants.", "原表列出的参赛者为 __GFIELD_0__ 人。"],
+  "수상 기준은 기존 교차 확인 값을 유지했습니다.": ["The award cutoffs keep the values that were cross-checked earlier.", "奖项分数线沿用此前交叉核对过的数值。"],
+  "수상 기준은 기존 교차 확인 값을 유지했으며, 이미지 표의 AIME 기준은 별도 진출선으로 표시합니다.": ["The award cutoffs keep the values that were cross-checked earlier, and the AIME line in the image table is shown separately as the qualifying cutoff.", "奖项分数线沿用此前交叉核对过的数值；图片表格中的 AIME 分数线单独作为晋级线显示。"],
+  "이미지 표의 AIME 기준은 별도 진출선으로 표시합니다.": ["The AIME line in the image table is shown separately as the qualifying cutoff.", "图片表格中的 AIME 分数线单独作为晋级线显示。"],
+  "보고서에 지역 범위가 명시되어 있지 않습니다.": ["The report does not state a regional scope.", "报告中没有注明地区范围。"],
+  "2021년 봄 MAA 점수보고서": ["2021 spring MAA score report", "2021 年春季 MAA 成绩报告"],
+  "표시한 풀이 문항 중 정답 비율이 가장 낮게 나온 영역은 __GFIELD_0__입니다. 적은 문항의 관찰이므로 학습 수준을 판정하지 않아요.": ["Among the questions you marked as worked, the areas with the lowest share of correct answers are __GFIELD_0__. This is an observation from few questions, so it does not judge your learning level.", "在你标记为已作答的题目中，正确率最低的领域是 __GFIELD_0__。这只是基于少量题目的观察，并不判定学习水平。"],
+  "자동 영역 제안": ["Suggested topic", "自动区域建议"],
+  "교사 검토 필요": ["Teacher review required", "需要教师审核"],
+  "2025 AMC 12A 25번은 무효 문항입니다.": ["Question 25 of the 2025 AMC 12A is a voided question.", "2025 AMC 12A 第 25 题为无效题。"],
+  "공식 점수에는 답과 관계없이 6점을 반영합니다.": ["The official score counts 6 points regardless of the answer.", "无论作答如何，官方成绩都按 6 分计算。"],
+  "풀이 기록은 학습용으로 따로 확인하세요.": ["Check your solution record separately for study purposes.", "解题记录请另行查看，仅供学习使用。"],
+  "무효 __GFIELD_0__문항은 분석에서 제외했습니다.": ["Voided questions excluded from the analysis: __GFIELD_0__.", "已将 __GFIELD_0__ 道无效题排除在分析之外。"],
+  "대회 응답 집단 __GFIELD_0__명": ["Contest response group of __GFIELD_0__ participants", "竞赛应答组，共 __GFIELD_0__ 人"],
+  "미국·캐나다 참가자 __GFIELD_0__명": ["__GFIELD_0__ participants from the U.S. and Canada", "来自美国和加拿大的 __GFIELD_0__ 名参赛者"],
+  "2019 AMC __GFIELD_0__ 점수보고서 사본 ↗": ["2019 AMC __GFIELD_0__ score report copy ↗", "2019 AMC __GFIELD_0__ 成绩报告副本 ↗"],
+  "MAA AMC __GFIELD_0__ 전체 점수 보고서 ↗": ["MAA AMC __GFIELD_0__ full score report ↗", "MAA AMC __GFIELD_0__ 全体成绩报告 ↗"],
+  "MAA 형식의 2019 AMC __GFIELD_0__ Contest Score Report 사본에서 전체 응시자 점수 경계, 평균, 표준편차, 응시 인원, 학교 수를 옮겼습니다.": ["The score cutoffs, mean, standard deviation, number of participants and number of schools for all participants were copied from a copy of the MAA-format 2019 AMC __GFIELD_0__ Contest Score Report.", "已从 MAA 格式的 2019 AMC __GFIELD_0__ Contest Score Report 副本中转录全体参赛者的分数界限、平均分、标准差、参赛人数和学校数。"],
+  "파일은 mathcontest.org 재게시본이며 학년별 점수 분포는 없습니다.": ["The file is a repost from mathcontest.org and has no score distribution by grade.", "该文件是 mathcontest.org 的转载版本，没有按年级划分的分数分布。"],
+  "같은 시험 전체 응시자 참고값이지 Grade 7 규준이나 개인 백분위가 아닙니다.": ["These are reference values for all participants in the same contest, not a Grade 7 norm or a personal percentile.", "这是同一场考试全体参赛者的参考值，并不是 7 年级常模，也不是个人百分位。"],
+  "MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ 이미지(Data as of __GFIELD_2__)를 TestDaily 재게시본에서 확인했습니다.": ["We checked the image of the MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ (Data as of __GFIELD_2__) in the TestDaily repost.", "已在 TestDaily 转载版本中核对 MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ 的图片（Data as of __GFIELD_2__）。"],
+  "MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ 이미지(Data as of __GFIELD_2__)를 Sohu 재게시본에서 Apple Vision OCR과 이미지 육안 확인으로 전사했습니다.": ["We transcribed the image of the MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ (Data as of __GFIELD_2__) from the Sohu repost using Apple Vision OCR and a visual check of the image.", "已从搜狐（Sohu）转载版本中，通过 Apple Vision OCR 和人工目视核对，转录了 MAA Contest Score Report - __GFIELD_0__ __GFIELD_1__ 的图片（Data as of __GFIELD_2__）。"],
+  "보고서는 103.5점을 Top 2.5% 칸에 인쇄했지만, 2020 컷오프 공지에서는 이 점수를 AIME 진출선으로 별도 규정했습니다.": ["The report prints 103.5 in the Top 2.5% box, but the 2020 cutoff announcement separately defines this score as the AIME qualifying line.", "报告在 Top 2.5% 一栏印的是 103.5 分，但 2020 年分数线公告将这一分数单独规定为 AIME 晋级线。"],
+  "상위 2.5% 기준으로 비교하지 않고 AIME 진출선으로만 표시합니다.": ["It is not used as the top 2.5% comparison and is shown only as the AIME qualifying line.", "不将其作为前 2.5% 的比较标准，只显示为 AIME 晋级线。"],
+  "평균·표준편차·응시자·학교·만점자 수도 옮겼으며, 전체 회차 자료입니다.": ["The mean, standard deviation, and the numbers of participants, schools and perfect scores were also copied; this is data for the whole contest.", "平均分、标准差，以及参赛者、学校和满分人数也已转录；这是整场考试的全体数据。"],
+  "이미지에 지역 범위가 표시되지 않아 학년별 규준으로 해석하지 않습니다.": ["The image does not show a regional scope, so it is not read as a norm by grade.", "图片未标明地区范围，因此不将其解读为按年级划分的常模。"],
+  "보고서의 Top 2.5% 칸 102점은 AIME 진출선으로 발표되어 상위 2.5% 비교에는 쓰지 않습니다.": ["The 102 in the report's Top 2.5% box was announced as the AIME qualifying line, so it is not used for the top 2.5% comparison.", "报告 Top 2.5% 一栏的 102 分已公布为 AIME 晋级线，因此不用于前 2.5% 的比较。"],
+  "Top 5% 수상선 103.5점과 상위 1% 120점을 기준으로 표시합니다.": ["The Top 5% award line of 103.5 and the top 1% score of 120 are shown as the reference.", "以 Top 5% 获奖线 103.5 分和前 1% 的 120 分作为参考标准显示。"],
+  "전체 회차 자료이며 이미지에 지리 범위가 명시되지 않아 학년 규준으로 해석하지 않습니다.": ["This is data for the whole contest, and the image states no geographic scope, so it is not read as a grade norm.", "这是整场考试的全体数据，图片未注明地理范围，因此不将其解读为年级常模。"],
+  "상위 1·5·25·50·75% 점수, 평균, 표준편차, 응시자·학교 수, 만점자 수를 옮겼습니다.": ["The top 1, 5, 25, 50 and 75% scores, the mean, the standard deviation, the numbers of participants and schools, and the number of perfect scores were copied.", "已转录前 1%、5%、25%、50%、75% 的分数，平均分、标准差，参赛者与学校数量，以及满分人数。"],
+  "전체 회차 자료이며 이미지에 지역 범위가 표시되지 않아 학년별 규준으로 해석하지 않습니다.": ["This is data for the whole contest, and the image shows no regional scope, so it is not read as a norm by grade.", "这是整场考试的全体数据，图片未标明地区范围，因此不将其解读为按年级划分的常模。"],
+  "이미지의 ‘Top 5%’ 칸은 87점으로 인쇄됐지만, 별도 MAA 컷오프 공지는 이를 AIME 진출선으로 표기하고 Top 5% Distinction은 100.5점으로 구분합니다.": ["The image prints 87 in the ‘Top 5%’ box, but a separate MAA cutoff announcement labels this as the AIME qualifying line and sets the Top 5% Distinction at 100.5.", "图片在“Top 5%”一栏印的是 87 分，但 MAA 另行发布的分数线公告将其标为 AIME 晋级线，并把 Top 5% Distinction 定为 100.5 分。"],
+  "그래서 비교에는 100.5점을 상위 5%로 유지하고 87점을 AIME 진출선으로 분리했습니다.": ["So the comparison keeps 100.5 as the top 5% and separates 87 as the AIME qualifying line.", "因此比较时保留 100.5 分作为前 5%，并将 87 分单独列为 AIME 晋级线。"],
+  "나머지 전체 응시자 통계도 기록했으며, 학년별 규준은 아닙니다.": ["The remaining statistics for all participants were also recorded; they are not a norm by grade.", "其余全体参赛者的统计数据也已记录，但不是按年级划分的常模。"],
+  "보고서의 Top 5% 칸 87점은 AIME 진출선으로 발표되어 상위 5% 비교에는 쓰지 않습니다.": ["The 87 in the report's Top 5% box was announced as the AIME qualifying line, so it is not used for the top 5% comparison.", "报告 Top 5% 一栏的 87 分已公布为 AIME 晋级线，因此不用于前 5% 的比较。"],
+  "실제 Top 5% 수상선은 97.5점이며 상위 1%는 120점입니다.": ["The actual Top 5% award line is 97.5, and the top 1% score is 120.", "实际的 Top 5% 获奖线是 97.5 分，前 1% 为 120 分。"]
 };

@@ -18,7 +18,7 @@
 .h-nav a:hover { color: var(--hink); background: var(--soft); }
 .h-nav .h-intro { background: var(--navy); color: var(--on-navy); margin-left: 6px; }
 .h-nav .h-intro:hover { background: var(--navy); color: var(--on-navy); filter: brightness(1.12); }
-@media (max-width: 760px) { .h-nav a:not(.h-intro) { display: none; } }
+@media (max-width: 760px) { .h-nav a:not(.h-intro):not(.h-keep) { display: none; } .h-nav a { padding: 8px 10px; font-size: 14px; } }
 
 /* 버튼 */
 .h-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line);

@@ -13,7 +13,8 @@
 // 「기간」 방식의 한 달에 1권씩도 이 차례를 그대로 잇는다.
 export const FIELDS_BOOKS = ["book-01", "book-02", "book-03", "book-04", "book-05", "book-06", "book-07", "book-08", "book-09", "book-10",
   "course-02-g1", "course-02-a1", "course-02-g2", "course-02-a2", "course-02-g3", "course-02-a3", "course-02-g4", "course-02-a4", "course-02-g5", "course-02-a5",
-  "course-03-g1", "course-03-a1", "course-03-g2", "course-03-a2", "course-03-g3", "course-03-a3", "course-03-g4", "course-03-a4"];
+  "course-03-g1", "course-03-a1", "course-03-g2", "course-03-a2", "course-03-g3", "course-03-a3", "course-03-g4", "course-03-a4",
+  "course-04-g1", "course-04-a1", "course-04-g2", "course-04-a2", "course-04-g3", "course-04-a3", "course-04-g4", "course-04-a4"];
 export const TRIAL_DAYS = 14;
 
 // 달 수(달력 기준): 1월 15일 → 2월 15일이 1달

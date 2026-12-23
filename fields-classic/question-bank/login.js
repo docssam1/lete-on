@@ -1,5 +1,5 @@
 import { login, logout, checkSession, loggedIn } from "./study-progress.js?v=20261117a";
-import { KAKAO } from "./fields-access.js?v=20261129c";
+import { KAKAO } from "./fields-access.js?v=20261207q";
 
 // 승인(로그인) 페이지(원장 2026-10-27): 승인번호 + 이름 → 학생은 스스로 공부 첫 화면, 관리자(DOCSSAM)는 선생님 보기.
 // 승인번호는 가입(signup.html, 이메일 인증)에서 받는다. 체험이 끝났거나 멈춘 회원은 서버가 막고, 여기서 카톡 요청 단추를 보인다.
@@ -21,7 +21,16 @@ $("askBtn").addEventListener("click", async () => {
   window.open(KAKAO, "_blank", "noopener");
   $("error").textContent = "보낼 말을 복사해 두었어요. 카톡 창에 붙여 넣어 보내 주세요.";
 });
+// 관리자는 관리자 화면 하나(../admin.html)로 간다 — 그 화면의 로그인(공동 관리자 세션)도 같은 아이디·승인번호로 함께 연다
+const ADMIN_HOME = "../admin.html";
+async function openAdminSession(name, code) {
+  try {
+    if (!window.GFIELD_FIELDS_ADMIN_AUTH) await new Promise((done, fail) => { const tag = document.createElement("script"); tag.src = "../admin-auth.js"; tag.onload = done; tag.onerror = fail; document.head.append(tag); });
+    await window.GFIELD_FIELDS_ADMIN_AUTH.signInFromStudentPage(name, code);
+  } catch { /* 안 되면 관리자 화면에서 한 번 더 로그인한다 */ }
+}
 const destination = (me) => {
+  if (me.type === "admin" && !next) return ADMIN_HOME;
   const page = me.type === "admin" ? (next || "teacher.html") : (next && !next.startsWith("teacher.html") ? next : "start.html");
   const [file, query = ""] = page.split("?");
   const search = new URLSearchParams(query);
@@ -44,6 +53,7 @@ $("form").addEventListener("submit", async (event) => {
   $("submit").disabled = true; $("error").textContent = "확인하고 있어요…"; $("ask").hidden = true;
   try {
     const me = await login(code, name);
+    if (me.type === "admin" && !next) await openAdminSession(name, code);
     location.assign(destination(me));
   } catch (error) {
     $("error").textContent = MESSAGES[error.message] || (error instanceof TypeError ? "인터넷 연결을 확인해 주세요." : "로그인하지 못했어요. 다시 해 주세요.");

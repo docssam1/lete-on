@@ -146,13 +146,14 @@
     return words.map((word,i)=>({x:left+(starts[i]+(word.length*8-1.6)/2)*sc,w:(word.length*8-1.6)*sc}));
   }
   function q20Base(l) {
-    const {C,box,t,tr,G}=kit(l),{write}=window.GFIELDHandwriting;
-    let art=t(18,23,tr('처음 주어진 자료','Given list','原来的数据'),14,C.muted,'start');
+    const {C,box,tr,G}=kit(l);
+    const caption=G.text(18,23,tr('처음 주어진 자료','Given list','原来的数据'),{size:15,color:C.ink,anchor:'start',weight:500});
+    let art='';
     q20Given.forEach((v,i)=>{
       const x=q20Cols[q20Slots[i]];
-      art+=box(x-23,q20Row-19,46,38,C.paper,C.line,6,1.6)+write(x,q20Row,[String(v)],1,{size:26,color:q20Ink.pen});
+      art+=box(x-23,q20Row-19,46,38,C.paper,C.muted,3,1.15)+G.text(x,q20Row+9,v,{size:27,color:C.ink,weight:400});
     });
-    return G.group(art,'data-ink="given-list"');
+    return G.group(caption+G.group(art,'font-family="Times New Roman, Times, serif"'),'data-ink="given-list"');
   }
   // Step 1: range doubles, so the maximum is at most 3 + 50.
   function q20Range(p,l) {

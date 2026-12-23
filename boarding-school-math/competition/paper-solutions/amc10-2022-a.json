@@ -669,7 +669,7 @@
           "steps": [
             "등비수열의 첫째항을 c, 공비를 r이라 하자. 합으로 만든 수열에서 연속한 두 차를 다시 빼면 등차수열 부분이 사라져. 그래서 c(r − 1)² = (91 − 60) − (60 − 57) = 28이야.",
             "공비를 기약분수 p/q로 쓰면 c(p − q)² = 28q²이야. p − q와 q는 서로소이므로 (p − q)²은 28의 약수인 1 또는 4야.",
-            "차의 제곱이 1이면 c = 28q²이고 c < 57이어서 q = 1, r = 2야. 그러면 셋째 등차항이 91 − 112 < 0이어서 제외돼. 차의 제곱이 4이면 c = 7q²이고 q는 홀수여야 해. c < 57에서 q = 1, r = 3이야.",
+            "|p − q| = 1이면 28q² < 57이므로 q = 1이야. p > 0에서 r = 2인데 셋째 등차항이 91 − 112 < 0이라 불가능해. |p − q| = 2이면 7q² < 57이고 q는 홀수라 q = 1이야. p > 0에서 r = 3이야.",
             "등비수열은 7, 21, 63, 189이고 등차수열은 50, 39, 28, 17이야. 넷째항의 합은 206이야."
           ],
           "check": "등차수열에서는 왜 연속한 두 차가 같을까?"
@@ -679,7 +679,7 @@
           "steps": [
             "Let c and r be the first term and common ratio of the geometric sequence. Subtracting consecutive differences eliminates the arithmetic part, giving c(r − 1)² = (91 − 60) − (60 − 57) = 28.",
             "Write r = p/q in lowest terms. Then c(p − q)² = 28q². Since p − q is coprime to q, its square divides 28 and is either 1 or 4.",
-            "If the square is 1, c = 28q² and c < 57 force q = 1 and r = 2. The third arithmetic term would then be 91 − 112 < 0. If the square is 4, c = 7q² with q odd. Again c < 57 forces q = 1, now with r = 3.",
+            "If |p − q| = 1, then 28q² < 57 gives q = 1. Since p > 0, r = 2, but 91 − 112 < 0. If |p − q| = 2, then 7q² < 57 with q odd gives q = 1. Since p > 0, r = 3.",
             "The geometric terms are 7, 21, 63, 189, and the arithmetic terms are 50, 39, 28, 17. The fourth sum is 206."
           ],
           "check": "Why do the two consecutive differences cancel for an arithmetic sequence?"
@@ -689,7 +689,7 @@
           "steps": [
             "设等比数列首项为c，公比为r。后一项差减去前一项差会消去等差数列部分，因此 c(r − 1)² = (91 − 60) − (60 − 57) = 28。",
             "将r写成最简分数 p/q，得 c(p − q)² = 28q²。因为 p − q 与q互质，所以 (p − q)² 是28的平方因数，只能为1或4。",
-            "若平方为1，则 c = 28q²，且 c < 57，所以 q = 1，r = 2。此时等差数列第三项为 91 − 112 < 0，不符合条件。若平方为4，则 c = 7q²，且q是奇数。由 c < 57 得 q = 1，r = 3。",
+            "若 |p − q| = 1，则 28q² < 57，所以 q = 1。由 p > 0 得 r = 2，但第三个等差项 91 − 112 < 0。若 |p − q| = 2，则 7q² < 57，且 q 为奇数，所以 q = 1。由 p > 0 得 r = 3。",
             "等比数列为7、21、63、189，等差数列为50、39、28、17，两数列第四项的和为206。"
           ],
           "check": "为什么等差数列相邻的两个差相等？"
@@ -705,7 +705,7 @@
         "ko": {
           "title": "그릇의 입구를 위에서 본 팔각형의 넓이",
           "steps": [
-            "이웃한 두 육각형이 공유하는 모서리의 끝점에서 입구의 가까운 두 꼭짓점으로 가는 두 선분을 보자. 공유 모서리의 중점에서 그 모서리에 수직인 평면을 생각하자. 이 평면에 대해 대칭이동하면 바닥에 있던 두 단위 모서리가 각각 입구의 두 꼭짓점으로 향하는 모서리와 겹쳐.",
+            "공유 모서리의 중점을 지나고 그 모서리에 수직인 평면을 생각하자. 이 평면에 대해 대칭이동하면 바닥의 두 단위 모서리는 각각 입구에 가까운 두 모서리와 겹쳐.",
             "바닥의 두 단위 모서리는 공유 모서리 방향으로의 성분이 같아. 따라서 대칭이동을 해도 두 모서리의 벡터 차이는 그대로야. 위에서 보면 입구의 이웃한 두 꼭짓점은 바닥 두 변의 방향으로 1씩 떨어져 있어.",
             "따라서 팔각형은 한 변이 3인 정사각형에서 두 직각변이 1인 모서리 삼각형 네 개를 뺀 모양이야. 넓이는 9 − 4 × 1/2 = 7이야."
           ],
@@ -714,8 +714,8 @@
         "en": {
           "title": "Find the area of the octagon at the rim",
           "steps": [
-            "Look at two neighbouring hexagons along their shared edge. The unit edges from the upper end of that edge to the two nearest rim vertices are the mirror counterparts of the two base edges at the lower end, under reflection in the plane perpendicular to the shared edge at its midpoint.",
-            "The two base-edge vectors have equal projections onto the shared edge. Their difference is perpendicular to that edge, so the reflection leaves the difference unchanged. From above, the rim vertices therefore have offsets of 1 along the two perpendicular base directions.",
+            "Reflect across the plane through the middle of the shared edge and perpendicular to it. The two base edges map to the two edges leading from the upper end to the nearest rim vertices.",
+            "The base edges have equal projections onto the shared edge. Their vector difference is perpendicular to that edge and stays fixed under reflection. The two rim vertices therefore differ by 1 in each base direction.",
             "Each hexagon contributes a unit rim edge parallel to its base edge. The rim is a 3-by-3 square with four right isosceles unit corners cut away. Its area is 9 − 4 × 1/2 = 7."
           ],
           "check": "How many of the eight rim sides have length 1?"
@@ -821,7 +821,7 @@
           "title": "Sort the string before checking the digit conditions",
           "steps": [
             "Sort the five digits. The first four positions have upper limits 0, 1, 2 and 3, respectively. The fifth is at most 4. These bounds express all the original counting conditions.",
-            "Group the sorted strings by their multiplicities. For patterns (5), (4,1), (3,2), (3,1,1), (2,2,1), (2,1,1,1), and (1,1,1,1,1), the respective numbers of valid sorted strings are 1, 5, 5, 10, 10, 10, and 1. They can be listed by filling positions in nondecreasing order under the bounds.",
+            "Under the position limits, patterns (5), (4,1), (3,2), (3,1,1), (2,2,1), (2,1,1,1), and (1,1,1,1,1) give 1, 5, 5, 10, 10, 10, and 1 sorted strings, respectively.",
             "Each sorted string gives respectively 1, 5, 10, 20, 30, 60, or 120 distinct permutations. For example, multiplicities (3,1,1) give 10 choices for the three equal positions and 2 orders for the remaining digits.",
             "Multiply the matching counts and add: 1 + 25 + 50 + 200 + 300 + 600 + 120 = 1296."
           ],
@@ -849,19 +849,19 @@
           "title": "격자점의 가로 개수와 나머지로 최솟값 찾기",
           "steps": [
             "R과 S의 격자점 수의 비가 9 : 4이므로 한 줄의 점 수를 3k와 2k라 하자. T의 한 줄에 c개가 있으면, 두 큰 정사각형에 공통인 y축 격자점 2k개를 한 번 빼서 4c² = 13k² − 2k를 얻어.",
-            "오른쪽이 짝수이므로 k가 짝수야. k = 2u를 대입하면 c² = u(13u − 1)이야. u가 짝수라면 두 인수가 서로소이므로 u와 13u − 1이 모두 제곱수여야 해. 이때 u는 4의 배수이고 13u − 1은 4로 나눈 나머지가 3이므로 불가능해. 따라서 u는 홀수야.",
+            "오른쪽 두 인수의 홀짝이 같고 곱이 짝수라서 k는 짝수야. k = 2u를 대입하면 c² = u(13u − 1)이야. u가 짝수라면 두 인수가 서로소이므로 u와 13u − 1이 모두 제곱수여야 해. 이때 u는 4의 배수이고 13u − 1은 4로 나눈 나머지가 3이므로 불가능해. 따라서 u는 홀수야.",
             "주어진 비율로부터 T와 겹치는 격자점은 S 쪽이 R 쪽의 12배야. 두 윗꼭짓점이 R과 S의 합집합 안에 있고 c < 2k이므로 두 부분의 세로 줄마다 c개씩 있어. 따라서 가로 열 수도 12 : 1이야. y축 열을 함께 세면 두 열 수의 합은 c + 1이어서 c는 13으로 나눈 나머지가 12야.",
-            "4c² = k(13k − 2)를 13으로 나눈 나머지를 비교하면 k의 나머지도 11이야. 4로 나눈 나머지가 2이고 13으로 나눈 나머지가 11인 가장 작은 양의 k는 50이야. k가 커지면 c도 커지므로 이때 변의 길이의 합이 최소야. c = 90이고 두 부분의 열 수는 84와 7이라 실제 배치가 가능해. 변의 길이의 합은 149 + 99 + 89 = 337이야."
+            "식의 양변을 13으로 나눈 나머지를 비교하면 k의 나머지는 11이야. 두 조건을 만족하는 최소 k는 50이고 c = 90이야. S의 84열과 R의 7열에는 y축 열이 공통이어서 배치할 수 있어. k가 커질수록 변도 길어지므로 최소 합은 149 + 99 + 89 = 337이야."
           ],
           "check": "두 부분의 열 수를 더할 때 y축 위 한 열을 왜 두 번 세게 될까?"
         },
         "en": {
           "title": "Minimise the lattice counts with divisibility",
           "steps": [
-            "The ratio 9 to 4 means R and S have 3k and 2k points per row. Let T have c points per row. Subtract the 2k points on the shared boundary once from the union count to get 4c² = k(13k − 2).",
-            "The equation forces k even. Put k = 2u, giving c² = u(13u − 1). The factors are coprime, so they must each be squares. If u were even, its being a square would force u divisible by 4. Then 13u − 1 would be 3 modulo 4, impossible for a square. Hence k is 2 modulo 4.",
-            "The specified fractions and the ratio 9 to 4 give 12 times as many points of T in S as in R. Since c < 2k and both top vertices lie in the union, each overlapping column has c points. The column counts are also in ratio 12 to 1. They add to c + 1 because they share the y-axis column, forcing c to be −1 modulo 13.",
-            "Reduce 4c² = k(13k − 2) modulo 13 to get k ≡ −2. The smallest positive k meeting both congruences is 50. Since c increases with k, the sum is smallest at this k. Then c = 90 and the 84 left and 7 right columns fit inside S and R. The side lengths sum to 149 + 99 + 89 = 337."
+            "The ratio 9 : 4 gives 3k and 2k points per row in the axis-aligned squares R and S. Let T have c per row. The union counts the 2k y-axis points once, so 4c² = 13k² − 2k.",
+            "Both factors have the parity of k, so k is even. Write k = 2u. The coprime factors of c² = u(13u − 1) are squares. Even square u would give 13u − 1 ≡ 3 (mod 4), impossible. Hence k ≡ 2 (mod 4).",
+            "The overlap in S has 12 times as many points as in R. Since c < 2k and both top vertices lie in the union, each column has c points. The counts are in ratio 12 : 1 and sum to c + 1, with the axis counted twice. Thus c ≡ −1 (mod 13).",
+            "Reduce the equation modulo 13 to get k ≡ −2. The least k meeting both congruences is 50. Then c = 90, with 84 columns in S and 7 in R, sharing the axis. The lengths increase with k and sum to 149 + 99 + 89 = 337."
           ],
           "check": "Why do the left and right column counts sum to c + 1?"
         },
@@ -871,7 +871,7 @@
             "R和S的格点数之比为9 : 4，所以每行分别有3k和2k个格点。设T每行有c个格点。并集须减去y轴上重复计算的2k个格点，因此 4c² = k(13k − 2)。",
             "等式说明k是偶数。令 k = 2u，得 c² = u(13u − 1)。两个因数互质，因此各自都是完全平方数。若u是偶数，它作为平方数必能被4整除，可是 13u − 1 除以4余3，不可能是平方数。所以k除以4余2。",
             "根据题给的两个比例，T在S内的格点数是它在R内的12倍。因为 c < 2k 且T的两个上顶点都在并集内，重叠部分每列都有c个格点，所以两部分的列数也成12 : 1。它们共用y轴这一列，列数之和为 c + 1，因此c除以13余12。",
-            "将 4c² = k(13k − 2) 两边对13取模，得k除以13余11。两个余数条件下最小的正整数k是50。c随k增大，所以这个k使边长之和最小。此时 c = 90，左边84列、右边7列都放得下，三块正方形的边长之和为 149 + 99 + 89 = 337。"
+            "将 4c² = k(13k − 2) 两边对13取模，得k除以13余11。两个余数条件下最小的正整数k是50。c随k增大，所以这个k使边长之和最小。此时 c = 90，左边S有84列，右边R有7列，两者共用y轴上的一列，三块正方形的边长之和为 149 + 99 + 89 = 337。"
           ],
           "check": "两部分的列数相加时，为什么y轴这一列会算两次？"
         }

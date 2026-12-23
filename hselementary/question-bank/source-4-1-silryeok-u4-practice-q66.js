@@ -3,9 +3,9 @@
   "use strict";
   const semester = window.HSE_CURRICULUM?.semesters.find(x => x.id === "4-1");
   const engine = window.HSE_GENERATORS;
-  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 4);
+  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 2);
   const group = unit?.subunits.find(x => x.name === "확인학습");
-  const id = "4-1s-u4-practice-66-original";
+  const id = "4-1s-u2-practice-66-original";
   if (!group || !engine || group.types.some(x => x.id === id)) return;
 
   const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
@@ -18,9 +18,13 @@
   const arc = (origin, from, to, radius, label, labelRadius = radius + 13) => {
     let sweep = (to - from + Math.PI * 2) % (Math.PI * 2);
     if (sweep > Math.PI) { [from, to] = [to, from]; sweep = Math.PI * 2 - sweep; }
-    const [sx, sy] = point(origin, from, radius), [ex, ey] = point(origin, to, radius);
-    const [lx, ly] = point(origin, (from + to) / 2, labelRadius);
-    return `<path d="M${sx} ${sy}A${radius} ${radius} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
+    const mid = from + sweep / 2, tw = [...String(label)].reduce((n, ch) => n + (/[0-9]/.test(ch) ? 0.56 : ch === "°" ? 0.42 : 1), 0) * 12, th = 10.3;
+    const fit = label ? Math.max(...[from, to].map(t => tw / 2 * Math.abs(Math.sin(t)) + th / 2 * Math.abs(Math.cos(t)) + 2)) / Math.sin(sweep / 2) : 0;
+    const ext = tw / 2 * Math.abs(Math.cos(mid)) + th / 2 * Math.abs(Math.sin(mid));
+    const dist = Math.max(labelRadius, fit), rr = Math.max(radius, dist - ext - 2.5);
+    const [sx, sy] = point(origin, from, rr), [ex, ey] = point(origin, to, rr);
+    const [lx, ly] = point(origin, mid, dist);
+    return `<path d="M${sx} ${sy}A${rr} ${rr} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
   };
   const make = ({ aAngle, bAngle, cExterior, dAngle }) => {
     const A = [35, 190], C = [150, 190];

@@ -436,7 +436,7 @@
           "title": "Bound the field size using games between right-handed players",
           "steps": [
             "Let n and 2n be the numbers of left- and right-handed players. Their win totals are in the ratio 7 to 5, so right-handed players win 5T ÷ 12 of the T = 3n(3n − 1) ÷ 2 games.",
-            "Right-handed players must win every game played between two of them. There are n(2n − 1) such games, so 5T ÷ 12 ≥ n(2n − 1). Substituting T gives 5(3n − 1) ≥ 8(2n − 1), or n ≤ 3.",
+            "Each game between two right-handed players adds one win to their group’s total. There are n(2n − 1) such games, so 5T ÷ 12 ≥ n(2n − 1). Substitute T to get 5(3n − 1) ≥ 8(2n − 1), hence n ≤ 3.",
             "The ratio requires T to be a multiple of 12. For n = 1, 2 and 3, the totals are 3, 15 and 36, so only 36 qualifies.",
             "With n = 3, the six right-handed players win their 15 mutual games. Left-handed players can win every other game, giving the required 21 wins."
           ],
@@ -773,7 +773,7 @@
           "steps": [
             "The d = 1 term is f(n), and each term with d > 1 uses a smaller argument n ÷ d. Starting from f(1) = 1, the condition determines each value uniquely.",
             "For a prime p, try g(pᵉ) = 1 − p for every positive exponent e, with g(1) = 1. The divisor sum for pᵉ becomes pᵉ + (1 − p)(1 + p + … + pᵉ⁻¹) = 1.",
-            "For a number with several prime factors, define g(n) as the product of those prime-power values. The exponents of the individual primes in d can be chosen independently, so the full divisor sum factors into the prime-power sums, all equal to 1.",
+            "Define g(n) as the product of its prime-power values. The prime exponents in each divisor vary independently, so the divisor sum factors into prime-power sums that each equal 1.",
             "Thus g satisfies the condition and equals f by uniqueness. Since 2023 = 7 × 17², we get f(2023) = (1 − 7)(1 − 17) = 96."
           ],
           "check": "Why is the factor 1 − 17 included once even though the exponent of 17 is two?"
@@ -846,7 +846,7 @@
           "steps": [
             "Fix the length n. For each element there are n possible first sets containing it, plus the option of never entering. Once it enters, it stays in all subsequent sets.",
             "The ten elements make their choices independently, so there are (n + 1)¹⁰ sequences of length n. Thus K = 2¹⁰ + 3¹⁰ + … + 11¹⁰.",
-            "The bases 2 through 11 use each units digit once. The tenth powers of 1, 2, 3 and 4 end in 1, 4, 9 and 6 respectively. The bases 9, 8, 7 and 6 are their negatives modulo 10, so the even exponent gives the same respective endings.",
+            "The bases 2 through 11 use each units digit once. The tenth powers of 1, 2, 3 and 4 end in 1, 4, 9 and 6. The digits 9, 8, 7 and 6 are their negatives modulo 10, so they give the same endings.",
             "The tenth powers of 0 and 5 end in 0 and 5. The sum of the last digits is 2(1 + 4 + 9 + 6) + 5 = 45, so the remainder is 5."
           ],
           "check": "How is a pair of equal consecutive sets represented by these first-appearance choices?"

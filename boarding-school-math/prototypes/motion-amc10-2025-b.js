@@ -177,8 +177,240 @@
   }
   foldedPath.prompt=['경로가 변에서 꺾이는 대신 정사각형을 뒤집어 같은 직선을 이어 보자.','Reflect the square across each edge so the path can continue in a straight line.','遇到边时翻转正方形，让路线沿同一条直线继续。'];
 
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  function countMugsOfCoffee(step,t){
+    const x=56,w=388,unit=w/360,limit=x+350*unit,used=step===1?340:360;
+    let art=mark('coffee-mug-twenty-gram-portions',rect(x,101,w,42,{fill:C.paper,stroke:C.line,width:1.3})+
+      Array.from({length:used/20},(_,i)=>rect(x+i*20*unit,101,20*unit,42,{
+        fill:i>=17?'#f4e6d0':C.light,stroke:i>=17?C.gold:C.teal,width:1.05
+      })).join('')+seg([limit,81],[limit,164],C.ink,1.35,'4 3')+label(limit-6,68,'350 g',C.ink,18)+
+      label(250,191,step===1?'17 × 20 = 340 g':'18 × 20 = 360 g',C.blue,22));
+    if(step===2)art+=mark('coffee-mug-largest-count',label(146,239,'340 ≤ 350 < 360',C.ink,18)+
+      writeMath(387,243,'17',t,25));
+    return art;
+  }
+  countMugsOfCoffee.stepCount=2;
+
+  function sumPeriodicSquareDigits(step,t){
+    const values=[1,4,9,6,5,6,9,4,1,0];
+    let art=mark('square-digits-one-period',values.map((value,i)=>{
+      const x=54+43.5*i,extra=step===2&&i<5;
+      return rect(x-18,75,36,44,{fill:extra?C.light:C.paper,stroke:extra?C.teal:C.line,width:1.2})+
+        label(x,103,String(value),C.ink,17);
+    }).join('')+label(250,42,'(n + 10)² ≡ n² (mod 10)',C.blue,20));
+    if(step===1)art+=label(250,177,'1 + 4 + ··· + 0 = 45',C.teal,20);
+    if(step>=2)art+=mark('square-digits-full-and-partial-blocks',label(250,164,'2025 = 202 × 10 + 5',C.blue,20)+
+      label(250,198,'1 + 4 + 9 + 6 + 5 = 25',C.teal,17));
+    if(step===3)art+=mark('square-digits-total-sum',writeMath(250,259,'202 × 45 + 25 = 9115',t,24));
+    return art;
+  }
+  sumPeriodicSquareDigits.stepCount=3;
+
+  function doubleBoundaryRowTotals(step,t){
+    const row=(numbers,y,color)=>numbers.map((v,i)=>label(250+84*(i-(numbers.length-1)/2),y,v,color,18)).join('');
+    let art=mark('boundary-sums-entries-used-twice',row(['10','11','1'],66,C.blue)+
+      row(['10','21','12','1'],142,C.teal)+
+      [[166,124],[166,208],[250,208],[250,292],[334,292],[334,376]].map(([x1,x2])=>
+        seg([x1,75],[x2,119],C.line,1.3)).join(''));
+    if(step>=2)art+=mark('boundary-sums-double-the-row',label(250,179,'10 + 21 + 12 + 1 = 2 × 22',C.blue,20));
+    if(step===3)art+=mark('boundary-sums-eleventh-row-digits',label(250,218,'11 × 2⁹ = 5632',C.teal,19)+
+      writeMath(250,265,'5 + 6 + 3 + 2 = 16',t,23));
+    return art;
+  }
+  doubleBoundaryRowTotals.stepCount=3;
+
+  function compareBaseSevenAndNine(step,t){
+    let art=mark('numeral-bases-expand-both',label(133,58,'(ab)₇',C.blue,23)+label(362,58,'(ba)₉',C.teal,23)+
+      label(133,99,'7a + b',C.blue,21)+label(247,99,'=',C.muted,19)+label(362,99,'9b + a',C.teal,21));
+    if(step>=2)art+=mark('numeral-bases-bound-two-digits',label(127,154,'3a = 4b',C.ink,20)+
+      label(350,154,'a = 4t,  b = 3t',C.teal,19)+label(350,195,'1 ≤ a, b ≤ 6',C.muted,18));
+    if(step===3)art+=mark('numeral-bases-digit-sum',label(103,246,'t = 1',C.blue,19)+writeMath(314,246,'4 + 3 = 7',t,24));
+    return art;
+  }
+  compareBaseSevenAndNine.stepCount=3;
+
+  function matchPriceDigits(step,t){
+    let art=mark('price-digits-place-value-in-cents',label(250,46,'A B B B A',C.ink,24)+
+      label(250,89,'10001A + 1110B',C.blue,21)+label(250,126,'≡ 0 (mod 36)',C.muted,17));
+    if(step>=2)art+=mark('price-digits-first-digit-six',label(158,174,'5A ≡ 0 (mod 6)',C.blue,18)+
+      label(367,174,'A = 6',C.teal,20));
+    if(step===3)art+=mark('price-digits-modulo-thirty-six',label(170,214,'30(1 + B) ≡ 0 (mod 36)',C.blue,16)+
+      label(368,215,'B = 5',C.teal,18)+writeMath(250,265,'6 + 5 = 11',t,24));
+    return art;
+  }
+  matchPriceDigits.stepCount=3;
+
+  function countParityTriples(step,t){
+    let art=mark('parity-triples-bound-the-sum',label(250,50,'u, v, w ≥ 0',C.ink,22)+
+      label(250,86,'u + v + w ≤ 4',C.blue,21));
+    if(step>=2)art+=mark('parity-triples-pairwise-even',label(102,134,'x = 2 −',C.ink,18)+
+      frac(172,128,'v + w','2',{size:17,color:C.blue})+
+      label(365,135,'u ≡ v ≡ w (mod 2)',C.teal,18));
+    if(step>=3)art+=mark('parity-triples-count-evens-and-odds',label(145,183,'0, 1, 2  →  1, 3, 6',C.blue,18)+
+      label(381,183,'(1, 1, 1)  →  1',C.teal,18));
+    if(step===4)art+=mark('parity-triples-total-eleven',writeMath(250,251,'1 + 3 + 6 + 1 = 11',t,24));
+    return art;
+  }
+  countParityTriples.stepCount=4;
+
+  function simplifyRationalIntegerValues(step,t){
+    let art=mark('rational-values-keep-exclusions',frac(250,70,'(n + 1)(n − 2)(n − 4)','(n + 1)(n − 3)(n − 4)',{size:17,color:C.blue})+
+      label(250,123,'n ≠ −1, 3, 4',C.gold,19));
+    if(step>=2)art+=mark('rational-values-unit-reciprocal',label(164,182,'1 +',C.ink,19)+
+      frac(219,174,'1','n − 3',{color:C.teal,size:19})+label(353,181,'n − 3 = ±1',C.ink,18));
+    if(step===3)art+=mark('rational-values-discard-four',label(120,243,'n = 4',C.muted,19)+
+      seg([87,236],[152,236],C.gold,2)+writeMath(355,247,'n = 2',t,24));
+    return art;
+  }
+  simplifyRationalIntegerValues.stepCount=3;
+
+  function countTwoUnchangedAssignments(step,t){
+    const ring=(sequence,origin,color)=>{
+      const radius=37;
+      const points=sequence.map((_,i)=>polar(origin,radius,90-i*360/sequence.length));
+      return points.map((p,i)=>seg(p,points[(i+1)%points.length],color,1.3)+
+        point(p,sequence[i],0,-9,color)).join('');
+    };
+    let art=mark('assignments-choose-two-fixed',Array.from({length:6},(_,i)=>{
+      const x=88+65*i;
+      return rect(x-22,59,44,42,{fill:i<2?C.light:C.paper,stroke:i<2?C.teal:C.line,width:1.15})+
+        label(x,86,String(i+1),i<2?C.teal:C.muted,17);
+    }).join('')+label(250,132,'6 × 5 ÷ 2 = 15',C.blue,17));
+    if(step===2)art+=mark('assignments-remaining-four-permuted',
+      ring(['3','4'],[101,209],C.blue)+ring(['5','6'],[186,209],C.blue)+
+      ring(['3','4','5','6'],[377,209],C.teal)+label(142,275,'3',C.blue,17)+label(377,275,'6',C.teal,17));
+    if(step===3)art+=mark('assignments-probability-three-sixteenths',frac(195,206,'15 × (3 + 6)','720',{color:C.blue,size:20})+
+      label(308,213,'=',C.muted,19)+frac(365,206,'3','16',{color:C.teal,size:22}));
+    return art;
+  }
+  countTwoUnchangedAssignments.stepCount=3;
+
+  function assignTallestAthletes(step,t){
+    const groups=[['#e4edf6',C.blue],['#f3dfdb','#a44437'],['#e3f1ec',C.teal]];
+    let art=mark('captains-three-distinct-groups',groups.map(([fill,color],i)=>{
+      const x=113+137*i;
+      return rect(x-56,61,112,56,{fill,stroke:color,width:1.25})+
+        [0,1,2].map(j=>dot(x+29*(j-1),89,7,{fill:step>=2&&j===1?color:C.paper,stroke:color,width:1.15})).join('');
+    }).join(''));
+    if(step>=2)art+=mark('captains-successive-colours',frac(285,175,'6','8',{size:18,color:C.blue})+
+      label(327,182,'×',C.muted,17)+frac(373,175,'3','7',{size:18,color:C.teal}));
+    if(step===3)art+=mark('captains-probability-nine-twenty-eighths',label(316,241,'=',C.muted,18)+
+      frac(375,235,'9','28',{size:23,color:C.teal}));
+    return art;
+  }
+  assignTallestAthletes.stepCount=3;
+
+  function telescopeTwoApart(step,t){
+    const pair=(left,right,y)=>frac(154,y,'1',left,{size:16,color:C.blue})+
+      label(249,y+5,'−',C.muted,18)+frac(345,y,'1',right,{size:16,color:C.teal});
+    let art=mark('series-two-place-partial-fractions',pair('4k(k + 2)','4(k + 2)(k + 4)',57));
+    if(step===2)art+=mark('series-two-place-cancellations',
+      ['1','2','3','4'].map((v,i)=>label(84+107*i,120,v,C.muted,16)).join('')+
+      ['12','32','60','96'].map((d,i)=>frac(84+107*i,158,'1',d,{size:16,color:C.blue})).join('')+
+      ['60','96'].map((d,i)=>frac(298+107*i,218,'−1',d,{size:16,color:C.teal})).join('')+
+      [298,405].map(x=>draw([x-25,238],[x+25,139],progress(step,2,t),C.gold,2)).join(''));
+    if(step===3)art+=mark('series-two-place-sum',frac(104,147,'1','12',{size:20,color:C.blue})+
+      label(151,153,'+',C.ink,18)+frac(200,147,'1','32',{size:20,color:C.blue})+
+      label(249,153,'=',C.muted,18)+frac(308,147,'11','96',{size:23,color:C.teal})+
+      writeMath(250,237,'11 + 96 = 107',t,24));
+    return art;
+  }
+  telescopeTwoApart.stepCount=3;
+
+  function boundNumberOfPositiveTerms(step,t){
+    let art=mark('decreasing-terms-first-k-sum',label(250,50,'Aₖ = 2028 − k',C.blue,20)+
+      label(250,88,'Sₖ = k(2028 − k)',C.teal,21));
+    if(step>=2)art+=mark('decreasing-terms-last-positive',label(250,129,'xₖ = Sₖ − Sₖ₋₁ = 2029 − 2k',C.ink,19)+
+      label(128,180,'x₁₀₁₄ = 1',C.teal,18)+label(368,180,'x₁₀₁₅ = −1',C.gold,18));
+    if(step===3)art+=mark('decreasing-terms-three-starting-values',label(250,215,'2030 > 2023 > 2022 > 2021',C.blue,18)+
+      writeMath(250,261,'n = 1014',t,24));
+    return art;
+  }
+  boundNumberOfPositiveTerms.stepCount=3;
+
+  function groupFloorSquareRootTerms(step,t){
+    let art=mark('floor-roots-between-square-numbers',seg([73,96],[422,96],C.line,2)+
+      draw([96,96],[385,96],progress(step,1,t),C.teal,3)+
+      dot(96,96,4.5,{fill:C.teal})+dot(385,96,4.5,{fill:C.paper,stroke:C.teal,width:1.5})+
+      label(96,128,'m²',C.blue,18)+label(385,128,'(m + 1)²',C.blue,18)+
+      label(250,69,'(m + 1)² − m² = 2m + 1',C.teal,19));
+    if(step>=2)art+=mark('floor-roots-combine-block-sums',label(250,177,'Σ m(2m + 1)   (m = 1, …, 44)',C.blue,18)+
+      label(250,208,'44 × 15 × 89 + 22 × 45',C.ink,18));
+    if(step===3)art+=mark('floor-roots-last-digit-five',label(175,256,'0 + 45 ≡ 5 (mod 10)',C.teal,19)+
+      writeMath(405,257,'5',t,25));
+    return art;
+  }
+  groupFloorSquareRootTerms.stepCount=3;
+
+  const cycleColors={R:['#f3dfdb','#a44437'],B:['#e1eaf6','#28568e'],Y:['#f8edcc','#80601f']};
+  function countNeighborColorings(step,t,locale){
+    const names=[['빨','파','노'],['R','B','Y'],['红','蓝','黄']][locale];
+    const grid=(x,y,cell,values)=>{
+      return values.split('').map((value,i)=>{
+        const left=x+(i%3)*cell,top=y+Math.floor(i/3)*cell,[fill,color]=cycleColors[value]||[C.paper,C.line];
+        return rect(left,top,cell,cell,{fill,stroke:C.line,width:1.15})+
+          (value==='.'?'':label(left+cell/2,top+cell*.66,names['RBY'.indexOf(value)],color,cell*.42));
+      }).join('');
+    };
+    if(step<=2)return mark(step===1?'neighbor-colors-start-from-center':'neighbor-colors-three-edge-sequence',
+      grid(69,47,69,step===1?'.BY.R....':'.BY.RR.YB')+
+      ['RB','BY','YR'].map((pair,i)=>{
+        const y=91+i*57;
+        return [...pair].map((color,j)=>{
+          const x=345+j*74,[fill,stroke]=cycleColors[color];
+          return dot(x,y,12,{fill,stroke,width:1.15})+label(x,y+4,names['RBY'.indexOf(color)],stroke,11);
+        }).join('')+label(382,y+6,'→',C.muted,17);
+      }).join(''));
+    if(step<=4){
+      const patterns=step===3?['RBYRRRBYB','YBYRRRBYB']:['RBYYRRBYB','BBYYRRBYB'];
+      return mark(step===3?'neighbor-colors-fourth-edge-red':'neighbor-colors-fourth-edge-yellow',
+        patterns.map((v,i)=>grid(49+i*226,54,58,v)).join('')+label(250,270,'2',C.teal,21));
+    }
+    return mark('neighbor-colors-twelve-up-to-symmetry',
+      ['RBYRRRBYB','YBYRRRBYB','RBYYRRBYB','BBYYRRBYB'].map((v,i)=>grid(25+i*118,76,32,v)).join('')+
+      writeMath(250,237,'4 × 3 = 12',t,24));
+  }
+  countNeighborColorings.stepCount=5;
+
+  function countDeficitsByPosition(step,t){
+    const slot=i=>57+64.3*i;
+    let art=mark('deficit-seven-nines',Array.from({length:7},(_,i)=>{
+      const x=slot(i),even=i%2===1;
+      return rect(x-23,72,46,44,{fill:step>=2?(even?C.light:'#e1eaf5'):C.paper,stroke:step>=2?(even?C.teal:C.blue):C.line,width:1.15})+
+        label(x,100,'9',C.ink,19);
+    }).join(''));
+    if(step===1)art+=label(250,173,'63 − 61 = 2',C.blue,21)+writeMath(250,236,'7 + 21 = 28',t,24);
+    if(step>=2)art+=mark('deficit-alternating-digit-sum',label(250,160,'9 − h + (2 − h) = 11 − 2h',C.blue,19)+
+      label(250,197,'h = 0',C.teal,20));
+    if(step===3)art+=mark('deficit-divisible-by-eleven-probability',frac(188,250,'3 + 3','28',{size:17,color:C.blue})+
+      label(257,256,'=',C.muted,17)+frac(320,250,'3','14',{size:21,color:C.teal}));
+    return art;
+  }
+  countDeficitsByPosition.stepCount=3;
+
+  function locateMatchingTableEntries(step,t){
+    const start=[73,55],end=[250,219];
+    let art=mark('table-entries-row-and-column-order',rect(start[0],start[1],177,164,{fill:'#f1f5f8',stroke:C.line,width:1.3})+
+      label(161,251,'j',C.muted,18)+label(50,140,'i',C.muted,18)+
+      label(60,67,'1',C.muted,14)+label(49,215,'141',C.muted,14)+
+      label(81,240,'1',C.muted,14)+label(244,240,'91',C.muted,14)+
+      label(373,88,'91(i − 1) + j',C.blue,18)+label(373,123,'141(j − 1) + i',C.teal,18));
+    if(step>=2)art+=mark('table-entries-column-congruence',label(372,167,'9i − 14j = −5',C.ink,18)+
+      label(372,198,'j ≡ 1 (mod 9)',C.blue,18));
+    if(step===3)art+=mark('table-entries-eleven-coincidences',Array.from({length:11},(_,i)=>dot(
+      mix(start[0]+8,end[0]-8,i/10),mix(start[1]+8,end[1]-8,i/10),3.6,{fill:C.teal}
+    )).join('')+writeMath(372,250,'11',t,25));
+    return art;
+  }
+  locateMatchingTableEntries.stepCount=3;
+
   window.GFIELDProcessAMC10B2025=Object.freeze({
-    5:circumcentre,6:squareTrapezium,7:fenceRoutes,12:diskRatios,13:altitudeMedian,16:oppositeSectors,
-    19:pyramidWater,20:fourSemicircles,24:frogLine,25:foldedPath
+    1:countMugsOfCoffee,2:sumPeriodicSquareDigits,3:doubleBoundaryRowTotals,4:compareBaseSevenAndNine,
+    5:circumcentre,6:squareTrapezium,7:fenceRoutes,8:matchPriceDigits,9:countParityTriples,10:simplifyRationalIntegerValues,
+    11:countTwoUnchangedAssignments,12:diskRatios,13:altitudeMedian,14:assignTallestAthletes,15:telescopeTwoApart,
+    16:oppositeSectors,17:boundNumberOfPositiveTerms,18:groupFloorSquareRootTerms,19:pyramidWater,
+    20:fourSemicircles,21:countNeighborColorings,22:countDeficitsByPosition,23:locateMatchingTableEntries,
+    24:frogLine,25:foldedPath
   });
 })();

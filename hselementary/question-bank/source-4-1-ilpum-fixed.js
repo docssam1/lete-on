@@ -10,7 +10,7 @@
       const value = index * step;
       const major = value % labelStep === 0;
       return `<path d="M${left} ${y(value)}H260" stroke="${major ? "#777" : "#aaa"}"/>` +
-        (major ? `<text x="33" y="${y(value) + 4}" text-anchor="end">${tickLabel(value)}</text>` : "");
+        (major ? `<text x="33" y="${y(value) + 4}" text-anchor="end" stroke="none">${tickLabel(value)}</text>` : "");
     }).join("");
     const bars = labels.map((label, index) => {
       const slot = (260 - left) / labels.length;
@@ -20,11 +20,11 @@
       const plot = comparison
         ? bar(values[index], x - 16, 14, "#a8a8a8") + bar(comparison.values[index], x + 2, 14, "#fff")
         : bar(values[index], x - 11, 22, "#b5b5b5");
-      return `${plot}<text x="${x}" y="180" text-anchor="middle">${label}</text>`;
+      return `${plot}<text x="${x}" y="180" text-anchor="middle" stroke="none">${label}</text>`;
     }).join("");
     const legend = comparison ? `<p class="graph-scale-note" style="text-align:center;margin:3px 0 0">■ ${comparison.labels[0]}　□ ${comparison.labels[1]}</p>` : "";
     return `<div class="graph-figure" data-four-up-balanced><p class="graph-scale-note graph-title">${title}</p><svg style="display:block;width:min(100%, 250px);margin:auto" viewBox="0 0 270 188" role="img" aria-label="${title} 막대그래프" font-size="10" fill="#222">
-      <text x="20" y="18" text-anchor="middle">(${unit})</text>${grid}${bars}<path d="M${left} 30V${bottom}H260" fill="none" stroke="#222"/>
+      <text x="20" y="18" text-anchor="middle" stroke="none">(${unit})</text>${grid}${bars}<path d="M${left} 30V${bottom}H260" fill="none" stroke="#222"/>
     </svg>${legend}</div>`;
   }
 
@@ -53,7 +53,7 @@
         return `M0 ${step}H90M${step} 0V90`;
       }).join("");
       const polygon = points ? `<polygon data-flip-outline fill="none" stroke="#222" stroke-width="1.5" points="${points.map(([x,y]) => `${x*18},${y*18}`).join(" ")}"/>` : "";
-      return `<g transform="translate(${x} 8)"><path d="${lines}" fill="none" stroke="#777" stroke-width=".7" stroke-dasharray="2 2"/>${polygon}<text x="45" y="106" text-anchor="middle" font-size="10" fill="#222">${label}</text></g>`;
+      return `<g transform="translate(${x} 8)"><path d="${lines}" fill="none" stroke="#777" stroke-width=".7" stroke-dasharray="2 2"/>${polygon}<text x="45" y="106" text-anchor="middle" font-size="10" fill="#222" stroke="none">${label}</text></g>`;
     };
     return `<div class="graph-figure" data-four-up-balanced><svg style="display:block;width:min(100%, 260px);margin:auto" viewBox="0 0 223 122" role="img" aria-label="${answer ? "두 번 반사하여 옮긴 도형" : "잘못 움직인 도형과 답을 그릴 빈 격자"}">
       ${grid(5, given, "잘못 움직인 도형")}${grid(128, answer ? given.map(([x,y]) => [5-x,5-y]) : null, "바르게 움직인 도형")}
@@ -62,18 +62,18 @@
 
   function calendar() {
     const days = ["일","월","화","수","목","금","토"];
-    const headings = days.map((day, index) => `<text x="${20+34*index}" y="38" text-anchor="middle">${day}</text>`).join("");
+    const headings = days.map((day, index) => `<text x="${20+34*index}" y="38" text-anchor="middle" stroke="none">${day}</text>`).join("");
     const lines = Array.from({ length: 8 }, (_, index) => `M${3+34*index} 25V142`).join("") +
       Array.from({ length: 7 }, (_, index) => `M3 ${25+19.5*index}H241`).join("");
     return `<div class="graph-figure" data-four-up-balanced><svg style="display:block;width:min(100%, 244px);margin:auto" viewBox="0 0 244 146" role="img" aria-label="6월 달력에서 둘째 줄부터 다섯째 줄까지 화요일 4칸이 칠해져 있다." font-size="10" fill="#222">
       <rect x="3" y="25" width="238" height="19.5" fill="#eee"/><rect x="71" y="64" width="34" height="78" fill="#b5b5b5"/>
-      <text x="122" y="16" text-anchor="middle">6월</text>${headings}<path d="${lines}" fill="none" stroke="#555" stroke-width=".7"/>
+      <text x="122" y="16" text-anchor="middle" stroke="none">6월</text>${headings}<path d="${lines}" fill="none" stroke="#555" stroke-width=".7"/>
     </svg></div>`;
   }
 
   function pascalDiagonals() {
     const rows = [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1],[1,5,10,10,5,1]];
-    const text = (x,y,value) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${value}</text>`;
+    const text = (x,y,value) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" stroke="none">${value}</text>`;
     const arrows = rows.map((_, index) => {
       const y0 = 35+index*23;
       const run = Math.floor(index/2);

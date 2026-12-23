@@ -89,7 +89,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
         const expectedNumerator = values[1] * values[2];
         const expectedDenominator = values[0] * values[3];
         if (generated.answer !== fraction(expectedNumerator, expectedDenominator)) fail(`${label}: 같은 시간·같은 거리 조건을 독립 계산한 값과 다름`);
-        if (!generated.prompt.includes(`형이 ${values[0]}걸음을 걷는 동안 동생은 ${values[1]}걸음`) || !generated.prompt.includes(`형이 ${values[2]}걸음에 가는 거리를 동생은 ${values[3]}걸음`)) fail(`${label}: 원본의 같은 시간·같은 거리 조건 방향이 바뀜`);
+        if (!generated.prompt.includes(`형이 ${values[0]}걸음을 걸을 때 동생은 ${values[1]}걸음`) || !generated.prompt.includes(`형이 ${values[2]}걸음에 갈 수 있는 거리를 동생은 ${values[3]}걸음`)) fail(`${label}: 원본의 같은 시간·같은 거리 조건 방향이 바뀜`);
       }
       if (variant === 1) {
         if (!generated.prompt.includes('data-point-b-state="initial"') || generated.prompt.includes('data-point-b-state="moved"')) fail(`${label}: 문제 그림에서 점 ㅂ의 처음 위치와 옮긴 위치가 섞임`);
@@ -114,7 +114,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       if (variant === 7) {
         const chained = (values[0] / values[1]) / (values[2] / values[3]);
         if (!close(chained, values[4] / values[5])) fail(`${label}: 이어진 두 비율의 pool 계산이 맞지 않음`);
-        if (!generated.prompt.includes("가에 대한 나의 비율") || !generated.prompt.includes(`나와 다의 비율은 ${String(values[2] / values[3])}일 때`) || !generated.prompt.includes("가에 대한 다의 비율")) fail(`${label}: 비율의 기준량과 비교하는 양이 문장에 분명하지 않음`);
+        if (!generated.prompt.includes("㉮에 대한 ㉯의 비율") || !generated.prompt.includes(`㉯와 ㉰의 비율은 ${String(values[2] / values[3])}일 때`) || !generated.prompt.includes("㉮에 대한 ㉰의 비율")) fail(`${label}: 비율의 기준량과 비교하는 양이 문장에 분명하지 않음`);
       }
       if (variant === 8) {
         const ratioDecimal = String(Number((values[1] / values[2]).toFixed(3)));

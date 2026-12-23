@@ -47,10 +47,8 @@
         if (saved.some(function (r) { return r.summary.unmarked === 0 && r.summary.attempted > 0; })) state = "complete";
         else if (state === "new" && saved.length) state = "started";
         const lang = document.documentElement.lang || "ko";
-        const season = lang.startsWith("en") ? ["Spring", "Fall"] : lang.startsWith("zh") ? ["春季", "秋季"] : ["봄", "가을"];
-        const displayForm = form === "C" ? "A" : form === "D" ? "B" : form;
-        const seasonLabel = year === 2021 && ["amc10", "amc12"].includes(c.program) ? " · " + season[["C", "D"].includes(form) ? 1 : 0] : "";
-        const label = c.program === "amc8" ? `${year} AMC 8` : `${year} ${displayForm}${seasonLabel}`;
+        const displayForm = library.seasonalForm(c.program, year, form) ? library.formLabel(c.program, year, form, lang) : form;
+        const label = c.program === "amc8" ? `${year} AMC 8` : [year, displayForm].filter(Boolean).join(" ");
         const el = button(""); el.className = "paper-choice is-" + state;
         el.id = "paper-choice-" + c.program + "-" + year + "-" + (form || "single"); el.dataset.paperYear = year; el.dataset.paperForm = form; el.dataset.studyState = state; el.disabled = document.body.classList.contains("is-original-exam-running");
         el.setAttribute("aria-pressed", String(c.year === year && c.form === form));

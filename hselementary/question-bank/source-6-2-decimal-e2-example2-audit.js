@@ -25,7 +25,7 @@ assert.equal(readiness.verification.mathChecks, 360);
 
 function firstMatchingMinute(prompt) {
   const hourMatch = prompt.match(/시계가 (\d+)시 (정각|\d+분)을 가리키고 있습니다/);
-  const angleMatch = prompt.match(/작은 각이 처음으로 (\d+)°가 되나요/);
+  const angleMatch = prompt.match(/처음으로 (\d+)°를 이루겠습니까/);
   assert(hourMatch && angleMatch, "시작 시각 또는 목표 각이 빠짐");
   const hour = Number(hourMatch[1]);
   const startMinute = hourMatch[2] === "정각" ? 0 : Number(hourMatch[2].replace("분", ""));

@@ -19,6 +19,10 @@
   for(const item of items){const content=Number(item.heightMm);if(!(content>0&&content<1000))throw Error('invalid-item-height');const work=Number.isFinite(item.minWorkMm)?Math.max(12,Math.min(minWork,item.minWorkMm)):minWork;const needed=content+9+(kind==='solutions'?3:work);if(needed>room)throw Error('question-too-tall');if(page.length&&(page.length>=perPage||height+needed>room)){pages.push(page);page=[];height=0;}page.push(item);height+=needed;}
   if(page.length)pages.push(page);return pages;
  }
+ function endsWithSourceNote(trailingPages, url){
+  return Boolean(url) && trailingPages.length===1 &&
+   trailingPages[0].items.map(item=>item.text.trim()).filter(Boolean).join(' ')==='Solutions: '+url;
+ }
  function worksheetSegments(region, pages, isLastQuestion){
   if(!isLastQuestion)return region.segments;
   const segments=[];
@@ -40,6 +44,52 @@
   // The letter can be centred vertically next to a large drawing.
   return current.top-(gap>=52?Math.min(gap/2,48):12);
  }
+ function validDiagram(value){
+  return typeof value==='string'&&value.length<=3000000&&/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value);
+ }
+ function validDiagramLabels(layout) {
+  if (!layout || !Number.isInteger(layout.width) || !Number.isInteger(layout.height) ||
+      layout.width < 1 || layout.width > 5000 || layout.height < 1 || layout.height > 5000 ||
+      !Array.isArray(layout.labels) || !layout.labels.length || layout.labels.length > 40) return false;
+  return layout.labels.every(label => label &&
+   [label.x, label.y, label.width, label.height].every(Number.isFinite) &&
+   label.x >= 0 && label.x <= layout.width && label.y >= 0 && label.y <= layout.height &&
+   label.width > 0 && label.width <= Math.max(layout.width, layout.height) &&
+   label.height >= 1 && label.height <= Math.min(layout.width, layout.height) &&
+   [0, -45, -90, 90].includes(label.angle ?? 0) &&
+   (label.fontSize === undefined || Number.isFinite(label.fontSize) && label.fontSize >= 1 && label.fontSize <= label.height * 1.5) &&
+   (label.background === undefined || typeof label.background === 'string' && /^#[0-9a-f]{6}$/i.test(label.background)) &&
+   typeof label.text === 'string' && label.text.trim().length > 0 && label.text.length <= 60);
+ }
+ // These tokens keep prepared expressions separate from surrounding prose.
+ function splitStemMath(stem){
+  const parts=[],pattern=/\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g;
+  let cursor=0;
+  for(const match of stem.matchAll(pattern)){
+   if(match.index>cursor)parts.push({text:stem.slice(cursor,match.index)});
+   parts.push({tex:match[1]??match[2],display:match[2]!==undefined});
+   cursor=match.index+match[0].length;
+  }
+  if(cursor<stem.length)parts.push({text:stem.slice(cursor)});
+  return parts;
+ }
+ const mathTags=new Set('mrow mi mn mo mtext mspace mfrac msqrt mroot mstyle msub msup msubsup mover munder munderover mtable mtr mtd'.split(' '));
+ const mathAttributes=new Set('accent accentunder columnalign columnspacing displaystyle fence form linethickness lspace mathvariant maxsize minsize movablelimits rowspacing rspace scriptlevel separator stretchy width height depth'.split(' '));
+ function validMathTree(tree,depth=0,state={nodes:0}){
+  if(++state.nodes>400||depth>24)return false;
+  if(typeof tree==='string')return tree.length<=500;
+  if(!Array.isArray(tree)||tree.length<2||!mathTags.has(tree[0]))return false;
+  const [,attributes,...children]=tree;
+  if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
+  return Object.entries(attributes).every(([name,value])=>
+   mathAttributes.has(name)&&typeof value==='string'&&/^[a-zA-Z0-9 .+%-]{1,80}$/.test(value)
+  )&&children.every(child=>validMathTree(child,depth+1,state));
+ }
+ function matchesPreparedMath(text,trees){
+  const count=splitStemMath(text).filter(part=>part.tex!==undefined).length;
+  return Array.isArray(trees)&&trees.length===count&&count<=80&&
+   Array.from(trees).every(tree=>Array.isArray(tree)&&validMathTree(tree));
+ }
  function validatePack(pack,identity,keys){
   if(!pack||pack.schemaVersion!=='gfield-paper-edition-v1'||!pack.paper||!Array.isArray(pack.items))throw Error('invalid-pack');
   const paper=pack.paper;if(paper.program!==identity.program||Number(paper.year)!==identity.year||String(paper.form||'')!==identity.form)throw Error('wrong-paper');
@@ -49,7 +99,16 @@
    if(!item||item.number!==i+1||seen.has(item.number)||!item.versions)throw Error('incomplete-pack');seen.add(item.number);
    const answer=keys.answerFor(identity.program,identity.year,identity.form,item.number);
    if(answer?.voided?item.answer!==null:!keys.accepts(answer,item.answer))throw Error('wrong-answer-key');
-   for(const lang of languages){const v=item.versions[lang];if(!v)continue;if(typeof v.stem!=='string'||!v.stem.trim()||v.stem.length>14000)throw Error('invalid-text');if(identity.program!=='aime'&&(!Array.isArray(v.choices)||v.choices.length!==5||v.choices.some(c=>typeof c!=='string'||!c.trim()||c.length>2000)))throw Error('invalid-choices');if(v.steps!==undefined&&(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>30||v.steps.some(s=>typeof s!=='string'||!s.trim()||s.length>6000)))throw Error('invalid-solution');if(v.diagram!==undefined&&(typeof v.diagram!=='string'||v.diagram.length>3000000||!/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v.diagram)))throw Error('invalid-diagram');}
+   for(const lang of languages){const v=item.versions[lang];if(!v)continue;if(typeof v.stem!=='string'||!v.stem.trim()||v.stem.length>14000)throw Error('invalid-text');if(identity.program!=='aime'&&(!Array.isArray(v.choices)||v.choices.length!==5||v.choices.some(c=>typeof c!=='string'||!c.trim()||c.length>2000)))throw Error('invalid-choices');if(v.steps!==undefined&&(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>30||v.steps.some(s=>typeof s!=='string'||!s.trim()||s.length>6000)))throw Error('invalid-solution');if(v.diagram!==undefined&&!validDiagram(v.diagram))throw Error('invalid-diagram');
+    if(v.diagramLabels!==undefined&&(!v.diagram||!validDiagramLabels(v.diagramLabels)))throw Error('invalid-diagram-labels');
+    if(v.choiceImages!==undefined&&(identity.program==='aime'||!Array.isArray(v.choiceImages)||v.choiceImages.length!==5||!v.choiceImages.every(validDiagram)))throw Error('invalid-choice-images');
+    if(v.choiceImageLabels!==undefined&&(!v.choiceImages||!Array.isArray(v.choiceImageLabels)||
+     v.choiceImageLabels.length!==v.choiceImages.length||!v.choiceImageLabels.every(labels=>labels===null||validDiagramLabels(labels))))throw Error('invalid-choice-image-labels');
+    if(v.stemMath!==undefined&&(!v.stemMath?.length||!matchesPreparedMath(v.stem,v.stemMath)))throw Error('invalid-stem-math');
+    if(v.choiceMath!==undefined&&(identity.program==='aime'||v.choiceImages||!Array.isArray(v.choiceMath)||
+     v.choiceMath.length!==v.choices.length||
+     !Array.from(v.choiceMath).every((trees,index)=>matchesPreparedMath(v.choices[index],trees))))throw Error('invalid-choice-math');
+   }
   }
   languages.forEach(lang=>{if(pack.items.every(i=>i.versions[lang]))available.push(lang);});if(!available.length)throw Error('incomplete-language');
   return {languages:available,solutionLanguages:available.filter(lang=>pack.items.every(i=>i.versions[lang].steps&&i.versions[lang].steps.length))};
@@ -75,5 +134,5 @@
   if(!languages.length)throw Error('incomplete-language');
   return {languages};
  }
- return Object.freeze({questionMap,paginate,worksheetSegments,choiceTop,validatePack,validateSolutions});
+ return Object.freeze({questionMap,paginate,endsWithSourceNote,worksheetSegments,choiceTop,splitStemMath,validatePack,validateSolutions});
 });

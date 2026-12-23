@@ -4,13 +4,13 @@ import { courseConceptMarkup, courseConceptPrintPages, courseAnswerPrintPages } 
 import { hasProtectedAnswer, hydrateProtectedAnswers, loadProtectedGoldenBellBook, ensureFieldsSession } from "./golden-bell-protected.js?v=20261117a";
 import { appendProtectedRecoveryItems } from "./golden-bell-recovery.js?v=20261028s";
 import { recordGoldenBellOutcome, summarizeGoldenBellLesson } from "./golden-bell-progress.js?v=20260901a";
-import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261129j";
+import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261208h";
 import { book01Markup } from "./book01-renderers.js?v=20261121d";
 import { book02Markup } from "./book02-renderers.js?v=20261101m";
-import { book03Markup } from "./book03-renderers.js?v=20261124j";
+import { book03Markup } from "./book03-renderers.js?v=20261208h";
 import { book04Markup } from "./book04-renderers.js?v=20261123a";
-import { book05Markup } from "./book05-renderers.js?v=20261129j";
-import { book06Markup } from "./book06-renderers.js?v=20261129j";
+import { book05Markup } from "./book05-renderers.js?v=20261208h";
+import { book06Markup } from "./book06-renderers.js?v=20261208h";
 import { book07Markup } from "./book07-renderers.js?v=20261023h";
 import { book08Markup } from "./book08-renderers.js?v=20261129j";
 import { book09Markup } from "./book09-renderers.js?v=20261121c";
@@ -1781,7 +1781,7 @@ async function printSessionBook() {
     const sheetPages = (url) => sameOrigin(url) ? importSessionPages(url, { book, session, student }) : Promise.resolve(none);
     // 맨 뒤 정답(원장 2026-11-17 「뒤에 답안도 인쇄 되어야지」): 워밍업 정답(비공개 답안 서버, 「모두에게 열기」) + 데일리·본책·과제·평가 정답
     // 2과정 개념 꾸러미(&packs=권~단원~차시): 데일리 다음 「개념 정리」 쪽(course2-pack-print.js)
-    const packPages = params.get("packs") ? import("./course2-pack-print.js?v=20261202c").then((mod) => mod.packPrintPages(params.get("packs"), { book, session, student, look: params.get("packlook") || "" })).catch(() => none) : Promise.resolve(none);
+    const packPages = params.get("packs") ? import("./course2-pack-print.js?v=20261207m").then((mod) => mod.packPrintPages(params.get("packs"), { book, session, student, look: params.get("packlook") || "" })).catch(() => none) : Promise.resolve(none);
     const [daily, sheet, warmAnswers, concept] = await Promise.all([sheetPages(params.get("presheet")), sheetPages(params.get("sheet")),
       lessons.length ? ensureProtectedBook(book.id).catch(() => false) : Promise.resolve(false), packPages]);
     const warmAnswerPages = warmAnswers ? lessons.map((lesson) => courseAnswerPrintPages(lesson, book, student, { quick: true })).join("") : "";

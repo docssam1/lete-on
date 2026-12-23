@@ -40,23 +40,37 @@
   const request=++examRequest;documentRequest++;const wanted=preferRequested?requestedExam:null;requestedExam=null;const data=await api('exams');if(request!==examRequest)return;
   show('library-view',{record,replace:document.body.dataset.view==='login-view'});document.title='내 모의고사 | LETE-ON';$('welcome').textContent=data.name+' · 내 모의고사';
   $('exam-list').innerHTML=groupedLibrary(data.exams,e=>e,examCard,'아직 배정된 시험이 없습니다. 담당 선생님께 응시 승인을 요청해 주세요.');
+  $('past-results').textContent='응시 기록을 불러오는 중…';
   await pastResults(request);if(request!==examRequest)return;if(wanted){if(data.exams.some(e=>e.id===wanted))await openExam(wanted,{record});else message('선택한 시험의 응시 승인이 필요합니다. 배정된 시험을 선택해 주세요.');}
  }
- $('exam-list').onclick=event=>{
-  const button=event.target.closest('[data-exam]');
-  if(button)return run(()=>openExam(button.dataset.exam))(event);
- };
  function examCard(e){
-  return `<article class="exam-library-card"><button class="exam-link" data-exam="${esc(e.id)}"><span><strong>${esc(examTitle(e))}</strong><small>${e.questionCount}문항${e.durationMinutes?' · '+timeLabel(e):''}${e.mode==='pilot'?' · 시범':''}</small></span><span aria-hidden="true">→</span></button><a class="exam-study-entry" href="./study/#exam=${encodeURIComponent(e.id)}" aria-label="${esc(examTitle(e))} 바로 학습">바로 학습</a></article>`;
+  const title=esc(examTitle(e));
+  let resume=false;
+  try{
+   // Some exam lists omit the version. Only the label uses a prefix match.
+   // Opening a paper always checks the manifest version before restoring any work.
+   resume=['highselectDraft','highselectReading'].some(kind=>{
+    const prefix=kind+':'+token.slice(0,16)+':'+e.id+':';
+    return e.version?sessionStorage.getItem(prefix+e.version)!==null:Object.keys(sessionStorage).some(key=>key.startsWith(prefix));
+   });
+  }catch{}
+  return `<article class="exam-library-card">
+   <h4>${title}</h4><p class="round-format">${e.questionCount}문항${e.durationMinutes?' · '+timeLabel(e):''}${e.mode==='pilot'?' · 시범':''}</p>
+   <div class="round-actions">
+    <button type="button" class="exam-link" data-exam="${esc(e.id)}" aria-label="${title} ${resume?'이어서 풀기':'시험지 열기'}">${resume?'이어서 풀기':'시험지 열기'}</button>
+    <a class="exam-study-entry" href="./study/#exam=${encodeURIComponent(e.id)}" aria-label="${title} 바로 학습">바로 학습</a>
+   </div>
+   <div class="round-records" data-records="${esc(e.id)}" hidden></div>
+  </article>`;
  }
  function groupedLibrary(rows,getExam,card,empty){
   if(!rows.length)return `<p>${empty}</p>`;
-  const programs=globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs;
+  const programs=globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT?.programs||[];
   const sections=new Map();
   for(const row of rows){
    const exam=getExam(row);
    const academy=programs.find(program=>program.code===exam.programId);
-   const selection=globalThis.HIGHSELECT_PROMO_NAV.selectionForExam(exam.id);
+   const selection=globalThis.HIGHSELECT_PROMO_NAV?.selectionForExam(exam.id);
    const course=selection?.program===exam.programId?academy?.courses.find(item=>item.id===selection.course):null;
    const key=exam.programId||'other';
    if(!sections.has(key))sections.set(key,{academy,courses:new Map(),count:0});
@@ -71,18 +85,61 @@
     <div class="library-courses">${[...section.courses].map(([label,exams])=>`<section><h3>${esc(label)}</h3><div class="library-papers">${exams.map(card).join('')}</div></section>`).join('')}</div>
    </details>`).join('');
  }
- async function pastResults(request=null){
-  const data=await api('attempts');if(request!==null&&request!==examRequest)return;
-  const resultCard=a=>`<article class="exam-library-card"><button class="exam-link" data-result="${esc(a.id)}"><span><strong>${esc(examTitle(a.report.exam))}</strong><small>${a.report.gradingMethod==='self-reported'?'자가채점 O':'정답'} ${a.report.correctCount}/${a.report.total}${a.report.reviewCount?' · 풀이 확인 필요 '+a.report.reviewCount:''}</small></span><span>진단지 보기</span></button>${a.report.wrongCount>0?`<a class="exam-study-entry" href="./study/#attempt=${encodeURIComponent(a.id)}" aria-label="${esc(examTitle(a.report.exam))} 오답 복습">오답 복습</a>`:''}</article>`;
-  $('past-results').innerHTML=groupedLibrary(data.attempts,a=>a.report.exam,resultCard,'아직 응시 결과가 없습니다.');
- }
- $('past-results').onclick=event=>{
-  const button=event.target.closest('[data-result]');
-  if(button)return run(async()=>{
-   const data=await api('attempt',{query:{id:button.dataset.result}});
-   displayReport(data.report,data.id||button.dataset.result,{createdAt:data.created_at});
-  })(event);
+ $('exam-list').onclick=event=>{
+  const button=event.target.closest('[data-exam]');
+  if(button)return run(()=>openExam(button.dataset.exam))(event);
+  return openRecord(event);
  };
+ function recordDate(value){
+  const stamp=Date.parse(value);
+  return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(stamp):'';
+ }
+ function attemptActions(attempt,archive=false){
+  const {id,report}=attempt;
+  const link='./study/#attempt='+encodeURIComponent(id);
+  const date=recordDate(attempt.created_at),label=esc([examTitle(report.exam),date].filter(Boolean).join(' '));
+  const wrong=scoreCount(report.wrongCount);
+  return `<div class="record-facts">
+   ${date?`<time datetime="${esc(attempt.created_at)}">${esc(date)}</time>`:''}
+   <span>${report.gradingMethod==='self-reported'?'맞힌 문항':'정답'} <b>${scoreCount(report.correctCount)}/${scoreCount(report.total)}</b>${report.blankCount?' · '+(report.gradingMethod==='self-reported'?'미확인 ':'미응시 ')+scoreCount(report.blankCount):''}${report.reviewCount?' · 검토 필요 '+scoreCount(report.reviewCount):''}</span>
+  </div><div class="record-actions">
+   <button type="button" ${archive?'data-result':'data-round-result'}="${esc(id)}" aria-label="${label} 진단지 보기">진단지 보기</button>
+   ${wrong?`<a class="${archive?'exam-study-entry':'round-review'}" href="${link}" aria-label="${label} 오답 ${wrong}개 복습">오답 ${wrong}개 복습</a>
+   <a href="${link}&amp;kind=twin" aria-label="${label} 유사문제 풀기">유사문제 풀기</a>`:''}
+  </div>`;
+ }
+ async function pastResults(request=examRequest){
+  const data=await api('attempts');if(request!==examRequest)return;
+  if(!data.attempts.length){$('past-results').innerHTML='<p>아직 응시 결과가 없습니다.</p>';return;}
+  const attempts=[...data.attempts].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
+  const byExam=new Map();
+  for(const attempt of attempts){
+   const id=attempt.report.exam.id;
+   if(!byExam.has(id))byExam.set(id,[]);
+   byExam.get(id).push(attempt);
+  }
+  // Update the records in place so a student can open an academy while history loads.
+  for(const node of $('exam-list').querySelectorAll('[data-records]')){
+   const rows=byExam.get(node.dataset.records);
+   if(!rows)continue;
+   node.hidden=false;
+   node.innerHTML=`<strong class="record-label">최근 응시</strong>${attemptActions(rows[0])}${rows.length>1?`<details class="other-records"><summary>이전 기록 ${rows.length-1}건</summary>${rows.slice(1).map(row=>`<div>${attemptActions(row)}</div>`).join('')}</details>`:''}`;
+  }
+  const card=a=>`<article class="history-card" data-academy="${esc(a.report.exam.programId)}"><h3>${esc(examTitle(a.report.exam))}</h3>${attemptActions(a,true)}</article>`;
+  $('past-results').innerHTML=attempts.slice(0,3).map(card).join('')+(attempts.length>3?`<details class="other-records"><summary>이전 기록 ${attempts.length-3}건</summary>${attempts.slice(3).map(card).join('')}</details>`:'');
+ }
+ function openRecord(event){
+  const button=event.target.closest('[data-result],[data-round-result]');
+  if(button)return run(async()=>{
+   const request=++examRequest,id=button.dataset.result||button.dataset.roundResult;
+   const data=await api('attempt',{query:{id}});
+   if(request!==examRequest)return;
+   displayReport(data.report,data.id||id,{createdAt:data.created_at});
+  })(event);
+ }
+ $('past-results').onclick=openRecord;
+ $('library-history').onclick=()=>$('history-title').focus();
+ $('library-papers').onclick=()=>$('papers-title').focus();
  const assetLabels={paper:'시험지',answers:'정답·풀이',analysis:'학습분석지'};
  const assetAction=kind=>kind==='paper'?'manifest':kind;
  function timeLabel(e){return e.pauseLabel?`총 ${e.totalWindowMinutes}분 · 대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분 · ${e.pauseLabel} ${e.breakMinutes}분`:e.sectionMinutes?`대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분${e.breakMinutes?' · 휴식 '+e.breakMinutes+'분 별도':''}`:(e.durationMinutes?e.durationMinutes+'분':'');}
@@ -421,14 +478,14 @@
   return `<section class="diagnostic-evidence learning-comments" aria-labelledby="diagnostic-evidence-title">
    <h2 id="diagnostic-evidence-title">이번 회차 진단과 복습 순서</h2>
    <p class="diagnostic-takeaway">${esc(summary)}</p>
-   <div class="comment-actions">${r.wrongCount?'<button type="button" data-comment-filter="wrong">X 문항 모아보기</button>':r.blankCount?'<button type="button" data-comment-filter="blank">미확인 문항 보기</button>':''}${r.exam.answerPageCount?'<button type="button" data-comment-answers>정답·풀이 보기</button>':''}</div>
+   <div class="comment-actions">${r.wrongCount?'<button type="button" data-comment-filter="wrong">오답 번호만 보기</button>':r.blankCount?'<button type="button" data-comment-filter="blank">미확인 문항 보기</button>':''}${r.exam.answerPageCount?'<button type="button" data-comment-answers>정답·풀이 보기</button>':''}</div>
    ${topicEvidence?`<div class="diagnostic-topics">${topicEvidence}</div>`:''}
    <div class="diagnostic-plan">
     <div class="diagnostic-study-plan">
      ${recoverySection}
      <h3>다시 풀고 확인하기</h3>
      <ol><li>${review?`${esc(itemNumbers(review.wrong))}을 답을 가리고 풉니다. ${esc(practice)}`:r.blankCount?'미확인 문항부터 정답·풀이와 대조해 채점을 마칩니다.':'답을 가리고 풀이의 근거를 설명합니다.'}</li>
-     <li>${review?'학습 도우미에서 유사문제와 적용 문제를 한 문항씩 풉니다. 두 문제 모두 풀이 근거를 설명하고 맞히면 다음 유형으로 넘어갑니다.':'같은 과정의 다음 회차를 정해 제한 시간 안에 풉니다.'}</li>
+     <li>${review?'학습 도우미에서 유사문제와 응용문제를 한 문항씩 풉니다. 두 문제 모두 풀이 근거를 설명하고 맞히면 다음 유형으로 넘어갑니다.':'같은 과정의 다음 회차를 정해 제한 시간 안에 풉니다.'}</li>
      <li>다음 회차에서 같은 유형의 O/X를 비교합니다.</li></ol>
     </div>
     ${books.length?`<section class="diagnostic-books" aria-labelledby="diagnostic-books-title"><h3 id="diagnostic-books-title">추천 교재</h3>
@@ -473,26 +530,52 @@
    ${repeated.length?`<p><strong>이전 회차에서도 X였던 유형</strong> ${esc(repeated.map(topic=>topic.label+' '+itemNumbers(topic.wrong)).join(' · '))}</p>`:''}`;
   section.hidden=false;
  }
+ // Older reports only return correct/total by area. Fill missing counts from
+ // the saved item states only when both totals and classifications agree.
+ function reportDomains(report){
+  return (report.domains||[]).map(row=>{
+   if(Number.isInteger(row.wrong)&&Number.isInteger(row.blank))return row;
+   const items=report.items.filter(i=>(i.domain||i.majorUnit)===row.label);
+   const counts={correct:0,wrong:0,blank:0,review:0};
+   for(const item of items)if(Object.hasOwn(counts,item.state))counts[item.state]++;
+   if(items.length!==row.total||Object.values(counts).reduce((sum,n)=>sum+n,0)!==row.total||counts.correct!==row.correct)return row;
+   return {...counts,...row};
+  });
+ }
  function renderReport(r,createdAt){
   r=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.prepare(r)||r;
   reportExamId=r.exam.id;const self=r.gradingMethod==='self-reported',status={correct:self?'O':'정답',wrong:self?'X':'오답',blank:self?'미확인':'미응시',review:'풀이 확인 필요'};
   const reviewUrl=reportAttemptId?'./study/#attempt='+encodeURIComponent(reportAttemptId):'';
-  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습</a>`:''}<a class="study-link study-link-secondary" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a></nav>`;
+  const wrong=scoreCount(r.wrongCount),blank=scoreCount(r.blankCount),review=scoreCount(r.reviewCount);
+  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">
+   ${wrong&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 ${wrong}개 복습</a>
+   <a class="study-link study-link-twin" href="${reviewUrl}&amp;kind=twin">유사문제 풀기</a>
+   <a class="study-link study-link-secondary study-print-choice" href="${reviewUrl}&amp;print=1">오답·유사문제 인쇄</a>`:''}
+   <a class="study-link${wrong&&reviewUrl?' study-link-secondary':''}" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a>
+  </nav>`;
   const reviewItem=(i,fromPlan=false)=>i.state==='wrong'&&reviewUrl?`<a class="${fromPlan?'recovery-link':'review-item-link'}" href="${reviewUrl}&amp;number=${encodeURIComponent(i.number)}" aria-label="${esc(i.number)}번 ${fromPlan?'복습 시작':'다시 풀기'}">다시 풀기</a>`:'';
   $('report-reopen').hidden=!r.exam.answerPageCount;
-  const domains=Array.isArray(r.domains)?r.domains:[];
+  const domains=Array.isArray(r.domains)?reportDomains(r):[];
   const guideExam=r.exam.questionCount===r.total?r.exam:{...r.exam,questionCount:0};
   const diagnostic=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES;
   const guide=diagnostic?.build(guideExam,domains)||{};
   const evidence=diagnostic.evidence(r.items,r.exam);
   const globalScore={label:'전체',total:r.total,correct:r.correctCount,wrong:r.wrongCount,blank:r.blankCount,review:r.reviewCount};
-  const date=Date.parse(createdAt);
-  const dateLabel=Number.isFinite(date)?new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeZone:'Asia/Seoul'}).format(date):'';
+  const dateLabel=recordDate(createdAt);
   const source=guide.reference;
-  $('report-content').innerHTML=`<header class="diagnostic-heading"><h2>${esc(examTitle(r.exam))}</h2><p>${self?'O/X 자가채점':'자동채점'}${dateLabel?' · '+esc(dateLabel):''}</p>${studyLinks}</header>
+  $('report-content').innerHTML=`<header class="diagnostic-heading">
+    <div><h2>${esc(examTitle(r.exam))}</h2><p>${self?'O/X 자가채점':'자동채점'}${dateLabel?' · '+esc(dateLabel):''}</p></div>
+    <div class="report-figures">
+     <span>맞힌 문항 <strong>${scoreCount(r.correctCount)}</strong> / ${scoreCount(r.total)}</span>
+     <span>오답 <strong>${wrong}</strong></span>
+     ${blank?`<span>${esc(status.blank)} <strong>${blank}</strong></span>`:''}
+     ${review?`<span>검토 필요 <strong>${review}</strong></span>`:''}
+    </div>
+    ${studyLinks}
+   </header>
     <section class="diagnostic-overview" aria-labelledby="diagnostic-overview-title">
       <div class="diagnostic-score"><h3 id="diagnostic-overview-title">전체·영역별 분석</h3>
-        <ul class="diagnostic-legend">${['correct','wrong','blank'].map(key=>`<li class="legend-${key}">${esc(status[key])}</li>`).join('')}${source?.minimum?'<li class="legend-cutline">공개 기준</li>':''}</ul>
+        <ul class="diagnostic-legend">${['correct','wrong','blank',...(review?['review']:[])].map(key=>`<li class="legend-${key}">${esc(status[key])}</li>`).join('')}${source?.minimum?'<li class="legend-cutline">공개 기준</li>':''}</ul>
         <ul class="diagnostic-bars">${diagnosticBar(globalScore,source?.minimum,status)}${domains.filter(d=>d.label!=='통합'||domains.length!==1).map(d=>diagnosticBar(d,source?.sections?.find(s=>s.label===d.label)?.minimum,status)).join('')}</ul>
       </div>${diagnosticReference(source,guide.officialUrl,r)}
     </section>

@@ -1,10 +1,11 @@
 // 그림 논증 영상(proof-film)의 시간표와 대사 — 그림 없는 순수 자료라 브라우저(proof-film.js)와
 // 목소리 목록 만들기(tools/concept-film/export-voice.mjs)가 함께 쓴다.
-// 논증 자체(그림·장면·주장·까닭)는 course2-proofs/<권>.js 그대로 쓴다 — 영상은 그 위에 시간표·카드·목소리만 얹는다.
+// 논증 자체(그림·장면·주장·이유)는 course2-proofs/<권>.js 그대로 쓴다 — 영상은 그 위에 시간표·카드·목소리만 얹는다.
 import { PROOF_META } from "./proof-meta.js?v=20261202c";
 
-export const PROOF_BOOKS = { g1: "돌리기와 뒤집기", g2: "도형분할과 넓이", g3: "정육면체와 각·넓이", g4: "도형의 복원과 측정", g5: "도형의 넓이와 비", c3: "3과정 기하", a1: "양팔저울과 규칙찾기", a2: "복제수와 님게임", a3: "규칙성과 수열", a4: "마방진, 복면산과 비", a5: "소인수분해와 비", c3a: "3과정 대수" };
-export const PROOF_TAGS = { g1: "20261129b", g2: "20261129b", g3: "20261129b", g4: "20261129b", g5: "20261129b", c3: "20261129q", a1: "20261202a", a2: "20261202a", a3: "20261202a", a4: "20261202a", a5: "20261202a", c3a: "20261202c" };
+import { symSpoken, sayOld } from "../geo-notation.js?v=20261208z";
+export const PROOF_BOOKS = { g1: "돌리기와 뒤집기", g2: "도형분할과 넓이", g3: "정육면체와 각·넓이", g4: "도형의 복원과 측정", g5: "도형의 넓이와 비", c3: "3과정 기하", a1: "양팔저울과 규칙찾기", a2: "복제수와 님게임", a3: "규칙성과 수열", a4: "마방진, 복면산과 비", a5: "소인수분해와 비", c3a: "3과정 대수", c4g: "4과정 기하", gp: "기본 도형" };
+export const PROOF_TAGS = { g1: "20261207r", g2: "20261207r", g3: "20261207r", g4: "20261207r", g5: "20261207r", c3: "20261207r", a1: "20261207r", a2: "20261207r", a3: "20261207r", a4: "20261207r", a5: "20261207r", c3a: "20261207r", c4g: "20261207r", gp: "20261209d" };
 // 따로 만든 3D 작도 영상이 있는 논증(그 영상으로 보낸다)
 export const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 
@@ -14,8 +15,8 @@ const val = (v, p) => (typeof v === "function" ? v(p) : v);
 const JAMO = { ㄱ: "기역", ㄴ: "니은", ㄷ: "디귿", ㄹ: "리을", ㅁ: "미음", ㅂ: "비읍", ㅅ: "시옷", ㅇ: "이응", ㅈ: "지읒", ㅊ: "치읓", ㅋ: "키읔", ㅌ: "티읕", ㅍ: "피읖", ㅎ: "히읗" };
 const CIRCLED = "㉠㉡㉢㉣㉤㉥㉦㉧㉨㉩", CJ = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ";
 const LATIN = { Z: "제트", A: "에이", B: "비", C: "씨", D: "디", E: "이", M: "엠", N: "엔", O: "오", P: "피", Q: "큐", X: "엑스", Y: "와이" };
-export function toSpoken(text) {
-  let s = String(text);
+export function toSpoken(text, keepNew = false) {
+  let s = symSpoken(text); if (!keepNew) s = sayOld(s); s = s.replace(/ℓ/g, "엘");
   s = s.replace(/[『』「」]/g, "");
   s = s.replace(/[㉠-㉩]/g, (c) => CJ[CIRCLED.indexOf(c)]);
   s = s.replace(/[ㄱ-ㅎ]+/g, (m) => [...m].map((c) => JAMO[c] || c).join(""));
@@ -52,7 +53,7 @@ export function toSpoken(text) {
   return s;
 }
 
-// 시간표: 처음(제목) → (수학사) → 장면마다(그림이 그 장면만큼 그려지고 주장·까닭이 쌓임) → (꿀팁) → (다른 모양으로) → 정리
+// 시간표: 처음(제목) → (수학사) → 장면마다(그림이 그 장면만큼 그려지고 주장·이유가 쌓임) → (꿀팁) → (다른 모양으로) → 정리
 export function buildProofFilm(book, proof) {
   const key = `${book}/${proof.id}`, meta = PROOF_META[key] || {};
   const p = proof.params(0), id = (x) => `fcf-${book}-${proof.id}-${x}`;
@@ -61,7 +62,9 @@ export function buildProofFilm(book, proof) {
   const push = (kind, len, extra) => { segs.push({ kind, t0: t, t1: t + len, ...extra }); t += len; };
   // 「…일까」「…더하면」은 물음으로, 「…따지기」 같은 이름은 그대로 부른다
   const ask = /[까면]$/.test(proof.title);
-  push("intro", 5.2, { sub: ask ? `{h:${proof.title}?} 그림으로 따져 봐요.` : `오늘은 {h:${proof.title}}. 그림으로 따져 봐요.`, say: ask ? `${proof.title}? 그림으로 따져 봐요.` : `오늘은 ${proof.title}. 그림으로 따져 봐요.` });
+  // 지오메트리 Plus(gp)는 「그림으로 확인해요」(원장 2026-12-08 「그림으로 따져봐요 아니고 그림으로 확인해요」)
+  const tail = book === "gp" ? "그림으로 확인해요." : "그림으로 따져 봐요.";
+  push("intro", 5.2, { sub: ask ? `{h:${proof.title}?} ${tail}` : `오늘은 {h:${proof.title}}. ${tail}`, say: ask ? `${proof.title}? ${tail}` : `오늘은 ${proof.title}. ${tail}` });
   if (meta.history) push("history", 9.0, { sub: meta.history.body, say: meta.history.body, card: meta.history });
   proof.scenes.forEach((sc, i) => {
     // 판서 화면의 단추 안내(「…」를 눌러 보세요)는 영상에 단추가 없으니 뺀다 — 영상은 「다른 모양으로」를 저절로 보여 준다
@@ -69,9 +72,9 @@ export function buildProofFilm(book, proof) {
     push("scene", Math.max(4.2, anim + 2.4), { i, anim, sub: say, say, line: val(sc.line, p) || "", why: val(sc.why, p) || "" });
   });
   if (meta.tip) push("tip", 7.0, { sub: meta.tip, say: meta.tip, tip: meta.tip });
-  if (proof.vary) push("vary", 9.0, { sub: "모양이 달라져도 {h:같은 까닭}이 통하는지 볼까요?", say: "모양이 달라져도 같은 까닭이 통하는지 볼까요?", label: proof.vary });
+  if (proof.vary) push("vary", 9.0, { sub: "모양이 달라져도 {h:같은 이유}이 통하는지 볼까요?", say: "모양이 달라져도 같은 이유가 통하는지 볼까요?", label: proof.vary });
   push("outro", 8.0, { sub: "오늘 {h:따져 본 것}을 차례로 다시 읽어 봐요.", say: "오늘 따져 본 것을 차례로 다시 읽어 봐요." });
   const keyOf = (s) => (s.kind === "scene" ? `s${String(s.i + 1).padStart(2, "0")}` : s.kind[0]);
-  const cues = segs.map((s) => ({ id: id(keyOf(s)), t0: s.t0 + 0.3, t1: s.t1 - 0.1, sub: s.sub, say: toSpoken(s.say) }));
+  const cues = segs.map((s) => ({ id: id(keyOf(s)), t0: s.t0 + 0.3, t1: s.t1 - 0.1, sub: s.sub, say: toSpoken(s.say, book === "gp") }));
   return { key, meta, segs, cues, duration: t + 0.5, lines: proof.scenes.map((sc) => ({ line: val(sc.line, p) || "", why: val(sc.why, p) || "" })).filter((x) => x.line) };
 }

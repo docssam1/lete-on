@@ -1,0 +1,38 @@
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+[hidden] { display:none !important; }
+.skip-link:not(:focus) { position:absolute; left:-9999px; }
+.library-bar { position:sticky; top:0; z-index:2; background:white; display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; padding:8px max(12px,calc((100vw - 1100px)/2)); border-bottom:1px solid var(--ui-line); }
+.library-bar nav,.courses { display:flex; gap:6px; flex-wrap:wrap; }
+main { width:min(1100px,92%); margin:24px auto 56px; }
+h1,h2,h3,p { margin:0; }
+h1 { font-size:clamp(26px,3vw,36px); }
+h2 { letter-spacing:-.03em; }
+h3 { font-size:16px; }
+p { font-size:15px; color:var(--ui-muted); margin:4px 0; }
+.courses { margin:18px 0; }
+a,button,summary { cursor:pointer; color:var(--ui-blue); min-height:44px; }
+a,button { display:inline-flex; align-items:center; padding:8px 12px; text-decoration:none; font:inherit; font-weight:650; border-radius:7px; }
+button,.courses a { background:white; font-size:14px; border:1px solid var(--ui-line); }
+a:hover,summary:hover { text-decoration:underline; text-underline-offset:4px; }
+summary { padding:10px 0; font-weight:600; font-size:15px; }
+.library-bar .entry-brand { padding:0; }
+.course-card { display:grid; grid-template-columns:2fr 3fr; gap:24px; padding:26px 0; scroll-margin-top:72px; border-top:1px solid var(--ui-line); }
+.course-card:target { border-top:2px solid var(--ui-blue); }
+.books { display:grid; align-content:start; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.volume { background:var(--ui-wash); border-radius:10px; padding:16px 18px; }
+.online { margin-top:8px; border:1px solid var(--ui-blue); }
+.pdf { margin-top:12px; }
+.pdf,.courses [aria-current],button[aria-pressed=true] { background:var(--ui-blue); color:white; border-color:var(--ui-blue); }
+details .pdf { margin:0; }
+details details .pdf, .volume details .pdf { background:white; border:1px solid var(--ui-line); color:var(--ui-blue); }
+#algebra1 .books { display:block; }
+#algebra1 .volume { margin-bottom:6px; }
+@media(max-width:800px) {
+  .course-card { grid-template-columns:1fr; gap:14px; }
+  .volume { padding:14px; }
+  .library-bar nav { gap:3px; }
+  button,.courses a { padding:7px; font-size:13px; }
+}
+@media(max-width:500px) { .books { grid-template-columns:1fr; gap:8px; } }
+@media(max-width:359px) { .library-bar .entry-brand { font-size:17px; gap:4px; } }

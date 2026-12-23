@@ -1509,12 +1509,12 @@ function gridTriangleAreas({ difficulty = 2 } = {}) {
     const height = top + 1;
     const body = placed.map((tri, index) => {
       const cx = tri.points[0][0] + tri.base / 2;
-      return `${polySvg(tri.points, cell, pad, SHADE)}<text x="${fmt(pad + cx * cell)}" y="${fmt(pad + (top + 0.8) * cell)}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${CIRCLED[index]}</text>`;
+      return `${polySvg(tri.points, cell, pad, SHADE)}<text x="${fmt(pad + cx * cell)}" y="${fmt(pad + (top + 1) * cell + 17)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="${INK}">${CIRCLED[index]}</text>`;
     }).join("");
     const grid = [];
     for (let i = 0; i <= width; i += 1) grid.push(`<line x1="${pad + i * cell}" y1="${pad}" x2="${pad + i * cell}" y2="${pad + height * cell}" stroke="#cfc6b3" stroke-width="0.9"/>`);
     for (let j = 0; j <= height; j += 1) grid.push(`<line x1="${pad}" y1="${pad + j * cell}" x2="${pad + width * cell}" y2="${pad + j * cell}" stroke="#cfc6b3" stroke-width="0.9"/>`);
-    const svg = `<svg viewBox="0 0 ${width * cell + pad * 2} ${height * cell + pad * 2}" style="width:${width * cell + pad * 2}px;max-width:100%;height:auto" role="img" aria-label="모눈 위의 삼각형 세 개">${grid.join("")}${body}</svg>`;
+    const svg = `<svg viewBox="0 0 ${width * cell + pad * 2} ${height * cell + pad * 2 + 30}" style="width:${width * cell + pad * 2}px;max-width:100%;height:auto" role="img" aria-label="모눈 위의 삼각형 세 개">${grid.join("")}${body}</svg>`;
     const areaText = (tri) => { const twice = tri.base * tri.height; return twice % 2 ? mixed(Math.floor(twice / 2), 1, 2) : String(twice / 2); };
     return {
       prompt: "모눈 한 칸의 넓이를 1이라고 할 때, 색칠한 삼각형 ㉠, ㉡, ㉢의 넓이를 각각 구하세요.",

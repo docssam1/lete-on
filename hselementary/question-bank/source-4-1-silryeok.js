@@ -12,7 +12,7 @@
   root.HSE_SILRYEOK_41 = api;
 })(typeof window !== "undefined" ? window : globalThis, function (root) {
   "use strict";
-  const LOCK_REASON = "실력 교재 문항 생성기를 만드는 중입니다(원문 목록·답 대조 완료).";
+  const LOCK_REASON = "원문 문제·그림·정답의 대조와 생성기 검증을 마치기 전에는 출제하지 않습니다.";
 
   function findType(curriculum, id) {
     for (const semester of curriculum.semesters) for (const unit of semester.units) for (const subunit of unit.subunits || []) for (const type of subunit.types || []) if (type.id === id) return type;
@@ -45,7 +45,8 @@
         id: subunit.id, number: subunit.number, name: subunit.name,
         types: subunit.types.map(item => {
           const original = item.copyOfTypeId ? findType(curriculum, item.copyOfTypeId) : null;
-          const usable = Boolean(original) && !original.reviewLocked;
+          const copyEvidenceReady = data.semesterId !== "6-2" || !item.copyOfTypeId || item.copyVerified === true;
+          const usable = Boolean(original) && !original.reviewLocked && copyEvidenceReady;
           const pool = usable ? null : poolFor(pools, item.sourceItemId);
           if (pool) return {
             id: item.id, number: item.number, typeNumber: item.number, name: item.label, label: item.label,
@@ -56,6 +57,16 @@
             reviewLocked: false, reviewReason: "", generationMode: "fixed-verified-pool", verifiedVariantCount: 3, verifiedVariantTarget: 3,
             answerVisualRequired: Boolean(pool.answerVisualRequired), answerVisualStatus: pool.answerVisualRequired ? "verified" : "", status: ""
           };
+          if (item.fixedOriginalVerified === true) return {
+            id: item.id, number: item.number, typeNumber: item.number, name: item.label, label: item.label,
+            book: "silryeok", sourceTier: "silryeok", difficultyBand: 0, sourceVerified: true,
+            sourceItemId: item.sourceItemId, sourceItemLabel: item.sourceItemLabel, sourceSection: item.sourceSection,
+            sourcePdfPage: item.sourcePdfPage, sourcePrintedPage: item.sourcePrintedPage,
+            copyOfTypeId: null, copyRelation: null, copyCandidateTypeId: item.copyCandidateTypeId || null,
+            candidateMatchesSource: false, fixedOriginalRegistered: true, fixedOriginalOnly: true,
+            reviewLocked: false, reviewReason: "", generationMode: "fixed-textbook-original", verifiedVariantCount: 1,
+            answerVisualRequired: false, answerVisualStatus: "", status: ""
+          };
           return {
             id: item.id, number: item.number, typeNumber: item.number, name: item.label, label: item.label,
             book: "silryeok", sourceTier: "silryeok", difficultyBand: 0,
@@ -64,7 +75,9 @@
             sourceItemId: item.sourceItemId, sourceItemLabel: item.sourceItemLabel, sourceSection: item.sourceSection,
             sourcePdfPage: item.sourcePdfPage, sourcePrintedPage: item.sourcePrintedPage,
             copyOfTypeId: usable ? original.id : null, copyRelation: usable ? item.copyRelation : null,
-            reviewLocked: !usable, reviewReason: usable ? "" : LOCK_REASON,
+            copyCandidateTypeId: item.copyCandidateTypeId || null, candidateMatchesSource: item.candidateMatchesSource,
+            fixedOriginalRegistered: Boolean(item.fixedOriginalRegistered), fixedOriginalOnly: false,
+            reviewLocked: !usable, reviewReason: usable ? "" : item.reviewReason || LOCK_REASON,
             generationMode: usable ? original.generationMode || "" : "review-locked",
             verifiedVariantCount: usable ? original.verifiedVariantCount || 0 : 0,
             answerVisualRequired: usable ? Boolean(original.answerVisualRequired) : false,
@@ -100,6 +113,7 @@
     const previousKey = generators.generatorKey.bind(generators), previousGenerate = generators.generate.bind(generators);
     generators.generatorKey = typeOrName => {
       if (typeOrName && typeof typeOrName === "object" && typeOrName.book === "silryeok") {
+        if (typeOrName.fixedOriginalOnly) return "fixed-textbook-original";
         if (pooled.has(typeOrName.id)) return pooled.get(typeOrName.id).key;
         const source = original(typeOrName);
         return source ? previousKey(source) : "";
@@ -108,11 +122,39 @@
     };
     generators.generate = (type, ...rest) => {
       if (type && typeof type === "object" && type.book === "silryeok") {
+        if (type.fixedOriginalOnly) return null;
         if (pooled.has(type.id)) { const variant = rest[3]; return buildFromPool(type, pooled.get(type.id), variant === undefined ? 0 : variant); }
         const source = original(type);
         return source && !source.reviewLocked ? previousGenerate(source, ...rest) : null;
       }
       return previousGenerate(type, ...rest);
+    };
+    // 2026-12-07: 심화 생성기를 빌려 쓰는 실력 유형은 기본값이 교재와 다른 수·문제다. 교재 원문(HSE_TEXTBOOK_ORIGINALS)이
+    // 있으면 「교재 문제」 자리에서 그것을 쓴다. 난이도·유사문제 생성(generate)은 바꾸지 않는다.
+    generators.textbookOriginal = type => {
+      if (!type || type.book !== "silryeok" || (!type.copyOfTypeId && !type.fixedOriginalRegistered && !type.fixedOriginalOnly)) return null;
+      const item = (target.HSE_TEXTBOOK_ORIGINALS || {})[type.sourceItemId], sid = type.sourceItemId;
+      if (!item || !item.prompt || item.answer === undefined || item.answer === "" || !item.solution) return null;
+      return {
+        prompt: wrap(sid, 0, item.prompt), answer: item.answer, solution: wrap(sid, 0, item.solution),
+        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: item.resultContract || "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookOriginal",
+        generationMode: "textbook-original", verifiedPoolIndex: 0, sourceStructurePreserved: item.sourceStructurePreserved === true, sourceExact: item.sourceExact === true,
+        publisherAnswerVerified: item.publisherAnswerVerified === true, officialAnswerVerified: item.officialAnswerVerified === true
+      };
+    };
+    // 교재 원문과 같은 구조로 만들어 둔 유사문제(원문 항목의 similar). 빌려 온 생성기의 유사문제가 원문과 다른 종류이거나
+    // 원문과 수가 같은 유형에만 넣는다. 있으면 어드바이저의 「유사문제」가 생성기 대신 이것을 쓴다.
+    generators.textbookSimilars = type => {
+      if (!generators.textbookOriginal(type)) return [];
+      const sid = type.sourceItemId, list = (target.HSE_TEXTBOOK_ORIGINALS || {})[sid].similar || [];
+      return list.filter(entry => entry && entry.prompt && entry.answer !== undefined && entry.answer !== "" && entry.solution).map((entry, i) => ({
+        prompt: wrap(sid, i + 1, entry.prompt), answer: entry.answer, solution: wrap(sid, i + 1, entry.solution),
+        ...(entry.answerVisual ? { answerVisual: entry.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookSimilar",
+        generationMode: "textbook-similar", practiceIndex: i, sourceStructurePreserved: true, sourceExact: false,
+        publisherAnswerVerified: false, officialAnswerVerified: false
+      }));
     };
     Object.defineProperty(generators, "__silryeok41Installed", { value: true });
     return true;

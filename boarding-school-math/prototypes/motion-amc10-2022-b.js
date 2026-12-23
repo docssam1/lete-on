@@ -233,8 +233,272 @@
     'Find the upper bound, then draw a graph that attains it.',
     '先求上限，再画出能达到上限的函数图像。'];
 
+  function absoluteDifferenceOperation(step,t,locale){
+    let scene=mark('operation-left-expression',label(240,57,'x ♢ y = |x − y|',C.ink,23)+
+      rect(37,86,406,49,{rx:7,fill:'#e8f1fa'})+
+      label(240,118,'1 ♢ (2 ♢ 3) = 1 ♢ 1 = 0',C.blue,22));
+    if(step>=2)scene+=mark('operation-right-expression',
+      rect(37,148,406,49,{rx:7,fill:'#e4f3ed'})+
+      label(240,180,'(1 ♢ 2) ♢ 3 = 1 ♢ 3 = 2',C.teal,22));
+    if(step===3)scene+=mark('operation-subtract-results',write(240,257,['0 − 2 = −2'],t,{size:25}));
+    return scene;
+  }
+  absoluteDifferenceOperation.prompt=['괄호 안의 절댓값부터 계산하자.',
+    'Evaluate the absolute differences inside the parentheses first.',
+    '先算括号里的绝对值。'];
+
+  function evenDigitCounts(step,t,locale){
+    const rows=[
+      [words(locale,'뒤 두 자리의 홀짝이 같음','Same parity in last two places','后两位同奇偶'),words(locale,'짝수','Even','偶数'),'50 × 4'],
+      [words(locale,'뒤 두 자리의 홀짝이 다름','Different parities in last two places','后两位奇偶不同'),words(locale,'홀수','Odd','奇数'),'50 × 5']
+    ];
+    let scene=label(292,59,words(locale,'백의 자리','Hundreds digit','百位'),C.muted,17);
+    for(const [i,[description,digit,count]] of rows.slice(0,step===1?1:2).entries()){
+      const y=99+55*i;
+      scene+=mark('even-digits-case-'+i,rect(23,y-18,434,45,{rx:6,fill:i?'#e1f0e9':'#e9f1fa'})+
+        label(139,y+10,description,C.muted,15)+label(291,y+10,digit,C.blue,18)+
+        (step===3?label(399,y+10,count,C.teal,20):''));
+    }
+    if(step===3)scene+=mark('even-digits-total',write(240,253,['200 + 250 = 450'],t,{size:25}));
+    return scene;
+  }
+  evenDigitCounts.prompt=['십의 자리와 일의 자리의 홀짝에 따라 백의 자리를 정하자.',
+    'Use the last two digits to determine the parity of the hundreds digit.',
+    '根据后两位的奇偶性确定百位的奇偶性。'];
+
+  function numberedHiccupIntervals(step,t,locale){
+    let scene=mark('hiccup-count-gaps',segment([45,129],[434,129],C.line,2)+
+      [54,130,207,430].map((x,i)=>dot(x,129,5,{fill:i===3?C.teal:C.blue})+
+        label(x,163,['1','2','3','700'][i],i===3?C.teal:C.blue,19)).join('')+
+      label(308,129,'…',C.muted,22)+label(240,66,words(locale,'딸꾹질 사이 간격은 699개','699 gaps between hiccups','两次打嗝之间的间隔共有699个'),C.muted,20)+
+      label(93,106,'5 s',C.blue,16)+label(170,106,'5 s',C.blue,16));
+    if(step>=2)scene+=mark('hiccup-seconds-to-minutes',label(241,211,'699 × 5 = 3495 s = 58 min 15 s',C.blue,20));
+    if(step===3)scene+=mark('hiccup-clock-time',write(240,265,['4:58:15 p.m.'],t,{size:24}));
+    return scene;
+  }
+  numberedHiccupIntervals.prompt=['첫 번째부터 700번째까지 5초 간격이 몇 번인지 세어 보자.',
+    'Count the five-second gaps from the first hiccup to the 700th.',
+    '数从第一次到第700次打嗝之间有多少个5秒间隔。'];
+
+  function cancelSquareRootProduct(step,t,locale){
+    let scene=mark('square-product-factor-denominator',
+      label(240,47,'1 − 1/n² = (1 − 1/n)(1 + 1/n)',C.blue,23)+label(240,82,'n = 3, 5, 7',C.muted,18));
+    if(step>=2)scene+=mark('square-product-simplify-quotient',frac(150,134,'1 + 1/n','1 − 1/n',{color:C.blue,size:22})+
+      label(240,139,'=',C.muted,22)+frac(330,134,'n + 1','n − 1',{color:C.teal,size:22}));
+    if(step===3)scene+=mark('square-product-cancel-neighbours',
+      frac(104,217,'4','2',{color:C.blue,size:20})+label(152,222,'×',C.muted)+
+      frac(199,217,'6','4',{color:C.blue,size:20})+label(243,222,'×',C.muted)+
+      frac(291,217,'8','6',{color:C.blue,size:20})+label(343,222,'= 4',C.teal,20)+
+      label(240,273,'√4 = 2',C.teal,23));
+    return scene;
+  }
+  cancelSquareRootProduct.prompt=['제곱한 뒤 분모를 인수분해하고 약분하자.',
+    'Square the expression, then factor the denominators and cancel.',
+    '先将原式平方，再分解分母并约分。'];
+
+  function overlappingOnes(step,t,locale){
+    let scene=mark('ones-single-overlap',['1','1','1'].map((digit,i)=>label(146+32*i,66,digit,C.blue,24)).join('')+
+      label(300,66,'= R',C.muted,18)+
+      ['1','1','1','0','0'].map((digit,i)=>label(82+32*i,108,digit,C.teal,24)).join('')+
+      label(305,108,'= 10ᵏR',C.muted,19)+segment([68,125],[224,125],C.line,2)+
+      ['1','1','2','1','1'].map((digit,i)=>label(82+32*i,160,digit,i===2?C.gold:C.blue,24)).join(''));
+    if(step>=2)scene+=mark('ones-factorisation',label(240,208,'R + 10ᵏR = R(10ᵏ + 1)',C.blue,23));
+    if(step===3)scene+=mark('ones-no-primes',label(240,260,words(locale,'두 인수가 모두 1보다 커요.','Both factors are greater than 1.','两个因数都大于1。'),C.teal,20));
+    return scene;
+  }
+  overlappingOnes.prompt=['1이 늘어선 두 수를 한 자리만 겹치게 더해 보자.',
+    'Add two strings of ones so that they overlap in exactly one place.',
+    '把两个只含1的数相加，让它们只重叠一位。'];
+
+  function factorPairRoots(step,t,locale){
+    let scene=mark('roots-product-thirty-six',label(240,53,'uv = 36',C.ink,24)+
+      ['(1, 36)','(2, 18)','(3, 12)','(4, 9)','(6, 6)'].map((v,i)=>
+        rect(31+i*86,94,74,48,{rx:6,fill:i===4&&step>=2?'#f2e4dc':'#e7f1f8'})+
+        label(68+i*86,124,v,i===4&&step>=2?C.gold:C.blue,16)).join(''));
+    if(step>=2)scene+=mark('roots-distinct-signs',label(240,183,
+      words(locale,'서로 다른 두 근은 부호가 같아요.','Distinct roots have the same sign.','两个不同的根同号。'),C.muted,19));
+    if(step===3)scene+=mark('roots-eight-values',label(240,221,'±37, ±20, ±15, ±13',C.blue,21)+
+      label(240,263,words(locale,'k는 8가지','8 values of k','k 有8个取值'),C.teal,22));
+    return scene;
+  }
+  factorPairRoots.prompt=['근의 곱이 36인 약수 쌍을 찾고 같은 근을 빼자.',
+    'Find factor pairs of 36 and discard the repeated root.',
+    '找出乘积为36的因数对，排除重根。'];
+
+  function multiplesInBlocks(step,t,locale){
+    let scene=mark('multiples-one-or-two-per-block',[[1,10,'7'],[11,20,'14'],[21,30,'21, 28']].map(([a,b,m],i)=>{
+      const x=93+147*i;
+      return rect(x-60,68,120,75,{rx:7,fill:i===2?'#e1f0e9':'#e7eff8'})+
+        label(x,96,a+'–'+b,C.muted,18)+label(x,127,m,C.teal,25);
+    }).join(''));
+    if(step>=2)scene+=mark('multiples-total',label(240,191,'7 × 142 = 994',C.blue,23));
+    if(step===3)scene+=mark('multiples-extra-count',write(240,258,['142 − 100 = 42'],t,{size:25}));
+    return scene;
+  }
+  multiplesInBlocks.prompt=['열 개씩 묶은 각 구간에서 7의 배수가 한 개 또는 두 개임을 이용하자.',
+    'Use that each block of ten contains one or two multiples of seven.',
+    '利用每组十个数中有一个或两个7的倍数。'];
+
+  function telescopingFactorials(step,t,locale){
+    let scene=mark('factorial-rewrite-term',frac(107,63,'k','(k + 1)!',{color:C.blue,size:18})+label(175,67,'=',C.muted)+
+      frac(236,63,'1','k!',{color:C.blue,size:18})+label(290,67,'−',C.muted)+frac(361,63,'1','(k + 1)!',{color:C.blue,size:18}));
+    if(step>=2)scene+=mark('factorial-adjacent-cancellation',
+      label(79,150,'(1 −',C.ink,22)+frac(124,145,'1','2!',{color:C.blue,size:17})+
+      label(160,150,') + (',C.ink,22)+frac(206,145,'1','2!',{color:C.blue,size:17})+
+      label(241,150,'−',C.ink,22)+frac(281,145,'1','3!',{color:C.blue,size:17})+label(329,150,') + …',C.ink,22)+
+      segment([110,154],[137,135],C.gold,2)+segment([191,154],[220,135],C.gold,2));
+    if(step===3)scene+=mark('factorial-endpoints',label(118,227,'1 −',C.blue,21)+frac(191,221,'1','2022!',{color:C.blue,size:20})+
+      label(333,226,'1 + 2022 = 2023',C.teal,20));
+    return scene;
+  }
+  telescopingFactorials.prompt=['각 항을 두 단위분수의 차로 바꾸어 서로 없어지는 항을 확인하자.',
+    'Write each term as the difference of two unit fractions and see what cancels.',
+    '把各项写成两个单位分数的差，找出相消的项。'];
+
+  function minimumMode(step,t,locale){
+    const data=step===4?['1','3','9','11','11']:['a','b','m','m + 2','m + 2'];
+    let scene=mark('mode-ordered-values',data.map((v,i)=>{
+      const x=54+i*93;
+      return rect(x-39,64,78,49,{rx:6,fill:i>=3?'#e3f2eb':'#e8f1f9'})+
+        label(x,96,v,i>=3?C.teal:C.blue,21);
+    }).join(''));
+    if(step>=2)scene+=mark('mode-mean-equation',label(240,154,'a + b = 2m − 14',C.blue,22));
+    if(step>=3)scene+=mark('mode-positive-lower-bound',label(240,204,'a + b ≥ 3  ⇒  m ≥ 9',C.blue,22));
+    if(step===4)scene+=mark('mode-minimum-attained',label(240,260,words(locale,'가능한 최소 최빈값은 11','The least possible mode is 11','最小可能众数是11'),C.teal,22));
+    return scene;
+  }
+  minimumMode.prompt=['다섯 수를 작은 순서로 놓고 중앙값과 최빈값의 자리를 찾아보자.',
+    'Order the five values and locate the median and the mode.',
+    '把五个数从小到大排好，再找中位数和众数的位置。'];
+
+  function salesContrapositive(step,t,locale){
+    const larger=words(locale,'유클리드고보다 큰 학교','Larger than Euclid HS','规模大于欧几里得高中');
+    const less=words(locale,'판매량은 유클리드고 이하','Sales at most Euclid’s','销量不超过欧几里得高中');
+    let scene=mark('sales-original-implication',label(125,96,larger,C.blue,17)+label(238,96,'→',C.muted,22)+label(359,96,less,C.blue,17));
+    if(step>=2)scene+=mark('sales-contrapositive-implication',
+      label(127,171,words(locale,'판매량이 유클리드고보다 많음','Sales exceed Euclid’s','销量超过欧几里得高中'),C.teal,17)+
+      label(240,171,'→',C.muted,22)+label(360,171,words(locale,'유클리드고보다 크지 않음','No larger than Euclid','规模不大于欧几里得高中'),C.teal,17));
+    if(step===3)scene+=mark('sales-choice-b',label(240,249,'B',C.teal,26));
+    return scene;
+  }
+  salesContrapositive.prompt=['명제의 조건과 결론을 부정하고 순서를 바꿔 대우를 만들자.',
+    'Negate both parts of the implication and reverse their order.',
+    '把条件和结论分别否定并交换位置，得到逆否命题。'];
+
+  function primeCubes(step,t,locale){
+    let scene=mark('prime-cubes-midpoint',label(241,60,'m − 1, m + 1',C.ink,23)+
+      label(241,109,'(m + 1)³ − (m − 1)³ = 6m² + 2',C.blue,22));
+    if(step>=2)scene+=mark('prime-cubes-midpoint-value',label(240,159,'6m² + 2 = 31106  ⇒  m = 72',C.teal,20));
+    if(step===3)scene+=mark('prime-cubes-next-prime',
+      label(143,216,'71, 73',C.blue,20)+label(286,216,'74–78',C.muted,20)+label(391,216,'79',C.teal,23)+
+      write(240,269,['7 + 9 = 16'],t,{size:23}));
+    return scene;
+  }
+  primeCubes.prompt=['두 소수의 가운데 수로 세제곱의 차를 간단히 나타내자.',
+    'Use the midpoint of the two primes to simplify the difference of cubes.',
+    '用两个素数的中间数化简立方差。'];
+
+  function sumFreeDifferences(step,t,locale){
+    let scene=mark('sum-free-smallest-element',label(240,52,'S = {m, …, s, …}',C.ink,23)+
+      label(240,90,'s − m > 0',C.blue,22));
+    if(step>=2)scene+=mark('sum-free-disjoint-differences',
+      rect(57,123,155,56,{rx:7,fill:'#e8f2fa'})+rect(262,123,167,56,{rx:7,fill:'#e0efe9'})+
+      label(133,158,'S',C.blue,23)+label(345,158,'{s − m}',C.teal,23)+
+      label(240,157,'∩',C.muted,21)+label(240,202,'S ∩ {s − m} = ∅',C.teal,21));
+    if(step>=3)scene+=mark('sum-free-size-bound',label(240,232,'k + (k − 1) ≤ 25  ⇒  k ≤ 13',C.blue,20));
+    if(step===4)scene+=mark('sum-free-size-attained',label(240,273,'{13, 14, …, 25}',C.teal,23));
+    return scene;
+  }
+  sumFreeDifferences.prompt=['최솟값과의 차가 원래 집합에 들어갈 수 있는지 생각해 보자.',
+    'Check whether any difference from the minimum can belong to the original set.',
+    '检查每个数与最小元素的差能否属于原集合。'];
+
+  function constantPartialSumRatio(step,t,locale){
+    let scene=mark('partial-sums-arithmetic-form',label(240,48,'Sₙ = n(a + n − 1)',C.ink,23)+
+      frac(105,102,'S₃ₙ','Sₙ',{color:C.blue,size:19})+label(155,107,'=',C.muted)+
+      frac(276,102,'3(a + 3n − 1)','a + n − 1',{color:C.blue,size:21}));
+    if(step>=2)scene+=mark('partial-sums-coefficient-match',label(240,170,'3(a + 3n − 1) = c(a + n − 1)',C.blue,22)+
+      label(240,205,'9n = cn  ⇒  c = 9',C.teal,20));
+    if(step===3)scene+=mark('partial-sums-first-term',label(143,260,'a = 1',C.blue,20)+
+      write(337,260,['S₂₀ = 20² = 400'],t,{size:21}));
+    return scene;
+  }
+  constantPartialSumRatio.prompt=['두 부분합의 비가 일정하므로 n의 계수와 상수항을 각각 비교하자.',
+    'Use the constant ratio to compare coefficients of n and constant terms.',
+    '利用部分和的比是定值，分别比较 n 的系数与常数项。'];
+
+  function smallPrimeRemainders(step,t,locale){
+    let scene=mark('prime-remainders-parity-mod-three',label(240,48,words(locale,'확인할 소수','Primes to test','需要检查的质数'),C.muted,17)+
+      label(240,78,'2, 3, 5, 7',C.blue,24)+
+      label(240,123,'2⁶⁰⁶ − 1,  2⁶⁰⁷ + 1:  0 (mod 3)',C.blue,20));
+    if(step>=2)scene+=mark('prime-remainders-mod-five',label(240,165,'2⁶⁰⁶ + 1,  2⁶⁰⁷ + 3⁶⁰⁷:  0 (mod 5)',C.gold,18));
+    if(step>=3)scene+=mark('prime-remainders-survivor',
+      [2,3,5,7].map((p,i)=>{
+        const x=70+i*113;
+        return rect(x-45,189,90,47,{rx:6,fill:'#e6f2eb'})+
+          label(x,210,'mod '+p,C.muted,15)+label(x,231,String([1,1,2,1][i]),C.teal,18);
+      }).join(''));
+    if(step===4)scene+=mark('prime-remainders-result',write(241,279,['2⁶⁰⁷ − 1'],t,{size:25}));
+    return scene;
+  }
+  smallPrimeRemainders.prompt=['작은 소수로 나눈 거듭제곱의 나머지가 어떻게 반복되는지 보자.',
+    'Use the repeating remainders of powers to test each small prime.',
+    '用幂的余数循环逐一检查这些小质数。'];
+
+  function binaryMatrixRank(step,t,locale){
+    let scene=mark('binary-matrices-total',label(127,52,'2⁹ = 512',C.ink,24)+
+      label(345,52,words(locale,'전체 행렬','All matrices','所有矩阵'),C.muted,18));
+    if(step>=2)scene+=mark('binary-matrices-nonzero-rows',label(127,98,'7 × 6 × 5 = 210',C.blue,21)+
+      label(345,98,words(locale,'서로 다른 영이 아닌 행','Distinct nonzero rows','互不相同的非零行'),C.muted,17));
+    if(step>=3)scene+=mark('binary-matrices-disjoint-support',label(240,147,'(1, 0, 0) + (0, 1, 1) = (1, 1, 1)',C.teal,20));
+    if(step>=4)scene+=mark('binary-matrices-dependent-orders',label(240,188,'(3 + 3) × 6 = 36',C.gold,21));
+    if(step===5)scene+=mark('binary-matrices-nonzero-solutions',label(143,244,'210 − 36 = 174',C.blue,20)+
+      write(342,245,['512 − 174 = 338'],t,{size:20}));
+    return scene;
+  }
+  binaryMatrixRank.prompt=['세 행이 서로 다른 경우 중 한 행이 나머지 두 행의 합이 되는 경우를 세어 보자.',
+    'For distinct rows, count when one row equals the sum of the other two.',
+    '在各行不同的情况下，数出一行等于另两行之和的情形。'];
+
+  function combinePolynomialRemainders(step,t,locale){
+    let scene=mark('polynomial-first-remainder',label(240,57,'P(x) = x + 2 + (x² + x + 1)(ux + v)',C.ink,22));
+    if(step>=2)scene+=mark('polynomial-second-remainder',label(240,113,'x² ≡ −1 (mod x² + 1)',C.blue,21)+
+      label(240,149,'P(x) ≡ (v + 1)x + 2 − u',C.teal,22));
+    if(step>=3)scene+=mark('polynomial-minimum-degree',label(240,191,'u = v = 1',C.blue,20)+
+      label(240,225,'P(x) = x³ + 2x² + 3x + 3',C.teal,22));
+    if(step===4)scene+=mark('polynomial-square-coefficients',write(240,278,['1² + 2² + 3² + 3² = 23'],t,{size:21}));
+    return scene;
+  }
+  combinePolynomialRemainders.prompt=['첫 번째 나머지를 식에 넣고 두 번째 나머지로 계수를 정하자.',
+    'Build in the first remainder and use the second to find the coefficients.',
+    '先把第一个余式写进表达式，再用第二个余式确定系数。'];
+
+  function binaryGroupsOfThree(step,t,locale){
+    let scene=mark('binary-groups-use-base-eight',label(240,53,'2³ᵐ = 8ᵐ',C.ink,24)+
+      label(240,95,'7S₃ₘ = 1 + 6 × 8ᵐ',C.blue,23));
+    if(step>=2)scene+=mark('binary-octal-blocks',
+      label(90,148,'…',C.muted,22)+
+      ['110','110','111'].map((str,i)=>{
+        const x=165+104*i;
+        return rect(x-41,126,82,45,{rx:6,fill:i===2?'#e1efe8':'#e7f0f8'})+label(x,155,str,C.blue,25)+
+          label(x,191,i===2?'7₈':'6₈',C.teal,18);
+      }).join(''));
+    if(step===3)scene+=mark('binary-weighted-bits',[0,1,1,0].map((bit,i)=>{
+      const x=117+83*i;
+      return label(x,219,String(2019+i),C.muted,14)+label(x,243,String(bit),C.blue,20);
+    }).join('')+write(240,282,['0 + 2 + 4 + 0 = 6'],t,{size:22}));
+    return scene;
+  }
+  binaryGroupsOfThree.prompt=['이진수 세 자리씩을 팔진수 한 자리와 연결해 보자.',
+    'Match each three-bit binary block with one octal digit.',
+    '把每三位二进制数与一位八进制数对应起来。'];
+
   window.GFIELDProcessAMC10B2022=Object.freeze({
-    2:rhombusHeight,12:diceComplement,16:tiltedSquare,19:gridPatterns,20:inscribedRhombus,
-    22:concentricTangencies,23:antSteps,24:attainableSlope
+    1:absoluteDifferenceOperation,2:rhombusHeight,3:evenDigitCounts,4:numberedHiccupIntervals,
+    5:cancelSquareRootProduct,6:overlappingOnes,7:factorPairRoots,8:multiplesInBlocks,
+    9:telescopingFactorials,10:minimumMode,11:salesContrapositive,12:diceComplement,13:primeCubes,
+    14:sumFreeDifferences,15:constantPartialSumRatio,16:tiltedSquare,17:smallPrimeRemainders,
+    18:binaryMatrixRank,19:gridPatterns,20:inscribedRhombus,21:combinePolynomialRemainders,
+    22:concentricTangencies,23:antSteps,24:attainableSlope,25:binaryGroupsOfThree
   });
 })();

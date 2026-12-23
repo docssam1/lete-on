@@ -52,3 +52,9 @@
 }
 /* 2026-11-30 원본 예제 2-1: 위에서 본 모양은 진한 회색으로 칠해져 있다 */
 .question-item[data-type-id="6-2-u3-e2-example-1"] .source62-count-grid rect { fill:#6a6a6a; }
+
+/* 2026-12-16 원본 개념탐구 2: 큰 상자 안에 점선 둥근 상자로 위·앞·옆을 보이고 이름은 상자 아래에 쓴다 */
+.source62-count-box { border:1.5px solid #000; padding:10px 14px; margin:2px 0; }
+.source62-count-box p { margin:6px 0; }
+.source62-count-framed .source62-count-frame { border:1.5px dotted #000; border-radius:8px; padding:6px 4px; }
+.source62-count-framed .source62-count-grid rect { fill:#fff; }

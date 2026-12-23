@@ -1,3 +1,2641 @@
+### 2026-12-23 · 보딩스쿨 AMC 8 문제 그림 보정 16개 파일 메인 반영 (Claude CLI Sonnet 5.5)
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 Claude CLI Sonnet 5.5가 직접 검수하고 커밋·푸시했다. GPT·Hermes·외부 API는 쓰지 않았다. 반영 대상은 `boarding-school-math` 아래 16개 파일(`competition-paper-review.html`, `prototypes/ink-2023-set1·2·4·5.js`, `ink-amc8-2018·2019·2020·2022·2024·2025·2026.js`, `ink-annual.js`, `study-desk.html`, `shared/contest-motion-loader.js`, `tests/amc8-printed-figures.test.cjs`)와 이 기록이다. 커밋 전 `origin/main`을 `--ff-only`로 최신화했고 겹치는 파일은 없었다.
+- 검수 결과: 회전 전수검사 코드 지문 두 보고서 모두 `5934991d8139`. Chromium은 단위 4802(앱 회전 4800 + postflight 2)·WebKit은 4800 모두 통과, 두 엔진 각 33,792장면(첫 화면 9,600 + 판서 24,192), 합계 67,584장면. 확정 실패 0, 미완료 0. 회전 직후 첫 측정에서 경계가 안 맞아 140ms 뒤 재측정으로 통과한 장면은 Chromium 3,084건, WebKit 7,132건이다. WebKit 보고서는 검사기가 Chromium postflight를 필수로 보기 때문에 "부분 검사"로 표시되나, 48작업 전부·4,800단위 통과(보고서와 `wk-1223.log`)를 확인했다. 인쇄 그림 회귀 `tests/amc8-printed-figures.test.cjs` 11/11 통과. 24조합(8회×3언어) 첫 그림 잘림·글자 겹침 0건, 다만 2023년 18·25번에 10px의 작은 글자가 있고 일부 문항(2019년 4번, 2023년 22번 등)은 가장자리 근접·글자와 선 근접 표시가 남아 있다. 이전 검수 기록(`review.md`)의 세로 분수 실패는 `q17-spatial.md`와 최종 시험지 검사(11/11)에서 성공으로 대체됐다. 원본 PDF 접이식 별도 보기는 40/40 터치 성공, 짧은 화면에서는 일부 내부 스크롤이 있다.
+- 한계: 실제 카카오톡 실기기·종이 출력 검수가 아니다(로컬 Chromium·WebKit 에뮬레이션). 공개 링크·서버 쪽 배포 상태는 이 기록에서 다루지 않는다. 검수 캡처·로그·보고서는 외장 검수 폴더 `boarding-ux-PNbMjn/kakao-rotation/fit/eight/sonnet-review-1223`에만 있고 Git에 넣지 않았다. 원본 PDF와 `node_modules`도 커밋하지 않는다.
+
+### 2026-12-22 · 돌파 대치 중1-1 중간 편입 A·S 4회 및 최종회 학습 도우미
+
+- Mac 외장 작업본 `codex/dp11-transfer-study-120-20261222`에서 OpenAI Codex와 GPT-6 Luna가 제작·검산. Supabase와 PDF 스킬을 사용했다. 2026-12-05 판본 네 회차(각 30문항, 150분)를 유지했다. A는 일차방정식 활용까지, S는 정비례·반비례까지다.
+- 운영 `highselect-catalog` v13에 기존 2,550세트와 신규 120세트를 함께 반영했다. 4회와 최종회의 권한은 기존 시험 서버와 같은 학생 세션을 사용하는 `highselect-pages-dpm22-r31116-a`의 승인 목록에서 확인한다. 기존 응시 이력은 본인 응시 ID·시험 ID·버전·오답 상태가 일치해야 열린다.
+- 비공개 저장소에서 신규 120개 파일의 크기와 SHA-256을 검증했다. 배포 후 학생 경로로 원문·유사·응용 360개 판서를 다시 받아 대조했다. 시험지 원도형 6곳에 단계별 강조선을 연결했다. 미로그인 상세 요청은 401, 임시 업로드 경로는 제거 후 POST 405를 확인했다. 다음 카탈로그 배포 전 운영 비공개 목록의 2,670세트가 보존되는지 확인한다. 비공개 목록과 문항, 풀이, 학생 정보는 Git에 넣지 않는다.
+- 원문 120개 독립 재계산, 기존 A·S 2·3회 원문 120개와 이번 360개 문구 중복 없음. 학습 도우미·저장소 회귀 검사 16개 통과. 로컬 390px Chromium·320px WebKit에서 각각 360개 판서 확인. 운영에서도 같은 두 환경으로 4회차 모두 시험지 이동, O/X 저장, 진단지, 오답 3개 복습, 유사문제 2개 선택, 문제지와 풀이 인쇄 화면, 바로 학습과 그림 강조를 확인했다.
+- 전 문항 오답으로 저장한 별도 검수 결과에서 원문과 유사문제 60개를 한꺼번에 출력했다. Chromium A4 PDF의 문항 순서·정답 분리를 대조했다. A 4회 13쪽, S 4회 13쪽, A 최종 13쪽, S 최종 14쪽. 검수 전용 계정 1개, 세션 1개와 응시 기록 12건을 제거하고 잔여 0건을 확인했다. 실제 단말과 종이 출력은 미확인이다.
+
+### 2026-12-22 · AMC 8 최근 8회 문제 그림과 휴대폰 회전 검수
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 진행했다. Hermes의 `gpt-6-luna`가 화면 배치와 그림 기준 검토, 2024년 질문 초안과 검수에 참여했다. OpenAI Codex(GPT-6)가 문항 대조와 교정, SVG·PDF 표시 수정, 회전 및 회귀 검사를 맡았다. 별도 스킬 사용 없음.
+- 2018·2019·2020·2022~2026년 각 25문항의 첫 그림을 인쇄용 숫자와 기울임꼴 점 이름, 가는 선으로 정리했다. 2023년 7·16·24번, 2024년 6·11번 등은 좌표와 간격도 교정했다. 손글씨는 단계별 판서에 유지한다. 2024년 25문항에는 세 언어의 판서용 질문을 넣었다. 원문 PDF 자체는 보존한다.
+- 실제 영어 PDF 8회의 원문 200개가 모두 표시되고 편집 시험지 페이지 경계 안에 배치됨을 확인했다. 2019년 25번은 뒤에 해당 회차의 해설 링크만 있는 한 쪽이 붙어도 원문이 열린다. 그 외 불확실한 뒷장은 기존 제한을 유지한다.
+- 로컬 Chromium과 WebKit에서 한·영·싱가포르 중국어, 4가지 크기 조합별 세로→가로→지문 강조→세로 복귀를 검사했다. 첫 그림 19,200장면과 풀이 48,384장면을 합쳐 67,584장면 통과. 회전 직후 첫 측정에서 경계가 안 맞은 5,197장면은 140ms 후 재검사했다. 실제 카카오톡 실기기 및 종이 출력 검사는 포함하지 않았다.
+- 재검사에는 `tests/amc8-printed-figures.test.cjs`와 `tests/amc8-tutor-rotation-all.cjs`를 사용한다. 그림 전후 비교와 결과표는 외장 검수 폴더 `boarding-ux-PNbMjn/kakao-rotation/fit/eight` 아래에 보관했다. 원문 PDF와 검사 캡처는 Git에 추가하지 않았다.
+
+### 2026-12-22 · 보딩스쿨 질문 도우미 회전 시 지문과 판서, 현재 단계 함께 보기
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 Hermes로 OpenAI API `gpt-6-luna`가 지문 강조와 화면 배치 초안을 작성했다. OpenAI Codex(GPT-6)가 화면 크기별 조정, 회전 시 높이 재계산과 문항 목록 복원, 답안표 넘침 수정 및 통합 검수를 맡았다. 별도 추가 스킬 없이 기존 Playwright 검사를 확장했다.
+- 가로에서 지문을 항상 표시하고 ‘문제 강조’를 눌러도 그림 위를 가리지 않는다. 세로에서는 지문과 판서 다음에 현재 풀이가 오고, 재생·질문 등은 아래에서 연다. 667px 가로 폭에서 답안표가 넓어져 세로 복귀 후 화면 배율이 달라지는 문제도 수정했다.
+- 로컬 192/192장면 통과. 2023 AMC 8 7번 3단계·25번 1단계 × 한국어·영어·싱가포르 중국어 × Chromium·WebKit × 4가지 크기 조합 × 세로·가로·지문 강조·세로 복귀를 검사했다. 390×680 ↔ 844×270은 앱 도구 막대를 감안한 크기다. `tests/tutor-landscape.test.cjs`는 두 엔진 각 31건 통과, 관련 판서·시험지·도우미 선별 검사 29건 통과. 실물 휴대폰의 카카오톡 앱은 연결되지 않아 확인하지 못했다.
+- 운영 반영 후 확인할 파일은 `boarding-school-math/competition-paper-review.html`, 같은 이름의 CSS, `shared/paper-tutor.css` 및 `shared/paper-tutor.js`다. 해당 버전이 서비스되는지 대조하고 같은 192장면을 다시 검사한다. 캡처·비교표는 Mac 외장 검수 폴더에 보관하며 Git에는 올리지 않는다.
+
+### 2026-12-22 · 보딩스쿨과 안쌤 학습 화면 검수 16건
+
+- Mac 외장 작업본 `codex/boarding-ux16-release`에서 OpenAI Codex(GPT-6)가 보딩 14건과 안쌤 2건을 분담해 수정하고 통합 검수했다. UI/UX Pro Max와 지필드 디자인 기준을 참고했다. 요청에 따라 Mac Hermes의 OpenAI API `gpt-6-luna`가 마지막 검토와 시험·판서 검사의 WebKit 선택 코드를 작성했고 Codex가 대조·적용했다.
+- 보딩은 새 시험과 이어 풀기를 나누고 초기화·부분 제출 확인을 추가했다. 2023 AMC 8의 1번과 24번만 응답했을 때 제출 결과와 이력에서 답안 2/25, 정답 1, 오답 1, 미응답 23을 확인했다. 질문 도우미의 회차별 위치 복원, 회전 뒤 그림과 현재 풀이 배치, 유사문제와 오답 연결을 확인했다.
+- 학년 주소는 성장 지도로, KMO의 회차 선택은 기출 화면으로 연결된다. AMC 8 최근 8회 일정과 원본 언어를 선택 전에 안내한다. 홈의 순서 편집, 유형 연습, 교재실과 온라인 학습을 정리하고 다른 네 과정의 수업 진입 오류도 고쳤다. 한국어·영어·싱가포르 중국어 교재 PDF 경로 84개를 대조했다. 번역 원고·기출·교재 PDF 자체는 바꾸지 않았다.
+- 안쌤 경시사고력은 별도 저장소 `anssaem-geometry-advisor`의 `15efbea`와 `d07768a`로 배포했다. 미채점, 모두 정답, 한 문제 오답을 구분한다. 가로 판서와 채점 흐름을 운영 주소에서 320·390·844·1280px, Chromium·WebKit으로 확인했다.
+- 보딩은 Chromium 402건 통과 후 568×320 영어·중국어 검사를 추가했다. 최종 판서 24건, WebKit 선별 31건 통과. `boarding-school-math/tests` 안의 `boarding-navigation-browser`, `competition-paper-review-browser`, `tutor-landscape`는 `GFIELD_NAV_QA_ENGINE=webkit` 설정을 지원한다. 운영 배포 후 `GFIELD_NAV_QA_BASE`로 화면 경로를 다시 확인한다. 휴대폰 실기기와 카카오톡 인앱 브라우저는 미확인이다.
+
+### 2026-12-22 · 모의고사 진단지와 오답 학습 연결
+
+- Mac 외장 작업본 `codex/diagnostic-similar-fractions-20261222`에서 OpenAI Codex(GPT-6)가 학생 화면, 학습 도우미, 수식, 배포 파일 구성을 나눠 구현하고 통합 검수했다. frontend-design, ui-ux-pro-max 및 지필드 디자인 시스템을 참고했다.
+- GitHub Pages의 학생 진단지는 `highschool-selection/public/exam-entry.js`에서 생성한다. `login.html#result=…`와 `study/#attempt=…`를 연결한다. 별도 인증을 쓰는 `report.html`은 같은 보고서의 오답 학습 내용으로 이동한다. 공개 배포 폴더는 `scripts/stage-public-intro.cjs`로 만들며 허용된 학생용 파일만 포함한다. 학습용 수식 도구와 학생 자료 연결 코드가 모두 앱보다 먼저 로드되어야 한다.
+- 회차별 최근 기록과 재응시, 오답 번호판, 원문·유사문제·응용문제 전환, 풀이 단계 복원, 미확인 분리, 종류별 수량과 문항을 지정하는 인쇄를 확인했다. 번호와 단계는 같은 학습 화면을 사용하는 동안 유지한다. 실제 학생 정보와 시험지 원본, 채점 및 접근 권한은 변경하지 않았다.
+- 배포 전 관련 검사 121건 통과. Chromium에서 모의 응시로 320·390·768·1440px와 가로 화면을 검사했다. 오답 10개와 유사문제 10개를 선택해 A4 문제지·정답 풀이를 각각 검수했다. 실기기 Safari와 실물 프린터는 미확인이다.
+- PR #1692 배포 성공 후 운영 파일 11개가 검수본과 일치했다. WebKit에서 인쇄 수량 선택칸이 23px로 줄어드는 현상을 재현해 학습 도우미의 학원 필터와 수량 선택칸에 44px 이상의 높이를 명시했다. 수정본에서 Chromium과 WebKit의 320·390·1440px 모의 응시, 오답 이동, 수량 변경, 자료 누락 후 재시도와 인쇄 검사가 통과했다. WebKit 재검사는 highschool-selection에서 `HIGHSELECT_WEBKIT=1 node --test tests/study-desk-browser.test.cjs`로 실행한다.
+
+### 2026-12-21 · Algebra 1 차시별 심화 문제집
+
+- 외장 저장소 작업 브랜치 `codex/algebra1-advanced-edition-20261221`에서 진행했다. Claude Max Sonnet CLI로 문항·번역 초안을 만들고 Codex가 수학·렌더링을 검수했다. 5개 단원 32차시에 자체 심화 문항 1개씩과 교사용 답·풀이를 추가했다. 기존 본교재 306문항, 워크북 320문항, 심화 32문항을 학생용 한 권과 교사용 한 권에 단원별로 배치했다.
+- 본교재 단원, 같은 단원의 워크북, 그 단원의 심화 문항 순서로 엮었다. 문제·답·풀이를 한국어·영어·싱가포르 간체 중국어로 제공한다. 통합본 표지는 짙은 초록과 금색을 사용해 단원 안내와 문항 규모를 보여 준다.
+- `boarding-school-math/algebra1-print/`에 통합 A4 PDF 6종을 만들었다. 학생용은 언어별 252쪽, 658문항이고 교사용 정답·풀이본은 85쪽이다. 별도 심화 문제집 38쪽도 교재실과 온라인 차시에서 열 수 있다.
+- 테스트 5건 통과. 세 언어·학생/교사용 통합본의 쪽수와 A4 크기를 확인하고, 표지·워크북 단원 안내·심화 문제 쪽을 렌더링해 대조했다. 데스크톱과 390px 세로·844px 가로 화면에서 가로 넘침, 차시 심화 진입, 영어·중국어 전환도 확인했다.
+- 통합 교재 링크와 최신 PDF는 `print-library.html`에 반영했다. 원격 `main`에 반영하고 GitHub Pages 배포 성공을 확인했다.
+
+### 2026-12-20 · KMO 개념 정리와 손글씨 풀이
+
+- GitHub의 안쌤 화학대회 교실에서 학습 메뉴, 영역 탐색, 판서와 진단에서 유사문제로 이동하는 구성을 살펴봤다. 외장 Mac의 KMO 화면에 개념 정리, 기출·채점, 복습 진단을 연결하고 프런트엔드 디자인 스킬을 적용했다. [안쌤 화학대회 교실 저장소](https://github.com/docssam1/anssaem-chemistry)
+- 대수·정수·기하·조합의 자체 개념 수업 9개에 세 언어 설명, 손글씨 수식의 단계별 보기, 같은 개념의 연습과 정답 확인을 넣었다. 함수는 문제 그래프 위에 두 직선, x좌표 보조선, 교점을 순서대로 그린다. 기하는 문제 그림의 닮은 삼각형과 넓이 또는 원의 접선과 반지름 표시가 단계별로 바뀐다. 일차함수와 닮음 연습에도 자체 그림을 넣었다. Gaegu는 OFL 고지와 함께 포함했다.
+- 복습 진단에는 같은 회차의 영역별 분모와 득점, 먼저 복습할 개념, 1차 오답·미응답과 2차 0점·부분점수 필터를 넣었다. 검수한 2026년 1차 가형 2·3·5·12번은 해당 개념을 연결하고, 다른 영역 태그는 영역 복습으로 표시한다. 문항에서 열면 회차와 번호를 유지한다. 공식 시험지는 대한수학회 링크에서 열고 판서 및 유사문제의 예제는 자체 제작했다.
+- KMO 한·영·싱가포르 중국어, 320px 세로와 태블릿 가로·데스크톱에서 동작을 확인했다. 브라우저 검사 8건과 A4 연습 답안지 48종이 통과했다. 외장 검수 기록은 .scratch/kmo-20261220/concept-study에 있다. Mac 로컬 검수판에서 확인할 수 있다.
+
+### 2026-12-20 · KMO 중등부 1차·2차
+
+- 외장 Mac 작업본에서 Codex로 G·MAP 홈, 보딩 로드맵, ‘내 공부’에 KMO를 추가했다. boarding-school-math/kmo.html에서 2019–2026년 1차와 2019–2025년 2차의 대한수학회 링크를 선택할 수 있다. 2019년 1차 가·나형의 기록을 분리했다. 2026년 2차는 공식 개최 안내를 연결했으며 시험지는 준비 중이다. [대한수학회 연도별 문제](https://www.kmo.or.kr/kmo/sub07.html) · [2026년 2차 공지](https://www.kmo.or.kr/board/list.html?code=kmo_notice01&num=26236)
+- 1차는 답과 대한수학회 정답을 입력해 채점한다. 2020년 1차는 25문항 3·4·5점이며 2021·2022년의 문항별 배점은 확인 전까지 정오답과 미응답을 먼저 표시하고 정확한 배점 입력 때에만 총점을 계산한다. 2차는 풀이를 검토한 뒤 받은 부분점수를 문항별로 기록한다. 2020년 2차의 6문항·42점·4시간을 반영했다. 타이머는 선택 사항이며 두 교시 회차는 교시별 시간을 적용한다.
+- 2026년 1차, 2025년과 2020년 2차의 문항에 풀이 영역을 연결했다. 나머지는 복습할 영역을 고를 수 있다. 대수·정수·기하·조합 지필드 자체 연습을 세 언어로 작성했다. 기하 연습의 단계 진행은 그림에 함께 반영된다. 배포용 트리에는 대회 PDF, 정답표 내용, 번역 및 기출 판서가 없다. 공식 점수 분포와 수상 기준표는 확보되지 않았다. [기출 이용 안내](https://www.kmo.or.kr/board/list.html?code=kmo_notice01&num=26255)
+- UX Writing·PDF 스킬을 사용했다. 언어별 진입, ‘내 공부’, 1차 가·나형 기록 분리, 2차 0점 및 부분점수, 2021년 타이머와 미확인 배점 처리, 기하 단계별 그림을 브라우저에서 확인했다. 한국어·영어·싱가포르 중국어 A4 답안지 48종을 인쇄해 페이지 수와 크기를 확인했다. 외장 검수 기록은 .scratch/kmo-20261220에 있다. 기존 로드맵의 Algebra 1 이동 주소 및 Grade 7 NS.A 단원 재점검 검사 두 건은 변경 전 4b706f0ac에서도 동일하게 실패했다.
+
+### 2026-12-20 · 경시 시험지와 대회별 설정 검수
+
+- MAA의 2026 가을 AMC 10·12 A/B 보고서를 다시 읽었다. AMC 10 B는 응시자 25,691명과 평균 57.34점, AMC 12 A는 19,491명, AMC 12 B는 16,422명으로 갱신했다. A/B별 상위 25% 점수와 AIME 신청 기준 구간을 별도로 대조하는 검사를 보완했다. [MAA 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+- 외장 검수판에서 AMC 8 8회, AMC 10·12 각 18회, AIME 16회의 영어 원본형 PDF 60종을 등록 해시와 대조했다. 한·영·싱가포르 중국어 편집형의 1,340문항과 쪽당 최대 2·3문항 A4 360종이 모두 열린다. 문항 번호 순서, 화면 잘림, 인쇄 PDF 해시, 2023 AMC 8 중국어 응시와 채점·질문 도우미 연결을 확인했다. 대회별 표본 인쇄본을 렌더링해 그림, 선지, 분수와 풀이 여백을 확인했다.
+- 매쓰 캥거루 2019–2026년 40개 원본 PDF를 공식 링크에서 읽어 판서에 등록된 해시와 대조했다. SASMO Grade 6 2019–2026년 보관 시험지 8개와 세 언어 A4 답안지 24종을 확인했다. 스캔 원본은 Apple Vision으로 확인했다. SASMO 2024–2026년의 같은 판본 공식 정답표와 공개 범위는 추가 확인이 필요하다.
+- 대회 목록에는 대회명을, 응시와 결과에는 실제 연도와 시험형을 표시한다. 응시에는 문항 수, 시간, 정답·오답·미응답 배점과 만점이 표시된다. 2021년 봄·가을 B형을 구분하고 2025 AMC 12 A 25번에만 전원 6점 안내를 표시한다. AIME는 풀이 기록 설정을 사용한다. 세 언어와 390px 응시 화면, 실제 회차별 채점과 판서, 시험지·A4 회귀를 확인했다.
+- 남은 증빙은 AMC 영어 시행 책자 4회차 11문항의 직접 대조와 번역 시험지 공개 권한이다. Drive의 해당 PDF 4개는 기존 LIVE 재조판과 해시가 일치했다. 로컬 검수와 출력은 가능하다. 검수 기록은 외장 `.scratch/contest-print-20261220`에 있다.
+
+### 2026-12-20 · 2026 AMC 10 A 질문 도우미 회귀 검사
+
+- 외장 Mac에서 Claude Code Sonnet으로 풀이 단계가 비어 있는 경우의 브라우저 검사 실패를 재현했다. 풀이 JSON을 읽는 동작과 화면 상태를 바꾸는 동작을 분리하고, 도우미 버튼이 준비된 상태에서 검사한다.
+- Codex가 판서와 모바일 가로 화면을 함께 재검수했다. AMC 10·12와 AIME 52회차의 판서 등록, 풀이가 비어 있을 때 개념 안내, 세 언어 전환, 유사문제와 오답노트 복귀를 포함해 30건이 통과했다. 변경 범위는 검사 코드와 이 기록이다.
+
+### 2026-12-19 · 최근 8회 AMC 8 판서 점검 (Claude Code Sonnet (`sonnet` alias) 구현)
+
+- 범위: AMC 8 2018·2019·2020·2022·2023·2024·2025·2026(2021은 대회 없음). 8회 모두 25문항×세 언어(ko·en·zh-Hans) 풀이 JSON과 판서 등록이 있고 단계 수가 일치한다. 2023은 `ink-2023-set1~8`, 나머지 7회는 `ink-amc8-YYYY.js`로 등록돼 있다. 시험지 원문, 문제·선지 번역, 공식 답 데이터, 풀이 JSON은 수정하지 않았다.
+- 발견·수정: 기존 구조 테스트는 통과했지만, 손글씨 수식 행에서 인접한 두 식이 간격 없이 붙어 그려지는 결함 24곳이 있었다(`write`가 파트를 이어 붙임). 예: 2020 Q21 `3 = 1 + 21 = 1 + 0`, 2022 Q13 `…= 283a + n = 28`, 2019 Q14 `(mod 7)0, 3, 6`, 2025 Q22 `…, 177`. 2018 Q13·15, 2019 Q10·12·14, 2020 Q19·21, 2022 Q13·17·19·20, 2024 Q7, 2025 Q22, 2026 Q3의 해당 행에 `, ` `; ` ` → ` 구분자만 넣었다. 수식 내용과 그림은 그대로다. 2023에는 같은 유형이 없다.
+- 수학 확인: 7개 연도의 수식 행 중 산술 등식을 자동 계산했고(오류 없음), 정답값과 마지막 행을 직접 대조했다. 2025 Q22는 직접 풀어 7을 확인했다.
+- 회귀 테스트: `tests/amc8-annual-ink.test.cjs`에 연도별 "인접 식 붙임 금지" 검사를 추가했다.
+- 캐시: `shared/contest-motion-loader.js`의 `ink-amc8-*.js` 태그를 `20261219-1`로, 로더 태그를 `competition-paper-review.html`·`prototypes/study-desk.html`에서 `20261219-1`로 올렸다.
+- 결과: annual-ink 45/45(7개 연도 × 세 언어, 데스크톱·휴대폰, 학습 책상 포함), `amc8-2023-ink-all` 6/6, 2018~2026 정답·해설 테스트 27/27 통과.
+- 미해결: `tests/authored-step-board.test.cjs`의 "missing authored steps retain concept-only guidance"가 AMC 10 2026 A 페이지에서 `page.evaluate: Resulting promise was garbage collected`로 실패한다. 로더 태그를 되돌려도 같아 이번 변경과 무관한 기존 실패로 보이며 고치지 않았다. 브라우저 테스트는 구조·단계 변화·경계만 확인하므로 그림 자체의 시각 검수와 삼언어 번역본 공개 승인은 남아 있다. 커밋·푸시·배포는 하지 않았다. 점검 로그는 `.scratch/amc8-claude-ink-20261219/`.
+
+### 2026-12-16 · 2024 AMC 8 문항별 손글씨 판서
+
+- `prototypes/ink-amc8-2024.js`에서 `GFIELDAnnualInk.add(2024, n, ...)`를 1–25번 모두 등록·검수했다. 각 문항에 독립 기본 그림과 단계별 그림 표시, 기존 손글씨 수식 렌더링을 둔다. KO·EN·싱가포르 간체 중국어 프롬프트는 주제 이름으로 작성해 문제 문장을 옮기지 않으며, 수식 전개는 자체 작성 `competition/paper-solutions/amc8-2024.json`의 풀이 순서를 따른다.
+- MAA 이용 허가를 명시한 LIVE 2024 문제 목록, 공식 서면 해설과 정답표에 대조해 25문항의 정체성·조건·숫자·필요 도형·정답을 확인했다. Q4에는 다음 제곱수 경계를, Q11에는 미지 좌표와 구한 좌표를 구분해, Q16에는 정확히 27개 칸을, Q24에는 겹친 직각이등변삼각형과 `½·(2h)·h=h²` 관계를 표시했다. 원문 시험지 문구·번역문·정답 데이터·풀이 JSON은 수정하지 않았다.
+- `shared/contest-motion-loader.js`는 기존 2024 등록·로딩 구조를 유지하며, 캐시 꼬리표는 2024 판서 파일에만 `20261218-4`로 갱신했다. 다른 연도 등록은 바꾸지 않았다.
+- 검증: `GFIELD_INK_YEAR=2024 /Applications/ChatGPT.app/Contents/Resources/node --test tests/amc8-annual-ink.test.cjs` 8/8 통과. 수학 풀이 회귀 `node --test tests/amc8-2024-solutions.test.cjs` 2/2 통과. Playwright가 25문항 × 3언어 모두에서 각 단계·그림·수식·경계와 학습 화면을 확인했으며 최종 보드 캡처 75개는 `/Users/docssam/.hermes/cache/scratch/amc8-2024-ink-final/`에 있다.
+- 남은 대회 자료 업무는 영어 시행 책자 4회차의 11문항 직접 대조, 점수별 인원 분포 미확보 5개 cohort, 삼언어 번역본 공개 승인 및 다른 대회의 남은 원본 대조다. 이 판서는 번역·출판 완료나 공개 승인을 뜻하지 않는다.
+
+### 2026-12-16 · AMC 문항에서 해당 교재 연습으로 바로 이동
+
+- 2021년 봄 AMC 10 B 18·19번과 AMC 12 B 12번의 개념 교재 링크를 연습 화면으로 연결했다. Algebra 1 기본 책자 경로는 기본값이 A4 출력본이므로 `view=practice`를 붙여 차시 본문으로 연다. 연습에서 ‘내 공부’로 돌아가는 링크가 숨겨진 개정판 영역 안에 삽입되던 동작도 고쳐 현재 보이는 연습 화면에 배치한다. 돌아오면 같은 개념과 검수한 회차·시험형·문항이 유지된다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 링크·복귀 바와 검사를 수정했다. Codex가 보이지 않는 헤더 선택 오류와 누락된 캐시 키를 찾아 보완했다. 28개 운영 화면의 복귀 스크립트 참조, 로드맵의 개념 스크립트, 교재 메뉴 번역 참조를 갱신했다. 새 링크에서 차시 연습을 열고, ‘내 공부’로 돌아온 뒤 같은 회차·시험형·문항이 유지되는지 확인했다. `test:concept-paths` 전체 51건이 통과했다. 검수 결과는 외장 `.scratch/boarding-amc-booklet-xue-audit-20261213/concept-paths-final.log`에 남겼다.
+- MAA 2026 AMC 10·12 A/B 네 회차의 전체 응시자 점수 분포를 확보했다. 보고서의 Distinguished Honor Roll 기준은 `distinguishedHonorRoll`로 별도 기록하며 `top2_5`에 합치지 않는다. 점수 인원 분포 미확보는 5개 cohort다: AMC 10 2019 A, AIME 2019 II, 2020 AOIME, AIME 2022 I·II. 시행 책자 4회차 직접 대조, 세 언어 번역본 공개 승인, 다른 대회의 남은 원본 대조는 계속 필요하다.
+
+### 2026-12-16 · AMC 문항에서 해당 교재 연습으로 바로 이동
+
+- 2021년 봄 AMC 10 B 18·19번과 AMC 12 B 12번의 개념 교재 링크를 연습 화면으로 연결했다. Algebra 1 기본 책자 경로는 기본값이 A4 출력본이므로 `view=practice`를 붙여 차시 본문으로 연다. 연습에서 ‘내 공부’로 돌아가는 링크가 숨겨진 개정판 영역 안에 삽입되던 동작도 고쳐 현재 보이는 연습 화면에 배치한다. 돌아오면 같은 개념과 검수한 회차·시험형·문항이 유지된다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 링크·복귀 바와 검사를 수정했다. Codex가 보이지 않는 헤더 선택 오류와 누락된 캐시 키를 찾아 보완했다. 28개 운영 화면의 복귀 스크립트 참조, 로드맵의 개념 스크립트, 교재 메뉴 번역 참조를 갱신했다. 새 링크에서 차시 연습을 열고, ‘내 공부’로 돌아온 뒤 같은 회차·시험형·문항이 유지되는지 확인했다. `test:concept-paths` 전체 51건이 통과했다. 검수 결과는 외장 `.scratch/boarding-amc-booklet-xue-audit-20261213/concept-paths-final.log`에 남겼다.
+- MAA 2026 AMC 10·12 A/B 네 회차의 전체 응시자 점수 분포를 확보했다. 보고서의 Distinguished Honor Roll 기준은 `distinguishedHonorRoll`로 별도 기록하며 `top2_5`에 합치지 않는다. 점수 인원 분포 미확보는 5개 cohort다: AMC 10 2019 A, AIME 2019 II, 2020 AOIME, AIME 2022 I·II. 시행 책자 4회차 직접 대조, 세 언어 번역본 공개 승인, 다른 대회의 남은 원본 대조는 계속 필요하다.
+
+### 2026-12-13 · AMC·AIME 교재에서 같은 문항의 그림판서 열기
+
+- 기출에서 연결된 교재를 보고 ‘내 공부’로 돌아가면, 문항이 하나인 경우 ‘11번 그림판서’처럼 번호를 표시하고 같은 연도·시험형의 판서를 바로 연다. 현재 학년과 한국어·영어·싱가포르 중국어 선택을 이어 간다. 묶어서 복습하는 문항과 예전 회차는 기존 회차 화면을 연다. 무효 문항과 형식이 다른 주소, 선택한 개념을 벗어난 경우에는 원문 복습 출처를 표시하지 않는다. [2019 AMC 8 11번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=8&program=amc8&year=2019&locale=ko#amc8-2019-q11)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했고 Codex가 UX Writing 스킬과 기존 회차 등록 정보를 사용해 검증했다. 배포 전 운영에서 교재 복귀 링크에 문항 번호가 빠진 문제를 재현했다. 최신 60회차의 문항 복귀 주소를 확인했고 AMC 8·10·12·AIME의 교재 열기→내 공부→같은 판서→유사문제 채점과 2021년 가을 시험형 보존을 실제로 확인했다. 시험형을 생략한 기존 AMC 8 단원 교재의 복귀 링크도 검수하고 보완했다. 회귀 39건을 통과했다. 메인 `9e66d23b0`의 배포 파일 2개 SHA-256을 대조한 뒤, 운영 60회차와 기존 AMC 8 링크, 네 대회의 교재 왕복과 유사문제 채점을 재확인했다. 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 데스크톱을 점검했다. 외장 `.scratch/boarding-amc-exact-board-return-20261213`에 근거와 브라우저 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49118869251)
+
+### 2026-12-13 · 매쓰 캥거루 2026년 다섯 학년군의 기출과 개념 교재
+
+- 2026년 키프로스판 다섯 시험지의 12문항에서 채점 결과와 그림판서의 마지막 단계에 지필드 개념 교재를 연결했다. 3–4학년 21번은 같은 길이의 묶음과 나머지, 5–6학년 17번은 변을 공유할 때 둘레, 7–8학년 10번은 조건에 따른 후보 제외, 9–10·11–12학년은 부호를 정하는 경우에 곱의 법칙을 적용한다. 교재에서 ‘내 공부’를 거쳐 같은 학년군·판본·문항으로 돌아간다. 2026년 144문항 중 교재 연결은 71개이며, 전체 회차는 404개에서 416개로 늘었다. [2026년 5–6학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=5-6&grade=5&number=17&locale=ko) · [주최 측 시험지와 답안표](https://thalescyprus.com/past-competitions/)
+- Codex가 지필드 스킬지도와 교수설계 기준으로 문항의 핵심 행동과 교재 예제를 대조했다. 처음 Hermes 탐색 결과에 후보가 없어 Codex가 원본과 교재에서 12개를 직접 선정했고, 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 연결을 적용했다. 시험지 다섯 개와 정답표의 파일 해시를 확인했고, 새 연결 12개의 판서 정답을 공식 표와 비교했다. 이전 Grade 7 검사의 저장 대기를 보완했다. 회귀 101건을 통과했다. 메인 `e5a08ee8e`의 공개 파일 4개 SHA-256을 대조한 뒤, 320px 세로·740px 가로·1280px 데스크톱에서 12문항의 한국어·영어·싱가포르 중국어 판서·교재 복귀와 다섯 학년군의 공식 답안표 채점을 재검수했다. 바이트가 같은 새 임시 PDF 6개 3,796,109바이트를 정리했다. 외장 `.scratch/kangaroo-2026-study-links-audit-20261213`에 문항별 연결 근거와 검수 기록을 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49117746406)
+
+### 2026-12-13 · 7학년 복습 기준별 재확인
+
+- 단원 모의고사 10종의 복습 계획에서 28개 주제의 ‘마무리 확인’을 연결했다. 선택한 학습 기준의 연습을 모두 맞히면 같은 기준의 새 문항이 열린다. 열리기 전에는 해당 연습과 남은 조건을 보여 준다. 단원 전체 완료와 전체 재확인은 전체 연습을 기준으로 한다. [부등식과 수직선 복습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-eeb&topic=inequalities-on-number-lines&locale=ko)
+- ‘내 공부’에서 들어오면 직접 정한 교과·경시 순서로 돌아갈 수 있고, 복습 계획에서는 같은 모의고사 결과가 열린다. 연습 기록은 기존 완료 표시와 기준별 집계 형식을 유지한다. 여러 탭 사이에 연습 문항 기록을 합치며, 재확인 답안은 탭을 다시 열 때 초기화된다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 28개 주제와 워크북의 실제 문항 대응, 두 탭 기록 합치기, 학생용 재확인에서 단원 전체로 바꿀 때의 이동, ‘내 공부’ 순서와 같은 응시 결과 복귀를 검수했다. 메인 `5c64ead3c`의 공개 파일 4개를 SHA-256으로 대조했다. 로컬 회귀 126건, 운영 13건을 통과했다. 운영 검사에서는 워크북 문항이 그려진 뒤 잠금 상태를 읽도록 대기 시점을 수정했다. 390px 모바일과 부등식 재확인의 한국어·영어·싱가포르 중국어 A4 각 2쪽을 확인했고, 로컬과 같은 화면 캡처 1개를 정리했다. 외장 `.scratch/boarding-grade7-standard-recheck-20261213`에 대조표와 검수 기록이 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49116715090)
+
+### 2026-12-13 · 7학년 단원 모의고사 10종에서 복습 계획 열기
+
+- 기존 유리수·비례 관계·확률과 결과의 목록에 더해 식과 상황 표현, 방정식과 부등식, 축척 도면과 기하, 원·각·넓이·부피, 표본과 모집단, 두 집단의 분포 비교, 확률 모델과 모의실험까지 복습 계획을 연결했다. 추가한 7종의 56문항을 19개 주제로 대조했다. 채점 결과에서 오답·미응답에 해당하는 주제를 한 번씩 보여 주고, 선택한 워크북 개념과 같은 학습 기준의 연습·재확인 자료를 연다. 전부 맞힌 경우에는 해당 단원의 일반 계획을 연다. [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko) · [확률 모델과 모의실험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-models-mock-exam.html?locale=ko) · [7학년 학습 기준](https://www.thecorestandards.org/Math/Content/7/)
+- 복습 계획 상단의 ‘이 모의고사 결과로 돌아가기’는 같은 탭에서 제출한 응시를 연다. 학생용·교사용 전환과 ‘내 공부’에서 들어온 학년을 유지한다. 계획 주소에는 답안과 점수를 넣지 않는다. 7.NS.A 정식 진단의 공개 조건은 기존 인수인계를 따른다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 교수설계·UX Writing 스킬을 적용하고 과정 선택을 공용 주제 목록에서 생성하도록 정리했다. 7.SP.B에서는 평균·평균절대편차 예제부터 열고, 7.EE.B의 세 번째 개념 번호를 바로잡았다. 회귀 검사 99건과 복귀 버튼 배치 변경 뒤 34건을 통과했다. 메인 `14d4f96e2`의 공개 파일 23개 SHA-256을 대조하고, 운영에서 복습 검사 17건과 320px 세로·740px 가로·1280px 데스크톱의 교재 연결을 다시 확인했다. 외장 `.scratch/boarding-grade7-all-mock-plans-20261213`에 56문항 대조표와 검수 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49115228393)
+
+### 2026-12-13 · AMC 10·12 물의 부피 판서와 기출 인쇄 쪽 선택
+
+- 2021년 봄 AMC 10 B 10번과 AMC 12 B 6번은 같은 판서를 사용한다. 원뿔과 원기둥의 단면에서 반지름과 물 높이를 치수선으로 구분한다. 첫 단계는 원뿔의 반지름·높이와 물의 부피, 둘째 단계는 원기둥의 반지름·물 높이와 부피가 같은 식, 마지막 단계는 분수 약분과 1.5cm를 보여 준다. [AMC 10 B 10번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2021&form=B&locale=ko#amc10-2021B-q10) · [AMC 12 B 6번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc12&year=2021&form=B&locale=ko#amc12-2021B-q6)
+- 기출 시험지 열람 창에서 인쇄할 쪽을 `1–2, 4`, `１－２，４`, `１、３`처럼 입력할 수 있다. 올바른 범위는 오름차순으로 출력하며 중복 쪽은 한 번만 나온다. 시험지 범위를 벗어난 입력은 기존대로 오류를 표시한다. 2025 AMC 8의 공개 영어 시험지 1·2쪽을 한국어·영어·싱가포르 중국어 화면에서 골라 A4 2쪽으로 인쇄했다. [2025 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2025&locale=ko)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 구현했다. Codex가 교수설계·PDF 스킬을 적용해 단면 치수, 식의 위치, 판서 시작 그림을 정리하고 두 화면을 대조했다. 공용 판서 로더 이동 후 깨진 52회차 검사를 현재 로더에 맞췄다. 회귀 93건과 마지막 배치 수정 뒤 검사 2건을 통과했다. 메인 `cc78880f1` 배포 후 공개 파일 5개의 SHA-256, 휴대전화 가로 화면의 판서 6건, 학습 데스크 2건, 세 언어 화면의 A4 출력을 재검수했다. 외장 `.scratch/boarding-amc-spring-volume-a4-20261213`에 검수 로그를 두고 바이트가 같은 로컬 이미지 5개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49113616977)
+- 추가 검색에서는 AMC Club의 공개 미리보기, SEM의 재조판, 국내 자료 목록을 확인했다. 영어 시행 책자 4회차 11문항 대조, 회차별 점수 인원표 9건, 전체 번역 시험지 공개 승인은 남아 있다. [AMC Club 회차 목록](https://amcclub.org.cn/amc12llztjda/) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · Grade 7 복습 계획에서 같은 모의고사 결과로 돌아가기
+
+- 공개 7.NS.A 유리수 연산과 7.RP.A 비례 관계의 결과에서 주제별 복습 계획을 열고 ‘이 모의고사 결과로 돌아가기’를 누르면 같은 응시가 열린다. 모두 맞혀 일반 계획으로 이동한 경우와 기존 7.SP.C 확률에도 같은 경로가 있다. 현재 탭에 저장된 제출 결과만 연결하며, 학생·교사용 전환 및 ‘내 공부’에서 진입한 학년을 유지한다. 계획 주소에는 답안과 점수를 넣지 않는다. [유리수 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html?locale=ko) · [비례 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬을 적용하고, 반복된 링크 생성과 중복된 확률 복귀 처리를 정리했다. 다른 탭·단원, 응시 중인 기록과 손상된 기록에서는 버튼을 숨긴다. 결과→관련 연습→결과→복습 계획→결과에서 답안과 점수, 유사문제 완료를 세 언어로 확인했다. 정식 진단 공개 조건은 기존 절차를 따른다.
+- 메인 `f3642518d`에서 배포한 공개 파일 7개의 SHA-256을 대조했다. 회귀 검사 66건, 복습 계획 최종 재검사 8건 및 운영 검사 3건을 통과했다. 운영에서 확률 계획의 주제가 그려지기 전에 검사하던 대기를 바로잡았다. 외장 `.scratch/boarding-grade7-review-return-20261213`에 검수 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49112214396)
+
+### 2026-12-13 · 내 공부의 오답노트 완료 표시와 다음 공부
+
+- AMC 8·10·12와 AIME 오답노트 문항의 해당 유사문제를 맞히면 ‘내 공부’의 현재 항목, 순서 목록과 오답노트 목록에 완료가 표시된다. 다른 탭에서 정답을 제출해도 선택과 초점을 유지하며 반영한다. ‘다음 공부’의 제목을 눌러 항목을 고른다. 완료한 오답 다음에 남은 항목이 있으면 그 항목을 표시하며, 직접 정한 교과·경시 순서는 유지한다. [7학년 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7&locale=ko#my-study)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬과 기존 진행 상태를 적용하고, 새 항목을 선택했을 때 제목으로 키보드 초점이 이동하도록 검수했다. 1,340개 유사문제의 판본 값이 원래 연습 데이터와 일치한다. 2022 AIME II 15번의 이전 연습 기록은 현재 완료로 표시하지 않았다. 회귀 검사 85건을 통과했다.
+- 메인 `bccff6dcc`를 배포했다. 공개 파일 5개의 SHA-256을 대조했고, 운영 검사 2건에서 실제 판서 열기·유사문제 채점·다른 탭 반영·교과 선택·새로고침을 확인했다. 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 화면에서 확인했다. 외장 `.scratch/boarding-my-study-review-20261213`에 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49111417851)
+
+### 2026-12-13 · AMC·AIME 채점 결과에 유사문제 완료 표시
+
+- AMC 8·10·12와 AIME의 문항별 그림판서에서 유사문제를 맞히면 채점 결과의 해당 문항에 ‘유사문제 완료’가 표시된다. 저장한 회차의 ‘다시 볼 문항’에는 같은 번호에 체크가 붙는다. 판서가 새 탭에서 열린 경우에도 반영되며, 정답·오답·미응답과 기출 원점수는 그대로 보존된다. [2023 AMC 8 채점 화면](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`로 구현을 시작했다. Codex가 UX Writing 스킬을 적용하고 저장 회차의 지연 로딩과 완료 기록 대조를 보완했다. 현재 문항의 연습판과 일치하는 완료 기록을 사용한다. 2022 AIME II 15번은 이전 연습판 기록에 완료를 표시하지 않는다. 2025 AMC 12 A의 무효 25번도 제외한다. 회귀 검사 143건을 통과했다.
+- 메인 `f95b3e7e0`을 배포했다. 공개 파일 6개의 SHA-256을 대조했다. 운영에서 2023 AMC 8 7번, 2026 AMC 10 A 10번, 2025 AMC 12 A 24번, 2022 AIME II 15번의 채점·유사문제 풀이·다른 탭 반영·새로고침을 확인했다. 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 화면으로 검수했다. 외장 `.scratch/boarding-amc-review-progress-20261213`에 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49110568814)
+
+### 2026-12-13 · AMC·AIME 채점 결과의 실제 점수 구간
+
+- 회차별 정답·오답·미응답 배점과 무효 문항의 고정 점수를 계산해 공개 기준 구간의 실제 최저·최고점을 채점 결과, 구간 표, 저장 기록에 표시한다. 2025 AMC 10 A의 120점은 112.5–123점 구간에 속하고, 2025 AIME II에서 12점만 가능한 구간은 ‘12점’으로 표시한다. [2025 AMC 10 A 채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 데이터 검증과 UX Writing 스킬을 적용해 전체 60회차를 점검하고, 공개 기준점이 있는 48회차 340구간을 독립 계산과 대조했다. 캐시 버전과 영어·싱가포르 중국어의 점수 단위를 바로잡았다. 회귀 검사 80건을 통과했다.
+- 메인 `3a76fd362`에서 배포한 공개 파일 6개의 SHA-256을 대조했다. 운영 검사 5건으로 세 언어 구간 표기와 저장, 2025 AMC 12 A 무효 문항 보정, 2026 AMC 10·12의 공개 기준 구간과 인원 미확보 상태를 확인했다. 점수별·구간별 인원 자료는 전체 또는 일부가 확보된 51회차를 유지한다. 9회차는 추가 자료를 확보하지 못했다. 외장 `.scratch/boarding-attainable-score-bands-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49109617515) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · 내 공부에서 7학년 단원 모의고사 이어 풀기
+
+- ‘확률과 결과의 목록’ 교재에 해당 모의고사 버튼을 연결했다. ‘내 공부’에 담은 7학년 단원 10종은 같은 탭에 응시 중인 답안이 있으면 ‘모의고사 이어서 풀기’, 제출한 결과가 있으면 ‘모의고사 결과 보기’를 연다. 제한 시간이 끝난 응시도 같은 결과로 이동한다. 교과·경시 목록 순서가 유지되고, 응시 답안은 해당 탭에만 남는다. [7학년 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7&locale=ko#my-study)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬을 적용해 세 언어 버튼을 검수하고, 현재 탭 상태와 시간값을 시험지와 대조했다. 기하 등 언어 전환 시 화면을 다시 그리는 시험에서는 첫 미응답 문항의 키보드 초점도 복원한다. 회귀 검사 64건과 10개 시험지의 저장 형식 검사가 통과했다.
+- 메인 `18c7948ba`를 배포했다. 운영에 올라간 공개 파일 10개의 SHA-256을 대조했다. 320px 세로·740px 가로·1280px 화면에서 10종의 세 언어 버튼, 같은 탭 응시와 결과 복귀, 새 탭 구분, 제한 시간 만료와 이전 판본 상태 거부를 재검수했다. 외장 `.scratch/boarding-my-study-mock-resume-20261213`에 로그를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49108515830)
+
+### 2026-12-13 · 매쓰 캥거루 7–8학년 기출에서 개념 교재 열기
+
+- 2020–2026년 일곱 회차의 아홉 문항에서 그림판서 마지막 단계와 채점 결과에 지필드 교재를 연결했다. 2022년 9번은 곱의 법칙, 2023년 20번은 일정한 간격으로 놓인 수를 양 끝에서 짝지어 가운데 수를 찾는 방법, 2026년 19번은 전개도를 접었을 때 만나는 면과 모서리로 이어진다. 교재에서 내 공부를 거쳐 같은 판본·문항으로 돌아간다. 전 학년군의 기존 395개를 보존해 교재 연결은 404개다. 2019년은 기존 연결을 유지했다. [2023년 20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=7-8&grade=7&number=20&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 교수설계 스킬과 지필드 수학 스킬지도로 풀이 행동을 교재와 대조하고 잘못 들어간 학년군 키를 수정했다. 무효 문항, 다른 판본과 다른 원문 태그에는 연결이 생기지 않는 것을 확인했다. 회귀 검사 70건이 통과했다.
+- 메인 `e33fac082`를 배포했다. 운영 파일 4개 SHA-256이 일치했다. 운영에서 실제 시험지 아홉 문항의 그림판서·교재 왕복을 한국어·영어·싱가포르 중국어로 확인하고 일곱 회차의 공식 정답표로 채점 결과도 확인했다. 로그는 외장 `.scratch/kangaroo-grade78-study-links-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49107370088)
+
+### 2026-12-13 · Grade 7 통계·확률 단원 모의고사
+
+- 7학년 로드맵의 ‘자료·통계·확률’에 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 7.SP.C 확률 모형과 모의실험의 모의고사를 추가했다. 각 8문항이고 20분 타이머를 선택할 수 있다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에서도 같은 시험을 연다. 기존 7.SP.C 확률과 결과의 목록은 별도 응시로 저장된다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계·확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 결과에서 기준별 정답 수, 문항별 풀이와 관련 워크북 연습을 연다. 같은 응시로 돌아오면 복습 완료가 보인다. 분포 문항의 점그래프 두 줄에 같은 눈금을 사용하고, 모의실험에서 02처럼 앞에 0이 붙는 숫자 쌍도 그대로 표시한다. 각 시험은 한국어·영어·싱가포르 중국어로 A4 네 쪽에 두 문제씩 인쇄한다. [표본과 모집단](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-a-mock-exam.html?locale=ko) · [두 집단의 분포 비교](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-b-mock-exam.html?locale=ko) · [확률 모형과 모의실험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-models-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. 수업 설계 스킬을 따랐고 Codex가 24문항의 정답과 복습 링크를 대조했다. 겹치는 점의 값과 정확히 한 번 성공한 숫자 쌍 목록을 고쳤다. 종합 회귀 검사 209건과 최종 분포·모의실험 및 기존 식·방정식 인쇄 검사 2건을 통과했다.
+- 메인 `40125d46f` 배포를 마쳤다. 공개 파일 36개의 SHA-256이 일치했다. 운영의 세 언어에서 이어 풀기·제출·오답과 미응답 복습·타이머 만료·같은 응시로 돌아오기, 320px 화면의 키보드 초점과 점그래프 눈금을 확인했다. A4 인쇄본 9종 36쪽을 대조했다. 외장 `.scratch/boarding-grade7-statistics-mocks-20261213`에 최종 출력과 검사 기록이 있다. 초기 점그래프 미리보기 1개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49105979814)
+- MAA 공개 점수 분포는 2025/2026학년도까지 조회된다. 11월 30일 Hanlin 자료의 인원은 자사 지도 학생 모둠에 한정된다. 2026 AMC 10·12를 포함한 9회차의 전국 점수별 인원표, 4회차 영어 시행 책자 대조, 전체 번역본 공개 승인, 7.NS.A 정식 진단의 독립 교사 검토와 학생 파일럿이 남아 있다. [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [Hanlin 표본 설명](https://en.amcclub.org.cn/blogs/1800.html)
+
+### 2026-12-13 · Grade 7 기하 단원 모의고사
+
+- 7학년 로드맵의 ‘기하·혼합 문제’에서 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피 단원 모의고사를 연다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에 담은 교재에서도 열 수 있다. 각 8문항이고 20분 타이머를 선택할 수 있다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [Grade 7 기하 학습 기준](https://www.thecorestandards.org/Math/Content/7/G/)
+- 제출하면 기준별 정답 수와 각 문항의 풀이가 나온다. 오답·미응답에서 기준에 맞는 워크북 연습을 열고, 연습 후 같은 시험 결과로 돌아오면 완료 기록이 보인다. 자른 직육면체와 ㄱ자 도형은 시험·풀이·인쇄에 그림을 같이 보여 준다. 한국어·영어·싱가포르 중국어로 각 시험지를 A4 4쪽에 두 문제씩 인쇄할 수 있다. [7.G.A 시험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-g-a-mock-exam.html?locale=ko) · [7.G.B 시험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-g-b-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. 수업 설계 스킬로 기준별 문항을 배정했고 Codex가 16문항의 정답과 16개 복습 대응을 검수했다. 원의 넓이 설명을 부채꼴 배열에 맞게 고치고, 여각과 맞꼭지각의 복습 연결 및 지름과 반지름이 뒤바뀐 교재 힌트를 바로잡았다. 키보드 응시·언어 전환·제출, 타이머 만료, 탭 복구와 회차별 요약을 검수했다. 기존 회귀 검사 209건을 통과했다.
+- 메인 변경 `dda0f9d91`이 포함된 `2216461bc` 배포에서 보딩 파일 34개의 SHA-256이 일치했다. 운영 브라우저에서 세 언어의 응시·문항 복습·내 공부 복귀, A4 6종 24쪽을 다시 확인했다. 최종 변경 뒤 진입점과 기존 식·방정식 인쇄를 다룬 검사 5건도 통과했다. 외장 `.scratch/boarding-grade7-geometry-mocks-20261213`에 검수 자료가 있다. 중간 출력·미리보기 4개를 정리하고 최종 A4를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49104886839)
+- 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 7.SP.C 확률 모델과 모의실험의 워크북은 공개되어 있다. 이 세 범위의 별도 단원 평가와 결과에서 복습 연결을 추가 검수해야 한다. 7.NS.A 정식 진단의 독립 교사 검토와 학생 파일럿은 기존 공개 조건을 따른다.
+
+### 2026-12-13 · AMC·AIME 기출에서 바로 채점
+
+- AMC 8·10·12와 AIME 기출에서 답을 입력한 뒤 ‘결과 보기’를 누르면 선택한 연도·시험형의 공개 정답표로 채점한다. 빈칸은 미응답으로 처리한다. AIME은 `001`과 `000`처럼 앞에 0이 있는 답을 결과에 입력한 그대로 표시한다. 2025 AMC 12 A 무효 문항은 회차의 보정점수를 적용한다. 정답표가 없는 경우에는 문항별 수동 채점을 안내한다. [2023 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 AIME 앞자리 0과 화면의 입력 초점, 기존 수동 채점의 보존을 검수하고 수정했다. 세 언어에서 AIME 답을 수정하고 Enter를 눌러 재채점했다. AMC 8에서 마지막 답을 지우면 결과가 지워지고 첫 답안 버튼으로 초점이 이동하는 것을 확인했다. 기기에 저장하는 요약은 회차·점수·복습 문항 번호를 포함한다. 개별 답은 해당 탭의 임시 답안으로 관리한다.
+- 메인 `be643ca55` 배포 후 공개 파일 5개의 SHA-256이 일치했다. 회귀 검사 197건이 통과했다. 운영에서 최근 8년의 AMC 8 8회, AMC 10·12 각 18회, AIME 16회 등 60회차의 채점·복습 연결을 확인했다. 대표 5회차는 저장 후 새로 고침, 해당 문항 판서의 단계 이동, 유사문제 채점까지 재검수했다. 외장 `.scratch/boarding-direct-paper-grading-20261213`에 검수 기록을 남겼으며 같은 SHA-256의 로컬 캡처 4개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49103235552)
+
+### 2026-12-13 · 2027 AIME 참가 조건과 교과 로드맵 번역 검수
+
+- 보딩 수학 8·10학년 로드맵의 영어·싱가포르 중국어를 바로잡았다. 미국·캐나다의 2027 AIME에서 AMC 성적으로 참가할 경우 만 13세 이상과 AMC 10 100점 이상 또는 AMC 12 85점 이상 요건을 함께 충족해야 한다. USAMTS처럼 별도 경로가 있어 점수 조건은 AMC 경로에 한정해 표기했다. 9학년을 비롯한 중·고등 교과 안내에서는 선수 개념과 수강 과목을 정확한 교육 용어로 고쳤다. 전체 18개 번역 항목을 수정했다. [MAA 자격 규정 3–4쪽](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf#page=3) · [USAMTS 자격 안내](https://usamts.org/about/prizes/) · [8학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=8#grade-map)
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 작성했다. UX Writing 스킬을 적용했으며 Codex가 MAA 안내와 대조하고 추가 자격 규정 안내를 확인했다. 로드맵 검사 51건과 경시 채점·출처·분포·복습 검사 132건이 통과했다. AMC 경로를 명시한 뒤 로드맵 51건을 다시 실행해 전부 통과했다.
+- Gonit의 영어 PDF 네 개를 기존 LIVE 재조판과 각각 SHA-256으로 대조했다. 네 파일이 모두 일치했다. 기존 보관본은 보존했고 새 중복 4개를 정리했다. 대만 주관처의 2026년 12월 4일 안내는 개인 성적 조회와 성적표 발송 안내다. 현재 공개 MAA 점수 분포 화면의 최신 선택지는 2025/26학년도다. MAA 규정집의 2026년 AMC 성적 확정 예정은 12월 중순이다. 회차별 인원 미확보 9건과 영어 시행 책자 4회차 11문항은 계속 남아 있다. 외장 `.scratch/boarding-four-booklets-20261213`에 대조 근거가 있다. [Gonit](https://gonit.app/amc-past-papers/) · [99CEF 성적 안내](https://www.99cef.org.tw/16438/) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 메인 `e55d1c157`을 배포했다. 운영 공개 파일 3개의 SHA-256이 일치했고, 8·9·10학년과 세 언어를 320px 세로·740px 가로·1280px 화면에서 확인했다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/49102120541)
+
+### 2026-12-13 · Grade 7 확률 모델과 모의실험
+
+- 보딩 로드맵 ‘자료·통계·확률’에서 확률의 크기, 상대도수와 예상 횟수, 자료에 따른 확률 모델, 복합사건 모의실험을 연다. 7.SP.C.5·6·7b·8c 기준별 연습 2문항과 재확인 1문항을 각각 제공한다. 기존 ‘확률과 결과의 목록’은 .7a·.8a–b와 자체 모의고사 복습을 이어 간다. 두 교재를 서로 오갈 수 있고, ‘내 공부’에서 경시 자료와 함께 순서를 바꿀 수 있다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [확률 워크북](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.C.models&locale=ko) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 학생용 화면에서는 한 쌍을 한 번의 시행으로 세어 20번씩 반복하며 누적 상대도수를 구한다. 학생용·교사용 인쇄본에서는 숫자를 적고 다시 넣어 뽑는 규칙, 네 번의 기록표와 상대도수 분수칸을 제공한다. 한국어·영어·싱가포르 중국어 전환을 지원한다. 모의실험 실행은 문항 채점·완료 기록과 별개다.
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 워크북·모의실험·진입점을 만들었다. Codex가 12문항을 독립 검산했다. 연습 8번에서 81을 포함한 3/6을 정답으로 바로잡고, 개념 지도에서 경시 연습 수를 읽는 오류와 영어 A4 3쪽 넘침을 수정했다. 회귀 검사 212건과 기존 정식 진단 공개 로직 검사 33건이 통과했다. 세 언어 A4 12종 63쪽과 Letter 학생용·교사용 6조합을 확인했다.
+- 매쓰 캥거루 2019년 미확보 공식 해설 7문항과 AMC·AIME 영어 시행 책자 4회차 11문항, 점수별 인원표 9회차, 번역본 공개 승인, SASMO 6학년 공식 정답표 및 공개 범위, Grade 7 정식 진단의 독립 교사 검토·실제 사용 검수와 학생 파일럿이 남아 있다. 이번 공개 웹 확인에서는 매쓰 캥거루 러시아·폴란드 2019 정답표와 SIMCC의 회원용 자료 안내를 확인했다. 외장 검수 폴더 `.scratch/boarding-grade7-probability-models-20261213`에 자료별 근거를 남겼다.
+- 메인 `5a9f47053` 배포를 마쳤다. 공개 파일 13개의 SHA-256, 세 언어의 기준별 연결·모의실험·채점·복습, 운영 A4 12종을 확인했다. 초기 로컬 출력물 12개를 정리하고 운영 출력물을 비교 자료로 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49100923190)
+
+### 2026-12-13 · Grade 7 표본과 두 집단의 분포
+
+- 7학년 로드맵에 ‘자료·통계·확률’ 지점을 추가했다. 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 기존 7.SP.C 확률 교재와 모의고사를 함께 연다. 새 교재는 각각 개념 세 차시, 연습 8문항, 재확인 4문항이다. 학년 비교·월별 계획·개념 지도에서도 열 수 있다. [보딩 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 7.SP.A는 표본을 뽑는 방법과 표본마다 달라지는 추정값을 비교한다. 7.SP.B는 두 점그래프의 눈금을 맞추고 중심·산포·겹침을 비교한다. 평균절대편차와 사분위범위를 실제 자료에 적용한다. ‘내 공부’에서 교과와 경시를 함께 담아 순서를 바꿀 수 있고, 다시 열면 같은 기기의 정답 기록과 재확인 진행이 이어진다. [표본과 모집단](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.A&locale=ko) · [두 집단의 분포 비교](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.B&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 교재와 진입점을 만들었다. Codex가 24문항의 답, 기준 태그, 겹치는 점과 중복값의 높이, 세 언어를 확인했다. 예제의 혼입 언어와 표의 설문 표시를 걷어 내고, 통계 기준에 맞춰 문항을 재분류했다. 기존 기하 교재의 로더 주소와 진행 키는 그대로 두었다. 학생용·교사용 A4에는 표와 점그래프가 나온다.
+- 2020 AMC 12 A 22번은 Areteem의 복습 자료 39쪽에서 본문 수식과 보기 배열을 Apple Vision과 직접 열람으로 확인했다. 수학 및 보기 순서는 기존 검수와 일치한다. 시행 책자 4회차 11문항의 표지·본문 대조, 점수별 인원표 9회차와 번역본 승인, 매쓰 캥거루 2019년의 공식 해설 7문항은 계속 남아 있다. [Areteem 자료 39쪽](https://areteem.org/blog/wp-content/uploads/2020/01/2020_AMC10A_12A.pdf#page=39)
+- 확률 교재에서 추가로 다룰 7.SP.C.5·6·7b·8c를 외장 `.scratch/boarding-grade7-statistics-20261213/next-grade7-probability.md`에 정리했다. 현재 7.SP.C에서 배울 수 있는 범위는 .7a와 .8a–b다. 검수 기록은 같은 외장 폴더에 있다.
+- 회귀 검사 221건이 통과했다. 메인 `ab189f901`의 공개 파일 15개 SHA-256이 운영과 일치했다. 한국어·영어·싱가포르 중국어로 단계 이동, 교과와 경시 순서 변경, 풀이를 이어서 하기와 재확인, 학생용·교사용 A4 교재 및 재확인지 24종 126쪽을 운영에서 다시 확인했다. 검수용 초기 A4 24개를 정리하고 최종 출력물을 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49099586349)
+
+### 2026-12-13 · Grade 7 기하 워크북과 매쓰 캥거루 2019 해설
+
+- Grade 7 로드맵 ‘기하·혼합 문제’에 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피를 추가했다. 두 교재에서 각각 개념 세 차시, 연습 9문항, 재확인 3문항을 연다. 월별 계획·학년 비교·개념 지도에서도 열 수 있다. ‘내 공부’에서 2023 AMC 8과 함께 담아 순서를 바꾸고, 연습을 끝내면 완료와 재확인이 켜진다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 기하 기준](https://www.thecorestandards.org/Math/Content/7/G/)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 교재와 연결을 구현했다. Codex가 세 언어의 24문항과 선지를 검산했다. 수식이 태그로 찍히는 문제를 고쳐 분수를 본문 높이에 맞춰 표시했다. 사각뿔 모서리와 각을 이루는 반직선이 잘리지 않도록 수정하고, 실제 각도 및 도형의 치수를 확인했다. 한국어·영어·싱가포르 중국어, 320px 세로·740px 가로·1280px 화면에서 확인했다. A4 원본 교재와 재확인지의 학생용·교사용 24종 138쪽을 검사했다. [7.G.A 교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.G.A&locale=ko) · [7.G.B 교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.G.B&locale=ko)
+- 매쓰 캥거루 2019년 키프로스판 7–8학년 16번은 리투아니아 주최 측 Kadetas 16번과 연산 정의, 선택지 순서, 정답 E가 모두 일치한다. 해설집 13쪽이 다섯 선택지의 계산 과정을 제공한다. 세 언어의 판서 마지막에서 공식 해설을 열고, 앞 단계로 이동하면 링크가 숨겨지며, 유사문제 풀이에서 돌아와도 같은 문제와 단계가 남는다. 추가 대응 공식 해설이 필요한 키프로스판 2019 문항은 7개다. [키프로스 시험지 4쪽](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-7-8.pdf#page=4) · [리투아니아 영어 시행지 2쪽](https://kengura.lt/uzduotys/2019/cadet_en.pdf#page=2) · [리투아니아 공식 해설 13쪽](https://kengura.lt/uzduotys/2019/spC.pdf#page=13)
+- Grade 7의 다음 교과 범위는 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교다. 현재 확률 교재 7.SP.C와 이어지는 단원이다. 외장 `.scratch/boarding-grade7-geometry-20261213`에 검산·인쇄·판본 대조 근거와 다음 통계 단원 설계 `next-grade7-statistics.md`가 있다. [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 기존 회귀 검사 219건과 새 기하 검사 1건이 통과했다. 메인 `8e5ae6d2d`의 공개 파일 15개가 운영의 SHA-256과 일치했다. 운영에서 학습 순서 변경, 세 언어 교재·판서와 인쇄 24종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49098006581)
+
+### 2026-12-13 · Grade 7 식·방정식 단원 모의고사
+
+- 7.EE.A 식과 상황 표현, 7.EE.B 방정식과 부등식의 자체 모의고사를 각 8문항으로 추가했다. 보딩 로드맵 ‘식·방정식’, 학년 비교와 ‘내 공부’에서 바로 연다. 제한 시간 20분은 선택이며, 같은 탭에서 답안과 시간이 복원된다. 성적 요약은 문항 응답과 기준별 정답 수를 보여 준다. [7.EE.A 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-a-mock-exam.html?locale=ko) · [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko)
+- 오답·미응답마다 풀이와 동일한 기준의 별도 워크북 문항을 연다. 같은 응시로 돌아오면 복습 완료가 표시된다. 부등식 세 문항은 빈 점·채운 점과 해의 방향을 수직선 그림으로 고른다. 시험·해설은 한국어·영어·싱가포르 중국어로 전환된다. A4 시험지는 각 4쪽이며 쪽당 두 문항과 풀이 공간이 있고 응시를 마친 뒤에도 보기에 답을 표시하지 않는다. [7학년 학습 기준](https://www.thecorestandards.org/Math/Content/7/EE/)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 문제, 채점·복습 연결과 시험지 기능을 구현했다. Codex가 16문항의 조건과 정답, 언어를 바꿔도 답이 남는지, 선택형 타이머와 시간 만료 1회 제출, 각 회차 저장 분리, A4 6종 24쪽을 확인했다. 답 배치와 수직선 보기 순서, 인쇄 버튼의 언어 갱신, 확률 교재의 로딩 완료를 기다리는 검사를 손봤다. 검수 자료는 외장 `.scratch/boarding-grade7-ee-mock-20261213`에 있다.
+- ISINJ와 翰林 자료에서 2019 AMC 12 B, 2020 AMC 12 A, 2021 봄 AMC 12 B의 재조판·영중 미리보기를 확인했다. 같은 영어 시행 책자 4회차 대조와 점수 분포 9회차, 번역본 공개 승인은 남아 있다. 외장 검수 폴더의 `source-check/verified-candidates.md`에 근거가 있다. [ISINJ AMC 12 자료실](https://www.isinj.com/mt-amc12/) · [翰林 2021 봄 AMC 12 B](https://amc12.org.cn/news/259.html)
+- 회귀 검사 168건을 통과했다. 메인 `a94064d15`의 공개 파일 30개 SHA-256이 일치했다. 운영에서 세 언어 전환, 오답·미응답 복습과 같은 응시로 돌아오기, 타이머 만료·요약 한 번 저장, A4 6종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49096259327)
+
+### 2026-12-13 · Grade 7 식·방정식 교재
+
+- Grade 7 로드맵의 ‘식·방정식’에서 7.EE.A 식과 상황 표현, 7.EE.B 방정식과 부등식을 연다. 6학년 문자식·등식에서 이어지는 선행 개념을 표시했다. 월별 계획과 학년 비교에서도 두 책을 열고, ‘내 공부’에 경시 기출과 함께 담아 순서를 바꿀 수 있다. 각 책은 개념 설명, 연습 8문항, 재확인 4문항으로 구성했다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 수학 기준](https://www.thecorestandards.org/Math/Content/7/EE/)
+- 7.EE.A는 분수 계수, 분배법칙, 동류항, 상황에 맞는 동치식을 다룬다. 7.EE.B는 문장제에서 어림한 값과 계산값을 비교하고, 두 형태의 방정식과 부등식을 풀어 수직선에 나타낸다. 한국어·영어·싱가포르 중국어로 학생용·교사용을 연다. 연습을 끝내면 재확인과 ‘내 공부’의 완료 표시가 켜진다. [7.EE.A](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.EE.A&locale=ko) · [7.EE.B](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.EE.B&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API의 gpt-6-luna가 두 책과 진입점을 구현했다. Codex가 기준별 구성과 24문항을 검산하고 세 언어와 수직선 표시를 대조했다. 한국어 힌트의 중국어 문장, 단위·끝값·학습 링크를 손봤다. 화면에서 선택했던 답의 색이 학생용 인쇄에 남던 공통 문제를 수정했다. 회귀 214건과 마지막 관련 검사 3건이 통과했다. 세 화면 크기, 경시와 교과를 섞은 순서 변경, 완료 표시와 A4 학생용·교사용 교재 및 재확인지 24종을 검수했다. 기록은 외장 `.scratch/boarding-grade7-ee-20261213`에 있다.
+- 매쓰 캥거루 키프로스판 2019의 남은 8문항은 스페인·체코·멕시코·이탈리아·영국의 자료를 추가로 대조했다. 일치하는 문제의 정답표와 유사한 다른 문제의 해설을 확인했다. 같은 문항의 주최 측 상세 해설 8건은 계속 미확보다. 자료별 근거는 외장 `.scratch/kangaroo-2019-publisher-evidence-20261213/source-check.md`에 있다.
+- 메인 `36f95cf28` 배포 뒤 공개 파일 12개의 SHA-256이 일치했다. 운영 브라우저에서 두 교재의 세 언어, 학습 순서 변경, 재확인과 완료 표시, A4 24종을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49094868330)
+
+### 2026-12-13 · 매쓰 캥거루 3–4학년 전체와 부분의 합
+
+- 2019–2024년 여섯 회차의 3–4학년 원본 11문항을 대조하고 다시 계산했다. 2019·2023·2024년은 키프로스판, 2020–2022년은 사우디판이다. 판서의 마지막 단계와 채점 결과에서 풀이에 맞는 개념을 열고, 같은 판본의 같은 문항으로 돌아간다. 매쓰 캥거루 전체 교재 연결은 395문항이며 3–4학년은 58문항이다. [키프로스 공식 자료실](https://thalescyprus.com/past-competitions/)
+- 지필드 교재는 남은 부분 구하기와 공통 부분·두 번 센 양을 설명한다. 자체 연습 4문항, 재확인 2문항과 비교표를 넣었다. 3–4학년 ‘내 공부’에서 담을 수 있다. [교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-primary-part-whole&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 원본과 답, 교재의 세 언어 문구와 A4 결과, 판서·채점 왕복, ‘내 공부’ 학년 범위를 검수했다. 한국어 칸에 남은 중국어와 문제의 표 참조를 수정했다. 한국어·영어·싱가포르 중국어의 학생용·교사용 교재와 재확인지 A4 12종을 출력했다. 개념 경로·교재 데이터 검사 60건을 통과했다.
+- 브라우저 회귀 115건을 통과했다. 메인 `a17af5efd` 배포 후 운영 파일 10개의 SHA-256이 일치했다. 이전 개념 지도 주소를 차단한 브라우저에서 세 언어와 11문항의 판서·채점·복귀, 운영 A4 12종을 재확인했다. 검수 기록은 외장 `.scratch/boarding-primary-part-whole-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49092770904)
+
+### 2026-12-13 · 매쓰 캥거루 경우 나누기 교재
+
+- 2025년 미국판 5–6학년 30번·7–8학년 30번과 2026년 키프로스판 5–6학년 23번·7–8학년 27번·9–10학년 4·17번·11–12학년 14번의 원본과 답을 대조했다. 문항별 판서의 마지막 단계와 채점 결과에서 해당 개념 교재를 열고 같은 판본·회차·문항으로 돌아간다. 매쓰 캥거루에서 원본 판서·유사문제로 연결되는 유효 문항은 1,151문항이며 그중 개념 교재를 직접 여는 문항은 384개다. [키프로스 공식 자료실](https://thalescyprus.com/past-competitions/)
+- 지필드 자체 교재 ‘조건을 기준으로 경우 나누기’는 두 개념 설명, 연습 4문항, 재확인 2문항을 담았다. 5–12학년 ‘내 공부’에 담을 수 있다. [교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-organised-casework&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 일곱 문항의 답을 독립 검산하고 한국어·영어·싱가포르 중국어, 320px 세로·740px 가로·1280px 데스크톱, 학생용·교사용 교재와 재확인지 A4 12종을 확인했다. 교사용 힌트 누락을 고쳤고, 채점 화면에서 판서와 교재 링크가 함께 표시되는 경우 교재를 정확히 선택하도록 기존 검사도 수정했다. 회귀 검사 94건이 통과했다.
+- 메인에 `93e5e2e61`을 배포했다. 기존 방문자가 이전 개념 지도를 불러오는 문제를 막기 위해 참조하는 경로를 `ee02ef7b1`로 갱신했다. 배포 기록과 검수 파일은 외장 `.scratch/boarding-kangaroo-casework-20261213`에 있다. [교재 배포](https://github.com/docssam1/lete-on/actions/runs/49091052178) · [개념 지도 갱신](https://github.com/docssam1/lete-on/actions/runs/49091453654)
+- MAA 공개 자료에는 아직 2026년 AMC 10·12 네 회차의 점수별 인원이 없다. 최근 60회차 중 51회차의 공식 또는 근거가 확인된 전체·일부 인원 자료를 사용한다. SIMCC는 2024·2025년 시험지와 정답표를 LMS에서 제공한다고 안내한다. 같은 판본의 정답표 대조는 남아 있다. [MAA 점수 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [SIMCC 등록 안내](https://sasmo.simcc.org/register/)
+
+### 2026-12-13 · 7학년 확률 모의고사에서 주제별 복습 계획 열기
+
+- 7.SP.C 모의고사의 오답·미응답을 ‘가능성이 같은 결과’와 ‘두 시행의 결과와 확률’에 연결했다. 관련 주제는 각각 한 번만 표시한다. 모두 맞으면 주제를 직접 고르는 확률 계획을 연다. [확률 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [확률 학습계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-spc&locale=ko)
+- 주제·목표일·주당 학습일·하루 공부 시간을 정하고 해당 개념 설명, 학생용 워크북, 교사용 풀이와 재확인 자료를 연다. 두 주제 모두 연습 4문항과 재확인 2문항이다. 같은 탭의 기존 응시로 돌아갈 수 있다. 계획에 저장하는 내용은 선택한 주제와 일정이다. 단원 전체 평가와 정식 개인 진단은 기존 인수인계 항목을 따른다.
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 전체 8문항의 주제 연결과 개념 쪽, 320px 세로·740px 가로·1280px 화면, 한·영·싱가포르 중국어, 일정 복원, 학생·교사용 전환과 같은 응시 복귀를 검수했다. 유리수·비례 관계·Grade 6과 함께 회귀 109건을 통과했다.
+- 메인 b18b12da8로 배포했다. 공개 주소에서 파일 해시와 세 언어의 학습 흐름을 대조했다. 검수 자료는 외장 .scratch/boarding-grade7-probability-plan-20261213에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49089363322)
+
+### 2026-12-13 · 7학년 확률·결과의 목록 모의고사와 오답 복습
+
+- 같은 가능성의 결과, 두 시행의 결과와 순서쌍을 확인하는 자체 8문항을 연다. 적용 기준은 7.SP.C.7a와 7.SP.C.8a–b다. 제한 시간은 켜면 20분이다. 한국어·영어·싱가포르 중국어를 풀이 중이나 제출 후에 바꿀 수 있다. [확률과 결과의 목록 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [7학년 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 오답·미응답마다 해당 워크북 문항을 연다. 맞힌 뒤 같은 탭에서 돌아오면 복습 완료가 표시된다. 문항별 답안은 같은 탭에, 정답 수와 기준별 요약은 이 기기에 저장된다. 학년 비교에서는 기존 교재 둘과 확률 모의고사·워크북을 함께 열 수 있다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#competition-diagnostic)
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 각 정답을 독립적으로 검산하고, 8개 워크북 대응, 점수 저장과 세 언어 전환, 320px 세로·740px 가로·1280px 데스크톱, 20분 자동 제출을 검수했다. 회귀 138건을 통과했고, 공개 주소에서도 세 언어의 채점·복습 경로와 배포 파일 해시를 대조했다.
+- 이 세트의 결과는 해당 8문항의 복습에 사용한다. 단원 전체 평가와 정식 진단 검수는 기존 인수인계 항목을 따른다. 배포 커밋 9fd9e48a7 · [GitHub Pages 배포](https://github.com/docssam1/lete-on/actions/runs/49088287085)
+
+### 2026-12-13 · SASMO 6학년 공식 결과표와 2026 수상 기준
+
+- 2019–2026년 Grade 6 자료실에서 해당 연도의 주최 측 결과표를 연다. 2026년 링크는 주최 측 최종 발표 목록의 6학년 자료를 연다. 2019·2020·2023년 채점 결과에서도 같은 회차의 결과표를 열 수 있다. 각 회차에서 결과표, 시험지와 A4 답안지를 바로 열 수 있다. [지필드 SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6&locale=ko#past-papers) · [SIMCC 과거 결과](https://sasmo.simcc.org/sasmo-past-year-results/) · [SIMCC 2026 결과](https://sasmo.simcc.org/sasmo-results/)
+- 2026 안내를 펼치면 금상 상위 8%, 은상 다음 12%, 동상 다음 20%, 장려상 다음 10%와 주최 측 응시 집단 분류 기준을 확인한다. 개인 성적표는 SIMCC 포털에서 확인한다. 공식 수상은 실제 응시 성적과 주최 측 기준으로 결정된다. Apple Vision으로 공식 안내 이미지를 읽고 지역 주최처의 2026 안내서 8·11쪽과 대조했다. [SIMCC 수상 안내](https://sasmo.simcc.org/) · [2026 안내서 8쪽](https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6abb45ca0c36a4.16093419.pdf#page=8) · [SIMCC 개인 성적표 포털](https://form.simcc.org/login-page/)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 세 언어와 320·740·1280px 화면, 8회차 링크의 출처·학년, 키보드와 언어 전환, 실제 2020·2023년 채점 결과와 판서를 대조했다. 회귀 34건이 통과했고 공개용 2019 보호 채점팩 관련 6건은 제외했다. 2019 외장 교사용 검수판은 실제 기출로 검증했다.
+- 메인 `ab78cecd1`을 배포했다. 공개 파일 6개의 SHA-256과 운영 사이트의 회차별 공식 결과 링크, 한국어·영어·싱가포르 중국어, 실제 채점 흐름을 다시 확인했다. 검수 기록은 외장 `.scratch/boarding-sasmo-cohort-source-20261213`에 있다. 2020·2021년 결과표의 순위·수상 열과 원점수 열 미확보를 확인하고 검수용 사본을 지웠다. 2024–2026년 같은 판본 공식 답안표와 MAA 2026/2027 공개 점수별 분포는 확보가 남았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49086831786) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · SASMO Grade 6 같은 탭에서 답안 이어 쓰기
+
+- 학생용 SASMO 6학년 채점에서 고른 답과 입력 중인 숫자·분수를 회차별로 임시 보관한다. 같은 탭을 새로고침한 뒤 해당 시험지 PDF와 검증 채점팩을 다시 열면 답안이 복원된다. 시험지와 채점팩은 기존 SHA-256 대조를 거친다. 교사용 화면에는 임시 저장이 적용되지 않는다. [SASMO Grade 6 채점](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo-real-paper.html?year=2023&locale=ko)
+- 첫 응시 성적과 오답·미응답 번호는 기존대로 저장한다. 브라우저 세션에 임시 보관하는 값은 학생이 입력한 답이다. ‘이 기기의 진단 내용 지우기’를 확인하면 같은 탭의 SASMO 임시 답안을 함께 지운다.
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 실제 2020·2023 시험지와 채점팩으로 회차 분리와 78/85점 채점, 오답 판서·유사문제, 한국어·영어·싱가포르 중국어, 320px·740px·1280px를 검수했다. 다른 회차 PDF와 손상된 저장값, 저장 차단을 시험했다. 회귀 52건을 통과했고, 공개 2019 등록 채점팩과 옛 교사용 화면이 필요한 6건은 제외했다. 2019 교사용 외장 검수판에서 실제 63/70점 및 임시 답안 미저장을 별도로 확인했다.
+- 메인 `cdf29aa4f`을 배포했다. 공개 파일 3개의 SHA-256과 실제 두 회차의 세 언어 답안 복원·채점·판서를 다시 확인했다. 근거는 외장 `.scratch/boarding-sasmo-answer-draft-20261213`에 있다. 같은 판본의 공식 정답표 대조가 남은 2024–2026년은 시험지 자료실에서 열린다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49085711477)
+
+### 2026-12-13 · 매쓰 캥거루 학년·회차 선택과 답안 복원
+
+- 보딩 로드맵의 매쓰 캥거루 버튼에서 학생 학년과 화면 언어를 이어 받아 지필드 기출 화면을 연다. Grade 3–12와 2019–2026년을 버튼으로 고른다. 같은 회차의 공식 시험지와 정답표, 지필드 그림판서를 연결한다. [Grade 7 매쓰 캥거루](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&locale=ko)
+- A–E 입력은 같은 브라우저 탭에서 실제 학년·연도·학년군·판본별로 복원한다. 학년이나 연도를 바꾸거나 새로고침한 뒤에도 해당 답안만 유지된다. ‘표시 모두 지우기’는 선택한 회차를 지운다. 저장된 성적표는 기존 요약과 복습 문항 번호를 보관하며 학생의 개별 답은 탭 밖에 저장하지 않는다.
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 한국어·영어·싱가포르 중국어와 320px 세로·740px 가로·1280px 데스크톱, 80개 학년·연도 조합의 40종 시험지·판서, 빈 탭·손상된 저장값·다른 판본·저장 차단, 2019년 키프로스판 6번 무효와 117점 만점을 검수했다. 회귀 검사 173건이 통과했다.
+- 메인 `2a4a72711`을 배포했다. 공개 파일 5개의 SHA-256과 세 언어·80개 조합을 운영에서 다시 대조했다. 2019년 키프로스판, 2023년 사우디판, 2025년 미국판 원본 PDF를 확인하고 외장에 이미 보관된 파일과 일치하는 임시 사본 세 개를 정리했다. 검수 기록은 외장 `.scratch/boarding-kangaroo-round-picker-20261213`에 있다. 2019년 키프로스판 8문항의 대응 공식 상세 해설은 미확보다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49084754619)
+
+### 2026-12-13 · AMC·AIME 저장 결과에서 다시 볼 문항 열기
+
+- 최근 8개년 AMC 8·10·12 및 AIME 60회차의 공개 정답표로 자동 채점한 결과를 저장하면, 오답·미응답 문항 번호를 기기에 함께 저장한다. 저장한 회차의 ‘다시 볼 문항’에서 정확한 연도·시험형의 지필드 판서를 열고 유사문제를 이어 푼다. 한국어·영어·싱가포르 중국어로 전환해도 펼쳐 둔 목록과 회차가 유지된다. [경시 기출·누적 진단](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 여러 회차의 복습 개념에서는 최근에 그 개념을 틀리거나 비워 둔 문항의 풀이를 연다. 검수된 문항 태그가 있으면 그 태그를 우선 적용한다. 2020 AMC 8 22번과 2022 AMC 8 11번을 오답 처리해 ‘조건에 맞게 거꾸로 계산하기’에서 2022년 11번으로 이어지는지 확인했다. 예전 요약, 수동·일부 채점, 답이 바뀐 기록에는 문항 번호를 새로 추정하지 않는다. 문항별 답안 값은 복습 기록에 추가하지 않았다.
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 60회차의 정상 300개 저장·복원, 잘못된 문항 목록 782개, 기존 Kangaroo·SASMO 기록, 0.5점 단위 점수와 2025 AMC 12 A 25번의 무효 처리, 세 언어와 320·740·1280px 화면을 검수했다. 회귀 검사 137건이 통과했다.
+- 메인 `90fbbe107`을 배포했다. 운영 파일 5개의 SHA-256을 대조하고, AMC 8 두 회차, AMC 10 가을 회차, AMC 12 무효 문항 회차, AIME II에서 채점·저장·새로고침·판서·유사문제 채점까지 다시 확인했다. 외장 `.scratch/boarding-amc-saved-question-review-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49083455792)
+
+### 2026-12-13 · 미국 수학 진단에서 차시 연습과 풀이 확인
+
+- Pre-Algebra·Algebra 1·Geometry·Algebra 2·Precalculus의 학생용 교재 109차시에 연습으로 이동하는 버튼을 연결했다. 연습 218문항은 먼저 푼 뒤 각 문제의 답과 풀이를 한국어·영어·싱가포르 중국어로 펼쳐 확인할 수 있다. 진단에서 들어온 차시의 연습 화면은 같은 응시 결과와 문항으로 돌아간다. 교재에서 언어를 바꿔도 펼친 풀이와 돌아갈 문항을 유지한다. [미국 수학 과정](https://lete-on.gfieldacademy.net/boarding-school-math/us-math.html?course=algebra-1&locale=ko)
+- 101개 진단 문항과 연결 차시를 대조했다. Algebra 1 다항식 곱셈에서 진단에 나왔던 식을 반복한 연습 한 문항을 새 식으로 바꿨다. 분배법칙과 동류항 정리를 독립 검산했으며 진단 문제·채점 키를 유지했다. [Algebra 1 다항식 차시](https://lete-on.gfieldacademy.net/boarding-school-math/algebra1-workbook.html?unit=exponents-polynomials&edition=student&locale=ko#lesson-exponents-polynomials-3)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 회귀 검사 40건, 교사용과 학생용 화면의 풀이 218문항 × 3언어, 진단과 교재 왕복 15개 조합, 키보드 초점과 320·740·1280px 화면을 검수했다. 학생용·교사용 A4 PDF 30쌍의 1,482쪽 중 1,476쪽이 텍스트와 그림에서 일치했고, 새 다항식 연습이 들어간 6쪽만 바뀌었다. 펼쳐 둔 답과 풀이가 학생용 인쇄에 나오지 않는 것도 확인했다.
+- 메인 `1019913ed`을 배포했다. 운영 파일 9개의 SHA-256, 세 언어와 다섯 과정의 풀이, 다항식 연습과 진단 복귀를 운영에서 대조했다. 검수 기록은 외장 `.scratch/boarding-us-practice-feedback-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49082201628)
+
+### 2026-12-13 · SASMO 6학년 8개년 인쇄용 답안지
+
+- 2019–2026년 기출 자료실에서 시험지와 함께 지필드 연습용 A4 답안지를 연다. 1–15번은 A–E 선택칸, 16–25번은 답을 적는 칸이다. 한국어·영어·싱가포르 중국어와 요청한 회차를 유지한다. [SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [2026 답안지](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo-g6-answer-sheet.html?year=2026&locale=ko)
+- 2019·2020·2023년은 답안지에서 같은 해 채점 화면을 열 수 있다. 채점 화면에서 인쇄용 양식을 열면 별도 탭에 표시해 이미 입력한 답과 선택한 PDF를 유지한다. 2021·2022년은 보호 검수판에 있고, 2024–2026년 채점은 같은 판본의 공식 답안표 대조가 남았다. [SIMCC 2025 Grade 6](https://sasmo.simcc.org/courses/sasmo-2025-grade-6/)
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 실제 시험지의 객관식과 단답형 구성을 대조하고, 24개 A4 출력물의 쪽수·문항·글자와 여백을 검수했다. 2020·2023년 시행지와 검증팩을 사용해 새 탭을 닫은 뒤 답안이 유지되고 채점되는 것을 확인했다. 회귀 검사 49건이 통과했고 기존 2019년 보호 자료가 필요한 6건은 이번 실행에서 제외했다.
+- 메인 `0443869e8`과 모바일 터치 영역 수정 `f8454ddad`를 반영했다. 운영에서 공개 파일 9개의 SHA-256, 세 언어·8회차 A4 출력, 320px 세로·740px 가로·데스크톱, 실제 2020·2023년 채점 흐름을 확인했다. 기록은 외장 `.scratch/boarding-sasmo-print-sheet-20261213`에 보관한다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/49081196294)
+
+### 2026-12-13 · 삼각형의 세 변과 둘레 교재
+
+- 삼각형이 성립하는 변의 범위, 둘레가 정해진 이등변삼각형의 정수 변, 정삼각형을 포함하는 조건을 지필드 차시로 연결했다. 개념과 예제, 창작 연습 두 문항, 새 문제로 다시 확인하기 한 문항을 한국어·영어·싱가포르 중국어로 제공한다. Grade 7–12 ‘내 공부’에 담을 수 있다. [삼각형의 세 변과 둘레](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-triangle-inequality&mode=workbook&audience=student&locale=ko&paper=A4)
+- 매쓰 캥거루 2019년 7–8학년 4번, 2020년 9–10학년 14번, 2023년 11–12학년 11번, 2026년 11–12학년 1번과 AMC 10 2025 A 3번에 교재를 연결했다. 판서와 채점 결과에서 교재를 열고 같은 회차의 문항으로 돌아간다. 판본과 문항이 맞는 지필드 교재 연결은 매쓰 캥거루 전체 377문항에 있다. 2019년 키프로스의 공개 자료실에는 시험지와 정답표가 있으며 남은 8문항의 대응 공식 상세 해설은 미확보다. [키프로스 공식 자료실](https://thalescyprus.com/past-competitions/)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 시행 PDF 네 개의 해시와 해당 문항을 대조했다. 2020년 시험지는 Apple Vision으로 읽고 분수를 그림과 다시 맞췄다. 학생용 A4 4쪽, 교사용 A4 3쪽을 세 언어로 확인했다. 회귀 검사 102건을 통과했다.
+- 메인 `5238f4d46`을 배포했다. 공개 파일 9개의 SHA-256을 대조하고 운영에서 실제 PDF 네 개의 세 언어 판서에서 교재로 이동, 두 채점 화면, 학년별 ‘내 공부’, 교재 복귀와 세 언어 A4 출력을 검수했다. 근거는 외장 `.scratch/boarding-triangle-inequality-20261213`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49079803815)
+
+### 2026-12-13 · AMC·AIME 성적표의 표본 내 점수 위치
+
+- AMC 8·10·12와 AIME 채점 결과, 저장한 회차 성적표와 누적 회차 목록에 같은 점수표의 위치를 표시한다. 내 점수보다 낮은 응시자 비율에서 내 점수 이하의 비율까지 보여 주고 집계 인원을 함께 적는다. 인원 범위가 주어진 그래프는 보수적으로 계산했다. 점수가 없는 막대나 일부 점수만 남은 표에서는 기존 인원 수치만 표시한다. [2019 AMC 8 채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2019&locale=ko)
+- 최근 60회차의 출처와 행을 점검했다. 42회차 2,433개 점수 행에 위치를 계산할 수 있다. 2019 AMC 8 보고서 4쪽의 미국·캐나다 표본 94,634명은 20점 동점자가 918명이며 표시 범위는 96.8%–97.9%다. 2025 AMC 10 B의 90점은 누적 인원 범위를 대조했고, 그래프에 정확한 점수 표기가 없는 6점에는 위치를 붙이지 않았다. 점수별 인원 자료를 확보하지 못한 9회차의 기준점·평균·중앙값 표시는 계속 제공한다. [MAA 점수 분포 자료실](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 기존 집계와 PDF, 점수 끝값, 전체·부분·미확보 표, 회차 전환, 저장·새로고침·누적, 한국어·영어·싱가포르 중국어, 모바일 세로·가로·데스크톱을 검수했다. 회귀 검사 73건을 통과했다.
+- 메인 `69ad6ab4c`을 배포했다. 공개 파일 8개의 SHA-256을 대조하고 운영에서 23개 회차·점수 조합을 세 언어로 다시 확인했다. 외장 `.scratch/boarding-cohort-position-20261213`에 계산과 브라우저 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49078899145)
+
+### 2026-12-13 · Grade 7 비와 비례 관계 모의고사에서 복습 계획 열기
+
+- 지필드 공개 7.RP.A 단원 모의고사에서 틀리거나 비워 둔 문항을 단위율, 비례 관계의 표·그래프·식, 비례와 백분율 활용으로 모아 한 번씩 보여 준다. 주제마다 기존 워크북 8·20·8문항을 열며, 모두 맞히면 비와 비례 관계의 일반 학습 계획을 연다. [7학년 비와 비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
+- 한국어·영어·싱가포르 중국어로 결과, 계획, 학생용 워크북과 교사용 지도서가 이어진다. 목표일·학습일·학습 시간을 사용하고 뒤로 가면 응시 결과를 복원한다. 브라우저 설정에 들어가는 값은 과정·주제·일정이다. 공개 모의고사 결과와 별도로 정식 진단은 준비 상태다. [7.RP.A 학습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-rpa)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 제공 워크북과 교과 기준을 대조하고, 320px 세로·740px 가로·데스크톱에서 세 주제의 문항과 언어, 계획 설정, 교사용 링크, 만점, 유리수와 Grade 6 과정 전환을 검수했다. 회귀 검사 59건을 통과했다.
+- 메인 `bdb120228`을 배포했다. 운영 파일 9개의 SHA-256을 대조하고 공개 주소에서 세 언어의 복습 계획, 워크북 왕복, 만점과 과정 전환을 다시 확인했다. 외장 `.scratch/grade7-rpa-mock-plan-20261213`에 검수 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49077700905)
+
+### 2026-12-13 · Grade 7 유리수 모의고사 결과에서 복습 계획 열기
+
+- 공개 7.NS.A 단원 모의고사 제출 뒤 틀렸거나 비워 둔 문항에 해당하는 복습 주제를 한 번씩 보여 준다. 10번만 틀리면 ‘분수와 소수 표현’을 열어 7.NS.A.2d 워크북 4문항으로 이어진다. 모두 맞히면 일반 Grade 7 학습 계획을 연다. [Grade 7 공개 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html?locale=ko)
+- 주제를 고르면 이전에 정한 목표일, 주당 학습일과 시간을 사용한다. 계획 링크에 들어가는 값은 과정, 주제, 언어다. 결과에서 계획과 워크북을 열고 뒤로 가면 같은 응시 결과가 다시 열린다. 한국어·영어·싱가포르 중국어로 주제 지원과 워크북을 확인했다.
+- Hermes의 OpenAI API `gpt-6-luna`가 구현했다. Codex가 교수설계·UX Writing 스킬로 실제 14문항의 정답 기준과 교재를 대조하고 복습 연결을 검수했다. 320px 세로, 740px 가로, 데스크톱에서 미응답·오답 혼합, 10번만 오답, 전부 미응답, 만점과 언어 전환을 확인했다. 잘못된 주제 주소, 학생·교사 보기, 기존 비례 모의고사도 확인했다. 외장 Mac에서 파일을 직접 열어 중국어 복습 계획으로 이동하는 것도 확인했다.
+- 메인 `586c9b72d`를 배포했다. 회귀 검사 50건이 통과했고 공개 파일 7개의 SHA-256, 운영 사이트의 채점 결과에서 세 언어 복습 계획과 워크북 왕복을 확인했다. 외장 `.scratch/grade7-mock-plan-handoff-20261213`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49076352157)
+
+### 2026-12-13 · Grade 7 유리수 학습 계획과 주제별 워크북
+
+- 보딩의 ‘학습 계획’에서 Grade 7 유리수 계획을 한국어·영어·싱가포르 중국어로 연다. 주제, 목표일, 학습일, 하루 학습 시간을 고른 뒤 계획을 본다. 언어를 바꿔도 방금 입력한 선택과 이미 적용한 계획이 각각 유지된다. 공개 단원 모의고사와 단원별 개인 진단 준비 상태를 함께 확인할 수 있다. [Grade 7 학습 계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-nsa&locale=ko)
+- 유리수의 덧셈과 뺄셈, 곱셈과 나눗셈, 분수와 소수, 활용 문제를 기존 7.NS.A 워크북의 해당 기준으로 바로 연다. 학생은 해당 개념이나 첫 연습부터 보고, 교사는 같은 주제의 지도서와 재확인 자료를 본다. 기준과 선택지를 실제 워크북 문항과 대조했다. [캘리포니아 교육부 Grade 7 기준](https://www2.cde.ca.gov/cacs/math?dl=0&maxgrade=7&mingrade=7&order=0&page=0&perpage=100)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing·교수설계·PDF 스킬로 세 언어의 학습 계획과 주제 연결, 키보드 언어 전환, 학년별 목록 진입, 교사용 재확인, 320px 세로와 모바일 가로, 데스크톱 및 A4를 검수했다. 인쇄본은 세 언어 모두 A4 2쪽이며 계획과 진단 준비 상태가 함께 나온다. Mac 로컬 파일에서 중국어 분수·소수 워크북 4문항도 열었다. 외장 `.scratch/grade7-plan-trilingual-20261213`에 브라우저 및 PDF 검수와 배포 로그를 보관한다.
+- 메인 `8ff856c90` 배포 후 운영 파일 8개의 SHA-256을 대조했다. 회귀 검사 86건을 통과했고 운영에서 세 언어와 네 주제의 워크북, 학년 이동, A4 인쇄를 다시 확인했다. Grade 7 정식 진단은 독립 교사 2인 승인과 실제 접근성 검수, 인증 응시·채점 및 학생 파일럿이 남았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49075552047)
+
+### 2026-12-13 · 지필드 SAT Math 기초 연습 세 언어 전환
+
+- Grade 6–10 보딩 로드맵에서 지필드 자체 SAT Math 기초 연습 20문항을 한국어·영어·싱가포르 중국어로 연다. 문항, 보기, 힌트, 풀이 단계와 이어서 생각할 질문을 함께 전환한다. 언어와 주제를 바꾸어도 이 화면에서 고른 답, 정답 확인 개수, 펼쳐 둔 풀이를 유지한다. 다시 시작하면 기록을 비운다. [Grade 7 기초 연습](https://lete-on.gfieldacademy.net/boarding-school-math/sat-foundation-practice.html?grade=7&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing·교수설계·PDF 스킬로 문항 순서, 보기 100개, 정답과 계산, 분수 표기, 키보드 포커스 및 A4를 검수했다. 320px 세로·740px 가로·데스크톱에서 가로 잘림 없이 열리는 것을 확인했다. 인쇄본은 한국어와 싱가포르 중국어 각각 6쪽, 영어 7쪽이며 열린 해설과 선택 색은 인쇄에서 숨긴다. 외장 `.scratch/boarding-sat-trilingual-20261213`에 검수 스크립트와 로그를 보관한다.
+- 메인 `4e4530365`를 배포했다. 회귀 검사 62건이 통과했다. 운영 파일 5개의 SHA-256을 대조했고 운영 화면에서 세 언어의 20문항 채점, 학년별 로드맵 복귀와 A4 인쇄를 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49074047583)
+- SASMO 2025 Grade 6 공식 과정은 무료 수강 등록과 로그인을 안내한다. 2024–2026년 같은 판본 공식 답안표의 직접 대조는 남아 있다. [SIMCC 2025 Grade 6](https://sasmo.simcc.org/courses/sasmo-2025-grade-6/)
+
+### 2026-12-13 · 매쓰 캥거루 3–4학년 쌓기나무와 나눗셈 교재
+
+- ‘쌓기나무를 층별로 세기’는 층마다 이미 있는 수를 세고 완성된 모양에 더 필요한 수를 구한다. ‘같은 크기의 묶음으로 나누기’는 묶음 수와 한 묶음의 크기를 구별한다. 두 차시는 개념·예제, 지필드 창작 연습 2문항, 다시 확인 1문항을 한국어·영어·싱가포르 중국어로 제공한다. 3·4학년 ‘내 공부’에 담을 수 있다. [초등 매쓰 캥거루 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=4&program=kangaroo&locale=ko#my-study)
+- 6개 판본의 실제 시험지로 12문항의 풀이와 연결할 차시를 대조했다. 2019–2026년 매쓰 캥거루에서 지필드 교재로 바로 가는 문항은 373개다. 2019년 3–4학년 13번은 원본 6쪽과 판서의 식이 16개로 일치해 세 언어 본문도 16개로 고쳤다. 첫 단계의 계산과 다음 단계, 공식 정답 B를 확인했다. [13번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=3-4&grade=4&number=13&locale=ko)
+- Hermes의 OpenAI API `gpt-6-luna`가 구현했다. Codex가 교수설계·PDF 스킬로 문항과 교재 연결, 학년 제한, 채점·다시 확인, 답이 표시되는 인쇄 범위를 검수했다. 12문항의 세 언어 경로와 2019년 채점 결과의 두 차시 연결, 해당 문항으로의 복귀를 확인했다. 두 교재의 학생용·교사용 A4 12부에서 규격, 잘림, 답안 분리와 표를 확인했다. 외장 `.scratch/kangaroo-primary-foundations-20261213`에 원본 쪽 대조와 설명 근거, 인쇄본, 로그를 보관한다.
+- AMC 2019 12 B, 2020 12 A, 2021년 봄 10 B·12 B의 후보를 다시 대조했다. 공개 페이지에 나온 2019 보존본은 표지와 안내, 2020 자료는 시행 안내서, 2021 봄 자료는 해설집이었다. 영어 시행 책자 4회차 11문항의 직접 대조는 남아 있다.
+- 메인 `7c9ef4c8e`를 배포했다. 최종 커밋의 회귀 검사 139건이 통과했다. 운영 파일 11개의 SHA-256이 일치했으며 운영 사이트에서 36개 그림판서·교재 왕복, 두 채점 결과 연결, 두 교재를 세 언어로 채점하고 A4 12부를 출력하는 흐름을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49072812756)
+
+### 2026-12-13 · AMC·AIME 채점 결과의 점수별 응시 인원
+
+- AMC 8·10·12와 AIME의 회차별 채점 결과에서 점수별 인원과 내 점수 위치를 보여 준다. 원자료가 인원 범위만 뒷받침할 때는 색 막대와 사선으로 하한과 상한을 표시한다. 자료에 없는 점수는 비워 두고 점수별 인원표에서 표본 범위와 출처를 확인할 수 있다. [2019 AMC 8 채점 결과](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2019&locale=ko)
+- 최근 60회차 중 51회차의 전체 또는 일부 인원 자료를 연결했다. 2019 AMC 10 A, 2026 AMC 10·12 A/B, 2019 AIME II, 2020 AOIME, 2022 AIME I/II의 인원 자료는 미확보다. 인원이 없는 회차는 공개 자료로 확인할 수 있는 기준점·평균·중앙값을 표시한다. MAA 공개 포털과 보존본 재확인 기록은 외장 `.scratch/boarding-score-histogram-20261213/source-check.md`에 있다. [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 UX Writing과 지필드 웹 UI 라이브러리 선택 스킬을 참고해 한국어, 영어, 싱가포르 중국어의 320px 세로·740px 가로·데스크톱에서 원자료와 막대·인원표·내 점수 위치를 확인했다. 회차·언어를 바꿔도 자료가 맞고 키보드로 표를 열 수 있다. 실행 기록과 캡처는 같은 외장 폴더에 있다.
+- 메인 `b97751ba4`를 배포했다. 운영 파일 5개의 SHA-256이 일치하고 운영에서 13회차를 세 언어로 확인했다. 회귀 58건은 전체 재실행에서 통과했다. 첫 동시 실행에서 날짜 입력 한 건에 시간 초과가 있었으며 해당 검사는 기존 운영판, 변경판 단독 실행, 전체 재실행에서 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49071570319)
+
+### 2026-12-13 · 매쓰 캥거루 2019 기출 14문항의 개념 교재 연결
+
+- 2019년 키프로스 시행지 다섯 학년군의 14문항에서 판서와 채점 결과를 지필드 교재로 연결했다. 자릿값별 숫자 출현 횟수, 겉으로 드러난 면, 방정식, 포함배제, 참·거짓 경우, 최댓값·최솟값, 비와 단위율, 일차함수 차시를 연다. 2019–2026년 기출에서 교재로 바로 갈 수 있는 문항은 361개다. [9–10학년 18번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&grade=10&number=18&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 연결을 구현했다. Codex가 PDF와 교수설계 스킬을 적용해 판서 풀이, 원본 판본, 기존 교재를 대조했다. 320px 세로, 740px 가로와 데스크톱에서 세 언어로 총 42번 판서→교재→원래 문항 연결을 확인했다. 판서 마지막 단계와 채점 결과에서 교재를 열 수 있으며 방문만으로 완료 표시는 생기지 않는다. 회귀 37건이 통과했다.
+- 프랑스, 스웨덴, 북마케도니아의 2019년 자료를 더 대조했다. 조건이 다른 문항과 정답만 표시된 자료는 제외했다. 키프로스판 8문항의 공식 상세 해설은 미확보다. 폴란드 2019년 Kadet·Junior·Student 인쇄 해설집의 공개 견본을 확인했고 본편 문항은 대조 전이다. 출처, 원본 PDF 검수와 회귀 기록은 외장 `.scratch/kangaroo-2019-source-followup-20261213`에 보관한다. [키프로스 자료실](https://thalescyprus.com/past-competitions/) · [스웨덴 자료실](https://ncm.gu.se/klassrum/kanguru/arbetavidare/) · [폴란드 인쇄 해설집](https://www.aksjomat.torun.pl/pl/p/Matematyka-z-wesolym-kangurem-Suplement-2019-KadetJuniorStudent/248)
+- 메인 `16ee5955a`를 배포했다. 운영 파일 4개의 SHA-256이 일치한다. 운영 사이트에서 실제 PDF를 사용해 세 언어의 문항 42건, 채점 결과의 일차함수 교재 연결, 교재에서 같은 문항으로 돌아오는 흐름을 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49070299066)
+
+### 2026-12-13 · Grade 7 유리수 연산 정식 진단의 응시·채점 검수
+
+- 외장 Mac의 격리된 PostgreSQL 17.5에서 가상 계정과 답안으로 18문항의 제출, 자동 채점 14문항과 교사 채점 4문항, 학생용·교사용 결과 저장을 검수했다. 교사 채점이 모두 끝나야 결과가 열린다. 서술형 미응답은 교사가 확인한 뒤 0점으로 기록하며 오개념 집계에서 제외한다.
+- 학생 본인과 배정된 교사로 열람을 제한한다. 정지 계정, 비활성 학습자, 만료된 교사 배정은 열람이 차단된다. 교사는 학생 답안을 대신 제출할 수 없다. 교사용 결과 저장 오류를 재현하여 채점 완료 상태와 두 결과가 함께 되돌아오고, 다시 실행해도 결과가 중복 저장되지 않음을 확인했다.
+- Hermes OpenAI API의 `gpt-6-luna`가 로컬 검수판을 작성했다. Codex가 Supabase 스킬로 기존 계정 정책, 가상 시험과 문항의 고정 연결, 누락 응답, 동시 요청과 저장 실패를 검수했다. 로컬 검사 10건 및 공개 교재·모의고사·진단 계약 회귀 91건이 통과했다. 운영 로드맵에서는 한국어·영어·싱가포르 중국어로 교재가 열리고 정식 진단은 잠겨 있음을 확인했다.
+- 검수판, 명령, 해시 및 로그는 외장 `.scratch/grade7-auth-rehearsal-20261213`에 보관했다. Git에는 이 인수인계만 반영한다. 독립 교사 2인의 문항 승인, 실제 스크린리더 사용자 검수, 승인 시험지로 Supabase 로그인·응시·채점 검증과 학생 파일럿이 남았다.
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 만든 검사로 PostgreSQL 17.5 테스트 데이터베이스를 정상 종료한 뒤 별도 프로세스에서 두 번 다시 열었다. 첫 재시작에서 가상 답안 18건과 교사 채점 3건이 보존됐고, 마지막 교사 채점 전에는 점수와 분석이 잠겨 있었다. 마지막 채점 뒤 두 번째 재시작에서 답안 18건, 채점 근거, 학생용·교사용 결과를 대조했다. 중복 제출과 재확정은 기존 결과를 반환했고 다른 학생과 미배정 교사는 해당 결과를 열 수 없었다. Codex가 메모리 전용과 교사 채점 누락을 각각 재현해 검사가 실패하는 것도 확인했다. 기존 로컬 검사 10건, 공개 계약 검사 29건과 운영 세 언어의 공개 잠금 점검이 통과했다. 스크립트·로그는 외장 `.scratch/grade7-nsa-persistence-20261213`에 있다. 실제 Supabase 로그인과 강제 종료 후 복구는 별도 검증이 필요하다. [PGlite 저장 방식](https://pglite.dev/docs/api#datadir)
+
+### 2026-12-13 · SASMO 6학년 회차별 채점 연결
+
+- 기출 자료실의 6학년 채점·해설에서 2019·2020·2023년을 각각 연다. 채점 등록이 끝나지 않은 회차의 채점 주소는 요청한 연도의 시험지 목록으로 이어진다. 2021·2022·2024·2025·2026년은 시험지를 열고 ‘채점 준비 중’을 확인한다. 잘못된 연도는 6학년 목록에서 확인할 수 있다. [SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers)
+- 2024년으로 표시된 베트남어 정답표는 24·25번이 2022년판과 일치해 2024년 대조에서 제외했다. Google Drive의 기존 2024년 6학년 폴더에는 시험지만 있다. SIMCC 2024·2025년 자료는 로그인 또는 수강 등록이 필요하다. 말레이시아 운영처는 2024년 시험지와 해설을 판매한다. 2024–2026년의 같은 판본 공식 답안표 확보는 남았다. 외장 `boarding-sasmo-answer-key-20261213/source-review.md`에 출처 확인을 보관하고 기존 SIMCC 문의 초안에 세 회차의 답안표와 정정 사항을 반영했다. [SIMCC 등록 안내](https://sasmo.simcc.org/register/) · [말레이시아 운영처 2024년 자료](https://order.smo-testing.com/product/sasmo-2024-grade-6/)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 PDF·Google Drive 스킬로 자료를 대조하고, 320px 모바일·가로 화면·데스크톱에서 세 언어와 회차 이동을 검수했다. PDF 뷰어가 로드되지 않아도 등록되지 않은 회차는 자료실로 이어진다. 실제 2020·2023년 시험지와 채점팩으로 기존 점수·판서·언어 전환이 유지되는지 확인했다.
+- 메인 `d4421d776`과 목록 로딩 지연 수정 `cc7536445`을 배포했다. 회귀 검사 26건과 실제 원본 채점·판서 검사 5건이 통과했다. 운영 파일 7개의 SHA-256을 대조했고 3개 화면에서 회차 선택과 목록이 늦게 로드될 때의 학년 전환을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49068095308)
+
+### 2026-12-13 · SASMO 연도별 기출의 언어 전환
+
+- SASMO 자료실의 학년 필터, 시험지·정답·해설, 인쇄 안내와 접근성 이름을 한국어·영어·싱가포르 중국어로 전환한다. 보딩 로드맵에서 선택한 학년과 언어가 자료실로 이어진다. 자료실에서 언어를 바꿔도 학년 선택과 들어온 위치가 유지된다. [SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers)
+- 6학년을 선택하면 학년 필터 바로 아래에서 2019·2020·2023년 채점·해설로 들어갈 수 있다. 채점 화면에서 자료실로 돌아올 때도 같은 언어와 공부 맥락을 유지한다. 이번 전환 범위는 SASMO 연도별 자료실이다. PDF는 시행판의 언어로 열리며 2024–2026년 채점에는 같은 판본의 공식 답안표가 필요하다.
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing 스킬을 적용해 학년 용어와 버튼 위치를 설계하고, 11개 2025 영어 시험지의 주소와 브라질판 안내, 로그인 안내, 저장 차단과 자료 목록 오류를 검수했다. 320px 모바일과 가로 화면, 데스크톱에서도 확인했다. 검수 기록은 외장 `.scratch/boarding-sasmo-locale-20261213`에 있다.
+- 메인 `7656941f7`을 배포했다. 단위·브라우저 회귀 검사 65건이 통과했고 운영 파일 6개의 SHA-256을 대조했다. 운영 사이트에서 세 언어 전환, 채점 화면 왕복, 기출 링크, 3개 화면 너비, 저장 차단과 자료 요청 실패를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49066614293)
+
+### 2026-12-13 · SASMO 2025 영어 원본 시험지 자료실
+
+- 2025년 영어 원본 시험지 11개를 Grade 1–12 필터에서 연다. Grade 11·12는 공통 PDF 한 개를 사용한다. Grade 6은 ICA의 영어판 20쪽과 Mathletes의 영어·포르투갈어판 17쪽을 고를 수 있다. 11개 PDF는 A4다. [6학년 SASMO 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [ICA 2025 원본 목록](https://www.ica.net.pk/new/contest_detail.php?id=7) · [SIMCC 국가별 운영처](https://simcc.org/country-partners/)
+- PDF 스킬로 6학년 원본의 문항 25개, 객관식 보기 순서와 그림을 브라질판과 대조했다. ICA 파일에서는 20·21번의 제목과 본문이 쪽을 나누어 이어진다. 판서 좌표는 판본별로 확인해야 한다. 2024–2026년 Grade 6 채점 연결은 같은 판본의 공식 답안표 대조가 남아 있다. [6학년 영어 원본](https://www.ica.net.pk/new/admin_dashboard/uploads/contests/documents/7/doc_6ab37fb65ff462.97410969.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 자료실 연결을 작성했다. Codex가 출처, 파일과 표지, 학년별 집계, 모바일 화면, 기존 2024–2026 브라질판과 33개 공식 과정 연결을 검수했다. 외장 `.scratch/boarding-sasmo-source-20261213`에 근거를 보관한다. 회귀 검사 35건이 통과했다.
+- 메인 `a2d480e69`을 배포했다. 운영 파일 3개 해시가 일치했다. 운영 320px 화면에서 Grade 6 진단의 자료실 링크, 영어 원본 PDF 새 탭 열기, 12개 학년 필터, 공통 Grade 11–12 파일, Grade 6 브라질판과 공식 과정 링크를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49065390776)
+
+### 2026-12-13 · Grade 7 공개 모의고사 이어 풀기와 시간 제한 선택
+
+- 7.NS.A 유리수 연산과 7.RP.A 비와 비례 관계의 모의고사는 현재 탭에서 답안을 이어서 푼다. 같은 탭에서 새로고침하거나 로드맵에서 다시 열면 답과 남은 시간이 돌아오고, 첫 미응답 문항으로 초점이 이동한다. 새 응시에는 기존 40분 제한이 기본으로 선택되며, 시작 전에 시간 제한을 끌 수 있다. 제한 시간 만료 시 기존 답안으로 한 번 제출한다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
+- 문항별 답은 탭의 세션에 두고 결과 요약은 기존 기기 저장소에 남긴다. 다른 응시의 주소, 활성 응시의 복습 완료 기록, 저장 차단, 레거시 제출 결과의 복원, 제출 후 유사문제에서 돌아오는 흐름을 확인했다. 저장을 사용할 수 없을 때는 열린 화면에서 계속 응시하고 제출할 수 있도록 안내한다.
+- Hermes OpenAI API의 `gpt-6-luna`가 초기 구현을 맡았다. Codex가 상태·URL 복구 설계, 제출 요약 중복 방지, 시간 만료, 세 언어의 문구와 초점을 검수했다. UX Writing 스킬을 적용했고 모의고사·워크북·정식 진단 잠금 회귀 48건이 통과했다. 기록은 외장 `.scratch/boarding-grade7-mock-resume-20261213`에 보관한다. 정식 18문항 진단의 독립 교사 승인, 실제 스크린리더 사용자 검수, 인증 응시·채점과 학생 파일럿은 남아 있다.
+- 메인 `b1c3968bd`을 배포했다. 운영 파일 7개의 SHA-256이 일치했고, 운영에서 2개 모의고사의 제한 시간 켜기·끄기, 새로고침, 이전 응시 주소, 세 언어 전환, 복습 완료 후 같은 응시 복귀를 대조했다. 시간 검사의 기준은 각 응시가 저장한 마감 시각으로 고정했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49064430229)
+
+### 2026-12-13 · AMC 여러 회차 예상점수의 풀이 날짜와 무효 문항 처리
+
+- 예상 범위는 선택한 풀이 날짜까지의 성적을 사용한다. 미래 날짜를 입력해도 서울 기준 오늘 뒤의 기록은 계산에서 제외된다. 로컬 가상 응시에서 12월 2일은 비교 가능한 2회만 있고, 12월 5일에는 72–120점이 표시됐다. 12월 7일의 성적은 12월 5일 결과에 섞이지 않았다. 저장 후 카드와 누적 기록, 새로고침에서도 같은 기준을 사용한다.
+- 2025 AMC 12 A는 전원 6점으로 처리된 무효 문항이 있어 일반 배점 회차의 예상 범위에서 제외한다. 같은 회차의 공식 점수, 공개 분포 기준 구간, 회차별 진단·누적 개념 집계는 그대로 제공한다. 기존 기록도 회차의 실제 배점으로 판별한다. [AMC 12 성적표](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=10&program=amc12&year=2025&form=A&locale=ko) · [무효 문항 공개 설명](https://live.poshenloh.com/past-contests/amc12/2025A/problem/25)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 날짜 기준과 저장 전후 자료 범위, 무효 문항 배점의 유지, 캐시 갱신, 한국어·영어·싱가포르 중국어를 검수했다. 검수 자료는 외장 `.scratch/boarding-forecast-integrity-20261213`에 있다.
+- 최근 60회차 중 점수별·구간별 인원 자료가 있는 회차는 51개다. MAA 공개 포털의 최신 학년도는 2025/2026이다. 미확보는 2019 AMC 10 A, 2026 AMC 10·12 A/B 4회차, 2019 AIME II, 2020 AOIME, 2022 AIME I·II다. [MAA 점수 분포 포털](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 메인 `3e0dcd023`을 배포했다. 회귀 검사 126건과 2019 매쓰 캥거루 공식 PDF 채점 검사가 통과했다. 운영 파일 5개 해시가 일치했다. 운영 주소에서 과거·미래 날짜 범위, 2025 AMC 12 A 공식 점수와 비교, 저장·누적 성적·새로고침, 세 언어에서의 동일 결과를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49063572337)
+
+### 2026-12-13 · 매쓰 캥거루 2019 평균·나이 합·최단 경로 판서
+
+- 9–10학년 17번은 수직선의 같은 두 거리로 평균을 설명한 뒤 답을 넣고 평균을 검산한다. 18번은 네 사람의 나이 합을 한 해씩 표시한다. 11–12학년 15번은 원래 지그재그를 따라가고, 세 대칭축을 따라 펼친 뒤 피타고라스 정리로 최단 길이를 구한다. 각 단계의 원본 표시, 판서 그림, 수식, 한·영·중 설명이 함께 바뀐다. [9–10학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=17&locale=ko) · [9–10학년 18번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=18&locale=ko) · [11–12학년 15번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=11-12&number=15&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 실제 키프로스 시행지 4·5쪽과 정답표를 대조했다. 평균의 중점 설명과 답 공개 시점, 원본에 표시하는 위치, 가족 관계의 번역, 펼친 정사각형 네 개의 비율과 경계 교점을 고쳤다. 세 화면 크기에서 일곱 단계, 세 언어의 전환, 관련 연습 채점과 같은 단계 복귀를 검수했다. 경시 회귀 66건도 통과했다. 외장 `.scratch/kangaroo-2019-remaining-20261213`에 PDF 대조와 브라우저 검수 근거가 있다. [9–10학년 시행지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-9-10.pdf#page=4) · [11–12학년 시행지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-11-12.pdf#page=5)
+- 에스토니아, 포르투갈, 독일의 2019년 시험 아카이브를 추가 확인했다. 주최 측 상세 해설을 연결한 항목은 1,143문항이며, 키프로스판 8문항의 대응 상세 해설은 미확보다. [에스토니아 자료실](https://teaduskool.ut.ee/et/ainevoistlused/kanguru-voistluse-arhiiv) · [포르투갈 자료실](https://www.mat.uc.pt/canguru/arquivo.html) · [독일 자료실](https://www.mathe-kaenguru.de/chronik/aufgaben/index.html)
+- 메인 `e3d787fb7`을 배포했다. 공개 파일 4개의 SHA-256이 일치했고, 운영 주소에서 실제 시행 PDF를 열어 일곱 단계의 원본 표시와 판서, 세 언어, 연습 후 판서 복귀를 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49062654290)
+
+### 2026-12-13 · Grade 7 공개 단원 모의고사 복습과 완료 표시
+
+- 7.NS.A 유리수 연산, 7.RP.A 비례 관계의 공개 모의고사에서 오답·미응답에 연결된 28문항의 관련 연습을 푼다. 맞힌 연습은 현재 탭의 같은 응시에 완료로 남고, 복습 결과의 ‘다음 관련 연습’이 첫 미완료 문항을 연다. 같은 결과 문항으로 돌아올 때 언어, 초점, 응시 점수와 문항 응답이 유지된다. 새 응시는 그 회차의 연습 완료를 새로 센다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
+- 기존 워크북 연습 15문항에 해당 풀이를 보여 주고, 별도 화면 연습 13문항에는 한국어·영어·싱가포르 중국어 풀이를 추가했다. 새 풀이의 계산과 정답을 독립 검산했다. 관련 연습 완료 표시와 화면 전용 풀이는 시험 점수나 등급 산정에 쓰지 않는다. 한·영·중 A4 출력물 6종 39쪽을 이전판과 비교해 텍스트와 렌더링이 같았다.
+- Hermes OpenAI API의 `gpt-6-luna`가 기능과 풀이를 작성했다. Codex가 교수설계와 PDF 스킬을 사용해 구현을 검수하고 언어 전환 갱신, 워크북 기존 문항의 완료 처리, 세 언어 풀이를 교정했다. 85개 회귀와 최종 모의고사 14개 검사, 세 언어 28문항의 오답·정답 처리, 결과 복귀, 최초 점수 유지, 새 응시 분리를 확인했다. 외장 `.scratch/boarding-grade7-mock-review-20261213`에 검수 근거를 보관한다. 정식 7.NS.A 진단의 독립 교사 승인, 실제 스크린리더 검수, 인증 응시·채점과 학생 파일럿은 남아 있다.
+- 메인 `61c098a08`을 배포했다. 운영 파일 8개의 SHA-256이 일치했다. 운영 주소에서 28문항의 풀이와 복습 완료, 언어·시험 점수·응시 구분의 유지, 320px 브라우저 뒤로 가기와 다음 미완료 문항을 다시 확인했다. 외장 `production.log`, `print-comparison.log`, `session-isolation.log`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49061429703)
+
+### 2026-12-13 · 미국 수학 다섯 과정 학습 진도와 이어서 공부하기
+
+- Pre-Algebra 27차시, Algebra 1 32차시, Geometry 16차시, Algebra 2 18차시, Precalculus 16차시에서 학생이 연습을 마치면 해당 차시를 완료로 표시할 수 있다. 표시와 취소는 현재 브라우저에 저장된다. 내 공부의 과정별 차시 수와 완료 배지가 갱신되고, 이어서 공부하기는 첫 미완료 차시를 연다. 방문만 하면 ‘열어 봄’으로 표시한다. 세 언어를 바꾸거나 다른 탭에서 내 공부를 열어도 진도와 교과·경시의 목록 순서가 유지된다. [보딩스쿨 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=9#my-study)
+- Algebra 1의 식·항·계수·인수 설명은 한국어·영어·싱가포르 중국어 교재에서 점검했다. 인수는 factors·因式를 사용하고, 뺄셈 순서를 n − 3과 3 − n으로 비교한다. 중국어 교사용 해설의 연필 수 6x도 복원했다. 미국 수학 목록을 다시 생성할 때 Pre-Algebra의 유리수 연산과 비례 관계 모의고사 링크를 유지하도록 생성 스크립트를 수정했다.
+- Hermes OpenAI API의 `gpt-6-luna`가 진도와 교재 용어를 구현했다. Codex가 설계, 방문과 완료의 구별, 실패한 저장의 복구, 인쇄 검수와 브라우저 검수를 맡았다. 기존 회귀 69건, 문구 반영 뒤 집중 회귀 6건이 통과했다. 저장이 막히면 마지막 기록을 유지하고 현재 언어로 안내한다. 다섯 과정 첫 단원의 한·영·중 학생용·교사용 A4 30종 336쪽을 비교해 320쪽이 동일했고 용어를 고친 16쪽의 출력도 확인했다. 검수 근거는 외장 `.scratch/boarding-us-course-progress-20261213`에 있다.
+- 메인 `537c2aa90`을 배포했다. 공개 파일 12개의 SHA-256이 일치했다. 운영 화면에서 109차시, 동일 브라우저의 다른 탭, 세 언어, 완료 표시와 취소, 첫 미완료 차시 복귀, 교사용 화면, 저장 실패 복구를 다시 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49060004299)
+
+### 2026-12-13 · 2021년 봄 AMC 12 B 3번 연분수 판서와 시험지 대조
+
+- 질문 도우미는 첫 화면에 원래 연분수 식을 표시한다. 다음 단계에서 바깥 분수부터 분수선을 강조하고 현재 계산을 세로 분수로 보여 준다. 마지막 설명에 양변의 역수를 취해 2를 곱하고 3을 빼는 과정을 세 언어로 명시했다. 유사문제에서 돌아오면 판서 단계가 유지된다. [보딩스쿨 질문 도우미](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=amc12&year=2021&form=B&locale=ko#amc12-2021B-q3) · [대회 문항과 공개 해설](https://live.poshenloh.com/past-contests/amc12/2021B/problem/3)
+- Hermes OpenAI API의 `gpt-6-luna`가 작성한 판서를 Codex가 수식 배열, 분수선과 단계 연결을 검수·교정했다. 1440×900, 844×390, 740×360, 390×844에서 한국어·영어·싱가포르 중국어 설명과 유사문제 왕복을 확인했다. 경시 회귀 87건과 최종 질문 도우미·시험지 회귀 8건이 통과했다.
+- Ivy의 네 회차 답안 100개를 기존 채점 키와 대조했다. ZIML과 Ivy 자료에서 우선 문항 11개의 해당 쪽을 확인했다. 2019 AMC 12 B 16번의 먹이 칸과 도착 칸은 두 자료 모두 10이다. 2021년 봄 AMC 12 B 3번은 겹분수와 보기를 확인했다. LIVE 웹판과 ZIML의 답 형식 안내는 차이가 있다. PDF 스킬과 Apple Vision으로 검수했고 자료·쪽·SHA-256은 외장 `.scratch/amc-source-booklet-audit-20261213/layered-board`에 보관했다. 당시 영어 시행 책자 4회차, 동일 응시 집단의 점수별 인원표 9회차, 번역 시험지 게시 승인 확인이 남아 있다. [ZIML 연습 시험지](https://ziml.areteem.org/ziml/practicecontests.php?f=1&lang=en&p=AMC12) · [Ivy 답안 자료](https://ivyleaguecenter.org/2021/02/02/2021-amc-10b-12b-problems-and-answers/)
+- 메인 `e6c9611f2`를 배포했다. 공개 파일 5개의 SHA-256과 운영 환경의 학생 학습 화면·질문 도우미에서 세 언어의 단계 3개, 유사문제 복귀를 다시 확인했다. 외장의 `browser-board.log`, `production.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49058787265)
+
+### 2026-12-13 · 매쓰 캥거루 2019년 7–8학년 4·16번 판서 보강
+
+- 4번은 같은 길이의 두 변을 세는 풀이에 이어 셋째 변을 기준으로 세는 방법을 담았다. 셋째 변은 2부터 28까지의 짝수로, 14가지다. 같은 조건을 사용한 Holbrook 2019 공식 해설과 독립 검산으로 확인했다. [Holbrook 공식 해설 3쪽](https://holbrook.bcamathteam.org/oldcomp/2019/5sol.pdf#page=3)
+- 16번은 연산의 정의, A·B·C 계산, D·E 비교를 순서대로 보여 준다. 단계가 바뀌면 원본 선택지 표시와 계산표도 함께 바뀐다. 키프로스판은 최댓값 4(E)를 묻고 세르비아 결선판은 같은 식으로 최솟값을 묻는다. 9–10학년 18번은 스페인 Nivel 2와 캐나다판에서 조건과 선택지 순서를 추가 확인했다. 이번 조사에서 캥거루 주최 측 상세 해설 연결은 1,143문항으로 유지되며, 2019년 8문항의 대응 해설이 남았다. [세르비아 시행지 3쪽](https://dms.rs/wp-content/uploads/2019/06/cadetFinale2019lat.pdf#page=3) · [스페인 시행지 2쪽](https://canguromat.es/wp-content/uploads/2022/11/nivel2-2019.pdf#page=2)
+- Hermes OpenAI API의 `gpt-6-luna`가 세 언어 판서 설명과 계산표를 작성했다. Codex가 단계와 화면 표시를 설계하고, PDF 스킬로 문제·정답표·수학을 대조했다. 2019년 7–8학년 나머지 28문항의 판서 데이터와 4·16번 유사문제는 이전 커밋과 일치한다. 외장 `.scratch/kangaroo-2019-pedagogy-20261213`에 검수 근거가 있다.
+- 메인 `22bc803cd`를 배포하고 공개 파일 3개의 SHA-256을 대조했다. 320×740·740×360·1280×800에서 한국어·영어·싱가포르 중국어 판서와 유사문제를 확인했다. 기존 공식 정답 B·E로 7/117점이 나왔고, 4번 오답 입력 후 4/117점에서 판서·유사문제·결과 복귀를 확인했다. 단위 검사 22건과 경시 브라우저 회귀 61건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49057446256)
+
+### 2026-12-13 · 매쓰 캥거루 2019·2026년 공식 해설 7문항
+
+- 2019년 키프로스 3–4학년 4번과 9–10학년 12·21번, 2026년 9–10학년 3·4번과 3–4학년 16번의 다른 판본 해설 6개를 연결했다. 그림판서 마지막 단계에 세 언어로 원본과 다른 조건·선택지·질문을 표시한다. 2026년 3–4학년 16번의 키프로스판은 첫 번째 아이의 바닐라 한 스쿱(B)을, 영국판은 세 번째 아이의 초콜릿 세 스쿱(E)을 묻는다. [영국 주최 측 해설 14쪽](https://ukmt.org.uk/wp-content/uploads/2026/04/Primary_Kangaroo_Solutions_2026.pdf#page=14)
+- 2019년 키프로스 3–4학년 22번과 프랑스 Kangourou de midi 10번은 판자 그림, 선택지 순서, 정답 A가 일치한다. 프랑스 주최 측이 공개한 웹 해설 마지막 문항으로 연결한다. [프랑스 주최 측 해설](https://www.mathkang.org/concours/midi2019s.html)
+- Hermes OpenAI API의 `gpt-6-luna`가 작성하고 Codex가 적용·검수했다. Hermes가 직접 파일을 수정할 때 패치가 거부되어 검토한 변경 스크립트를 적용했다. 첫 스크립트에서 판본 설명 필드가 화면까지 전달되지 않던 부분을 수정했다. 시험지 원본, 정답표, 대조 이미지와 채점 기록은 외장 `.scratch/kangaroo-followup-source-20261213`에 있다.
+- 2019–2026년 40개 시험지 1,152문항 중 1,134문항에 조건·보기 대응 공식 해설, 9문항에 다른 판본 공식 해설이 연결된다. 미확보 8문항은 2019년 3–4학년 11번, 7–8학년 4·16번, 9–10학년 17·18번, 11–12학년 9·15·27번이다. 2019년 7–8학년 6번은 공식 무효다.
+- 메인 `0bca46f01`, `fdec77676`, `187e5db1e`를 순서대로 배포했다. 최종 공개 파일 3개의 SHA-256을 대조했다. 운영에서 시행지 4개 108문항의 세 언어 화면과 해설 연결 105개를 검사했고 새 링크 7개를 직접 열었다. 2026년 9–10학년 4번은 실제 3/120점 결과에서 오답 판서, 유사문제 정답과 완료, 결과 복귀를 확인했다. 2026년 3–4학년 16번은 정답 B의 4/96점과 영국 해설 14쪽을 각각 검증했다. 단위 검사 22건, 브라우저 회귀 61건이 통과했다. [최종 배포](https://github.com/docssam1/lete-on/actions/runs/49056830525)
+
+### 2026-12-13 · 매쓰 캥거루 2022·2024·2026년 공식 해설 4문항
+
+- 2026년 키프로스 11–12학년 6번은 네덜란드 주최 측 wizEXPERT 3번과 조건, 가격, 선택지 순서와 정답이 일치한다. 판서 마지막 단계에서 해설 1쪽을 연다. 원본 문항의 물건이 양말이라는 점과 두 묶음의 가격을 비교하는 풀이는 한국어·영어·싱가포르 중국어로 바로잡았다. [네덜란드 공식 해설](https://www.w4kangoeroe.nl/kangoeroe/application/files/2317/7675/5769/Uitwerkingen_wizEXPERT_2026.pdf#page=1)
+- 2022년 11–12학년 5번, 2024년 7–8학년 30번과 11–12학년 26번은 문제 조건, 도형, 정답 값이 같은 주최 측 해설을 연결했다. 오답 선택지가 일부 달라 세 언어로 ‘다른 판본 해설’과 선택지 차이를 표시한다. 채점은 각 키프로스 공식 정답표를 사용한다. [2022년 5번 해설](https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-S-2022-rjesenja.pdf#page=1) · [2024년 30번 해설](https://ukmt.org.uk/wp-content/uploads/2024/04/Grey-Kangaroo-2024-Solutions.pdf#page=13) · [2024년 26번 해설](https://matematika.hr/wp-content/uploads/2024/04/MATEMATICKI-KLOKAN-S-2024-rjesenja.pdf#page=6)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 PDF와 정답표를 대조하고 두 번째 무료 양말의 상한을 설명하는 문장을 다듬었다. 등록 시험지 40개의 1,152문항 중 1,133문항에 같은 선택지의 공식 해설, 3문항에 선택지가 일부 다른 판본의 공식 해설을 제공한다. 15문항은 대응하는 상세 해설을 더 찾아야 하고 2019년 7–8학년 6번은 공식 무효다.
+- 메인 `629f2f567`와 `907e12783`을 배포했다. 운영에서 2022·2024년 대상 시행지 3개 전 문항의 링크 90개와 2026년 시행지 5개 링크 141개를 세 언어로 확인했다. 새 링크 네 개는 각각 지정된 쪽의 PDF를 열었다. 공개 파일 SHA-256, 자료 연결 검사 5건과 경시 브라우저 회귀 61건이 통과했다. 원본 대조는 외장 `.scratch/kangaroo-variant-solutions-20261213`에 보관한다. [다른 판본 배포](https://github.com/docssam1/lete-on/actions/runs/49054917436) · [2026년 배포](https://github.com/docssam1/lete-on/actions/runs/49055203939)
+
+### 2026-12-13 · 매쓰 캥거루 2026년 9–10학년 공식 해설 추가
+
+- 키프로스판 7번은 영국수학신탁 Pink Kangaroo 4번 해설 3쪽, 30번은 25번 해설 14쪽에 연결했다. 키프로스 시행지와 공식 정답표를 기준으로 식·도형·보기 순서·정답을 대조했다. 판서 마지막 단계에서 두 쪽을 열 수 있다. [영국수학신탁 공식 해설](https://ukmt.org.uk/wp-content/uploads/2026/04/Pink_Kangaroo_Solutions_2026-1-1.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex 대조에서 7번 링크가 3번에 들어간 오류를 발견해 배포 전에 수정했다. 시험지 문항 번호와 해설 PDF 쪽을 함께 검사하는 회귀 확인을 추가했다. 자료 연결 검사 5건과 경시 브라우저 회귀 8건을 통과했다. 원본 대조와 근거는 외장 `.scratch/kangaroo-final-official-solutions-20261213`에 있다.
+- 등록 시험지 40개의 1,152문항 중 1,132문항에 공식 상세 해설을 연결했다. 19문항은 현재 시행판과 일치하는 해설 대조가 남아 있다. 2019년 7–8학년 6번의 공식 무효 안내는 계속 표시된다.
+- 메인 `3abf4105c`를 포함한 `506207e9d`를 배포했다. 공개 파일 3개의 SHA-256을 대조했다. 운영 환경에서 2026년 시행지 5개 144문항의 세 언어 표시, 유사문제 복귀, 다른 PDF 거부와 해설 링크 140개를 확인했다. 7번과 30번의 영어 공식 해설은 새 탭에서 각각 3쪽과 14쪽으로 열렸다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49054177477)
+
+### 2026-12-13 · 매쓰 캥거루 기출 바로 채점
+
+- 2019–2026년의 등록 시험지 40개에서 답을 입력하고 ‘채점하기’를 누르면 해당 시험지 공식 정답표로 바로 채점한다. 시험지 화면에서 원본을 열고 인쇄할 수 있다. 정답표 열기·PDF 대조·수동 채점은 ‘채점 옵션’에 있다.
+- 2025년 미국판은 5개 시험지의 SHA-256을 공개 원본과 대조하고, 주최 측 정답표 144개 선택지와 배점 구간을 확인했다. 나머지 35개는 기존 등록 정답표를 쓴다. 2019년 7–8학년 6번의 공식 무효를 배점에 반영하고, 2026년 9–10학년 4번은 인쇄 문구와 공식 정답의 차이를 표시한다. [2025년 공식 정답표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 UX Writing·PDF 스킬로 문구와 자료를 검수했다. 오답과 미응답을 포함한 혼합 채점과 만점 채점을 40개 조합에서 비교하고, 세 언어, 다른 판본의 PDF 거부, 수동 채점 전환, 학년·회차 변경, 실제 시험지 그림판서 복귀를 확인했다. 수동 채점에서 돌아올 때 방금 입력한 답을 복원하고, 직접 지운 답은 복원 대상에서 제외한다. 원본 대조와 검수 기록은 외장 `.scratch/kangaroo-direct-scoring-20261213`에 보관한다.
+- 메인 `546f568b2` 배포 후 공개 파일 4개의 SHA-256과 40개 시험지의 만점·혼합 채점 및 복습 흐름을 확인했다. 단위 검사 59건과 브라우저 회귀 61건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49053218168)
+
+### 2026-12-13 · 매쓰 캥거루 키프로스판 채점 대조
+
+- 2022년 7–8·11–12학년과 2026년 5–6·7–8·9–10학년에서 실제 인쇄 시험지와 같은 판본의 키프로스 공식 정답표로 채점한다. 외장에 받은 시험지 5개와 정답표 2개의 SHA-256, 정답 150개와 문항별 배점을 대조했다. 각 회차는 120점 만점이다. 2026년 9–10학년 4번은 인쇄 문구에 따른 풀이 D와 주최 측 채점 E를 세 언어로 확인할 수 있다. [2022 키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2022/04/KANGOUROU-MATHEMATICS-ANSWERS-2022-Cyprus-1.pdf) · [2026 키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 40회차 시험지의 채점·판서 판본을 맞춰 보고, 기존 교재 연결 347개 중 이번 다섯 회차의 44개가 같은 교재로 열리는 것을 확인했다. 이전에 썼던 미국 정답표와 키프로스 공식 정답표의 보기 문자는 150개가 모두 일치했다. 저장된 미국판 점수 기록과 새 키프로스판 기록을 분리하고, 같은 원본에서 풀어 둔 유사문제 완료 표시는 이어진다.
+- 로컬에서는 실제 시험지 5개의 A4 37쪽, 오답·미응답 채점, 미국 답안표와 잘못 올린 파일 거부, 세 언어 표시, 저장된 복습, 그림판서에서 해당 교재로 이동을 확인했다. 단위 검사 59건과 경시 브라우저 회귀 9건이 통과했다. 원본 대조와 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/remaining-source-review`에 보관한다.
+- 메인 `397e92a85`를 배포했다. 공개 파일 8개의 SHA-256이 커밋과 일치했다. 운영 화면에서 실제 시험지 5개 채점과 저장, 다른 판본 거부, 세 언어 판서와 교재 복습을 다시 확인했다. 로드맵·개념 지도 브라우저 검사 49건도 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49052090640)
+
+### 2026-12-13 · 매쓰 캥거루 공식 해설 두 문항 추가
+
+- 2019년 키프로스판 7–8학년 20번은 몬테네그로 주최 단체 Tinker가 발간한 해설집 72쪽을 연다. 그림과 수치, 보기 값과 순서는 일치하고 보기 기호가 다르다. 2024년 키프로스판 5–6학년 29번은 스웨덴 주최 측 해설 4쪽을 연다. 조건, 조각 그림과 보기 값은 일치하고 마지막 두 보기의 순서가 다르다. 두 차이를 한국어·영어·싱가포르 중국어로 안내한다. [Tinker 주최 안내](https://www.igramiranje.me/kengur-bez-granica/kengurtakmicenje) · [몬테네그로 해설](https://img1.wsimg.com/blobby/go/2569f01c-cd14-4ae3-9297-418400b5364c/downloads/KENGUR%20zbirka%20zadataka%20JUNIOR_2017_2019_online.pdf?ver=1684226827843#page=72) · [스웨덴 해설](https://ncm.gu.se/media/namnaren/kanguru/2024/problem_facit/K2024_benjamin_facit.pdf#page=4)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex는 등록 시험지의 SHA-256과 공식 정답표를 재대조했다. 두 회차 60문항의 판서, 세 언어, 지정 해설 주소, 유사문제 복귀와 잘못된 PDF 거부를 확인했다. 자동 검사 16건과 브라우저 회귀 9건이 통과했다.
+- 매쓰 캥거루 2019–2026년 등록 시험지 40개의 1,152문항 중 1,130문항에 공식 해설이 연결돼 있다. 21문항은 조건과 보기가 일치하는 주최 측 해설을 더 확인해야 한다. 2019년 7–8학년 6번에는 공식 무효 안내가 표시된다. 대조 근거와 검수 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/gap-review`에 보관한다.
+- 메인 `14c99f2f0`를 배포했다. 공개 파일 4개의 SHA-256이 커밋과 일치했다. 운영 화면에서도 동일한 60문항을 검사했고 두 해설 PDF가 새 탭에서 각각 72쪽과 4쪽으로 열렸다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49051098114)
+
+### 2026-12-13 · 매쓰 캥거루 2023년 키프로스판 84문항 공식 해설
+
+- 2023년 키프로스판 3–4·5–6·11–12학년의 실제 원본, 그림, 보기, 공식 정답을 문항별로 대조해 84문항에 해설을 연결했다. 사우디 해설의 그림이 가려진 3–4학년 9번, 영문 풀이의 설명이 잘못된 5–6학년 19번은 크로아티아 자료를 쓴다. 답 표시와 본문 풀이가 다른 5–6학년 27번은 동일한 가격 관계와 보기 순서를 확인한 노르웨이 해설을 연다. [크로아티아 2023년 자료](https://matematika.hr/klokan/2023/) · [노르웨이 5–6학년 대응 해설](https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Benajmin%202023%20l%C3%B8sninger.pdf#page=5)
+- Hermes OpenAI API `gpt-6-luna`가 화면 연결을 구현했다. Codex는 실제 원본 3개와 해설 PDF 6종, 84개 링크, 세 언어 전환, 유사문제 왕복과 잘못된 PDF 거부를 확인했다. 공개 파일 4개의 SHA-256을 대조하고 5–6학년 27번이 지정 쪽으로 새 탭에서 열리는 것도 확인했다. 자동 검사 16건과 브라우저 회귀 9건이 통과했다. [2023년 키프로스판 배포](https://github.com/docssam1/lete-on/actions/runs/49049262623)
+- 이전에 보류한 네 문항에 대응 해설을 추가했다. 2020년 7–8학년 13번과 2022년 11–12학년 8번은 크로아티아, 2023년 7–8학년 3번은 노르웨이, 2023년 9–10학년 5번은 영국 주최 측 해설을 사용한다. 2020년 13번과 2023년 3번은 정답 그림이나 값은 같고 선택지 문자가 달라 이를 세 언어로 안내한다. [대응 해설 배포](https://github.com/docssam1/lete-on/actions/runs/49049878407) · [영국 UKMT 해설](https://ukmt.org.uk/wp-content/uploads/2023/08/Pink_Kangaroo_2023_Solutions-1.pdf#page=2)
+- Hermes OpenAI API `gpt-6-luna`가 작성한 링크를 Codex가 검수했다. 네 회차의 운영 파일 SHA-256, 120문항의 판서와 링크, 세 언어와 유사문제 복귀를 확인했다. 영국 해설이 지정 쪽에서 열렸고, 추가 해설 목록을 불러오지 못하는 상황에서도 기존 판서와 해설이 동작했다. 자동 검사 16건과 브라우저 회귀 9건이 통과했다. 2023년 전 학년군 144문항에 공식 해설이 연결돼 있다. 2019–2026년 등록판 40개의 1,152문항 중 1,128문항에 연결을 확인했다. 23문항은 조건과 보기가 일치하는 해설이 더 필요하며, 2019년 한 문항에는 공식 무효 안내가 표시된다. 판본과 해설 쪽 근거는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/closer-edition-review`에 보관한다.
+
+### 2026-12-13 · 매쓰 캥거루 2026년 키프로스판 공식 해설
+
+- 키프로스판 다섯 학년군 144문항을 주최 측 공식 해설 PDF 16종과 대조해 138문항을 연결했다. 3–4학년 16번, 9–10학년 3·4·7·30번, 11–12학년 6번은 문제에서 묻는 대상이나 조건 또는 보기에 차이가 있어 지필드 판서를 제공한다. 정답의 값이 같아도 선택지 문자가 달라지는 다섯 문항은 세 언어로 선택지 순서 안내를 표시한다. [2026년 배포](https://github.com/docssam1/lete-on/actions/runs/49048355510)
+- Hermes OpenAI API `gpt-6-luna`가 연결을 구현했다. Codex는 해설 PDF의 실제 주소, 인쇄용 키프로스 시험지의 SHA-256, 운영 144문항의 주소와 쪽, 세 언어 선택, 유사문제 왕복을 재검수했다. 가로 화면에서 11–12학년 30번의 네덜란드 해설 5쪽이 새 탭으로 열렸다. 자동 검사 16건과 브라우저 회귀 9건이 통과했다. 현재 매쓰 캥거루의 원본 판본별 공식 해설 연결은 누적 1,040개다. [2026년 11–12학년 30번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=11-12&number=30&locale=ko)
+- 2023년 키프로스판의 그림과 쪽 대조 자료는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213/2023-cyprus-contacts`에 보관한다. 최종 공개 범위와 다른 판본의 대응 해설은 위 2023년 키프로스판 기록을 따른다.
+
+### 2026-12-13 · 매쓰 캥거루 2019·2024년 키프로스판 공식 해설
+
+- 2024년 키프로스판 다섯 학년군의 144문항을 사우디 대회 해설과 대조해 141개를 연결했다. 5–6학년 29번, 7–8학년 30번, 11–12학년 26번은 판본별 선택지의 값이나 식이 달라 지필드 판서를 제공한다. 3–4학년 10·15·21번은 두 쪽에 걸친 공식 해설의 시작 쪽을 연다. 처음 확인할 때 발견한 해설 주소 인코딩 오류는 배포 전에 바로잡았다. [2024년 배포](https://github.com/docssam1/lete-on/actions/runs/49047564229)
+- 2019년 키프로스판의 144문항 중 130문항을 여섯 나라 주최 측 해설에 연결했다. 문제 조건·보기·정답의 차이가 있거나 공식 해설을 확인하지 못한 14문항은 지필드 판서를 제공한다. 3–4학년 3·7번과 5–6학년 13번에는 대응 해설의 선택지 순서가 다를 수 있다는 안내를 세 언어로 표시한다. [2019년 배포](https://github.com/docssam1/lete-on/actions/runs/49047942808)
+- Hermes OpenAI API `gpt-6-luna`가 화면 연결을 구현했다. Codex가 두 연도의 운영 파일 SHA-256, 실제 시험지 288문항, 한국어·영어·싱가포르 중국어, 판서 단계와 유사문제 복귀를 확인했다. 실제 새 탭으로 2024년 3–4학년 10번의 14쪽과 2019년 7–8학년 2번의 1쪽이 열리는 것도 확인했다. 판본·해설 쪽 대조표와 검수 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213`에 보관한다.
+
+### 2026-12-13 · 매쓰 캥거루 2023·2025년과 2022년 키프로스판 공식 해설
+
+- 2023년 사우디판 7–8·9–10학년 58문항을 `dc3d0cdfe`로 배포했다. 7–8학년 3번은 해설의 영어 선택지, 9–10학년 5번은 해설 영어 머리말의 요일이 달라 링크를 표시하지 않는다. 60문항의 최종 단계와 세 언어, 유사문제 왕복을 실제 시험지 두 개로 대조했다. 공개 파일 3개가 커밋과 일치했다. [2023년 배포](https://github.com/docssam1/lete-on/actions/runs/49045896600)
+- 2025년 미국판 다섯 학년군 144문항에 검증된 대회 주최 측 해설을 연결했다. 크로아티아 107문항, 네덜란드 13문항, 오스트리아 12문항, 러시아 지역 주최 측 11문항, 미국 1문항이다. 5–6학년 29번은 미국 측 영어 해설 글을 연다. 네덜란드 자료를 연결한 11–12학년 17·19번에는 선택지 순서가 다를 수 있음을 세 언어로 표시한다. [공식 영어 해설](https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/) · [2025년 11–12학년 17번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2025&form=11-12&number=17&locale=ko)
+- 2022년 키프로스판 7–8·11–12학년은 원본 그림과 같은 문제의 사우디 해설 58개를 연결했다. 11–12학년 5·8번은 선택지 또는 해설 수식 차이로 지필드 판서만 제공한다. 첫 검수에서 키프로스판 인쇄 출처를 기존 채점 등록 조건과 혼동한 부분을 바로잡았다. 링크는 실제 인쇄용 PDF의 판본과 SHA-256으로 확인하고 채점은 기존 경로를 사용한다. [사우디 공식 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/) · [키프로스 시험지](https://thalescyprus.com/past-competitions/)
+- 2025년과 2022년 키프로스판을 `1989bd0ad`에 반영했다. Hermes OpenAI API `gpt-6-luna`가 연결을 구현했고 Codex가 대상 202개 링크와 제외 문항, 해설 자료 16종, 세 언어, 유사문제 복귀, 새 탭 PDF 쪽, 자료를 불러오지 못한 경우의 판서 진행을 확인했다. 자동 검사 44건과 브라우저 회귀 9건이 통과했다. 공개 파일 4개의 SHA-256과 운영 환경의 두 연도 전 문항, 새 탭 동작을 재검수했다. 원본, SHA-256, 쪽 대조표와 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213`에 보관한다. [2025년·2022년 배포](https://github.com/docssam1/lete-on/actions/runs/49046655302)
+- 2024년은 키프로스판 다섯 학년군 144문항의 해설 쪽 초안을 준비했다. Apple Vision으로 읽은 원본과 PDF 본문을 대조하고, 자동 대조가 어려웠던 네 문항의 도형과 수식을 원본에서 직접 확인했다. 공식 정답 표시도 144문항의 기존 채점 키와 대조했다. 3–4학년 10·15·21번은 해설이 이어지는 다음 쪽에서 정답을 확인했다. 화면 연결 전 판본별 보기와 특이 사항을 `2024-review/crosswalk-answers-checked.private.json`을 기준으로 검수한다.
+
+### 2026-12-13 · 매쓰 캥거루 그림판서에서 공식 해설 열기
+
+- 사우디 시행 시험지를 바탕으로 만든 그림판서의 마지막 단계에 해당 문항 공식 해설을 연결했다. 판서와 링크 이름은 한국어·영어·싱가포르 중국어로 제공하고, 주최 측 아랍어 해설은 해당 PDF 쪽에서 새 탭으로 열린다. 학생 화면에서 유사문제로 이동하거나 판서를 닫으면 링크를 지운다. 판본은 실제 원본 PDF의 SHA-256과 대조한다. [Mawhiba 공식 자료](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 2020년 5개 학년군 143문항을 메인 `c2db9c50f`로 배포했다. 7–8학년 13번은 원본 시험지 A와 공식 상세 해설 B가 같은 그림이라 선택지 혼동을 피하기 위해 링크를 표시하지 않는다. 그 판본의 정답은 A이며 기존 세 언어 판서에서 볼 수 있다. 9–10학년 20번은 창문 그림이 있는 해설 PDF 23쪽과 대조했다. [2020년 배포](https://github.com/docssam1/lete-on/actions/runs/49044685044)
+- 2021년 5개 학년군 144문항을 연결했다. 3–4학년 23번은 잘못 인쇄된 영어 문구를 같은 쪽 아랍어 문구와 화살표 그림으로 대조해 해설 PDF 26쪽에 연결했다. 7–8학년 28번의 빠진 인원 수는 기존 판서에서 설명한다. 11–12학년 27번은 사우디판 정답 A와 해설 32쪽을 대조했다. 2020년 9–10학년군 해시 오타를 사전 검수에서 발견해 2021년 첫 배포를 취소하고 `8cfc65cca`에서 수정했다. [2021년 배포](https://github.com/docssam1/lete-on/actions/runs/49045061900)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본의 연결을 구현했다. Codex가 원본과 해설 쪽, 자료 주소와 SHA-256, 세 언어, 320px·740×360·1280px의 판서 이동, 유사문제 전환과 잘못된 파일 거부를 검수했다. 관련 자동 검사 43건과 브라우저 회귀 9건이 통과했다. 비공개 원본, 쪽 대조표와 검수 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213` 및 `mawhiba-2020-intake`, `mawhiba-2021-intake`에 있다.
+- 2022년은 현재 사용 중인 사우디판 3–4·5–6·9–10학년 84문항을 메인 `0e9a19acc`로 배포했다. 9–10학년 16번의 직사각형 그림과 공식 해설 17쪽을 대조했고, 링크를 눌러도 원래 판서 위치가 유지된다. 키프로스판 7–8·11–12학년의 실제 원본에서는 사우디 해설이 표시되지 않는다. 운영 파일 3개가 커밋의 SHA-256과 일치했고, 운영 화면에서 2022년 84문항과 두 판본을 다시 확인했다. 등록 시험지 해시와 해설 쪽 등록부를 비교하는 자동 검사로 2020년 9–10학년군과 같은 오류를 잡는다. [2022년 배포](https://github.com/docssam1/lete-on/actions/runs/49045373692) · [2022년 9–10학년 16번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=9-10&number=16&locale=ko)
+- 2023년 사우디판 7–8·9–10학년 60문항의 해설 쪽 대조표 초안을 외장에 작성했다. 7–8학년 3번은 공식 해설의 영어 선택지가 다르고, 9–10학년 5번은 공식 해설 영어 머리말의 요일 표기가 실제 시행지와 다르다. 두 문항은 링크 후보에서 제외했다. 58문항의 자료 연결과 브라우저 검수는 남아 있다. `2023-public-page-map-review-pending.json`에 쪽 번호와 시행지 SHA-256을 기록했다.
+
+### 2026-12-13 · 2026 AMC 10·12 영어 시행 시험지
+
+- 2026 AMC 10 A·B, AMC 12 A·B의 복습 화면에 MAA 표지가 있는 영어 시험지 PDF를 연결했다. ‘공식 시험지 열기’에서 Think Academy 재게시 PDF를 새 탭으로 열고, ‘화면용 시험지 보기’에서는 LIVE 시험지 쪽 넘김과 인쇄를 쓴다. 재게시 PDF에는 워터마크와 일부 빈 표지 안내 칸이 있다. [10A](https://www.thethinkacademy.com/blog/2026-amc-10a-problems-solutions/) · [10B](https://www.thethinkacademy.com/blog/2026-amc-10b-problems-solutions/) · [12A](https://www.thethinkacademy.com/blog/2026-amc-12a-problems-solutions/) · [12B](https://www.thethinkacademy.com/blog/2026-amc-12b-problems-solutions/)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 기존 PDF 연결과 자료 색인을 갱신했다. Codex가 PDF 스킬을 적용해 실제 PDF 4개, 문항 번호 100개, 선택지 500개, 미국판 정답표와 앱 채점 키 100개를 대조했다. 대만 시행 답안에는 다른 선택지 문자가 있어 미국판 채점에 사용하지 않는다. US Letter 원본 25쪽을 A4에 맞춰 인쇄할 때 쪽 크기와 여백을 확인했다. [대만 A](https://www.99cef.org.tw/16213/) · [대만 B](https://www.99cef.org.tw/16258/)
+- 네 회차를 390px·1280px에서 한국어·영어·싱가포르 중국어로 바꾸며 같은 PDF가 유지되는지 확인했다. 답안 25개를 한 회차씩 입력해 150점이 나오는지 검사했고, 다른 시험형으로 이동하면 앞 회차 답안이 따라오지 않는 것도 확인했다. 링크·PDF 체크섬·출력 검수는 외장 `amc-administered-booklets-20261213`에 기록했다.
+- MAA 공개 분포표에는 여전히 2025/26학년도까지만 있다. 최근 60회차 중 분포 미확보 9회차와 전체 번역 시험지의 공개 승인 범위를 유지한다. 2021년 봄 AMC 10 B의 10·12·18·19번은 새로 공개된 Think Academy 편집본을 Apple Vision으로 읽어 추가 참고 자료로 보관했다. 해당 편집본에는 시행 표지가 없어 영어 시행 책자 4회차 11문항 직접 대조는 남아 있다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [2021년 봄 편집 자료](https://www.thethinkacademy.com/blog/amc-10-past-papers-and-solutions-by-year/)
+- 커밋 `d9421be97` 배포 뒤 운영 HTML·라이브러리의 SHA-256을 대조했다. 운영 네 회차에서 실제 PDF, 세 언어, 화면용 인쇄, 150점 채점과 회차 전환을 다시 확인했다. 출판·열람에 직접 관련된 회귀 6건과 문항·점수 참조 검사 19건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49043135282)
+- 전체 회귀 실행에서 기존 인쇄 검사 12건은 판서가 그려지기 전에 시험명을 확인해 실패했다. 변경 전 코드에서도 동일하게 재현했다. 첫 판서 표시가 준비된 뒤 시험명과 단계별 그림을 대조하도록 검사 순서를 고쳤다. 처음 실행에서 174건이 통과했고, 수정 후 대상 12건 전체를 다시 실행해 통과했다.
+
+### 2026-12-13 · SASMO·매쓰 캥거루 판서에서 질문하기
+
+- 판서의 ‘질문하기’를 펼쳐 첫 힌트, 단계 번호, 단계 제목을 물을 수 있다. ‘판서에서 보기’를 누르면 해당 단계의 원본 그림, 표시, 식과 설명이 함께 바뀐다. 처음 보는 풀이는 순서대로 이어진다. 휴대폰 가로 화면에서 질문 영역만 스크롤해도 왼쪽 원본 그림이 보인다.
+- 한국어·영어·싱가포르 중국어를 제공한다. 현재 문항의 지필드 판서와 힌트를 사용한다. 질문은 브라우저에서 처리하며 저장하거나 API로 보내지 않는다. 유사문제를 열거나 다른 문항으로 이동하면 입력을 지운다.
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 공용 판서에 구현했다. Codex는 UX Writing·교수설계 스킬을 적용해 설계하고, 한국어 조사, 제목 우선 대조, 가로 화면 스크롤과 키보드 이동을 수정했다. SASMO 2020·2023년과 매쓰 캥거루 2024·2025년의 실제 시험지에서 세 언어, 힌트, 단계 및 표시 전환, 질문 미저장, 유사문제 복귀를 확인했다. 320×740·740×360·1280×800에서 검수했다.
+- 공개 경로와 직접 관련된 회귀 검사 82건, 기존 공용 질문 도우미 검사 4건이 통과했다. SASMO 2019년은 외장 보호 검수판의 실제 시험지로 새 질문 기능을 확인했다. 공개 경로의 2019년 구형 채점팩 관련 4건과 비공개 스튜디오 자료 관련 2건은 실행 범위에서 제외했다. 외장 채점팩과 공개 등록 해시가 다른 상태는 변경 전에도 재현됐다. 외장 `boarding-protected-board-help-20261213`에 실행 기록이 있다.
+- 메인 `f17c3a6eb`를 배포했다. 공개 파일 5개를 Git의 SHA-256과 대조했다. 운영 SASMO 2020년과 매쓰 캥거루 2024년에서 실제 원본을 열고 세 언어를 바꿔 질문, 단계, 그림 표시와 유사문제 복귀를 다시 확인했다. 내장 매쓰 캥거루의 같은 문항 표시와 부모 창 닫기도 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49042296266)
+- 남은 외부 대조는 AMC·AIME 영어 시행 책자 4회차 11문항, 점수별 인원표 9회차, 번역 시험지 공개 승인이다. SASMO Grade 6은 회차별 공식 답안표와 공개 범위 확인, 매쓰 캥거루는 주최 측 상세 해설 대조가 남았다. Grade 7 정식 진단은 독립 교사 승인, 실제 스크린리더 사용자 검수, 인증 응시·채점과 학생 파일럿이 필요하다.
+
+### 2026-12-13 · 단원 교재와 매쓰 캥거루 판서 첫 로딩 개선
+
+- 교재를 열 때 선택한 단원의 자료와 필요한 공용 파일만 읽는다. 교재 진입 시 JavaScript 요청은 26개에서 3–5개로 줄었다. 6.SP.A 기본 교재는 3개, Grade 7 유리수 7.NS.A는 그림을 포함해 4개다. 공식 모의고사 복습 문항이 지정됐을 때만 그 연습 자료도 읽는다.
+- 매쓰 캥거루 판서는 선택 연도·학년군의 자료를 연다. 2024 Grade 3–4 첫 화면에서 요청 43개·원본 크기 3,091,791바이트가 9개·451,496바이트로 줄었다. PDF 로딩 이전 기준이다. 읽기 오류가 나면 해당 연도·학년·문항을 유지한 채 다시 시도한다. 원본 PDF가 먼저 선택됐거나 결과 화면에서 받은 문항이 먼저 바뀌어도 로딩이 끝난 뒤 그 문항을 연다.
+- Hermes OpenAI API `gpt-6-luna`가 두 화면을 구현했다. Codex는 2022년 학년군별 출처가 제대로 유지되도록 판본 판정을 기존 등록부에 맞췄다. HTTP·로컬 파일에서 교재 14종, 매쓰 캥거루 연도·학년군 40개, 실제 PDF 8회차의 세 언어 판서와 교재 왕복, 2024년 17번의 비동기 파일 입력과 중국어 내장 판서를 확인했다. 워크북 브라우저 검사 56건과 공개 범위 내 SASMO 로컬 경로 검사 6건이 통과했고, 비공개 산출물 실물 필요 검사 1건은 별도다.
+- 메인 `12b9dc926` 배포 후 공개 파일 5개의 SHA-256이 모두 일치했다. 운영 2024년 Grade 4 17번의 원본 그림판서, 싱가포르 중국어 교재, 학생용 인쇄와 같은 문항 복귀를 확인했다. 경시 결과 및 교재 복귀 회귀 71건도 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49041276219)
+- 2019 AMC 12 B의 16번 베트남어판에서 먹이 칸과 도착 칸이 다르다. 허가 아카이브의 조건과 정답, 2020 AMC 12 A 22번 재조판의 정답을 검산했다. 2021 봄 AMC 10 B는 공식 해설 미리보기를 찾았다. 영어 시행 책자 4회차 11문항 대조와 점수별 인원 분포 9회차, 번역 시험지 게시 승인, SASMO 공식 답안표와 Grade 7 정식 진단 실사용 검수는 남았다. 외장 `source-evidence-round-20261213/workbook-continuation-source-evidence.md`에 자료별 근거가 있다. [2019년 16번 허가 아카이브](https://live.poshenloh.com/past-contests/amc12/2019B/problem/16) · [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · Math Kangaroo Grade 3–4 교재와 2023·2024 공식 채점
+
+- Grade 3·4의 ‘내 공부’에서 합과 차, 단위 정사각형의 넓이, 격자 이동, 회전과 대칭, 자릿값과 받아올림, 둘레 교재를 담고 순서를 바꿀 수 있다. 한국어·영어·싱가포르 중국어로 개념 예제와 연습 12문항, 재확인 6문항을 제공한다. 해당 학년의 개념 지도에는 이 교재에 해당하는 학습 지점이 보인다.
+- 2019–2026년 Grade 3–4 기출 34문항에서 성적표의 복습 항목과 판서 마지막 단계가 해당 교재를 연다. ‘내 공부로 돌아가기’를 누르면 학년과 개념이 선택되고, 원래 연도·문항의 그림판서로 돌아갈 수 있다. 연도·판본·문항 번호·풀이 개념이 모두 맞는 경우만 연결한다.
+- 키프로스 주최 측 공식 정답표와 정확히 일치한 2023년 3–4·5–6·11–12 및 2024년 3–4·5–6·7–8·9–10·11–12의 228문항을 공식 채점에 등록했다. 만점은 Grade 3–4가 96점, 나머지 학년군이 120점이다. 같은 판본의 답안표만 채점에 사용하며 미국 수상 기준·누적 기록과 섞이지 않는다. 기존 유사문제 완료 표시와 기존 교재 링크 313개를 유지했다. [2023 공식 답안표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf) · [2024 공식 답안표](https://thalescyprus.com/wp-content/uploads/2024/04/KANG-MATHS-2024-CORRECT-ANS.pdf)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 기능과 교재를 구현했다. Codex가 공식 답안과 판서, 새 연습 18문항, 뷰포트, 세 언어 문구, 학생용·교사용 A4 36종의 인쇄를 검수했다. 넓이 재확인 도형과 회전·대칭 표시를 고쳤다. 검수 로그와 PDF는 외장 `source-evidence-round-20261213`에 보관한다.
+- 운영에서 공식 채점 8개와 오답·공란 저장을 다시 확인했다. 로컬에서는 40개 연도·학년군의 성적표에서 교재 링크 1,041개와 실제 교재 51곳, 원본 PDF 불러오기부터 세 언어의 판서·교재 왕복과 유사문제 복귀까지 확인했다. 단위 검사 91건과 브라우저 회귀 112건이 통과했다. 메인 `122b4dac4`와 공개 파일 14개의 SHA-256이 일치했다. 운영에서 2019·2020년 판서 왕복까지 확인했다. 호스팅의 HTTP 429 응답으로 운영 전수 재검사는 끝까지 실행하지 못했다. 부분 복제 작업본의 과거 Git 객체 일부가 없어 전체 이력 개인정보 표식 감사도 완료하지 못했다. 최종 PDF 36종과 원본은 보관하고 앞서 출력한 검수용 사본 23,876,880바이트를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49039826621)
+- AMC·AIME의 영어 시행 책자 4회차 11문항과 점수 분포 9회차, 번역 시험지 공개 허가가 남았다. 2024–2026 SASMO Grade 6은 동일 판본 공식 답안표와 공개 범위 확인이 필요하다. Grade 7 정식 진단은 독립 교사 검토, 실제 접근성 검수와 학생 파일럿을 기다린다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [SIMCC 등록 안내](https://sasmo.simcc.org/register/)
+
+### 2026-12-13 · SASMO Grade 6 2024–2026년 외장 검수판 교재 연결
+
+- 외장 검수판의 2024·2025·2026년 각 25문항을 지필드 개념 교재에 연결했다. 판서 마지막 단계에서 관련 교재가 새 탭으로 열린다. ‘내 공부로 돌아가기’를 누르면 해당 개념이 선택되고 외장 검수판은 보던 단계에 남는다.
+- 행마다 방향을 바꿔 번호 붙이기, 반올림 전 값의 범위, 색칠한 면의 수로 정육면체 세기, 양팔저울로 잴 수 있는 무게를 자체 교재로 제작했다. 각 교재는 한국어·영어·싱가포르 중국어 개념 예제, 연습 2문항, 재확인 1문항을 제공한다. ‘내 공부’에서 SASMO 경시 주제로 담을 수 있다.
+- Hermes의 OpenAI API `gpt-6-luna`가 교재와 연결 기능을 구현했다. Codex가 풀이 개념과 교재를 대조하고 새 연습·재확인 12문항을 독립 검산했다. 시험지와 판서가 모두 검수된 판본과 일치할 때만 목차를 연결한다. 외장 `sasmo-2024-26-study-course-20261213`에 독립 검산·출력·브라우저 확인 기록을 보관한다.
+- 열린 원본은 기존 외장 검수판에서 사용한다. 2024–2026년의 공식 점수와 성적표에는 같은 판본의 주최 측 정답표 확인이 남았다. 새 교재는 지필드가 작성한 자료다. 원본, 검수값 및 연결표는 외장에 보관한다.
+
+- 원본 75문항의 손글씨 판서 154단계와 유사문제 75개를 검수했다. 세 언어의 판서 교재 링크 225개, 운영 교재 33곳의 언어별 이동 99건, 원본 판서에서 교재와 내 공부로 이동하는 사례 6건을 확인했다. 320×740 세로, 740×360 가로, 1280×800 화면을 사용했다.
+- 새 교재 4종의 학생용·교사용 A4 24종에서 쪽 크기·텍스트·표·답안 공간을 확인했다. 풀이를 화면에서 펼친 뒤에도 학생용 인쇄에는 풀이가 표시되지 않는다. 정답 입력, 재확인, 완료 표시와 내 공부의 순서 저장도 운영에서 다시 확인했다.
+- 메인 `fa7c5c7c4`를 배포했다. 공개 파일 8개의 SHA-256이 일치했다. 저장소 회귀 검사 142건과 외장 연결표 검사 27건을 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49037374515)
+
+### 2026-12-13 · SASMO Grade 6 외장 검수판 3회차 전 문항 교재 연결
+
+- 2019년 13·15·19·25번, 2021년 8·24번, 2022년 15·25번을 새 지필드 교재의 각 개념에 연결했다. 기존 67문항을 합쳐 세 회차 각 25문항에서 성적표와 판서 마지막 단계로 교재를 연다. 2019년 15번과 19번은 규칙을 확인하는 교재를 이용할 수 있다. 두 문항은 각각 풀이 검토와 점수 전용 처리로 유지한다.
+- 교재 5종은 조건의 참·거짓과 규칙 확인, 특정 숫자가 나타나는 횟수, 역수를 포함한 분수의 크기, 직사각형의 넓이와 공통 둘레, 교환 규칙과 방향이 있는 경로다. 한국어·영어·싱가포르 중국어로 개념 8개, 연습 16문항, 재확인 8문항을 제공한다. ‘내 공부’에 담아 놓은 순서를 바꾸고 다시 접속하면 그 순서로 공부한다.
+- Hermes OpenAI API의 `gpt-6-luna`가 교재와 개념 지도를 작성했다. Codex가 24문항을 독립 검산하고 규칙이 처음 달라지는 항, 공통 둘레의 정답, 경로의 최소 이동 횟수를 보이는 예, 세 언어 힌트와 표를 보완했다. 중첩 분수는 웹과 A4에 두 개의 분수선으로 나타난다.
+- 브라우저·교재 회귀 105건이 통과했다. 한국어·영어·싱가포르 중국어 학생용·교사용 A4 30종을 출력해 쪽 크기와 내용, 표와 수식의 잘림을 확인했다. 세 화면 크기에서 오답 입력, 전체 정답 후 재확인, 완료 표시, 순서 저장을 검수했다. 외장 `sasmo-eight-course-completion-20261213`에 검산, PDF, 새 연결표의 적용 전후와 검수 로그를 보관한다.
+- 메인 `3414cab24`를 배포하고 공개 파일 10개의 SHA-256을 확인했다. 공개 화면에서 교재 5종과 내 공부를 다시 검수한 뒤 외장 연결표를 적용했다. 실제 외장 세 회차 75문항의 세 언어 성적표·판서 교재 링크, 새로 연결한 8문항의 교재 이동·복귀를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49035020781)
+- 2024–2026 SASMO Grade 6의 같은 판본 공식 정답표 대조와 공개 범위, AMC·AIME 4회차 영어 원책자 11문항과 점수 분포 9회차, 번역 시험지 게시 승인, Grade 7 정식 진단의 독립 검토·학생 검수가 남았다. [SIMCC 등록 안내](https://sasmo.simcc.org/register/) · [MAA 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 2024–2026년 외장 판서에 교재를 연결할 구현 지점을 확인했다. 앞으로 대조할 문항과 교재 목록은 외장 `study-only-course-review.md`에 있다.
+
+### 2026-12-13 · SASMO 외장 검수판에서 개념 교재 열기
+
+- Grade 6 외장 검수판의 2019년 21문항, 2021년 23문항, 2022년 23문항을 지필드 교재에 연결했다. 성적표의 문항별 복습과 판서 마지막 단계에서 같은 개념을 새 탭으로 연다. 교재의 ‘내 공부로 돌아가기’는 해당 개념을 선택하고, 교재 탭을 닫으면 검수판이 보던 단계에 남는다.
+- Hermes OpenAI API의 `gpt-6-luna`가 교사용 화면과 기존 외장 공용 실행기를 수정했다. Codex가 75문항의 판서에서 사용한 풀이와 실제 교재를 대조했다. 로컬 연결표는 원본 PDF와 채점팩의 체크섬, 회차와 버전까지 일치할 때만 적용한다. 세 외장 검수판은 기존 ‘SASMO 검수판 열기’ 실행 파일을 사용한다.
+- 외장 시험지 세 회차의 75개 판서와 세 언어의 교재 연결을 320×740·740×360·1280×800에서 확인했다. 2019년 12번, 2021년 15번, 2022년 14번은 해당 교재와 로드맵까지 이동했고 A4 출력이 일치했다. 보호 자료 없이 작동하는 경계 검사 18건과 공개·교재 경로 회귀 35건이 통과했다. 저장소의 과거 비공개 자료 표식 검사는 부분 복제에 없는 Git 객체로 인해 전체 이력 확인이 남았다.
+- 외장 `sasmo-private-course-links-20261213`의 `reviewed-concepts.tsv`에 문항별 연결 근거가 있다. 교재가 필요한 8문항은 2019년 13·15·19·25번, 2021년 8·24번, 2022년 15·25번이다. 각각의 학습 목표와 새로운 예제의 검산을 `remaining-eight-design.md`와 `next-example-check.log`에 기록했다.
+- 메인 `775f2ed21`을 배포했다. 공개 파일 2개의 SHA-256이 일치했다. 운영 2020·2023년 교사용 화면의 실제 시험지 50문항을 세 언어에서 다시 열었다. 2024·2026년 별도 외장 검수판에서 각각 판서 25문항과 유사문제 25개를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49033582133)
+- 공개 시험지에는 2020·2023년 교사용 교재 연결을 적용했다. 외장 2019·2021·2022년 검수판의 시험지와 채점 자료는 기존 외장 위치에서 사용한다. 2024–2026년 Grade 6의 같은 판본 정답표 대조와 공개 범위 확인은 남았다. [SIMCC 등록 안내](https://sasmo.simcc.org/register/)
+
+### 2026-12-13 · SASMO Grade 6 2020·2023 전 문항의 개념 교재 연결
+
+- 성적표의 문항별 복습과 그림판서 마지막 단계에서 2020·2023년 각 25문항의 지필드 교재를 연다. 남은 12문항은 새 교재 6종의 개념 11개에 연결했다. 교재는 입체도형의 관찰과 회전, 격자 도형과 둘레, 조건표, 자릿수와 배수 판별, 가분수와 역수, 시곗바늘의 각을 다룬다.
+- ‘내 공부’에서 경시 주제를 선택해 각 교재를 담을 수 있다. 한국어·영어·싱가포르 중국어로 개념, 예제, 연습 22문항, 새 문제로 다시 확인하는 11문항을 제공한다. 시험 결과와 판서에서 여는 링크는 해당 개념으로 이동한다. 연습을 끝내면 다시 확인하기가 열리고, 복귀하면 진행 상태를 볼 수 있다.
+- Hermes OpenAI API의 `gpt-6-luna`가 교재·그림·개념 연결 초안을 작성했다. Codex가 답을 독립 계산하고 삼각형의 방향과 정답, 학생용 회전표의 빈칸, 분수 부분의 역수를 반복하는 설명, 한글 문구와 개념별 이동을 바로잡았다. 한국어 입체도형 인쇄본에서 ‘북쪽’ 표시의 잘림을 확인해 여백을 수정했다.
+- 실제 2020·2023 시험지로 각 25문항의 성적표와 판서를 세 언어로 검수했다. 320×740 세로, 740×360 가로, 1280×800에서 교재를 열고 복귀했다. 새 33문항을 독립 검산했고, 세 언어 학생용·교사용 A4 36종과 정답 입력·재확인·완료 표시를 확인했다. 외장 `sasmo-course-completion-20261213`에 출력물과 검수 기록을 보관한다.
+- 메인 `833b5467a`를 배포했다. 공개 파일 11개의 SHA-256이 일치했다. 공개 화면에서 두 회차의 성적표·그림판서와 교재 6종의 채점·재확인·내 공부 복귀를 재검수했다. 교재·그래프 검사 103건과 실제 2020·2023 SASMO 회귀 검사 13건이 통과했다. 외장 `concept-anchor-check.log`에 11개 개념별 세 언어 이동 검사가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49032495714)
+- Drive에서 확인한 2024 Grade 6 PDF는 이미 보관한 15쪽 시험지와 체크섬이 같았다. 채점과 공개에는 2024–2026년 같은 판본의 주최 측 정답표와 공개 범위 확인이 남았다. AMC·AIME의 영어 시행 책자 4회차 11문항과 점수별·구간별 인원 자료 9회차, 번역 시험지 게시 승인, Grade 7 정식 진단 승인과 실제 학생 검수도 남았다. [SIMCC 등록 안내](https://sasmo.simcc.org/register/) · [MAA 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · SASMO 기출에서 풀이 개념 교재 열기
+
+- SASMO Grade 6의 2020년 20문항과 2023년 18문항을 지필드 교재 17곳에 연결했다. 성적표의 문항별 복습과 그림판서 마지막 단계에서 같은 교재를 연다. 교재를 열어도 기존 판서 단계가 유지되고, 교재의 ‘내 공부로 돌아가기’는 같은 개념을 선택한다.
+- 2020년 10번은 기준이 되는 전체를 같게 만드는 비, 2023년 12번은 겹쳐 센 칸을 빼는 포함배제 교재로 연결했다. 새 연결 38개는 지필드의 학습 연결이다. 12문항은 풀이에 맞는 교재가 추가로 필요하다. 2020년은 9·13·14·17·20번, 2023년은 5·7·14·16·18·19·22번이다. 두 회차의 점수·영역 판단은 기존 판정에 따른다.
+- Hermes OpenAI API의 `gpt-6-luna`가 연결과 등록 초안을 작성했다. Codex가 50문항의 풀이 개념을 실제 교재 내용과 비교하고, 학년에 맞는 분배법칙과 여러 단계의 퍼센트 계산, 중복 세기 등을 연결했다. 실제 두 회차의 시험지·채점팩으로 판서, 세 언어 링크, 유사문제에서 교재 링크 숨김, 교재와 내 공부 이동을 검수했다.
+- SIMCC 등록 학교 안내에 2024·2025년 시험지와 정답표가 포함된 LMS가 명시되어 있다. 말레이시아 공식 파트너의 Grade 6 시험지·해설도 확인했다. 두 회차의 파일과 기존 시험지의 판본 대조는 남았다. 외장 `sasmo-course-bridge-20261213`에 연결 근거, 운영 검수와 자료 확보 경로를 보관한다. [SIMCC 등록 안내](https://sasmo.simcc.org/register/) · [2024년 책자](https://order.smo-testing.com/product/sasmo-2024-grade-6/) · [2025년 책자 목록](https://order.smo-testing.com/product-category/sasmo/page/10/)
+- 메인 `b55883010`을 배포하고 공개 파일 4개의 SHA-256을 대조했다. 운영 사이트에서 두 회차 실제 시험지의 50개 판서와 114개 언어별 교재 연결을 확인했다. 브라우저 회귀 13건, 단위 검사 29건이 통과했다. 이전 2019 자료 전용 회귀 6건은 제외했고, 외장 2019 검수판에서 70점 채점, 25문항의 세 언어 판서 56단계, 유사문제 25개와 학습계획 이동을 별도로 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49030731267)
+
+### 2026-12-13 · Math Kangaroo 교재에서 같은 문항 판서로 돌아가기
+
+- 판서·성적표·저장 결과에서 교재를 열고 ‘내 공부로 돌아가기’를 누르면 연도, 학년, 학년군, 문항과 개념이 이어진다. 개념 지도에서 ‘그림판서’를 누르면 해당 문항이 선택된다. 이미 열어 둔 판서 탭은 마지막 단계가 유지된다. 새로 연 판서에서 원본 위에 표시를 보려면 시험지 PDF를 선택한다.
+- 2019–2026년 공식 기준과 대조해 등록한 313개 교재 연결에 적용했다. 같은 학년군에서도 학년을 바꾸면 이전 문항을 붙이지 않는다. 관련 없는 개념이나 무효 문항을 걸렀다. 가로 화면의 개념 버튼은 줄을 나눠 겹치지 않게 배치했다.
+- Hermes OpenAI API의 `gpt-6-luna`가 교재 복귀 경로를 구현했다. Codex가 학년 변경과 가로 화면 겹침을 수정했다. 2019 키프로스 Grade 10 29번, 2020 사우디 Grade 8 5번, 2025 미국 Grade 8 2번의 실제 시험지에서 판서와 교재의 왕복을 한국어·영어·싱가포르 중국어로 확인했다. 외장 `kangaroo-study-return-20261213`에 313개 연결 검사와 세 화면 캡처를 보관한다.
+- 메인 `f4bf65551`을 배포했다. 공개 파일 12개의 SHA-256을 대조했고, 운영 페이지에서 세 문항의 교재 왕복과 320×740 세로·740×360 가로·1280×800 화면을 다시 확인했다. 회귀 검사 46건이 모두 통과했다. 외장에 `matrix-local.log`, `roundtrip-live.log`, `published-hashes.log`와 루나 작업 기록을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49029604683)
+- 2021년 2월 AMC 10/12 B 운영 안내서에서 종이 책자와 온라인 응시를 확인했다. 해당 시기 영어 시행 책자·분포의 확인 수는 그대로다. MAA 공개 점수표 학년도는 2025/26까지다. 외장 `amc-source-followup.md`에 출처를 남겼다. [2021 봄 운영 안내서](https://ivyleaguecenter.org/wp-content/uploads/2020/06/amc-10_12-b-cm-manual.pdf#page=6) · [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · 8개년 Math Kangaroo 판서와 지필드 교재
+
+- 2019–2026년 Grade 5–6·7–8·9–10·11–12, 32개 연도·학년군에서 판서의 풀이 개념을 지필드 교재에 연결했다. 새 연결 236개와 기존 연결 77개다. 같은 대회·연도라도 판본과 원본 문항의 개념이 맞을 때만 교재 링크를 보인다. Grade 3–4의 기존 판서와 유사문제를 열 수 있으며, 그 학년군에는 새 교재 연결을 등록하지 않았다.
+- 성적표와 판서 마지막 단계에서 같은 교재를 연다. 문제와 판서가 열린 채 교재가 새 탭에서 열리고, 다음 문항이나 유사문제로 전환하면 이전 교재 링크가 따라오지 않는다. 현재 성적표와 저장 결과는 같은 학년군 안에서도 실제 학년을 전달한다. 미국판에 키프로스판 이름이 표시되던 오류를 고쳤다.
+- Hermes `gpt-6-luna`가 연결 후보, 데이터 등록과 판서 UI 변경을 맡았다. Codex가 지필드 교수설계 스킬을 적용해 실제 판서와 교재 45곳을 대조하고, 다른 학년군에서 가져온 후보와 교재 대신 일반 연습을 여는 후보를 걸렀다. 예를 들어 2020년 Grade 11–12 9번은 기댓값 대신 같은 가능성의 확률, 2024년 Grade 9–10 28번은 호를 보는 중심각 교재로 연결했다.
+- 메인 `49e3ed1e8`의 공개 파일 8개 SHA-256을 대조했다. 운영 사이트에서 실제 공식 답안표 40개 연도·학년군의 채점, 세 언어 링크 939개와 교재 45곳을 확인했다. 실제 2019 키프로스·2020 사우디·2025 미국 시험지에서 단계, 표시, 유사문제와 교재 전환을 확인했다. 320px 세로·740×360 가로·1280×800 화면과 내장 판서의 Grade 8 복귀도 검수했다. 브라우저 회귀 64건과 단위 검사 25건이 통과했다. 실제 2020·2023 SASMO의 판서 회귀 2건을 추가로 통과했다. 2019 SASMO의 이전 70점 보존본용 검사는 현재 공식 판본과 시험지·채점팩의 범위가 달라 완료하지 못했다. 외장 `kangaroo-course-links-2019-2026-20261213`에 확정 연결표, 공개 확인 로그와 화면을 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49028061595)
+- MAA 공개 점수표의 최신 학년도는 2025/26이다. 2026 AMC 10 A·12 A 시행 책자 표지에서 비상업적 이용과 동일조건 배포를 명시한 CC BY-NC-SA 4.0 표기를 확인했다. SASMO의 2024 공식 과정은 Grade 6이 등록 전에는 열리지 않는다. 추가 확인 내용은 외장 `next-source-review.md`에 기록했다. [MAA 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [2026 AMC 10 A 표지](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10A-Paper.pdf#page=1) · [2026 AMC 12 A 표지](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12A-Paper.pdf#page=1) · [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
+
+### 2026-12-13 · Math Kangaroo 2019 오답에서 지필드 교재 열기
+
+- 키프로스판 Grade 5–6·9–10·11–12의 검수된 문항 48개를 지필드 교재에 연결했다. 판서에서 쓰는 개념으로 교재를 골랐다. 예를 들어 Grade 9–10 29번은 밑변과 높이가 서로 다른 비율로 바뀌므로 도형의 분해와 넓이 단원에 연결했다. Grade 7–8의 기존 교재 연결도 채점 결과에서 열린다.
+- Hermes OpenAI API의 `gpt-6-luna`가 교재 연결과 저장 결과의 문항 찾기를 구현했다. Codex가 현재 성적표와 저장 결과에서 실제 오답과 미응답을 먼저 찾도록 경로를 검수하고, 미국판을 쓰는 이전 기록의 학습 링크를 교정했다. 키프로스판의 무효 문항과 같은 연도의 다른 판본은 해당 성적의 교재 연결에서 제외한다.
+- 메인 `d2624976b`를 배포하고 공개 파일 네 개의 SHA-256을 확인했다. 공개 화면에서 세 언어 링크 144개와 실제 교재 23곳을 열었다. Grade 9에서 110/120점으로 채점하고 성적표와 다시 연 저장 기록에서 모두 29번 오답이 같은 판서와 교재로 연결되는지 확인했다. 320px 세로, 740×360 가로, 1280×800에서 확인했다. 브라우저 59건, 단위 25건이 통과했다. 외장 `boarding-kangaroo-2019-official-review-20261213`에 `2019-course-links-live.log`, `2019-course-links-sha-live.log`, 회귀 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49026594662)
+- AMC 영어 자료 후보 네 파일은 이미 연결된 인쇄본과 각각 SHA-256이 일치했고, 별도 답안표의 100개 답은 사이트 채점 기준과 모두 일치했다. 시행 책자 4회차 11문항 대조는 남아 있다. 외장 `amc-source-booklet-audit-20261213/booklet-candidates`에 `candidate-review.md`와 대조 로그를 보관한다. [AMC 인쇄본 및 답안표 목록](https://gonit.app/amc-past-papers/)
+
+### 2026-12-13 · Math Kangaroo 2019 키프로스판 Grade 11–12 재검수
+
+- 원본 30문항의 조건·보기·정답을 공식 정답표로 확인했다. 27문항을 같은 조건에 대한 주최 측 상세 해설과 대조했다. 9번은 원본 수식을 눈으로 확인해 제곱근과 거듭제곱을 검산했다. 15·27번은 캐나다판 원문과 같은 조건을 확인하고 각각 정사각형을 펼친 직선 길이, 가능한 정수근을 계산했다. 세 문항의 같은 문제에 대한 주최 측 상세 해설은 미확보다. 외장 `boarding-kangaroo-2019-official-review-20261213`의 `verified-cyprus-g1112-2019-*.tsv`에 원본·대응 해설·검산을 보관한다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-11-12.pdf) · [오스트리아 공식 해설](https://www.kaenguru.at/files/problems/2019_Student_Loesungen.pdf) · [크로아티아 공식 자료](https://old.matematika.hr/klokan/2019/zadaci-rjesenja-rang-liste/) · [캐나다 원본](https://docs.mathkangaroo.ca/samples/2019/2019gr1112e.pdf)
+- Hermes OpenAI API의 `gpt-6-luna`로 2번 행·열의 합, 3번 색칠 넓이, 9번 거듭제곱, 20번 계산 순서, 27번 정수근 풀이를 보완했다. Codex가 3번에서 보기 D의 틈을 원본 위치에 맞춰 표시하고 보기 E의 더 넓은 이유를 바로 다음 단계로 배치했다. 9번 분수와 지수의 MathML 구조를 교정하고, 27번은 가능한 두 근을 다른 단계에서 검산하도록 했다.
+- 메인 `b73be499f` 배포 뒤 공개 파일 4개의 SHA-256이 일치했다. 실제 원본 30문항, 한·영·싱가포르 중국어 판서 69단계, 유사문제 채점·완료 30개와 결과 링크 90개, 320×740·740×360·1280×800 화면을 확인했다. 회귀 6건이 통과했다. 외장에 `2019-g1112-recheck-live.log`, `2019-g1112-sha-live.log`, `2019-g1112-math-recheck.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49025410550)
+- 2019 키프로스판 다섯 학년군에서 공식 답안의 144개 보기 문자와 판서 306단계를 대조했다. 같은 문제의 주최 측 상세 해설이 확인되지 않은 문항, 무효 문항, 인쇄 오자는 각 학년군 대응표에 남겼다. MAA 공개 점수 분포를 다시 열었고, 선택 가능한 학년도는 2022/23~2025/26까지였다. 신규 회차의 분포 자료로 등록할 표는 확인되지 않았다. [MAA 공개 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- Grade 5–6·9–10·11–12 교재 연결 후보 48개를 기존 지필드 개념과 대조했다. 외장 `2019-kangaroo-course-link-candidates.tsv`에서 판서의 개념명과 교재 주소를 확인할 수 있다. Grade 9–10 29번은 밑변과 높이가 다른 비율로 바뀌므로 닮음보다 도형의 분해와 넓이 교재에 연결하는 후보를 기록했다. 등록과 공개 화면 검수 결과는 위 교재 연결 항목에 있다.
+
+### 2026-12-13 · Math Kangaroo 2019 키프로스판 Grade 9–10 재검수
+
+- 30문항의 조건·보기·정답을 키프로스 원본과 공식 정답표로 확인했다. 27문항은 같은 조건에 대한 주최 측 상세 해설과 대조했다. 17·18·21번은 원문과 공식 정답을 기준으로 독립 검산했으며, 같은 문제의 주최 측 상세 해설은 미확보다. 12번의 원본 보기 C 분수 오자는 성적표의 정정 문구와 대조했다. 외장 `boarding-kangaroo-2019-official-review-20261213`의 `verified-cyprus-g910-2019-*.tsv`에 근거가 있다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-9-10.pdf) · [크로아티아 해설](https://old.matematika.hr/index.php/download_file/view/1695/388/) · [오스트리아 해설](https://www.kaenguru.at/files/problems/2019_Junior_Loesungen.pdf) · [핀란드 29번 대응 해설](https://www.mayk.fi/wp-content/uploads/2019/04/Student-2019-ratkaisut.pdf#page=21)
+- Hermes OpenAI API의 `gpt-6-luna`로 23번 유사문제의 정답을 31로 고치고, 27번 최소공배수와 28번 곱을 제곱수로 만드는 방법을 보강했다. 29번은 밑변과 높이의 배율을 표시해 세 삼각형의 넓이를 비교한다. 30번은 자리 숫자를 지우는 조건을 세 단계로 설명하며 마지막 단계에서 원본 8쪽의 보기를 연다. Codex가 27번 논증, 29번 교점과 높이 표시, 가로 화면과 다섯 문항의 수학을 재검수했다.
+- 메인 `f321d689c` 배포 뒤 공개 파일 4개의 SHA-256이 일치했다. 공개 원본 30문항, 한·영·싱가포르 중국어 판서 67단계, 유사문제 30개와 결과 링크 90개, 세 화면 크기를 확인했다. 회귀 6건이 통과했다. 외장에 `2019-g910-recheck-live.log`, `2019-g910-sha-live.log`, `2019-g910-math-recheck.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49024865179)
+
+### 2026-12-13 · Math Kangaroo 2019 키프로스판 Grade 5–6 재검수
+
+- 원본 30문항의 조건·보기·그림을 주최 측 해설과 대조했다. 크로아티아 19문항, 노르웨이 7문항, 프랑스 3문항, 핀란드 1문항이다. 4번은 인원 수가 같은 노르웨이판을 사용했다. 29번은 원본 보기의 분수 오자와 공식 정답 D에 해당하는 값을 기록했다. 외장 `boarding-kangaroo-2019-official-review-20261213`에 `verified-cyprus-g56-2019-*.tsv`를 보관한다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-5-6.pdf) · [크로아티아 해설](https://old.matematika.hr/index.php/download_file/view/1691/388/) · [노르웨이 해설](https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Benjamin%202019%20l%C3%B8sninger.pdf) · [프랑스 해설](https://www.mathkang.org/pdf/kangourou2019b4corr.pdf) · [핀란드 해설](https://www.mayk.fi/wp-content/uploads/2019/04/Benjamin-2019-ratkaisut-valmis.pdf#page=14)
+- Hermes OpenAI API의 `gpt-6-luna`가 5번에서 함께 보일 수 없는 주사위의 마주 보는 면을 선택지별로 짚고, 29번에서 흰색 면적이 가장 큰 배치를 한 면의 4×4 그림으로 설명했다. Codex가 세 언어의 그림 설명, 가운데 네 칸의 색, 원본 표시 범위와 작은 화면 배치를 교정했다.
+- 메인 `c46963961` 배포 뒤 공개 파일 4개의 SHA-256이 일치했다. 공개 페이지의 원본 30문항, 한국어·영어·싱가포르 중국어 판서 61단계, 유사문제 채점과 완료 표시 30개, 성적표에서 판서로 가는 링크 90개를 확인했다. 320×740, 740×360, 1280×800 화면과 바뀐 PDF의 거부도 검수했다. 회귀 검사 6건이 통과했다. 외장에 `2019-g56-recheck-live.log`와 `2019-g56-sha-live.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49023964513)
+
+### 2026-12-13 · Math Kangaroo 2019 키프로스판 Grade 7–8 재검수
+
+- 30문항 가운데 28문항은 같은 조건으로 풀리는 대회 주최 측 해설과 대조했다. 6번은 영문과 그리스어가 서로 다른 수를 묻는 무효 문항이다. 16번은 키프로스판과 세르비아판에 같은 식 다섯 개가 나온다. 세르비아판은 최솟값을 묻고 키프로스판은 최댓값을 묻는다. 다섯 식을 직접 계산해 키프로스 공식 답안과 대조했다. 외장 `boarding-kangaroo-2019-official-review-20261213`의 `verified-cyprus-g78-2019-*.tsv`에 문항과 쪽, 판본 차이, 근거 파일을 기록했다. [키프로스 주최 측 자료](https://thalescyprus.com/past-competitions/) · [크로아티아 2019 공식 자료](https://old.matematika.hr/klokan/2019/zadaci-rjesenja-rang-liste/) · [프랑스 공식 해설](https://www.mathkang.org/pdf/kangourou2019c4corr.pdf) · [노르웨이 공식 해설](https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Cadet%202019%20l%C3%B8sninger.pdf) · [UKMT 공식 해설](https://ukmt.org.uk/wp-content/uploads/2023/08/grey-2019-s.pdf) · [세르비아 공식 판본](https://dms.rs/wp-content/uploads/2019/06/cadetFinale2019lat.pdf#page=3)
+- Hermes OpenAI API의 `gpt-6-luna`가 5·8·11번을 보완했다. 5번은 원본에서 흐린 두 변을 표시하고 네 꼭짓점에 각각 세 선분이 만난다는 근거로 한붓그리기 여부를 판단한다. 8번은 가능한 두 쪽수 중 선택지에 있는 답을 고르는 이유를 설명한다. 11번은 시험지의 그리스어 문장 오자를 그림과 영문으로 확인했다. Codex가 5번의 결론 단계 표시 위치와 10번 유사문제의 한국어 계산 설명을 바로잡았다.
+- 메인 `54defc21a`의 공개 파일 4개 SHA-256이 일치했다. 회귀 검사 6건, 실제 원본의 단계별 그림·설명 동기화와 유사문제 채점을 한국어·영어·싱가포르 중국어에서 확인했다. 외장에 `2019-g78-browser-live.log`와 `2019-g78-sha-live.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49022019221)
+- 16번은 가장 안쪽 괄호에서 시작하는 세 계산을 선택지 아래에 쓰고, 19번은 각 양초 높이가 일정한 속도로 줄어드는 전제와 분수식에서 높이의 비를 구하는 이유를 보충했다. Hermes OpenAI API의 `gpt-6-luna`가 작성했다. Codex가 16번 보기 잘림과 밑줄 위치, 19번 문장 분수와 판서를 교정했다. 메인 `2df64d9a6`을 배포하고 공개 파일 4개의 SHA-256, 세 언어의 판서·단계·분수선과 회귀 검사 6건을 확인했다. 외장 로그는 `2019-g78-supplement-live.log`와 `2019-g78-supplement-sha-live.log`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49022723718) · [UKMT 19번 대응 해설](https://ukmt.org.uk/wp-content/uploads/2023/08/grey-2019-s.pdf#page=2)
+- 2019년 다섯 학년군 144문항의 등록 정답 문자가 키프로스 공식 표와 일치했다. Grade 3–4는 21문항을 주최 측 같은 문제 해설과 대조했다. 4번은 프랑스판 본문과 그림이 네 번 자르기를 명시하고 키프로스판은 그림에 네 번째 자르기가 있다. 11·22번은 공식 정답과 원본 그림으로 다시 검산했으며 같은 문제의 상세 해설은 미확보다. 공개 화면에서 A4 원본 10쪽, 24문항과 판서 48단계, 세 언어, 결과 링크 72개, 유사문제 채점 및 완료 표시 24개를 재검수했다. 과거 검수 스크립트는 현재 학년군 링크와 유사문제 완료 저장을 확인하도록 외장 사본에서 갱신했다. 근거는 `verified-cyprus-g34-2019-*.tsv`, `2019-all-bands-official-answer-letters.log`, `2019-g34-recheck-live.log`에 있다. [프랑스 원본 4번 대응 문항](https://www.mathkang.org/pdf/kangourou2019e.pdf#page=2)
+- Grade 5–6은 자료 후보 30행을 작성했고 7문항을 확인했다. 4번은 프랑스판 인원 수가 달라 노르웨이 공식 해설로 대조했다. 24번은 핀란드 공식 해설에서 같은 연산 순서와 답을 확인했다. 외장 `verified-cyprus-g56-2019-first-matches.tsv`와 `2019-finland-source-shas.tsv`에 근거가 있다. Grade 5–6의 나머지 문항과 Grade 9–12의 공식 해설 대조를 이어간다. [핀란드 주최 측 해설 목록](https://www.mayk.fi/tietoa-meista/kenguru/vanhoja-kilpailuja-suomeksi/)
+
+### 2026-12-13 · Math Kangaroo 2025 미국판 다섯 학년군 검수
+
+- Grade 9–10과 Grade 11–12 각각 30문항의 원문·그림·보기와 미국 공식 답을 주최 측 해설과 대조했다. 앞서 확인한 Grade 3–8의 84문항을 포함해 144문항 전체에 대조 근거가 있다. 후기 두 학년군의 문항·쪽·판본 차이와 PDF 체크섬은 외장 `boarding-kangaroo-2025-official-review-20261213`의 검증표에 기록했다. [크로아티아 주최 측 자료](https://matematika.hr/klokan/2025/) · [오스트리아 Junior 해설](https://www.kaenguru.at/files/problems/2025_Junior_Loesungen.pdf) · [오스트리아 Student 해설](https://www.kaenguru.at/files/problems/2025_Student_Loesungen.pdf) · [네덜란드 wizEXPERT 해설](https://www.w4kangoeroe.nl/kangoeroe/application/files/4317/4531/4133/Uitwerkingen_wizEXPERT_2025.pdf) · [러시아 지역 주최 측 해설](https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf#page=30)
+- Grade 11–12 26번과 30번은 삼각형의 밑변과 높이를 써서 넓이를 비교하는 공식 해설을 참고해 그림판서를 바꿨다. Hermes OpenAI API의 `gpt-6-luna`가 작성하고 Codex가 넓이 관계, 그림 표시와 좁은 화면을 검수해 정리했다. SASMO 회귀 검사는 현재 제목과 시험지 선택 동작을 확인하도록 갱신했다.
+- 메인 `a55d905af`을 배포했다. 공개 파일 3개의 SHA-256이 일치했고 회귀 71건이 통과했다. 다섯 학년군의 공개 화면에서 실제 미국판 PDF, 문항 144개, 한국어·영어·싱가포르 중국어 판서 309단계, 유사문제 144개와 채점 결과 링크 432개를 확인했다. 마지막 두 판서는 320×740, 740×360, 1280×800 화면으로 별도 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49021365110)
+
+### 2026-12-13 · Math Kangaroo 2025 미국판 Grade 3–8 대조
+
+- Grade 3–4 24문항, Grade 5–6 30문항, Grade 7–8 30문항의 원문·그림·보기와 미국 공식 정답표를 확인했다. 84문항 모두 다른 국가의 같은 문제에 대한 주최 측 상세 해설 또는 미국 주최 측 해설과 대조했다. 보기 순서, 점 이름, 그림 회전 등 판본 차이는 외장 `boarding-kangaroo-2025-official-review-20261213`의 `verified-g*-2025-*.tsv`에 기록했다. [크로아티아 주최 측 자료](https://matematika.hr/klokan/2025/) · [러시아 지역 주최 측 해설](https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf) · [오스트리아 Benjamin 해설](https://www.kaenguru.at/files/problems/2025_Benjamin_Loesungen.pdf) · [네덜란드 주최 측 자료](https://www.w4kangoeroe.nl/kangoeroe/index.php/historie/antwoorden-en-uitwerkingen) · [미국 주최 측 5–6학년 29번 풀이](https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/)
+- 공개 화면에 실제 미국판 시험지와 미국 공식 정답표를 넣어 세 언어에서 84문항의 판서 180단계와 채점 결과의 문항별 링크 252개를 검증했다. 84개 유사문제의 오답·정답 입력을 확인했다. 브라우저에는 완료 표시만 저장됐다. 320×740 세로와 740×360 가로를 확인했다. 외장 `2025-g*-completion-live.log`에 실제 결과가 있다.
+- Hermes OpenAI API `gpt-6-luna`가 크로아티아판 대응 후보를 작성했다. Codex가 원본 그림과 조건을 확인하며 Grade 5–6 19번의 격자 크기를 4×4로 바로잡고 후보와 확정 목록을 구분했다.
+
+### 2026-12-13 · Math Kangaroo 2026 판서 배포와 2025 Grade 7–8 대조
+
+- 2026년 키프로스판 144문항을 전수 검수했다. 141문항의 문제와 답을 같은 풀이가 성립하는 주최 측 해설과 대조했다. 나머지 세 문항은 공식 답과 판본별 조건 차이를 기록했다. Grade 9–10 4번은 키프로스 시험지 문구대로 풀면 D가 나오며 키프로스와 미국의 공식 정답표는 E다. 학생은 답을 입력하기 전에 차이를 볼 수 있고, 미국판 공식 채점은 E에 3점을 준다. 외장 `boarding-kangaroo-2026-croatia-20261213`의 `verified-2026-*.tsv`, `variant-verification-2026.tsv`에 원본과 해설의 대응이 있다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-9-10-_Greek.pdf#page=1) · [키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf) · [UKMT 해설](https://ukmt.org.uk/wp-content/uploads/2026/04/Primary_Kangaroo_Solutions_2026.pdf) · [네덜란드 wizEXPERT](https://www.w4kangoeroe.nl/kangoeroe/application/files/2317/7675/5769/Uitwerkingen_wizEXPERT_2026.pdf) · [네덜란드 wizPROF](https://www.w4kangoeroe.nl/kangoeroe/application/files/7717/7675/5770/Uitwerkingen_wizPROF_2026.pdf)
+- Grade 3–4 6·19번, Grade 9–10 2·30번, Grade 11–12 5·23·30번의 판서를 보완했다. Hermes OpenAI API `gpt-6-luna`가 구현하고 Codex가 원문·수학·언어를 검수했다. Grade 11–12 23번의 유사문제 질문을 복구하고 Grade 9–10 30번에서 가능한 세 자리 약수 여섯 개를 빠짐없이 설명하도록 보완했다.
+- 메인 `2d6a1ea53`을 배포했다. 브라우저 회귀 59건과 채점 단위 검사 18건이 통과했다. 공개 파일 7개의 SHA-256이 일치했다. 공개 화면에서 한·영·싱가포르 중국어 21가지 문항 조합, 320×740·760×360·1280×800 화면, 단계별 그림과 풀이 동기화, 유사문제 재시도·완료, 실제 미국판 채점을 확인했다. 외장 `supplement-live.log`와 `sha-supplement-live.log`에 결과가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49019049038)
+- 2025년 미국판 Grade 7–8 전 문항을 대조했다. 크로아티아 주최 측 해설에서 23문항, 네덜란드·오스트리아 주최 측 해설에서 7문항을 확인했다. 30문항의 미국판 선지는 공식 답과 일치한다. 18번은 점 이름 교환, 24번은 네덜란드판 그림의 90° 회전과 꼭짓점 이름 차이를 기록했다. 외장 `boarding-kangaroo-2025-official-review-20261213`의 `verified-g78-2025-*.tsv`에 문항·쪽·답안과 근거 PDF 체크섬이 있다. 다른 네 학년군의 문항별 공식 해설 대조를 이어간다. [크로아티아 해설](https://matematika.hr/klokan/2025/) · [네덜란드 해설](https://www.w4kangoeroe.nl/kangoeroe/application/files/3717/4531/4133/Uitwerkingen_wizBRAIN_2025.pdf) · [오스트리아 해설](https://www.kaenguru.at/files/problems/2025_Kadett_Loesungen.pdf)
+
+### 2026-12-13 · Math Kangaroo 2026 공식 해설 대조와 판서 정정
+
+- 키프로스 시험지의 수·조건·그림을 크로아티아·노르웨이·오스트리아·네덜란드 주최 측 해설과 비교했다. 대응을 확인한 문항은 Grade 3–4 21/24, 5–6 30/30, 7–8 30/30, 9–10 27/30, 11–12 29/30이다. 137/144문항이며, 풀이가 일치하고 보기 순서나 오답 보기만 다른 경우는 대응표에 명시했다. Grade 9–10의 3·4번은 조건이나 범위가 다른 판본으로 기록했다. 외장 `boarding-kangaroo-2026-croatia-20261213`의 `verified-2026-*.tsv`와 `verification-notes.md`에 문항·쪽·답안 대응, PDF 체크섬과 남은 문항을 보관한다. [크로아티아](https://matematika.hr/klokan/2026) · [노르웨이](https://www.matematikksenteret.no/l%C3%A6ringsressurser/kenguru/kenguruoppgaver-oppgavebank) · [오스트리아](https://www.kaenguru.at/aufgaben.html) · [네덜란드](https://www.w4kangoeroe.nl/kangoeroe/index.php/historie/antwoorden-en-uitwerkingen)
+- Grade 3–4 18번은 양동이 두 후보를 평균으로 비교하고, 23번은 초기 모양에서 버튼을 세 번 눌러야 하는 이유를 풀이에 넣었다. Grade 7–8 27번은 두 단계에 참·거짓 경우표를 넣었다. Grade 9–10 3번은 19개를 모두 먹었다는 가정을 드러냈다. 4번은 화면에 띄운 키프로스 시험지의 보기 D와 미국판 공식 채점의 보기 E를 각각 확인할 수 있다. 미국판 채점은 그 판본에 맞춰 유지한다.
+- Hermes OpenAI API의 `gpt-6-luna`가 판서를 구현했다. Codex가 Grade 3–4 23번에서 처음 다른 두 모양을 같게 만들어야 한다는 설명, 18번 표시 위치, Grade 9–10 4번의 판서 정답 표시를 바로잡았다. 실제 시험지 3종과 2026 미국 정답표로 한·영·싱가포르 중국어, 320×740·740×360·1280×800, 단계 이동, 원문 표시, 사례표와 유사문제 채점을 확인했다. 경시 브라우저 회귀 59건이 통과했다.
+- 메인 `716ed6c57`을 배포했다. 공개 파일 6개 SHA-256이 일치했고 공개 화면에서 세 언어의 판서 5문항, 유사문제 재시도·완료 표시, 실제 미국판 채점을 다시 검증했다. 외장 폴더의 `verify-live.log`와 `sha-live.log`에 결과가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49017672180)
+- 남은 대조는 Grade 3–4의 6·16·19번, Grade 9–10의 3·4·30번, Grade 11–12의 30번이다. Grade 9–10 3·4번은 판본별 문구 차이까지 확인했으며, Grade 11–12 30번은 미국 주최 측 샘플의 문제와 답을 확인했다. Grade 9–10 2번은 1900년대가 될 수 없는 이유를 한 줄 보충할 필요가 있다. Grade 11–12 5번의 지수 후보 설명과 23번의 판서 제목에 수정할 점이 있다. Grade 11–12 23번의 기존 세 절단선은 16칸 내부를 모두 지난다.
+
+### 2026-12-13 · 내 공부에서 경시 오답노트 문항 정리
+
+- AMC 8·10·12·AIME 오답노트에 담아 둔 문제를 ‘내 공부’의 오답노트에서 고른다. 같은 회차 전체나 교과 단원과 함께 순서를 바꿀 수 있고, 다시 열면 해당 문항의 판서와 유사문제로 이어진다. ‘내 공부’에서 문항을 빼도 메모와 열어 본 기록은 남는다. 차례에 저장하는 정보는 회차·문항 식별자와 열어 본 시각이다.
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 화면과 저장 방식을 설계하고 문구와 진입·복귀를 검수했다. 로드맵·내 공부·질문 도우미와 기록 회귀 검사 78건이 통과했다. 실제 네 대회의 문항을 오답노트에 넣어 탭 간 반영, 교과 단원과의 순서 변경, 문항 선택·복귀를 확인했다. 60회차의 시험형과 유효 문항 목적지도 대조했다. 320×740·740×360·1280×800에서 확인했다.
+- 메인 `a9edaea4e`를 배포했다. 공개 파일 6개의 SHA-256이 일치했다. 공개 화면에서 한국어·영어·싱가포르 중국어, Grade 8 복귀, 실제 네 대회의 오답노트 문항과 60회차 연결을 다시 확인했다. 외장 `boarding-my-study-notebook-20261213`의 `verify-live.log`, `catalog-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49016168440)
+
+### 2026-12-13 · Math Kangaroo 2026 두 학년군의 공식 풀이 대조
+
+- 노르웨이 주최 측 시험지·해설과 지필드에 연결된 키프로스판을 문항별로 비교했다. Grade 5–6 21문항과 Grade 7–8 24문항의 그림 또는 풀이 핵심과 정답을 대조했다. Grade 5–6의 키프로스 12번과 노르웨이 10번은 절단선이 같고 보기 순서가 달라 각각 D와 A다. 노르웨이 Benjamin 해설 본문에 한 번호씩 밀려 적힌 마지막 두 풀이는 원문과 같은 PDF의 정답표로 대조했다. [노르웨이 주최 측 원본과 해설](https://www.matematikksenteret.no/l%C3%A6ringsressurser/kenguru/kenguruoppgaver-oppgavebank) · [키프로스 주최 측 원본](https://thalescyprus.com/past-competitions/)
+- Grade 7–8 18번은 미국 주최 측 공개 영상 요약의 세로 뺄셈과 지필드 판서의 식으로 각각 검산했다. 기존 풀이의 답과 내용은 유지한다. 이번 대조에서 Grade 7–8 25문항, Grade 5–6 21문항에 공식 해설 근거를 확인했다. 각 학년군의 나머지 5문항과 9문항은 상세 해설을 계속 확인한다. 외장 `boarding-my-study-notebook-20261213/kangaroo-official-comparison`에 문항 대응표와 A4 대조를 보관한다. [미국 주최 측 18번 공개 영상 요약](https://mathkangaroo.oasis-lms.com/AssetListing/Grades-7-8-Video-Solutions-2026-26335/2026-7-8-18-36277)
+
+### 2026-12-13 · Math Kangaroo·SASMO 유사문제 완료 기록
+
+- 유사문제를 맞히면 해당 문항의 그림판서와 회차별 복습에 완료 표시가 남는다. Math Kangaroo 결과에 있는 유사문제 풀이에도 같은 기록을 쓴다. 시험 채점과 점수는 기존 계산을 유지한다. 다른 탭에서 완료해도 복습 목록의 열린 상태와 초점을 유지한다.
+- Math Kangaroo 기록은 연도·학년군·판본·문항으로 나뉜다. 같은 학년군에서 같은 시험지와 연습문제를 쓰는 학년은 기록을 함께 표시한다. SASMO는 학생용 정규 Grade 6 회차의 형식·버전·문항으로 구분한다. 시험지, 이름과 답안은 완료 기록에 저장하지 않는다.
+- Hermes OpenAI API의 `gpt-6-luna`가 기능을 구현했다. Codex가 언어 변경 시 화면이 멈추던 문제를 수정했고, 기존 회차 버튼과 답안 확인 문구를 검수했다. 전용 저장·회귀 71건, 경시 화면 59건, SASMO·저장 58건이 통과했다. 공개 2019년 보호 원본과 옛 교사용 스튜디오가 필요한 검사 6건은 공개 회귀에서 제외했다. 외장 SASMO 2019·2021·2022년 실제 자료로 한국어·영어·싱가포르 중국어 채점·판서를 별도 검수했다.
+- 메인 `e5e7fef27` 배포에서 공개 파일 12개의 SHA-256을 대조했다. 2023 Math Kangaroo 사우디판 Grade 7에서 111/120점, 2023 SASMO Grade 6에서 78/85점을 저장한 뒤 유사문제 오답·정답·다시 풀기·다른 탭·재접속을 비교했다. 한국어·영어·싱가포르 중국어 완료 표시와 320×740·740×360·1280×800 화면을 확인했다. 외장 `boarding-worked-practice-progress-20261213`에 검수 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49014834044)
+- AMC·AIME 영어 원책자 4회차 11문항, 점수별 인원 자료 9회차와 번역본 게시 승인, SASMO 2024–2026 동일 판본 공식 정답표, Grade 7 정식 진단의 독립 승인·학생 파일럿은 계속 진행한다.
+
+### 2026-12-13 · Math Kangaroo 저장 결과에서 오답·미응답 열기
+
+- 공식 정답표로 채점한 Math Kangaroo 결과에 오답·미응답 번호를 함께 저장한다. 새로 열어도 회차별 결과의 ‘다시 볼 문항’에서 해당 회차와 판본의 그림판서와 유사문제를 연다. 기존 집계 기록은 원래 점수와 개념별 복습을 표시한다. 새 필드에는 번호와 상태만 들어간다.
+- 시험지별 문항 수와 3·4·5점 배점으로 번호와 저장 점수를 대조한다. 2019 키프로스판 Grade 7–8의 6번은 무효 문항이라 목록에 들어가지 않는다. 저장된 미국판 기록은 판서가 등록된 사우디판과 섞이지 않는다.
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 저장·화면 코드를 작성했다. Codex가 채점 상태 확인, 세 언어 문구와 판서 요청을 검수하고 수정했다. 회귀 검사 105건이 통과했다. 40개 시험지의 대표 확인값에서 판서 목적지 80개와 중복 입력 40건의 저장 제외를 확인했다. 실제 채점은 2023년 사우디판과 2019년 키프로스판 Grade 7에서 확인했다.
+- 메인 `f7914f0e1`을 배포했다. 공개 파일 6개의 SHA-256이 일치했다. 공개 화면에서 2023년 111/120점과 2019년 109/117점을 저장하고 2026 화면을 다시 열어 두 회차의 정확한 문항을 확인했다. 한·영·싱가포르 중국어 전환, 다른 판본 PDF 거부, 같은 원본의 단계별 판서, 유사문제 오답·정답 채점과 창을 닫은 뒤 초점 복귀를 확인했다. 외장 `kangaroo-saved-question-review-20261213`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49013641062)
+- AMC·AIME 영어 원책자 대조·점수별 인원 자료·번역본 게시 승인, SASMO 2024–2026 같은 판본의 공식 정답표, Grade 7 정식 진단 교사 승인과 학생 파일럿은 계속 진행한다.
+
+### 2026-12-13 · 내 공부에 SASMO·Math Kangaroo 기출 담기
+
+- 로드맵의 경시 목록에서 SASMO Grade 6 등록 기출 3회와 Math Kangaroo의 Grade 3–12·2019–2026 조합 80개를 고른다. Math Kangaroo는 학년별로 맞는 학년군 시험지를 연다. 교과 단원과 같은 목록에 담아 순서를 바꾸고, 두 대회 화면에서 원래 로드맵 학년과 언어로 돌아온다. SASMO에서 다른 회차를 고를 때도 내 공부 링크를 유지한다.
+- SASMO는 해당 회차 최초 응시 저장, Math Kangaroo는 같은 학년·연도·시험형·판본의 채점을 확인해 ‘시험 완료’를 표시한다. 저장 즉시 다른 열린 내 공부 탭에서도 갱신된다. 지필드 Math Kangaroo 자체 연습도 기존 목록에서 계속 열린다.
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 목록과 돌아오기 연결을 작성했다. Codex가 Math Kangaroo 성적표와 같은 검증 로직을 연결하고, 시험 학년과 원래 로드맵 학년을 따로 유지하도록 수정했다. 로드맵·채점·보딩 기록 회귀 41건이 통과했다. 외장 교사용 SASMO 2019·2021·2022판의 채점과 판서도 세 언어로 재확인했다.
+- 메인 `df967c7af`를 배포했다. 공개 파일 5개의 SHA-256이 일치했다. 공개 주소에서 83개 선택의 목적지를 대조했다. 실제 기출로 SASMO 2023년 85/85점과 Math Kangaroo 2023년 사우디판 Grade 7·8 각각 120/120점을 저장했다. 다른 학년과 이전 미국판 기록의 구분, 순서 유지, 돌아오기, 세 언어와 320px·740×360·1280px 화면을 확인했다. 외장 `boarding-study-contest-rounds-20261213`에 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49012661664)
+- SASMO 2024~2026년은 같은 판본의 공식 정답표 확인이 남았다. AMC·AIME 영어 원책자 4회차 11문항, 점수별 인원 자료 9회차 및 번역 시험지 공개 승인과 Grade 7 정식 진단의 독립 승인·학생 검수는 계속 진행한다.
+
+### 2026-12-13 · SASMO G6 회차별 오답 복습
+
+- 2020·2023 첫 응시의 회차별 기록에 점수·오답·미응답을 남긴다. 점수만 저장됐던 기존 기록은 원래 점수로 표시한다. 첫 응시를 다시 채점해도 처음 점수와 복습 목록을 보존한다. 기록에는 답안, 정답, PDF를 담지 않는다.
+- 저장된 오답·미응답을 누르면 같은 회차의 그림판서로 연결된다. 새로 연 화면에서는 해당 시험지와 채점팩을 확인한 뒤 그 문항을 연다. 학습계획에서도 해당 문항으로 돌아갈 수 있다. 분류를 검수 중인 영역에서는 강점·약점이나 수상 등급을 새로 표시하지 않는다.
+- Hermes OpenAI API `gpt-6-luna`가 저장과 화면의 변경을 작성했다. Codex가 회차 일치, 언어 변경 후 링크, 키보드 초점과 외장 교사용 실행기 호환을 검수하고 수정했다. 회귀 57건을 통과했다. 공개용 2019 채점팩·보호 해설이 필요한 별도 브라우저 검사 6건은 제외했고, 외장 검수판 2019·2021·2022의 실제 시험지에서 세 언어 채점과 판서를 별도로 검수했다.
+- 메인 커밋 `298188bce`를 배포했다. 공개 파일 9개 SHA-256을 대조했다. 공개 화면에서 2020·2023 실제 시험지와 정확한 채점팩으로 각각 78/85점을 저장했다. 두 회차의 오답·미응답, 틀린 판본 거부, 같은 문항 판서·유사문제, 85점 재응시 후 최초 기록 보존, 320×740·740×360·1280×800의 세 언어, 학습계획 연결과 기록 지우기를 다시 확인했다. 외장 `sasmo-first-attempt-review-20261213`에 검수 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49011533480)
+- 2024~2026년 같은 판본의 공식 정답표와 일부 회차의 게시 조건이 남았다. 주최 측이 2020·2023년 G6 성적표와 2026년 G6 최종 결과 링크를 제공한다. 해당 열람 화면에서 점수별 인원과 수상 경계의 값은 확인되지 않아 화면에 추가하지 않았다. [과거 성적 목록](https://sasmo.simcc.org/sasmo-past-year-results/) · [2026년 성적 목록](https://sasmo.simcc.org/sasmo-results/)
+
+### 2026-12-13 · Math Kangaroo 정답표 13종과 개념별 복습
+
+- 2020년 사우디판 4개 학년군, 2021년 4개, 2022년 3개, 2023년 2개에 주최 측 PDF 정답표를 연결했다. 시험지 SHA-256이 기존 판서 원본과 일치했고 정답표의 372개 답이 문항별 판서 기록과 모두 일치했다. PDF 텍스트에서 답을 추출하고 Apple Vision으로 표의 배치와 문자를 확인했다. 13개 실제 PDF로 채점·저장했고 같은 해 다른 학년군의 PDF는 거부되는 것을 확인했다. [Mawhiba 공식 자료실](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 2019~2026년 40개 시험지에서 채점 대상 1,151문항의 개념명과 해당 판본의 판서 경로를 전수 대조했다. 세 언어 전환은 실제 채점·저장 화면에서 확인했다. 2019년 키프로스판 Grade 7–8의 6번은 무효 문항이다. Grade 7–8의 29문항은 원문 풀이에서 확인한 개념을 유리수의 연산, 비례, 평균, 삼각형의 각 등 지필드 교재로 연결했다. 이전에 저장된 미국판 기록에는 새 사우디판·키프로스판 문항을 연결하지 않는다.
+- 실제 Grade 7 사우디판에서 2020년 12번과 2023년 30번을 틀린 답으로 채점해 116/120, 115/120을 저장했다. 누적 진단의 평균 개념이 2회로 표시되고 최신 회차 판서와 교재를 연다. 교재에서 Grade 7 내 공부로 돌아오는 경로와 2019 키프로스판의 117/117 별도 기록을 확인했다.
+- Hermes Luna가 개념 연결의 초안과 교재 태그 후보를 작성했다. Codex가 기존 판본 식별과 복습 링크를 설계·검수하고, 공식 파일과 기존 판서의 전수 대조를 마친 답을 등록했다. 회귀 검사 114건이 통과했다. 메인 커밋 `4bb7ceb20`의 공개 파일 7개 SHA-256을 대조했다. 공개 화면에서도 실제 PDF 채점·누적 복습·세 언어 전환을 재검수했다. 외장 `kangaroo-concept-review-20261213`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49010020068)
+- AMC·AIME 영어 원책자 4회차 11문항, 점수별 인원 자료 9회차, 번역 시험지 공개 승인과 Grade 7 정식 진단의 독립 교사 승인, 실제 스크린리더 사용 검수, 인증 응시·채점 및 학생 파일럿이 남았다.
+
+### 2026-12-13 · 진단과 오답노트에 유사문제 완료 바로 표시
+
+- 공부 화면에서 유사문제를 맞히면 같은 브라우저에서 열어 둔 시험지 진단의 완료 개수, 질문 도우미의 문항 번호 및 오답노트의 완료 표시가 갱신된다. 선택한 회차, 판서 단계, 입력 중인 질문과 메모가 유지된다. 다른 문항이나 회차의 완료 표시는 그 회차에만 적용된다.
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 저장 기록 연결을 작성했다. Codex가 시험 진행 중 잠금 확인, 현재 판본과 연습 버전의 구분, 화면을 다시 그리지 않는 갱신을 검수했다. 브라우저 회귀 46건이 통과했다. 2023 AMC 8에서는 1번을 공식 키로 답해 나머지 24문항의 복습 기록을 만들고, 별도 탭에서 7번 유사문제를 맞혀 진단 0/24가 1/24로 바뀌는 것을 확인했다.
+- 메인 커밋 `68e4b0b68`을 배포했다. 공개 파일 5개의 SHA-256이 일치했다. 공개 AMC 8·10·12와 AIME의 대표 문항에서 한국어·영어·싱가포르 중국어 화면을 확인했다. 화면을 연 뒤 인터넷을 끊은 상태에서 오답과 정답을 차례대로 제출해 해당 연습의 완료만 반영되는지 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49008358893)
+- Drive에서 네 회차의 시험지를 외장 검수본과 SHA-256으로 대조했다. 모두 이미 연결된 인쇄용 재게시본과 일치했다. MAA 공개 점수표에는 2025/26 학년도까지 등록돼 있다. 영어 원책자 4회차 11문항, 점수별 인원 자료 9회차, 번역본 공개와 Grade 7 정식 진단 승인·파일럿이 남았다. 외장 `amc-source-booklet-audit-20261213`에 출처와 브라우저 검수 기록을 보관한다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · 질문 도우미에서 지정한 풀이 단계 열기
+
+- AMC 8·10·12와 AIME에서 “2단계를 설명해 줘”처럼 묻거나 “이전 단계”, “다음 단계”를 입력하면 해당 설명과 그림판서가 같이 열린다. 범위를 벗어난 단계는 전체 단계 수를 안내하고 현재 풀이를 유지한다. 한·영·싱가포르 중국어가 같은 방식으로 동작한다.
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 단계 선택 코드를 작성했다. Codex가 기존 질문·힌트·유사문제 흐름을 대조하고, 단계 이동 시 해당 설명으로 초점이 옮겨가는지와 이전 단계에서 앞서 열린 정답이 접히는지 확인했다. 두 브라우저 검사 묶음에서 총 31건이 통과했다. 기출 60회차 1,340문항에서는 각 언어의 단계 번호와 범위 밖 입력을 코드로 29,151건 검증했다.
+- 메인 `7deacd16d`를 배포했고 공개 HTML과 스크립트 SHA-256이 일치했다. 공개 주소의 네 시험 문항에서 데스크톱·모바일 가로 화면과 세 언어, 총 24개 조합을 검수했다. 풀이 화면을 연 뒤 연결을 끊어도 질문 처리와 판서 전환이 작동했고 추가 요청은 0건이었다. 외장 `tutor-numbered-questions-20261213`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49007241919)
+
+### 2026-12-13 · 2026 Math Kangaroo 미국판 수상자 점수 분포
+
+- 미국판의 채점 결과와 저장한 회차, 누적 진단의 회차별 기록에서 같은 학년의 전국 수상자 점수표를 연다. Grade 7 공개 명단에는 98–120점의 285명이 있다. 105점과 같은 점수는 36명, 더 높은 점수는 115명이다. 최저점보다 낮은 점수에서는 명단 범위만 안내한다. [공식 Grade 7 수상자 명단](https://mathkangaroo.org/mks/national-and-state-winners/grade-7-national-winners/)
+- 주최 측 요약은 전체 학년 수상자 7,680명을 발표했으며, 현재 12개 학년 페이지에서 세어 본 행은 7,676개다. 4명 차이는 확인되지 않았다. 화면에는 Grade 3–12의 공개 행 6,293개를 점수별 200개 행으로 집계했다. 전체 응시자 분포는 공식 통계 페이지에서 제목만 확인된다. [수상자 발표](https://mathkangaroo.org/mks/national-and-state-winners/) · [주최 측 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 표와 표시 코드를 작성했다. Codex가 점수표 범위를 설계하고, 식별 정보를 저장하지 않는 HTML·Chrome 집계 두 경로로 12개 표를 대조했다. 초안의 전역 이름, 재번역, 현재·저장 점수 연결을 검수했다. 단위 36건과 브라우저 88건이 통과했다. 2026 Grade 3 키프로스판에서 미국판 수상자 표가 표시되지 않는 것도 확인했다.
+- 커밋 `47f43225f`를 배포했다. 공개 파일 5개의 SHA-256을 대조하고, 105점의 표시와 저장·새로고침, 세 언어 및 320px·740px·1280px 화면, 기존 AMC 개념 복습과 2019 키프로스판 117점 저장을 다시 검수했다. 외장 `contest-source-followup-20261213`에 `kangaroo-2026-nationals-aggregate.json`과 출처·브라우저 검수 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49006284967)
+- AMC·AIME는 영어 원책자 4회차 11문항, 점수별·구간별 인원 자료 9회차가 남았다. 2019 AMC 10 A 전체 인원은 MAA 지부 보고서에서 재확인했다. 추가 후보에서 해당 A형 분포는 확인되지 않았다. 자료실에서 발견한 원책자 후보는 게시본 출처에 따른 대조가 더 필요하다. [MAA 지부 보고서 19쪽](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19)
+
+### 2026-12-13 · Math Kangaroo 판본별 기록과 2019년 키프로스판 진단
+
+- 같은 연도·학년군에서 미국판, 키프로스판, 사우디판의 저장 결과를 해당 시험지에 연결한다. 판본과 배점이 같은 시험지를 다시 풀면 첫 완료 기록이 누적 진단에 들어간다. 저장된 미국판과 지금 제공하는 판본이 다르면 주최 측 미국판 자료 페이지를 연다.
+- 2019년 Grade 7–8 키프로스판은 공식 정답표에서 6번을 무효로 표시했다. 지필드 진단 점수는 유효 29문항을 117점 만점으로 집계한다. 저장 후에도 117점 점수와 누적 기록이 남고, 120점 만점 시험의 예상 범위와 구분된다. [키프로스 공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
+- 외장 보딩 수학 작업본에서 Hermes의 OpenAI API 모델 `gpt-6-luna`가 코드 초안을 작성했다. Codex가 기록 복원과 판본 구분을 설계하고, 공식 정답표와 배점 대조와 코드 검수에서 확인한 일반 미국판 누락, 미완료 기록 처리, 무효 문항 출처를 바로잡았다. 49개 채점 조합의 점수·정답 수 170,328개를 독립 검산했다. 단위 35건과 브라우저 87건이 통과했다. 외장 `kangaroo-history-editions-20261213`에 검사 로그와 근거를 보관했다.
+- 메인 `43509cfdc`의 공개 파일 7개 SHA-256이 일치했다. 공개 주소에서 공식 답안 PDF로 117점 채점·저장·새로고침, 기존 미국판 120점의 별도 기록, 세 언어 전환과 AMC의 개념 누적·교재 연결을 다시 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49004992578)
+- MAA 공개 점수표의 학년도는 2022/23–2025/26으로 확인했다. 추가 후보는 재편집본이나 접근이 필요한 자료로, 영어 원책자 대조 4회차 11문항과 점수별 인원 자료 9회차가 남는다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-13 · 기출 누적 진단에 검수된 개념 반영
+
+- 새 AMC 8·10·12·AIME 채점에서 문항별로 검수한 핵심 개념이 있으면 그 개념으로 집계한다. 기존에 저장한 기록의 개념 집계는 답안·문항 번호 없이 저장돼 있어 소급 변경하지 않는다. 지필드 교재가 연결된 새 개념은 현재 결과, 저장 회차와 누적 진단에서 교재를 바로 연다. 해당 회차와 학생이 고른 언어가 새 탭의 교재로 전달된다.
+- Hermes Luna가 개념 연결 코드를 작성했다. Codex가 데이터 품질 스킬로 60회차 1,340문항의 교재 경로와 문항별 검수 태그 134건을 대조했다. AMC 8 2020년 22번과 2022년 11번을 공개 키로 오답 처리해 「조건에 맞게 거꾸로 계산하기」가 2회로 집계되는 것을 확인했다. 2025년 결과까지 저장한 범위는 24~25점이다. 교재의 유사문제 정답 확인, 새로고침, 기록 삭제 때 반복 개념이 사라지는 것까지 검수했다. 주요 기록은 외장 `reviewed-concept-history-20261213`에 있다.
+- Math Kangaroo 누적에서 같은 해 미국판·키프로스판을 같은 시험지의 재응시로 처리하는 현상을 별도로 재현했다. 2019년 Grade 7–8 키프로스판의 무효 문항 제외 117점 만점도 기존 누적 엔진이 점수로 읽지 못한다. `kangaroo-edition-audit.log`의 두 재현으로 판본별 기록과 조정 점수의 후속 검수 범위를 확인할 수 있다.
+- 메인 커밋 `d108f267a`가 공개 사이트에 배포됐다. 다섯 파일 해시가 일치했다. 로컬 회귀 72건이 통과했고, 공개 사이트에서 누적 약점과 과목별 복습, 한·영·싱가포르 중국어 교재 연결을 다시 검수했다. 공개 응답에서 연습 페이지 렌더링을 기다리도록 검사 절차도 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49003951343)
+
+### 2026-12-13 · SASMO Grade 6 기출 진단의 한·영·싱가포르 중국어
+
+- 시험지 선택, 답안 입력, 채점 결과, 문항별 복습과 그림판서를 한국어·영어·싱가포르 중국어로 제공한다. 판서나 진단 화면에서 언어를 바꿔도 입력한 답, PDF의 현재 쪽, 채점 점수와 판서 단계가 이어진다. 740×360 가로 화면의 언어 버튼은 한 줄이다. 학생이 올려 쓰는 원본은 선택한 판본의 언어를 따른다.
+- Hermes Luna가 번역과 화면 연결 코드를 작성했다. Codex가 UX 문구와 PDF 스킬을 적용해 화면을 설계하고, 파일명 보존과 버튼 전환을 검수했다. 같은 언어로 판서를 반복해서 다시 그리던 오류를 수정했다. 2020·2023년에 등록된 시험지와 채점팩으로 회귀 34건을 통과했다. 공개 등록용 2019년 채점팩과 보호 해설 HTML이 필요한 기존 경로 7건은 이번 회귀 실행에서 제외됐다. 외장 검수판의 2019·2021·2022년은 실제 원본과 로컬 채점팩으로 세 언어 채점·판서·복귀를 별도로 검수했다.
+- 외장 `sasmo-diagnostic-languages-20261213`에 회귀 로그, 공개 파일 해시와 브라우저 캡처를 보관했다. 외장 SASMO 학습 자료의 공용 실행기와 2021·2022 판본별 화면에도 세 언어를 연결했다.
+- 브라질 운영처의 2024·2025·2026년 Grade 6 원본은 각각 11·17·16쪽 A4로 확인했다. 별도 2024년 15쪽 스캔도 Apple Vision으로 표제와 마지막 쪽을 대조했다. 이 시험지들에는 정답표가 붙어 있지 않다. SIMCC는 2024·2025년 답안표를 수강 자료로 제공한다. 교사용 회원 경로는 공식 등록 안내에 있다. 2024~2026년의 채점 등록에는 해당 판본 공식 정답표 대조가 남았다. [브라질 운영처](https://olimpiadasinternacionais.org/sasmo/) · [SIMCC 등록 안내](https://sasmo.simcc.org/register/) · [2024 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/) · [2025 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2025/)
+- 커밋 `a18626a87`을 메인에서 배포했다. 공개 HTML·CSS·JS 다섯 파일의 SHA-256이 일치했다. 공개 화면에서 2020·2023 실제 기출 채점과 세 언어 전환, 320×740·740×360·1280×800의 화면을 재검수했다. 740px 가로 화면에서 버튼 세 개가 한 줄인지 자동으로 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49002872773)
+
+### 2026-12-13 · 경시 질문 도우미에서 바로 개념 교재 열기
+
+- AMC 8·10·12와 AIME의 질문 도우미에서 ‘더 보기’를 펼치면 해당 문항의 지필드 교재가 맨 위에 나온다. 채점 결과와 같은 연결을 사용한다. 새 탭의 교재에 회차·시험형·문항 번호와 도우미에서 고른 언어가 전달된다. 교재를 닫으면 판서가 열린 탭의 단계가 유지된다.
+- Hermes Luna가 연결 코드를 작성했다. Codex가 화면 구성, 회차 연결, 언어 검수와 배포를 맡았다. 검수에서 바깥 화면이 도우미 링크의 언어를 덮어쓰는 오류를 발견해 고쳤다. 320×740·740×360·1280×800에서 열린 교재와 판서를 확인했고, 한국어·영어·싱가포르 중국어에서 교재를 열고 같은 단계로 돌아왔다.
+- 최근 60회차 1,340문항의 교재 주소와 출발 회차·문항값을 전수 대조했다. 실제 화면에서는 AMC 8 2019 11번, AMC 10 2021년 가을 A 7번, AMC 12 2024 A 7번, AIME 2026 II 8번을 열었다. 교재·내 공부 36건과 판서·채점·복습 96건의 회귀를 통과했다. 외장 `tutor-workbook-20261213`에 검사 내역과 화면을 보관한다.
+- 메인 커밋 `3b274f349`의 Pages 배포를 마쳤다. 공개 HTML과 JS 세 파일의 SHA-256이 커밋과 일치했다. 공개 화면에서 60회차 1,340문항의 교재 주소, 네 대회의 실제 교재 열기와 같은 판서 단계 복귀를 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49001024194)
+- 대회 시험지 공개와 점수 통계의 남은 범위는 아래 12월 13일과 12일 기록에 있다. 영어 원책자 4회차 11문항 대조, 점수별·구간별 인원 9회차, 번역 시험지 게시 승인과 Grade 7 정식 진단 승인·파일럿이 남았다.
+
+### 2026-12-13 · Math Kangaroo 동학년 비교와 2025 Grade 10의 96점
+
+- 공개 미국 순위표가 있어도 상단 동학년 비교에 자료가 없다고 표시되는 문제를 재현했다. 같은 연도·학년의 순위, 확보된 백분위, 공식 표 링크를 상단에 한 번만 보여 준다. 2026년 수상자 표에서는 순위만, 공개 순위에 같은 점수가 없는 경우에는 표에 점수가 없다고 표시한다.
+- 2025 Grade 10의 96점은 전국 PDF에서 17위에 백분위 83.2와 77.4가 함께 적혀 있다. 매사추세츠주와 버지니아주 공식 표의 전국 순위·백분위 열은 모두 17위·83.2다. 전국표의 95점 82.5와 97점 84.1 사이에 있는 83.2를 표시하고 중복 값 77.4와 대조 출처도 안내한다. [미국 전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [매사추세츠주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
+- Hermes Luna가 동학년 비교 연결과 자료 표기를 구현했다. Codex가 데이터 품질 스킬을 적용해 원표의 연도·학년·점수·전국 백분위 열을 대조하고 가상 답안으로 실제 공식 답안표 채점과 세 언어의 결과를 검수했다. 외장 `contest-score-evidence-20261213`에 자료와 로그가 있다.
+- AMC·AIME의 MAA 공개 점수표 학년도는 2025–26까지다. 2026년 AMC 10·12 네 회차에 대해 확인한 학교와 교육기관 집계는 각각 그 기관의 참가자 범위다. 최근 60회차의 점수별·구간별 인원 자료는 51회차에 있다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [학교 집계](https://ccamathteam.wordpress.com/2026/12/06/2026-amc-series-results/) · [교육기관 집계](https://en.amcclub.org.cn/blogs/1800.html)
+- Dr. Xue의 공개 자료실에서 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 12 B 시험지 후보 세 개를 확인했다. 출제 당시 MAA 표지 없이 문항부터 시작하는 TeX 편집본이고, 2019 AMC 12 B 16번에는 기존에 확인한 독립 시행 문구가 빠져 있다. 이 사본은 영어 원책자 직접 대조에 포함하지 않는다. 네 회차의 11문항이 남아 있다. 외장에 파일별 SHA-256과 판본 확인 기록을 보관한다. [영어 자료실](https://www.xuemath.org/amc12-resources)
+- Pages 실행 `48999911102`가 커밋 `690f12ac0`을 배포했다. 공개 파일 네 개를 SHA-256으로 대조했다. 320px 공개 화면에서 공식 답안표로 다섯 가지 결과를 채점하고 세 언어의 15개 조합을 검수했다. 그림판서 40개 연결과 실제 원본을 불러온 뒤 문항 전환도 다시 통과했다. 점수·복습 회귀 48건을 통과했고 `kangaroo-grade-live.log`와 `kangaroo-inline-recheck-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48999911102)
+
+### 2026-12-13 · Math Kangaroo 채점 화면에서 그림판서 이어 보기
+
+- 회차 목록과 채점 결과의 그림판서를 같은 화면에 연다. 선택한 회차의 PDF를 한 번 불러오면 같은 회차의 다른 문항도 바로 열린다. 판서를 닫으면 열었던 문항 버튼으로 초점이 돌아오고 답안·결과·학습 기록이 유지된다. 연도나 학년군이 바뀌면 그 시험지의 파일을 확인한다. 별도 탭으로 여는 주소도 제공한다.
+- 한국어 320×760, 영어 740×360, 싱가포르 중국어 1280×800에서 2025 Grade 7–8 공식 답안표로 3/120점을 채점했다. 3번 그림 표시와 단계·유사문제, 닫기 후 4번을 같은 PDF로 열기, 다른 학년군 PDF 거부를 검수했다. 2026년을 고른 뒤 2025년 파일을 사용할 수 없는 것도 확인했다. 공식 시험지 40개 및 정답표 URL 11개가 응답했다. 해당 서버에서 지필드에 PDF 직접 읽기를 허용하지 않아 첫 파일 선택은 계속 필요하다.
+- Hermes Luna가 기존 판서 화면 연결과 UI 문구를 구현했다. Codex가 UX 문구 스킬을 적용해 설계하고 팝업·초점·파일 재사용을 검수했다. 외장 `kangaroo-direct-reader-20261213`의 `inline-local.log`, `official-origin-headers.json`과 회귀 로그에 근거를 남겼다.
+- Pages 실행 `48998578901`에서 커밋 `0aab7f8e3`을 배포했다. 공개 파일 6개의 SHA-256이 일치했다. 공개 주소에서 40개 회차·학년군의 판서 연결, 로딩 실패 때 새 탭으로 열기, 세 언어와 세 화면 크기에서 실제 공식 답안표 채점 → 오답 판서와 유사문제 채점 → 미응답 문항 복습을 확인했다. 브라우저 회귀 58건과 자료 연결·채점 단위 검사 20건을 통과했다. 같은 외장 폴더에 `published-hashes.log`, `inline-live.log`, `browser-full-local.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48998578901)
+
+### 2026-12-13 · Grade 7 유리수 정식 진단 보조기술 검수 준비
+
+- 잠긴 revision 11의 18문항을 한국어·영어·싱가포르 중국어와 320·1280px에서 열었다. Chrome 접근성 트리에서 18문항 제목, 객관식 그룹 10개와 보기 40개, 직접 입력 8개, 그림 설명 3개를 확인했다. 수식이 포함된 보기 10개, 객관식 지문 2개, 직접 입력 지문 6개에서 음성용 수식 설명이 연결된다. 키보드로 답을 변경·삭제하고 답안 확인에서 응답 1개·미응답 17개를 확인했다. 닫기·문항 이동·제출 때 대상에 초점이 돌아오고 새로고침하면 가상 응답이 지워진다. WebKit의 세 언어·세 화면 폭 검수 9개 조합도 다시 통과했다.
+- 승인된 스크린리더 사용자의 검수에 쓸 관찰 기록을 외장에 만들었다. 문항 탐색, 분수 읽기, 그림 설명, 답 입력·변경, 답안 확인, 제출을 같은 판본에서 확인한다. 세 언어를 바꿔 기록해도 초안이 섞이지 않는다. 연습 화면 3개 연결과 JSON 6건을 브라우저에서 대조했다. 서버 요청 없이 동작하며 문항과 연습 답은 관찰 기록에 포함하지 않는다.
+- Hermes Luna가 관찰 화면과 세 언어 문구를 작성했다. Codex가 검수 절차 설계, 원고 해시 대조, 브라우저 검사와 문구 검수를 맡았다. 외장 `grade7-nsa-layout-20261211/assistive-tech-handoff`에 `observer-review.html`, `assessment-chrome-evidence.json`, `observer-chrome-evidence.json`을 보관한다. 실제 스크린리더 사용자 관찰, 독립 교사 2인 승인, 인증 응시·채점과 학생 파일럿이 남아 있다.
+
+### 2026-12-13 · SASMO 2026 Grade 6 외장 그림판서와 유사문제
+
+- 브라질 운영처의 영어·포르투갈어 A4 시험지 16쪽에 Grade 6 그림판서 25문항·50단계와 지필드 유사문제 25개를 연결했다. 한국어·영어·싱가포르 중국어에서 다음·이전 단계마다 원본 표시와 해설이 함께 바뀐다. 18번 포르투갈어 표제의 문항 번호 오기는 영어 표제와 원본 순서로 대조했다. 본시험 채점과 학생용 게시에는 같은 판본의 공식 답안표 대조와 게시 조건 확인이 남았다. [운영처 시험지](https://drive.google.com/file/d/1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk/view) · [SIMCC 브라질 파트너](https://simcc.org/country-partners/)
+- Hermes Luna가 세 언어 풀이와 유사문제를 작성했다. Codex가 지필드 LEVEL UP 판서 기술서와 PDF·교수설계 스킬을 적용해 도형 표시를 설계하고 원문을 대조했다. 삼각형 꼭짓점·색칠된 면·짝수 꽃잎·저울 조합을 다시 세었고, 원문 풀이값 25개와 유사문제 정답 25개를 별도로 계산해 모두 일치했다.
+- 320px 화면에서 전 문항의 50단계 표시 위치와 수식 가독성, 세 언어, 마지막 단계의 검토값 표시, 유사문제에 오답·정답을 입력하는 흐름을 확인했다. 740×360·1280×800에서는 대표 6문항, 왼쪽 문항 버튼, 12단계와 유사문제 복귀를 검수했다. 브라우저에서 16쪽 A4의 동일 원본, 로컬 접근 제한, 외부 요청 없음과 학습 기록 미저장을 확인했다.
+- 외장 `sasmo-grade6-source-review-20261212/sasmo-2026-intake/2026 SASMO 판서 검수판 열기.command`로 실행한다. `independent-source-check.log`, `qa-browser-2026-final.log`, `qa-wide-2026.log`에 결과를 보관한다. 원본, 판서 데이터와 실행기는 외장 검수판에 있다.
+
+### 2026-12-13 · SASMO Grade 6 인쇄 링크와 미국 교과 워크북 표시
+
+- SASMO 자료실 Grade 6에서 2024~2026년 영어·포르투갈어 브라질판 시험지를 새 탭으로 바로 연다. SIMCC 공식 파트너 Mathletes의 공개 링크를 사용한다. 2024년 11쪽, 2025년 17쪽, 2026년 16쪽의 A4 규격과 문항 번호 1~25를 대조했다. Grade 6 기출 진단 화면에서도 해당 자료실로 이동할 수 있다. 세 회차 채점은 같은 판본의 답안표가 확보되면 연결한다. [보딩스쿨 SASMO 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6#past-papers) · [SIMCC 국가별 파트너](https://simcc.org/country-partners/) · [Mathletes SASMO](https://olimpiadasinternacionais.org/sasmo/)
+- 메인 학습지도·검색·영역별 목록의 Grade 7 워크북 상태를 실제 공개 자료에 맞췄다. 7.NS.A 유리수 연산, 7.RP.A 비와 비례 관계, 7.SP.C 확률 세 워크북이 학생용 인쇄 화면까지 열린다. Grade 7 정식 진단 18문항은 교사 승인과 학생 파일럿 전 단계다. [메인 학습지도](https://lete-on.gfieldacademy.net/boarding-school-math/)
+- 미검수 AMC 4회차를 다시 찾았다. Gonit이 연결한 2021년 봄 AMC 10B PDF는 LIVE 웹판을 인쇄해 만든 17쪽 자료다. 2019 AMC 12B, 2020 AMC 12A, 2021년 봄 AMC 12B의 다른 링크도 기존에 확인한 웹 인쇄본 또는 재편집본으로 남는다. 직접 대조에는 당시 시험 책자 4회차의 11문항이 필요하다. [Gonit 링크 목록](https://gonit.app/amc-past-papers/) · [LIVE 인쇄판](https://live.poshenloh.com/past-contests)
+- Hermes Luna가 수정본을 작성하고 Codex가 설계·코드 검토·원본 및 실화면 검수를 담당했다. 자료실·학습지도 회귀 10건과 기존 SASMO 보호 자료·채점 회귀 28건을 통과했다. 별도 브라우저 검사에서 Grade 6 인쇄 링크 3개와 320px·740×360·1280px 화면, Grade 7 학생용 워크북 3개를 확인했다. 외장 `booklet-recheck-20261213`에 검수 로그를 보관한다.
+- Pages 실행 `48994996921`에서 커밋 `cd65a5d77`을 배포했다. 공개 파일 6개의 SHA-256, 세 화면 크기에서 인쇄 링크 9개, 세 외부 PDF 뷰어와 워크북 3개 진입을 공개 주소에서 다시 검수했다. 2019년 외장 검수판에서는 70점 채점, 25문항의 56단계 판서, 세 언어·유사문제·학습계획 연결을 확인했다. 외장 재작성 채점팩은 공개 화면 등록 해시와 달라 공개 화면의 2019 실물 채점은 기존 등록 팩이 필요하다. `sasmo-published-hashes.log`, `sasmo-print-live.log`, `grade7-home-live.log`, `sasmo-2019-private-regression.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48994996921)
+
+### 2026-12-13 · 공개 모의고사 키보드 동선과 영·중 수학 용어
+
+- 지필드 Grade 7 유리수 연산·비와 비례 관계, AMC 8·10·12 자체 모의고사 다섯 화면에서 시작하면 첫 문항에, 직접 제출하거나 시간이 끝나면 결과 제목에 초점이 간다. 첫 문항 다음 Tab은 첫 선지로 이동한다. 관련 연습을 마치고 돌아오면 응시 결과의 해당 문항에 초점이 간다. 타이머 이름과 결과의 정답·응답 수를 브라우저 접근성 트리에서 확인했다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [W3C 초점 순서](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)
+- 영어·싱가포르 중국어 시험명과 결과 문구를 정리했다. 공용 영·중 용어 11개를 다시 확인해 거듭제곱은 幂, 계승은 阶乘, 정수해는 整数解, 점화식은 递推关系로 표시한다. 자료가 없는 0점 인원의 영문 표기에서도 숫자 0을 유지한다.
+- Hermes Luna가 수정본을 작성했다. Codex가 증상을 재현하고 설계, 코드 검토, 세 언어·세 화면 크기의 브라우저 검사와 채점·복습 회귀 검수를 맡았다. 외장 `boarding-mock-keyboard-20261213`의 `browser-local.log`와 `regression-final.log`에 근거를 보관한다. Grade 7 정식 진단 18문항의 교사 승인, 실제 스크린리더 사용 검수, 인증 응시·채점 및 학생 파일럿은 별도 진행 항목이다.
+- 회귀 검사 25건을 통과했다. Pages 실행 `48992902248`이 커밋 `1be41e380`을 배포했다. 공개 파일 20개의 SHA-256을 커밋과 대조하고, 공개 주소에서 다섯 모의고사와 세 언어의 15개 조합, 결과 새로고침, 시간 종료를 다시 검사했다. 같은 외장 폴더의 `published-hashes.log`와 `browser-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48992902248)
+
+
+### 2026-12-13 · Math Kangaroo 2026 Grade 11–12 그림판서와 판본별 채점
+
+- 키프로스 A4 원본 7쪽과 같은 판본의 정답표로 30문항을 채점한다. 20번은 3의 인수가 70개이므로 3 또는 6이 나온 주사위가 70개다. 나머지 30개에서 얻는 2의 인수는 최대 60개라 6은 적어도 10번 필요하다. 키프로스판의 답 A를 적용하고 미국판 기록은 따로 보관한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2026) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-11-12-_Greek.pdf) · [키프로스 공식 답안](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf)
+- Hermes Luna가 63단계와 유사문제 30개를 집필했다. Codex는 7번의 접은 선과 12번의 확률을 미국 공식 예시로 교차 대조하고, 20번의 최솟값, 23번의 격자를 자르는 선 세 개, 29번에 필요한 뒤집기 여섯 번을 독립적으로 검산했다. [7·12번 주최 측 예시](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=12) · [23번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=11-12&number=23&locale=ko) · [29번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=11-12&number=29&locale=ko)
+- 외장 `cyprus-2026-remaining`의 `a4-2026-g1112.log`, `independent-2026-g1112.log`, `browser-2026-g1112-local.log`에 원본 판본, 63단계 세 언어, 유사문제 30개와 결과 복습 링크 90개, 320px·740×360·1280px 화면과 학년별 기록 검수를 보관한다. 단위 검사 27건과 경시 브라우저 회귀 5건을 통과했다.
+- Pages 실행 `48990895392`에서 `aea2a62de`를 배포했다. 공개 파일 51개의 SHA-256이 커밋과 일치했다. 공개 화면에서 실제 시험지·정답표로 판서 63단계, 세 언어, 유사문제 30개, 복습 링크 90개, 세 화면 크기를 다시 검수했다. 2019–2026년 전체 원본 인쇄 링크 40개와 1,152개 문항의 원본 쪽 및 세 언어 유사문제 경로도 확인했다. 같은 외장 폴더의 `published-2026-g1112-hashes.log`, `browser-2026-g1112-live.log`, `kangaroo-2019-2026-matrix.log`에 기록한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48990895392)
+- SASMO Grade 6의 2024·2025 답안 자료를 다시 찾았다. Google Drive에서 2024 시험지와 다른 연도·학년의 답안 자료를 확인했다. Think Academy Malaysia의 2024·2025 문제·답안 다운로드는 두 연도 모두 로그인 화면으로 연결된다. 2024 채점 후보는 원본 대조에 사용하고, 회차별 채점 연결은 답안 확보 후 검수한다. [Think Academy 자료 목록](https://www.thinkacademymy.com/) · [SIMCC 2025 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2025/) · [2024 시험지·해설 판매 페이지](https://order.smo-testing.com/product/sasmo-2024-grade-6/)
+
+### 2026-12-13 · Math Kangaroo 2026 Grade 3–4 그림판서와 판본별 채점
+
+- 키프로스 원본 A4 8쪽과 해당 주최 측 정답표로 24문항을 채점한다. 16번에서 헬렌은 바닐라 한 스쿱을 선택하므로 이 판본의 답은 B다. 같은 해 미국판 정답표의 E와 구분해 기록한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2026) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-3-4-_Greek.pdf) · [키프로스 공식 답안](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf)
+- Hermes Luna가 52단계와 유사문제 24개를 집필했다. Codex는 원본 그림에 미로 경로, 8번 종이 자르기, 15번에 보이는 탑, 24번의 사탕 수를 맞춰 검수했다. 외장 `cyprus-2026-remaining`의 `a4-2026-g34.log`, `independent-2026-g34.log`, `browser-2026-g34-local.log`에 시험지 해시, 세 언어, 결과 복습 링크 72개, 320px·740×360·1280px 화면과 판본·학년별 기록 검수를 보관한다. 단위 검사 27건과 경시 브라우저 회귀 5건을 통과했다. [미로 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=3-4&number=3&locale=ko) · [사탕 표 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=3-4&number=24&locale=ko)
+- Pages 실행 `48990167335`에서 `de244e0de`를 배포했다. 공개 파일 50개의 SHA-256과 실제 시험지·정답표로 세 언어, 세 화면 크기, 72개 결과 링크를 다시 검수했다. 외장 `published-2026-g34-hashes.log`와 `browser-2026-g34-live.log`에 결과를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48990167335)
+
+### 2026-12-13 · Math Kangaroo 2019 Grade 11–12 그림판서와 키프로스판 채점
+
+- 2019년의 다섯 학년군에 원본 인쇄, 채점, 복습을 연결했다. Grade 11–12는 키프로스 공식 A4 시험지 8쪽과 판본별 정답표로 채점한다. 미국판과 답이 다른 9·15·27번에는 C·E·A를 적용한다. 9번의 네제곱근 표기와 22번 A·C의 구간 표기를 인쇄 화면에 정리했다. 기존 미국판 기록은 별도로 유지한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2019) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-11-12.pdf) · [키프로스 공식 답안](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf) · [22번 캐나다 판본](https://api.mathkangaroo.ca/api/v1/media/2019/2019gr1112e.pdf#page=4)
+- Hermes Luna가 30문항 판서 67단계와 유사문제 30개를 집필했다. instructional-design 스킬을 적용해 원본 표시, 이유 설명, 유사문제 확인 순서로 검수했다. 15번은 반사 경로를 펼치고, 24번은 정육면체의 평면을 세 가지로 나누어 표시하며, 30번은 두 모서리 영역을 연결해 답을 구한다. [15번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=11-12&number=15&locale=ko) · [30번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=11-12&number=30&locale=ko)
+- 외장 `cyprus-2019-intake`의 `a4-2019-g1112.log`, `independent-2019-g1112.log`, `browser-2019-g1112-local.log`에 판본, 67단계 세 언어, 유사문제 30개, 결과 복습 링크 90개, 320px·740×360·1280px 화면, 학년별 기록 검수를 보관한다. 단위 검사 27건과 경시 브라우저 회귀 5건을 통과했다. 다음은 2026년 Grade 3–4와 Grade 11–12의 키프로스판이다.
+- Pages 실행 `48989119304`에서 `97eed446a`를 배포했다. 공개 파일 49개의 SHA-256과 실제 PDF를 사용한 전 문항, 세 언어, 90개 복습 링크, 세 화면 크기를 대조했다. 외장 `published-2019-g1112-hashes.log`와 `browser-2019-g1112-live.log`에 결과를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48989119304)
+
+### 2026-12-12 · Math Kangaroo 2019 Grade 9–10 그림판서와 키프로스판 채점
+
+- 키프로스 공식 A4 시험지 8쪽을 같은 판본의 정답표로 채점한다. 18번은 A, 21번은 B를 적용하고 기존 미국판과 학년별 기록은 각각 보관한다. 12번의 보기 C는 키프로스 원본에 15분의 14로 적혀 있다. 캐나다·영국 공식 판본과 계산을 대조해 인쇄 화면과 판서에 45분의 14로 안내한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2019) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-9-10.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf) · [캐나다 공식 판본](https://docs.mathkangaroo.ca/samples/2019/2019gr0910e.pdf#page=3) · [영국 공식 판본](https://archive.ukmt.org.uk/pdfs/PK19.pdf#page=3)
+- Hermes Luna가 30문항의 판서 62단계와 유사문제를 집필했다. Codex는 원본, 풀이·정답, 번호와 판서 위치를 대조했다. 20번은 전개도에서 서로 맞닿는 모서리, 24번은 꼭짓점 세 개를 지나는 평면, 30번은 자릿수별 약수 조건과 8쪽 정답 보기를 단계에 맞춰 표시한다. [20번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=20&locale=ko) · [30번 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=9-10&number=30&locale=ko)
+- 외장 `cyprus-2019-intake`의 `a4-2019-g910.log`, `independent-2019-g910.log`, `browser-2019-g910-local.log`에서 시험지 해시와 A4, 정답 대조, 62단계 세 언어, 유사문제 30개, 결과 복습 링크 90개, 320px·740×360·1280px 화면, 판본·학년별 기록을 확인했다. 단위 검사 27건과 경시 브라우저 회귀 5건을 통과했다.
+- Pages 실행 `48988090122`에서 `9bdd12d17`을 배포했다. 공개 파일 48개의 SHA-256이 커밋과 일치했고, 실제 PDF로 세 언어와 세 화면 크기, 90개 복습 링크를 다시 확인했다. 같은 외장 폴더의 `published-2019-g910-hashes.log`와 `browser-2019-g910-live.log`에 결과를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48988090122)
+
+### 2026-12-12 · Math Kangaroo 2019 Grade 7–8 그림판서와 6번 무효 처리
+
+- 키프로스 공식 A4 시험지 8쪽과 같은 판본의 정답표를 연결했다. 6번의 영어 질문은 시작할 때 가진 수 40개, 그리스어 질문은 먹은 수 20개를 묻는다. 주최 측 정답표의 무효 표시를 따라 채점·약점 분석에서 뺐다. 유효 29문항만 합산한 117점 만점을 지필드 진단 점수로 표시한다. 주최 측의 공식 성적 환산은 확인하지 못했다. 기존 미국판 120점 만점 기록과 Grade 7·8 기록은 각각 유지된다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2019) · [공식 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-7-8.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)가 지필드 판서 61단계와 유사문제 30개를 집필했다. 원본 대조에서 11번에 보이는 일의 자리 숫자 7을 다시 읽어 세 수의 합을 10,126으로 수정했다. 23번에는 일부만 표시했던 막대를 네 색으로 모두 칠한 그림까지 넣었다. 24번은 세 접합부, 29번은 두 삼각형과 교점의 높이를 원본에 표시한다. 주최 측의 상세 해설 원고는 미확보다. [11번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=7-8&number=11&locale=ko) · [23번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=7-8&number=23&locale=ko)
+- 원본으로 A4 규격, 61단계 세 언어와 유사문제 30개, 320px 세로·740×360 가로·1280px 화면을 검수했다. 채점 화면에서 6번 입력을 비활성화했고 유효 문항의 복습 링크 87개를 확인했다. 자동 및 수동 채점에서 미응답 0점, 유효 문항 전부 정답 117점, 미국판과 키프로스판 기록 분리를 확인했다. 단위 검사 69건과 경시 브라우저 회귀 4건을 통과했다. 외장 `cyprus-2019-intake`의 `browser-2019-g78-local.log`, `unit-2019-g78.log`, `regression-2019-g78.log`에 근거를 남겼다.
+- Pages 실행 `48986276764`에서 `5b39bfea5`를 배포했다. 공개 파일 47개의 SHA-256이 커밋과 일치한다. 공개 화면에서 실제 시험지·정답표로 61단계와 세 언어, 유효 문항 복습 링크 87개, 세 화면 크기와 6번 제외를 다시 검수했다. 기존 2025 AMC 12 A의 무효 문항 회귀 검사도 별도로 통과했다. 외장 `published-2019-g78-hashes.log`, `browser-2019-g78-live.log`, `regression-amc-void-2019-g78.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48986276764)
+- 다음은 2019 Grade 9–10이다. Hermes Luna의 1–10번 초안을 외장 `luna-2019-g910-01-06.private.log`와 `luna-2019-g910-07-10.private.log`에 보관한다. 12번의 키프로스 보기 C는 15분의 14로 인쇄됐고, 캐나다 공식 시험지 및 직접 계산은 45분의 14다. 인쇄 화면에서 보기 C의 분수를 정정해 안내할 예정이다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-9-10.pdf#page=3) · [캐나다 공식 판본](https://docs.mathkangaroo.ca/samples/2019/2019gr0910e.pdf#page=3)
+
+### 2026-12-12 · Math Kangaroo 2019 Grade 5–6 그림판서와 키프로스판 채점
+
+- 키프로스 공식 A4 시험지 8쪽의 30문항을 같은 판본의 정답표로 채점한다. 3·18번은 미국판 답안과 달라 키프로스판의 D를 적용한다. 기존 미국판 점수와 Grade 5·6 기록을 나눠 저장한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2019) · [공식 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-5-6.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
+- 한국어·영어·싱가포르 중국어 판서 61단계와 지필드 유사문제 30개를 연결했다. 20번은 전개도의 두 끝이 정육면체의 같은 모서리에 닿는지, 28번은 꺼진 두 획과 자정을 지나 바뀐 시각을 표시한다. 29번은 키프로스 원본의 분수 보기 다섯 개에 오자가 있다. 홍콩 공식 판본과 직접 계산으로 바로잡은 보기를 인쇄 버튼 옆에 표시하고, 판서에서 D의 값인 4분의 3을 구한다. 키프로스 주최 측의 상세 해설 원고는 미확보다. [20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=5-6&number=20&locale=ko) · [홍콩 공식 판본 29번](https://img.nordangliaeducation.com/resources/asia/_filecache/f1b/9c8/266221-2019.pdf#page=9)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 30문항을 교차 검토했다. 19번 지필드 유사문제의 세 언어 인물 이름을 맞췄다. 7번은 전체 4×4 격자가 아닌 원본 모양에서 시작 줄마다 둘씩 세어 8개임을 확인했다. 20번 전개도 다섯 개는 모서리 대응으로, 28번은 24시간 시각의 경우를 전수 탐색해 다시 검산했다. 실제 PDF로 61단계 세 언어, 유사문제 30개, 채점 결과에서 문항별 이동 90개, 320px·740×360·1280px 화면을 검수했다. 외장 `cyprus-2019-intake`의 `luna-2019-g56-review.private.log`, `a4-2019-g56.log`, `independent-2019-g56.log`, `browser-2019-g56-local.log`에 근거를 보관한다.
+- Pages 실행 `48984449138`이 커밋 `199c6d260`을 배포했다. 공개 파일 44개의 SHA-256이 커밋과 일치했다. 공개 주소에서 실제 시험지와 같은 판본의 정답표로 61단계, 세 언어, 유사문제 30개, 복습 링크 90개, 세 화면 크기, 29번의 정정 보기와 서로 다른 판본·학년의 성적 분리를 다시 확인했다. 단위 검사 68건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 같은 외장 폴더의 `published-2019-g56-hashes.log`, `browser-2019-g56-live.log`, `regression-2019-g56.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48984449138)
+- 다음 2019 Grade 7–8의 6번은 영어가 처음 가진 수를, 그리스어가 먹은 수를 묻는다. 키프로스 공식 답안표는 무효로 표시한다. 두 질문의 답을 판서에서 설명하고 학생 진단에서 이 문항을 제외한다. 대회 성적의 공식 점수 환산은 주최 측의 적용 방식 확인이 필요하다. 이후 집필은 Hermes Luna가 맡고 Codex는 설계·원본 대조·오류 검수를 맡는다.
+- 다음 회차의 1–13번 판서 27단계와 유사문제 13개를 Luna로 초안 작성했다. 외장 `luna-2019-g78-01-06-normalized.private.jsfrag`와 `luna-2019-g78-07-13-normalized.private.jsfrag`를 구문 검사했다. `luna-2019-g78-qa-01-13.private.log`의 연습 여섯 개 교정본에서 9번은 네 등분을 한국어 원고에 분명히 적어야 한다. 1·3·5·9·13번 그림 좌표의 화면 검수와 6번 무효 처리 연결이 남았다.
+
+### 2026-12-12 · Math Kangaroo 2019 Grade 3–4 그림판서와 키프로스판 채점
+
+- 키프로스 공식 영어·그리스어 시험지 A4 10쪽과 공식 정답표를 연결했다. 24문항의 한국어·영어·싱가포르 중국어 그림판서 48단계와 지필드 창작 유사문제 24개를 제작했다. 11·16·22번의 답안 문자가 미국판과 다르므로 키프로스 공식 정답표로만 이 원본을 채점한다. 기존 미국 기록을 그대로 읽으며 새 점수에는 키프로스판을 기록한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2019) · [공식 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-3-4.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
+- 4번 시험지 문장에는 마지막 반 가르기가 빠졌다. 풀이 전에는 그림의 마지막 자르기까지 포함하도록 세 언어로 안내하고, 판서에는 100 g에서 전체 무게를 구하는 과정을 적었다. 6번은 겹친 발자국, 10번은 한 칸 뺀 도형의 회전, 20번은 복도 가운데 거리, 22번은 앞뒤를 번갈아 지나는 끈, 24번은 두 수건 걸기 방법의 집게 수를 표시했다. 교수설계·PDF 검수 스킬과 지필드 LEVEL UP 판서 방식을 적용했다. [4번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=3-4&number=4&locale=ko) · [22번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=3-4&number=22&locale=ko)
+- 실제 원본과 정답표로 72개 결과 링크, 세 언어, 유사문제 오답·정답, 화면 세 크기와 같은 날짜 미국판·키프로스판 및 Grade 3·4 기록 분리를 확인했다. 키프로스 공식 상세 풀이 원고는 확보하지 못했으며 공식 답안표와 자체 검산을 사용했다. 관련 검사 68건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `independent-2019-g34.log`, `a4-2019-g34.log`, `browser-2019-g34-local.log`, `unit-2019-g34.log`, `regression-2019-g34.log`에 근거가 있다.
+- Pages 실행 `48982705408`에서 `e75771c40`을 배포했다. 공개 파일 42개의 SHA-256이 일치한다. 공개 주소에서 원본 시험지와 답안표로 24문항·48단계·세 언어, 72개 결과 링크, 유사문제, 세 화면 크기와 같은 날짜의 판본별·학년별 점수를 다시 검수했다. 외장 `published-2019-g34-hashes.log`와 `browser-2019-g34-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48982705408)
+- 다음 2019 Grade 5–6은 키프로스 A4 원본 8쪽, 정답·배점 30개와 문항별 쪽을 확보했다. 미국 답안과 다른 3번 D는 계산값 419, 18번 D는 여섯째 객차의 46명으로 키프로스 보기를 검산했다. 외장 `cyprus-2019-intake`에 1–10·18번 세 언어 판서 22단계와 유사문제 11개 초안을 작성하고, 2×2 정사각형 수와 두 번째 층 겉넓이 계산을 별도로 검산했다. [2019 Grade 5–6 키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-5-6.pdf)
+
+### 2026-12-12 · Math Kangaroo 2020 Grade 11–12 그림판서와 인쇄
+
+- 사우디 공식 A4 시험지 32쪽과 상세 해설 44쪽의 30문항을 대조했다. 한국어·영어·싱가포르 중국어 그림판서 62단계와 지필드 창작 유사문제 30개를 연결했다. 사우디판과 미국 공식 답안 30개가 일치해 기존 미국 답안표 채점을 사용한다. 2020년의 다섯 학년군이 모두 원본 인쇄와 그림판서까지 연결된다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2020) · [사우디 원본](https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/qwnp11tp/11-12-1.pdf)
+- 원본 한 쪽을 공유하는 5·6번, 7·8번, 9·10번의 표시 범위를 나눴다. 17번은 닮은 직각삼각형, 20번은 맞닿은 면의 모서리, 27번은 접어서 만든 삼각형을 원본 그림에 표시한다. 30번은 사우디 상세 해설의 빨강·파랑 대신 실제 인쇄본에서 보이는 회색·진한 색을 사용했다. 교수설계·PDF 검수 스킬과 지필드 LEVEL UP 판서 방식을 적용했다. [20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=11-12&number=20&locale=ko) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=11-12&number=27&locale=ko)
+- 원본 PDF와 공식 답안표로 A4 규격 32쪽, 62단계·세 언어·유사문제, 90개 결과 링크, Grade 11·12 채점 기록 분리, 320px·740×360·1280px 화면을 확인했다. 관련 검사 68건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `independent-g1112.log`, `a4-g1112.log`, `browser-g1112-local.log`, `browser-g1112-q2.log`, `unit-g1112.log`, `regression-g1112.log`에 근거가 있다.
+- Pages 실행 `48981333917`에서 `99782c2d2`를 배포했다. 공개 파일 41개의 SHA-256이 배포 커밋과 일치한다. 공개 주소에서 실제 원본과 답안표로 30문항·62단계·세 언어, 유사문제 30개, 결과 링크 90개, Grade 11·12 별도 기록과 세 화면 크기를 다시 확인했다. 외장 `published-g1112-hashes.log`와 `browser-g1112-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48981333917)
+- 2019 키프로스 공식 A4 시험지 5종과 답안표를 외장 `cyprus-2019-intake`에 확보했다. 144문항의 쪽, 답안, 3·4·5점 배점을 매핑했다. 미국 답안과 다르게 표기된 14문항에 Grade 7–8의 6번 무효가 포함된다. Grade 3–4의 4번 문장에는 마지막 반 가르기가 빠졌고, 그림과 키프로스 공식 답안은 네 번을 적용한다. 16·22번을 원본으로 검산하고 1–4번 판서·유사문제 초안을 작성했다. `g34-source-discrepancies.private.md`와 `matched-cyprus-usa-keys.private.json`에 근거를 남겼다. [키프로스 공식 시험지와 답안 목록](https://thalescyprus.com/past-competitions/) · [2019 Grade 3–4 4번](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-3-4.pdf#page=2)
+- 외장 `cyprus-2026-remaining`에 2026년 Grade 3–4·11–12 원본을 확보했다. 두 공식 답안표를 전수 비교하고 Grade 3–4의 16번 B와 Grade 11–12의 20번 A를 실제 키프로스 원문·보기로 검산해 두 문항의 판서 초안을 작성했다. 미국판 답안과 비교 점수는 그 판본에서 따로 다뤄야 한다. [2026 Grade 3–4 원본](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-3-4-_Greek.pdf) · [2026 Grade 11–12 원본](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-11-12-_Greek.pdf)
+
+### 2026-12-12 · Math Kangaroo 2020 Grade 9–10 그림판서와 인쇄
+
+- 사우디 공식 시험지 32쪽과 상세 해설 35쪽을 대조해 30문항의 한국어·영어·싱가포르 중국어 그림판서 63단계와 지필드 창작 유사문제 30개를 연결했다. 사우디판과 미국 공식 답안 30개가 모두 일치한다. A4 인쇄는 사우디 PDF를 열고 채점은 기존 공식 미국 답안표를 사용한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2020) · [사우디 원본](https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/1mppcvt2/9-10-1.pdf)
+- 1·2번, 6·7번, 21·22번은 같은 PDF 쪽에서 문항별 범위를 잘랐다. 20번은 공식 해설에 19번으로 인쇄됐으나 창문 그림과 보기로 대응시켰다. 25번은 꼭짓점이 옆면에 나오는 횟수, 26번은 색칠한 면이 마주 보는지, 29번은 대칭으로 만든 평행한 현과 원주각을 표시한다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다. [29번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=9-10&number=29&locale=ko)
+- 공식 시험지 PDF의 A4 규격 32쪽, 답안 일치, 세 언어 판서와 유사문제, 90개 결과 링크, Grade 9·10 기록 분리와 320px·740×360·1280px 화면을 확인했다. 관련 자동 검사 68건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `a4-g910.log`, `independent-g910.log`, `browser-g910-local.log`, `unit-g910.log`, `regression-g910.log`에 근거가 있다.
+- Pages 실행 `48979875442`에서 `f25836a93`을 배포했다. 공개 파일 40개의 SHA-256이 배포 커밋과 일치한다. 공개 주소에서 원본 PDF로 30문항·63단계와 세 언어, 유사문제 30개, 결과 링크 90개, Grade 9·10 별도 채점 기록과 세 화면 크기를 다시 확인했다. 외장 `published-g910-hashes.log`와 `browser-g910-live.log`에 근거를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48979875442)
+- 다음 2020년 Grade 11–12의 공식 시험지 A4 32쪽과 상세 해설 44쪽을 렌더링하고 Apple Vision으로 읽었다. 30문항의 원본·해설 쪽과 사우디·미국 공식 답안이 일치하는 것을 확인했다. 원본 8·9·10쪽에는 두 문항씩 있다. 외장 `g1112-page-crosswalk.private.json`과 1–8번의 세 언어 판서 16단계·유사문제 초안을 작성했다. 9–30번 제작과 전체 브라우저 검수가 남았다. [사우디 원본](https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf)
+
+### 2026-12-12 · Math Kangaroo 2020 Grade 7–8 그림판서와 사우디판 채점
+
+- 사우디 공식 A4 시험지 24쪽과 공식 상세 해설 44쪽을 대조해 30문항의 한국어·영어·싱가포르 중국어 그림판서 65단계와 지필드 유사문제 30개를 연결했다. 원본 한 쪽을 공유하는 10개 문항 묶음의 표시 범위를 따로 잡았다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2020) · [사우디 공식 원본](https://www.kangarooksa.org/media/ri5hznyv/78cadetbookfinal.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/wrwf0neq/kangaroomawhiba78.pdf)
+- 13번은 사우디 시험지의 A와 상세 해설의 B가 같은 그림이다. 학생 화면에는 선택지 순서 안내를 세 언어로 보여 주고, 해당 시험지는 사우디 공식 답안표로 A를 채점한다. 기존 미국판 응시 기록을 보존하며 사우디판 결과는 미국 전국 비교와 미국판 예상 점수에 섞지 않는다. 시험지와 정답표는 외장에 보관하고 성적표 확인과 인쇄는 해당 공식 PDF에 연결했다. [13번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=7-8&number=13&locale=ko)
+- 20번은 같은 쪽 접힌 선의 교차, 24번은 점수표 후보 제거, 26번은 직각변과 빗변으로 만드는 정사각형, 28번은 맞은편 두 꼭짓점까지의 짧은 거리 합을 표시했다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다.
+- 실제 PDF로 65단계 표시·세 언어·유사문제, 성적표 링크 90개와 13번 직접 이동, 320px·740×360·1280px 화면을 검수했다. 13번 B는 오답, A는 4점이며 미국 공식 답안표나 변조 파일은 해당 시험지에 사용할 수 없다. Grade 7과 8의 기록, 같은 날의 기존 미국판과 새 사우디판 기록이 각각 남는다. 단위 52건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `independent-g78.log`, `a4-g78.log`, `browser-g78-local.log`, `regression-g78.log`에 근거가 있다.
+- Pages 실행 `48978488626`에서 `b5d76940b`를 배포했다. 공개 파일 39개의 SHA-256이 배포 커밋과 일치한다. 실제 공개 화면에서 30문항·65단계, 세 언어, 성적표 링크 90개, 13번의 A 답안과 미국판 키 거부, 판본·학년별 기록 분리, 세 화면 크기를 다시 확인했다. 외장 `published-g78-hashes.log`, `browser-g78-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48978488626)
+- 다음 2020년 Grade 9–10의 원본 32쪽과 상세 해설 35쪽을 렌더링했다. 원본과 해설의 30문항 쪽을 대응시켰고, 답안 30개가 사우디와 미국에서 일치한다. 외장 `g910-page-crosswalk.private.json`과 1–12번의 세 언어 판서 24단계·유사문제 초안을 작성했다. 13–30번 제작과 학생 화면 검수가 남았다. [사우디 원본](https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf)
+
+### 2026-12-12 · Math Kangaroo 2020 Grade 5–6 그림판서와 인쇄
+
+- 사우디 공식 A4 시험지 32쪽으로 30문항의 한국어·영어·싱가포르 중국어 그림판서 62단계와 지필드 유사문제 30개를 연결했다. 공식 상세 해설 33쪽에서 해당 문제와 풀이를 확인했고, 사우디와 미국 공식 답안표의 답 30개가 일치한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2020) · [사우디 공식 원본](https://www.kangarooksa.org/media/aagd402t/5-6.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/k2oni4xo/5-6-1.pdf)
+- 같은 PDF 쪽을 쓰는 4·5번, 6·7번, 15·16번의 판서 범위를 따로 잘랐다. 27번의 세로 분수 다섯 개와 30번의 유일한 이동 경로도 확인했다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다. [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=5-6&number=27&locale=ko) · [30번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=5-6&number=30&locale=ko)
+- 실제 PDF로 다섯 학년군 브라우저 회귀 4건과 단위 검사 52건을 통과했다. 30문항·62단계·세 언어, 유사문제 오답·정답, 성적표 링크 90개와 같은 쪽의 15번 직접 이동, Grade 5·6 분리 기록, 320px·740×360·1280px, 다른 원본·변경 PDF 거부를 확인했다. 외장 `mawhiba-2020-intake`의 `independent-g56.log`, `a4-g56.log`, `browser-g56-local.log`, `regression-g56.log`에 근거가 있다.
+- Pages 실행 `48977204240`에서 `1a7c33a8f`를 배포했다. 공개 파일 38개의 SHA-256이 배포 커밋과 일치한다. 공개 화면에서도 실제 PDF로 30문항·62단계, 세 언어, 90개 성적표 링크와 15번 직접 이동, 세 화면 크기, 유사문제와 채점을 검수했다. 외장의 `published-g56-hashes.log`, `browser-g56-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48977204240)
+- 다음 2020년 Grade 7–8의 원본 30문항과 상세 해설 44쪽을 대응표에 정리했고, 1–13번의 세 언어 판서 초안 27단계와 지필드 유사문제 13개를 작성했다. 13번은 고해상도로 다시 읽어 사우디 시험지 A의 그림이 사우디 해설 B와 같음을 확인했다. 두 자료에서 A·B 그림의 위치가 바뀌었다. 공개할 사우디 시험지는 같은 판본의 공식 정답표로 A를 채점하고, 기존 미국판 응시 기록과 미국 전국 비교에서 분리해야 한다. 외장의 `g78-q13-exam-choices-high.private.png`, `g78-q13-solution-choices-high.private.png`, `g78-page-crosswalk.private.json`이 근거다. [사우디 원본 9쪽](https://www.kangarooksa.org/media/ri5hznyv/78cadetbookfinal.pdf#page=9) · [사우디 공식 답안표](https://www.kangarooksa.org/media/wrwf0neq/kangaroomawhiba78.pdf)
+
+### 2026-12-12 · Math Kangaroo 2020 Grade 3–4 그림판서와 인쇄
+
+- 사우디 공식 A4 시험지 28쪽에 한국어·영어·싱가포르 중국어 판서 50단계와 지필드 유사문제 24개를 연결했다. 24문항 모두 공식 상세 해설의 해당 쪽을 대조했고, 사우디와 미국 공식 답안표의 답이 모두 일치한다. 기존 미국 공식 답안표 채점 흐름을 사용한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2020) · [사우디 공식 원본](https://www.kangarooksa.org/media/zdfmrc4u/3-4.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/3ypglg41/3-4-1.pdf)
+- 원본 6쪽의 3번과 4번은 각 문항 영역을 따로 표시한다. 15번은 맞닿은 변의 수를 따라가고, 23번은 연결된 다섯 칸과 반 바퀴 회전을 비교하며, 24번은 자리값으로 최댓값을 구한다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다. [3번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=3-4&number=3&locale=ko) · [4번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=3-4&number=4&locale=ko)
+- 실제 PDF로 50단계·세 언어·유사문제 24개, 성적표의 문항별 링크 72개, Grade 3·4 별도 기록, 원본과 같은 크기의 변경 파일 거부, 모바일 320px·740×360 및 데스크톱 1280px를 검수했다. 단위 검사 51건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `mawhiba-2020-intake`의 `independent-g34.log`, `a4-g34.log`, `browser-g34-local.log`, `regression-g34.log`에 근거가 있다.
+- Pages 실행 `48975667102`에서 `69226ddf8`를 배포했다. 공개 파일 37개의 SHA-256이 일치한다. 운영 주소에서 실제 PDF로 24문항·50단계, 세 언어, 유사문제 24개, 결과 링크 72개와 같은 쪽에 있는 3번과 4번의 표시 범위 분리, 학년별 채점 기록을 확인했다. 외장의 `published-g34-hashes.log`와 `browser-g34-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48975667102)
+- 다음 2020년 Grade 5–6의 원본 32쪽과 공식 상세 해설 33쪽을 렌더링했다. 사우디와 미국의 답안 30개가 일치한다. 4·5번, 6·7번, 15·16번은 각각 같은 원본 쪽을 쓴다. 외장에 1–7번 세 언어 판서·유사문제 초안을 작성했다.
+
+### 2026-12-12 · Math Kangaroo 2021 Grade 11–12 그림판서와 판본별 채점
+
+- 2021년 Grade 11–12 사우디 공식 A4 시험지 34쪽으로 30문항의 한국어·영어·싱가포르 중국어 그림판서 62단계와 지필드 유사문제 30개를 연결했다. 모든 원본 문항을 사우디 상세 해설의 해당 쪽과 대조했다. [공식 시험지](https://www.kangarooksa.org/media/3rbec2sy/11-12-2.pdf) · [공식 답안표](https://www.kangarooksa.org/media/ajoo2y2o/11-12-3.pdf)
+- 27번은 사우디·키프로스판에서 넓이 12가 A이고, 미국 공식 답안표에는 C로 기록된다. Grade 11·12의 이 회차에는 사우디 시험지와 해설만 표시하고 같은 판본의 공식 답안표 PDF만 채점에 사용한다. 기존 미국판 기록과 사우디판 기록은 같은 날에도 따로 저장하고, 미국 전국 순위와 미국판 예상 범위에 섞지 않는다. 다른 조합은 기존 미국 공식 답안표로 채점한다. [키프로스 시험지 27번](https://thalescyprus.com/wp-content/uploads/2021/05/LEVEL-11-12-final-16032021.pdf#page=8) · [미국 공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2021.pdf)
+- 14번은 홀짝 주기의 상한과 실제 배열, 18번은 줄의 위·아래 교대, 20번은 정사각형과 직선으로 얻는 삼각형 넓이, 21번은 세 수평선의 교점, 24번은 두 사진의 배치, 27번은 같은 높이에서의 넓이 비, 28번은 거울에 대한 대칭이동, 30번은 점수 차에 따른 승리 확률의 간격을 표시했다. 교습용 언어와 그림판서 설계는 지필드 LEVEL UP 기술서와 기존 교수설계 기준을 적용했다.
+- 외장 `mawhiba-2021-intake`의 전 문항 대응표, 독립 검산, 원본의 A4 확인 및 로컬 브라우저 검사에서 30문항·62단계·세 언어, 유사문제 30개, 성적표 링크 90개, 320px·740×360·1280px를 검수했다. 사우디 27번 C가 오답, A가 5점 정답인지와 미국 공식 답안표·변조 파일 거부, 기존 미국판 기록 보존, Grade 11·12 기록 분리를 확인했다. 단위 51건·브라우저 회귀 4건이 통과했다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2021) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=11-12&number=27&locale=ko)
+- Pages 실행 `48974081910`에서 `58fee47aa`를 배포했다. 공개 파일 36개의 SHA-256이 커밋과 일치한다. 공개 화면에서도 실제 원본과 공식 사우디 답안표로 30문항, 62단계, 세 언어, 유사문제 30개, 결과 링크 90개, 세 화면 크기를 확인했다. 27번 C는 오답, A는 5점이며 미국 공식 답안표를 이 회차에 넣으면 거부된다. 이전 미국판 기록과 새 사우디판 기록이 함께 남는다. 외장의 `published-g1112-hashes.log`와 `browser-g1112-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48974081910)
+- 다음 2020년의 사우디 공식 상세 해설 다섯 학년군을 외장 `mawhiba-2020-intake`에 확보했다. Grade 3–4의 24문항은 원본 쪽·공식 상세 해설·사우디와 미국 답안표를 대조했다. 1–12번 세 언어 판서 24단계와 유사문제 12개를 초안 작성했다. 원본 6쪽에 3번과 4번이 같이 있으며 `g34-page-crosswalk.private.json`에 문항별 쪽을 기록했다. 13–24번 제작과 전체 학생 화면 검수가 남았다. [Grade 3–4 공식 시험지](https://www.kangarooksa.org/media/zdfmrc4u/3-4.pdf) · [사우디 공식 해설 목록](https://kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 2020년 Grade 7–8 13번은 사우디 시험지 A와 상세 해설 B의 그림이 같다. 고해상도 대조에서 A·B 그림 순서가 바뀐 것을 확인해 이전 대조 기록을 바로잡았다. 원본의 가운데가 빈 밑면 모서리 양끝과 시계 방향 연결선 순서로 시험지 A를 확인했다. 사우디 공식 답안표도 A다. 외장 `intake.private.json`에 근거를 남겼다. [원본 9쪽](https://www.kangarooksa.org/media/ri5hznyv/78cadetbookfinal.pdf#page=9) · [사우디 공식 상세 해설 15쪽](https://kangarooksa.org/media/lrxkgrnj/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2020.pdf#page=15)
+
+### 2026-12-12 · Math Kangaroo 2021 Grade 9–10 그림판서
+
+- 사우디 공식 A4 시험지 34쪽의 30문항에 한국어·영어·싱가포르 중국어 그림판서 63단계와 지필드 유사문제 30개를 연결했다. 공식 해설의 문항과 시험지 쪽을 대조하고 미국·사우디 공식 답안 30개가 모두 일치함을 확인했다. [공식 시험지](https://www.kangarooksa.org/media/5ijadvoi/9-10-2.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/wewdnr1n/9-10-3.pdf)
+- 17번은 순서가 바뀐 자동차의 쌍과 실제 추월 순서, 19번은 육각형 내각과 표시된 여섯 각, 21번은 계단의 가로·세로 길이와 수선, 24번은 단어 점수의 홀짝과 가능한 겹침, 25번은 색칠한 삼각형과 피타고라스 정리, 27번은 끝 칸에 따른 격자 배치, 29번은 가장 불리한 저울 비교를 단계로 표시한다. 21번의 루트가 들어간 비는 분수선과 함께 나타난다.
+- 지필드 LEVEL UP 그림 판서 기술서와 기존 PDF·교수설계 기준을 적용했다. 원본 34쪽 A4, 미국·사우디 공식 답안/전 문항 원본 쪽, 유사문제 30개의 독립 검산, 표시와 식의 범위, 90개 결과 링크와 원본 쪽, Grade 9·10 채점 기록 분리, 320px·740×360·1280px를 검수했다. 외장 `mawhiba-2021-intake`의 `independent-g910-solutions.log`, `g910-a4-all-pages.log`, `browser-g910-local.log`와 회귀 19건 로그에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2021) · [21번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=9-10&number=21&locale=ko)
+- Pages 실행 `48972518803`에서 `d2a669efb`을 배포했다. 공개 파일 32개가 커밋의 SHA-256과 일치한다. 공식 주소에서 내려받은 원본의 SHA-256도 검수 원본과 일치한다. 공개 주소에서 30문항·63단계의 세 언어, 유사문제 30개, 결과 링크 90개, 세 화면 크기와 Grade 9·10 기록 분리를 재검수했다. 외장 `published-g910-hashes.log`와 `browser-g910-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48972518803)
+- 다음 2021년 Grade 11–12의 1–4번과 27번을 세 언어 판서 11단계·유사문제 5개로 초안 작성했다. 27번은 사우디판과 키프로스판에서 A가 넓이 12이며 두 주최 측 답안표도 A다. 미국 공식 표는 C다. 미국판 보기를 대조하거나 판본별 채점 경로를 마련하기 전에는 두 표를 섞어 쓰지 않는다. 외장 `mawhiba-2021-intake/g1112-*.private.jsfrag`와 `g1112-draft-verification.log`에 근거가 있다. [사우디 시험지 27번](https://www.kangarooksa.org/media/3rbec2sy/11-12-2.pdf#page=29) · [키프로스 시험지 27번](https://thalescyprus.com/wp-content/uploads/2021/05/LEVEL-11-12-final-16032021.pdf#page=8) · [키프로스 공식 답안](https://thalescyprus.com/wp-content/uploads/2021/04/KANGOUROU-MATHEMATICS-ANSWERS-2021.pdf) · [미국 공식 답안](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2021.pdf)
+- 2020년 다섯 학년군의 사우디 공식 시험지와 답안표 10개를 외장 `mawhiba-2020-intake`에 보관했다. 미국·사우디 답안의 144개 중 143개가 일치했다. 7–8학년 13번은 사우디판 9쪽의 도형과 공식 답안 A를 확인했고 미국 공식 답안의 B는 미국판 보기 순서 확인이 남았다. 3–4학년과 7–8학년 시험지는 PDF.js로 렌더링하고 Apple Vision으로 읽었다. 다른 학년군의 쪽·보기 대조와 전 문항 판서 제작이 남았다. `intake.private.json`에 PDF 주소와 SHA-256을 기록했다. [사우디 공식 시험지 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+
+### 2026-12-12 · Math Kangaroo 2021 Grade 7–8 그림판서
+
+- 사우디 공식 A4 시험지 34쪽의 문항 30개에 한국어·영어·싱가포르 중국어 그림판서 65단계와 지필드 유사문제 30개를 연결했다. 공식 해설의 문항과 시험지 쪽을 대조하고 미국·사우디 정답표의 선택지 30개가 일치함을 확인했다. [시험지](https://www.kangarooksa.org/media/325bu1ip/7-8.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/er0nuxvr/7-8-1.pdf)
+- 28번 영어 지면의 마지막 인원 수가 빠져 있다. 같은 쪽의 아랍어 지문과 공식 해설에 적힌 20명을 시험 선택 화면과 판서 힌트에 넣었다. 원본 PDF는 보존한다. 22번 삼각뿔의 겹쳐 보이는 공, 24번 색마다 제외해 세는 방법과 최대 개수의 예, 27번 공간 대각선이 지나는 면, 29번 유일한 대진표, 30번 삼등분한 변을 밑변으로 하는 삼각형의 넓이를 별도로 검산했다. [28번 원본 지면](https://www.kangarooksa.org/media/325bu1ip/7-8.pdf#page=30)
+- 지필드 LEVEL UP 그림 판서 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 원본 34쪽의 A4 규격, 30문항의 세 언어 판서 및 유사문제, 채점 결과 링크 90개, Grade 7·8의 기록 분리, 320px·740×360·1280px, 다른 PDF 거부를 확인했다. 외장 `mawhiba-2021-intake`의 `independent-g78-solutions.log`, `browser-g78-local.log`, `g78-a4-all-pages.log`와 단위 15건·브라우저 회귀 4건 로그에 근거가 있다.
+- Pages 실행 `48971002393`에서 `0d5bc97c1`을 배포했다. 공개 파일 31개의 SHA-256이 커밋과 일치한다. 공개 주소에서 같은 원본으로 세 언어 판서 65단계와 유사문제 30개, 결과 링크 90개, 세 화면 크기를 확인했다. 외장 `published-g78-hashes.log`, `browser-g78-live.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2021) · [29번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=7-8&number=29&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48971002393)
+- 다음 2021년 Grade 9–10은 사우디 시험지 34쪽의 문항 30개를 공식 해설과 순서대로 대조했다. 14·22번은 실제 지면의 지문과 보기를 직접 확인했다. 미국·사우디 공식 답안표가 일치한다. 같은 외장 폴더에 `g910-page-crosswalk.private.json`, 1–16번의 세 언어 초안 `g910-lessons-*.private.jsfrag`와 연습 답·표시 범위 검산 `g910-draft-verification.log`를 보관한다. 17–30번 작성과 전체 화면 검수가 남았다. [Grade 9–10 원본](https://www.kangarooksa.org/media/5ijadvoi/9-10-2.pdf)
+
+### 2026-12-12 · Math Kangaroo 2021 Grade 5–6 그림판서
+
+- 5–6학년 공식 기출 30문항을 한국어·영어·싱가포르 중국어 그림판서 65단계와 지필드 유사문제 30개에 연결했다. 사우디 시험지 34쪽의 문항 번호·A4 규격과 미국·사우디 공식 답안표의 모든 선택지를 대조했다. [시험지](https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/xo4p5t54/5-6-3.pdf)
+- 7번은 문의 폭과 실제 평행이동 경로, 11번은 맨 앞 숫자가 0인 조각을 포함한 36개 절단 방법, 17번은 두 더미의 교대 순서, 23번은 톱니가 맞물리는 순서와 방향, 25번은 대칭인 칸 묶음, 28번은 꼭짓점에서 중복되는 작은 정육면체, 30번은 카드 배열 일곱 가지와 A–D가 등장하는 예를 검산했다. 12번은 공식 해설의 외곽 순환로 조건을 적용해 같은 길을 되짚지 않는다는 안내를 시험 선택 화면과 판서에 넣었다. 원본 PDF는 보존했다. [12번 지면](https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf#page=14)
+- 지필드 LEVEL UP 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 원본 위 그림판서, 30개 유사문제 채점·재시도, 결과 링크 90개, 5·6학년 기록 분리, 320px·740×360·1280px, 원본 해시 및 잘못된 PDF 거부를 확인했다. 외장 `mawhiba-2021-intake`의 `independent-g56-solutions.log`, `browser-g56-local.log`, `g56-a4-all-pages.log`에 근거를 보관한다.
+- Pages 실행 `48969713419`에서 `c3fbfc207`을 배포했다. 공개 파일 30개의 SHA-256이 일치했다. 공개 주소에서 공식 원본으로 세 언어 판서 65단계와 유사문제 30개, 결과 링크 90개, 세 화면 크기와 점수 분리를 다시 확인했다. 외장 `browser-g56-live.log`, `published-g56-hashes.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2021) · [30번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=5-6&number=30&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48969713419)
+- 다음 2021년 Grade 7–8은 외장 `mawhiba-2021-intake`의 사우디 시험지 34쪽과 미국·사우디 정답표 30개를 대조했다. 별도 문항 번호가 없는 시험지 30쪽은 공식 해설의 영어 지문과 대응시켰으며 3번은 수식과 보기를 직접 확인했다. 같은 폴더에 `g78-page-crosswalk.private.json`과 1–12번의 세 언어 판서·유사문제 초안 `g78-lessons-*.private.jsfrag`를 보관한다. 13–30번 작성과 전체 학생 화면 검수가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2021 Grade 3–4 그림판서
+
+- 2021년 3–4학년 공식 원본 24문항에 한국어·영어·싱가포르 중국어 그림판서 49단계와 지필드 유사문제 24개를 연결했다. 사우디 A4 시험지 28쪽을 사용하며 24개 선택지가 미국·사우디 공식 답안표와 모두 일치한다. [사우디 시험지](https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf) · [공식 답안표](https://www.kangarooksa.org/media/pvpi0k2a/3-4-3.pdf)
+- 원본 23번 영어 지면에 다른 문제의 문장이 인쇄되어 있다. 같은 지면의 아랍어 문제와 그림을 대조해 세 언어로 1부터 9까지 한 번씩 쓰고 화살표가 작은 수에서 큰 수를 가리킨다는 안내를 넣었다. 고정된 5와 7을 포함한 배치 전체를 검산해 물음표의 수는 모두 6임을 확인했다. 원본 파일은 보존했다. [23번 지면](https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf#page=25)
+- 지필드 LEVEL UP 그림 판서 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 원본의 문항별 표시·설명·정답 공개 시점, 유사문제 정답·재시도, 세 언어 결과 링크 72개, 320px·740×360·1280px와 3·4학년 채점 기록 분리를 검수했다. 23번의 정답으로 배점 5점이 반영되는 것을 확인했다. 외장 `mawhiba-2021-intake`의 `independent-g34-solutions.log`, `browser-g34-local.log`, 단위 15건과 브라우저 4건 결과를 참고한다. 다음은 2021년 Grade 5–6이다.
+- Pages 실행 `48968259955`에서 `d55762b2e`를 배포했다. 공개 파일 29개의 SHA-256이 커밋과 일치했고, 공식 PDF의 28쪽 전체가 A4이며 주최 측 주소에서 받은 파일의 해시가 검수 원본과 일치한다. 공개 주소에서 세 언어 판서·연습·채점 링크 및 세 화면 크기를 다시 통과했다. 외장 `browser-g34-live.log`, `published-g34-hashes.log`, `g34-a4-all-pages.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2021) · [23번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=3-4&number=23&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48968259955)
+- 2021년 Grade 5–6 원본 34쪽과 미국·사우디 공식 답안 30개를 대조하고 1–11번의 세 언어 판서·유사문제 초안을 외장에 작성했다. 7번은 도형의 문 통과 경로, 11번은 종이의 두 절단 위치 36가지를 검산했다. 12번의 순환로 조건 검토를 `mawhiba-2021-intake/g56-progress.private.md`에 남겼다. 12–30번 초안과 전체 브라우저 검수가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2022 Grade 9–10 그림판서
+
+- 2022년 9–10학년 공식 원본 30문항에 한국어·영어·싱가포르 중국어 그림판서 61단계와 지필드 유사문제 30개를 연결했다. 미국·사우디 공식 답안표가 모두 일치하는 사우디 A4 원본 34쪽을 사용한다. 키프로스판에서 무효로 처리된 25번은 사용 판본의 문장·보기와 두 공식 답안표에서 C를 확인했다. [시험지](https://www.kangarooksa.org/media/o2bokuex/9-10kangaro2023jan30.pdf) · [공식 답안표](https://www.kangarooksa.org/media/td1fckds/kangaroo2022_9_10_answers.pdf)
+- 12번은 벌집 경로 다섯 가지, 19번은 세 산책로 양옆에 두 그루씩 놓이는 배치, 24번은 작은 정사각형 세 칸씩의 꼭짓점 묶음, 27번은 연장한 밑변과 수선, 29번은 맞닿은 원 다섯 개의 반지름, 30번은 이웃한 면 중심 사이의 직각삼각형을 표시한다. 2022년 3–12학년 다섯 학년군의 판서와 유사문제가 모두 연결됐다.
+- 지필드 LEVEL UP 그림 판서 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 PDF로 30문항의 61단계, 유사문제 정답·재시도, 세 언어 결과 링크 90개, 320px·740×360·1280px를 검수했다. 공식 답안표로 25번의 5점 배점과 두 학년의 기록 분리를 확인했다. 외장 `mawhiba-2022-remaining`의 `independent-g910-solutions.log`, `browser-g910-local-final.log`, 회귀 검사 19건 로그와 캡처에 근거가 있다.
+- Pages 실행 `48966795815`에서 `0f3bd00a8`을 배포했다. 공개 파일 28개가 커밋과 SHA-256이 일치했다. 공개 화면에서 실제 시험지로 30문항 61단계와 세 언어, 유사문제 30개, 결과 링크 90개와 세 화면 크기를 재검수했다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2022) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=9-10&number=27&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48966795815)
+- 2021년 3–12학년 다섯 학년군의 사우디 시험지·답안표·해설 15개를 외장 `mawhiba-2021-intake`에 확보했다. 시험지 164쪽을 렌더링했다. 정답 144개를 미국 표와 대조해 11–12학년 27번에서만 선택지 차이를 찾았다. 사우디 시험지의 A에 적힌 넓이 12를 독립 풀이로 확인했으며, 미국판 보기 대조가 남았다. 3–4학년 1–4번 세 언어 판서와 유사문제 초안을 같은 폴더에서 이어서 쓴다. [2021 사우디 공식 자료 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/) · [27번 사우디판](https://www.kangarooksa.org/media/3rbec2sy/11-12-2.pdf#page=29) · [미국 공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2021.pdf)
+
+### 2026-12-12 · Math Kangaroo 2022 Grade 5–6 그림판서
+
+- 2022년 5–6학년 원본 30문항에 한국어·영어·싱가포르 중국어 그림판서 60단계와 지필드 유사문제 30개를 연결했다. 사우디 A4 원본 34쪽을 사용한다. 14번 원본 그림의 물 깊이 표기가 지문과 달라 응시 화면과 판서 힌트에서 지문대로 25 cm를 적용한다. 16번과 25번은 미국·사우디 공식 답안표 및 사우디 원본 보기와 대조했다. [시험지](https://www.kangarooksa.org/media/cajhppn2/kangaroo2022_5_6_questions.pdf) · [공식 답안표](https://www.kangarooksa.org/media/5edes1gj/kangaroo2022_5_6_answers.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 거울 경로, 주차장 차량 이동의 최소 수, 투명 종이 두 번 접기, 원 연결 숫자, 비밀번호, 전개도 다섯 개의 접힘과 줄무늬 방향, 위·앞·옆에서 본 쌓기 높이를 별도로 계산했다. 27번 B는 앞면과 더하기 표시가 맞을 때 윗면 두 줄이 긴 모서리와 평행해진다. 29번은 두 옆모양이 허용하는 낮은 높이를 윗모양 각 칸에 써서 두 옆모양을 모두 만족하는 19개를 구성한다.
+- 지필드 LEVEL UP 그림 판서 기술서와 PDF·교수설계 스킬을 적용했다. 공식 원본을 불러와 세 화면 크기에서 채점·단계 이동·유사문제·세 언어 결과 링크 90개를 검수했다. 외장 `mawhiba-2022-remaining`에 `independent-g56-solutions.log`, `browser-g56-local-final.log`, 캡처와 회귀 검사 로그가 있다.
+- Pages 실행 `48965755394`에서 `e1927a786`을 배포했다. 공개 파일 27개의 SHA-256이 커밋과 일치한다. 공개 화면에서 실제 시험지로 30문항 60단계의 세 언어와 유사문제, 결과 링크 90개, 화면 크기 세 가지를 다시 확인했다. `browser-g56-live.log`, `published-g56-hashes.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2022) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&number=27&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48965755394)
+- 같은 해 Grade 9–10은 1–12번 판서 25단계와 유사문제 초안을 세 언어로 작성했다. 3번의 대칭 도형 세 개, 7번 마름모의 넓이 비, 12번 벌집 경로 다섯 가지를 별도로 검산했다. 외장 `mawhiba-2022-remaining`의 `g910-lessons-*.private.jsfrag`, `g910-first-twelve.log`에 근거가 있다. 13–30번 제작과 전 문항 브라우저 검수가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2022 Grade 3–4 그림판서
+
+- 2022년 3–4학년 원본 24문항에 한국어·영어·싱가포르 중국어 그림판서 49단계와 지필드 유사문제 24개를 연결했다. 사우디 A4 원본 28쪽을 사용한다. 20번은 길 조각의 두 배치에서 집 A·B·E까지 이어지는 길을 그리고, 23번은 애벌레 그림에서 색이 번갈아 이어지는 경로를 표시한다. 24번은 첫째·셋째 줄에서 찾은 회색·노란색의 합을 가운데 줄에 적용한다. [시험지](https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf) · [공식 답안표](https://www.kangarooksa.org/media/tr5bvaiy/kangaroo2022_3_4_answers.pdf)
+- 원본 19번의 영어 지면에 80 cm가 두 번 인쇄돼 있다. 아랍어 보기, 주최 측 공식 해설과 미국·사우디 정답표의 선택지가 일치함을 확인했다. 응시 화면과 문항 힌트에 영어 보기 E를 90 cm로 읽는 안내를 넣었다. 원본 PDF는 변경하지 않았다. 18번은 두 경기의 가능한 점수를 모두 나열해 공식 상세 해설에서 빠진 3점 경우도 넣었다. [19번 영어 지면](https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf#page=21) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 지필드 LEVEL UP 그림 판서 기술서, PDF·교수설계 스킬을 적용했다. 24문항의 공식 답안과 원본 쪽, 각 단계 표시·설명·정답 공개, 유사문제 재시도·채점, 세 언어 결과 링크 72개와 320px·740×360·1280px 화면을 검사했다. 실제 공식 답안표로 19번 오답·정답의 5점 차이와 두 학년 기록 분리를 확인했다. 외장 `mawhiba-2022-remaining`의 `independent-g34-solutions.log`, `browser-g34-local-final.log`, `regression-g34.log`에 검수 근거를 보관한다. 다음은 같은 해 Grade 5–6이다.
+- Pages 실행 `48964616586`에서 `da5993725`를 배포했다. 공개 파일 26개가 커밋과 SHA-256이 일치했다. 실제 공개 주소에서 사우디 시험지와 미국 답안표를 사용해 24문항 49단계, 세 언어의 채점 결과 링크 72개, 유사문제, 세 화면 크기와 19번 안내를 다시 검수했다. `browser-g34-live.log`, `published-g34-hashes.log`에 근거가 있다. [2022 Grade 3–4 시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2022) · [20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=3-4&number=20&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48964616586)
+- 같은 해 Grade 5–6의 1–16번 판서 32단계와 유사문제 16개를 세 언어로 작성했다. 3번 거울의 출구, 7번 차량 네 대가 최소인 이유, 11번 두 줄로 갈라지는 순서, 13번 쌓기나무, 15번 접기, 16번 별의 넓이를 별도로 검산했다. 14번은 그림의 물 깊이 표기가 지문과 달라 지문의 25 cm를 사용했다. 외장 `mawhiba-2022-remaining`의 `g56-lessons-*.private.jsfrag`, `g56-first-sixteen.log`에 근거를 보관한다. 17–30번 작성과 30문항 브라우저 검수가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2022 Grade 11–12 그림판서와 다섯 학년군 시험지 인쇄
+
+- Grade 11·12 채점 결과에서 기출 30문항의 원본 위 그림판서 61단계와 지필드 창작 유사문제 30개를 한국어·영어·싱가포르 중국어로 연다. 키프로스 공식 영어·그리스어 A4 시험지 7쪽을 사용한다. 미국·키프로스·사우디 공식 답안표의 정답과 배점을 대조하고 사우디 공식 상세 해설 33쪽을 확인했다. 미국판 상세 해설 전편은 미확인이다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2022/04/11-12-Student-Finalized.pdf) · [사우디 공식 정답표](https://www.kangarooksa.org/media/1jiflbjd/kangaroo2022_11_12_answers.pdf) · [사우디 상세 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 15번은 완성 입체의 위·아래층, 20번은 가운데 아홉 직사각형과 두 방향의 닮음, 21번은 원 위 정수 좌표 12개, 26번은 두 원의 대칭축, 29번은 잘려 나간 각뿔을 원본 위에 표시한다. 30번은 660석이 최소임을 계산한 뒤 33줄·20열에 두 팀을 실제로 앉혀 검산한다. 3번의 문항 영역을 지원 목록과 맞춰 채점 결과가 정상으로 열리는지 회귀 검사에 추가했다.
+- Grade 3–4·5–6·9–10은 사우디 공식 영어·아랍어 A4 시험지를 인쇄에 연결했다. Apple Vision으로 시험지의 영어 문항 제목 84개, PDFKit으로 쪽 아래의 84개 번호를 전부 대조했다. 키프로스가 무효 처리한 3–4학년 5·14번, 5–6학년 16·25번, 9–10학년 25번은 사우디 문제·보기로 검산해 미국 답안표의 선택지와 일치함을 확인했다. 세 학년군의 문항별 판서는 남았다. 외장 `mawhiba-2022-remaining`의 `source-verification.json`, `source-verification.log`에 원본 해시와 검수 결과를 보관한다. [3–4학년 시험지](https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf) · [5–6학년 시험지](https://www.kangarooksa.org/media/cajhppn2/kangaroo2022_5_6_questions.pdf) · [9–10학년 시험지](https://www.kangarooksa.org/media/o2bokuex/9-10kangaro2023jan30.pdf)
+- 실제 시험지와 미국 공식 답안표로 61단계·세 언어·유사문제 30개, 결과 링크 90개, Grade 11·12 기록 분리와 320px 세로·740×360 가로·1280px 화면을 검사했다. 단위 15건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2022-g1112`의 `independent-solutions.log`, `browser-local-final.log`, `unit.log`, `regression-final.log`에 근거를 보관한다.
+- Pages 실행 `48963259032`에서 `7bfc42ded`를 배포했다. 공개 파일 25개의 SHA-256이 커밋과 일치했다. Grade 11·12의 61단계와 유사문제, 결과 링크 90개, 화면 크기 세 가지를 실제 원본과 답안표로 공개 주소에서 다시 검수했다. 새 인쇄 버튼은 여섯 학년×세 언어의 18개 진입에서 해당 공식 PDF의 해시와 일치했다. 외장 `board-2022-g1112/browser-live.log`, `published-hashes.log`, `mawhiba-2022-remaining/browser-print-live.log`에 근거가 있다. [11학년 시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2022) · [20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=11-12&number=20) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48963259032)
+- 다음 2022 Grade 3–4는 사우디판 1–16번의 세 언어 판서 32단계와 유사문제 초안을 외장 `mawhiba-2022-remaining`에 보관한다. 각 문항의 쪽·정답·유사문제 답을 `g34-drafts.log`로 확인했다. 17–24번 제작과 전 문항 브라우저 검수가 남았다. [3–4학년 시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2022)
+
+### 2026-12-12 · Math Kangaroo 2022 Grade 7–8 그림판서와 유사문제
+
+- Grade 7·8 채점 결과에서 기출 30문항의 원본 위 그림판서 60단계와 지필드 창작 유사문제 30개를 한국어·영어·싱가포르 중국어로 연다. 새 판서가 사용하는 키프로스 공식 영어·그리스어 시험지는 A4 8쪽이다. 미국·키프로스·사우디 답안표의 전 문항 정답과 3·4·5점 배점을 대조했고 사우디 상세 해설 42쪽을 검토했다. 미국판 상세 해설 전편은 미확인이다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2022/04/7-8-Cadet-Finalized.pdf) · [사우디 공식 정답표](https://www.kangarooksa.org/media/zb3jwwtn/kangaroo2022_7_8_answers.pdf) · [사우디 상세 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 17번은 일직선 위 곱의 공통 인수, 19번은 세 육각형과 모든 공유 변을 넘는 유일한 배치, 26번은 겹치지 않는 네 칸 띠 여섯 개와 실제 색칠 배치, 29번은 같은 밑각과 외각을 원본에 표시한다. 지필드 LEVEL UP 판서와 공용 각호 스킬을 적용했다. 19번 가능한 배치 아홉 개와 26번 최소 여섯 칸을 별도 전수 계산으로 대조했다.
+- 실제 PDF와 미국 공식 답안표로 60단계·세 언어·유사문제 30개, 채점 링크 90개·두 학년 기록 분리, 320px 세로·740×360 가로·1280px 화면을 확인했다. 단위 15건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2022-g78`의 `independent-solutions.log`, `browser-local-final.log`, `unit.log`, `regression.log`에 근거가 있다.
+- Pages 실행 `48961773269`에서 `c75a716e0`을 배포했다. 공개 파일 24개의 SHA-256이 커밋과 일치했다. 공개 주소에서 실제 시험지와 공식 답안표로 세 언어의 60단계, 유사문제 30개, 채점 링크 90개, Grade 7·8의 기록 분리와 화면 크기 세 가지를 재검수했다. 외장 `board-2022-g78`의 `published-hashes.log`와 `browser-live.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2022) · [19번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=7-8&number=19) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48961773269)
+- 다음 2022 Grade 11–12 키프로스 원본 7쪽과 사우디 시험지 34쪽·상세 해설 33쪽을 확보하고 미국·키프로스·사우디 답안표의 30개 결과와 배점을 대조했다. 외장 `board-2022-g1112`에 1–14번의 세 언어 판서 28단계와 창작 유사문제 초안을 보관한다. 15–30번 작성과 전 문항 실행 검수가 남았다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2022/04/11-12-Student-Finalized.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/1jiflbjd/kangaroo2022_11_12_answers.pdf)
+
+### 2026-12-12 · Math Kangaroo 2023 Grade 11–12 그림판서와 유사문제
+
+- Grade 11·12 채점 결과에서 기출 30문항의 원본 위 그림판서 60단계와 지필드 창작 유사문제 30개를 연다. 한국어·영어·싱가포르 중국어로 전환한다. 키프로스 주최 측의 영어·그리스어 시험지 7쪽을 A4로 확인했다. 미국·키프로스·사우디 공식 답안표의 30개 선택지와 배점을 대조하고 사우디 상세 해설에 맞춰 풀이를 검산했다. 20번에서 세는 약수는 사우디 해설의 양의 약수 기준을 따른다. 미국판 상세 해설 전편은 미확인이다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-11-12-2023.pdf) · [사우디 공식 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 18번은 접었을 때 만나는 전개도의 경로 세 쌍, 19번은 사각형의 대각선과 두 삼각형의 넓이, 24번은 정사면체를 굴릴 때 바닥에 닿는 꼭짓점, 26번은 지름과 현, 28번은 공통 칸을 빼는 세로 쌍, 29번은 두 원기둥의 수심과 지름을 원본 위에 표시한다. 21번의 수식은 세로 분수로 표시한다.
+- 실제 원본과 미국 공식 답안 PDF로 60단계·세 언어·유사문제 30개·채점 결과 링크 90개, 두 학년의 기록 분리, 다른 원본과 해시가 바뀐 PDF 거부를 확인했다. 320px 세로·740×360 가로·1280px 화면, 단위 15건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2023-g1112`의 `browser-local-final.log`, `independent-solutions.log`, `unit.log`, `regression.log`에 검수 근거가 있다.
+- Pages 실행 `48960646021`에서 `c61bd4577`을 배포했다. 공개 파일 23개의 SHA-256이 일치한다. 실제 시험지와 답안표로 60단계 세 언어, 유사문제 30개, 채점 링크 90개, Grade 11·12 점수 분리와 세 화면 크기 검사를 공개 주소에서 통과했다. 외장 `board-2023-g1112`의 `published-hashes.log`와 `browser-live.log`에 결과를 보관한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2023) · [26번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=11-12&number=26) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48960646021)
+- 다음 2022 Grade 7–8 키프로스 원본 8쪽과 사우디 원본 34쪽·상세 해설 42쪽을 확보했다. 미국·키프로스·사우디 답안표에서 30개 보기와 배점이 모두 일치한다. 외장 `board-2022-g78`에 1–16번의 세 언어 판서 32단계와 유사문제 초안을 보관하며, 해당 쪽과 답을 검사했다. 17–30번 작성과 전체 브라우저 검수가 남았다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2022/04/7-8-Cadet-Finalized.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/zb3jwwtn/kangaroo2022_7_8_answers.pdf)
+
+### 2026-12-12 · Math Kangaroo 2023 Grade 9–10 그림판서와 유사문제
+
+- Grade 9·10 채점 결과에 기출 30문항의 원본 위 판서 63단계와 지필드 창작 유사문제 30개를 연결했다. 한국어·영어·싱가포르 중국어로 전환한다. 인쇄 링크와 그림판서가 사우디 주최 측 영어·아랍어 A4 원본 34쪽을 연다. 미국·사우디 공식 답안표의 30개 선택지·3·4·5점 배점을 대조했다. 키프로스 인쇄본에 7/10으로 나온 11번 E는 사우디 원본의 7/16을 사용한다. [시험지](https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf) · [사우디 정답표](https://www.kangarooksa.org/media/iw0nwj01/answerkey2023910kangaroo.pdf)
+- 지필드 LEVEL UP 판서 기술서에 따라 6번의 외곽선, 14번의 다섯 삼각형, 26번의 접어 붙인 변의 끝점, 28번의 중간 칸별 경로 수, 29번의 안쪽과 바깥쪽 경계를 표시했다. 사우디 공식 상세 해설 32쪽을 대조했다. 5번 영문 해설 첫머리의 요일은 원본과 나머지 계산에 맞춰 목요일로 사용했다. 미국판 상세 해설 전편은 미확인이다. [사우디 상세 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 실제 18.3 MB 시험지와 미국 답안표로 63단계·세 언어, 유사문제 30개, 채점 결과 링크 90개, 두 학년의 분리 기록, 11번 정답 E·4점, 세로 분수를 확인했다. 다른 판본과 같은 크기의 변경본은 해시로 거부했다. 320px 세로·740×360 가로·1280px 데스크톱 검수, 단위 21건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2023-g910`의 `source-intake.log`, `independent-solutions.log`, `math-content.log`, `browser-local-final.log`, `unit.log`, `regression.log`에 기록했다.
+- Pages 실행 `48959199789`에서 `7d70e4594`를 배포했다. 공개 파일 22개의 SHA-256이 커밋과 일치했다. 공개 주소에서 실제 원본과 답안표로 63단계 세 언어, 유사문제 30개, 결과 링크 90개와 원본 쪽 이동, 다른 판본 및 변경본 거부, 세 화면 크기를 다시 검수했다. 외장 `board-2023-g910`의 `published-hashes.log`, `browser-live.log`에 결과를 보관한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2023) · [11번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=9-10&number=11) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48959199789)
+- 2023년 Grade 11–12의 키프로스 원본 7쪽과 사우디 원본 34쪽을 렌더링했다. 미국·키프로스·사우디 공식 답안표의 30개 보기와 3·4·5점 배점이 일치한다. 외장 `board-2023-g1112`에 1–17번 세 언어 판서 34단계와 유사문제 초안이 있다. 18–30번 제작, 원본 판본 확정과 전 문항 공개 전 검수가 남았다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-11-12-2023.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/b5iky4nv/answerkey2023kangaroo1112.pdf)
+
+### 2026-12-12 · Math Kangaroo 2023 Grade 7–8 그림판서와 유사문제
+
+- Grade 7·8 채점 결과에 기출 30문항의 원본 위 판서 65단계와 지필드 창작 유사문제 30개를 연결했다. 한국어·영어·싱가포르 중국어로 전환한다. 미국 공식 정답표와 사우디 주최 측 답안표의 30개 선택지와 3·4·5점 배점이 일치해, 사우디 영어·아랍어 A4 원본 34쪽을 인쇄와 판서에 연결했다. 키프로스판에서 무효 처리한 28번은 미국·사우디 기준대로 A로 채점한다. [사우디 시험지](https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/d11bhjns/78answerkey2023.pdf) · [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf)
+- 지필드 LEVEL UP 판서 기준을 적용했다. 8번은 두 차가 처음 만나는 10초, 16번은 이등변삼각형의 두 밑각, 18번은 같은 밑변과 높이, 24번은 곱 15 조건의 완성 배치, 28번은 넓이 비를 원본 위에 표시한다. 사우디 상세 해설 36쪽과 대조했다. 3번은 상세 해설의 영문 선택지 대신 원본의 4 또는 12를 사용했고, 29번은 원본의 두 번째 합 23이 실제로 가능한 동전 짝을 구했다. 미국판 상세 해설 전편은 미확인이다. [사우디 상세 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 실제 19.4 MB 원본과 미국 답안표, 문항별 결과 링크 90개, 28번 5점, Grade 7·8 성적 분리를 확인했다. 다른 판본과 크기가 같은 변경본도 해시 검사에서 거부했다. 320px 세로, 740×360 가로, 1280px 데스크톱에서 검수했다. 단위 검사 21건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 기존 아홉 판서의 데이터와 좌표가 동일함을 별도로 대조했다. 외장 `board-2023-g78`의 `independent-source-check.log`, `independent-solutions.log`, `math-content.log`, `browser-local-final.log`, `unit.log`와 `regression.log`에 근거가 있다.
+- Pages 실행 `48957971583`에서 `fb80ea513`을 배포했다. 공개 파일 21개의 SHA-256이 일치한다. 공개 페이지에서 정답표와 원본 PDF를 사용해 65단계 세 언어, 유사문제 30개, 결과 링크 90개, 28번 5점, 세 화면 크기와 두 학년의 성적 저장을 다시 확인했다. `published-hashes.log`와 `browser-live.log`에 기록했다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2023) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=7-8) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48957971583)
+- 다음 2023 Grade 9–10은 키프로스판의 11번 E가 7/10으로 인쇄된 것을 PDF.js 화면에서 확인했다. 사우디판 E는 계산과 일치하는 7/16이며 30개 선택지 기호와 배점이 미국 답안표와 맞는다. 사우디 원본 34쪽, Apple Vision 30문항, 1–8·11번의 세 언어 판서 18단계·유사문제 초안을 외장 `board-2023-g910`에 기록했다. 9·10·12–30번 작성, 인쇄본 교체와 브라우저 검수가 남았다. [사우디 원본](https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/iw0nwj01/answerkey2023910kangaroo.pdf) · [키프로스 11번](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-9-10-2023.pdf#page=2)
+
+### 2026-12-12 · Math Kangaroo 2023 Grade 3–4 그림판서와 유사문제
+
+- Grade 3·4 기출 채점 결과에 24문항의 원본 위 판서 49단계와 지필드 창작 유사문제 24개를 연결했다. 한국어·영어·싱가포르 중국어로 전환한다. 키프로스 영어·그리스어 원본 8쪽의 A4 규격, 문항 순서, 3·4·5점 배점을 확인하고, 미국·키프로스 답안표와 사우디 상세 해설의 정답 24개를 대조했다. 미국판 상세 해설 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-3-4-2023.pdf) · [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf) · [사우디 공식 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 4번은 두 조각으로 4×4 정사각형을 채우고, 9번은 점을 덮는 퍼즐 조각을 실물 도형 위에 표시한다. 16번은 계단을 오르내릴 때 두 층의 경로를 표시하고, 23번은 고리의 이웃한 수, 24번은 다섯 격자의 공통 칸과 보기마다 하나씩 더 겹치는 칸을 표시한다. 지필드 LEVEL UP 기술서와 교수설계 스킬을 사용했다.
+- 실제 원본 시험지와 미국 답안표를 사용해 24문항·49단계·세 언어·유사문제 24개·결과 링크 72개, 학년별 채점 기록·다른 원본 PDF 거부를 확인했다. 320px 세로와 740×360 가로에서 판서와 설명을 검수했고 단위 검사 21건, Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `board-2023-g34`의 `independent-source-check.log`, `math-content.log`, `browser-local.log`, `unit.log`, `regression.log`에 기록했다.
+- Pages 실행 `48956462888`에서 `58a8d9634`를 배포했다. 공개 파일 20개의 SHA-256이 커밋과 일치한다. 공개 주소에서 24문항·49단계·세 언어·유사문제 24개·결과 링크 72개, 모바일 가로·세로 및 학년별 채점을 다시 확인했다. 외장 `published-hashes.log`와 `browser-live.log`에 기록했다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2023) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=3-4) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48956462888)
+- 다음 2023 Grade 7–8에는 미국 공식 답안과 30개 선택지·배점이 모두 일치하는 사우디 주최 측 영어·아랍어 A4 원본 34쪽을 확보했다. 키프로스 답안의 28번은 무효지만 사우디와 미국은 A다. 원본과 PDF.js 렌더링, Apple Vision 스캔, 1–4·28번의 판서 10단계·유사문제 초안을 외장 `board-2023-g78`에 보관한다. 28번의 두 쌍을 원본 좌표로 반사해 넓이 비를 검산했다. 5–27·29–30번 제작, 판본 연결과 전 문항 검수가 남았다. [사우디 원본](https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf) · [사우디 정답표](https://www.kangarooksa.org/media/d11bhjns/78answerkey2023.pdf) · [키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf)
+
+### 2026-12-12 · Math Kangaroo 2023 Grade 5–6 그림판서와 유사문제
+
+- Grade 5·6 실제 채점 결과에서 기출 30문항의 원본 위 그림판서 62단계와 지필드 창작 유사문제 30개를 연다. 한국어·영어·싱가포르 중국어로 전환할 수 있다. 키프로스 영어·그리스어 원본 8쪽의 A4 규격, 문항 순서와 3·4·5점 배점을 확인했다. 미국·키프로스 정답과 사우디 공식 상세 해설을 대조했다. 27번은 해설 머리의 E가 계산 및 두 공식 정답표와 달라 C를 적용했다. 미국판 상세 해설 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-5-6-2023.pdf) · [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 12번은 뱀의 길을 세 가지 타일 길이로 나누고, 15번은 퍼즐 빈칸에 두 조각을 차례로 표시한다. 20번은 톱니와 교차 벨트의 회전 방향을 따라가고, 30번은 미로에서 흰 점마다 필요한 연결을 정한다. 17번의 최소 뒤집기 횟수와 30번의 유일한 경로를 별도로 계산했다. PDF·교수설계 스킬과 지필드 LEVEL UP 판서 기술서의 원본 위 단계별 표시를 적용했다. 외장 `board-2023-g56/math-content.log`와 `independent-source-check.log`에 근거가 있다.
+- 실제 시험지와 미국 공식 답안표로 로컬 62단계, 세 언어, 유사문제 30개, 결과 링크 90개, Grade 5·6 기록 분리, 다른 원본 PDF 거부, 320px 세로·740×360 가로 화면을 확인했다. 채점 단위 20건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. `browser-local.log`, `unit.log`, `regression.log`에 검수 결과를 보관한다.
+- Pages 실행 `48955225653`에서 `41e1882d5`를 배포했다. 공개 파일 19개의 SHA-256을 대조했다. 공개 화면에서 실제 PDF와 답안표로 판서 62단계·세 언어·유사문제 30개, 결과 링크 90개, 학년별 기록 및 모바일 가로·세로를 재검수했다. 외장 `published-hashes.log`와 `browser-live.log`에 기록했다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2023) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2023&form=5-6) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48955225653)
+- 다음 2023 Grade 3–4의 키프로스 원본 8쪽을 렌더링하고 미국·키프로스 공식 답안표와 사우디 상세 해설의 24문항을 대조했다. 외장 `board-2023-g34/source-solution-notes.private.md`에 전체 풀이 개요를, `first-four-lessons.private.jsfrag`에 1–4번의 세 언어 판서 8단계와 유사문제를 작성해 원본 좌표와 답을 확인했다. 5–24번의 판서·유사문제 제작과 전 문항 브라우저 검수가 남았다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-3-4-2023.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+
+### 2026-12-12 · Math Kangaroo 2024 Grade 11–12 그림판서와 유사문제
+
+- Grade 11·12 실제 채점 결과에서 기출 30문항의 원본 위 그림판서 61단계와 지필드 유사문제 30개를 연다. 풀이와 유사문제는 한국어·영어·싱가포르 중국어다. 키프로스 주최 측 영어·그리스어 시험지 6쪽을 A4 규격과 문항 순서로 확인했다. 미국과 키프로스 공식 답안표, 사우디 공식 상세 해설의 정답 30개를 대조했다. 미국판 상세 해설 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2024/04/LEVEL-11-12v2.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 7번은 47개 도형의 다섯 색 배치를 구성하고 꼭짓점이 겹치는 도형들의 색을 검사했다. 13번은 대칭이동으로 가장 짧은 경로를 표시하고, 15번은 색칠 조각을 옮겨 정사각형 넓이의 4분의 1을 구한다. 23번은 45° 접힌 띠의 두 직각변을, 29번은 원주각과 중복되는 삼각형을 표시한다. 29번의 각호·직각 표시는 지필드 공용 도구로 생성해 그림의 변과 숫자 위치를 브라우저에서 검사했다.
+- 판서와 채점 결과의 유사문제에서 소수·음수 입력을 함께 채점한다. 37.50과 37.5를 같은 답으로 보고 전각 숫자와 수학용 빼기 기호를 처리한다. 기존 외장 검수본으로 세 언어 61단계, 30개 유사문제, 문항별 링크 90개, 학년별 기록, 잘못된 원본 PDF 거부와 320px 세로·740×360 가로 화면을 확인했다. 공용 채점 단위 20건, Math Kangaroo 브라우저 4건, SASMO 공용 회귀 3건을 통과했다. 외장 `board-2024-g1112`의 `math-content.log`, `independent-source-check.log`, `browser-local.log`, `regression.log`, `shared-regression.log`에 근거가 있다.
+- Pages 실행 `48953944236`에서 `b356d2e74`를 배포했다. 공개 파일 18개의 SHA-256이 일치한다. 실제 시험지와 미국 공식 답안표로 공개 61단계·세 언어·30개 유사문제·결과 링크 90개, 소수·음수 채점, 29번 각호와 모바일 가로·세로를 다시 확인했다. 외장 `published-hashes.log`와 `browser-live.log`에 근거를 보관한다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2024) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2024&form=11-12) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48953944236)
+- 다음 2023 Grade 5–6의 키프로스 수학 원본 8쪽, 공식 답안표 30문항과 사우디 상세 해설 39쪽을 확인했다. 27번 머리 답 표기는 E지만 계산과 두 공식 답안표가 C로 일치한다. 17번 쌓기 순서와 30번 미로의 유일한 경로를 별도로 계산했다. 같은 PDF.js로 원본 8쪽을 렌더링했다. 외장 `board-2023-g56`의 `source-intake.private.md`와 `independent-source-check.log`에 근거가 있다. 1–8번은 `first-four-lessons.private.jsfrag`, `next-four-lessons.private.jsfrag`에 세 언어 판서 16단계와 유사문제 초안을 보관한다. 브라우저 검수와 9–30번 제작이 남았다. 2023년 Grade 7–8 키프로스 답안표는 28번이 무효이고 미국 표에는 답이 있어 별도 판본 확인이 필요하다. [2023 Grade 5–6 원본](https://thalescyprus.com/wp-content/uploads/2023/05/KANG-MATHS-LEVEL-5-6-2023.pdf) · [2023 키프로스 정답표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf)
+
+### 2026-12-12 · Math Kangaroo 2024 Grade 9–10 그림판서와 유사문제
+
+- 2024년 Grade 9·10 채점 결과에서 기출 30문항의 원본 위 그림판서 62단계와 지필드 창작 유사문제 30개를 연다. 풀이와 유사문제는 한국어·영어·싱가포르 중국어다. 키프로스 주최 측 영어·그리스어 시험지 7쪽의 A4 규격·문항 순서를 확인하고 키프로스·미국 공식 답안표의 30개 정답과 배점을 대조했다. 사우디 공식 상세 해설 정답과 풀이를 대조했으며 미국판 상세 해설 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2024/04/LEVEL-9-10v2.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 7번은 쌓기나무가 추가되는 층을 8·4·1개로 나눈다. 20번은 각뿔의 높이와 정육면체를 비교하고, 24번은 검은 겉면 18개를 만드는 실제 배치와 불가능한 경우를 확인한다. 25번은 1이 나온 횟수별 최대 합을 비교한다. 28번은 중심각과 현의 간격을 그림으로 표시하고, 30번은 좌표평면에서 사다리꼴과 인수 쌍을 연결한다. PDF·교수설계 스킬과 지필드 LEVEL UP 판서 방식을 사용했다. `board-2024-g910/math-content.log`와 `independent-source-check.log`에 정답·판서 범위·창작 유사문제 검산을 보관한다.
+- 콘솔 오류 없이 세 언어 판서·유사문제, 올바르지 않은 원본 파일 거부, 채점 결과의 해당 문항 링크 90개, 학년별 채점 기록을 실제 원본과 미국 공식 정답표로 확인했다. 320px 세로와 740×360 가로에서 판서·분수·정답을 확인했다. 공용 채점 단위 15건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2024-g910`의 `browser-local.log`, `regression.log`, `unit.log`와 화면 캡처에 근거가 있다.
+- Pages 실행 `48952229131`에서 `759b398d5`를 배포했다. 공개 파일 16개의 SHA-256이 일치한다. 공개 주소에서 실제 원본과 공식 답안표로 62단계, 세 언어, 유사문제 30개, 학년별 기록, 결과 링크 90개와 모바일 가로·세로를 다시 확인했다. `published-hashes.log`, `browser-live.log`가 근거다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2024) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2024&form=9-10) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48952229131)
+- 다음 2024 Grade 11–12의 원본 6쪽·정답 30개를 확보했다. 7번의 47개 조각 색칠, 8번의 컵 뒤집기, 21번의 카드 순서, 29번의 원주각, 30번의 자릿수 거듭제곱을 별도로 계산했다. 외장 `board-2024-g1112`의 `source-review.private.md`와 `independent-source-check.log`에 근거가 있다. 1–14번은 같은 폴더의 `first-six-lessons.private.jsfrag`, `next-five-lessons.private.jsfrag`, `q07-color-grid.private.jsfrag`, `solid-and-reflection.private.jsfrag`에 세 언어 판서·유사문제 초안을 보관한다. `first-fourteen-draft-check.log`에서 28단계의 표시 위치와 답을 확인했다. 원본 위 브라우저 검수, 15–30번 제작, 화면 연결과 배포가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2024 Grade 3–4 그림판서와 유사문제
+
+- Grade 3·4 채점 결과에서 키프로스 주최 측 영어·그리스어 기출 24문항의 판서 50단계와 지필드 창작 유사문제 24개를 연다. 풀이·연습은 한국어·영어·싱가포르 중국어로 제공한다. A4 8쪽의 문항 번호·쪽을 확인하고 미국·키프로스 공식 답안표의 24개 정답과 배점을 대조했다. 사우디 공식 상세 해설 33쪽의 24개 정답과 풀이, 2·20·21·22·23번의 그림을 확인했다. 미국 주최 측 상세 풀이 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2024/04/LEVEL-3-4-v2.pdf) · [사우디 주최 측 공식 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 2번은 사다리 여섯 개의 최단 경로를 번호로 표시하고, 21번은 개구리 두 마리가 동시에 움직이는 네 경우를 한 화면씩 그린다. 22번은 벌집의 이웃 조건부터 꿀이 든 여섯 칸까지 표시한다. 24번은 X가 보이는 두 정육면체와 다른 여섯 개의 흰 조각 수를 한 줄에 비교한다. PDF·교수설계 스킬과 지필드 LEVEL UP 판서 양식을 적용했다. 외장 `kangaroo-g78-source-review/board-2024-g34`의 `math-content.log`, `independent-source-check.log`, 캡처와 브라우저 기록에 근거가 있다.
+- Pages 실행 `48950449662`에서 판서 추가 `832dde864`와 공용 강조선 수정 `1e02bcd7b`를 배포했다. 공개 파일 15개의 SHA-256이 일치했다. 실제 원본과 미국 공식 답안표로 세 언어 50단계·유사문제 24개·결과 링크 72개, Grade 3·4 별도 기록, 다른 PDF 거부 및 320px 세로·740×360 가로 화면을 검수했다. 정육면체 면 두 곳의 강조선은 기본 애니메이션이 끝났을 때와 동작 줄이기 상태에서 모두 실선으로 확인했다. SASMO 공용 판서의 단계 이동·강조선 검사와 2024 Grade 5–6 실제 원본 회귀도 통과했다. `published-final-hashes.log`, `browser-final-live.log`, `stroke-final-live.log`, `stroke-sasmo-regression.log`, `retained-2024-g56.log`가 근거다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2024) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2024&form=3-4) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48950449662)
+- 2024 Grade 9–10·11–12의 미국·키프로스·사우디 정답 각 30개가 일치했다. `mawhiba-2024-upper-grade-keys.log`에 원본·공식 해설 해시를 보관했다. Grade 9–10은 30문항 풀이를 정리하고 큐브 겉면, 주사위 최대 합, 정수 두 무리의 같은 곱, 좌표 넓이 등 13개를 별도로 계산했다. `board-2024-g910/source-review.private.md`와 `independent-source-check.log`에 검산을 보관했다. 두 학년군의 화면 판서·유사문제는 남아 있다.
+
+### 2026-12-12 · Math Kangaroo 2024 Grade 5–6 그림판서와 유사문제
+
+- Grade 5·6의 2024년 채점 결과에서 기출 30문항의 원본 위 판서 62단계와 지필드 창작 유사문제 30개를 연다. 풀이와 연습 언어는 한국어·영어·싱가포르 중국어다. 키프로스 주최 측 영어·그리스어 시험지 9쪽의 A4 규격과 문항 순서를 확인하고 미국 주최 측 공식 답안표와 정답·배점을 대조했다. 사우디 주최 측 공식 상세 해설 38쪽의 30개 정답이 일치한다. 본문과 4·17·20번의 그림 해설을 대조했고, 사우디 해설 7번 마지막 줄의 E 표기는 지문과 앞선 배열에 따라 F로 풀이했다. 미국판 상세 풀이 전편은 미확인이다. [키프로스 원본](https://thalescyprus.com/wp-content/uploads/2024/04/LEVEL-5-6v2.pdf) · [사우디 주최 측 공식 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/) · [미국 주최 측 공개 풀이 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2024-Solutions-Grades-5-6-19729/2024-Solutions-Grades-5-6-27506)
+- 4번은 연줄의 연결, 17번은 벌집에서 꿀이 든 아홉 칸, 20번은 부등호를 따라 채우는 칸, 24번은 전개도에서 만나는 변, 28번은 두 분할에서 겹치는 눈금을 단계별로 표시한다. 저울·벌집·부등호 격자·노선·정육면체 배치를 별도로 계산했다. 창작 유사문제의 정답 30개도 검산했다. PDF·교수설계 스킬과 지필드 LEVEL UP 판서 기술서를 적용했다. 외장 `kangaroo-g78-source-review/board-2024-g56`에 원본 캡처와 `math-content.log`, `browser-local.log`, `regression.log`를 보관한다.
+- Pages 실행 `48948895378`에서 `612a8a85a`를 배포했다. 공개 파일 12개의 SHA-256이 일치했다. 실제 시험지와 미국 공식 답안표로 62단계·세 언어·유사문제 30개·결과 링크 90개, 다른 원본 PDF 거부, 320px 세로와 740×360 가로를 확인했다. 5·6학년 성적을 따로 기록했으며 기존 2024 Grade 7–8 전 문항 회귀, 채점·화면 검사 19건이 통과했다. 같은 외장 폴더의 `published-hashes.log`, `browser-live.log`, `retained-2024-g78.log`에 근거를 남겼다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2024) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2024&form=5-6) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48948895378)
+- 다음 2024 Grade 3–4의 원본 8쪽, 정답·배점 및 사우디 공식 상세 해설의 정답 24개가 일치한다. 사다리 여섯 개의 최단 경로, 개구리 동시 이동 네 가지, 벌집 여섯 칸과 쿠키를 가져가는 유일한 순서를 따로 계산했다. 외장 `board-2024-g34/source-review.private.md`와 `independent-source-check.log`에 전 문항 풀이 검산과 원본 캡처가 있다. 학생 화면 판서와 유사문제 제작이 남았다.
+
+### 2026-12-12 · Math Kangaroo 2026 Grade 9–10 그림판서와 유사문제
+
+- Grade 9·10의 2026년 채점 결과에서 원본 위 그림판서 30문항 62단계와 지필드 유사문제 30개를 연다. 한국어·영어·싱가포르 중국어로 풀이와 유사문제를 제공한다. 원본은 키프로스 주최 측 영어·그리스어 시험지 7쪽이다. A4 규격, 문항 순서, 미국 공식 답안표와 정답·배점을 대조했다. 4번 풀이 시작 전에 미국 채점 기준에 따라 2026년도 센다고 안내한다. 주최 측 상세 해설 전편과의 대조는 남아 있다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-9-10-_Greek.pdf) · [미국 주최 측 문항](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=9) · [미국 주최 측 답안](https://mathkangaroo.org/mks/answer-keys/)
+- 14번은 정육면체의 구멍을 세 층으로 나눠 칠하고, 16번은 교차점에서 두 다각형의 내각을 구분한다. 20번은 세 줄의 합이 최대인 실제 배치를 원본 격자에 쓰고, 24번은 두 바퀴의 자국이 이어지거나 겹치는 곳을 짚는다. 27번은 두 삼각형의 밑변과 높이를 분수로 비교한다. 유사문제 30개의 답은 별도로 검산했다.
+- PDF·교수설계 스킬과 지필드 LEVEL UP 판서 제작 기술서를 적용했다. 실제 시험지와 미국 공식 답안표로 세 언어의 62단계, 유사문제 30개 채점, 결과 링크 90개, 다른 시험지 거부 및 320px·740×360 화면을 검수했다. Grade 9·10의 성적은 따로 기록한다. 외장 `kangaroo-g78-source-review/board-2026-g910`의 `math-content.log`, `browser-local.log`에 검수 결과를 보관한다.
+- Pages 실행 `48947324009`에서 `812f21fb4`를 배포했다. 공개 파일 11개의 SHA-256이 일치했다. 공개 화면에서 실제 PDF로 62단계·세 언어·유사문제 30개·결과 링크 90개를 재검수했다. 320px 세로와 740×360 가로, Grade 9·10 별도 기록, 다른 PDF 거부를 확인했다. 기존 2025년 다섯 학년군의 원본 불러오기, 보딩 로드맵·학습계획 48건, 내 공부의 교과·경시 순서 변경 및 이어서 풀기 5건도 로컬에서 통과했다. 같은 경로의 `published-hashes.log`, `browser-live.log`, `retained-2025.log`, `roadmap-status-regression.log`, `mixed-study-check.log`, `mixed-study-resume.log`에 근거를 남겼다. [채점·인쇄](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2026) · [그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=9-10) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48947324009)
+- 2026 Grade 3–4의 16번은 미국 공식 답안표 E, 키프로스 공식 답안표 B다. Grade 11–12의 20번은 미국 C, 키프로스 A다. 두 문항의 미국판 원문·보기 직접 대조를 남겨 두었다. 두 학년군의 판서는 미국판 확인 뒤 연결하고, 이미 인쇄와 답안 대조를 마친 2024년의 나머지 네 학년군은 판서부터 작업할 수 있다. [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf) · [미국 답안표](https://mathkangaroo.org/mks/answer-keys/)
+
+### 2026-12-12 · Math Kangaroo 2026 Grade 5–6 그림판서와 유사문제
+
+- Grade 5·6 채점 결과에서 2026년 기출 30문항의 원본 위 그림판서 63단계와 지필드 창작 유사문제 30개를 연다. 한국어·영어·싱가포르 중국어로 풀이와 연습을 제공한다. 키프로스 주최 측 영어·그리스어 시험지 8쪽의 A4 규격·문항 번호와 미국 주최 측 답안표의 30개 정답·배점을 확인했다. 주최 측 상세 해설 전편과의 대조는 남아 있다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-5-6-_Greek.pdf) · [미국 주최 측 답안](https://mathkangaroo.org/mks/answer-keys/)
+- 4번은 배의 윗부분을 다섯 정사각형으로 나누고 아래는 방향을 바꿔 사다리꼴 세 개를 놓는다. 8번은 꽃잎을 건너 하나씩 두 무리로 묶고, 14번은 흰 면과 파란 면을 따라 띠의 접는 방향을 확인한다. 17번은 바람개비의 중심에서 네 방향의 공통 변, 29번은 행·열·영역 조건을 만족하는 다섯 위치를 원본에 표시한다. 창작 유사문제 30개의 정답을 따로 검산했다.
+- 두 파일을 불러오면 판서는 원본과 해시가 일치하는 시험지만 사용하고, 채점기에서는 공식 답안표의 학년군을 적용한다. 실제 PDF로 63단계 세 언어, 740×360 가로의 원본 표시·설명과 320px 세로, 유사문제 채점, 결과 링크 90개와 Grade 5·6의 별도 성적을 검수했다. PDF·교수설계 스킬과 지필드 LEVEL UP 판서 제작 기술서를 적용했다. 외장 `kangaroo-g78-source-review/board-2026-g56`의 `math-content.log`, `browser-local.log`, 원본 그림 캡처에 근거를 보관한다.
+- Pages 실행 `48945378496`에서 `af6dd619f`을 배포했다. 공개 파일 10개의 SHA-256을 대조했고, 실제 PDF로 세 언어·63단계·유사문제 30개·복습 링크 90개와 320px 및 740×360, 학년별 성적 분리를 다시 확인했다. 2025년 다섯 학년군의 원본 열기와 2026 Grade 7–8의 전 문항 흐름도 로컬에서 통과했다. 외장 `board-2026-g56/published-hashes.log`, `browser-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48945378496)
+- 2026 Grade 9–10의 A4 7쪽, 30문항의 풀이 및 양쪽 공식 답안표를 확인했다. 4번은 키프로스판 문구에 기준 연도를 제외하는 것으로 읽히는 표현이 있고, 미국 주최 측 공개 문구는 2026년을 포함한 21세기 전체를 센다. Grade 9·10의 2026 인쇄 링크 옆에 세 언어로 2026년을 포함하라는 문구와 미국판 주최 측 링크를 넣었다. 320px에서 두 학년과 세 언어를 확인했고 실제 미국 답안표로 4번 E의 3점을 확인했다. 외장 `board-2026-g910`의 `first-sixteen-math.log`, `last-fourteen-math.log`, `print-note-local.log`, `board-notes.private.md`에 근거를 남겼다. Pages 실행 `48945830413`에서 `b47b832d8`을 배포하고 공개 파일 세 개의 SHA-256을 확인했다. 공개 화면에서 두 학년의 세 언어 안내, 320px 표시와 공식 정답표 4번 배점을 다시 검수했다. `print-note-hashes.log`와 `print-note-live.log`에 기록했다. Grade 9–10 판서와 유사문제는 이후 별도 배포에서 연결했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48945830413) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-9-10-_Greek.pdf) · [미국 주최 측 문항](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=9)
+
+### 2026-12-12 · Math Kangaroo 2026 Grade 7–8 그림판서와 유사문제
+
+- 2026년 Grade 7·8 채점 결과에서 30문항의 그림판서 62단계와 지필드 창작 유사문제 30개를 연다. 왼쪽에서 문항을 고르고 같은 단계에서 원본 표시와 설명을 보며, 마지막 단계에 정답과 유사문제 버튼이 나타난다. 풀이와 연습은 한국어·영어·싱가포르 중국어를 제공한다.
+- 판서는 키프로스 주최 측의 영어·그리스어 시험지 7쪽에 맞췄다. A4 규격, 번호 30개, 미국 답안표와 정답·배점의 일치를 확인했다. 3번 쌓기나무의 옆모습, 7번 퍼즐의 땅 연결, 9번 접는 선부터 잘린 곳까지의 거리, 19번 정육면체의 마주 보는 면을 그림에 표시한다. 11번은 최소 우회전 수와 실제 경로를 보여 주고, 26번은 각 면 중앙에서 빠지는 두 칸을 표시한다. 주최 측 상세 해설 전편 대조는 남아 있다. [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-7-8-_Greek.pdf) · [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf) · [미국 주최 측 답안](https://mathkangaroo.org/mks/answer-keys/)
+- PDF·교수설계 스킬과 지필드 LEVEL UP 그림판서 제작 기술서를 적용했다. 실제 시험지와 미국 공식 답안표로 전 문항의 62단계 표시·분수 표기·세 언어, 유사문제 30개 오답 및 정답, 결과 링크 90개, 다른 파일 거부, 320px 세로와 740×360 가로를 검수했다. Grade 7과 Grade 8 기록을 분리해 채점했고, 62단계 전체가 740×360에서 세 언어로 원본 표시와 함께 보였다. 정답은 최종 단계에 공개한다. 외장 `kangaroo-g78-source-review/board-2026`의 `math-content.log`, `browser-layout-local.log`와 캡처에서 확인할 수 있다.
+- Pages 실행 `48943726319`에서 커밋 `a2d2fb324`을 배포했다. 공개 파일 8개의 SHA-256이 일치했다. 공개 주소에서 실제 시험지와 미국 공식 답안표로 62단계·세 언어·유사문제 30개·결과 링크 90개를 다시 확인했다. 740×360 가로에서 세 언어의 표시와 설명이 잘리지 않았고, 320px 세로와 Grade 7·8 별도 성적을 확인했다. 2024·2025 Grade 7–8 전체 판서의 로컬 회귀와 채점·결과 화면 단위·브라우저 검사 19건도 통과했다. 외장 `board-2026/published-hashes.log`, `board-2026/browser-live.log`, `board-2026/browser-2024-retained.log`, `board-2026/browser-2025-retained.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48943726319)
+- 다음 2026년 Grade 5–6의 A4 8쪽과 30문항을 검산했다. 14번은 접는 선 다섯 개로 종이 띠의 면을 되살리고, 22번은 격자 꼭짓점으로 넓이 다섯 개를 비교했다. 29번은 그네를 놓을 수 있는 위치가 하나이고, 30번은 숫자열 안에서 세 위치를 확인했다. 외장 `kangaroo-g78-source-review/board-2026-g56`의 `first-twelve-math.log`, `last-eighteen-math.log`, `board-notes.private.md`에 기록했다. 이후 세 언어 판서와 유사문제를 연결했다.
+
+### 2026-12-12 · Math Kangaroo 2024 인쇄형 시험지와 Grade 7–8 그림판서
+
+- 키프로스 주최 측 2024년 Grade 3–12 다섯 학년군의 37쪽이 A4 규격이다. 144문항의 번호·정답·배점을 같은 학년군의 미국 공식 답안표와 모두 대조했다. 2024년 화면에서 미국 시험지 상품과 키프로스판 인쇄 PDF를 각각 연다. 자료에는 키프로스판임을 표시하고, U.S. 전국 성적 비교에는 기존과 같은 학년·회차 자료를 사용한다. [키프로스 주최 측 시험지·답안](https://thalescyprus.com/past-competitions/) · [2024 Grade 7–8 시험지](https://thalescyprus.com/wp-content/uploads/2024/04/LEVEL-7-8v2.pdf)
+- Grade 7–8은 30문항과 원문 위 표시 60단계, 유사문제 30개를 한국어·영어·싱가포르 중국어로 제공한다. 13번은 공통 삼각형을 더해 넓이가 같음을 보이고, 20–22번의 가능한 경우는 전수 검사했다. 30번은 같은 너비의 다섯 띠에서 밝은 띠와 가운데 띠의 넓이 차로 전체를 구한다. 지문과 그림 판본을 고정하고 상세 해설 공개 범위 안에서 미국 자료를 참고했다. [미국 주최 측 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2024-Solutions-Grades-7-8-19730/2024-Solutions-Grades-7-8-27507)
+- 실제 시험지와 미국 답안 PDF로 전 문항·세 언어·90개 결과 링크와 쪽 링크, 다른 파일 거부, 320px·740×360 화면을 검수했다. PDF·교수설계 스킬을 적용했다. 외장 `kangaroo-g78-source-review`의 `independent-math-and-print.log`, `browser-2024-local-final.log`와 `browser-regression-final.log`에 근거를 보관한다.
+- 2022년 Grade 7–8·11–12, 2023년 Grade 3–4·5–6·9–10·11–12, 2026년 Grade 5–6·7–8·9–10의 키프로스판 9개를 추가했다. 양쪽 공식 답안표에서 전 문항의 정답과 배점을 대조했다. 시험지 66쪽의 A4 규격과 264개 문항의 순서를 확인했다. 이 회차의 문항별 판서와 상세 풀이 검수는 남았다. 외장 `publisher-key-comparison.json`, `candidate-papers/source-intake.json`, `browser-print-14-local.log`에 근거를 기록했다.
+
+- Pages 실행 `48941451553`에서 `593f6a473`을 배포했고, 실행 `48941693159`에서 9개 인쇄 링크를 더한 `ea74660c2`를 배포했다. 최종 공개 파일 7개의 SHA-256을 대조했다. 공개 화면에서 40개 연도·학년군 조합, PDF 인쇄 링크 14개와 세 언어, 2024년 Grade 7–8 판서 30문항·60단계·유사문제와 채점 결과 링크 90개를 재검수했다. 기존 2025 Grade 7–8 판서 65단계 회귀도 통과했다. 외장 `published-14-hashes.log`, `browser-print-14-live.log`, `browser-2024-live-final.log`, `browser-2025-retained-final.log`에 기록했다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48941693159)
+- 2026 Grade 7–8 판서 제작을 위해 키프로스 시험지의 26문항을 독립 검산했다. 11번의 우회전 최소 횟수, 26번의 바깥 면에 닿는 모서리 아닌 큐브 제거, 27번의 자기 지시 진술, 29번의 평행사변형 제외, 30번의 두 번 후보 지우기를 확인했다. 3·7·9·19번의 그림 풀이는 이어서 별도로 검수해 2026 Grade 7–8 판서와 유사문제에 반영했다. 외장 `candidate-papers/2026-g78-math.log`와 `2026-g78-last-five.log`에 근거가 있다.
+
+### 2026-12-12 · SASMO 2025 Grade 6 외장 그림판서
+
+- 브라질 운영처에서 영어·포르투갈어 기출 17쪽을 확보했다. 외장 `sasmo-grade6-source-review-20261212/sources-2024-2025-verified/2025 SASMO 판서 검수판 열기.command`에서 원본을 열어 A4로 인쇄하고 한국어·영어·싱가포르 중국어 판서와 지필드 유사문제를 연다. 25문항 판서 50단계와 유사문제 25개를 검산했다. 원본 PDF는 제공처 판본의 두 언어를 사용한다. [운영처 자료 목록](https://olimpiadasinternacionais.org/sasmo/) · [2025 Grade 6 시험지](https://drive.google.com/file/d/1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi/view)
+- 2025년 19번은 명시된 조건을 만족하는 서로 다른 양의 정수 나이 조합이 세 개다. 가능한 합 32·48·56과 하나로 정하는 데 필요한 조건을 판서에서 설명한다. 10·18번의 규칙과 22번의 일정한 수심 감소 해석도 설명에 반영했다. 두 해의 공식 답안표를 확보한 뒤 본시험 채점을 연결한다. Think Academy 자료는 다운로드 버튼에서 로그인을 요구한다. [Think Academy 자료](https://www.thinkacademymy.com/)
+- 2024년 15번은 기존 원고의 아래 오른쪽과 같은 도형이 브라질 판본 7쪽에 E로 인쇄된 것을 확인했다. 기존 검수판의 세 언어 판서에 E를 반영했다. PDF·Google Drive·교수설계 스킬을 사용했다. [2024 Grade 6 시험지](https://drive.google.com/file/d/1Fe8dx_ke79VjU-ZfPwhnxeYQaUkfORYR/view)
+- 브라우저에서 2025년 25문항의 50단계 표시·답 공개 시점·세 언어·유사문제 오답과 정답, 17쪽의 A4 크기·원본 해시를 확인했다. 대표 9문항은 320px와 모바일 가로 740×360에서 캡처했다. 외장 `review-2025-browser.log` 및 `regression-2024/browser.log`에 근거를 보관한다. 시험지·판서 데이터와 실행기는 외장 검수에서 이용한다.
+
+### 2026-12-12 · Pre-Algebra 과정 진단
+
+- 미국 수학 과정 목록에서 Pre-Algebra 과정 진단을 연다. 문자와 식, 방정식과 부등식, 유리수의 사칙연산, 비와 비례 관계를 단원당 4문항씩 점검한다. 한국어·영어·싱가포르 중국어 문제와 풀이를 제공하며 오답·미응답에서 해당 워크북 차시와 연습을 연다. 교재에서 돌아오면 같은 응시 결과와 문항으로 이동한다. 유리수 연산과 비례 관계의 단원 모의고사도 목록에서 연다.
+- 16문항의 모든 보기와 유일한 정답을 대입·정확한 분수 계산으로 검산했다. 320px에서 세 언어의 오답 링크 48개, 분수 표기, 결과 복귀와 미응답 처리를 확인했다. 미국 수학 다섯 과정 101문항의 교재 연결을 대조했고, 과정·세 언어 조합 15개를 포함한 회귀 검사 10건을 통과했다. 교수설계와 UX Writing 스킬을 사용했다. 외장 `prealgebra-course-check-20261212`에 검산과 브라우저 로그를 보관했다.
+- Pages 실행 `48938277400`에서 `36dbd83f1`을 배포했다. 공개 파일 여섯 개가 커밋의 SHA-256과 일치한다. 실제 공개 주소에서 한국어·영어·싱가포르 중국어의 차시 링크 48개, 모바일 분수, 답안·결과 유지와 정확한 문항 복귀를 재검수했다. 외장 `prealgebra-course-check-20261212/published-hashes.log`, `browser-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48938277400)
+
+### 2026-12-12 · AMC·AIME 세 언어 편집형 외장 검수판
+
+- 외장 `source-approval-check/release-readiness-20261211/private-worksheet/경시 세 언어 검수판 열기.command`를 열면 보딩 채점 화면이 이 Mac에서 시작된다. 선택한 최근 60회차의 검수 원고가 자동으로 열리며 한·영·싱가포르 중국어, 쪽당 최대 2·3문항과 기존 인쇄 버튼을 쓴다. 검수 A4 링크는 해시가 일치한 PDF를 연다. 원고는 외장의 파일을 사용하며 공개 번역 목록은 게시 권한 확인을 기다린다.
+- 편집형을 펼치면 모바일에서도 시험지·답안 탭을 쓸 수 있다. 번역 원고를 다시 불러오는 중에 시간이 진행 중이면 저장된 번역 언어로 복귀한다. 질문 도우미의 원문을 열면 등록한 해당 회차·문항의 언어를 그림과 함께 사용한다. 원문 창에는 해설이나 정답을 넣지 않는다.
+- PDF 스킬을 적용했다. 390px 화면에서 60회차 1,340문항을 세 언어, 두 배치로 열어 360개 표시의 번호·배치와 인쇄 PDF 해시를 확인했다. 2023 AMC 8 회차 전환, 중국어 타이머·답안 복원, 채점과 7번 질문 도우미의 세 언어를 실제 외장 원고로 확인했다. 이 흐름에서 외부 요청은 없었다. 검수 로그는 외장 `private-worksheet/audit-all-final.log`, `review-flow.log`에 있다. 회귀 검사 14개 단위, 10개 브라우저 검사가 통과했다.
+- Pages 실행 `48937618648`에서 `3b2c66410`의 공용 화면을 배포했다. 공개 파일 네 개가 커밋과 SHA-256이 일치했다. 공개 시험지에서 번역 카탈로그가 비어 있고, 브라우저에 넣은 창작 검수 예제로 중국어 문항·모바일 답안·타이머가 복원되는 것을 확인했다. 공식 영어 시험지·타이머 회귀 2건도 통과했다. 외장 `private-worksheet/published-hashes.log`, `public-browser.log`, `review-flow-stable.log`에 근거가 있다. 이 Mac의 비공개 검수판은 18783번으로 실행 중이다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48937618648)
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 10 전국 성적 비교
+
+- 2025년 Grade 10의 공식 전국표와 지역별 표 49개의 전국 순위·백분위 열을 대조했다. 92개 점수의 전국 순위가 모두 일치한다. 91개 점수는 백분위도 일치한다. 96점의 전국 순위는 17위이며, 전국 PDF와 지역별 표에 실린 백분위는 77.4와 83.2로 갈린다. 96점에는 순위와 공식 표의 불일치 안내를 표시한다. 괌 링크에서는 2025년 표를 확인하지 못했다. [전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [일리노이 표](https://mathkangaroo.org/mks/national-and-state-winners/il-state-ranking/) · [매사추세츠 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
+- 공식 2025 시험 답안 PDF로 96점을 채점해 320px에서 한·영·싱가포르 중국어로 확인했다. 표 전체 92개 점수와 미등재 29개 점수, 70점의 백분위 51.9, 같은 점수의 다른 학년·회차 비교를 검수했다. 단위 15건과 브라우저 회귀 3건을 통과했다. PDF·데이터 검수 스킬을 사용했다. 외장 `official-catalogues-20261212/grade10-2025-crosscheck`에 출처 대조와 브라우저 검수 로그가 있다.
+- Pages 실행 `48936503442`에서 `f1e032870`을 배포했다. 공개 파일 세 개가 커밋과 SHA-256이 일치한다. 실제 공개 주소에서 공식 답안 PDF 채점과 92개 점수 대조, 29개 미등재 점수, 320px 세 언어, 다른 학년과 연도의 비교를 다시 확인했다. 2024–2026 세 해의 Grade 3–12 전체 조회 3,486건을 공식 자료와도 대조했다. 공개 검사와 전체 조회 로그는 같은 외장 폴더에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48936503442)
+- MAA 공개 성적표 학년도 선택은 2025–26까지다. 2026년 가을 AMC 10·12 A/B 네 회차의 점수별 인원 근거는 여전히 미확보다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-12 · Math Kangaroo 2026 전국 순위 비교
+
+- 2026년 Grade 3–12 채점 결과에 공식 전국 수상자 표의 같은 학년·점수에 해당하는 1–20위 200개를 연결했다. 표에 점수가 없으면 비교할 점수가 없다고 표시한다. 2026 공식 통계에서는 전국 점수별 인원표가 확인되지 않아 백분위가 제공되지 않는다. [공식 전국 순위](https://mathkangaroo.org/mks/national-and-state-winners/) · [공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
+- Chrome에서 공식 점수·순위 200개와 표에 없는 학년·점수 조합 962개를 대조했다. 실제 2026 답안 PDF 채점, 수동 채점 미완료, 같은 105점의 Grade 7·11 비교, 320px의 한·영·싱가포르 중국어 전환, 2025년 백분위 표시를 확인했다. 단위 검사 15건과 경시 브라우저 회귀 3건이 통과했다. 외장 `2026-statistics-audit/browser-ranks-local.log`에 근거가 있다.
+- Pages 실행 `48935889269`에서 `47bb0c0c0`을 배포했다. 공개 파일 세 개의 SHA-256과 실제 주소에서 같은 채점 검수를 확인했다. 외장 `2026-statistics-audit`의 `published-ranks-hashes.log`, `browser-ranks-live.log`에 로그를 저장했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48935889269)
+
+### 현재 남은 작업
+
+- **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
+- **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
+- **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024~2026년 Grade 6는 외장 검수판에서 각각 25문항 판서·유사문제를 연다. 세 회차의 같은 판본 공식 답안표 대조와 게시 조건 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
+- **Math Kangaroo** 2019–2026년의 40개 연도·학년군 조합 모두 원본 A4 인쇄 링크, 공식 답안표 채점, 기출 판서·유사문제를 연다. 1,152문항의 판서와 연습은 한국어·영어·싱가포르 중국어로 전환된다. 5–12학년군 313문항은 성적표와 판서에서 지필드 교재로 이어진다. 나머지 공식 상세 해설의 대조가 남았다. 미국의 2026년은 주최 측 수상자 표에 실린 점수의 순위를 제공하며 점수 분포는 아직 확인되지 않는다. 2025 Grade 10의 96점 백분위는 주별 공식 표와 대조한 값 83.2를 보여 준다. [미국 공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/) · [미국 전국 수상자 표](https://mathkangaroo.org/mks/national-and-state-winners/)
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
+
+- Grade 11·12의 공식 기출 채점 결과에 한국어·영어·싱가포르 중국어 그림판서 30문항 64단계와 지필드 창작 유사문제 30개를 연결했다. Grade 3–4부터 11–12까지 2025년 다섯 학년군에 같은 흐름을 제공한다. 시험지는 주최 측 PDF를 열어 인쇄하고, 판서는 그 PDF의 해시를 브라우저에서 대조한 뒤 원본 위에 표시한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades1112printCorr012725.pdf)
+- 13번은 학교 사이 경계를 따라 세 번의 대칭이동을 보여 준다. 29번은 격자를 여섯 직사각형으로 덮어 20과 25가 두 번 세어지는 위치를 표시했다. 공개 요약의 29번에는 양수 45가 적혀 있어 실제 시험지와 공식 답안표에 맞춰 −45로 검산했다. 30번은 대응 변 벡터로 넓이 차가 같아지는 이유를 보여 준다. 구매 뒤 열리는 상세 풀이와 단계별 대조는 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 풀이 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-11-12-23085/2025Grades1112SolutionsAGO020325VK-32388)
+- 지필드 LEVEL UP 판서 기준과 PDF·교수설계 스킬을 적용했다. 로컬 Chrome에서 전 문항과 단계, 세 언어, 창작 유사문제 30개 채점, 문항별 링크 90개, 다른 파일 거부를 확인했다. 320px·740×360·1280px에서 대표 13문항의 모든 단계와 Grade 12 채점 결과에서 판서 열기를 검수했다. Grade 11의 120점과 Grade 12의 12점이 따로 저장되고 영역별 합계만 기록되는 것도 확인했다. 회귀 검사 29건이 통과했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g1112-board`에 해시, 수학 검산, 브라우저 로그와 화면 캡처를 보관했다.
+- Pages 실행 `48935245279`에서 `dd76feb80`을 배포했다. 공개 파일 다섯 개의 SHA-256을 대조했다. 공개 주소에서 실제 시험지와 답안표로 전 문항·64단계, 세 언어, 창작 유사문제 30개, 결과 링크 90개, 세 화면 크기와 Grade 11·12의 별도 기록을 다시 확인했다. 기존 네 학년군은 실제 시험지를 동시 로드해 해당 회차 판서가 열리는 것도 확인했다. `published-g1112-hashes.log`와 `full-live.log`, `layout-live.log`, `grades-live.log`, `retained-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48935245279)
+- 2026년 Grade 3–12의 주최 측 수상자 표에서 학년별 1–20위에 해당하는 점수·순위 200행을 확보했다. 동점 중복을 제거하고 개인 정보 없이 외장 `2026-statistics-audit/official-2026-rank-only.json`에 저장했다. 공식 통계의 점수별 분포 부분에서는 제목만 확인했다. 확인한 전국 순위를 진단에 연결하고 별도 백분위 자료와 2025년 외 회차의 인쇄 원고를 확보하는 작업이 남았다. [2026 전국 순위](https://mathkangaroo.org/mks/national-and-state-winners/) · [2026 공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 9–10 그림판서와 유사문제
+
+- Grade 9·10의 공식 기출 결과에 한국어·영어·싱가포르 중국어 그림판서 30문항 65단계와 지필드 창작 유사문제 30개를 연결했다. 주최 측 PDF를 직접 열어 인쇄할 수 있고, 판서는 브라우저에서 해시가 일치하는 시험지 위에 표시한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades910printCorr012725.pdf)
+- 16번은 연속수가 갈 수 있는 곳이 하나뿐인 칸에서 출발해 실제 배치를 확인한다. 18번은 합동 직사각형의 대각선과 닮은 삼각형, 27번은 꼭짓점 합 네 가지의 실제 배치, 30번은 위와 아래 행에 채운 칸 수의 표로 풀이한다. 12·29번은 공개 요약과 문제 내용이 달라 원본과 공식 인쇄 답안표를 기준으로 검산했다. 구매 뒤 열리는 주최 측 상세 풀이 대조는 별도로 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 풀이 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-9-10-23084/2025solutions910edAOG020325VK-32387)
+- 지필드 LEVEL UP 판서 기준과 PDF·교수설계 스킬을 적용했다. 판서 초기화 전에 시험지 목록·연습·판서 모듈이 로드되도록 묶었다. 로컬 Chrome에서 실제 원본으로 전 문항, 세 언어 전환, 창작 유사문제 30개 채점, 결과 링크 90개, 다른 파일 거부를 확인했다. 320px·740×360·1280px에서 대표 12문항의 전체 단계와 Grade 10 결과에서 판서 열기를 검수했다. 740×360에서 27번 배치표를 두 행으로 줄이고 30번의 경우의 수 계산표를 두 단계로 나눴다. 공식 키로 Grade 9의 120점과 Grade 10의 12점을 별도로 저장했고, 회귀 검사 29건을 통과했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g910-board`에 원본 해시, 수학 검산, 브라우저 로그와 화면 캡처를 보관했다.
+- Pages 실행 `48933962611`에서 `c6bf3c32f`를 배포했다. 공개 파일 5개의 SHA-256을 대조하고, 실제 원본과 답안표로 30문항·65단계, 세 언어, 유사문제 30개, 결과 링크 90개, 3개 화면 크기와 Grade 9·10의 별도 기록을 다시 확인했다. 기존 Grade 3–4·5–6·7–8에서 실제 원본과 선택 문항 판서를 동시에 여는 검사도 통과했다. 외장 `published-g910-hashes.log`, `full-live.log`, `layout-live.log`, `grades-live.log`, `retained-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48933962611)
+- 다음 Grade 11–12는 원본 4쪽과 공식 인쇄 답안 30개를 대조해 검산 원고를 작성했다. 29번에서 20·25만 두 겹이 되는 여섯 직사각형의 배치를 확인했고, 30번은 대각선으로 나뉜 삼각형의 넓이 차가 대응 변 벡터로 결정됨을 정리했다. 외장 `kangaroo-2025-g1112-board/review-notes.private.md`와 `independent-round-math.log`가 근거다. Grade 11–12 그림판서와 유사문제 연결이 남았다.
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 3–4 그림판서와 유사문제
+
+- Grade 3과 4의 2025 기출 채점 결과에서 24문항의 그림판서 48단계와 지필드 창작 유사문제 24개를 연다. 한국어·영어·싱가포르 중국어를 바꿔도 문항과 단계가 유지된다. 원본 PDF는 직접 열어 인쇄할 수 있고, 판서는 브라우저에서 해시를 확인한 원본 위에 표시한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades34printCorr012725.pdf)
+- 공식 인쇄 답안 24개를 대조했다. 12번은 두 체스판 빈칸의 회전과 색을, 14번은 네 자름선 양쪽의 토마토 수를, 16번은 6×6 조각의 실제 배치를 검산했다. 19번은 위에서 보이는 16칸의 색을 층별로 계산해 선택지와 맞췄다. 2번의 공개 요약에는 결과를 5202로 읽는 설명이 있어 시험지의 연산식으로 검산한 9를 사용했다. 구매 뒤 열리는 주최 측 상세 풀이의 단계별 대조는 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 풀이 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-3-4-23081/2025Solutions34edAOG012225-32384)
+- 지필드 LEVEL UP 판서 기준과 PDF·교수설계 스킬을 적용했다. 로컬 Chrome에서 48단계와 표시를 세 언어로 확인했고, 유사문제의 오답·정답 24쌍과 결과 링크 72경로를 검수했다. 320px·740×360·1280px의 대표 10문항과 Grade 4 성적표에서 판서를 여는 흐름도 확인했다. 공식 답안 PDF로 Grade 3의 96점, Grade 4의 12점과 학년별 개념 기록, 시험지·답안표 혼용 거부를 확인했다. 단위 회귀 25건과 경시 화면 회귀 3건이 통과했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g34-board`에 검수 기록과 캡처가 있다.
+- Pages 실행 `48932614650`에서 `de8e26bea`를 배포했다. 공개 파일 다섯 개의 SHA-256을 커밋과 대조했다. 공개 주소에서 실제 원본과 정답표를 사용해 24문항·48단계, 세 언어, 유사문제 24개, 결과 링크 72경로, 3개 화면 크기, Grade 3·4의 별도 성적을 다시 확인했다. `published-g34-hashes.log`, `board-g34-browser-live.log`, `board-g34-layout-live.log`, `both-grades-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48932614650)
+- 2025 Grade 9–10 및 11–12 원본은 네 쪽씩 있으며 각 원본의 해시와 공식 정답표 30개씩을 확인했다. Grade 9–10은 30문항의 검산 원고를 작성했고 16번 연속수 배치, 24번 배수, 27번 꼭짓점의 합 등은 별도로 전수 계산했다. 외장 `kangaroo-2025-g910-board/review-notes.private.md` 및 `independent-round-math.log`가 근거다. 이 두 학년군의 그림판서·유사문제와 다른 연도별 복습 확대가 남았다.
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 7–8 기출과 학년군별 원본
+
+- 주최 측 공개 미디어에서 2025 미국 개인전 여섯 학년군의 영어 원본을 찾았다. 각 PDF의 시행일·학년 표제·쪽수와 SHA-256을 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g78-board/publisher-exams-2025-intake.json`에 기록했다. 보딩 수학의 Grade 3–4·5–6·7–8·9–10·11–12에서는 시험지 버튼이 공식 PDF를 직접 연다. Grade 1–2는 자료 확인 기록에 있다. [공식 시험지 목록](https://mathkangaroo.org/mks/practice/pdf-exams/) · [공식 Grade 7–8 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades78print.pdf)
+- Grade 7–8의 원본 30문항에서 한국어·영어·싱가포르 중국어 그림판서 65단계와 창작 유사문제 30개를 제공한다. 교육 과정에 맞춰 11번은 격자의 각 칸 위에 도착 경로 수, 14번은 수직 방향을 기준으로 두 각, 17번은 세 기호가 이어질 때 강제되는 다음 칸을 표시한다. 24번은 색칠한 사각형 밖 삼각형 세 개를 빼고, 29번은 공유한 변을 지나며 정팔면체에서 마주 보는 꼭짓점의 색을 옮긴다. 30번은 한 상자만 열고 금색을 정하는 네 경우를 보인다.
+- 공식 인쇄 답안표를 기준으로 원본 문항·선지와 정답 30개를 대조했다. 17번 배치를 전수 확인했고, 28번의 새 27마리와 29번의 연한 회색을 각각 줄별 경우와 전개도의 공유 변으로 검산했다. 주최 측 공개 해설 요약에는 실제 원고와 다른 문항이 있어 요약을 그림판서의 근거로 사용하지 않았다. 구매 뒤 열리는 상세 해설의 대조가 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-7-8-23083/2025Solutions78edAOG041425-32386)
+- PDF·교수설계 스킬과 지필드 판서 기술서를 적용했다. Grade 7과 8 채점 결과에 같은 시험지를 연결하고, Grade 5–6 PDF나 답안표를 올리면 판서에서 거부하는 것을 확인했다. 시험지·정답표는 외장에 보관하고 판서는 브라우저에서 불러온 원본 위에 그린다. 외장 `board-g78-browser-verified.log`, `board-g78-layout-verified.log`, `independent-math.log`에 검수 근거가 있다.
+- Pages 실행 `48930962248`에서 `3ffe4acae`를 배포했다. 공개 파일 8개의 SHA-256이 일치했다. 공개 7–8학년 원본에서 세 언어의 30문항·65단계, 30개 유사문제 채점, 결과 링크 90경로와 파일 혼용 거부를 확인했다. 공개 320px·740×360·1280px에서 대표 여섯 문항과 Grade 8 점수표에서 여는 29번 판서를 검사했다. Grade 5–6의 67단계와 30개 유사문제도 로컬에서 다시 확인했다. 단위 검사 25건과 경시 집중 회귀 3건이 통과했다. 전체 회귀 실행은 경시 결과 59건 통과를 기록한 뒤 테스트 종료가 지연되어 중단했다. 외장 `published-g78-hashes.log`, `board-g78-browser-live.log`, `board-g78-layout-live.log`, `grade56-browser-verified.log`, `contest-unit-verified.log`, `score-regression-2025.log`가 근거다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48930962248)
+- 다음 Grade 3–4 원본 24문항을 쪽별로 읽어 인쇄 답안표와 대조했다. 체스판의 회전·색 조건, 직사각형 조각의 6×6 배치, 무당벌레 사진 집계, 과일과 저울의 답을 별도로 검산했다. 외장 `kangaroo-2025-g34-board/review-notes.private.md`와 `independent-next-round.log`를 이어서 쓴다.
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 5–6 기출 그림판서
+
+- 2025 Grade 5–6 채점 결과에서 문항별 그림판서를 바로 연다. 원본 파일을 브라우저에 불러오면 왼쪽에서 문항을 고르고, 다음·이전 단계마다 원본 위 표시와 설명을 함께 볼 수 있다. 한국어·영어·싱가포르 중국어 30문항 67단계와 지필드 유사문제 30개를 제공한다. 원본을 열어 인쇄하는 링크를 유지하고, 브라우저에서 SHA-256을 대조한 원본만 판서에 사용한다. 시험지·답안표 파일은 외장에 보관한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades56corrected031725-1.pdf)
+- 14번은 네 개의 들어가는 배치와 D의 양끝 조건을 확인했다. 15번은 PDF 눈금을 확대해 각 선수 시간을 초 단위로 다시 계산했다. 25번은 45° 꼭짓점을 채우는 조각의 넓이 상한을 사용해 최소 13개를 구하고, 그림에서 13개로 실제 덮는 방법을 표시했다. 28번은 바닥의 세 조각과 두 돌출 칸을 대응시켰다. 분수는 MathML로 표시한다.
+- 공식 인쇄 정답표와 주최 측 공개 해설 요약을 대조했다. 요약에서 21번만 다르다. 원래 바나나 9개와 배 6개로 마지막 사과 15개를 모두 만들어야 하므로 원래 사과에서 온 바나나는 7개다. 판서는 인쇄 정답표 E와 독립 검산을 따른다. 구매 뒤 열리는 공식 상세 해설은 대조가 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [주최 측 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-5-6-23082/2025Solutions56edAOG01082-32385)
+- PDF·교수설계 스킬과 지필드 LEVEL UP 판서 기술서를 적용했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g56-board`에 전체 문항의 세 언어 표시·유사문제 채점, 잘못된 파일 거부, 결과 링크 90경로, 320px 세로·740×360 가로·1280px 검수 기록과 21번 출처 대조가 있다. 다음 학년군 후보인 2025 Grade 7–8 시험지는 무료 강좌로 표시되며 원고는 등록 화면 뒤에 있다. [2025 Grade 7–8 시험지](https://mathkangaroo.oasis-lms.com/Listing/2025-Questions-Grades-7-8-23078)
+- Pages 실행 `48929210010`에서 `6f591d929`를 배포했다. 공개 파일 7개의 SHA-256이 커밋과 일치했다. 실제 공개 주소에서 시험지 PDF를 읽어 30문항·67단계와 세 언어, 유사문제 30개 채점과 결과 링크 90경로를 다시 확인했다. 세 화면 크기와 세 언어에서 계시·조각 맞추기·쌓기나무를 검수했고, 실제 결과의 25번 링크가 해당 언어로 열리며 채점 탭이 유지되는지 확인했다. `published-hashes.log`, `browser-2025-live.log`, `layout-live-verified.log`에 기록했다. 외장 작업본의 일부 Git 객체를 불러오지 않아 전체 Git 이력 감사는 완료되지 않았다. 이 커밋 및 공개 파일의 범위는 별도로 대조했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48929210010) · [공개 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?number=1&locale=ko)
+
+### 2026-12-12 · 보딩 수학 잔여 작업과 SASMO 2024 Grade 6 검수판
+
+- **AMC·AIME.** 최근 60회차 1,340문항의 세 언어 판서·유사문제와 개념 교재 연결을 마쳤다. 세 언어 편집형 A4는 외장에서 검수했고, 번역 시험지 공개 등록은 MAA의 번역·게시 허가를 기다린다. 영어 원책자 직접 대조는 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 10 B·12 B의 11문항이 남았다. 점수별 또는 구간별 인원 자료는 51/60회차에 있다. 미확보 9회차는 2019 AMC 10 A, 2026 AMC 10·12 A/B, 2019 AIME II, 2020 AOIME, 2022 AIME I·II다. 현재 Git의 회차별 자료표에서 60회차와 인원 자료 집계를 확인했다.
+- **미국 교과.** Pre-Algebra, Algebra 1, Geometry, Algebra 2, Precalculus 교재는 109차시와 218개 연습을 세 언어로 제공한다. 공개 Grade 7 유리수 모의고사는 열 수 있다. 정식 18문항은 독립 교사 2인의 검토·승인, 실제 스크린리더 사용자 검수, 인증 응시·채점과 학생 파일럿이 남았다.
+- **SASMO.** 외장 `sasmo-2024-intake/2024 SASMO 판서 검수판 열기.command`에서 Grade 6 원본 15쪽을 A4로 열고 인쇄할 수 있다. 25문항의 원본 위 표시 54단계와 지필드 유사문제 25개를 한국어·영어·싱가포르 중국어로 검수했다. 15번은 사본에 보기 문자가 보이지 않아 회전 후 일치하는 그림의 위치를 안내한다. 2024년 공식 정답표를 확보한 뒤 25문항을 다시 대조하고 채점 연결을 검토한다. 2019·2021·2022 외장 검수판의 25문항과 채점도 공용 실행기를 바꾼 뒤 다시 확인했다. 근거는 `check-study-2024-25.log`와 회차별 `shared-launcher-regression-2024.log`에 있다. 2019 보강판과 2021·2022의 학생용 공개 전에는 사용할 판본과 게시 조건을 확인한다. 2025 Grade 6 공식 과정은 연결돼 있고 원고와 정답 확인이 남았다. [SIMCC 2024 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/) · [운영처 시험지·해설 안내](https://order.smo-testing.com/product/sasmo-2024-grade-6/)
+- **Math Kangaroo.** 2019–2026년 공식 답안 PDF 채점 40개 조합과 전국 점수표 19종을 확인했다. 2025년 Grade 5–6의 30문항은 개념·풀이 실마리·세 언어 유사문제까지 연결했다. 원본 위 단계별 판서와 공식 상세 해설 대조, 다른 연도·학년군의 문항별 복습 확대가 남았다.
+
+### 2026-12-12 · SASMO 2021 Grade 6 전 문항 검수
+
+- 외장 `sasmo-2021-intake`의 `2021 SASMO 검수판 열기.command`에서 25문항 모두 한국어·영어·싱가포르 중국어 판서와 유사문제를 연다. 판서 56단계를 원본 PDF에 맞춰 확인했고, 유사문제 25개에 오답을 넣고 다시 풀어 채점했다. 85점 만점, 전부 미응답 15점, 객관식 전부 오답 0점, 최초 응시 기록 보존, 3·6·13·17·20번 영역 진단 제외, 외부 HTTP 요청 없음을 검수했다. `check-2021-preview-25-final.log`와 320px·740px 캡처에 기록했다. 2021·2022 시험지와 채점팩은 게시 조건 확인 전까지 외장 검수에 사용한다.
+- 8번은 겹분수의 바깥과 안쪽에서 가능한 값을 비교하고, 10번은 수입을 558달러로 만드는 조합이 없음을 증명한다. 19번은 각 수의 홀수 부분으로 나누어 임의로 고른 경우까지 증명한다. 마지막 문항들은 원본의 각·성냥개비·막대그래프를 차례로 표시한다. 2021 시험지 15쪽의 A4 규격도 확인했다.
+- 판서의 현재 계산만 표시할 수 있도록 공용 화면을 바꿨다. 8번의 마지막 분수와 합이 휴대폰 가로 740×360에서 원본과 한 화면에 들어온다. 공용 회귀 18건 통과, 별도 등록 2019 보호 자료 필요 6건 미실행이다. 별도 외장 검수판에서 2019년 25문항 56단계와 2022년 25문항 54단계를 다시 확인했다. 외장 `board-current-step-regression.log`, `board-current-step-2019-regression.log`, `board-current-step-2022-regression.log`에 근거가 있다. `7ccabd50f`의 Pages 배포가 성공했다. 공개 파일 두 개의 SHA-256 일치와 쪽 전환·현재 계산 표시·320px 화면 검사 2건을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48925565674)
+- 2024년 6학년 기존 시험지에서 25개 답 후보를 독립 계산했다. 15번은 아래쪽 보기 문자가 보이지 않아 위치와 회전 일치만 기록했다. 12번 중국어의 문자 누락과 5·8·18·25번 규칙 해석도 표시했다. `sasmo-2024-intake/source-audit-25-working.private.json`은 정답표 대조용이다. 채점 등록은 공식 답안 확보 후 진행한다.
+
+### 2026-12-12 · SASMO 2022 전 문항과 2021 Grade 6 검수판
+
+- 외장 `sasmo-2022-intake`의 교사용 검수판에 16~25번을 추가했다. 25문항의 한국어·영어·싱가포르 중국어 판서 54단계와 지필드 유사문제 25개를 실제 시험지에서 검수했다. 만점 85점, 빈 답안 15점, 객관식 전부 오답 0점, 최초 응시 기록, 다섯 문항의 원본 쪽 이동과 외부 HTTP 요청 없음도 확인했다. 마지막 묶음은 가로·세로 밑변으로 나누어 삼각형 세기, 막대 높이에서 일요일 판매량 구하기, 곱셈에서 올림 확인하기, 순서쌍을 중복 없이 잇기를 그림과 표로 설명한다. `check-2022-preview-25-final.log` 및 320px·740px 캡처에 기록했다.
+- 외장 `sasmo-2021-intake`에서 2021년 6학년 시험지 15쪽, 답안표 2쪽, 해설 7쪽을 대조했다. 25문항을 독립 검산했다. 3번은 쌓기나무의 24개 회전으로 시험지 보기를 구별했고, 13번은 정확한 분수 계산값을 시험지 보기와 대조했다. 두 문항은 시험지·답안표와 해설 끝의 보기 문자가 다르다. 19번은 각 수를 2로 계속 나누어 남는 홀수로 묶어, 가능한 모든 선택에 대해 답을 증명했다. PDFKit, Apple Vision과 교수설계 스킬을 사용했다. [2021년 자료 목록](https://www.k12mathcontests.com/download/sasmo/2021/primary6)
+- `2021 SASMO 검수판 열기.command`에서 원본과 검증팩이 자동 연결된다. 채점 25문항, 한·영·싱가포르 중국어 1~6번 판서 12단계와 지필드 유사문제 6개를 검수했다. 3·6·13·17·20번은 점수에 포함하고 영역 관찰에서 제외했다. 외장 `source-audit-25.private.json`, `check-2021-preview-final.log`와 320px·740px 캡처에 근거가 있다. 공용 실행기를 수정한 뒤 2019년 25문항·56단계, 2022년 25문항·54단계도 다시 확인했다. 7~25번 판서·유사문제와 두 회차의 공개 판본 및 게시 조건 확인이 남았다. 원본과 채점팩은 외장에 보관한다.
+- 2024년 6학년 보관소 PDF와 기존 외장 시험지는 SHA-256이 일치했다. 보관소는 시험지만 제공하며 SIMCC에서는 과정 등록 후 해당 학년 퀴즈를 연다. 대조할 수 있는 답안은 확보하지 못했다. 외장 `2024-source-check.private.json`에 기록하고 이번에 내려받은 동일 사본과 임시 Swift 모듈 캐시 약 295MB를 정리했다. [2024년 보관 자료](https://www.k12mathcontests.com/download/sasmo/2024/primary6) · [SIMCC 2024년 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
+
+### 2026-12-12 · SASMO 2022 Grade 6 검수판과 여러 쪽 판서
+
+- 외장 `sasmo-grade6-source-review-20261212/sasmo-2022-intake`에서 8쪽 시험지와 2쪽 답안을 대조했다. 25문항을 독립 풀이로 검산했다. 기존 채점 화면에서 만점 85점, 전부 미응답 15점, 객관식 전부 오답 0점을 확인했다. 출제 규칙과 두 주사위의 구별에 관한 해석이 필요한 4·24번은 점수에 반영하되 영역 진단에서는 제외했다.
+- `2022 SASMO 검수판 열기.command`에서 1~15번의 한국어·영어·싱가포르 중국어 판서 30단계와 지필드 유사문제 15개를 확인했다. 지문이 이어지는 다섯 문항의 원본 쪽 이동, 최초 응시 기록 유지와 외부 HTTP 요청 없음도 검수했다. `source-audit-25.private.json`과 `check-2022-preview-15.log`에 기록했다. 16~25번 판서와 유사문제, 주최 측 판본 및 공개 조건 확인이 남았다. 원본과 채점팩은 외장 비공개 검수에서만 사용한다.
+- 판서 단계가 원본 시험지의 다른 쪽을 표시할 수 있도록 공용 화면을 수정했다. 로컬 회귀 18건 통과, 기존 등록 2019 보호 자료에 의존하는 6건 미실행이다. 별도 2019년 로컬 검수판의 25문항은 다시 확인했다. `31779ca82` 배포 파일 두 개의 SHA-256이 일치했고 공개 회귀 2건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48922643159)
+
+### 2026-12-12 · SASMO 2019 Grade 6 전 문항 로컬 검수판
+
+- 16~25번 판서를 추가했다. 전체 25문항에 한국어·영어·싱가포르 중국어 풀이 56단계와 독립 검산한 유사문제 25개가 있다. 19번은 공식 해설이 사용한 달력 규칙임을 표시하고, 21번은 양의 정수 해석과 0을 허용할 때의 최솟값을 함께 보여 준다. 24번은 올림 조건으로 자릿수를 직접 확인했다.
+- 외장 `sasmo-grade6-source-review-20261212/sasmo-2019-verified`의 `2019 SASMO 검수판 열기.command`로 교사용 로컬 화면을 연다. 원본과 재작성 채점팩의 해시가 맞을 때만 자동 연결된다. 이 컴퓨터에서 채점·판서·같은 세션 학습계획으로 이동한다. 검수판은 시작할 때마다 새 로컬 주소를 사용한다. 공개 사이트는 기존 등록 팩 검증을 유지한다.
+- 실제 원본에서 70점 채점, 25개 원본·공식 해설 링크, 9·15·19·21번 영역 진단 제외, 모든 판서 표시의 범위, 세 언어, 정답·오답 입력과 동치분수, 학습계획 복귀까지 확인했다. 320px 세로·740px 가로 캡처와 `private-preview-25-final.log`를 외장에 보관했다. 검수 실행 중 외부 HTTP 요청은 없었다.
+- 2022 Grade 6 재게시 시험지 8쪽과 답안 2쪽을 확인했다. 답안 24개를 렌더링으로 읽었고, 비어 있던 5번은 별도 해설 스캔과 독립 풀이가 일치했다. 1~6번을 별도로 검산했다. 외장 `sasmo-2022-intake/first-six-source-audit.private.json`에 근거를 보관했다. 다음은 나머지 문항의 판본·보기·도형과 정답 대조다. [2022 배포처 책자·해설 안내](https://order.smo-testing.com/product/sasmo-2022-grade-6/)
+
+### 2026-12-12 · SASMO 2019 Grade 6 원본과 공식 해설 대조
+
+- 드라이브의 제한 자료에서 기존 16쪽 시험지와 11쪽 해설을 찾았다. 기록된 SHA-256 두 개와 일치한다. SIMCC 합본의 25문항 지문·보기, 그림 일곱 문항, 인쇄 정답 25개를 그 자료와 대조했다. 12번은 오전·오후 약어의 마침표만 다르며 분수와 보기는 같다. [SIMCC 2019·2020 공식 합본](https://simcc.org/wp-content/uploads/2025/03/2019-SASMO-G6.pdf)
+- 채점 결과에서 25문항마다 학생이 불러온 시험지의 해당 쪽과 SIMCC 합본의 공식 해설 쪽을 연결했다. 70점 배점, 최초 응시 기록, 9·15·19·21번 영역 관찰 제외를 유지한다. 시험지·해설 PDF와 재작성한 채점팩은 외장 비공개 작업 폴더에 보관했다. 기존 등록 채점팩의 검증값은 유지하고, 재작성본은 로컬 검수에서만 확인했다.
+- 지필드 1~15번은 한국어·영어·싱가포르 중국어의 32단계 판서와 창작 유사문제 15개를 작성했다. 원본 파일로 70점 채점, 25개 해설 링크, 원본 위 표시, 세 언어 단계와 유사문제 입력을 검수했다. 7번의 막대 그림을 줄여 320px에서 정답까지 들어오게 했고, 12번은 동치분수를 인정한다. 15번은 공식 해설의 규칙을 설명하고 다른 규칙의 가능성을 표시한다. 지필드 판서와 유사문제는 로컬 검수본이다. 외장 `sasmo-grade6-source-review-20261212/sasmo-2019-verified`에 `audit-sasmo-2019.py`, `private-boards-15-final.log`와 화면을 보관한다. PDF·교수설계·Google Drive 스킬을 사용했다.
+- Pages 실행 `48920238661`로 `d1b9eddc1`의 링크 변경을 배포했다. 공개 파일 세 개의 SHA-256이 일치했다. 공개 320px에서는 먼저 미등록 팩의 거부를 확인하고, 검수 브라우저에서만 재작성본을 허용하여 25문항의 두 쪽 연결을 각각 검수했다. 회귀 79건과 학습계획 집중 검사 3건이 통과했다. 기존 등록 팩과 교사용 복습 자료를 사용하는 6건은 미실행이다. 외장 `regression-sasmo.log`, `learning-plan-2019-focused.log`, `2019-publisher-links-live-browser.log`에 기록한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48920238661)
+- 16~25번 판서 제작 전 공식 풀이와 독립 계산으로 지도안과 유사문제 답을 대조했다. 16번의 원본 선분·삼각형 분류와 24번의 올림 검산은 외장 `audit-sasmo-2019.py`에 있다.
+
+### 2026-12-12 · SASMO 2023 Grade 6 그림판서 25문항
+
+- 16~25번을 추가하여 채점 후 전 문항에서 한국어·영어·싱가포르 중국어 그림판서와 지필드 유사문제를 연다. 정사각형의 크기·방향, 공배수, 자릿수와 나머지, 같은 양의 막대 그림, 직각삼각형 넓이, 시계의 정정 시각, 각의 이등분선, 수의 범위와 올림을 다룬다.
+- 원본 그림 위에 16번의 기울어진 두 정사각형, 21번의 가운데 정사각형, 23번의 색칠한 두 삼각형을 표시했다. 22번은 정오부터 오후 11시까지의 정정본 쪽을 사용한다. 25번은 각 열에서 올라가는 수로 후보를 줄인다. 추가 유사문제는 독립 연산·경우 열거·정확 분수 좌표로 검산했다.
+- 실제 2023년 보호 시험지와 검증팩으로 25문항의 세 언어, 77개 표시 단계, 유사문제 채점을 확인했다. 로컬 회귀 91건 통과. 기존 2019 보호 파일이 필요한 검사 7건은 미실행이다. 외장 `sasmo-grade6-source-review-20261212`의 `sasmo-2023-complete-regression.log`, `sasmo-2023-last-ten-math.log`와 화면 캡처에 근거를 보관한다.
+- Pages 실행 `48918702365`에서 `ae69863ef`를 배포했다. 공개 HTML·CSS·JS 및 손글씨 글꼴 여섯 파일의 SHA-256이 일치했다. 공개 화면에서 실제 2020·2023년 시험지의 채점과 두 회차의 전 문항 판서·유사문제 관련 검사 8건을 통과했다. 외장 `sasmo-2023-complete-live-hashes.log`와 `sasmo-2023-complete-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48918702365)
+- 다음 회차 준비로 SIMCC 2019·2020 합본에서 2019년 25문항의 시험지 쪽과 공식 풀이 쪽을 맞췄다. 19번은 월과 일수를 잇는 출제 의도를 기록했고, 24번은 자릿수 전수 계산으로 공식 최종 답을 확인했다. 기존 보호 자료와 판본이 달라 채점팩에 연결하기 전에 지문·도형·정답의 대조가 필요하다. 외장 `sasmo-2019-simcc-page-crosswalk.md`에 근거를 보관한다. [SIMCC 합본](https://simcc.org/wp-content/uploads/2025/03/2019-SASMO-G6.pdf)
+
+### 2026-12-12 · SASMO 2023 Grade 6 그림판서 1~15번
+
+- 7~15번을 그림판서 목록과 문항별 복습에 추가했다. 세 언어로 풀이 28단계와 유사문제를 제공한다. 7번의 회전축과 회전 뒤 모양, 9번의 두 달 저축액, 12·13번의 대각선 및 모서리 중복, 14번의 겹분수와 15번의 요일을 원본에서 단계별로 표시한다.
+- 실제 보호 시험지·검증팩으로 1~15번의 표시 범위와 인쇄 정답 대조 문구를 확인했다. 7번은 네 보기를 320px에서 한 줄로, 9번은 22/70을 11/35와 같은 답으로, 14번은 MathML 분수 네 개, 15번은 요일 보기와 오답 입력을 검수했다. 2020년 기존 25문항을 포함해 로컬 회귀 91건 통과. 2019년 보호 파일이 필요한 7건은 미실행이다.
+- 외장 `sasmo-grade6-source-review-20261212`에 `sasmo-2023-first-fifteen-regression.log`와 화면 캡처를 보관한다. 16~25번의 원본 풀이 근거와 창작 유사문제 방향은 외장 `sasmo-2023-q16-q25-plan.md`에 있다.
+
+- Pages 실행 `48918106461`에서 `9ed6655e4`를 배포했다. 공개 파일과 글꼴 6개가 커밋과 일치했고 공개 회귀 8건이 통과했다. 외장 `sasmo-2023-first-fifteen-live-hashes.log`와 `sasmo-2023-first-fifteen-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48918106461)
+
+### 2026-12-12 · SASMO 2023 Grade 6 그림판서 1~6번
+
+- 실제 시험지와 검증팩을 불러와 채점하면 1~6번을 그림판서 목록과 문항별 복습 목록 모두에서 열 수 있다. 한국어·영어·싱가포르 중국어 풀이가 원본의 표시와 함께 전환된다. 각 문항마다 같은 개념의 지필드 유사문제를 채점한다.
+- 곱셈의 가운데 수를 기준으로 계산하기, 분수와 백분율을 차례로 적용하기, 평균의 성질, 시간을 초로 환산하기, 수 배열 규칙, 연속한 수의 가운데와 홀수를 다룬다. 말레이시아판 인쇄 정답표와 독립 검산을 따르며, 2023년 판서 화면의 세 언어에 지필드 풀이와 확인 근거를 표시한다. 공식 상세 해설은 등록 전 접근을 확인하지 못했다.
+- 로컬 회귀 91건이 통과했다. 2019년 보호 파일이 필요한 7건은 미실행이다. 2023년 18단계의 표시가 원본 범위에 있고 세 언어에서 풀이와 유사문제 답을 유지하는 것을 확인했다. 외장 `sasmo-grade6-source-review-20261212`에 `sasmo-2023-first-six-regression.log`와 화면 캡처를 보관했다.
+- `86e488784`의 SASMO 변경은 그 뒤 커밋 `71c0a2aff`의 Pages 실행 `48917310810`에 포함되어 배포됐다. 먼저 시작한 `48917273909`는 최신 main 실행과 교체됐다. 공개 HTML·CSS·JS와 글꼴 여섯 파일의 SHA-256이 일치했고, 2020·2023년 실제 자료로 공개 검사 8건을 통과했다. 외장 로그는 `sasmo-2023-first-six-live.log`와 `sasmo-2023-first-six-live-hashes.log`다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48917310810)
+- 7~15번의 세 언어 판서와 유사문제를 작성하고 로컬 응답에만 연결해 실제 보호 자료로 28단계의 표시 위치와 유사문제 채점을 검수했다. 7번은 예시 입체와 새 도형을 쌓기나무 좌표로 재현하여 오른쪽 아래 방향의 축을 중심으로 90° 돌렸을 때 E와 일치함을 확인했다. 외장 `sasmo-2023-q07-q15-plan.md`, `sasmo-2023-q07-isometric-model.png`, `sasmo-2023-q07-q15-draft-browser.log`에 근거와 적용할 초안 위치를 남겼다. 현재 공개 범위는 1~6번이고 7~15번 적용과 16~25번 판서가 남았다.
+
+### 2026-12-12 · SASMO 2020 Grade 6 그림판서 25문항
+
+- 9·10·11·15·19·20·21·24·25번을 추가해 2020 Grade 6 실제 시험의 채점 결과에서 25문항 모두 그림판서와 유사문제를 열 수 있다. 판서·유사문제는 한국어·영어·싱가포르 중국어다. 원본 그림과 지문은 학생이 불러온 시험지에서 필요한 부분을 가져오고, 정답은 검증된 채점팩으로 확인한다.
+- 9번은 위에서 본 모양을 시계 숫자에 맞춰 바늘과 작은 원을 비교한다. 10·19번은 비를 같은 단위로 맞춘다. 11·15번은 시침과 분침의 이동 거리와 각을 나누어 계산한다. 20번은 쪽번호의 자릿수, 21번은 남은 초의 높이, 24번은 자릿수와 올림, 25번은 원에서 읽은 수의 자릿값을 순서대로 표시한다.
+- 원본과 공식 풀이 아홉 문항을 대조했다. 새 유사문제의 값은 경우 열거, 독립 계산과 도형으로 확인했다. 25문항의 세 언어 데이터와 표시가 있는 풀이 80단계를 검사했다. 로컬 회귀 90건 통과. 이전 2019 보호 자료가 필요한 7건은 미실행이다. 외장 `sasmo-grade6-source-review-20261212`에 `sasmo-2020-board-complete-content-audit.log`, `sasmo-2020-board-complete-regression-final.log`, `sasmo-2020-complete-*.png`를 보관했다.
+- Pages 실행 `48916355620`에서 `9d8718059`를 배포했다. 공개 파일 및 손글씨 글꼴 다섯 개의 SHA-256이 배포 커밋과 일치했다. 공개 화면의 2020·2023 실제 시험지 채점과 2020 그림판서·유사문제 검사 7건이 통과했다. 외장 `sasmo-2020-board-complete-live.log`와 `sasmo-2020-board-complete-live-hashes.log`가 검수 근거다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48916355620)
+- 2023년 1~6번의 세 언어 지필드 판서 초안을 작성했다. 말레이시아판 원본과 인쇄 답으로 검산했고, 로컬 응답에만 초안을 연결하여 실제 시험지와 채점팩으로 표시 18단계 및 세 언어의 유사문제 채점을 확인했다. 정식 화면 반영은 남았다. SIMCC 과정은 Aside에서 등록 전 퀴즈 접근이 제한됨을 확인했다. 외장 `sasmo-2023-first-six-lessons.jsfrag`, `sasmo-2023-first-six-plan.md`, `sasmo-2023-first-six-draft-browser.log`에 초안과 검수가 있다. [SIMCC 2023 Grade 6 과정](https://sasmo.simcc.org/courses/sasmo-2023-grade-6/)
+- 2023년 나머지 풀이 방향은 외장 `sasmo-2023-q07-q15-plan.md`와 `sasmo-2023-q16-q25-plan.md`에 있다. 7번의 쌓기나무 회전은 3차원 축을 더 검토한다. 16번의 기울어진 정사각형을 포함한 분류는 정확 분수 교점으로 독립 확인했다.
+
+### 2026-12-12 · SASMO 2020 그림판서 16문항
+
+- Grade 6 실제 시험의 채점 결과에 4·5·6·7·13·17·23번을 추가했다. 한국어·영어·싱가포르 중국어로 그림 표시와 설명이 단계에 맞춰 바뀐다. 원본 시험지는 학생이 불러온 PDF에서 그린다. 원본 정답은 확인된 채점팩에서 읽는다.
+- 4번은 반원의 지름과 반지름을 나누어 표시하고 네 반원을 원 두 개로 묶는다. 5번은 넓이로 가능한 개수를 구한 뒤 바닥에 타일 열 장을 실제 배치한다. 6번은 막대의 높이와 전체를 백분율로 바꾸고, 7번은 각 작업량을 한 시간 기준으로 통일한다.
+- 13번은 색칠 영역의 경계를 따라 두 둘레를 비교한다. 17번은 각각의 삼각형 윤곽을 여섯 단계로 표시하면서 작은 영역 1·2·3·4·5·7개를 포함하는 경우를 표에 쌓는다. 23번은 수선의 발 E와 직각을 표시하고 닮은 삼각형에서 넓이를 구한다. 정확 분수 교점과 선분 검사로 17번의 42개를 독립 검산했다.
+- 유사문제 일곱 개를 같은 화면에서 채점한다. 세 언어를 바꿔도 문항·단계와 써 둔 답이 유지된다. 넓은 화면에는 원래 판서와 유사문제를 나란히 두고, 세로 휴대폰에서는 유사문제를 먼저 보게 배치했다. 가로 휴대폰에서는 17번 그림 옆에 표를 두었다. 외장 `sasmo-grade6-source-review-20261212`의 화면 캡처와 `sasmo-2020-q04-q07-draft-math.log`, `sasmo-2020-q13-q23-draft-math.log`, `sasmo-2020-q17-triangle-audit.log`가 검수 근거다.
+- 원본 2020·2023년 시험지 채점과 판서·학습계획을 포함한 로컬 회귀 89건이 통과했다. 기존 2019년 보호 파일이 필요한 7건은 미실행이다. 화면을 돌린 뒤 현재 문항 버튼을 가리지 않는지 추가 확인한 최종 판서 검사 4건도 통과했다. 외장 로그는 `sasmo-2020-board-sixteen-regression-final.log`과 `sasmo-2020-board-sixteen-layout-final.log`다.
+- Pages 실행 `48915210754`에서 `04e8db849`를 배포했다. 공개 HTML·CSS·JS와 손글씨 글꼴 다섯 파일의 SHA-256이 커밋과 일치한다. 공개 화면에서 2020·2023년 실제 시험지 채점·회차 기록, 2020년 16문항의 판서·유사문제 검사 6건이 모두 통과했다. 외장 로그는 `sasmo-2020-board-sixteen-live.log`와 `sasmo-2020-board-sixteen-live-hashes.log`다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48915210754)
+- 남은 9·10·11·15·19·20·21·24·25번의 문제와 공식 풀이를 대조했다. 9번 유사문제의 도형 초안과 보기별 차이를 검산했고 10·11번의 세 언어 단계 초안과 위치 표시를 작성했다. 외장 `sasmo-2020-q09-practice.jsfrag`와 `sasmo-2020-q10-q11-lessons.jsfrag`를 이어서 적용한다. 나머지 8문항의 창작 유사문제 계산을 대조했다. 외장 `sasmo-2020-last-nine-plan.md`와 `sasmo-2020-last-nine-math.log`에 다음 제작 범위를 남겼다.
+
+### 2026-12-12 · SASMO 2020 그림판서 9문항
+
+- Grade 6의 기존 16·18번에 1·2·3·8·12·14·22번을 더했다. 학생은 실제 시험 결과에서 아홉 문항의 판서와 창작 유사문제를 연다. 한국어·영어·싱가포르 중국어 설명을 제공한다.
+- 2번은 이웃한 항의 차에 화살표를 그리며 주어진 규칙이 이어질 때의 값을 계산한다. 14번은 학교와 학년을 열로 나누고 두 조건에 맞는 행을 마지막 단계에 표시한다. 22번은 현재 표와 새 표를 구별하고, 동률과 단독 승리를 표로 비교한다. 유사문제에는 선택형 응답도 추가했다.
+- 1번은 분배법칙, 3번은 연속한 세 수를 만든 뒤 묶음 추가, 8번은 5와 9의 배수, 12번은 공통인수와 끝자리 0을 다룬다. 원본 답안과 창작 문제를 직접 계산과 경우 열거로 검산했다. 원본 PDF와 채점팩은 보호 자료를 그대로 쓴다.
+- 14번처럼 지문이 긴 문제는 처음에 전체 문제를 보여 주고 단계별로 해당 조건이나 물음이 있는 부분을 확대한다. 320×740 세로와 740×360 가로에서 표와 정답, 문항 이동을 확인했다. Chrome 회귀 88건 통과. 2019 보호 자료가 필요한 7건은 미실행이다.
+- Pages 실행 `48913191029`에서 `0627ed7c5`를 배포했다. 공개 파일과 손글씨 글꼴 5개가 커밋과 일치했다. 공개 화면에서 2020·2023 채점과 2020년 아홉 문항의 판서·유사문제 검사 5건을 통과했다. 가로 전환 직후 검사 타이밍을 고쳐 화면이 자리 잡은 뒤 현재 문항 버튼의 위치를 확인하도록 했다. 같은 공개 주소에서 가로 전환 검사를 세 번 더 통과했다. 외장 `sasmo-2020-board-nine-live-final.log`와 `sasmo-2020-board-nine-live-rotation.log`에 근거가 있다. 이 기록과 검사 수정에는 공개 화면 변경이 없다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48913191029)
+- 외장 `sasmo-grade6-source-review-20261212`에 `sasmo-2020-board-nine-regression.log`, `sasmo-2020-board-nine-arithmetic.log`와 화면 캡처를 남겼다. 2020년 나머지 16문항과 다른 회차 판서는 계속 제작한다.
+- 다음 4~7번의 세 언어 판서 초안과 창작 유사문제 네 개를 외장 `sasmo-2020-q04-q07-board-draft.md`에 작성했다. 반원의 넓이, 타일의 실제 좌표와 넓이 상한, 막대의 높이, 작업량을 각각 검산했다. 13·17·23번은 `sasmo-2020-q13-q17-q23-geometry-notes.md`에 도형 근거를 정리했다. 17번의 42개 삼각형 경로와 정확 분수로 별도 셈한 결과를 `sasmo-2020-q17-triangle-paths.private.json`, `sasmo-2020-q17-triangle-audit.log`에 남겼다.
+
+### 2026-12-12 · SASMO 2020 16·18번 그림판서
+
+- 채점 결과의 「그림판서」에서 16·18번을 연다. 검증된 시험지 PDF의 9·10쪽에서 해당 문항만 이 기기에서 그린다. 원본의 짝짓기 또는 소거 표시와 손글씨 식, 옆 설명이 이전·다음 단계에 맞춰 함께 바뀐다. 첫 화면은 힌트이며 정답은 마지막 단계에서 채점팩의 값을 읽어 표시한다.
+- 16번은 곱셈을 짝지어 일의 자리를 구하고, 18번은 분수의 차를 만들어 가운데 항을 지운다. 한국어·영어·싱가포르 중국어 전환 시 문항, 단계, 연습 입력을 유지한다. 지필드 창작 유사문제는 같은 창에서 채점한다. 18번의 입력은 분자·분모를 따로 받고, 동치분수를 인정한다. 유사문제 결과는 최초 응시 이력에 합산하지 않는다. 판서·채점에 외부 질문 API를 사용하지 않는다.
+- 지필드 LEVEL UP 그림판서 제작 기술서와 프런트엔드 디자인·교수설계를 적용하고 기존 지필드 손글씨 글꼴을 재사용했다. 브라우저에서 실제 PDF의 잉크와 수식 표시를 대조했다. 320×740 세로, 740×360 가로, 1280×800 데스크톱에서 검수했다. 가로 화면의 마지막 식 잘림을 수정했다. 2020·2023 실물 채점과 학습계획을 포함한 회귀 86건 통과. 기존 2019 보호 자료를 요구하는 7건은 미실행이다.
+- Pages 실행 `48911672917`에서 `bbefb4f56`을 배포했다. 공개 파일과 손글씨 글꼴 7개가 커밋과 일치했다. 2020·2023년 시험지 채점과 새 판서의 문제 크롭·단계 전환·언어 변경·유사문제 채점까지 공개 검사 3건을 통과했다. 외장 `sasmo-2020-board-live-hashes.log` 및 `sasmo-2020-board-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48911672917)
+- 검수는 외장 `sasmo-grade6-source-review-20261212`의 `sasmo-2020-board-*.png`, `sasmo-2020-board-regression.log`에 있다. 2020년 나머지 23문항과 다른 회차의 그림판서·유사문제가 남았다. 22번 동률·승리의 표와 2번 수열의 차, 14번 학교·학년 조건의 세 언어 초안과 창작 유사문제 세 개를 같은 외장 폴더의 `sasmo-2020-q22-board-draft.md`, `sasmo-2020-q02-q14-board-draft.md`에 작성했다. 남은 표 전체 배분과 선택 조건을 열거해 답을 검산했다. 이 세 문항을 실제 화면에 연결하는 작업이 남았다.
+
+### 2026-12-12 · SASMO 2020 Grade 6과 세 회차 점수
+
+- 2020 Grade 6 시험지와 채점팩을 불러와 Section A 15문항과 Section B 10문항을 채점한다. 결과는 기본 15점 포함 85점 기준이다. 회차별 결과에서 시험지 해당 쪽과 공식 해설을 열 수 있다. [SIMCC 2020 공식 자료](https://simcc.org/wp-content/uploads/2025/03/2020-SASMO-G6.pdf) · [2019·2020 합본의 만점 기준 5쪽](https://simcc.org/wp-content/uploads/2025/03/2019-SASMO-G6.pdf#page=5)
+- PDF 스킬로 단독판과 합본의 공식 답 25개를 대조했다. 학생용 PDF 13쪽은 A4이며 140dpi 렌더링이 단독판의 문제지 13쪽과 모두 일치했다. 외장 `sasmo-grade6-source-review-20261212`에 학생용 `SASMO_2020_G6_시험지.pdf`, `SASMO_2020_G6_채점팩.json`, 자료 대조 스크립트와 렌더링 결과를 보관한다. 공개 코드에는 공식 연결, 파일 확인값, 배점과 문항 분류를 담았다.
+- 2019·2020·2023의 비교에는 기본점수 전 원점수를 사용한다. 세 회차 첫 응시를 모으면 다음 시험의 점수 범위를 85점 기준으로 표시한다. 다시 응시한 점수는 최초 기록을 덮어쓰지 않는다. 영역 분류는 검수 중이며 공식 수상 경계는 추가하지 않았다.
+- 로컬 회귀 82건 통과, 기존 2019 보호 파일 의존 6건은 미실행. 320px에서 2020·2023 실제 파일의 회차 불일치 거부, 2020 혼합 답안 78점과 만점 85점, 25개 해설 쪽과 25번 시험지 위치, 학습계획의 최초 점수 및 세 회차 범위를 확인했다. 2019 점수 이력 입력은 시험 환경에서 답안 없는 검증 픽스처로 구성했다. 외장 검수는 `sasmo-2020-regression.log`에 있다.
+- 14번은 학년과 학교 조건의 모든 배치를 열거해 공식 정답이 유일함을 확인했다. 2번은 제곱수 차이를 쓰는 출제 의도를 따르며 유한한 항으로 다음 수를 유일하게 정할 수는 없다. 22번 공식 풀이는 남은 표 중 추가 득표수가 아닌 개표가 끝났을 때의 총득표수를 계산한다. 두 문항은 영역 진단 승인 때 개별 검토한다. 외장 `sasmo-2020-source-boundaries.log`에 검산을 기록했다.
+- Pages 실행 `48908735697`에서 `6b83e08d9`를 배포했다. 공개 파일 9개가 커밋과 일치했고 실제 2020·2023 보호 파일로 320px 공개 검사 2건을 통과했다. 외장 `sasmo-2020-live-hashes.log`와 `sasmo-2020-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48908735697)
+- 홈의 세 언어 SASMO 카드를 6학년 기출 선택으로 바꾸고 2019·2020·2023 채점을 안내한다. 공개된 Grade 7 유리수·비례 관계 워크북과 검수 중인 정식 진단의 안내도 바로잡았다. 로컬 홈 검사 9건이 통과했다. Pages 실행 `48910142322`에서 홈 커밋 `c3becacda`의 파일 4개가 일치했고, 공개 320px의 세 언어 홈에서 2019·2020·2023 회차 버튼까지 확인했다. 외장 `sasmo-2020-home-regression.log`와 `sasmo-2020-home-live.log`에 있다. [홈 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48910142322)
+- 다른 회차 채점, SASMO의 지필드 그림판서 및 유사문제, 공식 성적 분포와 영역 검수는 남았다.
+- 2020년 16번과 18번의 3단계 판서, 원본 수식 위치, 세 언어의 설명과 창작 유사문제 두 개를 외장 `sasmo-2020-q16-q18-board-draft.md`에 작성했다. 원문은 공식 풀이와 별도 정수 계산·유리수 합으로 대조했고 창작 문제도 검산했다. 외장 `sasmo-2020-q16-q18-draft-math.log`에 결과가 있다. 기존 「나머지와 합동식」과 「부분분수와 소거되는 합」을 연결할 수 있다. 실제 판서 렌더링과 질문 도우미 연결은 남았다.
+
+### 2026-12-12 · SASMO 2023 Grade 6 채점
+
+- 2019·2023 회차를 선택해 해당 시험지 PDF와 채점팩을 브라우저에서 대조한다. 2023년은 Section A의 +2/−1/0과 Section B의 +4/0/0에 기본 15점을 더해 85점 기준의 연습 점수를 보여 준다. 단답형 풀이 검토는 따로 표시한다. 기존 2019년의 화면과 저장 값은 70점 기준을 유지한다. 두 회차의 비교용 원점수는 기본점수 전 70점 기준이다. [2023 대회 안내 6쪽](https://olympiadindia.in/wp-content/uploads/2022/12/SASMO-2023-InfoPack.pdf#page=6)
+- Drive에서 확보한 말레이시아 응시용 18쪽 판의 인쇄 정답표 25칸을 Apple Vision과 눈으로 대조했다. 24번은 OCR 불일치를 전수 계산으로 확인했고, 22번은 정정된 정오~밤 11시를 시곗바늘 상대 운동으로 검산했다. 학생용 PDF에는 원본 답안표 17쪽을 제외하고 22번 정정 안내를 담았다. A4의 17쪽을 140dpi로 다시 렌더링해 대응 원본 쪽과 픽셀이 일치했다. [SIMCC 2023 Grade 6 과정](https://sasmo.simcc.org/courses/sasmo-2023-grade-6/)
+- 보호 파일은 외장 `sasmo-grade6-source-review-20261212`의 `SASMO_2023_G6_시험지.pdf`와 `SASMO_2023_G6_채점팩.json`이다. 공개 파일에는 형식·개념 분류·해시와 로컬 검증 코드만 넣었다. 회차별 최초 결과의 점수와 영역 합계는 저장하지만 정답과 학생 답은 저장하지 않는다. 2023년 결과에서 시험지 쪽과 22번 정정을 바로 열 수 있으며 학습계획의 복귀 주소도 해당 회차를 유지한다.
+- 영역 분류는 검토 중이라 강점·약점 자동 처방에는 쓰지 않는다. 2023년 공식 상세 해설·판서·유사문제와 다른 회차 확대는 남았다. 2022 재게시본과 2024 시험지는 외장 확인 자료에 보관한다.
+- Pages `48907611843`에서 `e2fd4317e`를 배포했으며 공개 파일 10개의 SHA-256이 일치했다. 공개 320px 화면에서 보호 파일의 직접 불러오기, 다른 회차 파일 거부, 0점·85점, 2019·2023 두 회차 누적, 최초 기록 보존, 22번 정정 쪽 열기와 학습계획 복귀를 확인했다. 로컬 회귀 68건, 공개 검사 2건 통과. 원본 2019 보호 파일과 로컬 스튜디오 자산을 요구하는 7건은 이번 검사에서 실행하지 않았다. 외장 `sasmo-2023-regression-final.log`, `sasmo-2023-targeted-ui.log`, `sasmo-2023-live.log`에 근거를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48907611843)
+- SIMCC의 2020 Grade 6 단독 자료는 25쪽이며 문제 25개와 공식 풀이·답안 25개를 번호별로 맞췄다. 외장에 `SASMO_2020_G6_SIMCC.pdf`와 문항별 개념 검토 목록을 보관했다. SIMCC의 2019·2020 합본 58쪽도 확보했다. 공개 공식 성적 목록의 2023 G6 Drive 링크에서 집계 원표는 회수하지 못해 백분위나 수상 점수 경계를 추가하지 않았다. [2020 공식 자료](https://simcc.org/wp-content/uploads/2025/03/2020-SASMO-G6.pdf) · [2019·2020 공식 합본](https://simcc.org/wp-content/uploads/2025/03/2019-SASMO-G6.pdf) · [SIMCC 성적 목록](https://sasmo.simcc.org/sasmo-past-year-results/)
+
+### 2026-12-12 · Math Kangaroo 2025 Grade 5–6 문항별 복습
+
+- 미국 개인전 공식 영어 시험지 네 쪽의 문항과 그림을 대조했다. 2025년 Grade 5와 6의 시험지 버튼은 주최 측의 공개 PDF를 바로 연다. 채점 후 오답·미응답에는 문항별 지필드 개념, 풀이를 시작하는 실마리, 원래 시험지의 해당 쪽, 지필드 창작 유사문제와 풀이를 붙였다. 한국어·영어·싱가포르 중국어 전환 시 열린 문항과 유사문제의 답 확인 상태가 유지된다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades56corrected031725-1.pdf)
+- 회차 결과에 영역과 개념별 정오답·미응답 수를 저장한다. 기출 답안이나 유사문제에 입력한 답은 저장하지 않는다. 출제자의 원문과 시험지 그림은 온라인에 복사하지 않고 공식 PDF로 연결한다. 주최 측의 완전한 정식 풀이 원고는 별도 자료로 연결했으며, 그 원고와 풀이 단계별 대조 및 기출 위 판서는 남아 있다. [공식 해설](https://mathkangaroo.oasis-lms.com/Listing/2025-Solutions-Grades-5-6-23082)
+- 교수설계·PDF·UX Writing 스킬을 적용했다. 창작 유사문제 30개를 별도로 검산했다. 외장 `kangaroo-official-keys-20261212/g56-practice-local.log`에서 실제 정답표로 채점한 뒤 320px에서 세 언어·30문항의 입력과 채점, 복습 카드의 원본 쪽, 누적 개념 기록을 확인했다. 같은 학년의 다른 연도와 같은 연도의 다른 학년군에는 이 문항을 표시하지 않는다.
+- Pages 실행 `48905999514`에서 `fd6ff4987`을 배포했다. 공개 파일 다섯 개의 SHA-256이 커밋과 일치했다. 실제 공식 정답표로 채점한 뒤 공개 320px 화면에서 30문항의 세 언어 복습 90경로를 확인했다. 회귀 검사 85건과 마지막 집중 검사 3건이 통과했다. 외장 `kangaroo-official-keys-20261212/g56-practice-live.log` 및 `g56-practice-regression-final.log`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48905999514)
+- 다음 SASMO 작업용으로 Drive의 Grade 6 PDF 네 개를 외장 비공개 `sasmo-grade6-source-review-20261212`에 내려받아 바이트 크기와 SHA-256을 확인했다. 2023은 18쪽이며 Apple Vision으로 17쪽의 25문항 답안표와 마지막 쪽의 22번 정정 안내를 확인했다. 2022 문제지·답안표 두 파일은 중국어 사이트에서 인쇄한 재게시본이다. 2024는 15쪽 시험지이며 이 파일에서 별도 정답표를 발견하지 못했다. 2023년 22번 정정을 원문 그림과 대조한 뒤 기존 2019 시험의 보호 채점 흐름을 확대한다. 자료와 답안표는 공개 저장소에 넣지 않았다.
+
+### 2026-12-12 · Math Kangaroo 공식 정답표 PDF 자동채점
+
+- 2019–2026 미국 Math Kangaroo 개인전 공식 정답표 PDF 8개와 40개 학년군·연도 조합을 연결했다. 시험지 선택 뒤 A–E 답을 입력하고 해당 연도의 정답표 PDF를 불러오면 이 브라우저에서 채점한다. Grade 3–4는 24문항·96점, Grade 5–12는 30문항·120점이다. 오답과 미응답은 0점이며 정답은 문항별 3·4·5점이다. 수동 채점도 선택할 수 있다. [공식 정답표 예시](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [채점 기준](https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/)
+- 주최 측 PDF 응답은 지필드에서 직접 읽을 수 있는 교차 출처 헤더를 제공하지 않는다. 연결된 공식 PDF를 내려받아 불러오도록 했다. 확인된 공식 파일의 연도를 SHA-256으로 대조하고 기존 PDF.js를 사용한다. 공개 파일에는 정답표 URL과 파일 확인값만 넣었다. PDF와 문항별 답은 전송·저장하지 않으며, 회차 기록에 총점·정오답 수와 영역·오답 이유 합계만 저장한다.
+- PDFKit 독립 추출과 PDF.js를 대조해 정답 1,152칸을 확인했다. 2023년 표의 번호 열에 겹친 선택 가능 문자는 렌더링과 셀 위치로 대조했다. 320px의 실제 40회차, 세 언어, 정답·오답·미응답 배점, 회차 저장과 재접속, 잘못된 연도와 손상 PDF 거부를 검수했다. 회귀 111건과 최종 집중 검사 6건을 통과했다. 검수는 외장 `kangaroo-official-keys-20261212/real-rounds-local.log`, `regression.log`, `targeted-final.log`에 있다.
+- Pages 실행 `48904310163`에서 `af63d8491`을 배포했다. 공개 파일 네 개의 SHA-256이 커밋과 일치했다. 공개 페이지에서 공식 PDF 정답 1,152칸, 320px의 40개 조합의 배점·회차 저장, 잘못된 연도·손상 PDF 거부를 다시 확인했다. Aside에서 이전 화면이 캐시에 남아 있었고, 새로 연 주소에서 싱가포르 중국어의 답안 입력, PDF 불러오기 및 수동 표시 버튼을 확인했다. 외장 `kangaroo-official-keys-20261212/real-rounds-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48904310163)
+- 남은 범위는 Math Kangaroo 문항별 개념 태그·판서·유사문제, SASMO 보호 자료에 대한 같은 방식의 회차별 채점 확대, AMC·AIME 공개 권리와 원자료 보완, Grade 7 진단의 독립 교사 승인과 학생 시범 운영이다. 다른 저작물과 원본 시험지는 주최 측 연결을 따른다.
+
+### 2026-12-12 · 공개 검수와 최신 Math Kangaroo 상품 주소
+
+- Pages `48902177403`에서 19개 전국 순위표를 배포했다. 변경 공개 파일 다섯 개가 커밋과 일치한다. 111건 회귀 검사와 공개 결과 일곱 사례를 검수했다. 동일 75점도 2024·2025 Grade 7·8마다 공식 백분위가 다르고, 미등재 점수·불일치가 있는 2025 Grade 10·자료 미확보 2026은 자동 비교에서 제외된다. 외장 `other-contest-full-final-20261212.log`, `kangaroo-ranking-seven-cases-live-20261212.log`에 있다. [순위표 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902177403)
+- 2026 Grade 11–12 해설의 주최 측 목록 단축 주소는 상품 목록으로 이동했다. 주최 측 상품 검색에서 해당 해설의 개별 상세 주소를 찾아 실제 표제를 확인했다. Grade 3–12의 2025·2026 시험지와 해설 20개를 각각의 개별 상품 주소로 연결했다. [2026 Grade 11–12 실제 해설 상품](https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ukYYLmKQ0jHjmSAQCAiReg%3d%3d)
+- 마지막 Pages 실행 `48902812718`에서 최신 주소를 배포했다. 공개 화면에서 2025·2026년의 시험지·해설 주소 20개와 2026 Grade 11–12 싱가포르 중국어 진입을 대조했다. 전체 2019–2026년의 주최 측 상품 80개는 연도·학년군·시험지 또는 해설 종류가 실제 상세 화면 표제와 일치했다. 이 검수는 상품 진입과 점수 기록까지이며, 등록 후 원고와 답안의 문항별 대조는 다음 범위다. 외장 `kangaroo-publisher-product-destinations-20261212.log`에 80/80 대조를 남겼다. [최신 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902812718)
+
+
+### 2026-12-12 · Math Kangaroo 전국 점수표 비교
+
+- 2024 Grade 3–12와 2025 Grade 3–9·11–12의 공식 점수별 전국 순위·백분위 19개 학년표에서 1,835행을 대조했다. 같은 연도와 학년의 점수가 원표에 있을 때만 참조값을 표시한다. 2025 Grade 10은 원본 96점·17위의 두 백분위가 일치하지 않아 표 전체를 보류했다. 2023 공개 목록의 가상 응시 순위와 2026 수상자 표를 전국 백분위 기준으로 섞지 않았다. [주최 측 전국 순위 목록](https://mathkangaroo.org/mks/national-and-state-winners/) · [2025 Grade 10 원표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf)
+- Math Kangaroo 진입 화면에 시험지 선택과 채점을 바로 배치했다. 개인 성적표의 백분위를 따로 넣는 칸을 제거했다. 320px에서 세 회차 점수 저장·완료표시, 한국어·영어·싱가포르 중국어, 같은 학년·회차의 공식 표 연결, 2026 미확보 및 2025 Grade 10 보류를 검수했다. 외장 `kangaroo-ranking-browser-20261212.log`, `official-catalogues-20261212/kangaroo-national-rank-intake.md`에 근거를 기록했다.
+- SASMO·Math Kangaroo 기출 연결 배포 `48901571924`에서 33개 공식 SASMO 과정, 기존 88개 SASMO 자료와 2019 Grade 6, 한국어·영어·싱가포르 중국어 메인의 Math Kangaroo 진입, 2026 시험지와 2025 해설 링크를 공개 사이트에서 재확인했다. [기출 연결 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48901571924)
+
+### 2026-12-12 · SASMO 공식 과정과 Math Kangaroo 8개년 기출 기록
+
+- SASMO 2023–2025년 Grade 1–11 공식 과정 33개를 연도별·학년별 자료실에 연결했다. 공식 원고가 등록 뒤 열리는 과정이다. 기존 공개 출처 링크 88개와 2019년 Grade 6 기출 진입을 유지했다. [SIMCC 공식 과정](https://sasmo.simcc.org/courses/)
+- 메인의 Math Kangaroo 카드에서 2019–2026년 회차 선택 화면을 연다. 보딩 Grade 3–12의 다섯 학년군과 8개 연도 조합 40개는 해당 시험지와 해설의 주최 측 목록으로 이어진다. 2023 Grade 7–8 해설은 학년별 공식 목록에 있는 개별 상품 주소로 연결했다. 2026년 자료는 학년별 공식 목록에서 확인했다. 자료별 등록·이용 조건은 주최 측 화면을 따른다. [시험지 목록](https://mathkangaroo.org/mks/practice/pdf-exams/) · [해설 목록](https://mathkangaroo.org/mks/practice/pdf-solutions/) · [Grade 7–8 공식 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- 해설을 보며 표시한 문항을 3·4·5점으로 집계한다. Grade 3–4는 24문항 96점, Grade 5–12는 30문항 120점이다. 모두 표시한 회차만 총점과 완료 점수를 표시하며, 동일 학년의 서로 다른 세 회차부터 최근 기록의 최저·최고 범위가 나온다. 이 기기에 회차와 합계를 저장한다. 개별 답안 자동채점, 판서, 원문 대조, 문항별 유사문제는 남아 있다. Grade 5–6에는 기존 지필드 유형 연습을 연결했다. [Math Kangaroo 채점 기준](https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/)
+- 108건 회귀 검사와 좁은 화면 세 회차 저장 검사를 통과했다. 320px에서 40개 회차의 학년·연도·시험지·해설, 점수 분리·완료표시·재접속, 한국어·영어·싱가포르 중국어 전환을 확인했다. 390px에서 SASMO 11개 학년 필터와 33개 공식 과정, 세 언어 메인 카드 진입을 확인했다. 검수 로그는 외장 `other-contest-release-tests-20261212.log`, `kangaroo-roundtrip-tests-20261212.log`, `other-contest-aside-local-20261212.log`, `other-contest-official-entry-local-20261212.log`에 있다.
+- 다음 진단 근거: Math Kangaroo USA의 2024·2025 Grade 7 공식 점수별 전국 순위·백분위 PDF를 확인했다. 동일 시험지라도 학생 학년은 분리하며 점수표 그대로 대조할 수 있다. 자료에 없는 응시 인원 또는 백분위는 추정하지 않는다. 다음 작업은 연도별 공식 PDF 목록과 수치를 대조한 후 연결하는 것이다. [2024 Grade 7](https://mathkangaroo.org/mks/wp-content/uploads/2024/05/2024_Grade-7_National-Ranking.pdf) · [2025 Grade 7](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-7_National-Ranking.pdf)
+
+### 2026-12-12 · AMC·AIME 최근 60회차 개념 교재 연결 완료
+
+- 「님 게임과 이기는 자리」를 내 공부에 등록했다. 2021년 봄 AMC 10 B 24번·AMC 12 B 22번에서 이 교재를 열 수 있다. 더미 크기의 이진수와 한 줄을 둘로 나눌 때의 게임 값을 세 언어로 설명한다. 창작 연습 8문항과 재확인 4문항의 답은 자리별 홀짝과 승패의 직접 탐색으로 대조했다.
+- 2022 AMC 10 A 17번의 순환마디와 2021년 가을 AMC 12 A 16번의 마지막 연결 직전 빠진 쌍은 경시 교재의 해당 개념 페이지에 바로 연결했다. 2019 AMC 12 A 25번은 높이 발 삼각형의 각, 2022 AMC 12 A 16번은 정수해를 모두 구하는 점화식, 2024 AMC 12 A 24번은 합동인 면으로 이루어진 사면체의 넓이 차시에 연결했다. 다섯 예를 별도로 검산했다.
+- 최근 60회차 1,340문항에는 모두 개념 경로가 있다. 실제 로컬 결과 화면에서 채점 대상 1,339문항의 교재 링크와 출발 회차·문항 번호를 전수 확인했다. 2025 AMC 12 A 25번은 무효 문항이다. `audit-all-recent-contest-report-links-20261212.cjs`와 `contest-all-recent-report-links-20261212-local.log`로 재검수할 수 있다.
+- 마지막 일곱 문항에서 320px 세 언어의 교재 열기·같은 회차 복귀 21경로, 님 게임 연습·재확인 12문항과 내 공부 등록을 확인했다. 회귀 검사 241건을 통과했고 A4 27종 201쪽을 렌더링했다. 세 번째 경시 개념은 새 페이지에 번호를 이어서 표시하고 순환소수 식의 분자는 MathML로 분모 위에 표시한다.
+- 이어서 확인할 기출 경로는 SASMO의 2024·2025 공식 회차별 학년 목록과 Math Kangaroo Grade 5–6의 2025 무료 시험지다. SASMO 본문은 과정 등록 화면에서 접근을 제어한다. Math Kangaroo는 공식 목록에 시험지·정답표·해설을 따로 제공하며 공개 재게시 권한을 별도로 다룬다. [SASMO 2025](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2025/) · [Math Kangaroo Grade 5–6](https://mathkangaroo.org/mks/practice/grades-5-6/) · [Math Kangaroo 시험지 사용 정책](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/Policy-for-Math-Kangaroo-Test-Paper-Use-and-Copyright.pdf)
+- Pages 실행 `48898500796`에서 `cdbe667c3`을 배포했다. 변경 공개 파일 15개의 SHA-256이 일치한다. 공개 결과에서 처음 42회차를 확인한 뒤 HTTP 429 대기 시간을 두고 나머지 18회차를 이어 검사했다. 채점 대상 1,339문항의 교재 링크와 2025 AMC 12 A의 무효 1문항을 확인했다. 마지막 7문항의 세 언어 복귀 21경로와 님 게임의 연습·재확인 12문항도 공개 화면에서 확인했다. 외장 `contest-all-recent-report-links-20261212-live-cooldown.log`, `contest-last-seven-*-20261212-live-cooldown.log`에 검수 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48898500796)
+- Grade 7 `7.NS.A` 공개 모의고사·교재 및 정식 진단의 잠금 관련 검사 57건을 별도로 통과했다. 정식 진단은 독립 교사 검토, 인증 응시와 학생 파일럿을 기다린다.
+- SASMO 공식 과정 8개와 Math Kangaroo 2025 공식 시험지 상품 3개를 확인했다. SASMO는 일곱 학년 필터로 새 주소와 기존 2019 G6 항목을 확인했고, Math Kangaroo는 Grade 5–6·7–8·9–10에서 세 언어로 기출 버튼과 수동 채점을 확인했다. Math Kangaroo 초안에서 320px 채점 입력 칸의 가로 넘침을 바로잡았다. 적용 전 검수본은 외장 `sasmo-official-boarding-links-20261212-candidate.patch`, `kangaroo-official-2025-20261212-candidate.patch`와 `next-contest-official-intake-20261212.md`에 있다. [SIMCC 공식 과정](https://sasmo.simcc.org/courses/) · [Math Kangaroo Grade 7–8](https://mathkangaroo.org/mks/practice/grades-7-8/) · [Math Kangaroo Grade 9–10](https://mathkangaroo.org/mks/practice/grades-9-10/)
+
+### 2026-12-12 · 회전·색칠과 기출별 교과 차시
+
+- 「회전해서 같은 색칠 세기」를 내 공부에 등록했다. 세 언어의 개념 설명 2개, 연습 8문항, 재확인 4문항과 정사각형 그림을 제공한다. 2021년 가을 AMC 10 B 24번과 AMC 12 B 20번을 교재에 연결했다. 창작 문항의 정답 12개를 회전으로 겹치는 배치를 열거해 검산했다.
+- 2021년 가을 AMC 10 B 21번·AMC 12 B 19번은 같은 원 위 정다각형의 교점, 2019 AMC 12 B 11번은 직육면체 모서리의 연장선, 2021년 가을 AMC 10 B 12번은 세 수의 제곱 차, 2021년 봄 AMC 12 A 20번은 포물선의 초점과 준선에 연결했다. 2020 AMC 12 A 9번은 삼각함수의 교점, 2023 AMC 12 A 25번은 복소수의 거듭제곱, 2023 AMC 10 B 16번은 자릿수를 뒤집어 짝짓는 예에 연결했다. 해당 차시와 경시 교재에서 세 언어의 창작 예를 보강했다.
+- 60회차 1,340문항의 직접 교재 연결은 1,333개다. AMC 8은 200/200, AMC 10은 448/450, AMC 12는 445/450, AIME는 240/240이다. 남은 7개는 외장 `contest-concept-links-remaining-20261212-after-rotation.tsv`에 기록했다.
+- 회귀 검사 239건, 320px 세 언어의 같은 기출 회차·문항 복귀 30경로, 새 교재의 12문항 채점·재확인, 내 공부 등록을 확인했다. A4 30종 228쪽을 검수했다. 복소수의 몫은 분자와 분모를 위아래로 표시한다. 외장 `contest-rotation-and-courses-20261212-*`와 `verify-contest-rotation-and-courses-*-20261212.cjs`를 사용했다.
+- Pages 실행 `48897328238`에서 `570e10817`을 배포했다. 공개 파일 16개의 SHA-256이 커밋과 일치한다. 공개 화면에서 세 언어의 회차·문항 복귀 30경로와 회전 교재의 12문항 채점 및 재확인, 내 공부 등록을 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48897328238)
+
+### 2026-12-12 · AMC 8 기출 200문항의 개념 교재 연결
+
+- 「조건에 맞게 거꾸로 계산하기」를 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 2개, 지필드 연습 8문항과 재확인 4문항을 제공한다. 2020 AMC 8 22번은 규칙별로 가능한 입력을 거꾸로 찾는 연습, 2022 AMC 8 11번은 조각 수의 증가로 처음 길이를 구하는 연습으로 연결했다.
+- 최근 60회차 1,340문항 중 1,323개가 개념 교재에 직접 연결된다. AMC 8은 200/200, AMC 10은 444/450, AMC 12는 439/450, AIME는 240/240이다. 남은 17개는 외장 `contest-concept-links-remaining-20261212-after-reversing.tsv`에 기록했다. 다음 후보는 님 게임, 같은 원에 내접하는 정다각형의 교차, 정육면체의 회전과 색칠, 삼각함수 교점, 포물선의 초점과 준선이다. 창작 예와 검산은 `contest-advanced-next-candidates-20261212.md`에 있다.
+- 회귀 검사 238건을 통과했다. 320px에서 세 언어의 오답·미응답과 같은 회차 복귀 6경로, 연습·재확인 12문항과 내 공부 등록을 검수했다. 학생용·교사용 A4 6종 39쪽을 렌더링해 갈래 그림과 여백을 확인했다.
+- 공개 미국 교과의 Pre-Algebra, Algebra 1, Geometry, Algebra 2, Precalculus에서 학생용과 교사용 각각 109차시·218문항의 영어·싱가포르 중국어 본문을 확인했다. 한국어를 포함한 다섯 과정의 삼언어 인쇄 30조합도 첫 네 쪽을 A4로 검수했다. 외장 `curriculum-workbook-text-complete-live-20261212.log`와 `workbook-localization-live-20261212`에 기록했다.
+- 점수별 또는 구간별 응시 인원 자료가 남은 회차는 2026 AMC 10 A·B와 AMC 12 A·B, 2019 AMC 10 A, 2022 AIME I·II, 2020 AIME II, 2019 AIME II다. 최근 60회차 기준 백분위 경계는 전부 28회차, 일부 20회차, 미등록 12회차다.
+- SASMO와 Math Kangaroo 공개 경로 검사 20건을 통과했다. SASMO 비공개 2019 G6 원고·자료로 실행하는 6건은 해당 파일을 이번 검사에 연결하지 않아 검사 범위에서 제외했다. 최신 로그는 외장 `sasmo-kangaroo-current-scope-20261212.log`에 있다.
+
+- Pages 실행 `48895385802`에서 `300c28ca0`을 배포했다. 공개 파일 7개의 SHA-256이 커밋과 일치한다. 공개 320px에서 세 언어의 같은 회차·문항 복귀 6경로와 지필드 교재 12문항 채점 및 재확인, 내 공부 등록을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48895385802)
+- 다음 「회전해서 같은 색칠 세기」는 외장 `contest-rotation-colouring-workbook-20261212.jsfrag`에 세 언어로 작성했다. 정다각형과 정육면체를 회전할 때 그대로인 색칠 수를 평균 내는 원리를 다룬다. 창작 연습 8문항과 재확인 4문항을 회전으로 겹치는 배치를 직접 나열해 검산했다. 세 언어의 320px 채점과 A4 학생용·교사용 6종 39쪽을 확인했다. 2021년 가을 AMC 10 B 24번과 AMC 12 B 20번 연결 및 내 공부 등록이 남았다.
+
+### 2026-12-12 · 부분분수와 대칭 전략
+
+- 「부분분수와 소거되는 합」과 「대칭 전략과 바둑판 색칠」을 내 공부에 등록했다. 교재마다 한국어·영어·싱가포르 중국어의 개념 2개, 지필드 연습 8문항과 재확인 4문항을 제공한다. 유리식을 부분분수로 나누어 합의 양 끝에 남는 항을 찾고, 중점 대칭·바둑판 색칠로 배치의 상한과 하한을 구한다. 수식은 MathML로 표시하고 한 줄에 긴 부분분수 식은 두 줄로 나눈다.
+- 2019 AMC 10 A 24번과 2025 AMC 10 B 15번은 부분분수 교재에 연결했다. 2020 AMC 10 B 16번과 AMC 12 B 14번, 2023 AMC 10 B 10번과 AMC 12 B 5번, 2026 AMC 8 15번은 대칭 전략 교재에 연결했다. 마지막 문항은 면을 맞댄 정육면체의 인접 관계를 색칠해 확인한다. [2020 AMC 10 B 16번](https://live.poshenloh.com/past-contests/amc10/2020B/problem/16) · [2026 AMC 8 15번](https://live.poshenloh.com/past-contests/amc8/2026/problem/15)
+- 2025 AMC 12 A 19번은 세 근과 계수의 관계, 2021년 봄 AMC 10 B 15번은 역수의 거듭제곱 합, 2024 AMC 12 A 13번은 지수식의 두 항을 바꾸는 대칭 예로 연결했다. 각 방법의 지필드 예를 Algebra 2 차시에 세 언어로 보강했다.
+- 60회차 1,340문항 중 1,321개가 개념 교재에 직접 연결된다. AMC 8은 198/200, AMC 10은 444/450, AMC 12는 439/450, AIME는 240/240이다. 남은 19개는 외장 `contest-concept-links-remaining-20261212-after-strategy.tsv`에 기록했다.
+- 회귀 검사 236건을 통과했다. 화면 폭 320px에서 세 언어의 기출 오답·미응답과 교재 복귀 30개 경로, 두 교재의 연습·재확인 24문항, 내 공부 등록을 확인했다. A4 21종 162쪽을 렌더링해 인쇄 여백과 분수·그림을 확인했다. 검수 파일은 외장 `contest-partial-fractions-and-strategy-20261212-*`와 `verify-contest-partial-fractions-and-strategy-*-20261212.cjs`다.
+
+- Pages 실행 `48894345904`에서 `c8966a44f`를 배포했다. 공개 파일 10개의 SHA-256이 커밋과 일치한다. 공개 320px 화면에서 세 언어로 기출 오답·미응답과 교재 복귀 30경로, 두 교재의 연습·재확인 24문항과 내 공부 등록을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48894345904)
+
+### 2026-12-12 · 완전제곱수·완전세제곱수와 제곱근, 그래프의 구간과 누적값
+
+- 「완전제곱수·완전세제곱수와 제곱근」과 「그래프의 구간과 누적값」을 내 공부에 등록했다. 각 교재는 한국어·영어·싱가포르 중국어 개념 2개, 연습 8문항과 재확인 4문항으로 구성했다. 제곱근 교재에는 수의 나선 그림과 MathML 겹제곱근 분수, 그래프 교재에는 시간에 따른 높이와 기준선을 그렸다.
+- 제곱수·제곱근 교재는 2018 AMC 8 25번, 2026 AMC 8 9번, 2021년 봄 AMC 10 B 8번, 2025 AMC 10 A 5번, 2020 AMC 12 B 1번, 2021년 봄 AMC 12 A 2번의 오답에 연결했다. 그래프 교재는 2023 AMC 8 9번과 2025 AMC 8 7번에 연결했다. 범위, 홀수의 합, 겹제곱근과 부호, 시간 구간, 누적 인원을 실제 풀이에 맞춰 문항별로 지정했다.
+- 2024 AMC 10 A 1번, 2024 AMC 12 A 1번, 2023 AMC 12 A 12번은 Algebra 2 「곱의 구조를 찾아 인수분해하기」에 연결했다. 세제곱의 합과 차, 일정한 간격을 가진 세제곱의 차를 더하는 예를 세 언어로 보강했다. 제곱의 합과 정수의 합의 분수도 분자와 분모로 나누어 표시한다.
+- 최근 60회차 1,340문항 중 직접 교재 연결은 1,311개다. AMC 8은 197/200, AMC 10은 439/450, AMC 12는 435/450, AIME는 240/240이다. 남은 29문항은 외장 `contest-concept-links-remaining-20261212-after-powers.tsv`에 있다.
+- 회귀 검사 231건을 통과했다. 320px 세 언어에서 기출과 교재 사이의 복귀 33경로, 새 교재의 연습·재확인 24문항, 내 공부 등록과 겹제곱근·그래프를 검수했다. A4 15종 102쪽을 렌더링해 여백·수식·그래프를 확인했다. 기록은 외장 `contest-powers-and-graphs-20261212-*`과 `verify-contest-powers-and-graphs-routes-20261212.cjs`에 있다.
+
+- Pages 실행 `48892845317`에서 `008d7de66`을 배포했다. 공개 파일 10개의 SHA-256이 커밋과 일치했다. 공개 320px에서 세 언어의 기출 오답·미응답과 교재 복귀 33경로, 두 새 교재의 연습·재확인 24문항, 동치 분수, MathML 겹제곱근과 그래프, 내 공부 등록을 재검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48892845317)
+- 다음 「부분분수와 소거되는 합」과 「대칭 전략과 바둑판 색칠」을 외장에 세 언어로 작성했다. 각 교재는 개념 2개, 창작 연습 8문항과 재확인 4문항으로 구성했다. 분수식·유한합·무한합의 MathML, 두 색으로 칠한 판을 도입했다. 24개 답을 대입, 직접 합산, 그래프의 최대 짝짓기와 닫힌 경로 탐색으로 검산했다. 320px 세 언어 채점과 A4 12종 78쪽을 검수했고, 길었던 세 부분분수 등식은 두 줄로 바꾸어 인쇄 카드 안으로 맞췄다. 외장 파일 이름은 `contest-partial-fractions-*`, `contest-symmetry-strategy-*`다.
+- 다음 연결 후보는 2019 AMC 10 A 24번, 2025 AMC 10 B 15번, 2020 AMC 10 B 16번·AMC 12 B 14번, 2023 AMC 10 B 10번·AMC 12 B 5번, 2026 AMC 8 15번이다. 실제 풀이와 창작 교재의 대응은 각 `*-candidates-20261212.md`에 기록했다. 두 교재의 내 공부 등록과 7문항 연결은 남아 있다.
+
+### 2026-12-12 · 벡터의 합과 내적으로 길이 구하기
+
+- 「벡터의 합과 내적으로 길이 구하기」를 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 2개, 연습 8문항과 재확인 4문항을 제공한다. 이동 벡터와 정삼각형의 수선 그림을 넣고, 이동의 합, 꼭짓각의 이등분선, 외심을 원점으로 둔 수심, 수직 투영과 공간 벡터의 내적을 설명한다.
+- 2020 AIME I 15번, 2023 AIME I 12번, 2026 AIME I 14번과 2021년 가을 AMC 12 A 13번(보관 코드 C), 2024 AMC 12 A 7번·B 23번의 오답에서 이 교재로 연결한다.
+- 2022 AMC 8 20번과 2023 AMC 12 A 23번의 정수 하한과 등호 조건은 최댓값·최솟값 교재에, 2024 AMC 8 14번의 최단 거리는 점화식 교재에, 2021년 가을 AMC 12 B 10번(보관 코드 D)의 현은 Geometry 중심각 차시에 연결했다. 각 교재에 실제 풀이 방법을 설명하는 지필드 예를 세 언어로 보강했다.
+- 최근 60회차 1,340문항 중 직접 교재 연결은 1,300개다. AMC 8은 193/200, AMC 10은 436/450, AMC 12는 431/450, AIME는 240/240이다. 남은 40문항은 외장 `contest-concept-links-remaining-20261212-after-vectors.tsv`에 있다.
+- 회귀 검사 228개를 통과했다. 320px 브라우저에서 세 언어의 오답·미응답 교재 열기와 같은 문항 복귀 30경로, 새 교재 12문항의 연습·재확인 채점, 동치 소수 5.6과 내 공부 등록을 검수했다. 영어·한국어 일부 A4에서 개념 설명 아래가 잘려 문장을 줄이고 인쇄 높이 회귀 검사를 추가했다. 다시 렌더링한 A4 15종 105쪽의 여백과 수식·그림을 확인했다. 외장 `contest-vector-geometry-20261212-*` 및 `verify-contest-vector-geometry-*-20261212.cjs`에 있다.
+- 다음 「완전제곱수·완전세제곱수와 제곱근」은 외장 `contest-perfect-powers-workbook-20261212.jsfrag`에 세 언어로 작성했다. 개념 2개, 연습 8문항·재확인 4문항, 수의 나선 그림과 MathML 겹제곱근 분수가 들어 있다. 12문항의 답을 범위 나열, 나선 생성, 제곱근·방정식 계산으로 검산했고 세 언어 320px 채점과 A4 6종 39쪽을 확인했다. 실제 풀이를 대조한 기출 후보 6개는 `contest-perfect-powers-candidates-20261212.md`에 있다.
+
+- Pages 실행 `48890998929`에서 `d9c2bc515`를 배포했다. 공개 파일 10개의 SHA-256이 커밋과 일치했다. 공개 320px에서 세 언어의 오답·미응답 교재 열기, 같은 회차·문항 복귀 30경로, 벡터 교재 12문항 채점과 내 공부 등록을 재검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48890998929)
+- 「그래프의 구간과 누적값」도 외장에 세 언어 초안을 작성했다. 시간 그래프에서 조건을 만족하는 구간을 찾고 누적 인원으로 특정 범위의 인원을 구한다. 예와 연습 8문항·재확인 4문항의 답을 별도 계산으로 대조했다. 세 언어의 모바일 채점과 A4 6종 39쪽을 검수했다. 파일은 `contest-reading-graph-ranges-workbook-20261212.jsfrag`와 `verify-contest-reading-graph-ranges-draft-20261212.cjs`다. 2023 AMC 8 9번과 2025 AMC 8 7번의 풀이를 `contest-reading-graph-ranges-candidates-20261212.md`에 정리했다. 두 초안의 내 공부 등록과 기출 오답 연결이 남았다.
+
+### 2026-12-12 · 조건부확률과 기댓값
+
+- 「조건부확률과 기댓값」을 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 설명 2개, 연습 8문항과 재확인 4문항을 담았다. 조건을 만족하는 집단을 분모로 쓰고, 사건별 기댓값을 합하거나 처음 결과를 기준으로 기다리는 횟수를 계산한다. 2019 AMC 8 15번, 2021년 가을 AMC 12 B 23번(보관 코드 D), 2025 AMC 12 B 18번의 오답을 교재로 연결했다.
+- 2022 AMC 12 B 12번은 두 주사위의 여사건, 2023 AMC 12 B 16번은 동전 금액의 나머지, 2022 AIME I 3번은 이등변삼각형의 밑변 중점, 2026 AIME II 6번은 원과 포물선의 접점에서 생기는 중근 차시로 연결했다. 네 교재에는 실제 풀이 방법을 가르치는 지필드 창작 예를 세 언어로 보강했다.
+- 개념 교재에 직접 연결된 기출은 60회차 1,340문항 중 1,290개다. AMC 8은 191/200, AMC 10은 436/450, AMC 12는 426/450, AIME는 237/240이다. 나머지 50문항의 회차와 태그는 외장 `contest-concept-links-remaining-20261212-after-expectation.tsv`에 있다.
+- 회귀 검사 225개를 통과했다. 로컬 Chrome 320px에서 세 언어의 오답·미응답 교재 열기와 복귀 21경로, 새 교재 연습과 재확인 12문항의 채점 및 내 공부 등록을 확인했다. A4 18종 126쪽을 렌더링해 문항·수식과 여백을 검사했다. 외장 `contest-conditional-expectation-20261212-*`과 `verify-contest-conditional-expectation-*-20261212.cjs`에서 재검수할 수 있다.
+- 다음 AIME 3문항에는 벡터의 합·내적, 외심에서 본 수심, 정삼각형의 넓이 분해가 필요하다. 외장 `contest-aime-remaining-geometry-20261212.md`에 세 창작 예의 길이와 좌표 검산을 추가했다. 영어 원책자 4회차 11문항 대조, 번역 시험지 60회차의 게시 권한, 공식 인원 분포 9회차, Grade 7 유리수 정식 진단의 독립 승인과 학생 파일럿, SASMO·Math Kangaroo 자료 확대가 남아 있다.
+
+- Pages 실행 `48888126026`에서 `0acda839e`를 배포했다. 공개 파일 11개의 SHA-256이 커밋과 일치했다. 공개 320px에서 세 언어의 오답·미응답 교재 열기와 같은 문항 복귀 21경로, 새 교재 연습·재확인 12문항 채점과 내 공부 등록을 확인했다. 경시 교재 21종의 세 언어·두 용도 A4 조합 126개에서 가로 넘침이 없었다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48888126026)
+- 다음 「벡터의 합과 내적으로 길이 구하기」는 외장 `contest-vector-geometry-workbook-20261212.jsfrag`에 작성했다. 세 언어의 개념 2개, 이동 벡터·정삼각형 수선 그림, 연습 8문항과 재확인 4문항을 담았다. 12개 정답을 성분과 직교 조건으로 독립 검산하고, 320px 채점과 동치 소수, 학생용·교사용 A4 39쪽을 확인했다. 2020 AIME I 15번, 2023 AIME I 12번, 2026 AIME I 14번 연결 및 내 공부 등록이 남았다. AMC 8의 나머지 9문항 풀이 방법은 외장 `contest-amc8-remaining-methods-20261212.md`에 있다.
+- 최근 60회차의 점수별 또는 구간별 인원 자료는 51회차에 있다. 9회차의 인원 분포가 남았고, 공식 백분위 점수 경계는 전부 28회차, 일부 20회차, 미확보 12회차다. Aside에서 본 MAA 성적표 학년도 목록은 2025–26까지다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-12 · 삼각형의 내접원과 넓이
+
+- 「삼각형의 내접원과 넓이」를 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 2개, 연습 8문항과 재확인 4문항을 제공한다. 내심에서 세 변까지의 거리, 접점까지의 길이, 헤론 공식, 내심과 외심 사이 거리의 오일러 관계를 다룬다. 내접원과 넓이를 쓰는 기출 5문항의 결과에 교재 링크를 연결했다.
+- 2025 AMC 8 24번은 코사인으로 수평 거리 구하기에 연결했다. 2026 AMC 10 A 23번과 2022 AMC 12 B 6번은 바닥 함수와 천장 함수 교재에 연결했다. 이 교재에서 연속한 정수에 든 배수의 개수를 세는 이유와 예를 세 언어로 보강했다.
+- 개념 교재에 직접 연결된 기출은 60회차 1,340문항 중 1,283개다. AMC 8은 190/200, AMC 10은 436/450, AMC 12는 422/450, AIME는 235/240이다. 남은 57문항의 회차와 개념 태그는 외장 `contest-concept-links-remaining-20261212-after-incircle.tsv`에 기록했다. 회귀 검사 222건이 통과했다.
+
+- Pages 실행 `48885264044`에서 `6094432f4`를 배포했다. 공개 파일 9개가 커밋과 일치했다. 공개 320px에서 세 언어의 기출 8문항 교재 열기·복귀 24경로와 내접원 교재 12문항의 연습·재확인을 확인했다. 로컬 A4 60쪽에서 내접원 학생용과 교사용, 바닥 함수 교재 세 언어의 예를 대조했다. 외장 `contest-triangle-centres-20261212-*`과 `contest-triangle-centres-linked-floor-pdfs`에 검수가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48885264044)
+- 경시 개념 교재 20종을 세 언어의 학생용·교사용 A4 120개 조합으로 점검하니, 입체도형의 4번이 중국어에서 가로로 10.3px 벗어났다. 인쇄 시 두 문항 열의 폭을 일정하게 유지해 가로 넘침 2건이 0건이 됐다. 해당 학생용·교사용 A4 13쪽을 렌더링해 여백을 대조했다. 단원 교재 화면과 인쇄의 회귀 검사 51건을 통과했다. 검수는 외장 `audit-contest-workbook-a4-width-20261212.cjs`, `contest-workbook-a4-width-20261212-*.log`, `contest-workbook-solid-a4-width-20261212-pdfs`에 있다.
+- 인쇄 열 너비 수정 커밋 `16a6d212e`는 Pages 실행 `48886069398`에서 확인했다. 공개 HTML·CSS가 커밋과 일치하고 입체도형과 내접원 교재의 세 언어·두 용도 12개 조합에서 인쇄 열과 문항 안쪽이 가로로 넘치지 않았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48886069398)
+- 다음 「조건부확률과 기댓값」은 외장 `contest-conditional-expectation-workbook-20261212.jsfrag`에 연습 8문항과 재확인 4문항을 세 언어로 작성했다. 12개 답을 실제 표본과 인접한 쌍의 경우로 검산하고, 세 언어의 320px 채점과 재확인, 학생용·교사용 A4 6종 39쪽을 확인했다. 기출 3문항 연결과 내 공부 등록이 남았다. 후보와 검수는 `contest-conditional-expectation-candidates-20261212.md`, `verify-contest-conditional-expectation-draft-20261212.cjs`에 있다. 직접 교재 연결이 남은 AIME 5문항의 중심 풀이도 `contest-aime-remaining-geometry-20261212.md`에 정리했다.
+
+### 2026-12-12 · 오답별 교재와 원의 방멱
+
+- 경시 결과에서 개념 교재가 연결된 오답과 미응답에 해당 교재 링크를 표시한다. 교재를 새 탭에 열어 원래 회차의 답안과 채점 결과를 보존한다. 교재에 연도·회차·학년·문항 번호와 선택 언어를 전달한다. 두 개념이 섞인 2019 AMC 8에서 11번은 포함배제 교재, 25번은 중복조합 교재로 열렸다. 연결 교재가 없는 15번에는 원본 문항·해설이 표시된다.
+- 「원의 방멱과 근축」을 내 공부에 등록했다. 세 언어로 개념 2개, 연습 8문항·재확인 4문항을 제공한다. 원 안팎에서 현·할선·접선의 길이 관계를 확인하고, 두 원에 대한 방멱이 같은 직선을 구한다. 2019 AIME I 15번, 2021 AIME I 13번, 2023 AIME II 9번을 직접 연결했다.
+- 60회차 1,340문항 중 1,275개가 개념 교재에 직접 연결된다. AMC 8은 189/200, AMC 10은 435/450, AMC 12는 419/450, AIME는 232/240이다. 남은 65문항은 외장 `contest-concept-links-remaining-20261212-after-circle-power.tsv`에 있다. 자동 검사 220건이 통과했다.
+
+- 로컬 320px에서 AIME 3회차의 방멱 교재, AMC 8의 서로 다른 두 교재, AMC 10의 Geometry 지정 차시를 세 언어로 열어 18경로를 확인했다. 원래 결과 탭의 표시가 유지되고 교재의 복귀 주소에 연도·회차·문항 번호가 전달된다. 방멱 교재 학생용·교사용 A4 6종 39쪽도 대조했다. 외장 `contest-circle-power-20261212-*`와 `verify-contest-circle-power-*-20261212.cjs`에 검수 자료가 있다.
+- Pages 실행 `48883974030`에서 `af84b70f5`을 배포했다. 공개 파일 10개가 커밋과 일치했다. 공개 320px에서 세 언어의 오답별 교재 열기·채점·복귀 18경로와 방멱 교재 12문항의 연습·재확인 채점을 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48883974030)
+- 다음 「삼각형의 내접원과 넓이」는 외장 `contest-triangle-centres-workbook-20261212.jsfrag`에 세 언어로 작성했다. 내접원 반지름, 같은 꼭짓점에서 그은 접선의 길이, 헤론 공식, 내심과 외심 사이 거리를 다룬다. 연습 8문항과 새 재확인 4문항을 검산하고, 320px 세 언어의 채점·재확인과 소수 1.5, 내접원 그림, 학생용·교사용 A4 6종 39쪽을 검수했다. 내 공부 등록과 실제 풀이를 대조한 5문항의 연결이 남았다. 후보와 검수 파일은 `contest-triangle-centres-candidates-20261212.md`, `verify-contest-triangle-centres-draft-20261212.cjs`에 있다.
+
+### 2026-12-12 · 포함배제와 두 가지 방법으로 세기
+
+- 「포함배제와 두 가지 방법으로 세기」를 내 공부에 등록했다. 세 언어로 개념 2개, 연습 8문항과 재확인 4문항을 제공한다. 집합의 겹침을 벤 다이어그램으로 표시하고, 모임별 인원 수와 한 사람마다 참여한 모임 수를 더하는 두 방법을 연결한다. 실제 풀이를 대조한 기출 5문항을 이 교재에 연결했다.
+- 2020 AMC 10 A 14번은 두 근의 거듭제곱 합을 구하는 점화식, 2021년 봄 AMC 10 A 24번은 평행선 사이 수직 거리, 2021년 봄 AMC 12 B 3번은 여러 연산이 겹친 유리방정식을 거꾸로 푸는 차시에 연결했다. 세 연결에 맞춰 같은 방법으로 푸는 예를 한국어·영어·싱가포르 중국어로 보강했다. 개념 교재 직접 연결은 60회차 1,340문항 중 1,272개다. AMC 8은 189/200, AMC 10은 435/450, AMC 12는 419/450, AIME는 229/240이다. 남은 68문항은 외장 `contest-concept-links-remaining-20261212-after-overlaps.tsv`에 기록했다.
+- 로컬 320px에서 기출 5회차의 세 언어 교재 열기와 같은 문항으로 복귀 15경로를 확인했다. 새 권장 링크 8개, 새 교재 12문항 채점·재확인, 학생용·교사용 A4 6종 39쪽을 검수했다. 회귀 검사 164건이 통과했다. 외장 검수 파일은 `contest-overlapping-counts-20261212-*`, `verify-contest-overlapping-counts-*-20261212.cjs`다.
+
+- Pages 실행 `48882076112`에서 `5650b427f`를 배포했다. 공개 파일 14개의 SHA-256이 커밋과 일치한다. 공개 320px에서 세 언어의 기출 5회차 교재 열기와 복귀 15경로, 교재 12문항 채점·재확인, 새 권장 링크 8개를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48882076112)
+- 보강한 점화식·평행선·유리방정식 차시가 세 언어 A4 9종 81쪽에 들어가는지 확인했다. 외장 `contest-overlapping-counts-linked-lesson-pdfs`와 `verify-contest-linked-lesson-prints-20261212.cjs`에 검수 자료가 있다.
+- 다음 「원의 방멱과 근축」은 외장 `contest-circle-power-workbook-20261212.jsfrag`에 개념 2개, 연습 8문항과 재확인 4문항을 세 언어로 작성했다. 12개 답을 거리 제곱과 근축 방정식으로 검산하고, 임시 교재에서 세 언어의 320px 채점·재확인과 동치 소수 4.4·음수 답, 근축 그림, 학생용·교사용 A4 6종 39쪽을 확인했다. `contest-circle-power-candidates-20261212.md`의 실제 풀이 3건을 연결하고 내 공부에 등록할 수 있다.
+- 여러 영역에 오답이 있을 때 결과 상단의 개념 교재 링크는 가장 많이 연결되는 개념 하나를 연다. 오답 목록에는 원본 링크가 있다. 같은 시험의 여러 오답에서 서로 다른 지필드 교재를 곧바로 열 수 있도록 문항별 복습 링크를 추가할 범위를 확인했다.
+
+### 2026-12-12 · 같은 것이 있는 순열과 중복조합
+
+- 「같은 것이 있는 순열과 중복조합」을 내 공부에 등록했다. 세 언어로 개념 2개, 연습 8문항과 재확인 4문항을 제공한다. 같은 것의 자리를 고르고, 칸막이로 양의 몫과 0개를 허용하는 몫을 구별한다.
+- 실제 풀이를 대조해 기출 7문항을 새 교재와 연결했다. 2021년 가을 AMC 12 B 18번(보관 코드 D)은 반복해서 제곱하는 점화식, 2022 AMC 10 B 24번은 상한을 구하고 달성하는 예, 2026 AMC 8 23번은 같은 반지름의 호를 한 바퀴로 모으는 설명에 연결했다. 60회차 1,340문항 중 개념 교재에 직접 연결된 문항은 1,264개다. AMC 8은 186/200, AMC 10은 432/450, AMC 12는 418/450, AIME는 228/240이다. 남은 76문항에서도 문항별 판서와 유사문제를 볼 수 있다.
+- 새 권장 링크 10건을 확인했다. AMC 8·10·12·AIME 4회차에서 320px 세 언어로 오답→교재 채점→같은 회차·문항 복귀 12경로를 확인했다. 세 언어의 새 교재 12문항 채점과 재확인, A4 6종 39쪽과 학생용·교사용 해설 구분을 대조했다. 회귀 검사 162건이 통과했다. 검수 파일은 외장 `boarding-school-similar-practice/contest-multisets-20261212-*` 및 `verify-contest-multisets-*-20261212.cjs`다.
+
+- Pages 실행 `48880527999`에서 `7232e39fc`를 배포했다. 공개 파일 11개의 SHA-256이 커밋과 일치했다. 공개 320px에서 세 언어의 기출→교재 채점→기출 복귀 12경로, 교재 12문항 채점·재확인과 새 권장 링크 10개를 확인했다. 직접 연결이 남은 76문항의 회차와 개념 태그는 외장 `contest-concept-links-remaining-20261212.tsv`에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48880527999)
+- 다음 「포함배제와 두 가지 방법으로 세기」는 외장 `contest-overlapping-counts-workbook-20261212.jsfrag`에 초안을 남겼다. 연습 8문항과 재확인 4문항의 정답을 집합과 연결 관계를 직접 세어 대조했다. 임시로 교재를 열어 세 언어의 320px 채점과 재확인, 벤 다이어그램, 학생용·교사용 A4 6종 39쪽을 확인했다. 실제 풀이를 확인한 기출 후보 5문항과 기존 교재 보강 후보는 `contest-overlapping-counts-candidates-20261212.md`에 있다. 검수는 `verify-contest-overlapping-counts-draft-20261212.cjs`로 재현할 수 있다. 내 공부 등록, 기출 연결과 정식 배포가 남았다.
+
+### 2026-12-12 · 점화식으로 수열과 경로 구하기
+
+- 「점화식으로 수열과 경로 구하기」를 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 2개, 연습 8문항과 재확인 4문항을 제공한다. 처음 값과 앞 항을 써서 다음 항을 구하고, 마지막 이동을 기준으로 경로 수를 센다. 경로 그림에는 지나갈 수 없는 좌표를 표시했다.
+- 실제 풀이에서 점화식을 쓰는 기출 9문항을 이 교재와 연결했다. 나머지 기출 6문항은 짝짓기, 약수의 쌍, 피타고라스 정리, 고리의 넓이, 코사인으로 수평 거리 구하기에 연결했다. 기존 기하 교재에는 세 언어로 계산 예와 설명을 보강했다. 최근 60회차 1,340문항 중 1,254개가 개념 교재로 직접 연결된다. AMC 8은 184/200, AMC 10은 429/450, AMC 12는 416/450, AIME는 225/240이다. 남은 86문항에서도 문항별 판서와 유사문제를 볼 수 있다.
+- 2020 AMC 8 21번, 2026 AMC 10 B 24번, 2021 AIME II 8번, 2020 AIME II 6번에서 320px 세 언어의 기출→교재 채점→같은 회차·문항 복귀 12경로를 확인했다. 새 기출 권장 링크 15건, 세 언어의 교재 12문항 채점과 동치 분수, 학생용·교사용 A4 6종 39쪽도 확인했다. 회귀 검사 160건이 통과했다. 검수 파일은 외장 `boarding-school-similar-practice/contest-recurrence-20261212-*` 및 `verify-contest-recurrence-*-20261212.cjs`다.
+
+- Pages 실행 `48878613873`에서 `c93da1167`을 배포했다. 공개 파일 11개의 SHA-256이 커밋과 일치한다. 공개 320px에서 기출 복귀 12경로와 세 언어의 교재 12문항 채점·재확인을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48878613873)
+- 다음 「같은 것이 있는 순열과 중복조합」의 세 언어 교재 초안과 실제 풀이를 대조한 기출 후보 7문항을 외장에 보관했다. 연습 8문항·재확인 4문항을 순열과 정수해 직접 나열로 검산했다. 임시로 교재를 열어 세 언어 320px 화면의 채점·재확인과 칸막이 그림, 학생용·교사용 A4 6종 39쪽을 확인했다. 내 공부 등록, 기출 연결과 배포가 남았다. 외장 원고는 `contest-multisets-workbook-20261212.jsfrag`, 후보는 `contest-multisets-candidates-20261212.md`, 검수는 `verify-contest-multisets-draft-20261212.cjs`에 있다.
+
+### 2026-12-12 · 짝을 지어 계산하고 경우 세기
+
+- 「짝을 지어 계산하고 경우 세기」를 내 공부에 등록했다. 한국어·영어·싱가포르 중국어로 개념 2개, 연습 8문항, 재확인 4문항을 제공한다. 항을 묶어 합을 구하는 방법과, 함께 고를 수 없는 수를 짝지어 가능한 개수의 상한을 찾는 방법을 연습한다. 관련 기출 10문항을 풀이와 대조하여 이 교재에 연결했다.
+- 기출 10문항을 기존 교재에 더 연결했다. 연산 순서와 식 대입 4개, 반복 시행의 점화식 2개, 원호·입체 대각선·삼각함수 항등식·음수 뺄셈 각 1개다. 60회차 1,340문항 중 개념 교재 직접 연결이 1,219개에서 1,239개로 늘었다. AMC 8은 181/200, AMC 10은 424/450, AMC 12는 412/450, AIME는 222/240이다. 남은 101개도 문항별 판서와 유사문제를 볼 수 있다.
+- 새 교재 12문항을 검산했다. 2025 AMC 8 15번, 2019 AMC 12 B 8번, 2023 AMC 8 3번, 2026 AMC 12 B 7번에서 오답→교재 채점→같은 기출 복귀를 320px 세 언어 12경로로 확인했다. 짝짓기 연습과 재확인, 세로 분수, 내 공부 추가도 확인했다. 학생용·교사용 A4 6종 39쪽을 검수했으며 회귀 검사 153건이 통과했다. 외장 자료는 `boarding-school-similar-practice/contest-pairing-20261212-*`다.
+
+- 새 기출 권장 링크 20건을 회차와 문항을 바꿔 가며 열어 모두 대조했다. Pages 실행 `48876942766`에서 `cd6a02f0b`를 배포했다. 공개 파일 7개의 SHA-256 일치, 공개 320px의 세 언어 기출 복귀 12경로, 짝짓기 교재의 세 언어 연습 8문항과 재확인 4문항 채점을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48876942766)
+- 다음 「점화식으로 수열과 경로 구하기」는 외장 `contest-recurrence-workbook-20261212.jsfrag`에 세 언어 초안을 보관했다. 실제 풀이에서 점화식을 쓰는 기출 후보 9문항과 제외 근거는 `contest-recurrence-candidates-20261212.md`에 있다. 12문항을 검산하고 `verify-contest-recurrence-draft-20261212.cjs`로 기존 교재에 임시 연결해 세 언어의 320px 채점·재확인, 동치 소수 4.5, 금지 지점 격자와 A4 6종 39쪽을 확인했다. 내 공부 등록, 기출 오답 연결과 정식 배포가 남았다.
+
+### 2026-12-12 · 평행이동·회전·대칭이동과 삼각형의 각
+
+- 지필드 교재 「평행이동·회전·대칭이동」과 「삼각형의 내각·외각과 이등변삼각형」을 내 공부와 기출 복습에 추가했다. 각각 세 언어로 개념 2개, 연습 8문항, 재확인 4문항을 담았다. 대칭 격자에서 고정되는 칸과 새로 칠할 칸을 구분하고, 이등변삼각형 그림에는 주어진 40° 각과 같은 길이의 두 변을 표시했다.
+- 기출 풀이에서 실제로 좌표·도형을 이동하는 10문항과 내각·외각 또는 이등변삼각형 각을 구하는 6문항에 직접 교재를 연결했다. 회차와 문항 번호로 연결점을 제어해 ‘대칭’이 붙은 게임이나 대수 문항에 도형 교재가 자동으로 붙지 않는다. 모의고사를 여는 경로의 기존 문항 분류와 회차·문항 정보도 확인했다.
+- 최근 60회차 1,340문항 중 직접 교재 연결은 1,203개에서 1,219개로 늘었다. AMC 8은 172/200, AMC 10은 417/450, AMC 12는 408/450, AIME는 222/240이며 남은 121문항에도 문항별 판서와 유사문제가 있다.
+- 2023 AMC 8 2번, 2021년 봄 AMC 12 B 5번, 2023 AMC 10 B 7번, 2020 AIME I 1번을 한국어·영어·싱가포르 중국어의 320px에서 채점하고 같은 기출로 복귀했다. 새 문항 24개 정답을 검산하고, 학생용·교사용 A4 12종 78쪽에서 그림과 여백을 확인했다. 공용 각 표시 검사 결과는 0건이다. 수정본 회귀 검사 151건이 통과했다. 외장 검수 자료는 `boarding-school-similar-practice/contest-plane-geometry-20261212-*`다. 교수설계, 지필드 각도 표시·교재 디자인, Aside, PDF 스킬을 사용했다.
+- 다음은 짝을 지어 식을 정리하는 문항과 두 수를 한 쌍으로 묶어 선택의 상한을 구하는 문항이다. 지문에 ‘짝짓기’가 있어도 풀이에서 쓰는 이유가 다르면 별도 교재로 연결한다. 기존 풀이에서 후보 9문항을 확인했다.
+
+- 일반 삼각형과 삼각함수의 각의 합 힌트가 같은 이름을 써서 기존 힌트를 덮는 문제를 배포 전에 고쳤다. 수정 커밋 `ff5181794`는 Pages 실행 `48875214417`에서 배포했다. 변경된 공개 파일 9개의 SHA-256, 공개 320px의 기출 복귀 12경로, 세 언어의 오답 힌트 6개와 A4 78쪽을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48875214417)
+- 다음 「짝을 지어 계산하고 경우 세기」는 외장 `boarding-school-similar-practice/contest-pairing-workbook-20261212.jsfrag`에 세 언어 초안을 보관했다. 연습 8문항·재확인 4문항 정답을 독립 계산과 경우 나열로 검산했다. `verify-contest-pairing-draft-20261212.cjs`에서 임시로 기존 교재에 넣어 320px의 세 언어 채점·재확인, 세로 분수, 학생용·교사용 A4 6종 39쪽을 확인했다. 기출 오답과 내 공부 연결 및 정식 배포가 남았다.
+
+### 2026-12-12 · 입체도형의 부피·구의 단면과 전개도
+
+- 지필드 교재 「입체도형의 부피와 구의 단면」, 「전개도와 오일러의 다면체 공식」을 내 공부와 기출 오답에 연결했다. 각각 세 언어로 개념 2개, 연습 8문항, 재확인 4문항을 담았다. 구의 단면에는 중심에서 자른 평면까지의 수선과 직각 표시를, 전개도에는 정육면체의 면 번호를 넣었다. 정사각형의 대각선을 그려 교점과 안쪽 영역을 센다. 팩토리얼 교재의 인명은 ‘르장드르’로 맞췄다.
+- 최근 60회차 1,340문항에서 지필드 개념 교재와 연결되는 문항이 1,186개에서 1,203개로 늘었다. AMC 8은 171/200, AMC 10은 410/450, AMC 12는 402/450, AIME는 220/240이다. 137문항은 직접 교재 연결이 남았으며 문항별 판서와 유사문제를 이용할 수 있다. 다음 후보는 선대칭·회전·이동, 삼각형 내각과 이등변삼각형, 항목을 짝지어 세는 방법이다. 폭넓은 태그는 문항의 풀이를 확인한 뒤 연결한다.
+- 2026 AMC 10 B 3번, 2024 AIME I 14번, 2023 AMC 8 17번, 2023 AMC 10 A 18번의 오답에서 지필드 교재를 열고 답을 확인한 뒤 같은 기출로 복귀했다. 320px 세 언어 12개 경로와 내 공부 등록, 학생용 인쇄 시 해설 숨김을 확인했다. 신설 24개 정답을 별도 계산으로 대조했고, 회귀 검사 147개가 통과했다. A4 학생용·교사용 12종 78쪽의 여백을 검사하고 구의 단면·전개도·교점 그림 배치를 확인했다. 검수는 외장 `boarding-school-similar-practice/contest-solids-20261212-*`에 있다. 교수설계, UX Writing, 지필드 각도 표시·교재 디자인, Aside, PDF 스킬을 적용했다.
+
+- Pages 실행 `48872491828`에서 `652dca903`을 배포했다. 공개 파일 8개의 SHA-256이 커밋과 일치했고 공개 320px의 세 언어 기출→교재 채점→같은 기출 복귀 12경로를 재검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48872491828)
+- 메인 메뉴·경시 학습·SASMO 공개 진입·회차별 분포 추가 검사 27개가 통과했다. 외장 작업본의 부분 체크아웃에 추적 중인 PDF.js 파일 두 개를 포함한 뒤 다른 회차 PDF와 채점팩의 차단을 확인했다. SASMO 비공개 원본이 필요한 6개 검사는 이 검수에 포함하지 않았다.
+- 남은 범위는 직접 교재 연결 137문항, 번역 시험지 60회차의 공개 권한 확인, 영어 원책자 4회차 11문항 대조, 응시 인원 분포 9회차, Grade 7 유리수 정식 진단의 독립 승인과 인증 응시·학생 파일럿, SASMO·Math Kangaroo의 기출 기반 학습 확대다. MAA 공개 점수표의 학년도 선택 목록은 2025–26까지 표시된다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-12 · 자릿값·진법과 소수·약수·팩토리얼
+
+- 「자릿값과 진법」, 「소수·약수와 팩토리얼」을 내 공부와 기출 오답에 연결했다. 교재마다 세 언어로 개념 2개, 연습 8문항, 새 재확인 4문항이 있다. 각 자리의 숫자와 자릿값을 나란히 읽는 표, 약수의 지수 선택, 팩토리얼의 끝에 붙는 0과 소인수의 지수를 다룬다.
+- 최근 60회차 1,340문항 중 직접 교재 연결은 1,158개에서 1,186개로 늘었다. AMC 8은 169/200, AMC 10은 404/450, AMC 12는 397/450, AIME는 216/240이다. 자릿값·진법 10개, 소수·약수 12개, 팩토리얼 6개가 새로 연결됐고 154문항의 직접 교재 연결이 남았다.
+- 2025 AMC 8 2번, 2024 AIME II 6번, 2023 AMC 8 4번, 2026 AMC 8 24번에서 세 언어의 320px 채점·교재 복귀를 검수했다. 24개 정답은 진법 변환·경우 나열·팩토리얼 직접 계산으로 대조했다. A4 12종 78쪽을 렌더링해 자릿값 표, 풀이 영역과 교사용 설명의 여백을 확인했다. 검수 자료는 외장 `boarding-school-similar-practice/contest-number-factors-20261212-*` 및 `verify-contest-number-factors-20261212.cjs`다. 교수설계, UX Writing, 지필드 교재 디자인, Aside, PDF 기준을 사용했다.
+- Pages 실행 `48870591566`에서 `7fa237f6b`를 배포했다. 공개 파일 8개의 SHA-256이 배포 커밋과 일치했고, 공개 320px에서 세 언어의 기출→교재 채점→기출 복귀 12개를 확인했다. 최종 회귀 검사 145개가 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48870591566)
+- 다음 「입체도형의 부피와 구의 단면」 초안 `contest-solid-measurement`는 외장 `learning/contest-foundations-workbooks.js`에 있다. 12문항 정답을 별도 계산하고 320px 세 언어 채점·재확인 열기를 확인했다. `volume`과 `sphere` 태그로 직접 연결할 수 있는 기출은 11문항이다. 학습 목록과 기출 연결, 단면 그림, 인쇄 검수가 남았다. 팩토리얼 교재의 인명 표기는 외장 원고에서 ‘르장드르’로 맞췄으며 다음 코드 배포에 포함한다. [르장드르 표기](https://worddb.net/%EB%8B%A8%EC%96%B4/%EB%9C%BB/%EB%A5%B4%EC%9E%A5%EB%93%9C%EB%A5%B4)
+
+### 2026-12-12 · 삼각함수 항등식과 삼각형의 사인·코사인법칙
+
+- 지필드 경시 개념 교재 「삼각함수의 항등식과 덧셈정리」와 「사인법칙과 코사인법칙」을 추가했다. 각각 한국어·영어·싱가포르 중국어로 개념 설명 2개, 연습 8문항과 새 재확인 4문항을 담았다. 삼각함수 분수 답은 음수와 동치 소수를 입력할 수 있다. 코사인법칙 그림의 60° 각호와 점 이름은 지필드 공용 그림 도구로 제작했다.
+- 특수 직각삼각형은 Geometry의 삼각비 차시를 연결하고 두 특수삼각형의 변의 비와 이유를 세 언어로 보강했다. 항등식, 사인·코사인법칙, 특수 직각삼각형에 해당하는 기출을 연결했다. 최근 60회차 1,340문항 중 직접 교재로 이어지는 문항은 1,137개에서 1,158개로 늘었다. AMC 8은 164/200, AMC 10은 395/450, AMC 12는 390/450, AIME는 209/240이다. 182문항의 직접 교재 연결이 남았다. 삼각함수로만 폭넓게 분류된 기출은 적용할 개념과 차시를 문항별로 확인해야 한다.
+- 2024 AMC 12 A 10번·B 22번과 2025 AMC 10 B 13번에서 세 언어로 교재를 열고, 320px 화면에서 해당 기출로 복귀했다. 새 문항 24개를 좌표·각 계산으로 검산했고 회귀 검사 143개가 통과했다. 세 언어 학생용·교사용 A4 교재 12종 78쪽과 Geometry 특수 직각삼각형 차시의 A4 세 언어 출력을 확인했다. 지필드 각 표시·교재 디자인, 교수설계, UX Writing, Aside, PDF 스킬을 적용했다. 재검수는 외장 `boarding-school-similar-practice/contest-trig-20261212-*`와 `verify-contest-trig-20261212.cjs`를 사용한다.
+- Pages 실행 `48868528831`에서 `d734a7377`을 배포했다. 공개 파일 11개의 SHA-256이 배포 커밋과 일치했다. 공개 320px의 세 언어에서 두 교재의 음수 답 채점, 특수 직각삼각형 차시, 같은 기출로 복귀하는 경로 9개를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48868528831)
+- 다음 「자릿값과 진법」 초안 `contest-place-value`를 외장 작업본 `learning/contest-foundations-workbooks.js`에 남겼다. 12문항 정답을 진법 변환과 경우 나열로 검산했고, 세 언어의 320px에서 채점과 재확인 열기를 확인했다. `place-value`, `number-base`에 해당하는 미연결 기출 10문항의 복습 경로와 내 공부 등록, 인쇄 검수가 남았다.
+
+### 2026-12-12 · 바닥·천장 함수와 반복 시행 확률 복습
+
+- 내 공부의 경시 주제와 기출 오답에서 「바닥 함수와 천장 함수」, 「반복 시행과 확률의 점화식」을 연다. 수직선에서 음수의 내림·올림을 확인하고 구간 끝값을 부등식으로 다룬다. 확률 교재는 시작 상태로 되돌아오는 경우와 현재 위치별 다음 확률을 구분하며, 한 단계의 상태 변화를 표로 제시한다. 각 교재에 세 언어로 개념 설명 2개, 연습 8문항, 재확인 4문항을 실었다.
+- 최근 60회차 1,340문항 중 직접 교재로 이어지는 문항이 1,118개에서 1,137개로 늘었다. AMC 8은 164/200, AMC 10은 393/450, AMC 12는 377/450, AIME는 203/240이다. 직접 교재 연결 203문항이 남았다.
+- 2025 AMC 10 B 1번과 2022 AMC 8 25번 오답에서 교재를 열어 음수와 동치 소수를 채점하고, 같은 회차·문항으로 돌아오는 동작을 320px와 세 언어로 확인했다. A4 학생용·교사용 12종 78쪽의 수직선, 분수, 표와 쪽 여백을 확인했다. 24개 정답은 별도 계산과 경우 나열로 대조했다. 외장 `boarding-school-similar-practice/contest-floor-recursive-20261212-*`와 `verify-contest-floor-recursive-20261212.cjs`에 검수 근거가 있다. 교수설계, UX Writing, 지필드 교재 디자인, Aside, PDF 스킬을 적용했다.
+- Pages 실행 `48865683748`에서 `580a3d584`를 배포했다. 공개 파일 9개의 SHA-256과 두 경로의 공개 320px 세 언어 채점·복귀를 확인했다. 회귀 검사 141개, 수직선과 음수 입력 수정 후 관련 검사 67개가 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48865683748)
+- 다음 삼각함수 범위에는 직접 연결이 없는 기출 31문항이 있다. 특수각과 삼각비, 삼각함수 항등식, 사인·코사인법칙에 해당하는 문항을 나누어 교재와 연결한다. 외장 작업본 `learning/contest-foundations-workbooks.js`에 항등식·덧셈정리 초안 `contest-trig-identities`를 남겼다. 12개 정답을 별도 계산으로 확인했고, 기출·내 공부 연결과 인쇄 검수가 남았다.
+
+### 2026-12-12 · 넓이로 구하는 확률과 최댓값·최솟값 복습
+
+- 지필드 경시 개념 교재 두 권을 한국어·영어·싱가포르 중국어로 추가했다. 확률 교재는 전체 영역과 조건을 만족하는 부분의 넓이, 두 독립 선택의 좌표 표현과 여사건을 다룬다. 최댓값·최솟값 교재는 부등식으로 상한·하한을 찾고 허용된 값이 그 한계에 도달하는지 확인한다. 각 교재에 개념 설명 2개, 연습 8문항, 새 재확인 4문항을 담았다.
+- 최근 60회차 1,340문항 중 직접 교재로 연결되는 문항은 1,075개에서 1,118개로 늘었다. AMC 8은 163/200, AMC 10은 387/450, AMC 12는 368/450, AIME는 200/240이다. 남은 222문항은 기존 문항별 유사문제를 계속 사용할 수 있다.
+- 2024 AMC 10 A 4번과 B 14번의 오답에서 교재를 열고, 답을 채점한 뒤 같은 연도·회차·문항으로 돌아오는 경로를 390px에서 세 언어로 확인했다. 두 교재를 내 공부에 담을 수 있다. 확률에서는 동치인 분수를 채점하고 풀이의 분수를 세로로 표시한다.
+- 정답 24개를 별도 계산으로 대조했다. 회귀 검사 139개가 통과했고 Aside 브라우저에서 확률 그림의 설명과 답 입력을 확인했다. 세 언어의 학생용·교사용 A4 12종 78쪽을 렌더링해 문항과 그림의 배치를 검수했다. 검수 스크립트·로그·PDF는 외장 `boarding-school-similar-practice/contest-area-extrema-20261212-*` 및 `verify-contest-area-extrema-20261212.cjs`에 있다. 교수설계, UX Writing, 지필드 교재 디자인, Aside, PDF 스킬을 적용했다.
+- Pages 실행 `48863601366`에서 `06759b1ad`를 배포했다. 공개 파일 8개의 SHA-256이 배포 커밋과 일치했다. 공개 390px 화면에서 2024 AMC 10 A 4번과 B 14번의 정답 확인과 기출 복귀를 세 언어로 다시 검수했다. 로컬 320px에서는 새 재확인 문항이 열리고 해설이 숨는 것을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48863601366)
+
+### 2026-12-12 · 제곱의 차와 입체도형 복습 연결
+
+- Algebra 2의 인수분해 차시에 두 제곱의 차를 합과 차의 곱으로 나타내고 전개해 검산하는 설명을 세 언어로 추가했다. Geometry에서는 원의 넓이·부채꼴·호의 길이와 각기둥·원기둥의 부피·겉넓이를 가르치는 기존 차시를 연결했다. 도형 종류를 알 수 없는 부피 태그는 직접 연결하지 않았다.
+- 최근 1,340문항 중 교재와 연결된 문항이 1,044개에서 1,075개로 늘었다. AMC 8은 158/200, AMC 10은 373/450, AMC 12는 351/450, AIME는 193/240이다. 직접 교재로 이어지는 경로가 남은 문항은 265개다.
+- 2025 AMC 8 23번, 2018 AMC 8 15번, 2019 AMC 8 9번의 오답에서 해당 차시와 복귀 경로를 확인했다. 새 인수분해 설명은 한·영·싱가포르 중국어 A4에도 들어가며, 외장 `contest-foundations-20261212-pdfs/updated-algebra2`에 세 언어 검수 PDF와 해당 차시 화면이 있다.
+- Pages 실행 `48860471309`에서 `57ad8c6af`를 배포했다. 변경한 공개 파일 12개의 해시가 커밋과 일치했다. 공개 390px 화면에서 두 새 교재의 오답·연습·복귀 경로 4개와 인수분해·측정 차시 복귀 경로 3개를 세 언어로 확인했다. 경시 주제 목록에서 AIME를 고르고 교재를 내 공부에 담는 동작도 확인했다. 관련 자동 검사 87건과 기존 교과 워크북 검사 50건이 통과했다. 외장 `contest-additional-links-20261212-tests.log`, `contest-foundations-20261212-core-workbook-tests.log`, `verify-contest-foundations-20261212.cjs`에서 재검수할 수 있다. 앞선 실행은 최초 적용 시간 초과 후 최신본으로 대체됐다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48860471309)
+
+### 2026-12-12 · 나머지와 경우의 수 오답 복습
+
+- 「나머지와 합동식」은 음수의 나머지, 합동식을 이용한 계산, 거듭제곱 나머지의 주기를 다룬다. 「곱의 법칙과 순열·조합」은 단계마다 남은 선택, 조건이 있는 배열, 순서 없는 선택을 다룬다. 미국 교과 기준·학년 표시와 구분되는 지필드 경시 개념 교재이며, 각 교재에 개념 설명 2개, 연습 8문항, 새 재확인 4문항이 있다. 한국어·영어·싱가포르 중국어를 제공한다.
+- 최근 60회차 1,340문항 중 직접 교재에 연결된 문항이 958개에서 1,044개로 늘었다. AMC 8은 154/200, AMC 10은 358/450, AMC 12는 342/450, AIME는 190/240이다. 296문항은 직접 교재 연결이 남아 있다. 중국인의 나머지 정리, 이항정리, 같은 원소가 있는 순열 태그는 해당 주제의 교재가 생길 때 연결한다.
+- 내 공부의 경시 주제에서 두 교재를 담을 수 있다. 연습 화면에서 문제별 풀이를 열 수 있고, 재확인은 처음 보는 문항을 풀도록 풀이를 감춘다. 원래 회차·문항과 언어로 돌아가는 기존 경로를 사용한다.
+- 24개 답을 직접 계산과 경우 나열로 검산했다. 390px Aside에서 나머지 주기 풀이를 확인했고, 세 언어의 학생용과 교사용 A4 12개를 렌더링해 78쪽의 문항·수식·여백을 확인했다. 학생용 인쇄에는 화면에서 펼친 풀이가 실리지 않는다. 검수 자료는 외장 `boarding-school-similar-practice/contest-foundations-20261212-pdfs`에 있다. 교수설계, UX Writing, Aside, PDF 스킬을 적용했다.
+
+### 2026-12-12 · 기초 확률 오답에서 지필드 단원으로 연결
+
+- Grade 7 「확률과 결과의 목록」에 지필드 창작 개념 설명 2개, 연습 8문항과 새 재확인 4문항을 한국어·영어·싱가포르 중국어로 추가했다. 같은 가능성의 결과, 두 결과의 순서쌍 표, 카드를 되돌려놓지 않을 때 제외하는 칸, ‘한 번 이상’을 여사건으로 세는 방법을 다룬다. 범위는 7.SP.C.7a와 7.SP.C.8a–b다. [Grade 7 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- Grade 7 단원 목록과 내 공부에 추가했다. AMC 8·10·12·AIME 복습에서 기초 확률과 여사건 태그를 교재에 연결했다. 기존과 같은 방식으로 회차·문항·학년을 보존하고, 교재에서 언어를 바꿨을 때 돌아가는 링크에도 그 언어를 적용한다. 최근 60회차 1,340문항 중 교재로 직접 이어지는 문항은 924개에서 958개로 늘었다. AMC 8은 140/200, AMC 10은 331/450, AMC 12는 319/450, AIME는 168/240이며 382문항은 직접 교재 연결이 남았다.
+- 12문항의 답과 분모를 각각 검산했다. 학생용 문제에는 교사용 답안이 표시되지 않는다. 세 언어의 학생용 7쪽·교사용 6쪽 A4를 렌더링해 총 39쪽의 표, 수식, 문항과 페이지 경계를 확인했다. 390px Aside에서 복원하지 않는 뽑기의 표와 입력을 확인했다. PDF 검수본은 외장 `boarding-school-similar-practice/probability-20261212-pdfs`에 있다. 교수설계, UX Writing, Aside, PDF 스킬을 적용했다.
+- 관련 회귀 검사 75건이 통과했다. Pages 실행 `48855223295`에서 `ce651382e`를 배포했고, 공개 파일 12개의 SHA-256이 배포 커밋과 일치했다. 390px 공개 화면에서 2022 AMC 8 12번과 AMC 10 B 12번의 채점 결과를 새 단원에 연결했다. 세 언어로 순서쌍 표를 읽고 분수를 입력한 뒤, 언어를 바꿔 복귀하고 같은 회차를 다시 열었다. 외장 `probability-20261212-tests-final.log`, `verify-probability-20261212.cjs`에 재검수 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48855223295)
+
+### 2026-12-12 · 약수·배수, 대칭이동, 내접 사각형과 유리방정식 복습
+
+- 최대공약수·최소공배수는 Grade 6 수와 연산 학생용 교재, 대칭이동과 원에 내접하는 사각형은 Geometry, 유리방정식은 Algebra 2의 해당 차시를 연다. 도형 밖에서도 쓰이는 `symmetry`와 `transformation` 태그는 도형의 대칭이동에 공통으로 연결하지 않았다.
+- 최근 60회차 1,340문항의 실제 시험지 형식과 문항 태그를 대조했다. 적어도 한 교재 경로가 있는 문항은 924개, 직접 연결이 남은 문항은 416개다. AMC 8은 135/200, AMC 10은 315/450, AMC 12는 310/450, AIME는 164/240이다. 나머지와 합동식, 기초 확률, 순열·조합·곱의 법칙 태그가 붙은 미연결 문항은 중복을 빼면 96개다. 학생용 개념 차시가 마련되는 순서로 연결한다. 스킬지도의 순서 없는 선택과 조건에 따른 배열 설명을 확인했으며, 연구 후보를 학년 기준이나 확정 선수 관계로 쓰지 않는다.
+- 채점 결과에서 최대공약수(2024 AMC 8 23번), 대칭이동(2022 AMC 8 4번), 내접 사각형(2022 AMC 10 A 15번), 유리방정식(2026 AMC 10 B 4번)을 열어 학생용 교재와 정확한 차시를 확인했다. 390px에서 한국어·영어·싱가포르 중국어를 순환해 원래 회차와 문항으로 돌아왔다. 관련 회귀 검사 49건이 통과했다. 외장 검수 로그는 `report-workbook-geometry-20261212.log`다.
+- Pages 실행 `48852451618`이 `5db304ed1`을 배포했다. 공개 파일 11개의 SHA-256을 커밋과 대조했다. 390px 공개 화면에서 세 언어로 채점에서 학생용 교재를 열고 같은 회차·문항·학년으로 돌아오는 경로 8종을 확인했다. 844×390 공개 화면에서는 2025 AMC 10 A 영어, AMC 12 A 싱가포르 중국어, AIME I 한국어로 기출 2번의 판서에서 유사문제를 채점한 뒤 같은 판서 단계로 돌아왔다. 앞선 `fdf658d60`은 Pages 적용 시간 초과 후 이 배포로 대체됐다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48852451618)
+
+### 2026-12-12 · 경시 오답에서 지필드 교재 차시로 연결
+
+- 연립방정식·거듭제곱·이차방정식은 Algebra 1, 로그·수열·복소수는 Algebra 2, 중심각과 원주각은 Geometry의 해당 차시를 연다. 평균과 중앙값은 Grade 6 자료와 통계 학생용 교재를 연다. 닮음과 도형 분해는 기존에 가르치는 항목과 같은 뜻의 기출 태그를 연결했다.
+- 채점 결과에서 반복된 개념을 먼저 열고, 해당 개념을 보여 주는 문항 번호만 교과 경로에 표시한다. 후속 경시 연습에는 검토 문항 전체를 전달한다. 단원 교재에서 돌아올 때 사라지던 개념·학년·언어·회차·문항 정보도 복원한다.
+- 최근 1,340문항 중 교과 경로 태그가 하나 이상 일치하는 문항이 686개에서 906개로 늘었다. AMC 8은 132/200, AMC 10은 309/450, AMC 12는 308/450, AIME는 157/240이다. 나머지 434문항은 현재 교과 그래프에 직접 대응하는 태그가 없다.
+- 390px 로컬 Chromium에서 연립방정식 4·7번, 로그 2번, 복소수 8번과 수열·원주각·통계 등 6가지 기출 연결이 해당 학생용 차시나 교재를 열고 원래 경로로 돌아오는지 세 언어로 확인했다. 단원 교재·개념 경로 검사 59건이 통과했다. 교수설계와 UX Writing 스킬을 적용했다. 외장 검수 로그는 `report-workbook-routes-20261212-final.log`에 있다.
+
+### 2026-12-12 · 경시 채점 결과에서 풀이와 연습으로 이동
+
+- 오답·미응답 목록은 실제 문항별 유사문제 또는 관련 개념 연습이 있는 경우에 맞춰 안내한다. 최근 AMC 10·12·AIME의 유사문제를 개념 연습으로만 안내하던 문구를 교체했다. 풀이, 개념 경로, 모의고사와 후속 연습으로 이동할 때 선택한 한국어·영어·싱가포르 중국어를 유지한다.
+- 844×390 로컬 Chromium에서 2025 AMC 10 A 영어, AMC 12 A 싱가포르 중국어, AIME I 한국어의 2번을 채점 결과에서 열었다. 해당 문항의 그림에 표시를 더하고 유사문제를 풀어 채점한 뒤 같은 판서 단계로 돌아왔다. 회귀 검사 118건이 통과했다. UX Writing 스킬을 사용했다. 재검수는 외장 `verify-report-learning-links-20261212.cjs`와 `report-learning-links-20261212-final.log`에 있다.
+- 최근 60회차 1,340문항의 문항별 유사문제 연결과 별도로, 출처 개념 태그가 현재 보딩 교과 개념 경로의 태그와 일치하는 문항을 계산했다. AMC 8 106/200, AMC 10 238/450, AMC 12 214/450, AIME 128/240이다. 654문항은 그래프에서 직접 대응하는 태그가 없다. 연립방정식·로그·복소수·확률 등 해당 교재가 이미 있는 개념부터 연결을 넓힐 수 있다.
+
+### 2026-12-12 · 경시 점수분포 출처 링크 점검
+
+- 2019 AMC 10 B 점수분포는 검수 사본과 SHA-256이 같은 PDF 주소로 연결했다. 2019·2021 AIME I은 기사에서 내려받아 검수한 미국 점수표 이미지로 직접 연결했다. 기본 채점 결과와 저장한 시험지의 인원표에 같은 주소를 쓴다. 2021 AIME I은 0점과 결시를 분리할 수 없어 기존 1–15점 4,610명 자료를 사용한다. [AMC 10 B 보고서](https://mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf) · [AIME I 점수표](https://img.jingsailian.com/wp-content/uploads/2022/02/1644128800-7-1644128800.png)
+- 최근 60회차 중 점수별 인원 근거는 51회차다. 2019 AMC 10 A 전국 자료를 재검색했으나 원보고서는 찾지 못했다. 당시 AIME 공지의 미국 기준점과 MAA 지부의 세계 응시 인원은 집계 범위가 달라 결합하지 않았다. 2022 AIME I의 별도 공개 평균 4.98은 다른 보존 자료의 4.82와 다르다. 둘의 표본을 확인할 수 없어 현행 중앙값 4만 표시한다. [2019 당시 공지](https://ivyleaguecenter.org/2019/03/06/2019-aime-qualification-scores/) · [2022 AIME I 자료](https://m.x-newedu.com/n/202402/17759.html)
+- 출처 주소와 2019 AMC 8의 앞서 바꾼 보존 주소를 전체 자료 목록에도 반영했다. 점수·저장 기록·세 언어 브라우저 검사 53건과 전체 자료 목록 재생성 검사가 통과했다. Aside에서 AIME 점수표가 열리는 것을 확인했다. 데이터 품질 검수와 Aside 스킬을 사용했다.
+- Pages 실행 `48838841056`에서 `4ece896c3`을 배포했다. 공개 HTML과 점수분포 스크립트 두 개의 SHA-256이 일치했다. 390px 공개 화면에서 세 회차의 동점 인원과 출처 링크를 한국어·영어·싱가포르 중국어로 확인했다. 두 출처 파일이 Aside에서 직접 열렸다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48838841056)
+
+### 2026-12-12 · Grade 7 유리수 진단 수직선과 고대비 검수
+
+- 최신 비공개 검수본을 macOS WebKit으로 캡처했다. 한국어·영어·싱가포르 중국어와 320·390px의 6개 조합에서 수직선 네 개와 각 화살표 네 개가 실제로 그려졌다. 48개 그림 영역의 픽셀과 가로 넘침을 검사했고, 같은 보기에 속한 수직선과 화살표의 배율이 일치했다. 320px 가로 이동 문제는 이전 검수본에서 해결된 상태였다.
+- Chromium의 기본·강제 고대비 색을 더한 12개 조합에서 상자 크기와 그림의 선, 키보드로 응답 선택·지우기, 답안 확인 열기·닫기와 초점 복귀를 확인했다. 원고와 그림 세 개의 해시가 일치했으며 원고는 잠금 상태다. 재검수 명령과 결과는 외장 비공개 `grade7-nsa-layout-20261211/native-diagram-check`에 있다. 지필드 공용 디자인과 UI/UX Pro Max 스킬을 적용했다.
+- 공개 모의고사, 언어 전환, 진단 잠금, 교사 검토와 학생용·교사용 보고서 관련 회귀 검사 58건이 통과했다. 인증된 응시와 채점은 18개 문항의 독립 검토 및 승인 후 검증한다. 스크린리더를 사용하는 학생의 검수와 실제 학생 파일럿도 남았다.
+
+### 2026-12-12 · 경시 복습 자료 선택 로딩
+
+- 기출 복습과 독립 학습 화면에서 선택한 연도·회차의 유사문제 파일만 읽는다. 독립 학습 화면은 문항을 열 때 해당 회차의 판서를 읽으며, 회차별 판서 파일 목록을 질문 도우미와 공유한다. 이미 읽은 파일은 페이지에서 재사용한다. 회차 변경 뒤 늦게 도착한 응답은 새 화면을 덮지 않는다.
+- 2022 AIME II의 동일 경로에서 로컬 Chromium 새 세션으로 스크립트 요청을 비교했다. 기출 15번 복습은 108→59건, 독립 학습 첫 화면은 153→23건, 독립 15번 판서 바로가기는 154→30건이다. 원본 답안·채점과 기기 내 오답노트 저장 방식은 기존 경로를 사용한다. 요청별 기록은 외장 `contest-load-20261212`에 있다.
+- 60회차를 순차 선택해 유사문제 파일 52개가 한 번씩 읽히고 1,340문항의 연결이 유지되는지 확인했다. 2026 AMC 10 A를 나중에 열어도 이전 AIME 유사문제가 등록 목록에서 사라지지 않도록 보완했다.
+- Pages 실행 `48835784041`에서 `3f0f6ab73`을 배포했다. 공개 파일 10개가 커밋과 일치했고 회귀 검사 109건이 통과했다. 공개 Chromium에서 844×390의 채점·기록·풀이 왕복을 검수했고, 공개 WebKit의 667×375에서 세 언어와 두 학습 경로 모두 그림·입력칸과 풀이가 함께 보이는지 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48835784041)
+
+### 2026-12-12 · 2022 AIME II 15번 유사문제
+
+- 공식 판서와 같은 프톨레마이오스 정리와 사다리꼴 넓이를 연습하는 지필드 문항을 추가했다. 정답은 좌표와 신발끈 공식으로 별도 검산했다. 풀이를 열면 수선, 직각 표시, 높이가 그림에 더해진다.
+- 질문 도우미와 독립 문항 풀이의 휴대폰 가로 화면에서 그림과 지문, 답 입력칸을 나란히 배치했다. 풀이를 열면 첫 설명으로 이동하고 그림이 같은 화면에 있다. 한국어·영어·싱가포르 중국어, 화면 4종, 학습 경로 2종의 24개 조합을 확인했다. 가로 667×375와 844×390에서는 그림·지문·입력칸·44px 채점 버튼이 첫 화면에 모두 들어온다. 검수 기록과 캡처는 외장 `trapezoid-practice-20261212`에 보관했다. 교수설계와 지필드 공용 디자인·UI/UX Pro Max 스킬을 적용했다.
+- 이전 15번 연습 기록과 오답 메모를 보존한다. 새 유사문제는 새 답이 맞았을 때만 완료되고 두 학습 화면에 같은 완료 기록이 표시된다.
+- Pages 실행 `48831545201`이 `6d5755c42`를 배포했다. 변경된 공개 파일 9개의 SHA-256이 배포 커밋과 일치하며 회귀 검사 34건이 통과했다. 공개 macOS WebKit에서 세 언어·가로 화면 두 종·학습 경로 두 종의 12개 조합으로 답 입력과 풀이 표시를 다시 확인했다. 공개 Chromium 반복 검사는 GitHub Pages 요청 제한 화면에서 중단됐으며, 두 화면 간 완료 기록과 기존 메모는 로컬 Chromium 24개 조합에서 대조했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48831545201)
+- MAA 공개 성적표의 최신 학년도는 2025/26이다. 2026년 가을 AMC 10·12 네 회차의 점수별 인원 자료는 공개 표에서 확인되지 않았다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-12 · Grade 7 유리수 진단 WebKit 검수
+
+- 잠긴 revision 11의 검수 HTML을 macOS WebKit에서 한국어·영어·싱가포르 중국어와 320·390·1280px의 9개 조합으로 확인했다. 선택 지우기와 초점 복귀, 검토·제출, 가로 넘침을 검사했다. 18문항, 객관식 보기 40개, 직접 입력 8개, 그림 3개, MathML 분수 40개가 모두 확인됐다. 외부 요청 0건이며 가상 답안만 사용했다.
+- 외장 `grade7-nsa-layout-20261211/webkit-response-check`에 잠긴 원고 해시, 검사 명령, 결과를 보관했다. 독립 교사 2인 승인, 실제 스크린리더 사용자 확인, 인증 응시·채점과 학생 파일럿은 남았다.
+
+### 2026-12-12 · 2022 AIME II 15번 그림 판서
+
+- MAA 공식 해설에 맞춰 위쪽 사각형을 대칭이동한 뒤 육각형의 넓이를 사다리꼴과 두 삼각형의 넓이로 구한다. 프톨레마이오스 정리, 사다리꼴의 높이, 양옆 삼각형의 넓이, 전체의 넓이를 각각 그린다. 원래 조건과 계산 결과를 좌표와 신발끈 공식으로 검산했다. [MAA 공식 해설 15–16쪽](https://hdgmvietnam.org/wp-content/uploads/2024/05/De-thi-kem-dap-an-chinh-thuc-ky-thi-Toan-hoc-Hoa-Ky-AIME.pdf#page=26)
+- 질문 도우미와 독립 풀이 화면에서 언어 3종과 화면 크기 3종의 18개 조합을 확인했다. 이전 단계로 돌아갈 때 마지막 답이 숨는지 확인했고, 모바일 가로에서 원 전체와 수식이 판서 안에 들어오도록 조정했다. 검수 캡처는 외장 `english-booklet-candidates-20261211/source-review-20261212`에 있다.
+- Pages 실행 `48826931974`에서 `221666929`를 배포했다. 공개 파일 11개가 커밋과 일치했다. 공개 화면의 세 언어와 세 화면 크기에서 18개 조합을 다시 검사했으며, 가로 화면에서 이어서 보기·일시정지·다음 단계와 각 표시를 확인했다. 회귀 검사 18건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48826931974)
+- 2019 AMC 12 B의 보존 페이지에서 MAA 표지와 시행일을 읽을 수 있었다. 공개 다운로드가 PDF를 반환하지 않아 영어 본문과 보기까지 확인할 수 없었다. 2020 AMC 12 A와 2021년 봄 AMC 10 B·12 B의 추가 후보는 재편집판 또는 접근 불가 상태였다. 따라서 영어 원책자 직접 대조는 4회차 11문항이 남았다.
+
+### 2026-12-12 · 배포 확인과 남은 보딩 수학 작업
+
+- GitHub Pages 실행 `48824724899`가 `627a66526`을 배포했다. 공개 파일 11개의 내용이 배포 커밋과 일치했다. 휴대폰에서 기출 저장 기록 5종의 세 언어·출처·예상 점수 범위·새로고침·회차 다시 열기를 검수했다. 2020 AOIME 15번 판서는 공개 화면에서 18개 조합을 다시 확인했고, 2022 AIME II 해설이 같은 회차에 연결됐는지 세 언어로 확인했다. 최종 회귀 검사 126건이 통과했다. [Pages 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48824724899)
+- 세 언어 A4 편집형 60회차는 검수본에 있다. 공개 등록에는 MAA의 번역·게시 허가가 필요하다. 영어 원책자 직접 대조 4회차 11문항과 점수별 또는 구간별 인원 9회차도 남았다. MAA 공개 통계 메뉴의 최신 학년도는 2025/26이다. 허가와 자료 문의는 외장에 초안을 보관 중이다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- Grade 7 유리수 정식 진단 18문항은 독립 교사 2인 승인, 실제 보조기술 검수, 인증 응시·채점 및 학생 파일럿이 남았다. 공개 모의고사는 사용할 수 있다.
+
+### 2026-12-12 · 2020 AOIME 15번 그림 판서
+
+- MAA 풀이의 순서를 지필드 설명과 손글씨 판서에 적용했다. BC의 중점과 직각삼각형을 먼저 표시하고, 같은 원 위의 점을 확인한 뒤 평행사변형의 두 대각선 MT와 XY를 그린다. 마지막에 구할 대각선 XY와 계산 결과를 강조한다. [MAA 공식 해설 9–10쪽](https://www.isinj.com/mt-aime/2020AOIME-IISolutions.pdf#page=9)
+- 한국어·영어·싱가포르 중국어, 데스크톱·휴대폰 가로·세로, 질문 도우미·독립 풀이 화면의 18개 조합에서 네 단계의 글과 그림을 대조했다. 이전 단계로 돌아가면 마지막 답이 숨고, 손글씨 수식이 그림 영역에 들어온다. 844×390 캡처에서 각 표시와 단계 설명을 직접 확인했다. 2020 AIME I·AOIME의 그림 순서와 유사문제 회귀 검사 5건이 통과했다. 지필드 그림 판서 기술서와 각도 표시 스킬을 적용했다. 검수 자료는 외장 `saved-cohort-review-20261212`에 보관했다.
+
+### 2026-12-12 · 2022 AIME II 공식 해설 연결
+
+- 보존 PDF 5쪽의 문제지와 11쪽의 MAA 공식 해설 표지에서 대회명과 시행일을 확인했다. 영어 지면의 문항 순서와 공식 해설의 정답 15개를 확인했고, 정답은 현재 채점표와 모두 일치했다. 공식 해설 링크는 11쪽으로 연결하고, 답안이 포함된 보존 PDF는 응시나 시험지 인쇄 경로에 쓰지 않는다. 검수 근거는 외장 `saved-cohort-review-20261212/2022-aime-ii-official-check.json`에 있다. [공식 해설 보존본](https://hdgmvietnam.org/wp-content/uploads/2024/05/De-thi-kem-dap-an-chinh-thuc-ky-thi-Toan-hoc-Hoa-Ky-AIME.pdf#page=11)
+
+### 2026-12-12 · 기출 저장 기록의 회차별 점수 비교
+
+- 저장한 시험지와 누적 진단의 회차별 목록에 공개 기준 구간, 낮은 점수·동점·높은 점수 인원, 자료 출처를 함께 표시한다. 2021 AIME I은 0점 인원이 확인되지 않아 1점 이상 인원만 쓴다. 2020 AOIME의 보존 평균·중앙값은 별도 요약으로 표시한다. 같은 시험지의 기록에서 해당 연도·회차를 다시 열 수 있다. 자동으로 붙은 시험지 제목은 메모에서 숨기고 직접 입력한 메모를 보존한다.
+- 2019 AMC 8의 원래 출처 URL이 404를 반환했다. 보존 자료 4쪽에서 20점 동점 918명, 20점보다 높은 인원 2,040명, 미국·캐나다 응시자 94,634명을 확인하고 링크를 교체했다. 2026 AIME I 10점의 검사 기대값은 이미 배포된 보정값인 낮은 점수 3,807–3,812명, 동점 264–265명, 높은 점수 671–676명으로 맞췄다. [2019 AMC 8 점수표](https://web.archive.org/web/20210121214419id_/https://www.99cef.org.tw/userfiles/2019AMC8Report.pdf#page=4) · [2026 AIME I 보고서](https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2026&amccomp=81061&viewClicked=true)
+- AIME 2020 I 원본 문제지와 2019 I·2021 I·2020 AOIME 공식 해설의 표지와 시행일을 대조했다. 확인한 문제지와 해설만 해당 링크에 지정했다. 2020년 II로 저장했던 온라인 시험은 학습 화면과 기록에서 2020 AOIME로 표시한다. 원본 사본과 비교 화면은 외장 `saved-cohort-review-20261212`에 있다. 데이터 품질 검수, UX Writing, Aside와 PDF 스킬을 적용했다. [AIME 원책자·해설 보존 목록](https://www.isinj.com/mt-aime/) · [2020 AOIME 공식 해설](https://www.isinj.com/mt-aime/2020AOIME-IISolutions.pdf#page=1)
+- 스캔 해설 두 개는 Apple Vision, 2021 AIME I은 PDF 텍스트를 사용했다. 세 회차의 공식 해설에 나온 정답 45개가 현재 채점표와 일치했다. 회차 변경, 새로고침, 세 언어, 범위 계산·누적 진단과 원본형 인쇄를 포함해 검사 117건이 통과했다.
+
+### 2026-12-12 · 미국 수학 교재 표지와 판본 이름
+
+- Pre-Algebra, Algebra 1, Algebra 2, Geometry, Precalculus의 전체 교재 표지와 브라우저 제목에 선택한 언어를 적용했다. 판본은 영어 Student edition·Teacher edition과 싱가포르 중국어 学生版·教师版으로 표시한다. 단원을 고르면 단원 제목을 사용하며, 언어와 판본은 다시 열어도 유지된다.
+- 다섯 교재의 세 언어와 학생용·교사용을 조합한 A4 PDF 30종에서 각 첫 4쪽, 총 120쪽의 규격과 제목을 대조했다. 표지와 첫 연습·해설 페이지 60쪽을 렌더링해 잘림과 글자 표시를 눈으로 확인했다. 검수 기록은 외장 `workbook-localization-20261212`에 있다. PDF와 UX Writing 스킬을 적용했다.
+- 로드맵·교재 회귀 검사 40건이 통과했다. Algebra 2의 세 언어, 판본 변경, 단원 변경과 새로고침 시 제목도 검사한다.
+- Pages 실행 `48819530942`가 초트 과목 안내와 교재 변경을 포함한 `046d1ebc7`을 배포했다. 공개 파일 9개가 배포 커밋과 일치했다. 공개 320px에서 초트 안내의 세 언어와 중국어 Algebra 2 연결, 교재 5종의 중국어 표지·판본 제목을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48819530942)
+
+### 2026-12-12 · 초트 과목 순서와 졸업 요건
+
+- 현재 온라인 과목 안내에서 Algebra II 속진반과 심화반의 선수 과목을 열어 확인했다. 속진반은 Algebra I·Geometry, 심화반은 Algebra I·Geometry Honors를 먼저 이수해야 하고, 두 반 모두 수학과 승인이 필요하다. 2026–27 학교 자료의 Algebra II 졸업 요건도 보딩 로드맵에 추가했다. [초트 과목 안내](https://www.choate.edu/academics/curriculum/courses) · [초트 2026–27 학교 자료](https://resources.finalsite.net/images/v1759157056/choate/xot0zloyj9ckufbdd8qj/College-Profile-25-26.pdf#page=2)
+- 320px에서 세 언어의 교과 안내·공식 링크, 44px 링크 높이, 가로 넘침과 중국어 Algebra 2 교재 연결을 확인했다. Aside와 UX Writing 스킬을 적용했다.
+- 로드맵과 경시 복습 브라우저 회귀 검사 91건이 통과했다.
+- 학교 진학 상담 페이지가 연결하는 2026–27 자료와 로드맵의 PDF 링크를 내려받아 대조했다. 두 URL의 파일 내용과 SHA-256이 일치했다. [초트 진학 상담](https://www.choate.edu/academics/college-counseling) · [현재 학교 자료](https://resources.finalsite.net/images/v1791298289/choate/xot0zloyj9ckufbdd8qj/College-Profile26-27.pdf#page=2)
+
+### 2026-12-12 · 2023 AMC 8 원본형 인쇄와 그림 재확인
+
+- 최근 60회차의 LIVE 영어 PDF가 응답하고 GFIELD 화면에서 읽을 수 있도록 교차 출처 헤더를 제공한다. 영어 원책자 직접 대조가 남은 네 회차와 2026 AIME II는 실제 공개 PDF를 열어 지정한 쪽을 A4로 출력하고 390px의 답안을 새로고침 뒤 복원했다. 영어 원책자 직접 대조 범위는 4회차 11문항이다.
+- 2023 AMC 8은 LIVE PDF와 기존 검수 사본의 SHA-256이 일치한다. 공식 문제지와 그림이 있는 14문항 및 2번의 그림 보기 5개를 렌더링해 확인했다. 7번·15번 그림은 LIVE PDF 6·13쪽에 있다. 기존 기록의 그림 누락은 PDF 전체가 아닌 당시 편집에 사용한 그림 목록의 누락이었다. 원본형 인쇄를 다시 열고, 공식 문제지와 회차 자료 메뉴에서도 응시·답안 입력으로 이어지게 했다. 확인 기록은 외장 `english-booklet-candidates-20261211/live-access-20261212`에 있다. [LIVE 인쇄용 PDF](https://live.poshenloh.com/images/past-contests/pdf/amc8-2023-exam.pdf) · [MAA 공식 문제지](https://maa.org/resource/sample-competition-2023-amc-8/)
+- 실제 LIVE PDF 6·13쪽을 A4 2쪽으로 출력했다. 편집형 25문항을 펼쳐 7번 좌표 격자와 15번 통학로 그림을 확인했다. 세 언어의 인쇄·응시·복원과 교사 원고를 포함한 집중 검사 8건이 통과했다. Aside, PDF와 UX Writing 스킬을 적용했다.
+- 최종 회귀 검사 68건이 통과했다. Google Drive에서 남은 네 회차와 이름이 같은 PDF 4개를 찾아 머리말의 편집 출처를 확인했다. 모두 LIVE가 재조판한 사본이다. 2021년 봄 AMC 10 A 원책자는 기존에 검수한 A형이며 B형과 별개다. 영어 원책자 직접 대조 범위는 4회차 11문항이다.
+- Pages 실행 `48815298894`가 `e8ef42731`을 배포했다. 공개 HTML과 스크립트 3개가 배포 커밋과 일치했다. 공개 390px 화면에서 2023 AMC 8 시험지 렌더링과 인쇄 버튼, 2026 AIME II의 2027년 시험 안내 세 언어를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48815298894)
+- 이어 공개 390px 화면에서 최근 60회차의 선택 연도·회차와 시험지 첫 쪽·마지막 쪽 렌더링을 확인했다. 인쇄와 답안 입력 버튼이 전 회차에서 활성화됐고 페이지 가로 넘침이 없었다. 회차별 검수 언어를 한국어·영어·싱가포르 중국어로 순환했으며, 외장 `live-access-20261212/all-round-reader-audit.json`에 결과를 남겼다.
+- 최근 60회차 각각에서 본문 한 쪽을 실제 인쇄 기능으로 A4 PDF에 출력하고 렌더링을 확인했다. 답안 한 개를 입력해 같은 탭을 새로고침한 뒤 복원했고, AIME의 선행 0도 유지됐다. 2026 AMC 12 B 첫 검사에서 PDF 검사 명령이 시간 제한에 걸려 파일 입력으로 재검수했다. 최종 근거는 외장 `live-access-20261212/all-round-print-and-draft-final.json`과 15쪽씩 모은 이미지 4개다.
+
+### 2026-12-12 · AIME 기출 연습 시간과 2027년 공식 시험
+
+- AIME 화면에 기출 타이머의 180분과 미국·캐나다 2027년 공식 시험의 두 90분 구간을 안내했다. 공식 시험에서는 첫 구간에 8문항, 둘째 구간에 7문항을 푼다. 과거 기출 타이머와 회차 선택은 기존 형식을 사용한다. 세 언어와 2026 AIME II 선택 상태를 검수했다. [MAA 공식 안내](https://maa.org/maa-invitational-competitions/)
+- `c07ea44c6`의 로드맵·기출·언어 전환 검사 63건이 통과했다. 이 커밋은 `main`에 반영됐다. Pages 실행 `48810548372`의 첫 실행은 `syncing_files`에서 시간 제한에 걸렸고, 두 번째 실행은 같은 배포 ID를 반환한 뒤 취소 상태로 종료됐다. 2023 AMC 8을 다시 검증하며 이전 조합 배포 `48814493034`를 취소했다. [AIME 안내 배포](https://github.com/docssam1/lete-on/actions/runs/48810548372)
+
+### 2026-12-11 · 기출 시험지·정답·해설 메뉴
+
+- 회차 자료 메뉴에서 영어 원본 PDF, 영어 시험지 PDF, 정답표, 공식 해설 또는 해설, 웹 시험지의 역할을 세 언어로 표시했다. 메뉴가 이미 알려 주는 안내 문구는 줄였다. 2016 AMC 10 B 18번의 외부 인쇄 답안 오기 안내는 해당 회차에만 표시한다.
+- 390px에서 2021년 봄 AMC 10 A와 B를 번갈아 선택하며 세 언어 버튼과 시험지·해설 링크를 대조했다. 2023 AMC 8 인쇄·답안 입력, 2016 AMC 10의 A/B 정정 안내, 채점·학년 지도 언어 회귀 검사도 통과했다. Aside, UX Writing, PDF 스킬을 적용했다.
+- Pages 실행 `48808146349`가 성공했다. 공개 HTML·스크립트 3개가 `baa6c3a0b`와 일치했다. 390px에서 2021년 봄 AMC 10 A의 세 언어 메뉴, 2021년 봄 B의 일반 해설 링크, 2016년 B의 18번 오기 안내를 확인했다. [기출 메뉴 배포](https://github.com/docssam1/lete-on/actions/runs/48808146349)
+- Gonit의 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 12 B PDF 세 개는 LIVE 웹 인쇄본이다. Ivy League Education Center의 2021년 봄 AMC 10·12 B는 자체 편집 PDF다. 2019 AMC 12 B 중국어·영어 미리보기는 재편집판으로 확인했다. 외장 `english-booklet-candidates-20261211/source-review-round2/sources.json`에 해시와 판본 확인을 남겼다. 영어 원책자 직접 대조는 4회차 11문항이 남았다. [Gonit 목록](https://gonit.app/amc-past-papers/) · [Ivy League 보존 목록](https://ivyleaguecenter.org/2021/02/02/2021-amc-10b-12b-problems-and-answers/) · [2019 중·영 미리보기](https://amc12.org.cn/news/302.html)
+
+### 2026-12-11 · Grade 7 유리수 진단 접근성 검수
+
+- 비공개 revision 11의 객관식 문항에서 선택을 지울 수 있게 했다. 선택을 지우면 키보드 초점이 해당 문항으로 돌아가고 답안 확인·제출에서 미응답으로 집계된다. 분수의 분자·분모와 순환소수의 순환마디가 세 언어의 접근성 이름으로 전달되도록 했다.
+- 320·390px에서 세 언어 키보드 응시·검토·제출을 검수했다. 320·390·1280px의 Chromium 접근성 트리에서 객관식 40개 보기, 응답 입력 8개, 그림 3개와 MathML 구조를 확인했다. 인쇄 규격 A4·Letter에서는 세 언어 6개 PDF가 각각 18쪽이다. 자동 채점 14건과 가상 교사 검토 4건도 언어별로 다시 확인했다. 외장 비공개 검수 폴더 `grade7-nsa-layout-20261211/submission-to-grading`에 기록했다. 교수설계, 지필드 디자인 시스템, UI/UX Pro Max와 UX Writing 스킬을 적용했다.
+- 잠긴 원고와 공개 학생 화면의 상태를 확인했다. 원고 SHA-256은 기존 값과 일치한다. 실제 스크린리더 사용자 검수, 독립 교사 2인 승인, 인증 환경에서의 실제 응시·채점과 학생 파일럿이 남았다.
+
+### 2026-12-11 · 2020 AMC 12 A 학년 비교 정정
+
+- 99CEF 보존 PDF 인쇄 14쪽을 이미지로 확인했다. 한 학년씩 밀려 있던 미국·캐나다 Grade 7–12 여섯 행을 수정했다. Grade 7은 32명·69.61점, Grade 10은 1,582명·62.94점, Grade 12는 10,075명·61.83점이다. 대만 통계 다섯 행도 원자료 CSV에서 바로잡았다. 13학년과 6학년 이하 합산 행은 CSV에 보존했다. [원본 표](https://web.archive.org/web/20210121212429id_/https://www.99cef.org.tw/userfiles/2020AMC10A12AReport.pdf#page=15)
+- 학년 평균 보고서의 미국·캐나다 합계는 27,416명이고, 별도 MAA 점수 빈도표의 합계는 27,418명이다. 빈도표에서 10·11학년이 각각 한 명 더 많으며, 점수별·학년별 위치와 과거 평균은 각각 해당 출처로 계산한다. 인원·평균과 삼언어 390px 채점 화면의 회귀 검사를 추가했다.
+- MAA 공개 점수 보고서에서 최신 학년도가 2025–26인 것을 재확인했다. 2026년 가을 AMC 10·12 네 회차를 포함한 최근 9회차의 점수별 인원 자료는 여전히 미확보다. 데이터 품질 검수, PDF, Aside 스킬을 사용했다. [MAA 공개 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+- Pages 실행 `48803314981`에서 학년 데이터를 배포했다. 공개 HTML과 스크립트가 `bda7053da`와 일치했고 390px 공개 채점 화면에서 세 언어와 7–12학년 여섯 행을 확인했다. 채점과 분포 회귀 검사 75건을 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48803314981)
+- 결과 표에서 선택 학년과 같은 시험지의 학년별 평균을 세 언어로 다듬었다. 평균 차이는 해당 학년을 명시하고 높고 낮은 방향을 각 언어로 검수했다. UX Writing 스킬을 적용했다. 브라우저 검사 64건을 통과했다. Pages 실행 `48804463468`의 공개 HTML·스크립트 세 파일이 `160129bb6`와 일치했다. 공개 390px 화면에서 90점과 60점을 각각 채점해 7학년 평균보다 20.39점 높고 9.61점 낮다고 세 언어로 표시되는지 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48804463468)
+- 2022-12-09 MAA 옛 보고서 메뉴에서 2022 AIME I(95)·II(96)와 2019 AIME II(81), 2019 AMC 10/12 A(78)를 대조했다. 보존 메뉴에 선택된 통계표 본문이 없고 CDX에서 해당 표의 별도 보존 주소를 확보하지 못했다. 2020 AIME II 메뉴는 3월 원래 일정을 표시하므로 6월 AOIME의 분포 출처로 쓰지 않는다. [MAA 옛 보고서 메뉴](https://web.archive.org/web/20221209122712/http://amc-reg.maa.org/reports/generalreports.aspx)
+
+### 2026-12-11 · 2019 AMC 12 B 16번 판서
+
+- 연잎 2번에 도착하는 두 경우(0→2, 1→2)를 색이 다른 화살표와 세로 분수식으로 연결했다. 마지막 단계에서 같은 방법을 10번 연잎(8→10, 9→10)에 적용한다.
+- 회차별 질문 도우미와 독립 학습 화면 모두에서 이전·다음 단계의 화살표와 설명이 맞물리는지 세 언어로 확인했다. 모바일 가로 844×390에서 분수와 설명이 겹치지 않았다. 회귀 검사 20건을 통과했다.
+
+- Pages 실행 `48799444812`의 공개 파일 4개가 `af9e35b3e`와 일치했다. 844×390 공개 화면에서 질문 도우미와 학습 화면의 세 언어와 이전·다음 단계 전환을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48799444812)
+- 질문 도우미의 시작 전 그림 오류 문구를 제거했다. 그림을 그리는 중 오류가 나도 현재 풀이 설명을 읽고 다음 단계로 이동할 수 있다. 그림 재생 오류를 재현한 경우를 포함해 최종 브라우저 검사 5건을 통과했다. 직전 판서·학습 화면과 A4 인쇄의 통합 검사 130건도 통과했다. Pages 실행 `48800604458`에서 배포했고, 공개 HTML과 스크립트가 `6497be221`과 일치했다. 공개 휴대전화 가로 화면에서 시작 안내와 세 언어의 단계 전환을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48800604458)
+
+### 2026-12-11 · AMC·AIME 회차별 응시 인원 범위
+
+- 2023~2026 AIME I 네 회차의 MAA 공식 엑셀에서 총인원과 소수점 여섯 자리 평균을 확인했다. 그래프의 막대 범위와 공식 평균·표준편차를 함께 적용해 내 점수보다 낮거나 높은 인원 구간 86개를 좁혔다. 예를 들어 2026 AIME I에서 8점보다 낮은 인원은 3,146~3,151명, 동점은 376~378명, 높은 인원은 1,218~1,224명이다. AIME 학년별 분포는 사용하지 않는다. [MAA 2026 AIME I 보고서](https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2026&amccomp=81061&viewClicked=true)
+- 같은 방식으로 2023~2026 AMC 8 네 회차의 144개 인원 범위를 좁혔다. 2026 AMC 8에서 20점보다 낮은 인원은 74,328~74,468명, 동점은 1,904~1,936명, 높은 인원은 4,595~4,735명이다. 108개 누적 인원 경계와 원래 막대 구간 104개를 대조했고, 390px 채점 화면을 포함한 통합 검사 67건을 통과했다. 계산 근거는 외장 `distribution-recheck/amc8-export-bound-verification.json`에 있다. [MAA 2026 AMC 8 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&r500=&view=1561&schoolyear=2026&amccomp=81060&viewClicked=true)
+- 2022~2025 AMC 10·12 A/B의 16개 공식 엑셀과 각 회차 그래프를 대조해 내 점수보다 낮거나 높은 인원 구간 2,063개를 좁혔다. 그래프에 눈금이 없는 막대도 가능한 점수와 정렬 조건을 적용해 합계에 포함했다. 화면은 점수가 확인된 막대만 표시한다. 2025 AMC 10 B에서 90점보다 낮은 인원은 22,780~22,883명, 동점은 146~152명, 높은 인원은 2,173~2,274명이다. AMC 10 B·AMC 12 A의 90점 화면을 포함해 검사 68건을 통과했다. 회차별 검수 기록은 외장 `distribution-recheck/amc-upper-division-export-bound-verification.json`에 있다. [MAA 공개 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 2022 AIME II의 보존 자료에는 평균 4.40과 4.83이 각각 실려 있다. 어느 응시자 집단인지 확인되기 전까지 채점 화면은 중앙값 4를 보여 준다. 공개 MAA 목록의 최신 AMC 10·12는 2025년 가을이고 2026년 네 회차를 포함해 점수별 또는 구간별 인원이 미확보인 회차는 9개다. [AoPS 보존 자료](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2) · [별도 보존 자료](https://amcaime.org.cn/fsx)
+- 390px에서 8점 결과와 세 언어 문구를 확인했고 채점·분포 검사 66건을 통과했다. 공식 엑셀과 68개 누적 인원 경계·64개 막대 구간을 대조한 기록은 외장 `distribution-recheck/aime-i-export-bound-verification.json`에 있다. 데이터 품질 검수와 스프레드시트, Aside, UX Writing 스킬을 적용했다.
+
+- Pages 실행 `48797724041`에서 세 커밋을 함께 배포했다. 공개 HTML과 스크립트 네 개의 해시가 `ae0942ab6`과 일치했다. 390px 공개 화면에서 2026 AIME I 세 언어, 2026 AMC 8 한국어, 2025 AMC 10 B 영어·AMC 12 A 싱가포르 중국어 범위를 확인했다. 2022 AIME II는 영어에서 중앙값만 표시됐다. 앞선 실행 `48795600022`의 동기화 시간 제한 뒤 최신 커밋 배포에 성공했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48797724041)
+
+### 2026-12-11 · 2019 AMC 12 B 16번 점프 조건
+
+- 2019 AMC 12 B 16번의 영상과 보존본에서 매번의 점프가 앞선 점프와 독립이라는 조건을 확인했다. 이 조건을 한국어·영어·싱가포르 중국어 편집형 시험지와 질문 도우미 풀이에 반영했다. 가능한 이동 경로를 모두 세어 기존 정답과 일치함을 확인했다. [문항 화면 28:33](https://www.youtube.com/watch?v=j3nBg9HgXzM&t=1713s) · [ZIML 보존본 11쪽](https://ziml.areteem.org/zimlresources/AMC12/ZIML_Download_2019_AMC_12B.pdf#page=11)
+- 세 언어 A4 6종 69쪽에서 25문항·보기 125개·그림 3개를 확인했다. 모바일 가로 844×390에서 세 언어의 해설과 판서 2단계가 함께 표시됐다. 정답표·판서·인쇄 검사 18건과 경시 채점·학습 화면 추가 검사 79건을 통과했다. 최신 비공개 원고 60회차, A4 360종 3,874쪽의 규격과 문항 순서·정답도 다시 확인했다. 비공개 판본은 외장 `2019-amc12-b/jump-independence-review-20261211`에 있다.
+- 같은 회차 12번의 직각 표시·변 길이·보기와 2020 AMC 12 A 22번의 수식·보기도 당시 풀이 영상으로 확인했다. 표지와 본문을 함께 대조할 영어 원책자 네 회차 11문항과 번역본 게시 권한은 계속 확인 중이다. [2019 12번 화면](https://www.youtube.com/watch?v=j3nBg9HgXzM&t=194s) · [2020 22번 화면](https://www.youtube.com/watch?v=vMPm-hbkJZs&t=812s)
+
+- 2021년 봄 AMC 10 B 10·12·18·19번과 AMC 12 B 3·6·7·12번의 영문 조건·수식·A–E 보기 순서를 학교 수학팀 보존본에서 대조했다. 8문항의 정답을 직접 계산해 현재 원고와 일치함을 확인했다. 두 원본 대조 항목은 유지했고, 보존본의 검수 기록은 외장 `english-booklet-candidates-20261211/secondary-index-20261211/sem-spring-2021-b-cross-check.json`에 남겼다. [AMC 10 B 보존본](https://semamc.club/Exams/2021-AMC-10B.pdf) · [AMC 12 B 보존본](https://semamc.club/Exams/2021-AMC-12B.pdf)
+
+- Pages 실행 `48791253762`에서 `a84853f08`을 배포했다. 공개 풀이 JSON과 메인 파일의 해시가 일치했다. 캐시를 비운 844×390 공개 화면에서 한국어·영어·싱가포르 중국어의 16번 풀이와 2단계 그림 표시를 모두 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48791253762) · [2019 AMC 12 B 풀이](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=amc12&year=2019&form=B&view=solutions)
+
+### 2026-12-11 · AMC 12 영어 원책자 두 회차 대조
+
+- 2020 AMC 12 B 7·20·22번과 2021년 가을 AMC 12 B 12·23번을 ELPC Global이 보관한 MAA 영어 원책자로 대조했다. 표지 시행일, 지문, 수식, 보기 순서와 정답을 확인했다. 별도로 내려받은 2021 AMC 10 B는 11월 16일 가을 책자로 확인했고, 기존 학교 보존본과 SHA-256이 같다. [2020 AMC 12 B 원책자 보존 게시물](https://t.me/elpcolympiad/16951?single=) · [2021 가을 AMC 12 B 원책자 보존 게시물](https://t.me/elpcolympiad/16957)
+- 영어 철자와 문장부호 각 한 곳을 맞추고 두 회차의 한국어·영어·싱가포르 중국어 A4 12종 140쪽을 다시 출력했다. 풀이 공간과 25문항·보기 125개를 인쇄 방식별로 확인했다. 고친 영어 쪽은 두 인쇄 방식에서 직접 확인했다. 새 판본을 포함한 60회차 1,340문항과 A4 360종 3,874쪽의 순서·규격·정답도 다시 검사했다. PDF·지필드 시험지 제작·Aside 스킬과 Apple Vision을 적용했다. 최신 비공개 원고와 검수 기록은 각 회차의 `elpc-booklet-review-20261211`에 있다.
+- 영어 원책자 직접 대조는 2019 AMC 12 B 12·16번, 2020 AMC 12 A 22번, 2021년 봄 AMC 10 B 10·12·18·19번과 AMC 12 B 3·6·7·12번이 남았다. 네 회차 11문항을 외장 검수 목록과 MAA 문의 초안에 반영했다. 번역 시험지는 게시 권한 확인 대기 상태다.
+
+### 2026-12-11 · AMC 채점 결과의 회차별 응시 인원
+
+- AMC 8·10·12 채점 결과에서 해당 회차의 점수별 응시 인원표를 바로 열 수 있다. 전체 표가 있으면 내 점수보다 낮은 인원, 같은 점수 인원, 높은 인원을 표시한다. 일부 점수만 남아 있는 성적표와 그래프에서 읽은 인원 범위는 각 자료의 범위를 함께 표시한다.
+- 2019 AMC 10 A는 42,101명과 평균 51.66점이 있는 회차 통계로 연결하고, B는 23,832명 자료에서 점수별 인원 범위를 연다. 2020 AMC 10 A에서 90점의 아래·동점·위 인원 합이 자료 표본 36,010명과 일치했다. 세 언어, 회차 전환, 키보드로 인원표 열기와 관련 자동 검사 52건이 통과했다.
+- MAA 규정은 2026 AMC 10·12 성적 확정과 AIME 초대를 12월 중순 일정으로 안내한다. 중국·대만의 개인 성적 조회 공지와 공개 통계 목록을 대조했다. 점수별 인원 또는 인원 범위를 확보한 회차는 최근 60개 중 51개다. [MAA 규정 2쪽](https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf#page=2) · [중국 주관처 공지](https://amcclub.org.cn/news/4698/) · [대만 주관처 공지](https://www.99cef.org.tw/16438/)
+- Pages 실행 `48786291735`에서 `1d043fb7a`를 배포했다. 공개 HTML·스크립트 3개의 해시가 일치했다. Aside의 390px 화면에서 2019 AMC 10 A·B형의 자료 열기와 B형의 싱가포르 중국어 표시를 확인했다. 원본 응시·누적·유사문제 추가 검사 54건도 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48786291735)
+
+### 2026-12-11 · Grade 9–12 학교별 과목 순서 비교
+
+- 보딩 로드맵에서 앤도버·엑서터·초트의 과목 순서와 선수 조건을 비교할 수 있다. 앤도버의 대수·기하 통합과 배치 평가, 엑서터 Math 3 이후 선택 과목, 초트의 Algebra I·Geometry·Algebra II 순서를 각 학교 문서에 대조했다. 초트는 확인한 2025–26 과정표를 표시한다. [앤도버 2026–27 과정표](https://d2e3a5v56wj8r4.cloudfront.net/files/CourseOfStudy.pdf#page=60) · [엑서터 수학 과정](https://exeter.edu/academics/departments/mathematics/) · [초트 2025–26 과정표](https://resources.finalsite.net/images/v1741789384/choate/j6zwjfc6frnfrwof05dq/Choate-Rosemary-Hall--Course-Catalogue-25-26--optimized.pdf#page=67)
+- 한국어·영어·싱가포르 중국어 안내와 관련 지필드 교재를 연결했다. 320px에서 바로가기의 넘침을 확인했고, 휴대전화 화면에서 학교 비교 열기, 언어 전환, 같은 언어로 교재 열기를 확인했다. 로드맵·언어 전환·모의고사·공식 점수 자료 검사 78건이 통과했다. 교수설계, UX Writing, Aside, PDF 스킬을 적용했다.
+- Grade 7 공개 모의고사의 삼언어 비례식·분수 계산·화폐 단위 설명을 맞췄다. 원점 문항에는 주어진 점의 비례상수를 넣고, 표 비교 문항에는 x가 0이 아닐 때의 비를 사용했다.
+- Pages 실행 `48783491879`에서 배포했다. 공개 파일 9개가 `742b5c09a`와 일치했고, 공개 390px 화면에서 세 언어 전환과 싱가포르 중국어 Precalculus 교재 열기를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48783491879)
+
+### 2026-12-11 · 보딩 수학 잔여 작업 확인
+
+- 최근 60회차 1,340문항의 세 언어 판서·유사문제 연결을 확인했다. 판서와 유사문제, Grade 7 진단 계약 관련 자동 검사 60건이 통과했다. 학생용 시작 화면이 공개 서버에서 열렸다.
+- 비공개 편집형 시험지 60회차의 세 언어 A4 360종을 검수했다. 영어 기출을 공개에서 인쇄할 수 있으며, 번역 시험지는 60회차 모두 공개 등록 전이다. 이후 추가 검수로 영어 원책자 직접 대조가 필요한 범위는 4회차 11문항까지 줄었다. 번역·게시 허가와 미확보 자료 문의 초안은 발송 대기다.
+- 최근 60회차의 점수별 또는 구간별 인원 자료는 51회차에 있다. 미확보 9회차는 2019 AMC 10 A, 2026 AMC 10·12 A/B, 2019 AIME II, 2020 AOIME, 2022 AIME I/II다. 공식 백분위 점수 경계는 전 구간 28회차, 일부 20회차, 미확보 12회차다.
+
+### 2026-12-11 · Grade 7 유리수 정식 진단 서명 검토
+
+- 비공개 revision 11의 18문항을 기존 서명 계약의 검토 항목 168개에 연결했다. 세 언어의 문항 검토와 그림 3개의 시각 자료·권리 검토를 포함한다. 원고 또는 문항 버전이 다르거나 중복된 기록은 거부한다.
+- 검토 목록과 담당자 안내는 외장의 비공개 교사 검토 묶음에 있다. 독립 교사 2명의 검토, 문항 승인, 인증 환경에서 응시·채점 검증과 동의된 학생 파일럿이 남았다. 공개 14문항 모의고사는 열 수 있다.
+
+### 2026-12-11 · 2021년 봄 AMC 12 B 인쇄 검수와 AIME 배포
+
+- 2021년 봄 AMC 12 B 3번의 한국어·싱가포르 중국어에서 분수식과 문장을 각각 배치했다. 겹분수·보기·정답이 유지됐으며 세 언어 A4 6종 71쪽을 다시 출력했다. 문항 25개, 보기 125개, 그림 4개, 풀이 공간, A4 규격을 확인하고 수정한 부분을 직접 봤다. 외장 `2021-amc12-b/editorial-punctuation-review-20261211`이 최신 비공개 판본이다. 별도 중국어 미리보기의 분모에는 오기가 있으며, 현재 수식은 MAA 허가 아카이브와 독립 검산에 일치한다. 개정판을 포함한 60회차 1,340문항, A4 360종 3,874쪽의 규격·문항 순서·정답 대조도 통과했다. [문항과 풀이](https://live.poshenloh.com/past-contests/amc12/2021B/problem/3)
+- 2021년 봄 AMC 10 B 10·12·18·19번은 중국어·영어 보존본에서 영어 조건과 보기 순서가 일치했으며 정답을 각각 검산했다. 작성 경로가 확인되지 않은 보존본이므로 영어 원책자 대조 범위는 6회차 16문항으로 유지한다. 외장 `english-booklet-candidates-20261211/paired-form-manuscript-matches.json`에 근거를 남겼다. MAA 문의 초안에 영어 원책자 6회차, 분포 미확보 9회차, 번역 시험지 게시 범위를 반영했다. 발송 전 상태다. [보존본](https://pdfcoffee.com/-11316-pdf-free.html) · [MAA 대회 연락처](https://maa.org/contact/)
+- AIME 결과 화면 `53bce51cd`의 Pages 배포 세 건은 패키지 업로드 뒤 시간 제한에 걸렸다. 같은 화면을 포함한 `f67a73702`의 새 실행은 배포에 성공했다. 공개 HTML·스크립트 4개 해시가 작업본과 일치했고, 배포된 2025 AIME I의 기준점, 390px 2020 AIME I·AOIME의 세 언어와 회차 변경, 키보드로 인원 표 열기를 확인했다. [성공한 배포](https://github.com/docssam1/lete-on/actions/runs/48780674135) · [공개 채점 화면](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=aime&year=2020&form=I)
+
+### 2026-12-11 · AIME 회차별 점수 비교
+
+- AIME 채점 결과 상단에서 해당 회차의 응시자 자료를 바로 연다. 점수별 인원이 있으면 표가 열리고, 평균이나 중앙값만 확보한 회차는 그 수치와 보존 자료를 표시한다. 표본의 범위를 함께 표시하며 AIME에는 동학년 비교 영역을 두지 않는다.
+- 최신 MAA 공개 보고서에서 AMC 10·12가 2025년 가을까지 제공됨을 확인했다. 2009–2019년 MAA 데이터를 쓴 Bahar 연구의 2019 AMC 10 A 표본 40,703명은 기존 MAA 지부 보고서의 42,101명과 다르다. 연구에는 점수별 인원이 실려 있지 않다. 두 표본을 합치지 않았으며 60회차 중 점수별 인원 또는 범위 자료가 있는 회차는 51개다. [MAA 공개 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [Bahar 연구 표 3](https://doi.org/10.1177/0016986220960453) · [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19)
+- 390px에서 2020 AIME I과 AOIME를 전환하고, 한국어·영어·싱가포르 중국어로 점수·표본 설명이 함께 바뀌며 키보드로 인원 표가 열리는지 확인했다. 점수 범위·회차별 인원·채점 화면을 포함한 검사 91건을 통과했다. Aside 브라우저·데이터 품질 검수·UX Writing 스킬을 적용했다.
+
+### 2026-12-11 · AMC 10 영어 원책자 다섯 회차 연결
+
+- 2021년 봄 AMC 10 A의 영어 원책자 2쪽과 MAA 공식 해설 3쪽을 외장 편집 원고 6번에 대조했다. 지문·보기 순서·정답이 일치했다. 영어 원책자 직접 대조가 남은 범위는 6회차 16문항이다. 이 중 2문항은 MAA 디지털 원문으로 이미 확인했다. 원책자와 편집 원고의 해시는 외장 `english-booklet-candidates-20261211/2021-amc10-a-q6-verification.json`에 있다. [원책자](https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view) · [공식 해설](https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28spring%29.pdf#page=3)
+- 2021 봄 AMC 10 A, 2021 가을 AMC 10 A·B, 2022 AMC 10 A·B의 영어 원책자를 채점 화면에서 새 탭으로 연다. 2021 봄·가을 A와 2022 A는 공식 해설도 연다. 두 B형은 기존 전문 풀이를 제공한다. 원책자는 외부 호스트의 공개 파일에서 읽고 답안은 선택한 회차에 기록한다. [2021 가을 학교 보관본](https://www.isinj.com/mt-amc10/) · [MAA 2022 A 문제지와 해설](https://maa.org/resource/sample-competition-2022-amc-10-a/)
+- 다섯 회차의 원책자·정답표·해설 연결, 2021 봄 B로 이동했을 때의 원래 경로, 모바일에서 원책자를 연 뒤 시험 시작을 확인했다. 관련 자동 검사 82건을 통과했다. PDF와 Aside 브라우저 스킬을 적용했다.
+
+### 2026-12-11 · Grade 7 유리수 진단 파일럿 집계 검수
+
+- 외장 비공개 검수 폴더 `grade7-nsa-layout-20261211/pilot-readiness`에서 기존 채점 코드로 파일럿 제출을 집계한다. 원고·양식 해시와 18개 계획 슬롯을 묶고 중복 응시·학습자·교사 검토와 다른 버전을 거부한다. 교사 검토 4개를 마친 제출만 문항별 집계에 들어간다. 미응답, 응답 후 0점, 부분점수와 만점을 구분하며 기록에는 학생·교사 ID와 원문 응답이 들어가지 않는다.
+- 비공개 revision 11의 세 언어 브라우저 가상 제출 3건을 원래 채점 경로로 분석했다. 54개 응답 기회에서 만점 36개, 미응답 6개, 응답 후 0점 12개가 일치했다. 가상 제출·채점·집계 검사와 집계 단위 검사 6건, 진단 계약 검사 28건이 통과했다. 기존 원고 SHA-256과 잠금 상태를 확인했다. 교수설계와 데이터 품질 검수 스킬을 적용했다.
+- 실제 학생을 대상으로 도구를 쓰려면 독립 교사 문항·채점 검토, 승인된 응시·채점 기록을 생성하는 인증 환경, 학교가 승인한 학생 파일럿이 필요하다. 현재 집계 결과는 가상 검수 기록이다.
+
+### 2026-12-11 · 2026 AMC 10·12 연습 점수와 AIME 등록 기준
+
+- 2026년 A·B형 채점 결과에서 MAA가 공지한 미국·캐나다의 2027 AIME 등록 점수 기준을 표시한다. 공식 기준은 AMC 10 100점, AMC 12 85점이다. 정답 6점과 미응답 1.5점을 적용하면 AMC 10의 연습 점수 구간은 0–99점과 100.5–150점, AMC 12는 0–84점과 85.5–150점이다. 기준 미만일 때 가능한 최소 충족 점수까지의 차이를 표시한다. [MAA 2027 AIME 공지](https://maa.org/news/maa-announces-official-testing-centers-for-the-2027-american-invitational-mathematics-examination/)
+- MAA 공개 성적표의 최신 AMC 10·12는 2025년 가을이다. 2026년 네 회차의 집단 점수분포와 백분위는 미확보이며, 최근 60회차 중 점수별 인원 또는 인원 범위가 있는 회차는 51회다. 국제 참가자의 등록 기준은 해당 지역 주관 기관에서 확인한다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [MAA 초청 대회 안내](https://maa.org/maa-invitational-competitions/)
+- 세 언어와 390px에서 2026년 네 회차의 기준 직전·직후 점수, 과거 회차의 표시 분리를 확인했다. 관련 검사 90건이 통과했다. `288510348`의 첫 두 배포는 Pages 시간 제한에 걸렸고, 같은 변경을 포함한 `f7d7ed601`은 배포에 성공했다. 배포 파일 5개를 작업본과 대조하고 네 회차의 공개 결과를 다시 확인했다. 외장 부분 복제본으로는 전체 Git 이력의 비공개 표시 감사를 완료할 수 없었다. 이 변경의 배포 파일에 비공개 원고가 없음을 확인했다. [성공 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48770522783)
+- 최신 외장 원고 60회차는 세 언어 A4 출력 검수를 마쳤고 공개 등록은 게시 권한 확인을 기다린다. 원책자 직접 대조는 7회차 17문항이 남았다. 이 중 2021년 가을 AMC 12 B 12·23번은 MAA 디지털 원문에서 지문과 보기가 일치했다. 추가로 확인한 7개 PDF는 웹 재조판이었다. Grade 7 `7.NS.A` 정식 진단 18문항은 독립 교사 검토, 실제 학생 파일럿, 인증 배포가 남았다.
+
+### 2026-12-11 · Grade 7 단원 모의고사 문항별 복습
+
+- 공개 7.NS.A 유리수 연산과 7.RP.A 비례 관계 모의고사 28문항에 관련 연습을 연결했다. 기존 워크북 15문항과 새 화면 연습 13문항을 문항의 연산, 표현과 상황에 맞춰 선택했다. 예를 들어 축척 문제는 지도와 실제 거리의 비례 관계로, 증가율 문제는 처음 수를 기준으로 증가분을 구하는 연습으로 이어진다.
+- 오답·미응답의 `관련 연습 풀기`에서 해당 문항을 열고, 워크북에서 `모의고사 결과로 돌아가기`를 누르면 같은 결과와 문항으로 복귀한다. 제출 답은 현재 탭의 임시 저장소에만 보관한다. 로드맵 요약에는 기존처럼 문항별 답을 저장하지 않는다. 탭 저장을 사용할 수 없는 경우 워크북이 새 탭에서 열린다.
+- 기존 한국어·영어·싱가포르 중국어와 학생용 워크북 형식을 적용했다. 새 화면 연습은 원래 36문항의 진도나 A4 인쇄에 합산하지 않는다. 두 단원·세 언어의 A4 39쪽에서 원래 진입과 모의고사 복습 진입의 문구와 렌더링이 일치했다. 정식 7.NS.A 진단은 외장 검토 묶음의 독립 심사 상태를 따른다.
+- 유리수와 비례 관계 모의고사의 세 언어를 대조해 기온 변화, 표의 비율, 인쇄 쪽수, 순환소수 등에서 전해지던 표현을 수학 문맥에 맞게 고쳤다. 스킬지도에 등록된 교수설계·UX Writing·지필드 교재 기준을 확인했다.
+
+### 2026-12-11 · 2023 AMC 8 공식 시험지 연결
+
+- 원본형에 MAA 공식 9쪽 시험지로 바로 가는 버튼을 넣었다. MAA 문제지의 4쪽·6쪽에서 7번과 15번 그림을 볼 수 있다. 회차 자료에는 MAA 공식 해설도 연결한다. 공개 서버는 외부 링크만 제공한다. [MAA 공식 문제지와 해설](https://maa.org/resource/sample-competition-2023-amc-8/)
+- MAA PDF는 대상 브라우저의 새 탭에서 열리고 인쇄 메뉴를 제공한다. GFIELD에서는 같은 회차의 답안과 선택 타이머를 사용할 수 있다. 화면용 재조판은 별도로 유지하고, 그림 누락 사실을 표시하며 그 재조판에는 인쇄 버튼을 두지 않았다.
+- Aside로 MAA PDF의 브라우저 열기와 GFIELD 출처의 교차 사이트 읽기 실패를 확인했다. PDF와 UX Writing 스킬을 적용했다. 한국어·영어·싱가포르 중국어는 현재 화면 안내에 적용된다. 번역 시험지 공개 등록은 게시 권한 확인을 기다린다.
+
+### 2026-12-11 · 미국 교과 진단에서 해당 차시 복습으로 이동
+
+- Algebra 1·Algebra 2·Geometry·Precalculus 과정 진단의 85문항을 기존 교재 차시와 대조했다. 오답·미응답 문항의 복습 링크는 같은 언어의 학생용 교재에서 관련 차시를 열며, 바로 뒤에 차시 연습을 볼 수 있다. 단원별 결과의 링크는 단원 전체로 연결한다.
+- 제출한 답안만 현재 탭에 보관한다. 교재의 돌아가기 링크로 동일한 결과와 문항을 열고, 교재에서 바꾼 언어도 가져온다. 다시 풀기를 누르면 해당 기록을 지운다. 교재 인쇄에는 돌아가기 링크를 숨긴다. 학생 답안을 서버로 전달하지 않는다.
+- 교수설계와 UX Writing 스킬을 적용했다. 공개 연습과 정식 진단은 별도의 과정이다.
+
+### 2026-12-11 · AMC 10·12 그림 표기와 원본 색 보존
+
+- AMC 10·12 그림에서 확인한 7문항의 격자 변환, 기울기 표, 경로 그림, 부채꼴 색 이름을 한국어와 싱가포르 중국어로 바꿨다. 이 중 2025 AMC 10 B 16번과 AMC 12 B 13번의 색 표기는 원래 부채꼴과 같은 배경색을 사용한다. 외장 A4 42종 521쪽에서 문항·보기 순서, 그림 수치와 색을 대조했다.
+- 52회차에서 공통 그림 127개를 Apple Vision으로 읽고 후보를 눈으로 대조했다. 확인 목록과 해당 문항의 검수 기록은 외장 `catalogue-rehearsal/upper-contest-figure-language-queue/visual-review.json`에 있다. 확인한 그림 표기 범위만 반영했다. 삼언어 시험지의 공개 등록은 게시 권한 확인을 기다리고 있다.
+
+### 2026-12-11 · AMC 8 그림 보기의 한국어·싱가포르 중국어 표기
+
+- 편집형 PDF의 본문 그림과 A–E 그림 보기에 같은 표기 기능을 사용한다. 2019·2020·2022·2025·2026 AMC 8의 15문항에서 27개 그림에 적용했고, 그중 15개는 그림 보기다. 축, 단위, 범례와 조건 문구를 번역하면서 원본 이미지와 보기 순서를 보존했다.
+- 외장 비공개 원고의 세 언어 A4 30종 399쪽과 60회차 전체 원고·PDF 해시를 검증했다. 그래프 격자와 선을 보존하기 위해 2020년 11번의 이름, 2022년 1번의 로고, 2026년 19번의 공원 간판은 원본에 두었다. 지문에서 해당 이름이나 의미를 확인할 수 있다. 이번 AMC 8에서 확인한 그림 목록의 판정과 예외는 외장 `catalogue-rehearsal/amc8-figure-language-queue/visually-confirmed.json`에 기록했다.
+- 공개 번역 목록은 게시 권한 확인을 기다리고 있다.
+
+### 2026-12-11 · 경시 편집형 시험지 인쇄와 그림 표기 검수
+
+- 최근 60회차의 비공개 원고를 배포 코드와 같은 원고 불러오기 경로에 연결했다. 390px 또는 1440px에서 한·영·싱가포르 중국어, 쪽당 최대 2·3문항의 360개 인쇄 화면을 확인했다. 각 문항·보기·그림·풀이 공간과 원본형 복귀를 확인했다. 검수 연결은 격리 브라우저에서만 사용했다.
+- 2023 AMC 8 편집형의 8번 표, 9번 그래프 축, 13번 출발·결승선과 급수대, 15번 학교 표기를 한국어와 싱가포르 중국어로 바꿨다. 영어 그림을 보존하고, 편집형의 레이블을 화면과 A4 인쇄에 같은 글자로 표시한다. 6종 79쪽을 출력해 확인한 최신 원고는 외장 `2023-amc8/diagram-label-review-20261211`에 있다.
+- 공개 2023 AMC 8 원본형은 LIVE의 영어 재조판을 펼친다. 당시 편집용 그림 목록에서 빠졌던 7번과 15번은 비공개 편집형에 들어 있다. 12월 12일 PDF 자체를 재검수해 7번과 15번 그림이 LIVE 재조판 6·13쪽에 있음을 확인했다. 공개 번역 등록과 영어 인쇄 원책자 대조는 별도 확인이 남았다. [MAA 공식 시험지](https://maa.org/resource/sample-competition-2023-amc-8/) · [LIVE 재조판](https://live.poshenloh.com/past-contests/amc8/2023)
+
+### 2026-12-11 · 저장한 문항의 오답노트로 바로 이동
+
+- 질문 도우미에서 링크를 열면 선택한 번호의 메모가 화면 안에 들어오고 키보드 초점이 문항 제목으로 간다. 기출 다시 풀기와 유사문제에서 같은 메모로 돌아온다. 기존 오답노트 버튼을 사용하고 중복 버튼을 제거했다. 문구에는 UX writing 스킬을 적용했다.
+- 844×390 화면에서 25문항을 담고 24번 링크를 열어 메모, 제목 초점, 기출 다시 풀기와 유사문제 복귀를 확인했다. 한국어에서 싱가포르 중국어로 전환한 뒤 같은 메모가 열렸다. 학습 화면·질문 도우미·채점 화면 브라우저 검사 86건이 통과했다.
+- 영어 원책자 확인 대상 7회차의 중·영 재조판 미리보기 35쪽을 Apple Vision으로 읽었다. 미리보기에서 보이는 9문항의 지문과 A–E 보기를 현재 원고에 대조해 일치를 확인했다. 2021년 가을 AMC 12 B 원책자 형태의 공개 미리보기에는 필요한 3·6쪽이 빠져 있다. 직접 대조 대상 17문항은 외장 `source-approval-check/hanlin-preview-review-20261211/verification.json`에 남겼다. [2021년 봄 AMC 12 B 재조판](https://amc12.org.cn/news/259.html) · [2021년 가을 AMC 12 B 책자 미리보기](https://www.studocu.com/en-us/document/southeast-new-mexico-college/ap-calculus-ab/amc-12b-2021-american-mathematics-competition-instructions-and-problems/159621480)
+
+### 2026-12-11 · 질문 도우미에서 오답노트 열기
+
+- 최근 기출 질문 도우미의 `더 보기`에서 현재 문항을 기존 오답노트에 담는다. 저장한 문항은 같은 시험·연도·시험형·번호의 오답노트를 새 창으로 열고, 원래 창의 판서 단계를 유지한다. 유사문제를 맞히면 같은 문항의 오답노트에 완료가 표시된다.
+- 한국어·영어·싱가포르 중국어 버튼을 확인했다. Aside의 844×390 가로 화면에서 2023 AMC 8 7번을 담고, 같은 문항의 오답노트가 열리며 메모가 저장되는 것을 확인했다. 채점 화면·질문 도우미·학습 화면의 브라우저 검사 85건이 통과했다. 문구는 UX writing 스킬을 적용했다.
+
+### 2026-12-11 · 최근 8년 편집형 시험지 최신 인쇄본 대조
+
+- 외장 목록에 연결된 60회차 최신 원고 1,340문항을 정답표와 대조했다. 한국어·영어·싱가포르 중국어 A4 360종 3,874쪽에서 회차, 문항 번호와 순서, 쪽당 최대 2·3문항 설정을 확인했다. 외장 `source-approval-check/release-readiness-20261211/selected-edition-audit.json`에 선택한 파일과 해시를 기록했다.
+- 영어 원책자 대조가 남은 7회차의 Drive PDF는 외장에 이미 있는 LIVE PDF와 SHA-256이 일치했다. 이 7회차의 17문항은 영어 원책자 확인을 기다리고 있다. 공개 번역 목록은 0/60회차이며 게시 권한 확인이 남았다. [LIVE 기출 아카이브](https://live.poshenloh.com/past-contests)
+
+### 2026-12-11 · 2019~2024 AMC 10·12 답안 안내 수정
+
+- 외장 편집본에서 남은 답안 형식 안내 37문항을 세 언어로 수정했다. 2021년 봄 AMC 10 A 23번은 격자의 네 꼭짓점에 있는 칸임을 분명히 했다. 2024년 국제판의 문항 번호가 미국판과 다를 때는 지문과 A–E 보기를 대조했다. 해당 문항은 미국판 기준 AMC 10 B 10·21번과 AMC 12 A 19번이다. [2021 봄 AMC 10 A 자료](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2021-AMC-10A-Spring.pdf) · [2024 AMC 10 B 보존본](https://www.scribd.com/document/916531003/Amc10b-%C4%90%E1%BB%81-Thi-Ta-Tv-%C4%90a-2024) · [2024 AMC 12 A 보존본](https://www.scribd.com/document/934832364/2024-Amc-12a-Paper)
+- 15회차의 공개 정답표 375개와 일치했다. 한국어·영어·싱가포르 중국어 A4 90종 1,052쪽에서 문항 순서, 보기, 그림, 풀이 공간과 페이지 규격을 확인했다. 2021년 봄 A형 두 회차에서 추가 문구에만 들어 있던 기약비 수식도 제거했다.
+- 답안 안내 후보 37문항의 수정과 인쇄 검수가 끝났다. 그중 재조판 또는 번역본으로 교차 검토한 7회차 17문항은 영어 원책자 직접 대조가 남았다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`의 확인 목록을 갱신했다. 번역본 공개 등록은 게시 권한 확인 대기 상태다. [2019 AMC 12 B 번역 보존본](https://www.scribd.com/document/537998851/2019-AMC12B-De-thi-TA-TV-Dap-an) · [2020 AMC 12 A 재조판](https://www.stemivy.com/2020-AMC%2012A%20Problems.pdf#page=5) · [2021 가을 AMC 12 B 대조본](https://shsmathteam.com/wp-content/uploads/2021/11/fall_2021_amc_12_b_solutions.pdf#page=1)
+
+### 2026-12-11 · 2025·2026 AMC 10·12 답안 안내 및 A4 인쇄 검수
+
+- AMC 10·12 A/B 여덟 회차에서 객관식 원책자에 없는 답안 형식 안내 44건을 세 언어 시험지에서 제거했다. 2025 AMC 12 B 12번의 반올림 조건과 수직면 가정, 2025 AMC 10 A 13번과 AMC 12 A 5번에 공통으로 실린 정사각형의 올바른 변 길이 비를 유지했다. [2025 AMC 10 A 보존본](https://www.scribd.com/document/1015253383/G8jH8Z1-1) · [2025 AMC 12 B 보존본](https://www.scribd.com/document/951384619/AMC-12B-2025-olyemp) · [2026 AMC 12 B 보존본](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf)
+- 채점에 쓰는 정답 199개를 MAA 허가 아카이브와 대조했고 2025 AMC 12 A 25번의 무효 처리를 유지했다. A4 48종 600쪽에서 문항 순서·보기·그림·풀이 공간을 확인했다. 외장 비공개 목록은 각 회차의 `official-text-review-20261211`을 가리킨다. [2025 AMC 12 A 25번 정정 기록](https://live.poshenloh.com/past-contests/amc12/2025A/problem/25)
+- 답안 안내 후보는 15회차 37문항으로, AMC 10 9문항과 AMC 12 28문항이 남았다. 번역 시험지의 공개 등록은 게시 권한 확인 대기 상태다.
+
+### 2026-12-11 · AMC 10·12 열다섯 회차의 답안 안내 대조
+
+- 2021년 가을 AMC 10 A/B, 2023년 AMC 10 A/B, 2024년 AMC 10 A의 원책자 보존본에서 원문에 없는 답안 안내 22건을 확인했다. 스캔은 Apple Vision, 학교 보존본은 페이지의 색인 본문을 사용했다. 2023년 AMC 10 A 8번의 화씨 단위도 `°F`로 바로잡았다. [2021 가을 A형](https://www.isinj.com/mt-amc10/2021-AMC-10A-Problems%28fall%29.pdf) · [2021 가을 B형](https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf) · [2023 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2023.pdf#page=2) · [2023 B형](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2023AMC10B-1.pdf) · [2024 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2024.pdf#page=6)
+- AMC 12에서 같은 시행일의 AMC 10 원책자 문항과 영문 지문·보기 순서·정답이 일치한 22문항에 같은 수정을 적용했다. 15회차의 정답 375개를 MAA 허가 아카이브에 대조했고, 세 언어 A4 90종 1,057쪽에서 문항과 그림·규격을 확인했다. 외장 비공개 목록은 `official-text-review-20261211`과 `shared-item-text-review-20261211`의 최신 판본을 가리킨다.
+- 답안 안내 대조 후보는 AMC 10 31문항, AMC 12 50문항이 남았다. AMC 12에서 같은 문항으로 대조한 회차는 해당 회차의 원책자 전체 대조가 남아 있다.
+
+### 2026-12-11 · AMC 8 최근 8회 답안 형식과 막대그래프 번역
+
+- 2018·2019·2020·2022·2023·2024·2025·2026 AMC 8의 답안 형식 안내 32개를 원책자와 대조했다. 세 언어에서 원문에 없는 지시를 제거하고, 2018년 8번의 반올림 조건은 유지했다. 같은 문항의 막대값 7개를 보존해 한국어와 싱가포르 중국어 축 이름을 넣었다. 2023년 23번은 예시 그림 안내를 원책자와 맞췄다.
+- 스캔본은 Apple Vision으로 문구를 찾고 책자 페이지를 대조했다. MAA 허가 아카이브 정답 200개와 일치했다. 최신 삼언어 A4 48종 630쪽에서 문항 순서, A–E 보기와 그림, 인쇄 여백을 확인했다. 외장 비공개 검수 목록은 회차별 `official-text-review-20261211` 판본을 가리킨다. 번역 시험지의 공개 등록은 게시 권한 확인 대기 상태다. [2018 AMC 8 책자](https://www.isinj.com/mt-amc8/2018-AMC8-Problems.pdf#page=4) · [2023 AMC 8 정답표](https://live.poshenloh.com/past-contests/amc8/2023/answers) · [2026 AMC 8 정답표](https://live.poshenloh.com/past-contests/amc8/2026/answers)
+- 답안 형식 대조 후보는 AMC 10의 53문항과 AMC 12의 72문항이다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`에 회차·문항별로 기록했다.
+
+### 2026-12-11 · AMC 10 여섯 회차의 답안 형식 문구 검수
+
+- 2019·2020·2022 AMC 10 A/B의 원책자에서 답안 형식을 따로 지정하지 않은 19문항을 확인했다. 세 언어 원고에서 분수·소수·비·정수로 답하라는 추가 문장을 제거하고 문항 순서와 A–E 보기·그림은 유지했다. 2020 AMC 10 A 1번 한국어·싱가포르 중국어에서는 질문 다음에 분수식이 나오도록 배치를 바로잡았다. [2019 A형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-A-Problems.pdf) · [2019 B형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-B-Problems.pdf) · [2020 A형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-A-Problems.pdf) · [2020 B형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-B-Problems.pdf) · [2022 A형 책자](https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf) · [2022 B형 책자](https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf)
+- MAA 허가 아카이브로 정답 150개를 대조했다. A4 36종 434쪽을 출력하고 전체 문항 순서, A4 규격, 언어와 그림을 검사했다. 외장 비공개 검수 목록은 회차별 `official-text-review-20261211` 판본을 가리킨다. [2020 AMC 10 A 정답표](https://live.poshenloh.com/past-contests/amc10/2020A/answers) · [2022 AMC 10 B 정답표](https://live.poshenloh.com/past-contests/amc10/2022B/answers)
+- 현재 원고의 답안 형식 안내 후보 157문항을 회차별로 기록했다. AMC 8 32문항, AMC 10 53문항, AMC 12 72문항이며 각 문구가 원책자에 있는지 직접 대조해야 한다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`에 있다.
+
+### 2026-12-11 · 질문 도우미 연습 진도와 편집형 시험지 대조
+
+- 오답·미응답 중 실제로 열 수 있는 연습문제만 진도에 집계한다. 연결된 연습이 한 건도 없으면 진도 줄을 숨긴다. 질문 도우미는 해설과 힌트를 계속 제공한다.
+- AMC 8·10·12와 AIME의 문항별 유사문제, 연결된 개념 연습, 준비 중 상태를 한국어·영어·싱가포르 중국어로 구분해 검사했다. 문항별 판서를 불러올 수 없을 때 공통 손글씨 풀이가 모바일 가로 화면에서 여러 부분으로 나뉘고, 설명이 유지되는지 확인했다. 질문 도우미, 채점, 누적 진단과 시험지 선택 검사 81건을 통과했다.
+- 2020 AIME I 9번의 복원추출 조건과 2022 AMC 10 B 2·16·19번의 그림 안내·문구를 공식 책자 보존본과 대조했다. 외장 비공개 원고의 삼언어 A4 12종 111쪽에서 문항 순서와 A4 규격을 확인했다. 판본은 각 회차의 `booklet-review-20261211`에 있으며 공개 등록은 권한 확인 대기 상태다. [2020 AIME I 책자](https://www.isinj.com/mt-aime/2020AIME-IProblems.pdf) · [2022 AMC 10 B 책자](https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf)
+- 2019·2020 AMC 10 A/B 네 회차도 공식 책자 보존본의 본문 그림 9개와 세 언어의 출력 PDF 24종 283쪽을 대조했다. 두 해의 책자에 대한 Apple Vision 추출문과 문항별 그림 위치는 외장 비공개 기록에 있다. 전체 문구·수식의 추가 대조는 남아 있다.
+- Pages 실행 `48738084607`에서 배포했고 공개 HTML과 도우미 스크립트가 `6aeccd69`와 일치한다. Aside의 844×390 화면에서 2023 AMC 8 7번의 그림과 설명이 함께 바뀌고, 2025 AMC 8 6번은 유사문제에서 돌아와도 보던 풀이 단계가 유지됨을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48738084607)
+
+### 2026-12-11 · AMC 8 최근 8회 책자 그림 및 AMC 10 A 원본 대조
+
+- MAA 책자 보존본과 대조해 2022 AMC 8 25번의 귀뚜라미 그림, 2025 AMC 8 22번의 옷걸이 그림을 세 언어에 추가했다. 2025년 그림은 원책자와 같은 구성을 필기 없는 재조판 자료에서 확인했다. 수정분 A4 12종 169쪽과 최근 8회차의 선택 A4 48종 631쪽에서 문항 순서 및 규격을 확인했다. 2019년은 표지·문항을 대조해 동명 링크에서 내려오는 2018년 책자를 식별했다. 외장 비공개 기록은 `source-approval-check/amc8-booklet-coverage.json`에 있다. [2022 책자](https://www.isinj.com/mt-amc8/2022-AMC8-Problems.pdf#page=11) · [2025 옷걸이 그림 대조본](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/12/AMC8_2025_Problems_ThinkAcademy.pdf#page=12)
+- 2022 AMC 10 A의 공식 문제지 본문 그림 5개·보기 125개와 공식 풀이의 정답 25개를 확인했다. 8문항의 표현과 수식 문장부호를 보완해 A4 6종 79쪽을 재출력했다. 외장 해당 회차의 `booklet-review-20261211`에 보관한다. [공식 문제지](https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf) · [공식 풀이](https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf)
+- Aside에서 2023 AMC 8 MAA 자료 페이지의 문제지 링크를 확인했다. 해당 PDF 요청은 검수 브라우저에서 HTTP 403을 반환했다. 이 작업은 외장 원고와 출력 검수, 인수인계 반영까지다.
+
+### 2026-12-11 · Algebra 2 공개 확인과 AMC 8 그림 보완
+
+- Pages 실행 `48733472075`가 성공했다. 공개 파일 5개가 `4049a510`과 일치한다. 공개 390px 화면에서 영어로 시작해 한국어로 바꿔도 답이 유지됐고, 싱가포르 중국어로 제출해 40문항 결과와 같은 언어의 단원 교재를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48733472075)
+- 2024 AMC 8 공식 책자의 13번·19번, 2026 AMC 8 공식 책자의 17번·19번 그림을 비공개 검수 원고의 세 언어에 추가했다. 외장에서 두 회차의 A4 12종 156쪽을 재출력해 문항 순서와 규격, 그림 표시를 확인했다. 2023·2024·2026의 개정 출력은 각 회차의 `source-review-20261211`에 있다. [2024 책자 보존본](https://www.isinj.com/mt-amc8/2024-AMC8-Problems.pdf) · [2026 책자 보존본](https://ojhmathteam.org/wp-content/uploads/2026/02/2026-amc-8-.pdf)
+
+### 2026-12-11 · 2023 AMC 8 공식 문제지 그림 재대조
+
+- 2023 AMC 8 세 언어의 25문항과 보기 125개를 원본과 대조해 6문항의 표현을 보완했다. 당시 편집용 목록에서 빠졌던 7번 좌표 그림과 15번 통학로 그림은 MAA 공식 문제지 4·6쪽과 대조한 보존본에서 가져왔다. 본문 그림 14개, 그림 보기 5개, 공개 정답표 25개가 연결된다. [MAA 공식 문제지](https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf) · [정답표](https://live.poshenloh.com/past-contests/amc8/2023/answers)
+- 외장 비공개 검수 자료의 `2023-amc8/source-review-20261211`에서 두 가지 문항 배치로 A4 6종 79쪽을 재출력했다. 문항 순서·쪽 규격·인쇄 여백과 복원된 그림이 들어간 쪽을 확인했다. 공개 번역 시험지는 재사용 권한 확인 대기 상태다.
+
+### 2026-12-11 · 보딩 Algebra 2 과정 진단
+
+- 미국 교과의 Algebra 2 과정 진단을 보딩 안에서 연다. GFIELD 워크북의 다항식, 이차함수와 방정식, 유리식과 유리함수, 지수·로그함수, 수열과 복소수에서 각각 8문항을 새로 작성했다. 같은 지문과 풀이를 한국어·영어·싱가포르 중국어로 선택한다. 행렬은 워크북에서 선택 확장으로 공부할 수 있다.
+- 제한 시간 없이 풀고 1–5단원 버튼으로 이동한다. 제출하면 전체 정답 수, 단원별 정답과 미응답, 문항별 풀이를 보며 같은 언어의 교재로 이어진다. 점수의 기준은 이번 40문항이다.
+- Mac 외장 작업본에서 교수설계와 UX 문구 스킬로 작업했다. 40문항의 정답·보기·단원 연결을 검산했고, 교과·보딩 로드맵·내 공부·Grade 7 워크북 관련 검사 65건을 통과했다. Aside의 390px 화면에서 단원 이동, 수평 분수선, 응답을 보존하는 세 언어 전환, 중국어 결과 및 교재 열기를 확인했다.
+
+### 2026-12-11 · 중국어 웹 시험지 60회 연결
+
+- MAA 허가를 받아 운영하는 LIVE 아카이브의 중·영 병기 웹 시험지를 같은 연도·시험형에 연결한다. 시험지 언어 옆에서 열 수 있다. 문항 풀이의 중국어 보기에서도 같은 시험형과 문항 번호를 가진 LIVE 페이지를 연다. 제한 시간 응시 중에는 외부 시험지 링크를 숨긴다. [LIVE 중국어 기출](https://live.poshenloh.com/zh/past-contests)
+- 최근 60회차 중국어 웹 페이지에서 1,340문항의 번호와 중국어 지문을 확인했다. 무효 1문항을 제외한 정답 1,339개가 등록 정답표와 일치했다. 연결된 PDF는 영어 원본이며, GFIELD의 한국어·싱가포르 중국어 A4 시험지 공개 등록은 권한 확인이 남았다.
+- 외장 `source-approval-check/maa-permission-inquiry-draft.md`에 2023 AMC 8부터 60회차까지의 영문 문의 초안을 보관했다. 문의는 작성 상태다. MAA는 대회 관리자 포털에서 간체 중국어 시험지를 제공한다고 안내한다. 과거 회차 제공 범위와 공개 재사용 조건을 함께 확인할 항목으로 남겼다. [MAA FAQ](https://maa.org/maa-amc-registration-faq/) · [MAA 이용 안내](https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf#page=1)
+- 시험지·응시·문항 복습 검사 72건과 질문 도우미 검사 2건이 통과했다. 390px에서 언어와 2021 A/B 회차 변경, 제한 시간 동안 링크 숨김, 복습의 같은 문항 연결을 확인했다. `3cec9fd3` 배포 후 공개 파일 7개를 대조하고, 2023 AMC 8·2021 AMC 10 가을 B·2022 AIME II와 2023 AMC 8 12번에서 화면의 중국어 연결을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48731772531)
+
+### 2026-12-11 · 2022 AIME I 중앙값과 남은 점수 분포
+
+- 2022 AIME I의 보존 성적 기록 두 곳에서 중앙값 4점이 일치한다. 평균 표기가 달라 회차 채점 결과에는 내 점수와 중앙값을 표시한다. 응시 인원·지역 범위가 확인되기 전에는 점수별 인원·백분위와 합치지 않는다. [AoPS 회차 기록](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_I_2) · [회차별 성적 표](https://en.wikipedia.org/wiki/American_Invitational_Mathematics_Examination#Historical_results)
+- 2019 AMC 10A는 공개 기관의 상위 기준점과 MAA 지부의 전체 인원 자료를 다시 확인했다. MathDash는 전체 분포 미확보로 표시하고 자체 사용자 점수를 제공한다. MAA 공개 포털의 최신 학년도는 2025/2026이며, 최신 AMC 10·12는 2025년 가을이다. 최근 60회차의 점수별 인원 근거는 51회다. [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19) · [MathDash](https://mathdash.com/official/2019-amc-10a) · [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- Aside로 원래 표를 대조했다. 한국어·영어·싱가포르 중국어에서 I/II 회차 구분, 전체 채점 전 표시 보류, 390px 화면을 확인했다. 회차별 자료 목록이 기존 근거와 일치하며 관련 검사 75건이 통과했다. `4ca7fa23`의 공개 파일 3개가 메인과 일치했고, Aside로 공개 390px 화면에서 채점 후 세 언어를 전환해 중앙값 표시를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48729433722)
+
+### 2026-12-11 · Grade 7 유리수 진단 교사 채점 연습
+
+- 교사 채점 네 문항에 만점과 동등한 다른 풀이, 필수 근거 부족, 미응답의 합성 답안 16개를 만들었다. 세 언어 검토지, 빈 독립 채점 기록, 담당자 대조표를 Mac 외장 비공개 검수 폴더의 `teacher-calibration`에 보관한다.
+- 비공개 응답 화면에서 320px 한국어·390px 영어·1280px 싱가포르 중국어로 가상 답안 12회 제출을 재현했다. 교사 기록 48건과 미응답 12건의 연결, 마지막 검토 전 점수 보류, 원고 해시 유지, 브라우저 저장·외부 요청 0건을 확인했다. 진단·교사 검토·보고서 코드 검사 18건도 통과했다.
+- 이 검사는 합성 답안의 검토 흐름이다. 실제 독립 교사 두 명의 채점과 의견 조율, 정식 문항 심사, 승인된 전달 환경에서의 파일럿은 대기 상태다.
+
+### 2026-12-11 · 같은 학년 점수 경계와 문항 풀이의 회차 이름
+
+- 2021 AMC 10·12 풀이 화면과 A4 해설지, 학년별 점수 경계에서 같은 봄·가을 회차 이름을 표시한다. 보관 코드와 정답·분포 자료 연결은 기존 값을 사용한다.
+- 같은 학년의 백분위 경계에 점수가 정확히 닿으면 경계와 같은 점수로 표시한다. 2021년 가을 AMC 12 A의 12학년 75점과 79.5점으로 동점·초과 안내를 확인했다. 한국어·영어·싱가포르 중국어에서 회차 표시와 기준점 문구를 확인했다. 채점·풀이·원본 목록 검사 46건과 2021년 인쇄·판서 검사 5건이 통과했다.
+- 앞선 메인 커밋의 Pages 배포는 두 번 시간 초과됐고, 변경을 포함한 `64c8219f`의 배포는 성공했다. 공개 파일 23개가 메인과 일치한다. 공개 390px 화면에서 내 공부의 2021년 가을 AMC 10 B 열기와 세 언어 채점, 2021년 가을 AMC 12 A의 75점 경계 및 편집형 해설지 쪽 넘침을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48727801912)
+
+### 2026-12-11 · 2021 AMC 10·12 봄·가을 회차 이름 통일
+
+- AMC 10·12 모두 A형·B형을 봄과 가을로 구분한다. 내 공부, 기출 응시·채점, 같은 회차의 분포와 해설지 인쇄는 같은 회차 이름을 세 언어로 표시한다. 저장된 답안과 기존 링크는 같은 시험지에 이어진다.
+- 원본 PDF 링크 8개와 공개 정답표의 정답 200개를 각각 해당 회차에 대조했다. 회차, 내 공부, 진단, 질문 도우미 검사 106건과 회차별 인쇄·판서 검사 15건이 통과했다. [AMC 10 원본 목록](https://live.poshenloh.com/past-contests/amc10) · [AMC 12 원본 목록](https://live.poshenloh.com/past-contests/amc12)
+- 최근 60회차에 점수별 인원 또는 범위가 있는 회차는 51개다. 미확보 9개는 2019 AMC 10 A, 2026 AMC 10·12 A/B 네 회차, 2019·2020 AIME II와 2022 AIME I·II다. 공식 백분위 점수 경계는 전 구간 28개, 일부 20개, 미확보 12개다.
+- 시험지의 한국어·싱가포르 중국어 편집본 공개 등록은 번역·게시 권한 확인이 남았다. Grade 7 유리수 정식 진단 18문항은 독립 심사·실제 학생 파일럿·인증 배포가 남았다.
+
+### 2026-12-11 · 내 공부 완료 표시와 Grade 7 진단 안내
+
+- 교과와 경시를 한 목록에서 담고 순서를 유지한다. 자료를 열면 ‘열어 봄’, 회차별 채점이 완료되면 ‘시험 완료’, 단원 워크북을 풀어 완료 기록이 생기면 ‘워크북 완료’를 지금 공부와 목록에 표시한다. 기존 학습 기록을 읽고 목록 저장 형식은 그대로 사용한다.
+- Grade 7의 공개 모의고사는 바로 열고 내 공부로 돌아올 수 있다. 별도 정식 유리수 진단은 18문항 독립 검수 대기로 안내하며 공개 단계는 준비 중이다.
+- Mac 외장 작업본에서 UX 문구 스킬을 적용했다. 별도 Chrome 창을 사용해 AMC 8 2023 답안 채점, Grade 7 유리수 워크북 36문항, 다른 회차 구분, 다른 탭과 새로고침, 세 언어, 순서 보존을 확인했다. 관련 검사 58건이 통과했다.
+
+### 2026-12-11 · Grade 7 유리수 진단 제출·채점 연결 검수
+
+- 제출한 빈 답안은 총점에 0점으로 반영하고, 오류 유형과 개념별 관찰 수에서는 제외한다. 두 문항을 모두 비운 평가 요소에는 정답률 대신 추가 확인이 필요한 상태를 남긴다. 서술형 미응답도 교사가 해당 제출의 검토 기록을 확인해야 한다. 진단 보고서의 미응답 표시는 한국어·영어·싱가포르 중국어를 지원한다.
+- 외장 비공개 검수 화면에서 revision 11의 18문항에 가상 답안을 입력했다. 선택형 답은 보기의 실제 ID로, 수치형 답은 정확한 유리수로 대조했다. 자동 채점 14건과 교사 검토 기록 4건을 단원 진단 엔진에 넘겨 빈 답안 2건, 12/18점, 7.NS.A.1a 관찰 0건을 확인했다. 320px 한국어·390px 영어·1280px 싱가포르 중국어에서 같은 결과였다. 외부 요청, 브라우저 저장, 비공개 원고 변경은 없었다. 공개 코드 계약 검사 82건과 교과 브라우저 검사 7건도 통과했다.
+- 정식 진단은 독립 심사·문항 승인·파일럿·인증 배포 전 잠금 상태다. 이번 검수는 제출·채점·보고서 코드와 가상 답안에 대한 오프라인 검사다. 현재 공개할 보딩 파일 전체와 이 변경의 파일 7건은 비공개 자료 경계 검사를 통과했다. 부분 복제의 누락 객체로 저장소 전체 과거 이력 검사는 끝나지 않았다.
+
+### 2026-12-11 · 과거 AIME 세 회차 성적 요약
+
+- 2019 AIME II 6.47점·6점, 2020 AOIME 6.13점·6점, 2022 AIME II 4.40점·4점의 평균·중앙값을 같은 회차의 채점 결과에 표시한다. 원자료에서 응시 인원과 지역 범위를 확인할 수 없어 점수별 인원, 백분위, 학년 비교, 예상점수 계산에는 사용하지 않는다. [AoPS 회차별 성적 기록](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results) · [2019·2020 수치 보존본](https://www.ivytrack.org/forum.php?mod=viewthread&tid=19383)
+- 2022 AIME I 평균은 AoPS 기록 4.83점, 위키백과 4.82점, 다른 재게시 자료 4.98점으로 갈린다. 동일한 응시 집단인지 확인될 때까지 그 회차 요약은 표시하지 않는다. 최근 60회차의 점수별 인원 또는 인원 범위 51회, 공식 백분위 경계 전 구간 28회·일부 20회는 그대로 집계한다. [AoPS 2022 AIME I](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_I_2) · [재게시 자료](https://www.jingsailian.com/news/662619.html)
+- Mac 외장 작업본에서 Aside로 자료를 대조했다. 390px 화면에서 한국어·영어·싱가포르 중국어, 부분 입력 시 숨김, 2022 I/II 구분, 공식 기준 및 인원표와의 분리를 확인했다. 관련 자동 검사 73건과 회차별 자료 목록 검사가 통과했다.
+
+### 2026-12-11 · Grade 7 유리수 정식 진단 교사 채점 흐름 검수
+
+- 가상 답안으로 자동 채점 14문항과 교사 검토 4문항을 재현했다. 교사 검토가 하나라도 빠지면 분석 버튼이 비활성화되며, 네 건이 모이면 기존 진단 엔진과 교사용 보고서 코드로 분석을 미리 볼 수 있다. 검토를 수정하면 이전 분석을 지운다. 별도 학생 화면에는 검토 수와 결과 공개 대기 상태만 표시한다.
+- 한국어·영어·싱가포르 중국어와 320px·390px·1280px 조합 9개에서 검토 기록, 분석, 학생 상태와 새로고침 초기화를 확인했다. 네트워크·브라우저 저장은 0건이었다. 공용 진단 및 문항 서명 검증 41건도 통과했다. 공식 문항과 정답, 정식 승인 상태는 그대로다.
+- 검수 화면은 외장 비공개 경로에 보관한다. 독립 심사와 문항 승인 이후 정식 교사 권한, 학생 소유권, 제출·채점 기록의 연결 검수와 파일럿이 남았다.
+
+### 2026-12-11 · Grade 7 유리수 정식 진단 답안 확인·제출 검수
+
+- 기존 비공개 검수 화면에 응답·미응답 수, 번호별 문항 이동과 제출 확인을 추가했다. 한국어·영어·싱가포르 중국어와 320px·390px를 조합한 6개 키보드 흐름에서 18문항 접근, 빈 답안 이동, 취소, 제출 확인과 새로고침 초기화를 확인했다. 320px에서도 확인 창의 18개 번호가 두 열로 표시된다.
+- Chrome 접근성 트리에서 세 언어 각 18문항의 입력 이름과 설명을 확인했다. 기존 그림 대체 설명과 단답형 안내·서술형 지시문을 각각 관련 입력에 연결했다. 외부 요청은 0건이었다. A4·Letter 6개 인쇄본 108쪽은 이전 비공개 검수본과 72dpi에서 일치한다. Grade 7 진단 관련 공용 코드 검사 27건도 통과했다.
+- 원고 18문항과 승인 상태는 그대로다. 실제 보조기술 검수, 실물 인쇄, 독립 심사, 학생 파일럿과 공개 승인이 남았다. 검수 화면·자료는 Mac 외장 비공개 경로에 보관한다.
+
+### 2026-12-11 · 2019 AMC 10A 응시 인원과 만점자
+
+- MAA 미시간 지부의 2019년 11월 소식지 PDF 19쪽에서 2019 AMC 10A 세계 응시자 42,101명과 학교 1,920곳을 확인했다. 공개 요약 자료 두 곳의 평균 51.66점이 일치했다. 만점자 22명은 두 기관의 공개 자료가 일치한다. 기존 상위 기준점과 함께 회차별 진단 요약에 표시하고, 출처도 연결했다. [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19) · [TestDaily](https://www.testdaily.cn/amc-20200310/) · [Think Matrix](https://www.think-matrix.com/math_planet/awards_setting_and_historical_result) · [Ivy League Education Center](https://ivyleaguecenter.org/2020/02/08/amc-10-12-prep-for-rising-7th-to-12th-graders-summer-weekend-course-starting-june-20/) · [美藤国际](https://www.mt100edu.com/h/576.html)
+- 2019 AMC 10A의 점수별 인원표와 원 MAA 성적 보고서는 미확보다. 응시 인원·만점자 수를 학년별 비교나 개별 점수 백분위에 사용하지 않는다. MAA EduView의 최신 학년도는 2025/2026이어서 2026년 11월 AMC 10·12 네 회차는 계속 미확보다. 최근 8년의 점수별 인원 비교는 51/60회차다. 2019 AMC 10A와 2019 AMC 12 A/B를 골라 세 언어와 자료 범위를 확인했다.
+
+### 2026-12-11 · 원본 PDF와 편집형 시험지 연결 검수
+
+- 공개로 등록된 편집형 시험지는 영어 원본 PDF를 불러올 수 없어도 열기·인쇄·시간을 재는 응시가 가능하다. 응시 중 새로고침하면 시작한 편집형 언어, 답안과 마감 시간이 유지된다. 문항·선지와 정답표가 해당 연도·회차와 일치하고 공개 검수 조건을 모두 충족하는 원고만 학생 화면에 표시한다.
+- 외장의 2023·2025 AMC 8 실제 원고로 로컬에서 등록 경로를 재현했다. 원본 PDF 연결을 차단한 상태에서 문항 번호, 보기 125개, 전체 그림과 풀이 칸을 확인했다. 세 언어와 쪽당 최대 2·3문항 조합의 A4 출력 12개를 기존 비공개 인쇄본과 72dpi로 대조해 모두 일치했다. 공개 카탈로그의 번역 등록은 권한 확인 대기 상태다.
+- 공개 적용은 Pages 실행 `48715828766`에서 확인했다. 공개 2023 AMC 8의 영어 편집형 1–25번과 공개 전 두 언어의 준비 상태를 확인했다. 성적 검사는 2019 AMC 12A/B의 각 자료, 2019 AMC 10A의 미확보 상태, 2021 AMC 10A의 봄과 가을 분포를 회차별로 대조하도록 갱신했다. AIME도 2021 I의 양의 점수 15행과 2022 II의 미확보 상태를 별도로 확인한다.
+
+### 2026-12-11 · 기출 인쇄본 60회 재검수 및 2025 AMC 8 번역 보완
+
+- 외장에 보관한 60회차의 편집 원고 1,340문항을 현재 편집형 검증 코드와 등록 정답표에 대조했다. 기존 세 언어 A4 출력 360개 3,868쪽의 규격, 문항 번호와 풀이 칸을 확인했다. 원본 PDF 60개가 보관 목록의 SHA-256과 일치했고, 그중 최근 5개년 AMC 8·10·12 25개는 기존 Drive에 있다.
+- 2025 AMC 8은 원본과 세 언어를 재대조해 접는 조건, 통로 배정 예시, 경로 그림 설명 등을 포함한 9문항의 표현을 수정했다. 정답 25개와 보기 125개를 원래 순서로 확인했고, 세 언어 A4 PDF 6개를 새로 검수했다. 검수 원고와 PDF는 외장 비공개 자료로 보관한다. [원본 답안과 시험지](https://live.poshenloh.com/past-contests/amc8/2025/answers)
+
+### 2026-12-11 · 2021 AIME I 미국 표본의 1–15점 비교
+
+- 공개 미국 점수표의 1–15점 누적 비율 15개를 두 자리 버림 규칙으로 역산했다. 원본 비율마다 가능한 정수 인원은 하나였으며 4,610명, 만점 6명이다. 나머지 1,335명은 0점 응시자와 결시자로 나눌 근거가 없어 0점 행을 표시하지 않는다. 같은 점수와 더 높은 점수의 인원만 원본의 미국 표본에서 비교한다. [원본 표와 범위 설명](https://www.jingsailian.com/news/36883.html)
+- 2021 AIME I의 부분 범위를 회차별 근거 목록에 추가했다. 최근 60회차 중 51회차에 점수별 인원 또는 인원 범위 자료가 있다. 공식 백분위 점수 경계 확보 현황은 그대로다. 390px 화면의 세 언어에서 0점과 8점을 채점해 표시 범위와 출처를 확인했다. 관련 자동 검사 73건을 통과했다.
+
+### 2026-12-11 · Grade 7 유리수 정식 진단 비공개 화면·인쇄 검수
+
+- 320px·390px에서 네 보기의 수직선 바로 아래에 각 이동 화살표를 표시했다. 두 그림 영역을 같은 비율로 읽을 수 있고 접근성 트리에는 한 그림으로 표시된다. 원본 문항·보기·대체 설명을 세 언어에서 모두 대조했으며 기존 그림 세 개의 해시와 revision 11 원고 해시를 재확인했다.
+- 세 언어의 모바일·A4·Letter 12개 조합에서 각 18문항을 검수했다. 인쇄 PDF 여섯 건 108쪽의 추출 문구가 기존과 일치하며 A4 54쪽은 72dpi 픽셀 비교도 일치한다. Letter는 612 × 792pt 정규 규격으로 맞췄다. 검수 파일은 Mac 외장 비공개 작업 경로에 있다.
+- 18문항 원고, 정답, 채점 및 승인 상태는 기존의 잠금 상태다. 실제 보조기술·실물 인쇄와 독립 심사, 학생 파일럿 및 정식 공개 승인이 남아 있다.
+
+### 2026-12-11 · 질문 도우미 판서 검사 갱신
+
+- 이전 검사는 공통 손글씨 판서가 나타나는 것을 전제로 해 전용 그림 판서가 추가된 회차에서 다섯 건이 실패했다. AMC 10·12와 AIME 52회차의 1,140문항·11,556개 언어별 단계를 전용 그림으로 다시 확인했다. 전용 파일을 불러오지 못하는 경우의 공통 손글씨, 여러 부분으로 나뉘는 풀이, 재생과 정답 열기도 별도로 검사했다.
+- 질문 도우미·유사문제·모바일 가로 화면 검사 30건을 통과했다. 기존 공개 화면의 코드는 그대로 검증했다.
+
+### 2026-12-11 · 2021년 봄 AMC 10·12 네 회차 및 2020 AIME I 전체 인원
+
+- 2021년 3월 25~26일자 MAA 보고서 네 장에서 상위 25·50·75% 기준과 표준편차, 점수별 인원 범위를 추가했다. AMC 10B 응시 인원을 원본의 19,719명으로 바로잡았다. AMC 10A는 24,817명, AMC 12A는 16,887명, AMC 12B는 13,677명이다. 404개 점수 막대를 읽고 회차별 총원·평균·표준편차·분위 경계와 양립하는 서로 다른 두 분포를 검산했다. [MAA 보고서 보존본](https://www.sohu.com/a/473124616_121049721)
+- 2020 AIME I은 4,239명의 MAA 전체 성적표에서 0–15점 인원을 확인했다. 16개 점수 행에서 인원 합과 누적 비율이 모두 일치했다. 기존 미국 표본 4,124명은 별도 근거로 보존했다. AIME은 같은 점수와 함께 낮은 점수·높은 점수 인원을 표시한다. [2020 AIME 전체 성적표](https://p2.itc.cn/images01/20210620/0528b7d9f176420da01b2482ad9d4b96.jpeg)
+- 최근 60회차 중 점수별 인원 근거가 있는 회차는 50개다. 지역이 다른 수치를 합치지 않았다. 진단·점수 분포 자동 검사 76건과 390px 화면에서 세 언어로 진행한 여섯 회차 실채점 흐름을 통과했다. 같은 날 이전 2019 AMC 12A 추가분도 공개 사이트에서 검수했다.
+- Grade 7 유리수 정식 진단은 기존 18문항의 구조·계산 검사와 세 그림 연결을 재확인했다. 독립 심사와 공개 승인 대기 상태다.
+
+### 2026-12-11 · 2019 AMC 12A 점수별 인원 범위
+
+- 2020-03-10 기준의 MAA 보고서 보존본에서 1.5점 단위의 막대를 읽어 응시자 34,476명의 점수별 인원 범위를 추가했다. 질문 도우미와 연결된 기출 진단의 결과 화면에서 2019 AMC 12A 점수에 대해 낮은 점수, 동점, 높은 점수의 인원 범위를 확인한다. 만점자 23명은 인쇄 표에 적힌 수를 썼다. [보고서 보존본](https://www.testdaily.cn/12172/)
+- 800 × 475 픽셀 이미지에서 표시 오차를 감안했으며, 원본 평균·표준편차·상위 점수 경계·총원과 양립하는 서로 다른 두 인원 분포를 검산했다. 회차별 현황 CSV 및 감사 명령에 그래프 인원 범위와 출처를 추가했다.
+- 2019 AMC 12 A/B 시험을 390px 모바일 화면에서 각각 모의 채점해 회차별 인원 범위와 세 언어 전환을 확인했다. 진단과 점수 분포 관련 자동 검사 74건이 통과했다.
+- 최근 60회차 중 점수별 인원 근거가 있는 회차는 46개다. 2026년 12월 11일 MAA 공개 점수표에서 최신 AMC 10·12 항목은 2025년 가을 회차였다. 2026년 가을 네 회차의 공개 성적표는 확인되지 않았다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
+### 2026-12-11 · 2020 AMC 8 전체·학년별 상위 점수표
+
+- MAA 보존 점수표에서 12–25점의 14개 행을 찾았다. 표시 구간은 전체 21,036명이며 학년 열의 합이 모든 점수 행의 전체 인원과 일치한다. 답안을 채점한 뒤 전체와 선택 학년 그룹에서 동점 인원과 더 높은 점수를 받은 인원을 확인할 수 있다. [MAA 학년 점수표 보존본](https://www.testdaily.cn/52247)
+- 누적 백분율에 맞는 전체 분모는 56,095–56,101명이다. 별도 요약과 문항 응답표의 참가자 수를 합치지 않았다. 18–25점 인원은 공개 Honor Roll 및 Distinguished Honor Roll의 점수별 집계와도 일치한다. [Honor Roll](https://ivyleaguecenter.org/wp-content/uploads/2020/12/2020-amc-8-honor-roll.pdf) · [Distinguished Honor Roll](https://ivyleaguecenter.org/wp-content/uploads/2020/12/2020-amc-8-dist-honor-roll.pdf)
+
+### 2026-12-11 · 2020 AMC 10B·12B 점수별 인원표
+
+- Sohu에 보존된 MAA 점수표에서 AMC 10B 100.5점 이상 30행·1,575명, AMC 12B 85.5점 이상 41행·2,363명을 확인했다. Apple Vision을 사용하고 원본 이미지의 숫자와 누적 비율을 대조했다. 결과 화면은 보존 범위 안에서 동점자 수와 더 높은 점수를 받은 인원을 보여 준다. [MAA 점수표 보존본](https://www.sohu.com/a/403665922_120086105)
+- 인원표의 누적 비율이 가리키는 분모는 AMC 10B 26,389–26,390명, AMC 12B 20,789–20,792명이다. 전체 점수 요약에 실린 26,553명·20,800명과 달라 서로 합치지 않았다. 글자가 보존된 구간만 표시하고 하위 인원은 계산하지 않는다.
+- 2019 B형 2회차와 최근 AMC·AIME 24회차의 범위는 `343af26c`의 Pages 실행 `48707269664`로 배포됐다.
+
+### 2026-12-11 · 최근 AMC·AIME 24회차의 공개 그래프 인원 범위
+
+- MAA 공개 보고서에서 2023–2026 AMC 8 네 회차와 2022–2025 AMC 10·12 A/B 열여섯 회차, 2023–2026 AIME I 네 회차를 확인했다. 해당 회차의 그래프를 근거로 입력 점수보다 낮은 인원, 동점 인원, 높은 인원 범위를 진단 화면에 표시한다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+- 그래프의 1,679개 막대를 점수 눈금과 대조했다. AMC 8의 0–25점과 AIME I의 0–15점은 모두 확인됐다. AMC 10·12는 막대와 점수를 하나로 대응할 수 있는 경우만 점수별 표에 연결한다. 위치가 불명확한 막대도 범위 합계 계산에 포함한다.
+- 그래프의 픽셀 단위 오차를 범위에 반영하고, MAA 총원·평균·표준편차와 함께 가능한 인원 구성이 있는지 확인했다. 실제 응시 인원과 기존 공식 상위 구간은 MAA 자료의 값을 유지한다.
+
+### 2026-12-11 · 2019 AMC 10B·12B 점수별 인원 범위
+
+- 두 MAA 보고서의 원래 히스토그램에서 1.5점 간격의 점수별 인원 범위를 계산했다. 결과의 「점수별 응시 인원 범위」에서 낮은 점수, 동점, 높은 점수 인원 범위를 각 회차 전체 응시자 기준으로 확인할 수 있다. 보고서의 만점자는 각각 9명과 10명으로 확정한다. [2019 AMC 10B 보고서](https://www.mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf) · [2019 AMC 12B 보고서](https://mathcontest.org/sites/default/files/AMC12B-2019-Score-Distribution.pdf)
+- 막대와 눈금의 픽셀 오차를 허용해도 보고 총원·평균·표준편차와 동시에 일치하는 분포가 두 개 이상이었다. 정확한 점수 빈도 확보 현황에는 포함하지 않았다. 한·영·싱가포르 중국어, 모바일, 시험형 전환을 포함해 31건을 검사했다.
+
+### 2026-12-11 · 2021년 가을 AMC 10·12 같은 학년 점수 비교
+
+- AMC 10·12 A/B 네 회차의 같은 학년에서 입력 점수보다 높은 인원과 동점 인원을 추가했다. 공개 시험지 보관 코드 C/D에 연결한다. AMC 10B는 54점, 나머지 세 회차는 52.5점부터 보존돼 있다. 화면의 학년별 인원은 이 구간에 기록된 인원이다.
+- Apple Vision, 원본 이미지 대조, 누적 비율 검산을 사용했다. 251개 점수행 중 9개에서 원본의 학년별 합이 표에 적힌 전체 인원보다 1명씩 적었다. 원본의 두 수치를 각각 보존했으며 학년 비교에는 해당 학년 열을 사용했다. 백분위 경계 2개를 다시 확인해 바로잡았다. [MAA 점수표 보존본](https://www.testdaily.cn/55839/)
+- 2020 AMC 10A·12A의 메인 커밋은 `d42efd16`이다. Pages 실행 `48704515588`이 성공했고 실제 사이트에서 네 파일을 대조했다.
+
+### 2026-12-11 · 2020 AMC 10A·12A 같은 학년 점수 비교
+
+- AMC 10A 7–10학년과 AMC 12A 7–12학년에서 입력 점수보다 낮은 인원, 동점 인원, 높은 인원을 결과 화면에 표시한다. 한국어·영어·싱가포르 중국어로 확인할 수 있다.
+- Apple Vision으로 MAA 보존 등재표를 읽고 불명확한 셀을 원본 이미지에서 대조했다. 양쪽 188개 점수행 합계가 별도 MAA All Students 표(36,010명·27,418명)와 일치한다. 학년별 누적 비율이 목표에 처음 닿는 점수를 다시 찾아 기존 경계 8개를 바로잡았다. [MAA 학년 점수표 보존본](https://www.testdaily.cn/12172/)
+- 검증은 대상 두 회차와 학년별 0–150점, 한·영·중 언어 전환, 모바일, 다른 회차 전환을 포함한다. 다른 회차의 빈도는 해당 회차 자료가 있어야 표시할 수 있다.
+
+### 2026-12-11 · 이전 AIME 점수 분포 보존 자료
+
+- 2019·2020 AIME I은 공개 자료의 미국 표본 2,730·4,124명에서 점수별 인원을 환산했다. 2021 AIME II의 AoPS 재전사 1,551명은 점수 빈도와 문항별 정답 수 합계 8,413개 및 평균 5.42가 일치한다. 진단 화면은 세 자료의 표본과 출처를 표시하고 공식 백분위 기준에는 포함하지 않는다.
+- 2021 AIME I 자료는 0점에 결시가 포함됐을 수 있고 다른 자료의 평균과도 달라 보류했다. 2019–2022 공식 원본 분포는 계속 미확보다. 2023–2026 AIME I의 EduView 막대, 총원, 평균, 표본 표준편차에 동시에 부합하는 분포가 회차마다 두 개 이상인지 산술 검증했다. 점수별 인원은 공식 표가 확인될 때까지 보류한다.
+- AIME 성적 화면에서 해당 시험과 관계없는 AMC 8·10·12 채점 안내 링크가 표시되던 문제를 수정했다.
+
+### 2026-12-11 · AMC 응답분포와 점수별 인원
+
+- 2009 AMC 8 MAA 보고서 표 8의 인쇄 161쪽을 확보했다. Apple Vision과 원본 이미지로 3·4·9·12·17번을 채웠고, 25문항의 정답표와 응답률 합계를 확인했다. 표 8의 151,367명과 한국 표본 741명은 진단에서 각각 선택할 수 있다. 같은 해 AMC 10·12 A/B 100문항의 기존 수치도 MAA 보존 PDF 269~272쪽과 일치했다.
+- 2020 AMC 10A·12A는 점수별 전체 인원을 추가했다. 2021년 가을 AMC 10·12 네 회차는 보존된 52.5점 또는 54점 이상에서 동점·상위 점수 인원만 표시한다. 두 자료 모두 MAA 보존본의 표를 썼으며 집계 규모가 다른 수상 점수 보고서는 그대로 유지했다. 최근 60회차의 전체 점수 빈도는 9회차, 일부 구간 빈도는 4회차다.
+- 성적표와 표본 범위를 데이터 검증 스킬로 확인했다. 원본 시험지 번역은 공개 사용 권한 확인이 남아 있다.
+
+### 2026-12-11 · AMC 편집형 시험지 선지 조판
+
+- 편집형 시험지의 A–E 선지에도 MathML을 사용한다. 분수, 근호, 첨자가 있는 선지를 번호와 함께 보여 주고 같은 레이아웃으로 A4에 인쇄한다. 가져온 원고는 선지별 수식 수와 정답표를 검증한다.
+- 원본의 그림 선택지와 공개 해설지는 기존 경로를 사용한다. 원본 문항의 번역 원고와 A4 검수본은 외장 드라이브의 비공개 검수 기록에서 관리한다.
+
+### 2026-12-11 · 편집형 시험지 수식
+
+- 편집 원고에서 분수·근호·첨자·여러 줄 수식을 MathML로 인쇄할 수 있다. 원고의 수식 수와 인쇄할 수식 수를 검증하고, 같은 브라우저 조판으로 화면과 A4를 출력한다. 시험 화면에서 외부 조판 서비스를 호출하지 않는다.
+- AIME I·II의 한·영·중 인쇄에서 수식, 그림과 풀이 영역을 확인했다. 원본 번역 원고와 검수 PDF는 비공개 작업본에 보관한다.
+
+### 2026-12-11 · 편집형 시험지 그림 보기
+
+- 그림 선택지가 포함된 편집 원고에는 A–E 그림을 개별로 배치할 수 있다. 같은 레이아웃이 화면과 A4에 적용되며 숫자·문자 선택지는 기존 형식을 사용한다. PNG/JPEG 다섯 개가 온전한 원고만 이 형식을 사용한다.
+- 검사용 원고와 실제 A4 검수에서 A–E 순서, 다섯 그림의 표시, 분수 렌더링, 쪽 경계를 확인했다. 원본 기출 번역 원고와 검수 PDF는 공개 저장소에 포함하지 않았다.
+
+### 2026-12-11 · AIME II 점수별 응시 인원
+
+- 2023–2026 AIME II의 MAA 공식 회차별 그래프에서 0–15점의 인원을 환산해 추가했다. 눈금의 한 명당 픽셀 배율은 차례로 2.8125, 1.875, 1.875, 6.25다. 각 막대 높이에 2px 인셋을 더했을 때 반올림 오차 범위에 들어가는 정수 인원은 막대마다 하나였다. 회차별 총원·평균·표본 표준편차가 공식 표와 일치했다.
+- 같은 회차 진단에 낮은 점수 인원과 동점 인원을 각각 표시하고, 점수별 표와 해당 회차 MAA 링크를 추가했다. 일반·브라우저 검사 18건 통과. AIME I의 막대는 해상도상 여러 인원에 대응해 그대로 유지했다.
+- 최근 60회차 중 점수별 인원을 확보한 회차는 AMC 8 3회와 AIME II 4회다. 백분위 기준 확보 현황 28회 전체, 20회 일부, 12회 미확보는 그대로다.
+
+### 2026-12-11 · 미국 교과 과정 진단
+
+- Algebra 1·Geometry·Precalculus에 각 15문항을 연결했다. 기존 워크북의 5개 단원마다 3문항을 내고, 한국어·영어·싱가포르 중국어로 문제와 풀이를 제공한다. 시간 제한 없이 풀고, 제출 뒤 단원별 정답·미응답과 문항별 풀이를 확인한다.
+- 교과 과정 목록에서 진단을 열고, 결과의 각 단원 링크로 같은 언어의 워크북을 연다. 답안과 점수는 화면에서만 사용한다. Grade 7 두 진단과 기존 Algebra 2 연결은 그대로 검증했다.
+- 45문항의 정답과 단원 연결을 검산했다. 세 과정과 세 언어를 조합한 9번의 브라우저 흐름에서 언어를 바꿔도 답이 유지되고, 정답·오답·미응답이 분리되며, 네 화면 폭에서 가로 넘침이 없었다. 교과 및 관련 기존 진단 검사 27건이 통과했다. instructional-design과 ux-writing을 사용했다.
+
+### 2026-12-11 · A4 해설지 분수 표기 검수
+
+- 2019 AMC 10B와 2020 AMC 12A 인쇄에서 분수선으로 바뀌지 않는 식을 찾았다. 최근 8년 해설의 나머지 식도 확인해 11회차에서 곱·삼각함수·거듭제곱을 포함한 분자와 분모를 각각 분수선 안에 맞췄다.
+- 2021년 가을 AMC 12A 질문 도우미는 기출 링크 대신 화면의 원본 펼치기로 해당 문항을 연다. 이 동작을 검사하도록 고쳤다. 해설과 유사문제 검사 241건이 통과했다.
+
+### 2026-12-11 · 최근 8년 그림 판서 배포 검수
+
+- AMC 8·10·12와 AIME 60회차의 1,340문항, 한·영·싱가포르 중국어 13,068단계가 모두 기존 두 복습 화면의 전용 판서와 연결되는지 확인했다. 양쪽 화면에서 단계가 이동하고 유사문제에서 돌아왔을 때 보던 단계가 유지된다.
+- 같은 문항을 사용한 2021년 가을, 2023년 및 2026년 AMC 10·12 번역 풀이의 일부 문구를 맞췄다. 시험지별 원본 링크와 문항 번호는 각 회차의 것을 사용한다. 예전 검사에서 필수로 보던 판서 안내 문구를 실제 렌더러의 선택 항목 규칙에 맞게 고쳤고, 판서의 모든 풀이 단계에서 그림 표식이 새로 나타나는 검사는 유지했다. 해설 및 문항별 유사 연습 검사 240건이 통과했다.
+- 2019년 네 회차를 각각 커밋했다. 최신 메인의 홈페이지 공지 커밋을 반영한 뒤 이 네 회차와 공통 해설 검수를 함께 공개 배포한다.
+- 공개 원본 시험지는 영어 PDF로 인쇄할 수 있다. 공식 문제 전체의 한국어·싱가포르 중국어 인쇄본은 원고와 번역·게시 권한을 확보해야 한다. 최근 60회차의 공식 점수 구간은 전 구간 28회, 일부 20회, 미확보 12회다.
+
+### 2026-12-11 · 2019 AMC 12B 그림 판서 및 최근 8년 전체 확인
+
+- 기존 13문항을 유지하고 같은 AMC 10B 문항의 판서 9개를 연결했다. 함수의 대칭과 교대합, 로그와 삼각형 성립 조건, 근과 계수 집합이 같은 이차다항식에 판서 3개를 추가했다. 정답 25개를 공개 정답표에 대조했고 새 3문항은 독립 계산했다. [2019 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2019B/answers)
+- Hermes Luna 리뷰를 반영해 9번에서 정수 조건을 명시했다. 21번은 두 근이 서로 다르고 계수와 근의 관계에 맞는지 확인하는 내용을 보강했다.
+- 두 복습 화면에서 세 언어 80단계, 가로 화면 480장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 두 문항을 다시 검수했고 A4 해설지 6개를 출력해 확인했다.
+- 전체 60회차의 1,340문항을 대상으로 세 언어의 그림 판서 13,068단계를 검사했다. 그중 일치하는 판서가 누락된 단계는 없었다. 전체 회귀 검사에서 발견한 과거 회차의 공통 문구 차이와 판서 검사 기준은 별도 커밋에서 맞춘다.
+
+### 2026-12-11 · 2019 AMC 12A 그림 판서 25문항
+
+- 기존 11문항을 유지하고 같은 AMC 10A 문항의 판서 7개를 연결했다. 원 넓이의 변화율, 백분율, 로그의 합과 곱, 복소수 근, 홀수 제곱의 합, 세 근의 거듭제곱 합, 로그의 소거에 판서 7개를 추가했다. 정답 25개를 공개 정답표에 맞췄고 새 7문항은 독립 계산했다. [2019 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2019A/answers)
+- Hermes Luna 검토와 원본을 대조해 15번의 제곱하는 수가 3 이상의 홀수임을 명시했다. 17번에서 문제에 주어진 점화식의 계수와 도출한 계수를 직접 비교했다. 1번 원 그림을 수정하고 재검수했다.
+- 두 복습 화면의 세 언어 79단계, 가로 화면 474장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 수정한 문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 41건을 통과했다.
+- 2020 AMC 12 A/B의 공개 파일 7개를 최신 메인과 대조했다. 공개 복습 화면 4개에서 그림과 설명이 함께 넘어가는 것을 확인했다. 외장 작업본 판서는 1,328/1,340문항이다. 남은 12문항은 2019 AMC 12B에 있다.
+
+### 2026-12-11 · 2019 AMC 10B 그림 판서 25문항
+
+- 기존 8문항을 유지하고 판서 17문항을 추가했다. 물의 부피, 반례, 백분율, 최소공배수, 내림과 절댓값, 삼각형의 높이, 진법, 자리 조건, 게임의 확률과 점화식을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조했고 새 17문항은 독립 계산했다. [2019 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2019B/answers)
+- Hermes Luna 리뷰를 반영해 15번의 두 직각삼각형 넓이를 비교하는 근거를 명시했다. 21번은 원본을 다시 확인해 마지막 두 결과가 앞면이라는 요구를 풀이 첫 단계에 넣었다.
+- 두 복습 화면의 세 언어 78단계, 가로 화면 468장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 2문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 40건을 통과했다.
+- 최신 메인에는 별도 홈페이지 공지 커밋 `1e8e0519`가 포함됐고 Pages 실행 `48686206981`이 성공했다. 외장 작업본 판서는 1,314/1,340문항이다. 남은 26문항은 2019 AMC 12 A/B에 있다. 다음은 2019 AMC 12A다.
+
+### 2026-12-11 · 2019 AMC 10A 그림 판서 25문항
+
+- 기존 8문항을 유지하고 판서 17문항을 추가했다. 거듭제곱, 계승과 자릿값, 나이, 색상별 보장 개수, 연속 정수, 원에 내접한 사각형, 달력 자료, 진법, 구의 평면 단면, 부분분수 등을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조했고 새 17문항은 독립 계산했다. [2019 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2019A/answers)
+- Hermes Luna 리뷰로 6번을 보기에서 세 번째로 조건을 만족하는 도형이라고 표현했다. 8·25번 영어 풀이의 가로 화면 잘림을 수정했다.
+- 두 복습 화면의 세 언어 75단계, 가로 화면 450장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정한 세 문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 39건을 통과했다.
+- 2020 AMC 12 A/B는 메인 `01be1bcf`에 있다. 직후 별도 홈페이지 공지 커밋이 배포를 시작하면서 Pages 실행 `48685891904`가 취소됐다. 최신 메인 `1e8e0519`의 Pages 실행 `48686206981`이 2020 AMC 12 A/B를 포함한다. 외장 작업본의 판서는 1,297/1,340문항이다. 남은 43문항은 2019 AMC 10B 17개와 AMC 12 26개다.
+
+### 2026-12-11 · 2020 AMC 12B 그림 판서 25문항
+
+- 기존 12문항을 유지하고 같은 AMC 10B 문항의 판서 7개를 연결했다. 홀수 합과 제곱수, 제곱의 차, 경기 수, 계승의 약분, 역수 관계인 로그, 완전제곱식의 최댓값에 판서 6개를 만들었다. 정답 25개를 공개 정답표에 대조했고 새 6문항은 독립 계산했다. [2020 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2020B/answers)
+- Hermes Luna 리뷰를 반영해 22번 함숫값이 도달하는 구간과 23번에서 문제 조건이 복소수의 중복을 허용한다는 점을 명시했다. 5번 그림의 글자 표시 오류와 20·25번 모바일 가로 풀이 잘림을 수정했다.
+- 두 복습 화면의 세 언어 80단계, 가로 화면 480장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정한 4문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 38건을 통과했다.
+- 2020 AMC 10 A/B의 Pages 실행 `48685021572`이 성공했다. 공개 파일 7개를 대조하고 두 복습 화면에서 단계 이동을 확인했다. 외장 작업본의 판서는 1,280/1,340문항이다. 남은 60문항은 2019 AMC 10 34개와 AMC 12 26개다. 다음은 2019 AMC 10A다.
+
+### 2026-12-11 · 2020 AMC 12A 그림 판서 25문항
+
+- 기존 15문항을 유지하고 같은 AMC 10A 문항의 판서 5개를 연결했다. 남은 양의 백분율, 겹로그, 겹근호, 최대공약수와 최소공배수, 복소수 등비급수에 판서 5개를 추가했다. 정답 25개를 공개 정답표에 맞췄고 새 5문항은 독립 계산했다. [2020 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2020A/answers)
+- Hermes Luna 리뷰를 반영해 22번에서 n = 0 항의 허수부가 0인 점과 25번의 더 큰 근을 제외하는 이유를 적었다. 25번 한·영 설명의 가로 화면 잘림을 수정했다.
+- 두 복습 화면의 세 언어 81단계, 가로 화면 486장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 2문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 37건을 통과했다.
+- 2020 AMC 10 A/B를 메인 `e81d7a73`에 반영했다. Pages 실행은 `48685021572`다. 외장 작업본의 판서는 1,267/1,340문항이다. 남은 73문항은 AMC 10 34개와 AMC 12 39개다. 다음은 2020 AMC 12B다.
+
+### 2026-12-11 · 2020 AMC 10B 그림 판서 25문항
+
+- 기존 7문항을 유지하고 판서 18문항을 추가했다. 비, 정육면체의 부피, 소수, 같은 색 타일, 회문수, 책 목록의 공통 원소, 자리 복원, 원 위의 짝짓기, 공을 되돌려 넣는 확률, 순서를 구분하는 인수분해 등을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조했고 새 18문항은 독립 계산했다. [2020 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2020B/answers)
+- Hermes Luna 리뷰를 반영해 17번은 지름의 양 끝에 있는 두 사람을, 18번은 뽑은 공과 같은 색 공을 함께 되돌려 넣는 과정을 명시했다. 25번은 순서가 다른 경우를 별도로 센다고 설명했다. 17번 영어 풀이의 가로 화면 잘림을 수정했다.
+- 두 복습 화면의 세 언어 76단계, 가로 화면 456장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 8문항을 수정 후 다시 검수했고 A4 해설지 6개와 회귀 검사 36건을 통과했다.
+- 2021년 봄 네 회차 공개 파일 11개를 메인과 대조했고, 공개 복습 화면 8개에서 다음 단계로 이동할 때 그림과 설명이 함께 바뀌었다. 외장 작업본의 판서는 1,257/1,340문항이다. 남은 83문항은 AMC 10 34개와 AMC 12 49개다. 다음은 2020 AMC 12A다.
+
+### 2026-12-11 · 2020 AMC 10A 그림 판서 25문항
+
+- 기존 9문항을 유지하고 판서 16문항을 추가했다. 통분, 평균, 부호, 단위율, 자릿값, 중앙값, 거듭제곱, 약수, 이진수, 내림과 최대공약수를 단계별로 표시했다. 정답 25개를 공개 정답표에 대조했고 새 16문항은 독립 계산했다. [2020 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2020A/answers)
+- Hermes Luna 리뷰로 11번 중앙값의 중복 항과 17번 다항식의 양 끝 근을 설명에 명시했다. 22번에서 n = 1을 세지 않는 이유와 3으로 나누어떨어지지 않는 조건을 분명히 했다. 13·25번의 가로 화면 풀이를 줄여 잘림을 수정했다.
+- 두 복습 화면의 세 언어 77단계, 가로 화면 462장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 수정한 6문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 35건을 통과했다.
+- 2021년 봄 네 회차의 메인 커밋은 `f3172bce`이며 Pages 실행 `48684006106`이 성공했다. 외장 작업본의 판서는 1,239/1,340문항이다. 남은 101문항은 AMC 10 52개와 AMC 12 49개다. 다음은 2020 AMC 10B다.
+
+### 2026-12-11 · 2021년 봄 AMC 12B 그림 판서 25문항
+
+- 기존 14문항을 유지하고 같은 AMC 10B 문항의 판서 5개를 연결했다. 로그의 밑 변환, 두 수의 곱, 역수를 근으로 하는 다항식, 복소수의 절댓값, 다항식의 나머지, 등간격 상자의 확률에 판서 6개를 추가했다. 정답 25개를 공개 정답표에 대조했고 새 6문항을 독립 계산했다. [2021년 봄 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2021B/answers)
+- Hermes Luna 리뷰를 반영해 16번은 c > 1일 때 근이 0이 될 수 없음을 설명했다. 18·20번의 한·중 수식 표현과 23번의 세 공과 상자를 일대일로 배정하는 설명을 명확히 했다.
+- 두 복습 화면의 세 언어 86단계, 가로 화면 516장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 수정한 5문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 34건을 통과했다.
+- 외장 작업본의 판서는 1,223/1,340문항이다. 남은 117문항은 AMC 10 68개와 AMC 12 49개다. 다음은 2020 AMC 10A다.
+
+### 2026-12-11 · 2021년 봄 AMC 12A 그림 판서 25문항
+
+- 기존 판서 11개를 유지하고 같은 AMC 10A 문항의 판서 8개를 연결했다. 지수, 제곱근 등식, 카드 분포, 로그 합, 합창단 선택, 일곱제곱근과 코사인 근의 다항식에 판서 6개를 새로 만들었다. 정답 25개를 공개 정답표에 대조했고 새 6문항은 독립 계산했다. [2021년 봄 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2021A/answers)
+- Hermes Luna 리뷰 및 원본을 확인해 22번의 abc가 세 계수의 곱임을 명시했다. 24번 영어 풀이의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 84단계, 가로 화면 504장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 22·24번을 수정 후 세 언어로 다시 검수했고 A4 해설지 6개와 회귀 검사 33건을 통과했다.
+- 2021년 가을 AMC 12 A/B의 Pages 실행 `48682323841`이 성공했다. 공개 파일 7개를 메인과 대조했고 공개 복습 화면 4개에서 단계별 그림과 설명이 함께 바뀌는 것을 확인했다. 외장 작업본의 판서는 1,212/1,340문항이다. 남은 128문항은 AMC 10 68개와 AMC 12 60개다. 다음은 2021년 봄 AMC 12B다.
+
+### 2026-12-11 · 2021년 봄 AMC 10B 그림 판서 25문항
+
+- 시험지 보관 코드 2021B의 기존 11문항을 유지하고 판서 14문항을 추가했다. 수직선, 절댓값, 인원 비와 평균, 약수, 자릿값, 역수 합, 카드 점수, 조건부확률과 포함배제를 단계별로 표시했다. 정답 25개를 공개 정답표에 맞췄고 새 14문항은 독립 계산했다. [2021년 봄 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2021B/answers)
+- Hermes Luna 리뷰와 원본을 함께 확인했다. 13번에서 미지의 숫자 d가 6진법 수 11d1에도 쓰임을 명시했다. 16번은 0이 첫 자리에 올 수 없는 이유를, 18번은 앞서 본 두 짝수의 반복을 제외한 뒤의 확률을 설명했다. 23~25번 모바일 설명의 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 87단계, 가로 화면 522장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 6문항을 수정 후 다시 검수했고 A4 해설지 6개와 회귀 검사 32건이 통과했다.
+- 외장 작업본의 판서는 1,198/1,340문항이다. 남은 142문항은 AMC 10 68개와 AMC 12 74개다. 다음은 2021년 봄 AMC 12A다.
+
+### 2026-12-11 · 2021년 봄 AMC 10A 그림 판서 25문항
+
+- 시험지 보관 코드 2021A의 기존 9문항을 유지하고 판서 16문항을 추가했다. 괄호와 부호, 비, 등차수열, 평균, 속력, 순환소수, 제곱의 차, 진법, 근과 계수, 중앙값, 경우의 수 등을 단계별로 표시했다. 정답 25개를 공개 정답표에 맞췄고 새 16문항은 독립 계산했다. [2021년 봄 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2021A/answers)
+- Hermes Luna로 8문항을 교차 검토했다. 14번 양의 정수 근 조건, 18번 f(1)의 값, 20번 부등호 반전과 좌우 순서의 대응을 설명에 명시했다. 25번 영어 풀이 두 단계의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 81단계, 가로 화면 486장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정한 네 문항을 다시 검수했고 A4 해설지 6개와 회귀 검사 31건이 통과했다.
+- 2021년 가을 AMC 12 A/B는 메인 `27440032`에 반영했다. Pages 실행은 `48682323841`이다. 외장 작업본 판서는 1,184/1,340문항이다. 남은 156문항은 AMC 10 82개와 AMC 12 74개다. 다음은 2021년 봄 AMC 10B다.
+
+### 2026-12-11 · 2021년 가을 AMC 12B 그림 판서 25문항
+
+- 시험지 보관 코드 2021D에 기존 10문항을 유지하고 AMC 10B의 같은 문항 8개를 연결했다. 약수와 몫, 사인의 주기와 부호, 중근을 갖는 다항식, 최대공약수, 제곱으로 바뀌는 점화식, 켤레복소수, 이웃한 두 수의 기댓값에 판서 7개를 만들었다. 정답 25개를 공개 정답표에 대조하고 새 7문항을 독립 계산했다. [2021년 가을 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2021D/answers)
+- Hermes Luna 리뷰를 반영해 16번에서 두 수씩 서로소인 최대공약수 세 쌍의 후보를 모두 적고 제외 근거를 보강했다. 9번 원 그림과 16번 영어 설명의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 86단계, 가로 화면 516장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 문항은 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 30건이 통과했다.
+- 2021년 가을 AMC 10 A/B의 Pages 실행 `48681304012`이 성공했다. 파일 7개를 메인과 대조했고 공개 복습 화면 4개에서 단계별 그림과 설명이 함께 바뀌는 것을 확인했다.
+- 외장 작업본의 판서는 1,168/1,340문항이다. 남은 172문항은 AMC 10 98개와 AMC 12 74개다. 다음은 2021년 봄 AMC 10A(보관 코드 2021A)다.
+
+### 2026-12-11 · 2021년 가을 AMC 12A 그림 판서 25문항
+
+- 시험지 보관 코드 2021C에 기존 10문항을 유지하고 같은 AMC 10A 문항의 판서 9개를 연결했다. 최소공배수, 겉넓이와 로그, 이항전개의 유리수 계수, 켤레복소수, 두 종류 컴퓨터의 연결, 사인값의 일치에 새 판서 6개를 만들었다. 정답 25개를 공개 정답표에 대조했고 새 6문항은 독립 계산했다. [2021년 가을 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2021C/answers)
+- Hermes Luna로 8문항을 확인하고 원본 시험지와 다시 대조했다. 8번에 추가하는 정수는 32부터 40까지로 확인했다. 19번의 실수 해를 먼저 적고 올림값 13을 구하게 했다. 23번 영어 설명의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 81단계, 가로 화면 486장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 수정한 문항을 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 29건을 통과했다.
+- 2021년 가을 AMC 10 A/B는 메인 `9ee5a637`에 반영했다. Pages 실행은 `48681304012`다. 외장 작업본의 판서는 1,153/1,340문항이다. 남은 187문항은 AMC 10 98개와 AMC 12 89개다. 다음은 2021년 가을 AMC 12B(보관 코드 2021D)다.
+
+### 2026-12-11 · 2021년 가을 AMC 10B 그림 판서 25문항
+
+- 시험지 보관 코드 2021D에 기존 판서 8문항과 새 판서 17문항을 연결했다. 자릿값, 기약분수, 반사, 확률, 다각형의 교점, 정육면체의 회전, 정사각형에 내접한 직사각형의 넓이를 단계별로 표시했다. 정답 25개를 공개 정답표에 맞췄고 새 17문항을 독립 계산했다. [2021년 가을 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2021D/answers)
+- Hermes Luna로 7문항을 확인했다. 7번의 중복 선택과 10번에서 서로 다른 수를 뽑는 조건을 더 명확하게 썼다. 11번 그림과 18·21·23·25번 설명의 모바일 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어로 87단계, 가로 화면 522장면과 유사문제 왕복 75건을 검수했다. 수정 문항을 재검수했고, 세로 화면 12건, A4 해설지 6개, 회귀 검사 28건을 통과했다.
+- 2022년 네 회차의 Pages 실행 `48679910586`이 성공했다. 공개 파일 11개를 메인과 맞추고, 공개 복습 화면 8개에서 그림과 설명이 같은 단계로 이동하는 것을 확인했다.
+- 외장 작업본 판서는 1,138/1,340문항이다. 남은 202문항은 AMC 10 98개와 AMC 12 104개다. 다음은 2021년 가을 AMC 12A(보관 코드 2021C)다.
+
+### 2026-12-11 · 2021년 가을 AMC 10A 그림 판서 25문항
+
+- 시험지 보관 코드 2021C에 기존 7문항과 새 판서 18문항을 연결했다. 부피 비교, 구간별 속력, 확률과 가중 평균, 상대속력, 원의 지름, 점대칭, 격자 색칠과 정육면체 모서리 조건을 단계별로 표시했다. 정답 25개를 공개 정답표와 맞췄고 새 18문항은 독립 계산했다. [2021년 가을 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2021C/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 반영해 16번 중국어의 내림 용어와 18번의 작물 제한 두 쌍을 명시했다. 20번 그림과 24·25번 영어 설명의 가로 영역 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 80단계, 가로 화면 480장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 변경 문항은 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 27건이 통과했다.
+- 2022 AMC 10A Pages 실행 `48677996836`은 파일 동기화 단계에서 제한 시간을 넘겼다. 2022년 네 회차를 모두 포함하는 메인 커밋 `3326a81f`로 Pages 실행 `48679910586`을 시작했다. 회차별 커밋 4개를 유지했다.
+- 외장 작업본의 판서는 1,121/1,340문항이다. 남은 219문항은 AMC 10 115개와 AMC 12 104개다. 다음은 2021년 가을 AMC 10B이며 시험지 보관 코드는 2021D다.
+
+### 2026-12-11 · 2022 AMC 12B 그림 판서 25문항
+
+- 기존 13문항을 유지하고 같은 문항의 AMC 10B 판서 8개를 연결했다. 등차수열의 최소 항, 켤레복소수의 세제곱, 주사위 네 개의 여사건, 로그와 지수 방정식에 새 그림 4개를 만들었다. 정답 25개를 공개 정답표에 대조하고 새 4문항을 별도로 검산했다. [2022 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2022B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 바탕으로 9번에서 원본 수열이 a₀부터 시작함을 다시 확인하고 풀이에 명시했다. 16번의 확인 질문을 실제 풀이에서 사용한 양수 조건에 맞췄다. 17번 영어 판서와 25번 영어 풀이의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 88단계, 가로 화면 528장면, 유사문제 왕복 75건과 세로 화면 12건을 검수했다. 수정 문항을 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 26건을 통과했다.
+- 외장 작업본의 공통 판서는 1,103/1,340문항이다. 남은 237문항은 AMC 10 133개와 AMC 12 104개다. 다음은 2021년 가을 AMC 10A이며 시험지 보관 코드는 2021C다.
+
+### 2026-12-11 · 2022 AMC 12A 그림 판서 25문항
+
+- 기존 8문항을 유지하고 답과 풀이가 같은 AMC 10A 판서 10문항을 더 연결했다. 중첩된 세제곱근, 로그 수직선, 세제곱의 합, 제곱삼각수, 코사인 방정식, 다항식의 인수와 단위분수의 공통분모에 판서 7문항을 새로 만들었다. 정답 25개를 공개 정답표에 대조했고 새 7문항은 독립 계산으로 확인했다. [2022 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2022A/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`) 검토로 14번의 한국어에 혼입된 중국어 문장을 찾아 제목, 풀이, 확인 질문을 고쳤다. 이 회차의 세 언어를 모두 검사했다. 13번 그림의 경계와 25번 영어 풀이의 가로 화면 잘림을 수정했다.
+- 두 복습 화면에서 세 언어 81단계, 가로 화면 486장면, 유사문제 왕복 75건, 세로 화면 12건을 검수했다. 수정한 세 문항은 다시 확인했다. A4 해설지 6개와 회귀 검사 25건이 통과했다.
+- 외장 작업본의 판서는 1,091/1,340문항이다. 남은 249문항은 AMC 10 133개와 AMC 12 116개다. 다음 콘텐츠 작업은 2022 AMC 12B다.
+
+### 2026-12-11 · 2022 AMC 10B 그림 판서 25문항
+
+- 기존 8문항에 판서 17문항을 추가했다. 절댓값, 자리별 홀짝, 약수 쌍, 단위분수의 소거, 최빈값, 대우, 부분합, 연립방정식과 이진수 자릿값을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조하고 새 17문항은 독립 계산으로 확인했다. [2022 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2022B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 10·14·15·18·21·25번을 교차 검토했다. 18번에서 서로 겹치지 않는 성분의 계수가 모두 1이 되는 이유를 세 언어에 명시했다. 16~23번의 긴 설명은 해당 단계에서 읽을 수 있도록 줄였다.
+- 두 복습 화면의 세 언어 89단계, 가로 화면 534장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 문항은 세 언어로 다시 검수했다. A4 해설지 6개와 회귀 검사 24건이 통과했다.
+- 외장 작업본의 공통 판서는 1,074/1,340문항이다. 남은 266문항은 AMC 10 133개와 AMC 12 133개다. 2022 AMC 10A `a8657696`은 메인에 올렸고 Pages 실행은 `48677996836`이다. 다음은 2022 AMC 12A다.
+
+### 2026-12-11 · 2022 AMC 10A 그림 판서 25문항
+
+- 기존 3문항에 판서 22문항을 추가했다. 겹분수, 단위 환산, 자료의 평균, 구역 색칠, 각의 이등분선, 원에 내접한 사각형, 등차·등비수열, 그릇 입구의 팔각형과 격자점 등을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조하고 새 22문항을 독립 계산했다. [2022 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2022A/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 13·20·21·22·24·25번을 교차 검토했다. 20번에서 양의 공비 조건으로 음의 분자 후보를 제외하는 근거를 명시했다. 25번은 원본 그림과 조건을 다시 대조해 S의 84열과 R의 7열이 y축의 한 열을 공유한다고 적었다. 23번 첫 그림의 단계 표시를 연결했다.
+- 두 복습 화면의 세 언어 73단계, 가로 화면 438장면, 유사문제 왕복 75건과 세로 화면 12건을 확인했다. 20·21·23·24·25번은 수정 후 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 23건이 통과했다.
+- 2023 AMC 12A `4ca7ffb7`의 Pages 실행 `48676814293`, 12B `8f7c23d8`의 실행 `48677301390`이 성공했다. 공개 파일을 각 5개 대조하고 두 복습 화면에서 각각 6번과 7번의 단계 이동을 확인했다.
+- 이 회차를 포함한 공통 판서는 1,057/1,340문항이다. 남은 283문항은 AMC 10 150개와 AMC 12 133개다. 다음은 2022 AMC 10B다.
+
+### 2026-12-11 · 2023 AMC 12B 그림 판서 25문항
+
+- 기존 9문항을 유지하고 답과 풀이가 같은 AMC 10B 판서 5문항을 더 연결했다. 로그 분수식의 부호, 조건에 맞는 부분집합, 사다리꼴의 최대 넓이, 복소수의 실수·허수 부분, 동전 금액, 가중 평균, 주사위 곱과 최대공약수에 판서 11문항을 새로 만들었다. 정답 25개를 공개 정답표에 대조하고 새 11개 답을 독립 계산했다. [2023 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2023B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 7·14·16·18·22·23·24번을 검토했다. 7번의 정수 조건과 로그의 진수 조건을 구분하고, 18번에서 두 학생이 두 학기 모두 퀴즈를 치렀다는 근거를 명시했다. 21번 영어의 최단 경로 근거를 정리했다.
+- 두 복습 화면의 세 언어 85단계, 가로 화면 510장면, 유사문제 왕복 75건, 세로 12건을 확인했다. 수정 문항 세 개는 다시 검수했다. A4 해설지 6개와 회귀 검사 22건이 통과했다.
+- 2023 AMC 10B `bc46c9df`의 Pages 실행 `48676101939`이 성공했다. 공개 파일 5개와 두 복습 화면의 1번을 확인했다. 2023 AMC 12A `4ca7ffb7`은 메인에 올렸고 Pages 실행은 `48676814293`이다.
+- 외장 작업본의 판서는 1,035/1,340문항이다. 남은 305문항은 AMC 10 172개와 AMC 12 133개다. 다음은 2022 AMC 10A다.
+
+### 2026-12-11 · 2023 AMC 12A 그림 판서 25문항
+
+- 기존 11문항을 유지하고 풀이와 답이 같은 AMC 10A 판서 8문항을 더 연결했다. 로그 그래프의 중점, 양수 해의 선택, 이웃한 세제곱, 로그 방정식의 두 해, 소수 거듭제곱의 약수 합, 산술평균과 기하평균의 등호를 새 판서 6문항으로 만들었다. 정답 25개를 공개 정답표에 대조했다. [2023 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2023A/answers)
+- 새 판서 6개는 독립 계산과 Hermes Luna(`gpt-6-luna`, `openai-api`)로 확인했다. 22·24번 영어는 가로 화면에 맞게 줄인 뒤 세 언어로 재검수했다.
+- 두 복습 화면에서 세 언어 81단계, 가로 화면 486장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. A4 해설지 6개와 회귀 검사 21건을 통과했다.
+- 외장 작업본의 공통 판서는 1,019/1,340문항이다. 남은 321문항은 AMC 10 172개와 AMC 12 149개다. 직전 2023 AMC 10B `bc46c9df`의 Pages 실행은 `48676101939`다. 다음 콘텐츠 작업은 2023 AMC 12B다.
+
+### 2026-12-11 · 2023 AMC 10B 그림 판서 25문항
+
+- 기존 10문항에 판서 15문항을 더했다. 네 잔의 분수, 할인과 세금, 두 원의 넓이, 정수 제곱수, 점화식의 홀짝, 순서쌍, 소인수 지수의 홀짝, 숫자의 순서, 서로소, 내림과 등차수열을 단계별로 표시했다. 공개 정답표 25개를 대조했고 새 판서의 15개 답을 독립 계산했다. [2023 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2023B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 14·15·16·18·22·23번을 교차 검토했다. 18번의 한국어 확인 질문과 23번의 세 언어 약수 비교를 맞췄다. 10번 판서와 21·24번 영어 설명의 가로 화면 잘림을 수정하고 24번 첫 그림을 단계에 연결했다.
+- 두 복습 화면의 세 언어 76단계, 가로 화면 456장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 문항은 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 20건이 통과했다.
+- 2024 AMC 12B `2df849e8`의 Pages 실행 `48674707388`이 성공했다. 공개 파일 6개와 두 복습 화면의 8번을 확인했다. 2023 AMC 10A `2273a306`의 실행 `48675396227`도 성공했다. 공개 파일 5개와 두 화면의 1번을 확인했다.
+- 이 회차를 포함한 공통 판서는 1,005/1,340문항이다. 남은 335문항은 AMC 10 172개와 AMC 12 163개다. 다음은 2023 AMC 12A다.
+
+### 2026-12-11 · 2023 AMC 10A 그림 판서 25문항
+
+- 기존 9문항에 판서 16문항을 더했다. 속력과 만나는 위치, 분수의 차이, 자릿값, 주사위의 누적합, 날짜의 홀짝, 온도 눈금, 경기 수, 정수 변을 가진 직각삼각형, 수직이등분선, 다항식의 근을 단계별로 표시했다. 공개 정답표 25개를 대조했고 새 판서의 16개 답을 독립 계산했다. [2023 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2023A/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 반영해 16번 영어에서 오른손잡이끼리 하는 경기 한 번마다 오른손잡이 집단에 1승이 추가됨을 명시했다. 24번의 한국어와 영어에서 오른쪽 블록 꼭짓점부터 x축에 닿기까지를 짧게 정리했다.
+- 두 복습 화면에서 세 언어 83단계, 가로 화면 498장면, 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 문항 두 개는 세 언어로 다시 확인했다. A4 해설지 6개와 회귀 검사 19건이 통과했다.
+- 외장 작업본의 공통 판서는 990/1,340문항이다. 남은 350문항은 AMC 10 187개와 AMC 12 163개다. 2024 AMC 12B 커밋 `2df849e8`은 메인에 올렸으며 Pages `48674707388` 실행을 확인 중이다. 다음 콘텐츠 작업은 2023 AMC 10B다.
+
+### 2026-12-11 · 2024 AMC 12B 그림 판서 25문항
+
+- 기존 8문항을 유지하고 풀이와 결론이 같은 AMC 10B 판서 9문항을 연결했다. 5진법, 로그의 밑 변환, 완전제곱식, 좌표로 구하는 삼각형 넓이, 정수근, 피타고라스 삼조, 두 배 각의 변 길이, 내접원에 새 판서 8문항을 만들었다. 25개 답을 공개 정답표에 대조했고 새 판서의 8개 답은 독립 계산으로 확인했다. [2024 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2024B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 15·17·21·22·24번의 조건, 해설, 세 언어를 교차 검토했다. 22·25번 영어 설명을 줄여 가로 화면에서 읽기 쉽게 했다.
+- 복습 화면 두 곳의 한·영·싱가포르 중국어 86단계, 가로 화면 516장면과 유사문제 왕복 75건을 확인했다. 공부 화면의 가로 모드에서 그림을 풀이와 함께 보도록 높이를 조정했다. 680×320에서도 그림은 화면에 들어오며 긴 해설은 오른쪽에서 스크롤한다. 세로 화면 12건, A4 해설지 6개 및 회귀 검사 18건을 확인했다.
+- 2024 AMC 12A 커밋 `e7abb005`의 Pages 실행 `48673940317`이 성공했다. 공개 파일 5개를 대조하고 두 복습 경로에서 1번의 단계 이동을 확인했다.
+- 이 회차를 포함한 판서는 974/1,340문항이다. 남은 366문항은 AMC 10 203개와 AMC 12 163개다. 다음은 2023 AMC 10A다.
+
+### 2026-12-11 · 2024 AMC 12A 그림 판서 25문항
+
+- 기존 그림 5문항을 유지하고 한국어·영어·싱가포르 중국어 풀이가 같은 AMC 10A 판서 9문항을 연결했다. 새로 만든 11문항에는 로그와 지수 그래프, 코사인 법칙과 프톨레마이오스 정리, 사면체 전개도와 직육면체 구성 등을 단계별로 표시했다. 정답 25개를 공개 정답표에 대조했고 새 11문항을 별도로 검산했다. [2024 AMC 12A 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2024A/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 19·21·23·24·25번의 풀이와 번역을 교차 검토했다. 원본과 다시 대조해 19번 내접사각형의 마주 보는 각, 21번 제곱합 이하의 최대 정수, 24번 넓이의 하한 비교를 해당 언어에 명시했다.
+- 두 복습 화면에서 세 언어 74단계, 가로 화면 444장면과 유사문제 왕복 75건, 세로 화면 12건을 확인했다. 수정 문항은 두 화면에서 세 언어로 다시 확인했다. A4 해설지 6개 및 회귀 검사 17건이 통과했다.
+- Pages 실행 `48672482166`이 성공했다. 2025 AMC 12B와 2024 AMC 10A 공개 파일 7개를 커밋과 대조하고 두 복습 경로의 단계 이동을 확인했다. 2024 AMC 10B `ea00300e`의 실행 `48673180170`도 성공했다. 공개 파일 5개와 1번의 두 복습 경로를 확인했다.
+- 이 회차를 포함한 공통 판서는 957/1,340문항이다. 남은 383문항은 AMC 10 203개와 AMC 12 180개다. 다음은 2024 AMC 12B다.
+
+### 2026-12-11 · 2024 AMC 10B 그림 판서 25문항
+
+- 기존 6문항에 새 판서 19문항을 추가했다. 순서대로 세기, 계승과 나머지, 최솟값, 비둘기집과 조합, 평균과 중앙값, 달팽이 순위, 신발 배열, 피보나치 수열을 문항별로 도식화했다. 25개 정답을 공개 정답표에 맞췄고 새 19문항은 별도 계산으로 확인했다. [2024 AMC 10B 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2024B/answers)
+- 두 복습 화면의 세 언어 77단계, 가로 화면 462장면과 유사문제 왕복 75건을 확인했다. 세로 화면 12건과 A4 해설지 6개, 회귀 검사 16건이 통과했다. 15·20번 영어 풀이를 줄이고 19·25번 기존 그림은 첫 단계부터 표시되도록 정리했다.
+- 2025 AMC 12B 커밋 `7b490e28`의 Pages 실행 `48670387837`은 파일 동기화 단계에서 제한 시간을 넘겼다. 2024 AMC 10A 커밋 `8ec98476`을 메인에 올렸으며, 두 회차를 포함한 Pages 실행 `48672482166`을 진행 중이다. 실행이 끝나면 공개 파일과 두 복습 화면을 대조한 뒤 2024 AMC 10B를 메인에 반영한다.
+- 2024 AMC 10B까지 포함한 외장 작업본의 판서는 937/1,340문항이다. 남은 403문항은 AMC 10 203개와 AMC 12 200개다. 다음 콘텐츠 작업은 2024 AMC 12A다.
+
+### 2026-12-11 · 2024 AMC 10A 그림 판서 25문항
+
+- 기존 7문항에 새 판서 18문항을 더했다. 합과 차의 세제곱, 두 기록을 이용한 시간 계산, 인접 교환, 경우의 수, 나머지, 정수 해, 확률을 단계별 그림과 식으로 나타냈다. 25개 정답을 공개 정답표에 맞췄고 새 18문항의 결과를 별도 계산으로 검산했다. [2024 AMC 10A 공개 정답표](https://live.poshenloh.com/past-contests/amc10/2024A/answers)
+- 두 복습 화면의 세 언어 73단계, 가로 화면 438장면과 유사문제 왕복 75건, 세로 화면 12건을 확인했다. A4 해설지 6개와 회귀 검사 15건을 검수했다. 14·21·22·25번 영어 풀이와 기존 그림 안내를 줄여 가로에서 그림과 풀이를 볼 수 있게 했다.
+- 이 회차를 포함한 판서는 918/1,340문항이다. 남은 422문항은 AMC 10 222개와 AMC 12 200개다. 다음은 2024 AMC 10B다.
+
+### 2026-12-11 · 2025 AMC 12B 그림 판서 25문항
+
+- 기존 판서 12문항에 세 언어 풀이와 결론이 같은 AMC 10B 문항 8개를 연결했다. 복소수 곱, 양의 정수 방정식, 켤레근, 거듭제곱의 끝 두 자리, 약수의 합에 모두 5개의 새 판서를 만들었다. 25개 정답을 공개 정답표에 대조했다. 새 문항은 독립 계산과 Hermes Luna(`gpt-6-luna`, `openai-api`)로 검토했다. [2025 AMC 12B 공개 정답표](https://live.poshenloh.com/past-contests/amc12/2025B/answers)
+- 5번은 양의 정수 조건과 나머지 비교를 명시했다. 10·24번에서 작은 가로 화면을 벗어나는 문장을 줄이고, 24번 그래프의 중복 안내를 제거했다.
+- 두 복습 화면의 한·영·싱가포르 중국어 79단계, 가로 화면 474장면과 유사문제 왕복 75건, 세로 화면 12건을 검수했다. A4 해설지 6개 및 회귀 검사 13건을 확인했다.
+- 직전 2025 AMC 12A 커밋 `0b037e98`의 Pages 실행 `48669704560`이 성공했다. 공개 파일 5개와 두 복습 화면의 7번 단계 이동을 확인했다.
+- 2025·2026 AMC 10·12 A/B 200문항의 판서를 전수 검사했다. 공통 판서 900/1,340문항 중 남은 440문항은 AMC 10 240개와 AMC 12 200개다. 다음은 2024 AMC 10A다.
+
+### 2026-12-11 · 2025 AMC 12A 그림 판서 25문항
+
+- 기존 판서 13문항을 유지하고 세 언어 풀이와 결론이 같은 AMC 10A 문항 8개를 연결했다. 7번 로그와 지수, 18번 세 정수의 곱, 19번 삼차방정식의 근과 계수, 21번 등비급수의 판서를 새로 만들었다. 새 4문항은 독립 계산과 Hermes Luna(`gpt-6-luna`, `openai-api`)로 검토했다. 18번에서 세 수가 양의 정수라는 조건을 한국어와 영어에도 명시했다. [2025 AMC 12A 공개 시험지](https://live.poshenloh.com/past-contests/amc12/2025A)
+- 공개 정답표의 첫 24문항과 일치한다. 25번은 그 정답표의 E 표기와 달리 무효로 처리된 문항이다. 답과 무관하게 6점을 주는 채점과 학습용 계산 결과 8을 유지했고, 인쇄와 두 복습 화면에서 검증했다. 가로에서 길었던 영어 풀이와 판서 안내를 줄였다.
+- 두 복습 화면의 한·영·싱가포르 중국어 80단계와 가로 화면 480장면, 유사문제 왕복 75건, 세로 화면 12건, A4 해설지 6개와 회귀 검사 12건을 확인했다.
+- 직전 2025 AMC 10B 커밋 `332054e5`의 Pages 실행 `48669098040`이 성공했다. 공개 파일 5개와 두 복습 화면의 1번 단계 이동을 확인했다.
+- 공통 판서는 887/1,340문항이다. 남은 453문항은 AMC 10 240개와 AMC 12 213개다. 다음 회차는 2025 AMC 12B다.
+
+### 2026-12-11 · 2025 AMC 10B 그림 판서 25문항
+
+- 기존 10문항에 새 판서 15문항을 추가했다. 2번은 제곱의 일의 자리 주기, 9번은 세 정수의 홀짝과 합, 15번은 두 칸 차이나는 항의 소거, 21번은 이웃한 칸의 색과 회전·반사로 같은 배치를 표시한다. 25개 정답을 공개 정답표와 맞췄고 새 15문항을 독립 계산했다. [2025 AMC 10B 정답표](https://live.poshenloh.com/past-contests/amc10/2025B/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 8문항을 검토했다. 8번은 36이 30(1 + B)를 나누는 조건으로 풀이와 판서를 정리했다. 21번의 네 배치는 원본의 색 조건과 회전·반사 조건을 그대로 적용해 전수 조사한 결과와 대조했다.
+- 두 복습 화면의 세 언어 79단계, 가로 화면 474장면과 유사문제 왕복 75건을 확인했다. 세로 12건, A4 해설지 6개, 회귀 검사 10건이 통과했다. 13·21번의 가로 설명과 8번 수정도 세 언어로 다시 검사했다.
+- 직전 2025 AMC 10A 커밋 `46925931`의 Pages 실행 `48668245119`가 성공했다. 공개 파일 5개와 두 복습 화면의 1번 단계 이동을 확인했다.
+- 공통 판서는 875/1,340문항이다. 남은 465문항은 AMC 10 240개와 AMC 12 225개다. 다음 회차는 2025 AMC 12A다.
+
+### 2026-12-11 · 2025 AMC 10A 그림 판서 25문항
+
+- 기존 10문항에 새 판서 15문항을 더했다. 거리 그래프, 혼합물의 성분 비율, 이등변삼각형의 두 경우, 학생·교사 평균, 두 나머지의 최대공약수, 수열, 좌표 기하를 문항별로 표시한다. 25개 정답을 공개 정답표에 대조하고 새 15문항을 별도 계산으로 검산했다. [2025 AMC 10A 정답표](https://live.poshenloh.com/past-contests/amc10/2025A/answers)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)로 7문항의 계산과 번역을 교차 확인했다. 조건을 재확인해야 한다는 지적은 영어 원본의 0 제외, 동전 배치, 19번 배열 생성 규칙과 대조했다.
+- 두 복습 화면의 세 언어 78단계, 가로 화면 468장면과 유사문제 왕복 75건, 세로 화면 12건, A4 해설지 6개, 회귀 검사 8건을 확인했다. 1번 시각 표시는 2단계에서 나타나고, 23번 기울기는 세로 분수로 표시한다.
+- 직전 2026 AMC 12B 커밋 `cd9d195b`의 Pages 실행 `48667462671`이 성공했다. 공개 파일 5개와 두 복습 화면의 5번 단계 이동을 확인했다.
+- 공통 판서는 860/1,340문항이다. 남은 480문항은 AMC 10 255개와 AMC 12 225개다. 다음 회차는 2025 AMC 10B다.
+
+### 2026-12-11 · 2026 AMC 12B 그림 판서 25문항
+
+- 기존 판서 13문항을 유지했다. AMC 10B와 세 언어 풀이 및 결과가 일치하는 7문항을 연결했다. 5번 밑 변환, 9번 양의 정수 해, 15번 사인 대칭, 21번 삼각수 급수, 23번 나머지의 마지막 세 자리 판서를 새로 그렸다. 25개 정답을 공개 정답표와 대조했다. [2026 AMC 12B 정답표](https://live.poshenloh.com/past-contests/amc12/2026B/answers)
+- 새 5문항은 별도 계산과 Hermes Luna(`gpt-6-luna`, `openai-api`)로 검토했다. 21번은 연속한 항의 비로 수렴을 설명하고, 23번은 마지막 나머지가 앞 조건을 만족한다는 근거를 세 언어에 넣었다.
+- 두 복습 화면에서 세 언어 89단계, 가로 화면 534장면과 유사문제 왕복 75건을 검수했다. 세로 화면 12건과 A4 해설지 6개, 회귀 검사 6건을 확인했다. 18번 펼친 리본 그림의 안내 문구를 줄여 가로 화면에서 전체 그림이 들어오도록 했다.
+- 직전 2026 AMC 12A 커밋 `104b9d3d`의 Pages 실행 `48666594322`가 성공했다. 공개 파일 5개와 두 복습 화면의 7번 단계 이동을 확인했다.
+- 공통 판서는 845/1,340문항이다. 남은 495문항은 AMC 10 270개와 AMC 12 225개다. 2026 AMC 10·12 A/B는 100문항을 검수했다. 다음은 기존 판서 10문항이 있는 2025 AMC 10A다.
+
+### 2026-12-11 · 2026 AMC 12A 그림 판서 25문항
+
+- 기존 판서 10문항을 유지했다. AMC 10A와 세 언어 풀이 단계와 결론이 일치하는 7문항의 판서를 연결하고, 7·8·9·12·13·15·23·25번 판서 8개를 새로 제작했다. 새 문항의 정답은 계산, 경우의 수 전수 조사 등 별도 방법으로 대조했다. [2026 AMC 12A 공개 해설](https://live.poshenloh.com/past-contests/amc12/2026A/solutions)
+- 두 복습 화면에서 한국어·영어·싱가포르 중국어 84단계, 가로 화면 504장면과 유사문제 왕복 75건을 검수했다. 세로 화면 12건, A4 해설지 6개와 회귀 검사 5건을 통과했다. 가로 화면에서 길었던 16·24·25번 영어 풀이를 줄여 다시 검사했다.
+- 직전 2026 AMC 10B 커밋 `710f5706`의 Pages 실행 `48665896669`은 성공했고, 공개 파일 5개와 두 복습 화면에서 1번의 단계 이동을 대조했다.
+- 이번 회차를 포함하면 공통 판서는 833/1,340문항이다. 남은 507문항은 AMC 10 270개와 AMC 12 237개다. 다음은 2026 AMC 12B다. 기존 판서 13문항, AMC 10B와 풀이 단계가 일치하는 7문항, 새 판서 5문항으로 나눴다.
+
+### 2026-12-11 · 2026 AMC 10B 그림 판서 25문항
+
+- 기존 판서 9문항에 16문항을 추가했다. 시험지 복습과 내 공부에서 같은 77단계가 표시된다. 1번은 지수법칙과 약분, 6번은 각의 이등분선과 접선, 17번은 직선 위 점까지의 거리 제곱, 25번은 회전한 직사각형의 폭을 다룬다. [2026 AMC 10B 공개 해설](https://live.poshenloh.com/past-contests/amc10/2026B/solutions)
+- 새 판서 16문항의 결론을 독립 계산으로 대조했다. 세 언어, 두 복습 화면에서 가로 462장면과 유사문제 왕복 75건을 확인했다. 세로 표본은 12건을 검수했다. 25문항이 들어 있는 세 언어 A4 해설지 6개와 2026 AMC 10·12 A/B 회귀 검사 4건도 통과했다.
+- 25번의 중복 안내를 걷어 내고 그림이 가로 화면에 들어오는지 다시 확인했다. 2026 AMC 10A 커밋 `ca21f223`의 Pages 실행 `48664719868`은 성공했고, 공개 파일 5개와 두 복습 화면의 25번 단계 이동을 확인했다.
+- 공통 판서는 818/1,340문항이다. 남은 522문항은 AMC 10 270개와 AMC 12 252개다. 다음은 2026 AMC 12A다. 기존 10문항, 10A와 풀이 단계가 같은 7문항, 새 판서가 필요한 8문항을 구분했다.
+
+### 2026-12-11 · 2026 AMC 10A 그림 판서 25문항
+
+- 기존 판서 7문항에 18문항을 추가해 시험지 복습과 내 공부에서 총 79단계가 표시된다. 8번은 거리·시간 범위, 12번은 양말 배열의 끝 세 자리, 20번은 소인수의 배정, 25번은 두 창고씩 짝짓는 배치를 보여 준다. [2026 AMC 10A 공개 해설](https://live.poshenloh.com/past-contests/amc10/2026A/solutions)
+- 새 판서의 18개 결과를 계산으로 확인했다. 19번과 21번 영어 풀이를 줄여 가로 화면에서 마지막 줄까지 보이도록 했고, 새 수식에 쓰이는 변수와 기호가 판서에 모두 표시되도록 했다.
+- 한국어·영어·싱가포르 중국어로 두 화면의 474장면과 유사문제 왕복 75건, 세로 보기의 대표 4문항과 유사문제 왕복 12건을 검사했다. A4 해설지 6종에 25문항씩 들어갔으며, 2026년 AMC 10·12의 공통 판서 회귀 검사 3개를 통과했다.
+- 이 회차를 포함하면 공통 판서는 802/1,340문항이다. 남은 538문항은 AMC 10 286개와 AMC 12 252개다. 다음은 2026 AMC 10B이며 영어 원문·공개 해설을 확인했고, 기존 판서 9문항에 더할 1–4번의 초안을 외장에 작성했다.
+
+### 2026-12-11 · 2019 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 공통 판서 62단계를 연결했다. 6번은 수선과 닮음, 11번은 내·방접원과 중심 거리, 13번은 두 원의 공통현과 원주각, 15번은 접선과 현의 중점을 그림·표·식으로 설명한다. [2019 AIME I 공개 해설](https://live.poshenloh.com/past-contests/aime/2019I/solutions)
+- 공식 정답과 15개 독립 검산이 모두 일치했다. Hermes Luna의 13·15번 검토에서 제시한 각과 곱의 해석을 좌표 계산으로 다시 확인했다. 13번에는 두 원 안에 놓이는 교점과 원주각의 근거를, 15번에는 중점 양쪽 거리의 곱을 명시했다.
+- 세 언어 가로 보기 372장면과 유사문제 왕복 45건, 세로 보기 대표 4문항의 유사문제 왕복 12건, A4 해설지 6종을 확인했다. 문항별 그림이 로드되지 않을 때 기본 글씨 판서가 작동하는지도 시험했다.
+- 이 회차를 포함하면 AIME I·II 16회차 240문항의 판서가 갖춰진다. 발표 범위의 공통 판서는 784/1,340문항이며 남은 556문항은 AMC 10 304개, AMC 12 252개다. 다음 회차인 2026 AMC 10A의 기존 판서 7문항을 확인하고 1·2·4·5·7번 초안을 외장에 작성했다.
+- 커밋 `8ed1a3ec`의 Pages 실행 `48663463058`가 성공했다. 공개 파일 5개와 두 화면의 15번 단계를 확인했다. 확장 회귀 검사 176개가 통과했다.
+
+### 2026-12-11 · 2019 AIME II 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 공통 판서 58단계를 연결했다. 5번은 원형 좌석의 연속 구간, 11번은 두 원의 접선과 닮음, 13번은 정팔각형의 넓이와 법선, 14번은 우표 금액의 나머지별 시작값, 15번은 수선의 발과 두 현의 곱을 그림·표·식으로 설명한다. [2019 AIME II 공개 해설](https://live.poshenloh.com/past-contests/aime/2019II/solutions)
+- 15개 정답을 공식 정답표와 독립 검산으로 확인했다. Hermes Luna로 14번의 나머지 조건과 15번의 현 순서 및 식 소거를 교차 검토했다.
+- 두 화면에서 세 언어 가로 보기 348장면과 유사문제 왕복 45건, 세로 보기에서 대표 4문항의 유사문제 왕복 12건을 확인했다. A4 해설지 6종에서 문항 15개와 쪽 넘침 여부를 확인했다.
+- 이 회차를 포함하면 공통 판서는 769/1,340문항이다. 남은 571문항은 AMC 10 304개, AMC 12 252개, AIME 15개다. 다음 회차인 2019 AIME I은 원문·공개 해설 및 1–4번의 세 언어 해설과 판서 초안을 외장에 확보했다.
+- 커밋 `e70968f6`의 Pages 실행 `48662023787`가 성공했다. 공개 파일 5개와 두 복습 화면의 15번 단계 이동을 확인했다. 회귀 검사 175개가 통과했다.
+
+### 2026-12-11 · 2020 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 같은 판서 59단계를 연결했다. 1번은 이등변삼각형의 밑각과 외각, 6번은 평판 위 구의 단면, 13번은 두 외접원의 호 중점, 14번은 합성방정식의 두 해 쌍, 15번은 현과 수심으로 찾는 밑변과 높이를 그림·표·식으로 설명한다. [2020 AIME I 공개 원문](https://live.poshenloh.com/past-contests/aime/2020I)
+- 15개 정답을 독립 검산으로 공식 정답표와 대조했다. 13번은 좌표로 각의 이등분선과 AD의 수직이등분선 교점을 계산했고, 14번은 두 복소계수 다항식에서 네 근을 직접 확인했다. Hermes Luna에서 13·14번 별해를 받아 검산했으며 수치 오류가 있어 독립 검산된 풀이를 적용했다.
+- 두 복습 화면의 가로 보기에서 한국어·영어·싱가포르 중국어 354장면과 유사문제 왕복 45건을 확인했다. 세로 보기에서는 대표 4문항의 유사문제 왕복 12건을 확인했다. A4 해설지 6종과 판서·기본 풀이 글씨 회귀 검사 2개가 통과했다.
+- 이 회차를 포함하면 공통 판서는 754/1,340문항이다. 남은 586문항은 AMC 10 304개, AMC 12 252개, AIME 30개다. 다음 회차인 2019 AIME II의 영어 원문과 공개 해설을 확인했고, 1–4번의 세 언어 단계 초안을 외장에 작성했다.
+- 커밋 `8f663c2f`의 Pages 실행 `48659853778`가 성공했다. 공개 파일 5개를 대조하고 시험지 복습과 내 공부에서 15번의 단계 이동을 확인했다.
+
+### 2026-12-11 · 2020 AIME II 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 공통 판서 56단계를 연결했다. 7번은 평면의 법선으로 찾는 최단 거리, 8번은 0을 넣었을 때 수열의 가능한 위치, 12번은 두 반올림 값이 같은 홀수 구간, 15번은 접선과 원에 내접하는 사각형을 그림·표·식으로 설명한다. [2020 AIME II 공개 원문](https://live.poshenloh.com/images/past-contests/pdf/aime-2020II-exam.pdf)
+- 정답 15개를 별도로 계산해 공식 정답표와 일치함을 확인했다. Hermes Luna 검토와 독립 계산을 바탕으로 7번의 부호별 평면, 8번의 구간 양 끝, 12번의 제외값, 15번의 수선의 발 위치를 명확히 했다.
+- 두 복습 화면에서 한국어·영어·싱가포르 중국어로 가로 화면 336장면과 유사문제 왕복 45건, 세로 화면에서 대표 4문항과 유사문제 왕복 12건을 확인했다. A4 해설지 6종에 각각 15문항이 들어갔으며 회귀 검사 173개가 통과했다.
+- 이 회차를 포함하면 공통 판서는 739/1,340문항이다. 남은 601문항은 AMC 10 304개, AMC 12 252개, AIME 45개다. 다음 2020 AIME I의 세 언어 해설 초안은 외장에 작성했다.
+- 커밋 `95183057`의 Pages 실행 `48658851012`가 성공했다. 공개 파일 5개를 대조하고 두 복습 화면의 15번 단계 이동을 확인했다.
+
+### 2026-12-11 · 2021 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 공통 판서 58단계를 연결했다. 2번은 두 직사각형의 겹친 넓이, 8번은 절댓값 그래프와 두 높이, 12번은 개구리의 간격에 따른 상태 전이, 15번은 포물선의 교점과 반지름 조건을 그림·표·식으로 설명한다. [2021 AIME I 공개 원문](https://live.poshenloh.com/images/past-contests/pdf/aime-2021I-exam.pdf)
+- 정답 15개를 별도 계산과 정답표로 확인했다. Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 반영해 14번의 위수 판정과 15번의 작은 k 제외 근거를 보강했다. 한국어·영어·싱가포르 중국어 가로 화면에서 348장면과 유사문제 왕복 45건, 세로 화면에서 대표 4문항의 12개 유사문제 왕복을 확인했다. 세 언어 A4 해설지 6종과 회귀 검사 172개가 통과했다.
+- 메인 반영 후 공통 판서는 724/1,340문항이다. 남은 616문항은 AMC 10 304개, AMC 12 252개, AIME 60개다. 다음 회차인 2020 AIME II는 15문항의 한국어·영어·싱가포르 중국어 해설 초안을 외장 작업 폴더에 작성했다.
+- 커밋 `fffd092e`의 Pages 실행 `48656432077`가 성공했다. 공개 파일 5개와 두 복습 화면의 15번 판서·풀이 단계 이동을 확인했다.
+
+### 2026-12-11 · 2021 AIME II 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 같은 판서 57단계를 연결했다. 8번은 정육면체의 직전 이동 방향에 따른 상태 전이, 10번은 두 평면에 접하는 구의 단면, 12번은 사각형의 대각선과 넓이, 14번은 외심과 무게중심에서 생기는 각을 그림·표·식으로 보인다. [2021 AIME II 공개 원문](https://live.poshenloh.com/images/past-contests/pdf/aime-2021II-exam.pdf)
+- 정답 15개를 별도 계산으로 검산했다. Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 반영해 10번은 거리와 분자·분모의 합을 구분하고, 14번은 좌표식의 분모가 0이 아닌 근거를 넣었다. 한국어·영어·싱가포르 중국어 가로 화면에서 342장면과 유사문제 왕복 45건을 검사했다. 세 언어 A4 해설지 6종에 각 15문항이 들어갔다.
+- 공통 판서는 709/1,340문항이다. 남은 631문항은 AMC 10 304개, AMC 12 252개, AIME 75개다. 다음 회차인 2021 AIME I은 15문항의 세 언어 해설 초안을 외장 작업 폴더에 작성했다.
+- 커밋 `44584a6a`의 Pages 실행 `48654585632`가 성공했다. 공개 파일 5개의 내용과 두 복습 화면에서 14번의 판서·설명 단계 이동을 확인했다.
+
+### 2026-12-11 · 2022 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 공통 판서 57단계를 연결했다. 4번은 복소수의 편각과 나머지, 8번은 세 작은 원의 교점, 11번은 접선 길이와 평행선 사이 거리, 14번은 둘레를 반으로 나누는 선, 15번은 각의 합으로 찾은 두 조합을 그림·식·표로 보여 준다. [2022 AIME I 공개 원문](https://live.poshenloh.com/images/past-contests/pdf/aime-2022I-exam.pdf)
+- 정답 15개를 독립 계산했다. Hermes Luna(`gpt-6-luna`, `openai-api`)와 대조해 14번의 두 경우와 정수 후보 범위, 15번의 각 조합과 분자·분모의 합을 명확히 했다. 가로 화면에서 한국어·영어·싱가포르 중국어로 342장면과 유사문제 왕복 45건을 확인했다. 세 언어 A4 해설지 6개에 각각 15문항이 들어갔다.
+- 공통 그림 판서는 694/1,340문항이다. 남은 646문항은 AMC 10 304개, AMC 12 252개, AIME 90개다. 2021 AIME II의 원문을 확인했고, 15문항의 세 언어 단계별 해설 초안을 외장 작업 폴더에 작성했다.
+- 커밋 `4facfd40`의 Pages 실행 `48652506373`가 성공했다. 공개 파일 5개의 내용과 두 복습 화면에서의 11번 단계 이동을 확인했다.
+
+### 2026-12-11 · 2022 AIME II 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 같은 판서 49단계를 연결했다. 9번은 교점과 선분을 나누어 영역을 세고, 13번은 나머지 조건으로 지수를 줄인다. 14번은 96장과 97장으로 만들 수 있는 금액, 15번은 원에 내접하는 두 사각형의 넓이를 비교한다. [2022 AIME II 공개 원문](https://live.poshenloh.com/images/past-contests/pdf/aime-2022II-exam.pdf)
+- 정답 15개를 별도 계산으로 검산했다. Hermes Luna(`gpt-6-luna`, `openai-api`) 검토를 반영해 14번의 장수 하한과 15번의 호 순서·변 길이 근거를 보강했다. 한국어·영어·싱가포르 중국어 가로 화면에서 총 294장면과 유사문제 복귀 45건을 검사했다. A4 해설지 6개에서 문항 15개와 인쇄 영역을 확인했다.
+- 반영 후 두 화면 공통 그림 판서는 679/1,340문항이다. 남은 661문항은 AMC 10 304개, AMC 12 252개, AIME 105개다. 다음 회차는 2022 AIME I이다. 공개 원본과 정답 15개를 대조할 준비를 마쳤다.
+- 커밋 `a32ce9da`의 Pages 실행 `48650147562`가 성공했다. 공개 파일 5개의 내용과 두 복습 화면에서의 15번 단계 이동을 확인했다.
+
+### 2026-12-11 · 2023 AIME I 그림 판서 15문항
+
+- 15문항의 그림 판서를 시험지 복습과 내 공부에 공통으로 연결했다. 6번은 카드 상태별 기대값, 8번은 마름모의 내접원, 10번은 내림 전 분자 합과 나머지 주기, 12번은 정삼각형의 세 투영, 14번은 시계 상태의 한 바퀴를 단계별로 보인다. [2023 AIME I 공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2023I)
+- 외장 작업본에서 정답 15개를 독립 검산하고 11–15번은 Hermes Luna(`gpt-6-luna`, `openai-api`)로 교차 검토했다. 한·영·싱가포르 중국어 가로 화면 두 경로에서 348장면과 유사문제 복귀 45건을 확인했다. A4 해설지 6개에 각 15문항이 들어갔고, 회귀 검사 168개가 통과했다.
+- 두 화면 공통 그림은 664/1,340문항이다. 남은 676문항은 AMC 10 304개, AMC 12 252개, AIME 120개다. 다음 회차는 2022 AIME II다. 한·중 원문 인쇄본과 공식 점수분포 12회차도 남아 있다.
+- 커밋 `90e79f88`의 Pages 실행 `48648493219`가 성공했다. 공개 파일 5개의 내용을 작업본과 대조했다. 내 공부와 시험지 복습의 12번에서 다음 단계와 그림 표시가 함께 바뀌었다.
+
+### 2026-12-11 · 2023 AIME II 그림 판서 15문항
+
+- 시험지 복습과 내 공부에서 15문항 모두 같은 그림 판서를 연다. 6번의 빠진 정사각형과 중점, 9번의 두 원과 공통 접선, 12번의 두 예각, 14번의 물 위 사면체를 단계별로 보여 준다. [2023 AIME II 공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2023II)
+- 외장 작업본에서 정답 15개를 독립 검산하고 11–15번은 Hermes Luna(`gpt-6-luna`, `openai-api`)로 교차 검토했다. 한국어·영어·싱가포르 중국어 가로 화면의 두 경로에서 348장면과 유사문제 복귀 45건을 확인했다. 두 가지 문항 배치의 A4 해설지 6개에 각 15문항이 들어간다.
+- 두 화면 공통 그림은 649/1,340문항이다. 남은 691문항은 AMC 10 304개, AMC 12 252개, AIME 135개다. 다음 회차는 2023 AIME I이다. 한·중 원문 인쇄본과 공식 점수분포 12회차도 남아 있다.
+- 회귀 검사 167개가 통과했다. 공개 응답 5개가 배포 커밋 `7df7c532`와 일치하고, 공개 시험지 복습과 내 공부에서 12번의 다음 단계가 그림과 설명을 함께 바꾸는지 확인했다. [공개 배포](https://github.com/docssam1/lete-on/actions/runs/48646593842)
+
+### 2026-12-11 · 2024 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에 같은 판서 15개를 연결했다. 5번은 두 직사각형과 수직이등분선, 8번은 접하는 원의 두 끝, 10번은 접선과 현, 11번은 정팔각형의 회전, 12번은 함수 그래프와 모서리의 교점, 14·15번은 입체의 수선과 공간대각선을 단계별로 보인다. [2024 AIME I 공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2024I/solutions)
+- 외장 작업본에서 답 15개를 독립 검산하고, 11–15번은 Hermes Luna(`gpt-6-luna`, `openai-api`)로 추가 검토했다. 12번 교점의 모서리 구간과 15번 최댓값 존재 근거를 보강했다. 한·영·싱가포르 중국어 384개 가로 화면 장면, 유사문제 일치 및 단계 복귀 45건, 회귀 검사 166개, A4 해설지 6개를 확인했다. 다른 AIME 회차에도 남아 있던 중국어 제목·개념의 한국어 토막을 고치고 240문항 언어 검사를 추가했다.
+- 두 화면 공통 그림 판서는 634/1,340문항이다. 남은 706문항은 AMC 10 304개, AMC 12 252개, AIME 150개다. 다음은 2023 AIME II다. 한·중 원문 인쇄본과 공식 점수분포 12회차도 남아 있다.
+- GitHub Pages에서 2024 AIME I·II 공개 반영을 확인했다. 공개 파일 6개가 배포 커밋 `224d3fde`와 일치하고 학생 화면에서 I형 12번과 II형 15번의 다음 단계가 그림과 설명을 함께 바꾼다. [공개 배포](https://github.com/docssam1/lete-on/actions/runs/48644583157)
+
+### 2026-12-11 · 2024 AIME II 그림 판서 15문항
+
+- 두 복습 화면에 같은 15문항 판서를 연결했다. 8번은 원환면과 구의 단면, 10번은 내심과 외심, 11번은 세 직선 위의 정수점과 공통점, 12번은 한 점에서 만나는 선분, 15번은 정십이각형의 두 현 묶음을 단계별로 보여 준다. [2024 AIME II 공개 풀이](https://live.poshenloh.com/past-contests/aime/2024II/solutions)
+- 정답 15개를 별도 계산으로 확인했으며 11–15번에 Hermes Luna(`gpt-6-luna`, `openai-api`) 교차 검토를 사용했다. 15번은 각 방향에서 현을 두 개씩 고르는 조합을 전수 계산해 315개를 확인했다. 세 언어 366장면을 844×390에서 두 경로로 확인했고 유사문제 복귀까지 검수했다. 회귀 검사 164개, 세 언어 A4 해설지 6개가 통과했다.
+- 공통 그림 판서는 619/1,340문항이다. 남은 721문항은 AMC 10 304개, AMC 12 252개, AIME 165개다. 다음은 2024 AIME I이다. 한·중 원문 시험지와 공식 점수분포 12회차도 남아 있다.
+
+### 2026-12-11 · 2025 AIME I 그림 판서 15문항
+
+- 시험지 복습과 내 공부에서 같은 문항별 판서를 쓴다. 1번 한국어 풀이의 약수 범위를 수정했다. 8번 두 접선, 11번 톱니 그래프와 포물선, 13번 원에서 현이 교차하는 순서, 14번 점 F와 두 원의 관계, 15번 세제곱 나머지를 단계별로 표시한다. [2025 AIME I 공개 풀이](https://live.poshenloh.com/past-contests/aime/2025I/solutions)
+- 외장 Mac 작업본에서 15개 정답을 별도 계산으로 검산했다. 마지막 다섯 문항을 Hermes Luna(`gpt-6-luna`, `openai-api`)로 교차 검토했다. 두 복습 화면의 세 언어 384개 판서 장면을 844×390에서 검수했고, 문항별 유사문제에서 돌아오면 같은 단계가 유지된다. 회귀 검사 163개가 통과했다. 세 언어, 두 배치의 A4 해설지 6개는 각 15문항이고 페이지 넘침이 없었다.
+- 공통 그림 판서는 604/1,340문항이다. 남은 736문항은 AMC 10 304개, AMC 12 252개, AIME 180개다. 다음은 2024 AIME II다. 한·중 원문 시험지와 공식 점수분포 12회차도 남아 있다.
+
+### 2026-12-11 · 2025 AIME II 그림 판서 15문항
+
+- 15문항 전부 시험지 복습과 내 공부에 같은 그림 판서를 연결했다. 5번의 원주각과 보조원, 6번의 내접 직사각형, 11번의 홀짝 순환, 12번의 열한 변 다각형, 14번의 넓이 분할, 15번의 두 최솟값을 실제 기하·함수 조건에 맞춰 표시한다. [2025 AIME II 공개 풀이](https://live.poshenloh.com/past-contests/aime/2025II/solutions)
+- 외장 작업본에서 15개 정답을 별도 계산으로 확인했다. Hermes Luna(`gpt-6-luna`, `openai-api`)로 11–15번의 풀이를 교차 검토했다. 가로 화면에서 두 경로의 한·영·싱가포르 중국어 354개 장면, 문항별 유사문제 왕복, 회귀 검사 162개를 확인했다. 세 언어와 두 배치의 A4 해설지 6개에 각 15문항이 들어가고 잘림이 없음을 확인했다.
+- 2026 AIME I·II의 `5c71e029` 공개 배포를 완료했다. 공개 HTML과 판서 파일을 커밋과 대조하고 I형 10번과 II형 15번의 다음 단계 동작을 확인했다. [Pages 배포](https://github.com/docssam1/lete-on/actions/runs/48632435708)
+- 두 화면 공통 판서는 589/1,340문항이다. 남은 751문항은 AMC 10 304개, AMC 12 252개, AIME 195개다. 다음은 2025 AIME I이다. 한·중 원문 시험지와 공식 점수분포 12회차도 남아 있다.
+
+### 2026-12-11 · 2026 AIME I·II 그림 판서 30문항
+
+- 2026 AIME I 15문항의 시험지 복습과 내 공부를 같은 실시간 그림 판서에 연결했다. 1번의 이동 시간, 2번의 홀수 자릿수 근거, 3번의 접점을 바로잡았다. 10번에서 회전 후 두 점의 위치를 비교하고, 11번과 15번에서는 실제 격자 배치가 식의 최댓값과 경우의 수를 설명한다. [2026 AIME I 공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2026I)
+- 2026 I·II 전 문항의 한국어·영어·싱가포르 중국어 그림 판서와 유사문제 복귀를 확인했다. AIME I의 15문항을 별도 계산으로 검산했다. 두 회차의 세 언어 A4 해설지 총 12개에 각 15문항이 들어갔다. 회귀 검사 197개를 통과했다.
+- 두 화면 공통 문항별 그림은 574/1,340이다. 남은 766문항은 AMC 10 304개, AMC 12 252개, AIME 210개다. 다음 AIME 회차는 2025 II다. 원문 번역 시험지 공개와 12회차의 공식 백분위 구간표가 별도로 남아 있다.
+
+### 2026-12-11 · 2026 AIME II 그림 판서 15문항
+
+- 1번은 수직선에서 두 거리와 공차를 비교한다. 11번은 부호가 반대인 합을 묶고 복소평면에 일곱 점을 찍는다. 12번은 사면체에 두 구의 중심, 꼭짓점까지의 거리, 면까지 내린 수선을 표시한다. 14번은 앞부분 합의 홀짝에 따라 구간을 나눠 세고, 15번은 곱에 들어가는 세 위치와 교점이 만드는 세 변의 경로를 잇는다. [2026 AIME II 공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2026II)
+- 시험지 복습과 내 공부에서 15문항 모두 한국어·영어·싱가포르 중국어로 같은 그림 판서와 유사문제를 연다. 1번의 기존 공부 링크도 공통 판서로 열린다. 마지막 다섯 문항은 독립 검산과 가로 화면의 78개 장면 검사를 했고, 세 언어 해설지 A4 6개에 15문항이 전부 들어갔다.
+- 공통 그림 판서는 559/1,340이다. 남은 781문항은 AMC 10 304개, AMC 12 252개, AIME 225개다. 다음 AIME 회차는 2026 I다. 원문 번역 시험지 공개 및 12회차의 공식 백분위 구간표 확보가 남아 있다.
+
+### 2026-12-11 · 2026 AIME II 8·10·13번 그림 판서
+
+- 8번은 내접원의 접점에서 직각삼각형을 잡고 둘레의 비에서 정수 길이를 찾는다. 10번은 각의 이등분선과 두 할선을 색으로 구분하고 밑변의 최댓값을 확인한다. 13번은 한 칸씩 띄운 수에서 가능한 네 가지 짝 집합을 직접 표시한다. [8번 공개 풀이](https://live.poshenloh.com/past-contests/aime/2026II/problem/8) · [10번 공개 풀이](https://live.poshenloh.com/zh/past-contests/aime/2026II/problem/10) · [13번 공개 풀이](https://live.poshenloh.com/past-contests/aime/2026II/problem/13)
+- 시험지 복습과 내 공부에 한국어·영어·싱가포르 중국어로 연결했다. 길이 조건 두 문제와 짝짓기 개수의 최솟값을 별도 계산으로 검산했다. 844×390 가로 화면에서 39개 판서 장면의 표시 범위를 검사하고, 세 언어와 두 배치의 A4 해설지에 15문항이 모두 들어가는지 확인했다.
+- 두 화면 공통 문항별 그림은 554/1,340이다. 남은 786문항은 AMC 10 304개, AMC 12 252개, AIME 230개다. 2026 AIME II에서 1·11·12·14·15번이 남아 있다. 1번은 내 공부 전용 그림이 있다.
+
+### 2026-12-11 · 2026 AIME II 7·9번 판서와 해설지 인쇄 언어
+
+- 7번은 동전이 더 필요한 상태를 표에 나타내고, 표의 이웃 칸에서 마지막 확률을 구한다. 9번은 지수별로 더해지는 항을 짚고, 소수 부분이 1보다 작음을 확인한 뒤 끝 세 자리의 계수를 구한다. 두 화면에서 세 언어와 같은 문항 유사문제 복귀를 검수했다.
+- 한국어, 영어, 싱가포르 중국어 해설지 링크가 선택한 언어로 바로 열린다. 한·영·중 각각 두 문항 및 최대 세 문항 배치로 A4 PDF 6개를 출력했다. 모두 15문항이 들어가며, 더 긴 영어 풀이를 담은 세 문항 배치는 일곱 쪽으로 나뉜다.
+- 현재 두 화면 공통 그림은 AIME 7/240이다. AMC 8 200/200, AMC 10 146/450, AMC 12 198/450을 합쳐 551/1,340문항이다. 공통 그림이 남은 문항은 789개다. [7번 공개 풀이](https://live.poshenloh.com/past-contests/aime/2026II/problem/7) · [9번 공개 풀이](https://live.poshenloh.com/past-contests/aime/2026II/problem/9)
+
+### 2026-12-11 · 2026 AIME II 3–6번 그림 판서
+
+- 3번은 좌표로 두 후보를 비교한 뒤 오각형 넓이와 나머지 조건을 계산한다. 4번은 진법에 따른 자릿값과 자릿수별 개수를 표로 비교한다. 5번은 공을 뽑는 두 경우와 다섯 개의 최소 합계를 표시한다. 6번은 작은 원의 두 접점과 큰 원이 포물선의 꼭짓점과 만나는 접점을 표시한다.
+- 시험지 복습과 내 공부에서 4·5·4·4단계가 한국어, 영어, 싱가포르 중국어 설명과 맞는다. 844×390 Chrome에서 그림과 현재 설명을 함께 확인했고, 세 언어의 멈춘 판서 51장에 대한 SVG 범위를 검사했다. 유사문제에 갔다가 마지막 판서로 돌아오는 동선도 검수했다.
+- 원본 문제는 연결된 출처에서 본다. 공개 풀이의 근거를 대조했고 좌표 넓이, 모든 자연수의 진법값, 조합 수, 접선과 반지름의 내적으로 네 답을 독립 검산했다. [3번](https://live.poshenloh.com/past-contests/aime/2026II/problem/3) · [4번](https://live.poshenloh.com/past-contests/aime/2026II/problem/4) · [5번](https://live.poshenloh.com/past-contests/aime/2026II/problem/5) · [6번](https://live.poshenloh.com/past-contests/aime/2026II/problem/6)
+- 공통 그림은 AMC 8 200/200, AMC 10 146/450, AMC 12 198/450, AIME 5/240이다. 두 화면에 공통 그림 판서가 더 필요한 문항은 791개다. 공식 백분위 표는 28회차 전 구간, 20회차 일부 구간을 확보했다. 12회차는 공식 기준표가 필요하며, 점수별 인원 집계는 3회차에 있다.
+
+### 2026-12-11 · 기출 정답표 전수 대조와 내 공부 판서 연결
+
+- 최근 8년 60회차의 공개 답안 페이지와 저장된 정답 1,340개가 전부 일치했다. Chrome에서 같은 1,340문항의 원문 주소·정답·세 언어 해설과 직접 유사문제 연결을 조회했다. 보관본의 정답과 실제 채점에서 적용하는 무효 문항은 구분한다.
+- 내 공부에서 AMC 10·12와 AIME의 단계별 해설을 손글씨 판서와 함께 열 수 있다. 문항별 그림이 있으면 같은 문제·단계인지 확인한 뒤 표시한다. 긴 판서는 쪽을 넘길 수 있고, 유사문제에서 돌아오면 해설 단계가 유지된다. 844×390 가로 화면에서 판서와 현재 단계가 첫 화면에 함께 보이는 것을 확인했다.
+- 2026 AIME II 2번은 원문 조건과 답안 243을 확인한 뒤 열 칸 중 세 칸에서 서로 다른 경로 선택을 보여 주는 판서를 제작했다. 다음 단계에서 열 칸의 선택을 곱해 제곱근을 구한다. 시험 복습과 내 공부에서 해당 번호와 판서가 연결된다. Hermes Luna 검토에 따라 양끝의 세로 변도 예시 경로와 세 언어 설명에 표시했다. [공개 원문과 풀이](https://live.poshenloh.com/past-contests/aime/2026II/problem/2)
+- Chrome에서 60회차 각각 정답·오답·미응답을 입력하고 원점수, 오답 목록, 해당 연도·시험형의 연습 링크를 확인했다. Geometry·Precalculus 교재 검사는 현재 접근성 이름과 삼각비 용어로 갱신했다.
+- 커밋 `c8fdd05f`의 Pages 실행 `48616641092`가 성공했다. 공개 파일 7개가 작업본과 일치하고, 844×390에서 2026 AIME II 2번의 다음 단계가 판서와 설명에 함께 반영됐다. [공개 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/prototypes/study-desk.html?program=aime&year=2026&form=II&number=2&locale=ko&board=review&explain=1)
+- 두 화면에 공통으로 연결된 문항별 그림은 AMC 8 200/200, AMC 10 146/450, AMC 12 198/450, AIME 1/240이다. 나머지 AMC 10 304, AMC 12 252, AIME 239문항에는 검토된 해설을 단계별로 쓰는 손글씨 판서가 연결돼 있다. AIME II 1번은 내 공부에 수열 전용 그림도 있다.
+- 원본의 한국어·싱가포르 중국어 인쇄본 공개(현재 등록 0/60), MAA 공식 전체 점수분포 12회차 확보, 개별 그림 795문항 제작 및 전체 학생 동선 검수가 남아 있다. AIME 분포는 전체 응시자 기준이다.
+
+### 2026-12-11 · 영어 기출 편집형 60회차 실제 PDF 검수
+
+- 최근 8년 60회차 영어 PDF로 편집형을 열었다. 해설 링크 전용 마지막 페이지와 큰 그림 선지 묶음 때문에 멈췄던 18회차를 수정했다. 수정판에서 60회차 문항 번호와 A4 페이지 넘침을 확인했다.
+- 원본 번역 시험지 공개와 2019–2022 AIME 전체 분포, 2026 AMC 10·12 전체 분포의 출처 추가 확인이 남아 있다.
+
+### 2026-12-11 · Grade 7 단원 진단 언어 전환과 기출 자료 잔여 검수
+
+- 7.NS.A·7.RP.A 단원 진단의 한국어·영어·싱가포르 중국어 버튼을 검수했다. 응답을 선택한 상태에서 언어를 바꾸고, 채점·해설·같은 언어 교재까지 확인했다. 미국 교과의 Pre-Algebra에서 두 단원 진단을 열 수 있으며 교재 링크도 선택 언어를 보존한다.
+- AIME I/II 최근 16회 240문항 해설의 정답표 일치와 세 언어 인쇄 데이터가 확인됐다. 2026 AIME II 화면의 해설지 인쇄와 문항별 유사문제 연결도 검사했다.
+- 2026 AMC 10·12 A/B의 진출 기준은 MAA 2027 AIME 규정으로 확인했다. 공식 전체 점수분포는 EduView에서 아직 확인되지 않았다. 공개 삼언어 시험지 원고는 출판 허가와 원본 대조를 거쳐 등록한다.
+- 미국 수학 교재 5종 배포는 Pages 실행 `48610013091`에서 확인했다. 공개 교재 HTML과 번역 파일의 응답이 커밋 `2a9280aa`와 일치했다.
+
+### 2026-12-11 · 미국 수학 교재 5종 삼언어 검수
+
+- Pre-Algebra, Algebra 1, Geometry, Algebra 2, Precalculus 5개 과정의 109차시와 218개 연습문제를 학생용·교사용으로 제공한다. 한국어·영어·싱가포르 중국어를 선택해 A4로 출력할 수 있다. Pre-Algebra를 내 공부에서 담을 수 있다.
+- 새로 번역한 원문 문자열 896개를 Hermes Luna로 교차 검토했다. 세 언어에서 수식과 수치를 대조하고, Geometry 삼각비의 세로 분수와 Precalculus 최고차항 조건을 수정했다.
+- 각 과정에서 학생용·교사용과 세 언어를 조합해 A4 PDF 30개를 검사했다. 390px 학습 화면에서 언어, 단원과 교재 유형, 내 공부 복귀를 확인했다.
+- **남은 작업**. 교과 진단까지 언어를 확장한다. 최근 8년의 기출 60회차에서 원본 번역 인쇄본이 공개 목록에 등록된 회차는 0개다. 2023 AMC 8부터 출판 권한과 문항·선지·그림·정답표를 대조한 뒤 A4와 질문 도우미를 검수한다. AMC 10·12 2026 A/B의 동일 회차 점수분포는 추가 확인이 필요하다.
+
+### 2026-12-11 · Algebra 1 교재 언어 전환
+
+- 교재에서 한국어·영어·싱가포르 중국어 버튼을 제공한다. 5개 단원 32차시의 예제, 연습, 교사용 정답과 풀이가 바뀌며 선택한 단원과 판본을 유지한다.
+- 390px 화면에서 언어 변경 및 내 공부 복귀를 확인했다. 학생용·교사용 세 언어의 A4를 70쪽씩 출력해 쪽 넘침과 언어 혼재를 검사했다. 대표 인쇄 페이지에서 풀이 칸 괘선과 글꼴을 확인했다.
+- Pre-Algebra, Geometry, Algebra 2, Precalculus 교재 번역과 교과 진단의 언어 확장이 남아 있다.
+
+### 2026-12-11 · 경시 유사문항 1,340개 연결 완료
+
+- AMC 12 2021년 가을 A/B(보관 코드 C/D)의 창작 유사문항 50개를 Hermes Luna로 제작하고 별도 계산으로 정답을 확인했다. 한국어·영어·싱가포르 중국어 문제·힌트·풀이를 시험 복습 화면과 공부 화면에 연결했다.
+- 최근 8회 AMC 8 200문항, AMC 10·12 각 450문항, AIME 240문항의 직접 연결과 정답 입력을 전수 검사했다. 수치 채점이 되지 않던 과거 20문항은 질문과 정답 형식을 함께 바로잡았다.
+- 다음은 미국 교과 교재의 언어 전환 및 A4 확인이다. 경시 원본 시험지의 삼언어 A4, 공식 풀이 기반 판서, 회차별 진단 출처 검수는 남아 있다. 상세 내용은 [인수인계](boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md)에 정리했다.
+
+### 2026-12-11 · AMC 10 2021 가을 A/B 창작 유사문항
+
+- 시험 원본 코드 C/D에 해당하는 유사문항 50개를 한·영·싱가포르 중국어로 연결했다. Hermes Luna로 검토하고 50개 답의 별도 계산, Node 회귀 57개, Chrome 공부 화면 2개를 통과했다.
+- 기존 AMC 10·12 A/B와 AIME 1,040개를 포함해 1,090/1,140문항이다. 남은 유사문항은 AMC 12 2021년 가을 C/D 50개다.
+- 시험 진단의 점수 범위·누적 약점·출처 일치와 2009년 네 형식의 문항별 분포를 포함한 검사 48개를 통과했다.
+
+### 2026-12-11 · AMC 12 2019 A/B 유사문항과 기존 목표 1,040문항 완료
+
+- AMC 12 2019 A/B에 지필드 창작 유사문항 50개를 한국어·영어·싱가포르 중국어로 추가했다. 독립 계산 50/50, 두 학습 화면 등록 및 채점 회귀 57개를 통과했다.
+- 2019–2026 AMC 10·12 A/B와 AIME의 기존 목표는 1,040/1,040이다. 다음은 2021년 가을 C/D 네 회차의 100개다.
+- 앞선 AMC 12 2020·2021 A/B는 커밋 `ddec9398`의 Pages 실행 `48603011836`에서 공개 확인했다. 복습 화면과 공부 화면 및 네 문항 파일이 HTTP 200이며 작업본과 일치했다.
+
+### 2026-12-11 · AMC 12 2020 A/B 유사문항과 AMC 8 판서 검수
+
+- AMC 12 2020 A/B에 GFIELD 창작 유사문항 50개를 한국어·영어·싱가포르 중국어로 추가했다. 같은 문항의 복습 경로와 공부 화면 경로를 연결했다.
+- Hermes Luna 검토 후 독립 계산 50/50, Node 회귀 57개, Chrome 공부 화면 2개를 확인했다. 별도로 AMC 8 최근 8회차 판서 매트릭스 43개와 8회차 첫 문항의 세 언어 유사문제 복귀를 검수했다.
+- 기존 A/B 목표 990/1,040문항. AMC 12 2019 A/B 50문항과 2021 가을 C/D의 추가 100문항이 남아 있다.
+
+### 2026-12-11 · AMC 12 2021 A/B 유사문항과 공부 화면 연결
+
+- GFIELD 창작 유사문항 50개의 문제, 힌트, 풀이를 한국어·영어·싱가포르 중국어로 추가했다. 시험 복습과 공부 화면에서 같은 문항을 열고 채점할 수 있다.
+- Hermes Luna 제작·검토 후 별도 계산으로 50개 답을 확인했다. 문항 연결과 언어 구조를 포함한 Node 회귀 57개, Chrome 공부 화면 검사 2개를 통과했다. AMC 10·12와 AIME 기존 문항별 연습도 공부 화면에서 직접 연다.
+- 기존 A/B 목표 940/1,040문항. 남은 회차는 AMC 12 2020 A/B 및 2019 A/B다. 2021 가을 C/D 100문항은 A/B 목표 밖에 있다.
+
+### 2026-12-10 · AMC 10 2019B 창작 유사 학습팩
+
+- 25개 문항별 개념에 맞춘 새 연습문제·힌트·단계 풀이를 한국어·영어·싱가포르 중국어로 작성하고, 원문 문제 복습의 같은 문항에서 직접 열리게 연결했다. 원문 시험지/공식 풀이와 구분되는 GFIELD 창작 자료다.
+- Hermes Luna (`gpt-6-luna`, `openai-api`) 검수에서 Q1 중국어 표현, Q17 세 언어의 동률 조건 표현을 고쳤다. 독립 산술 대조에서 Q12의 최대 상한 계산을 495에서 447로 바로잡았다. 답은 496이다.
+- 별도 검산은 조건·정답·번역, 원문 태그 25/25, 세 언어별 내용, 학습 도우미 직접 연결을 포함한다. 2019–2026 AMC 10·12/AIME 유사 연습 coverage는 890/1,040이며, 다음은 AMC 12 2021A/B다. 60개 회귀 테스트 통과. 코드 커밋 `b07756d5`, Pages run `48553267016` 성공, 공개 복습 페이지와 문항 JS 모두 HTTP 200. 실제 원본 시험 전체 번역·공식 풀이 판서 완성도는 별도 추적한다.
+
+### 2026-12-07 · Boarding School Math continuation handoff
+
+- End-to-end project status, 2019–2026 item-practice coverage breakdown (680/1,040), remaining original-paper/translation/handwriting scope, verification workflow, and next sequence are consolidated in [`boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md`](boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md).
+- First next item-practice target: 2020 AIME I. Code baseline was `8756ff73`, clean and synced with `origin/main`; 2021 AIME II commit `d64f7560` is in the successful Pages deployment.
+
+### 2026-12-06 · 2021 AIME II 문항별 유사 연습팩
+
+- Claude Code Sonnet으로 15개의 새 문항별 유사 문제·힌트·풀이를 한국어·영어·싱가포르 중국어로 만들었다. 원문 복제 대신 연도별 개념 인벤토리 태그를 각 문항과 연결하고, 학습 도우미의 문항 직접 경로에 등록했다.
+- Sonnet 독립 검수 5회에서 15문항의 답·조건·풀이와 세 언어 동등성을 확인했다. 첫 평균 문제는 AIME 답안 범위에 맞도록 세 자리 회문수 문제로 정정했다. 최종 답: 550, 264, 80, 130, 588, 872, 12, 66, 420, 26, 61, 84, 23, 7, 16.
+- 공식 2021 AIME II 답안 키, 원본 인쇄 경로, 공식 해설 경로와 15/15 직접 연습 연결을 확인했다. AIME 전체 회귀 및 분수 렌더링 테스트 32/32 통과, `node --check`, `git diff --check` 통과.
+- 유사 연습 coverage는 680/1,040이다. 이 변경은 GFIELD 창작 유사문항이다. 공식 원문 번역, 원문 공식 풀이, 손글씨 판서의 완성을 뜻하지 않는다. 이번 커밋·배포 뒤 coverage gap을 다시 산출해 다음 회차를 정한다.
+
+### 2026-12-06 · 2021 AIME I 문항별 유사 연습팩
+
+- Claude Code Sonnet으로 15개의 새 문항별 유사 연습, 힌트, 풀이를 한국어·영어·싱가포르 중국어로 작성하고 원문 개념 태그를 연결했다. 2021 AIME I 문제 리뷰에서 각 문항의 공식 해설과 질문 도우미의 직접 연습 경로로 이어지도록 등록했다.
+- Sonnet 독립 검토에서 Q1–15의 정답과 풀이를 확인했다. 중국어 제목 중복, Q2의 삼각형 분리 설명, Q7의 질문 표현, Q11 닮음 대응, Q13 할선 존재성 설명, Q14 난이도 문제를 수정했다. Q14는 24개 약수 중 위수가 12인 약수 합을 분류하는 문제로 보강했다. 별도 정수·경우 계산 및 라우팅/분수 렌더링 검사를 포함해 63/63 통과, `git diff --check` 통과.
+- 유사 연습 coverage는 665/1,040. 기능 커밋 `17238a50`을 main에 반영했고 GitHub Pages run `47624727624`가 성공했다. 다음 대상은 2021 AIME II. 이 팩은 공식 원문 번역·풀이 또는 손글씨 판서 완료를 뜻하지 않는다.
+
+### 2026-12-06 · 2022 AIME II 문항별 유사 연습팩
+
+- Claude Code Sonnet으로 15문항의 새 유사 문제, 힌트, 단계별 풀이를 한국어·영어·싱가포르 중국어로 작성하고 별도 검토했다. 문항별 원문 개념 태그를 연결했으며, 문제 리뷰에서 원문 공식 해설 및 질문 도우미의 문항별 연습으로 이어지도록 등록했다. Q7 영어 표현과 Q11 한국어 표기를 다듬었다.
+- 독립 계산 및 전수 검산으로 15개 정답을 확인했다. 검수 대상은 세 언어의 문제·힌트·풀이, 입력 정답, 직접 연결, 세로 분수 렌더링이다. AMC 2022 10A/B·12A/B 유사 연습과 공식 풀이 테스트를 합쳐 59/59 통과했고 `git diff --check` 통과. 기능 커밋 `f12143c2`를 main에 반영했고 GitHub Pages run `47615597329`가 성공했다.
+- 유사 연습 coverage는 650/1,040. 다음 AIME 대상은 2021 AIME I. 이 연습팩은 공식 원문 번역·풀이 및 손글씨 판서 완료를 의미하지 않는다.
+
+### 2026-12-06 · 2022 AIME I 문항별 유사 연습팩
+
+- Claude Code Sonnet 5.5(Max 계정)로 15문항의 새 유사 문제, 힌트, 단계별 풀이를 한국어·영어·싱가포르 중국어로 작성했다. 원문 인벤토리 개념 태그 15/15를 연결하고, 문제 리뷰에서 원문 공식 해설과 문항별 연습·도우미로 이어지도록 등록했다.
+- Sonnet에 15문항 수학 및 3개 언어를 별도 검토시켜 이슈 없음 판정을 받았다. 검토 응답은 스크립트 실행이 제한되었다고 명시했다. 별도로 Q2 5진수 문자열을 전수 계산(324), Q4 모듈러 거듭제곱(624), Q13 기약분수 분자 합(575), Q14 약수쌍과 BC² 합(995)을 독립 계산했고 회차별 기존 공식 풀이 번역 연결 및 답 입력 검사를 확인했다.
+- 검수: 전체 AIME 회차 테스트 19/19, 2022 AMC 10A/B·12A/B 연습/공식 풀이 포함 회귀 테스트와 합산 53/53 통과. 인벤토리 태그, 3개 언어, paper-review 등록, 원문 학습 연결, 연습팩 direct route 확인. `git diff --check` 통과. 기능 커밋 `cbdf50b3`을 main에 푸시했고 GitHub Pages run `47612972380` 성공.
+- 이 연습팩을 포함한 현재 문항별 유사 연습 coverage는 635/1,040. 다음 대상은 자료 인벤토리에 문항 태그가 있는 2022 AIME II. 원문 공식 해설과 손글씨 판서 완료 여부는 이 유사 연습 coverage와 별도로 관리한다.
+
+### 2026-12-06 · 2022 AMC 12B 문항별 유사 연습팩
+
+- Claude Code Sonnet으로 AMC 12B 각 문항의 개념에 맞춘 신규 유사 연습문제와 단계별 풀이를 만들었다. 25문항 모두 원문 개념 태그에 연결되고, 한국어·영어·싱가포르 중국어 설명과 풀이를 제공한다. 문제 리뷰·질문 도우미에서 각 문항의 연습팩으로 직접 이동한다.
+- 12번 주사위 확률은 독립 계산으로 1/12가 확인되어 초안 답을 유지했다. 첫 재검산에서 내가 주사위의 다른 세 면을 누락해 5/108이라고 잘못 판단했던 것을 바로잡았다. 22번은 두 날짜의 네 도착 시각이 모두 서로 독립이라는 조건을 세 언어 문항에 명시했다.
+- 검수: AMC 12B 독립 수학 검산, 답 입력 호환, 25/25 태그, 3개 언어, direct routing, 공식 원문 해설 테스트를 확인했다. 2022 AMC 10A/B·12A/B 연습팩·공식 해설 포함 회귀 검사 34/34 통과. 커밋 `3b1ac325` 푸시 완료, GitHub Pages 배포 run `47611260735` 성공.
+- 이 회차 반영 시점의 유사 연습 coverage는 620/1,040. 다음 대상은 자료 인벤토리에 문항이 있는 2022 AIME I이었으며, 현재는 바로 위 최신 인수인계의 AIME I 작업으로 이어졌다. 원문 시험 풀이 및 손글씨 판서 작업은 별도 진척이다.
+
+### 2026-12-06 · 2022 AMC 12A 문항별 유사 연습팩
+
+- Claude Code의 Sonnet 모델로 2022 AMC 12A 25문항에 연결되는 새 문제와 단계별 풀이를 만들었다. 원문 표현을 복사하지 않고 개념 태그를 원문 인벤토리와 맞췄으며, 한국어·영어·싱가포르 중국어로 제공한다. 20번은 무리수 답안을 답안 입력기가 채점하지 못하는 것을 확인해, 같은 풀이로 정수 답을 받도록 질문을 바꾸었다.
+- 25문항의 조건·정답을 직접 산술 및 유한 경우 검산과 비교했다. continued fraction, 타일 면적, 정수점, 제한순열, 로그, 3차원 중선, 복소수 단위근, 사다리꼴 최적화, 내접원 반지름 분류를 확인했다.
+- 검수: 12A 연습팩/공식 풀이 테스트 및 10B 연습팩 테스트 12/12 통과. 태그 25/25, 세 언어의 문제·힌트·풀이, 답안 입력 호환, 문제 리뷰/질문 도우미 direct route 확인. `git diff --check` 통과. 기능 커밋 `12ab4bdf`을 main에 푸시했고 GitHub Pages run `47609787459` 성공.
+- 목표 coverage는 595/1,040. 앞서 반영한 2022 AMC 10B 배포는 성공했다. 다음 연습팩은 2022 AMC 12B다. 유사 연습팩 진척과 공식 원문 풀이 또는 손글씨 판서 진척은 별도로 본다.
+
+### 2026-12-06 · 2022 AMC 10B 문항별 유사 연습팩
+
+- Claude Code의 Sonnet 모델로 2022 AMC 10B의 25개 문항에 연결되는 새 연습문항과 단계별 풀이를 만들었다. 원문 문항을 복사하지 않고 개념 태그를 유지했으며, 한국어·영어·싱가포르 중국어를 제공한다. 문제 리뷰와 질문 도우미가 25문항 모두에서 해당 연습으로 연결된다.
+- 별도 풀이 검산에서 16번 사다리꼴 전체 넓이는 192, 22번 동심원 조건의 넓이 합/π는 170으로 확인했다. 24번은 상한 33과 그 값이 가능한 양의 정수 부분비용 함수 구성을 풀이에 포함했다. 생성된 태그는 원문 개념 인벤토리의 25개 태그에 다시 맞췄다.
+- 검수: 2022 AMC 10A/B의 유사 연습 및 원문 풀이 테스트 15/15 통과, 문항별 개념 태그·세 언어 텍스트·직접 연결 확인, `git diff --check` 통과. 직전 main 커밋(ad887f0f)의 GitHub Pages 배포는 성공했다. 이 새 10B 팩의 배포는 다음 커밋 후 확인한다.
+- 목표 coverage는 570/1,040으로 갱신된다. 다음 연습팩은 2022 AMC 12A다. 이 항목은 유사 연습팩 작업이며, 공식 원문 풀이·손글씨 판서 작업 완료를 의미하지 않는다.
+
+### 2026-12-06 · 2022 AMC 10A 문항별 유사 연습팩 정정 및 반영 준비
+
+- 2022 AMC 10A 25문항 전부에 연결된 GFIELD 유사 연습을 한국어·영어·싱가포르 중국어로 보완했다. 문항별 태그와 tutor direct routing을 유지했고, Q18은 변환 규칙을 바꿔 답 179, Q23은 톨레미 정리를 쓰는 별도 등변사다리꼴 문제로 바꿔 답 73으로 정정했다.
+- Claude Sonnet 5.5로 Q1–13과 Q14–25 콘텐츠를 각각 수정했다. 최초 Opus 검수에서 나온 문제 목록을 기준으로 수정했고, Sonnet 실행 자체는 저장소의 외부 임시 검수 JSON을 읽지 못했다고 보고했다. 따라서 이를 Sonnet의 독립 검수라고 기록하지 않는다. 이후 정답 계산, 언어·조건·태그 및 study/tutor 연결은 코드 테스트와 별도 산술 점검으로 확인했다.
+- Q1 복합분수는 인라인 분수 렌더러에서 중첩된 slash가 그대로 남는 문제를 확인해, 중첩된 1/2를 ½로 바꾸고 렌더러 DOM 결과가 세로 분수로 구성되는 회귀 검사를 추가했다.
+- 검수: AMC 10A 팩 테스트와 분수 렌더러 테스트 9/9 통과. 다른 paper-study routing 테스트도 통과. 브라우저 테스트 두 파일은 Playwright 모듈이 없어 실행할 수 없었고, 로컬 file URL 브라우저 열기도 보안 정책에서 차단되어 시각 확인은 미실행이다.
+- 현재 2019–2026 목표의 문항별 유사 연습 coverage는 545/1,040. 다음은 2022 AMC 10B. 이 기록은 바로 아래 2023 AMC 12B entry의 당시 520/1,040 및 다음 작업 표기를 갱신한다. 공식 원문·정답·해설과 점수분포/등급 자료는 별도 계층으로 유지한다.
+
 ### 2026-12-06 · 2023 AMC 12B 문항별 유사 학습팩 추가
 
 - AMC 12B 25문항에 대응하는 지필드 유사 연습을 작성하고 문제 리뷰/질문 도우미에 연결했다. 원문 개념 태그는 25/25 일치하고, 문제·힌트·단계별 풀이를 한국어·영어·싱가포르 중국어로 제공한다.
@@ -2375,3 +5013,12 @@ AMC 8 2000 통계 공백을 위해 Internet Archive CDX에서 `amc.maa.org/amc8/
 - Transcribed the 16 score rows × 8 grade groups for each form into `boarding-school-math/competition/aime-historical-grade-distribution-reference.js`. Exact grades 8–13 remain distinct; unknown and `<=7` stay grouped. Both forms are now available to the existing paper-review comparison by exact year/form/grade.
 - Reconciliations: AIME I = n 5,468, weighted mean 4.774→4.77; AIME II = n 3,116, weighted mean 5.273→5.27. Combined n 8,584 matches the report narrative. Updated the coverage manifest and historical-source README/research notes.
 - The 2008 values describe that year's recorded-grade cohort only; they are not current norms, predictions, or student ability labels. Original PDF source: `https://web.archive.org/web/20240107095913id_/https://maa.org/sites/default/files/pdf/AMC/d-publication/d1-pubarchive/2007-8pub/Summary,2008HS.pdf`.
+
+### 2026-12-20 · KMO junior full-question concept crosswalk and authored lessons
+
+- Mapped every question in the publicly available KMO junior archive for 2019–2026: 237 questions across 16 year/form records in 15 released papers. The 2026 second-round junior paper is not listed yet and remains pending. Current published archive checked at https://www.kmo.or.kr/kmo/sub07.html.
+- Added `boarding-school-math/competition/kmo-question-map.js` and 27 Claude Sonnet-authored, original Korean / English / Simplified Chinese concept lessons in `kmo-skill-lessons.js`; together with the existing lessons, the picker now has 36 entries. Exam-table rows and missed/blank diagnosis links open the exact concept and question reference. Every lesson has its own solved example, independently authored similar problem with answer checking, and Korean / English / Chinese handwriting lines.
+- Function graphs, coordinate-intercept diagrams, trapezoids, altitudes, grids, number lines, rings, and circles now gain localized highlights/handwritten annotations step by step; the original KMO scan is never altered or embedded. This keeps the learning material separate from the organizer-owned test paper.
+- Corrected 2021 round 2 from the erroneous 8-question / 2-session setup to six 7-point questions, 42 points, one 120-minute session. The archive links to original papers and the answer/score entry remains local.
+- Claude Sonnet checked all 24 initial lessons and recomputed each worked and similar answer; two additional inequality lessons and the coordinate-geometry lesson received separate reviews. No math errors were found. Three language/wording inconsistencies in the first audit were corrected; the display test caught and fixed untranslated board lines. KMO's notice dated 2026-09-29 prohibits copying, translating/reworking, and commercial publication of original questions/derived solutions; no official question wording, answer, diagram, or solution is included in the public crosswalk. The new lessons are independent examples only. See https://www.kmo.or.kr/board/list.html?code=kmo_notice01&num=26255.
+- Verification on the original worktree passed the changed-module syntax checks, `git diff --check`, and both targeted test files (11/11). After integrating on latest `origin/main` (091f44837), rechecked changed-module syntax, `git diff --check`, and `kmo-question-map.test.cjs` (2/2). Browser automation could not be rerun in the release worktree because the local Node runtime has no `playwright` installation; no browser failure was observed. KMO release pushed to `main` as code commit `08d83e837`; GitHub Pages workflow `50558284968` completed successfully in 3m21s. Live Korean, English, and Simplified Chinese lesson pages were opened; the trapezoid midsegment lesson shows diagram overlays and handwriting progressing together. Browser automation of the release worktree was unavailable because its Node runtime had no `playwright` package.

@@ -509,7 +509,7 @@
             "With six fixed entries and only three added entries, the median lies between 2.2 and 6.2. Its possible integer values are 3, 4, 5 and 6. Since 1 and 7 are in the list, range 7 forces x, y and z to lie in [0, 8].",
             "The fixed entries total 24.8. One of the other entries is the median, so the full sum is between 27.8 and 46.8. An integer mean requires a multiple of 9, giving sums 36 or 45. Hence x + y + z is 11.2 or 20.2.",
             "If the median is 3, then z = 3 and the three entries total at most 9, which fails. For median 4 or 5, three fixed entries are smaller, so y is the median. Now x + y + z is at most 18, so it must be 11.2.",
-            "For y = 4 we get x + z = 7.2. The endpoints cannot be 0 and 7 because x = 0 would give z = 7.2. Nor can they be 1 and 8 because z = 8 would give x < 0. Thus z − x = 7, yielding (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0 and the triple is (0, 5, 6.2).",
+            "For y = 4, x + z = 7.2. This rules out x = 0 and z = 8 as range endpoints, so z − x = 7. The triple is (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0. The triple is (0, 5, 6.2).",
             "For median 6, four fixed entries are smaller, so x = 6. The three entries total at least 18, forcing 20.2. The minimum is 1, so z = 8 and y = 6.2. Including (6, 6.2, 8), there are three triples."
           ],
           "check": "Why is the median y in the case 4 but x in the case 6?"
@@ -691,7 +691,7 @@
           "steps": [
             "Write L for a left shoe and R for a right shoe. A pattern LRL or RLR cannot occur: the middle shoe would have to match two neighbours. Every interior run of equal letters must therefore have length at least two.",
             "Starting with L, the patterns with one, two and three changes are LLLRRR; LRRRLL and LLRRRL; and LRRLLR, respectively. Swapping L and R gives the four starting with R.",
-            "Every change requires a matched pair. For one change, choose its pair in three ways and permute each of the remaining two left and two right shoes, giving 12. For two or three changes there are six ways to assign different pairs to the boundaries, and any remaining shoes are then fixed.",
+            "Every switch uses a matching pair. One switch gives 3 pair choices and 2! orders on each side, for 12. For two or three switches, assign different pairs in six ways. Any remaining shoes are fixed.",
             "The total is 2 × 12 + 4 × 6 + 2 × 6 = 60."
           ],
           "check": "In an RLR pattern, why can the two right shoes not both match the left shoe?"

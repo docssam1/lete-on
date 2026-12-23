@@ -90,15 +90,16 @@ test('root brackets and rotated circle distances independently match the last tw
 test('every 2025 B board advances the published mathematical steps in each language',()=>{
   global.window={};
   try{
-    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2025-b','motion-amc12-2025-b']){
+    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2025-b','motion-amc12-2025-b','ink-2023-core']){
       require('../prototypes/'+name+'.js');
     }
     assert.match(window.GFIELDHandwriting.write(25,25,['.'],1),/<path /);
     for(const [pack,program] of [[amc10,'AMC10'],[amc12,'AMC12']]){
       const boards=window['GFIELDProcess'+program+'B2025'];
       for(const [number,draw] of Object.entries(boards)){
-        assert.equal(draw.prompt.length,3);
         const total=pack.items[number-1].versions.en.steps.length;
+        if(draw.prompt!==undefined)assert.equal(draw.prompt.length,3);
+        if(draw.stepCount!==undefined)assert.equal(draw.stepCount,total);
         for(let locale=0;locale<3;locale++){
           let previous=new Set();
           for(let step=1;step<=total;step++){

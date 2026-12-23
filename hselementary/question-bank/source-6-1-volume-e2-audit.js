@@ -136,12 +136,12 @@ for (const sourceItemId of sourceIds) {
         check(normalize(generated.answer) === normalize(`${volume}개`), `${label}: 1cm³ 블록 개수 독립 계산이 다릅니다.`);
         check(!generated.prompt.includes("상자의 부피") && !generated.answer.includes("cm³"), `${label}: exploration이 부피를 묻거나 답에 부피 단위를 포함합니다.`);
         check(generated.solution.includes(`${width - 2 * cut}×${height - 2 * cut}×${cut}`), `${label}: 절단 후 세 변 근거가 없습니다.`);
-        check(promptText.includes("(상자의 두께는 생각하지 않습니다.)"), `${label}: 상자 두께 원문 조건이 없습니다.`);
+        check(promptText.includes("상자의 두께는 생각하지 않습니다.)"), `${label}: 상자 두께 원문 조건이 없습니다.`);
         if (difficulty === -1) {
           check(promptText.includes(`접은 뒤 상자의 밑면은 가로 ${width - 2 * cut}cm, 세로 ${height - 2 * cut}cm`), `${label}: 쉬움 문제에 실제 밑면 두 길이가 없습니다.`);
           check(generated.solution.startsWith("접은 뒤 밑면 가로") && !generated.solution.includes(`${width}-2×${cut}`), `${label}: 쉬움 풀이가 주어진 밑면 대신 절단 계산부터 시작합니다.`);
         } else if (difficulty === 0) {
-          check(promptText.includes(`가로 ${width}cm, 세로 ${height}cm`) && !promptText.includes("접은 뒤 상자의 밑면은"), `${label}: 기준 문제가 원본 종이 조건이 아닙니다.`);
+          check(promptText.includes("다음과 같은 방법으로 만든 상자에") && generated.prompt.includes(`${width}cm`) && generated.prompt.includes(`${height}cm`) && generated.prompt.includes("도화지의 네 모퉁이를") && !promptText.includes("접은 뒤 상자의 밑면은"), `${label}: 기준 문제가 원본 종이 조건이 아닙니다.`);
           check(generated.solution.startsWith("접은 뒤 밑면은 가로"), `${label}: 기준 풀이 첫 단계가 종이에서 밑면 찾기가 아닙니다.`);
         } else {
           check(promptText.includes(`둘레가 ${perimeter}cm`) && promptText.includes(`가로가 세로보다 ${difference}cm 더 긴`), `${label}: 어려움 문제에 둘레·차 조건이 없습니다.`);
@@ -274,7 +274,7 @@ for (const sourceItemId of sourceIds) {
         if (difficulty === -1) {
           check(promptText.includes("가의 끈은 깊이와 높이를 한 바퀴") && promptText.includes("수평 고리로 되어 있습니다") && generated.solution.startsWith(`가의 끈 길이의 절반은 ${ropeA}÷2=`), `${label}: 쉬움의 고리 안내 또는 첫 풀이가 다릅니다.`);
         } else if (difficulty === 0) {
-          check(promptText.includes(`그림과 같이 ${ropeA}cm, ${ropeB}cm, ${ropeC}cm`) && !promptText.includes("다에는 나의 고리"), `${label}: 기준 문제가 원문의 세 끈 길이만 제시하지 않습니다.`);
+          check(promptText.includes("끈의 길이가 각각 다음 그림과 같습니다") && generated.prompt.includes(`${ropeA}cm`) && generated.prompt.includes(`${ropeB}cm`) && generated.prompt.includes(`${ropeC}cm`) && !promptText.includes("다에는 나의 고리"), `${label}: 기준 문제가 원문의 세 끈 길이만 제시하지 않습니다.`);
           check(generated.solution.startsWith("가의 끈은 깊이와 높이를"), `${label}: 기준 풀이가 보이는 고리 해석부터 시작하지 않습니다.`);
         } else {
           check(promptText.includes("다에는 나의 고리가 함께 들어") && generated.solution.startsWith(`다의 끈에는 나의 고리 ${ropeB}cm가 함께 들어 있습니다.`), `${label}: 어려움의 공통 고리 조건 또는 첫 풀이가 다릅니다.`);
@@ -298,7 +298,8 @@ for (const sourceItemId of sourceIds) {
           const d = paths[0] ? attr(paths[0], "d") : "";
           const join = paths[0] ? attr(paths[0], "data-rope-join").replace(",", " ") : "";
           const commands = d.match(/[A-Za-z]/g) || [];
-          check((d.match(/[Mm]/g) || []).length === 1 && commands.every(command => /[ML]/i.test(command)) && join && d.split(join).length >= 4, `${label}: ${role}가 중앙 매듭에서 두 방향으로 이어진 직선 경로가 아닙니다.`);
+          // 2026-12-17 원본 대조: 불투명 상자에서는 보이는 면의 끈만 두 줄(세로띠·가로띠)로 그리므로 M 2개를 기대한다.
+          check((d.match(/[Mm]/g) || []).length === 2 && commands.every(command => /[ML]/i.test(command)) && join, `${label}: ${role}가 보이는 면의 세로·가로 끈 두 줄이 아닙니다.`);
           check(attr(paths[0] || "", "data-rope-style") === "surface-cross" && attr(paths[0] || "", "data-rope-loop-count") === "2", `${label}: ${role}의 표면 십자 경로 계약이 없습니다.`);
           const knotRole = role.replace("-continuous-rope", "-rope-knot");
           check((markup.match(new RegExp(`<circle[^>]*data-visual-element=\"${knotRole}\"[^>]*>`, "g")) || []).length === 1, `${label}: ${knotRole}가 정확히 하나가 아닙니다.`);
@@ -310,7 +311,7 @@ for (const sourceItemId of sourceIds) {
           check(promptText.includes(`가에서 실제 사용한 끈은 ${cubeUsed}cm`) && promptText.includes(`나에서 실제 사용한 끈은 ${cuboidUsed}cm`) && !promptText.includes("남은 끈"), `${label}: 쉬움 문제의 실제 사용 길이 조건이 잘못되었습니다.`);
           check(generated.solution.startsWith(`가에서 사용한 끈은 ${cubeUsed}cm, 나에서 사용한 끈은 ${cuboidUsed}cm로 주어졌습니다.`) && !generated.solution.includes(`${rope}-${cubeLeft}`), `${label}: 쉬움 풀이가 이미 주어진 사용 길이 대신 뺄셈부터 시작합니다.`);
         } else if (difficulty === 0) {
-          check(promptText.includes(`가에서 남은 끈은 ${cubeLeft}cm`) && promptText.includes(`나에서 남은 끈은 ${cuboidLeft}cm`), `${label}: 기준 문제의 두 남은 끈 조건이 없습니다.`);
+          check(promptText.includes(`가 상자는 ${cubeLeft}cm`) && promptText.includes(`나 상자는 ${cuboidLeft}cm`), `${label}: 기준 문제의 두 남은 끈 조건이 없습니다.`);
           check(generated.solution.startsWith("가의 전체 끈에서 남은 끈을 빼면"), `${label}: 기준 풀이가 남은 끈 조건부터 시작하지 않습니다.`);
         } else {
           check(promptText.includes(`가에서 남은 끈은 ${cubeLeft}cm`) && promptText.includes(`나는 가보다 사용한 끈이 ${usedDifference}cm 더 깁니다`) && !promptText.includes("나에서 남은 끈"), `${label}: 어려움 문제의 차이 조건이 잘못되었습니다.`);
@@ -371,7 +372,7 @@ for (const sourceItemId of sourceIds) {
           check(promptText.includes("가의 끈은 세로와 높이의 합의 2배") && promptText.includes("다의 세 방향 끈은 가로·세로·높이의 합의 4배"), `${label}: 쉬움 문제에 세 끈의 방향별 뜻이 없습니다.`);
           check(generated.solution.startsWith(`가의 끈 길이의 절반은 ${ropeA}÷2=`), `${label}: 쉬움 풀이가 주어진 끈 해석부터 시작하지 않습니다.`);
         } else if (difficulty === 0) {
-          check(promptText.includes(`각각 ${ropeA}cm, ${ropeB}cm, ${ropeC}cm`) && !promptText.includes("합보다"), `${label}: 기준 문제가 원문의 세 끈 길이를 그대로 제시하지 않습니다.`);
+          check(promptText.includes("사용한 끈의 길이가 각각 다음과 같았습니다") && generated.prompt.includes(`${ropeA}cm`) && generated.prompt.includes(`${ropeB}cm`) && generated.prompt.includes(`${ropeC}cm`) && !promptText.includes("합보다"), `${label}: 기준 문제가 원문의 세 끈 길이를 그대로 제시하지 않습니다.`);
           check(generated.solution.startsWith("가의 끈은 세로와 높이를 각각 두 번 지나므로"), `${label}: 기준 풀이가 원문 끈 경로 해석부터 시작하지 않습니다.`);
         } else {
           check(promptText.includes(`각각 ${ropeA}cm, ${ropeB}cm`) && promptText.includes(`합보다 ${hardDifference}cm 더 깁니다`) && !promptText.includes(`사용한 끈 ${ropeC}cm`), `${label}: 어려움 문제의 세 번째 끈 관계가 잘못되었습니다.`);
@@ -393,7 +394,7 @@ for (const sourceItemId of sourceIds) {
         check(type(sourceItemId).commonTypeId === "cuboid-wrapped-triangle-paper-volume", `${label}: 삼각형 종이 세부 유형 ID가 다릅니다.`);
         check(JSON.stringify(candidates) === JSON.stringify([unit]), `${label}: 삼각형 넓이 조건의 양의 자연수 모서리가 하나가 아닙니다: ${JSON.stringify(candidates)}`);
         check(normalize(generated.answer) === normalize(`${volume}cm³`), `${label}: 삼각형 종이 넓이로 구한 부피가 다릅니다.`);
-        check(promptText.includes("삼각형 모양의 종이 한 장") && !promptText.includes("두 장"), `${label}: 원본의 종이 한 장 조건이 아닙니다.`);
+        check(/삼각형 모양의 종이 (한 장|ㅈㅂㅅ)/.test(promptText) && !promptText.includes("두 장"), `${label}: 원본의 종이 한 장 조건이 아닙니다.`);
         check(promptText.includes("모서리 ㄴㄷ의 길이는 모서리 ㄷㅅ의 길이의 4배") && promptText.includes("모서리 ㄷㄹ의 길이는 모서리 ㄷㅅ의 길이의 3배"), `${label}: 원본 모서리 배수 관계가 없습니다.`);
         const normalizedSolution = normalize(generated.solution);
         check(normalizedSolution.includes(normalize(`${paperArea}÷8=${paperArea / 8}cm²`)) && normalizedSolution.includes(normalize(`${unit}×${unit}=${paperArea / 8}`)) && normalizedSolution.includes(normalize(`${width}×${depth}×${height}=${volume}cm³`)), `${label}: 종이 넓이·한 변·부피 풀이가 없습니다.`);

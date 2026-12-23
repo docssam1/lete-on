@@ -99,7 +99,7 @@
     const difficultyDesign = ["guided", "source", "independent-reasoning"][level];
     const evidence = `<span hidden data-source61-e2ex2-kind="three-square-intersection-quadrilateral" data-source-item="${sourceItemId}" data-values="${[data.side, f.leftParallel, f.rightParallel, f.areaByTrapezoid].join(",")}" data-difficulty-design="${difficultyDesign}"></span>`;
     return {
-      prompt: `한 변이 ${fmt(data.side)}cm인 정사각형 3개를 겹치지 않게 이어 붙였습니다. 그림의 사각형 ㄱㄴㄷㄹ의 넓이를 구하세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `다음 그림과 같이 한 변이 ${fmt(data.side)}cm인 정사각형 3개를 겹치지 않게 붙여 놓았습니다. 사각형 ㄱㄴㄷㄹ의 넓이는 몇 cm²인가요?${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(f.areaByTrapezoid)}cm²`,
       solution: `ㄱㄴ은 ${fmt(data.side)}÷6=${fmt(f.leftParallel)}cm이고, ㄹㄷ은 ${fmt(data.side)}÷3=${fmt(f.rightParallel)}cm입니다. 두 변 사이의 거리는 ${fmt(data.side)}cm이므로 사각형 ㄱㄴㄷㄹ의 넓이는 (${fmt(f.leftParallel)}+${fmt(f.rightParallel)})×${fmt(data.side)}÷2=${fmt(f.areaByTrapezoid)}cm²입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-e2ex2-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 점·선분에서 넓이를 다시 계산한 답</div></div>`,

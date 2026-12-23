@@ -153,7 +153,6 @@
       var p = P(pts[k][0], pts[k][1]);
       base.push(['c', p[0], p[1], 9, GR, '#ffffff', 2], ['t', p[0], p[1], k, 11]);
     });
-    base.push(['p', 'M' + P(7.5, 0) + ' L' + P(8, 0), GR, 'none', 1]);
     base.push(['t', 330, 170, ['한 칸 = 1블록','one square = 1 block','一格 = 1 个街区'], 11]);
     var m1 = [];
     var names = ['B=(0,0)', 'F=(6,5)', 'A=(7,3)', 'C=(2,4)'], key = ['B', 'F', 'A', 'C'];
@@ -248,7 +247,8 @@
 
   // ---------- Problem 8 ----------
   (function () {
-    var sq = [[40, 70], [76, 70], [112, 70], [148, 70], [76, 34], [76, 106]], base = [], i, s1 = [];
+    // Same net as the original: a row of four squares, one above its right end and one below the second square.
+    var sq = [[40, 70], [76, 70], [112, 70], [148, 70], [148, 34], [76, 106]], base = [], i, s1 = [];
     for (i = 0; i < 6; i++) {
       base.push(['r', sq[i][0], sq[i][1], 36, 36, INK, '#fff', 2]);
       s1.push(T(sq[i][0] + 18, sq[i][1] + 18, '3', 16, BLUE));
@@ -568,23 +568,27 @@
 
   /* ---------- 17 ---------- */
   (function () {
-    var A = [110, 48], B = [45, 135], C = [235, 135], base = [];
+    var A = [145, 38], B = [30, 136], C = [260, 136], base = [];
     function node(p, nm, pop) {
       base.push(['c', p[0], p[1], 26, '#344b60', '#f4f7fa', 2]);
       base.push(T(p[0], p[1] - 6, nm, 16));
       base.push(T(p[0], p[1] + 10, String(pop), 12));
     }
-    function arr(a, b, off, col, lab, wr) {
+    // lab: a vulgar-fraction character (rendered by ink-annual.js as a real stacked fraction); at: absolute label centre
+    function arr(a, b, off, col, lab, at) {
       var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy), ux = dx / l, uy = dy / l, px = -uy * off, py = ux * off;
       var r = [];
       var x1 = a[0] + ux * 28 + px, y1 = a[1] + uy * 28 + py, x2 = b[0] - ux * 28 + px, y2 = b[1] - uy * 28 + py;
       r = arrow(x1, y1, x2, y2, col);
-      if (lab) r.push(T((x1 + x2) / 2 + px * 2.3, (y1 + y2) / 2 + py * 2.3, lab, 14, col));
+      if (lab) r.push(T(at[0], at[1], lab, 15, col));
       return r;
     }
     node(A, 'A', 100); node(B, 'B', 120); node(C, 'C', 160);
     var k = '#344b60';
-    base = base.concat(arr(A, B, 7, k, '¼'), arr(B, A, 7, k, '⅓'), arr(A, C, 7, k, '⅕'), arr(C, A, 7, k, '⅛'));
+    // The original figure also has the B↔C pair (B→C = 1/6 below, C→B = 1/10 above); they do not change the count in A.
+    // All six labels are real stacked fractions placed symmetrically. ⅓ (120.5,96.5) and ⅕ (169.5,96.5) sit up-left / up-right against their own diagonal
+    // arrow (about 4.6 units off its line/arrowhead, moved from 119,104 and 171,104) so they no longer read as one row with ⅒ (145,104, centred above the horizontal C→B arrow).
+    base = base.concat(arr(A, B, 7, k, '¼', [66, 62]), arr(B, A, 7, k, '⅓', [120.5, 96.5]), arr(A, C, 7, k, '⅕', [169.5, 96.5]), arr(C, A, 7, k, '⅛', [224, 62]), arr(B, C, 7, k, '⅙', [145, 168]), arr(C, B, 7, k, '⅒', [145, 104]));
     var s1 = [].concat(arr(A, B, 7, '#d9382b'), arr(A, C, 7, '#d9382b'));
     s1.push(['r', 350, 30, 40, 30, '#344b60', '#fbd9d4', 2], ['r', 350, 60, 40, 24, '#344b60', '#fbd9d4', 2], ['r', 350, 84, 40, 66, '#344b60', '#d7f3dc', 2]);
     s1.push(T(370, 45, '25', 13), T(370, 72, '20', 13), T(370, 117, '55', 15));
@@ -798,10 +802,10 @@ function dash(x1,y1,x2,y2,col,w){
       'There are 35 hooks. Count the possible numbers of coats if every gap, including both ends, has the same number of empty hooks.',
       '共有35个衣钩，若两端及外套之间每个空隙的空钩数都相同，求外套件数有多少种可能。'],
     base:base,
-    steps:[{marks:m1,math:['c ⇒ c+1','e, e, …, e (c+1)','c+1 = 6 (c=5)']},
-           {marks:m2,math:['c+e(c+1)=35','(c+1)(e+1)=36']},
+    steps:[{marks:m1,math:['c ⇒ c+1; ','e, e, …, e (c+1); ','c+1 = 6 (c=5)']},
+           {marks:m2,math:['c+e(c+1)=35 → ','(c+1)(e+1)=36']},
            {marks:m3,math:['c+1 ∈ {2,3,4,6,9,12,18}']},
-           {marks:m4,math:['c=1,2,3,5,8,11,17','7']}]});
+           {marks:m4,math:['c=1,2,3,5,8,11,17 → ','7']}]});
 })();
 
 /* ---------- 23 ---------- */

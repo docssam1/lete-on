@@ -1,0 +1,59 @@
+@media screen {
+  .problem-card, #diagnostic-results { scroll-margin-top:var(--practice-offset,100px); }
+  .practice-intro { padding:28px 0 20px; gap:18px; align-items:start; }
+  .practice-intro h1 { margin:0; font-size:clamp(24px,3.2vw,38px); line-height:1.25; text-wrap:balance; }
+  .practice-intro>div>p:last-child { font-size:16px; margin:6px 0 0; }
+  #page-kicker { display:none; }
+  .practice-intro .release-note { background:none; border:0; padding:0; }
+  #practice-info { min-height:44px; padding:10px 0; font-size:14px; cursor:pointer; color:var(--blue); }
+  .bank-toolbar { padding:12px 0; flex-wrap:wrap; gap:8px; }
+  .bank-layout { padding-top:18px; }
+  .program-tab { min-height:48px; padding:10px; }
+  .program-tab[aria-selected="true"] { border-left-color:var(--blue); }
+  .header-controls label { display:flex; }
+  .program-list { margin:12px 0; }
+  .results-jump { min-height:44px; }
+}
+@media screen and (max-width:940px) {
+  .bank-layout { display:flex; flex-direction:column; gap:14px; align-items:stretch; padding-top:14px; }
+  .program-browser { position:static; width:100%; }
+  .program-browser .section-number,.program-browser>p,#program-heading,.workspace-heading,#practice-next-copy { display:none; }
+  .program-list { grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr)); margin:0; }
+  .practice-intro { display:block; padding-block:16px 0; }
+  .program-browser .source-card { padding:0; margin:0; background:none; border:0; }
+  .source-card strong,.source-card p { display:none; }
+  .program-browser .source-card a { display:inline-flex; min-height:44px; align-items:center; margin:0; }
+  .practice-next { min-height:0; padding:12px; gap:8px; margin-bottom:14px; }
+  .practice-next strong { font-size:16px; margin:0; }
+  #practice-next-kicker { display:none; }
+  .practice-next span { letter-spacing:0; }
+}
+@media screen and (max-width:720px) {
+  .site-header { gap:8px; padding:8px 12px; min-height:60px; flex-wrap:wrap; }
+  .site-header .brand span,.header-controls label>span { display:none; }
+  .header-controls { gap:6px; }
+  .header-controls #locale-select { width:clamp(84px,31vw,134px); min-height:44px; font-size:14px; padding-inline:6px; }
+  .header-controls #print-button { padding-inline:10px; min-height:44px; }
+  .program-tab { font-size:14px; word-break:normal; }
+  .toolbar-status { flex-wrap:wrap; }
+}
+
+@media screen {
+  .site-header .header-controls { margin-left:auto; align-items:center; }
+  .site-header .header-controls label { gap:8px; align-items:center; }
+  .practice-intro h1 { font-family:inherit; font-weight:750; }
+  .problem-card h3 { font-family:inherit; }
+  .role-tabs button[aria-selected=true] { background:var(--blue); border-color:var(--blue); }
+  .practice-next span { color:inherit; }
+  .program-browser .source-card a { font-size:14px; }
+  .program-tab span { text-wrap:pretty; }
+}
+@media screen and (max-width:720px) {
+  .bank-toolbar .role-tabs { width:100%; }
+  .bank-toolbar .role-tabs button { flex:1; }
+  .bank-toolbar .toolbar-status { width:100%; flex-flow:row wrap; align-items:center; justify-content:space-between; }
+  .bank-toolbar .results-jump { width:auto; }
+  .bank-toolbar .progress-summary { display:flex; flex-direction:row-reverse; align-items:center; gap:6px; }
+  .bank-toolbar .progress-summary strong { font-size:15px; }
+  .bank-toolbar .progress-summary span { font-size:13px; }
+}

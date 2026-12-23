@@ -86,13 +86,15 @@ function clubGraphSvg(icons){let b=T(108,14,'권역별 야구 동호회 수','mi
  // 한 단(약 330px)에서 지도가 너무 길어지지 않게 너비를 250px까지만 키운다(글자 약 11px).
  return svg(216,352,'권역별 야구 동호회 수 그림그래프',b).replace('max-width:360px','max-width:250px');}
 const clubTable=v=>table([['권역','수(개)'],...REGIONS.map((r,i)=>[r,String(v[i])])],'row');
+// 원본 개념탐구 1: 표는 왼쪽, 그림그래프(지도)는 오른쪽에 나란히 놓는다.
+const clubSideBySide=(l,r)=>`<div style="display:flex;align-items:center;gap:12px"><div style="flex:1 1 50%;min-width:0">${l}</div><div style="flex:1 1 50%;min-width:0">${r}</div></div>`;
 const up100=n=>Math.ceil(n/100)*100, rnd100=n=>Math.round(n/100)*100;
 const CLUB=[[3130,481,594,289,776,75],[2240,615,532,307,1048,92],[2530,356,712,248,663,41]];
 const iconsOf=v=>v.map(n=>[Math.floor(up100(n)/1000),(up100(n)%1000)/100]);
 function clubExplainItem(){return {key:'source61U5E1Exploration1',resultContract:'explanation',answerVisualRequired:false,pool:CLUB.map(v=>{
   const k=v.findIndex(n=>up100(n)!==rnd100(n)),ic=iconsOf(v);
   return {
-  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 권역별 야구 동호회 수를 그림그래프로 나타낼 때, 백의 자리까지 나타내기 위해 어떻게 했는지 써 보세요.`,clubTable(v),clubGraphSvg(ic)]),
+  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 권역별 야구 동호회 수를 그림그래프로 나타낼 때, 백의 자리까지 나타내기 위해 어떻게 했는지 써 보세요.`,clubSideBySide(clubTable(v),clubGraphSvg(ic))]),
   answer:`백의 자리 아래 수를 올림하여 백의 자리까지 나타냈습니다. 예를 들어 ${REGIONS[k]}의 ${v[k]}개를 ${up100(v[k])}개로 나타냈습니다.`,
   solution:ol([`그림그래프에서 큰 그림은 1000개, 작은 그림은 100개를 나타냅니다. 그림을 세어 권역별 수를 읽으면 ${REGIONS.map((r,i)=>`${r} ${up100(v[i])}개`).join(', ')}입니다.`,
    `표의 수와 비교해 보면 ${REGIONS[k]}는 ${v[k]}개인데 그림그래프에는 ${up100(v[k])}개로 나타나 있습니다. 반올림했다면 ${rnd100(v[k])}개가 되어야 하므로 반올림한 것이 아닙니다.`,
@@ -101,7 +103,7 @@ function clubExplainItem(){return {key:'source61U5E1Exploration1',resultContract
 function clubCompareItem(){return {key:'source61U5E1Exploration2',resultContract:'explanation',answerVisualRequired:false,pool:CLUB.map(v=>{
   const ic=iconsOf(v);
   return {
-  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 자료를 표로 나타냈을 때와 그림그래프로 나타냈을 때 어떤 차이점이 있는지 써 보세요.`,clubTable(v),clubGraphSvg(ic)]),
+  prompt:P([`다음은 우리나라 권역별 야구 동호회 수를 표와 그림그래프로 나타낸 것입니다. 자료를 표로 나타냈을 때와 그림그래프로 나타냈을 때 어떤 차이점이 있는지 써 보세요.`,clubSideBySide(clubTable(v),clubGraphSvg(ic))]),
   answer:`표는 ${v[0]}개처럼 정확한 수를 알 수 있고, 그림그래프는 그림의 크기와 개수로 권역별 많고 적음을 한눈에 비교할 수 있지만 ${up100(v[0])}개처럼 어림한 수만 알 수 있습니다.`,
   solution:ol([`표에는 권역별 동호회 수가 ${REGIONS[0]} ${v[0]}개처럼 정확한 수로 적혀 있어 정확한 수를 바로 알 수 있습니다.`,
    `그림그래프에서는 ${REGIONS[0]}의 수를 큰 그림 ${ic[0][0]}개, 작은 그림 ${ic[0][1]}개, 곧 ${up100(v[0])}개로 읽을 수 있어 어림한 수만 알 수 있습니다.`,
@@ -154,7 +156,7 @@ function exampleElection(){const NM=['정호','은경','경민'];return {key:'so
   const u2=B2/m[1],T2=u2*n[1],G2=T2-B2,Gt=G2/p[1]*100,u3=B3/m[2],T3=u3*n[2],G3=T3-B3,G1=Gt-G2-G3,u1=G1/(n[0]-m[0]),T1=u1*n[0];
   const Ts=[T1,T2,T3],w=Ts.indexOf(Math.max(...Ts));
   return {
-  prompt:P([`어느 초등학교에서 정호, 은경, 경민 3명의 후보 중에서 학생 회장을 뽑았습니다. 투표는 남학생과 여학생으로 나누어서 했고, 각 후보가 여학생에게 얻은 표의 비율은 아래 원그래프와 같습니다. 또, 그 옆의 띠그래프는 각 후보가 남학생과 여학생에게 얻은 표의 비율을 나타낸 것입니다. 남학생에게 얻은 표는 은경이가 ${B2}표, 경민이가 ${B3}표입니다. 가장 많은 표를 얻은 후보가 학생 회장이 될 때, 당선된 사람은 누구이고 몇 표를 얻었는지 구하세요.`,
+  prompt:P([`어느 초등학교에서 정호, 은경, 경민 3명의 후보 중에서 학생 회장을 뽑았습니다. 투표는 남학생과 여학생으로 나누어서 했고, 각 후보가 여학생에게 얻은 표의 비율은 오른쪽 원그래프와 같습니다. 또, 그 옆 띠그래프는 각 후보가 남학생과 여학생에게 얻은 표의 비율을 나타낸 것입니다. 남학생에게 얻은 표는 은경이가 ${B2}표, 경민이가 ${B3}표입니다. 가장 많은 표를 얻은 후보가 학생 회장이 될 때, 당선된 사람은 누구이고 몇 표를 얻었는지 구하세요.`,
    electionSvg('〈여학생에게 얻은 표〉','〈각 후보자가 얻은 표〉',[['경민',p[2],'#ececec',''],['은경',p[1],'#fff',`(${p[1]} %)`],['정호',p[0],'#d9d9d9','']],NM.map((x,i)=>[x,n[i],m[i]]),'남학생','여학생')]),
   answer:`${NM[w]}, ${Ts[w]}표`,
   solution:ol([`띠그래프의 눈금은 띠를 똑같이 나눈 칸입니다. 칸을 세면 정호는 ${n[0]}칸 중 남학생 ${m[0]}칸·여학생 ${n[0]-m[0]}칸, 은경은 ${n[1]}칸 중 남학생 ${m[1]}칸·여학생 ${n[1]-m[1]}칸, 경민은 ${n[2]}칸 중 남학생 ${m[2]}칸·여학생 ${n[2]-m[2]}칸입니다.`,
@@ -173,7 +175,7 @@ function missionElection(){const NM=['영수','지혜','동민'];return {key:'so
   const u2=B2/(n[1]-m[1]),T2=u2*n[1],A2=u2*m[1],At=A2/p[1]*100,u3=B3/(n[2]-m[2]),T3=u3*n[2],A3=u3*m[2],A1=At-A2-A3,u1=A1/m[0],T1=u1*n[0];
   const Ts=[T1,T2,T3],w=Ts.indexOf(Math.max(...Ts));
   return {
-  prompt:P([`영수, 지혜, 동민 3명의 후보 중에서 학생 회장을 뽑았습니다. 투표는 ㉮, ㉯ 두 모둠으로 나누어서 했고, ㉮ 모둠에서 각 후보가 얻은 표의 비율은 아래 원그래프와 같습니다. 또, 띠그래프는 각 후보별로 ㉮, ㉯ 두 모둠에서 얻은 표의 비율을 나타낸 것입니다. ㉯ 모둠에서 얻은 표는 지혜가 ${B2}표, 동민이가 ${B3}표입니다. 가장 많은 표를 얻은 후보를 학생 회장으로 뽑을 때, 당선된 사람은 누구이고 몇 표를 얻었는지 구하세요. (단, 무효표는 없습니다.)`,
+  prompt:P([`영수, 지혜, 동민 3명의 후보 중에서 학생 회장을 뽑았습니다. 투표는 ㉮, ㉯ 두 모둠으로 나누어서 했고, ㉮ 모둠에서 각 후보자가 얻은 표의 비율은 오른쪽의 원그래프와 같습니다. 또 아래 띠그래프는 각 후보자별로 ㉮, ㉯ 두 모둠에서 얻은 표의 비율을 나타낸 것입니다. ㉯ 모둠에서 얻은 표는 지혜가 ${B2}표, 동민이가 ${B3}표입니다. 가장 많은 표를 얻은 후보자를 학생 회장으로 뽑을 때, 당선된 사람은 누구이고 몇 표를 얻었는지 구하세요. (단, 무효표는 없습니다.)`,
    electionSvg('㉮ 모둠에서의 득표율','후보자별 모둠 득표율',[['영수',p[0],'#d9d9d9',''],['지혜',p[1],'#fff',`(${p[1]} %)`],['동민',p[2],'#ececec','']],NM.map((x,i)=>[x,n[i],m[i]]),'㉮ 모둠','㉯ 모둠')]),
   answer:`${NM[w]}, ${Ts[w]}표`,
   solution:ol([`띠그래프의 눈금은 띠를 똑같이 나눈 칸입니다. 칸을 세면 영수는 ${n[0]}칸 중 ㉮ ${m[0]}칸·㉯ ${n[0]-m[0]}칸, 지혜는 ${n[1]}칸 중 ㉮ ${m[1]}칸·㉯ ${n[1]-m[1]}칸, 동민은 ${n[2]}칸 중 ㉮ ${m[2]}칸·㉯ ${n[2]-m[2]}칸입니다.`,

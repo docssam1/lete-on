@@ -149,7 +149,7 @@ function itemM3(P){const {m,n,la,lb}=P,cm=360/m,cn=360/n,inA=180*(n-2)/n,bm=(180
  let labs=lbl(0,'ㄱ',14);for(let i=1;i<m;i++)labs+=lbl(cm*i,la[i-1],16);for(let i=1;i<n;i++)labs+=lbl(cn*i,lb[i-1],16);
  const fig=svg(300,310,ci(C0[0],C0[1],R0)+pl(A)+pl(B)+ang(X,A[0],B[2],16,'㉠',11)+labs,'원 안의 두 정다각형');
  const nmA='ㄱ'+la.join(''),nmB='ㄱ'+lb.join('');
- return {prompt:`<p>그림은 원 안에 ${PNAME[m]} ${nmA}과 ${PNAME[n]} ${nmB}을 꼭 맞게 그린 것입니다. 각 ㉠의 크기를 구하세요.</p>`+fig,
+ return {prompt:`<p>다음 그림은 원 안에 ${PNAME[n]}과 ${PNAME[m]}을 그린 것입니다. 각 ㉠의 크기를 구하세요.</p>`+fig,
   answer:`${N(ans)}°`,
   solution:`<ol><li>${PNAME[n]}의 한 각의 크기는 180×(${n}−2)÷${n}=${N(inA)}°이므로 각 ㄱ${lb[0]}${lb[1]}=${N(inA)}°입니다.</li>`
   +`<li>원의 중심과 꼭짓점들을 이으면 ${PNAME[m]}의 중심각은 360÷${m}=${cm}°, ${PNAME[n]}의 중심각은 360÷${n}=${cn}°입니다. 이등변삼각형의 밑각은 각각 (180−${cm})÷2=${N(bm)}°, (180−${cn})÷2=${N(bn)}°입니다.</li>`

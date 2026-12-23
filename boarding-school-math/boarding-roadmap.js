@@ -24,7 +24,7 @@
       ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.EE.B", "방정식·부등식"],
       ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]
     ],
-    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"]]
+    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8], ["7.EE.A", "식과 상황 표현", 8], ["7.EE.B", "방정식과 부등식", 8], ["7.G.A"], ["7.G.B"], ["7.SP.A", "표본과 모집단", 8], ["7.SP.B", "두 집단의 분포 비교", 8], ["7.SP.C.models", "확률 모델과 모의실험", 8]]
   };
 
   function setText(id, value) {
@@ -40,10 +40,13 @@
     if (window.GFIELDMathText) window.GFIELDMathText.append(target, value);
     else target.textContent = value;
   }
-  function savedGrade7PracticeCounts() {
+  function savedGrade7PracticeCounts(clusterId) {
+    const packIds = { "7.NS.A": "gfield-grade7-ns-a-unit-workbook-v1", "7.SP.C.models": "gfield-grade7-sp-c-models-unit-workbook-v1" };
+    const packId = packIds[clusterId];
+    if (!packId) return null;
     try {
-      const saved = JSON.parse(localStorage.getItem("gfield-unit-workbook-progress:7.NS.A:v1") || "null");
-      if (!saved || saved.schemaVersion !== 1 || saved.packId !== "gfield-grade7-ns-a-unit-workbook-v1" || !saved.correctByStandard || !saved.totalByStandard) return null;
+      const saved = JSON.parse(localStorage.getItem("gfield-unit-workbook-progress:" + clusterId + ":v1") || "null");
+      if (!saved || saved.schemaVersion !== 1 || saved.packId !== packId || !saved.correctByStandard || !saved.totalByStandard) return null;
       return { correctByStandard: saved.correctByStandard, totalByStandard: saved.totalByStandard };
     } catch (_error) { return null; }
   }
@@ -57,15 +60,32 @@
       });
     }
     links.forEach(function (link) {
-      link.addEventListener("click", function () { activate(link.dataset.roadmapTarget); });
+      link.addEventListener("click", function () {
+        const target = document.getElementById(link.dataset.roadmapTarget);
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        activate(link.dataset.roadmapTarget);
+      });
     });
-    if (!("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(function (entries) {
-      const visible = entries.filter(function (entry) { return entry.isIntersecting; })
-        .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
-      if (visible[0]) activate(visible[0].target.id);
-    }, { rootMargin: "-72px 0px -62% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75] });
-    targets.forEach(function (target) { observer.observe(target); });
+    // Use all visible sections, not only the entries that crossed a threshold.
+    const bar = links[0]?.closest("nav");
+    let pending = false;
+    function syncCurrent() {
+      pending = false;
+      const edge = Math.max(bar?.getBoundingClientRect().bottom || 0,
+        parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0) + 2;
+      const visible = targets.filter(node => node.getClientRects().length);
+      const current = visible.filter(node => node.getBoundingClientRect().top <= edge).pop() || visible[0];
+      if (current) activate(current.id);
+    }
+    function schedule() {
+      if (!pending) requestAnimationFrame(syncCurrent);
+      pending = true;
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("pageshow", schedule);
+    schedule();
   }
   function updateUrl(mode) {
     const url = new URL(location.href);
@@ -108,6 +128,16 @@
       button.setAttribute("aria-pressed", String(data.grades[index].grade === grade));
     });
   }
+  function localizedResource(resource) {
+    if (typeof resource.title === "string") return resource;
+    const locale = currentCompetitionLocale();
+    return { title: resource.title[locale] || resource.title.ko, url: resource.url.replace("locale=ko", "locale=" + encodeURIComponent(locale)) };
+  }
+  function practiceQuestionLabel(count) {
+    const locale = currentCompetitionLocale();
+    return locale === "en" ? `${count} ${count === 1 ? "question" : "questions"}`
+      : locale === "zh-Hans" ? `${count}题` : `${count}문항`;
+  }
   function renderAnnualPlan() {
     const plan = data.getAnnualPlan(grade);
     const list = $("annual-plan-periods");
@@ -142,9 +172,9 @@
         linkLabel.textContent = "온라인 자료";
         const linkList = document.createElement("span");
         linkList.className = "annual-plan-resource-links";
-        links.forEach(function (resource) {
+        links.map(localizedResource).forEach(function (resource) {
           const link = document.createElement("a");
-          link.href = resource.url;
+          link.href = resource.url === "./algebra1-workbook.html" ? resource.url + "?view=practice" : resource.url;
           if (/^https?:/.test(resource.url)) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -203,11 +233,15 @@
       selectionDisclosure.dataset.selectionKey = renderedSelection;
     }
     list.classList.toggle("grade7-path", grade7);
+    list.classList.toggle("has-five-stages", grade7 && entry.steps.length === 5);
     list.setAttribute("aria-label", grade7 ? "7학년 개념 연결 예시. 선택은 현재 위치나 학습 완료를 뜻하지 않습니다." : "선택한 학년의 학습 단계");
     list.replaceChildren();
     markerHost.replaceChildren();
+    markerHost.classList.toggle("has-five-stages", grade7 && entry.steps.length === 5);
     markerHost.dataset.selectedIndex = stage === null ? "none" : String(stage);
-    const markerPositions = [[12, 67], [37, 55], [63, 70], [88, 57]];
+    const markerPositions = grade7 && entry.steps.length === 5
+      ? [[9, 69], [29, 57], [50, 68], [71, 56], [91, 64]]
+      : [[12, 67], [37, 55], [63, 70], [88, 57]];
     entry.steps.forEach(function (step, index) {
       const li = document.createElement("li");
       const button = document.createElement("button");
@@ -273,16 +307,20 @@
     const stop = grade7 ? data.grade7Stops[stage] : null;
     const gradeResources = data.courseStageResources[grade];
     const externalResources = grade7
-      ? (stop.resources || [])
+      ? (stop.resources || []).concat(stop.mockLinks || [])
       : (gradeResources && gradeResources[stage]) || [];
     const externalDisclosure = $("stage-external-resources");
     externalDisclosure.hidden = externalResources.length === 0;
+    if (grade7 && externalDisclosure.dataset.stop !== stop.id) {
+      externalDisclosure.dataset.stop = stop.id;
+      externalDisclosure.open = ["ee", "geometry", "statistics"].includes(stop.id);
+    }
     const resourceNote = gradeResources && ((gradeResources.stageNotes && gradeResources.stageNotes[stage]) || gradeResources.note);
     if (resourceNote) {
       $("stage-external-resource-note").textContent = resourceNote;
       $("stage-external-resource-note").hidden = false;
     }
-    externalResources.forEach(function (resource) {
+    externalResources.map(localizedResource).forEach(function (resource) {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = resource.url;
@@ -297,22 +335,24 @@
       $("stage-external-resource-list").append(item);
     });
     if (grade7) {
+      const locale = currentCompetitionLocale();
       const checks = $("grade7-stage-questions");
-      const savedPractice = stop.clusterId === "7.NS.A" ? savedGrade7PracticeCounts() : null;
       checks.replaceChildren();
       (stop.checks || [stop.check]).filter(Boolean).forEach(function (question) {
         const item = document.createElement("li");
         if (typeof question === "string") appendMathText(item, question);
         else {
+          const questionCluster = question.clusterId || stop.clusterId;
+          const savedPractice = questionCluster ? savedGrade7PracticeCounts(questionCluster) : null;
           const standard = document.createElement("a"); standard.className = "grade7-standard-code"; standard.textContent = question.standard;
-          standard.href = `./unit-workbook.html?cluster=${encodeURIComponent(stop.clusterId)}&mode=workbook&audience=student&locale=ko&standard=${encodeURIComponent(question.standard)}`;
-          standard.setAttribute("aria-label", `${question.standard} 워크북에서 연습`);
-          const prompt = document.createElement("span"); prompt.className = "grade7-check-prompt"; appendMathText(prompt, question.prompt);
+          standard.href = `./unit-workbook.html?cluster=${encodeURIComponent(questionCluster)}&mode=workbook&audience=student&locale=${encodeURIComponent(locale)}&standard=${encodeURIComponent(question.standard)}`;
+          standard.setAttribute("aria-label", { ko: `${question.standard} 워크북에서 연습`, en: `Practise ${question.standard} in the workbook`, "zh-Hans": `在练习册中练习 ${question.standard}` }[locale]);
+          const prompt = document.createElement("span"); prompt.className = "grade7-check-prompt"; appendMathText(prompt, typeof question.prompt === "string" ? question.prompt : question.prompt[locale]);
           item.append(standard, prompt);
           const correct = savedPractice && savedPractice.correctByStandard[question.standard];
           const total = savedPractice && savedPractice.totalByStandard[question.standard];
           if (Number.isInteger(correct) && Number.isInteger(total) && total > 0 && correct >= 0 && correct <= total) {
-            const progress = document.createElement("small"); progress.className = "grade7-practice-progress"; progress.textContent = `이 기기 연습 · 맞힌 기록 ${correct}/${total} · 진단 아님`; item.append(progress);
+            const progress = document.createElement("small"); progress.className = "grade7-practice-progress"; progress.textContent = { ko: `이 기기 연습 · 맞힌 기록 ${correct}/${total} · 진단 아님`, en: `Practice on this device · ${correct}/${total} correct`, "zh-Hans": `本设备练习 · 答对 ${correct}/${total} 题` }[locale]; item.append(progress);
           }
         }
         checks.append(item);
@@ -338,15 +378,36 @@
       resources.push({ title: `지필드 ${clusterId} ${label} 단원 워크북`, url: `./unit-workbook.html?cluster=${clusterId}&mode=workbook&audience=student&locale=ko&paper=A4` });
     });
     const stageLinks = data.annualPlanResourceLinks && data.annualPlanResourceLinks[selectedGrade];
+    const grade7WorkbookClusters = new Set(["7.EE.A", "7.EE.B", "7.G.A", "7.G.B", "7.SP.A", "7.SP.B", "7.SP.C", "7.SP.C.models"]);
+    function workbookCluster(resource) {
+      if (resource && typeof resource.clusterId === "string") return resource.clusterId;
+      const match = /[?&]cluster=([^&]+)/.exec(resource && resource.url || "");
+      if (!match) return "";
+      try { return decodeURIComponent(match[1]); } catch (_error) { return match[1]; }
+    }
     Object.values(stageLinks || {}).flat().forEach(function (resource) {
-      if (resource && resource.url.startsWith("./") && resource.title.startsWith("지필드")) resources.push(resource);
+      if (selectedGrade === 7 && grade7WorkbookClusters.has(workbookCluster(resource))) return;
+      if (resource && resource.url.startsWith("./") && (typeof resource.title === "string" ? resource.title.startsWith("지필드") : true)) resources.push(localizedResource(resource));
     });
     const seen = new Set();
-    return resources.filter(function (resource) {
+    const baseResources = resources.filter(function (resource) {
       if (seen.has(resource.url)) return false;
       seen.add(resource.url);
       return true;
     }).slice(0, 6);
+    if (selectedGrade === 7) baseResources.push(
+      ...((data.grade7StatisticsMockResources || []).map(localizedResource)),
+      ...((data.grade7StatisticsResources || []).filter(function (resource) { return resource.clusterId === "7.SP.C"; }).map(localizedResource))
+    );
+    if (selectedGrade === 7) {
+      const eeStop = data.grade7Stops.find(function (stop) { return stop.id === "ee"; });
+      baseResources.push(...(eeStop && eeStop.resources || []).filter(function (resource) { return typeof resource.title !== "string"; }).map(localizedResource));
+      baseResources.push(...(eeStop && eeStop.mockLinks || []).map(localizedResource));
+      baseResources.push(...(data.grade7GeometryResources || []).map(localizedResource));
+      baseResources.push(...(data.grade7GeometryMockResources || []).map(localizedResource));
+      baseResources.push(...(data.grade7StatisticsResources || []).filter(function (resource) { return ["7.SP.A", "7.SP.B", "7.SP.C.models"].includes(resource.clusterId); }).map(localizedResource));
+    }
+    return baseResources;
   }
   function renderOwnPracticeEntry() {
     const resources = ownPracticeResources(grade);
@@ -749,15 +810,26 @@
     const moreLinks = $("grade-practice-more-links");
     section.hidden = items.length === 0;
     section.querySelector("h4").textContent = grade === 7 ? "단원 워크북" : "지금 풀어 볼 수 있어요";
-    section.querySelector("p").textContent = grade === 7 ? "7.NS.A와 7.RP.A 공개 워크북은 연습용이에요. 개인 진단은 별도 검수 중이에요." : "배운 개념을 문제로 확인해 보세요.";
+    section.querySelector("p").textContent = "배운 개념을 문제로 확인해 보세요.";
     primary.replaceChildren();
     moreLinks.replaceChildren();
     more.hidden = items.length <= 3;
     more.open = false;
     items.forEach(function (item, index) {
       const link = document.createElement("a");
-      link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=ko`;
-      link.textContent = `${item[1]} · 36문항 →`;
+      const grade7Resource = grade === 7 && (data.grade7GeometryResources || []).concat(data.grade7StatisticsResources || []).find(function (resource) {
+        return resource.clusterId === item[0] || resource.url.includes("cluster=" + item[0] + "&");
+      });
+      if (grade7Resource) {
+        const locale = currentCompetitionLocale();
+        const resource = localizedResource(grade7Resource);
+        link.href = resource.url;
+        link.textContent = `${grade7Resource.practiceTitle[locale] || grade7Resource.practiceTitle.ko} · ${practiceQuestionLabel(grade7Resource.practiceQuestions)} →`;
+      } else {
+        const locale = /^7\.EE\./.test(item[0]) ? currentCompetitionLocale() : "ko";
+        link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=${encodeURIComponent(locale)}`;
+        link.textContent = `${item[1]} · ${item[2] || 36}문항 →`;
+      }
       (index < 3 ? primary : moreLinks).append(link);
     });
   }
@@ -770,8 +842,20 @@
     $("competition-amc12-mock-route").hidden = !gradeTen;
     $("competition-amc10-mock-route").hidden = !gradeNine;
     $("competition-amc8-mock-route").hidden = !gradeAMC8Route;
+    const locale = currentCompetitionLocale();
+    ["grade7-ee-a-mock-link", "grade7-ee-b-mock-link", "grade7-g-a-mock-link", "grade7-g-b-mock-link", "grade7-sp-a-mock-link", "grade7-sp-b-mock-link", "grade7-sp-c-models-mock-link"].forEach(function (id) {
+      const link = $(id);
+      if (!link) return;
+      const url = new URL(link.getAttribute("href"), location.href);
+      url.searchParams.set("locale", locale);
+      link.href = `./${url.pathname.split("/").pop()}${url.search}`;
+    });
     if (gradeAMC8Route) $("competition-amc8-mock-route").querySelector("a").href = `./amc8-grade7-mock-exam.html?grade=${grade}`;
     $("competition-own-mocks-empty").hidden = gradeSeven || gradeTen || gradeNine || gradeAMC8Route;
+  }
+  function currentCompetitionLocale() {
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    return locale === "en-SG" ? "en" : ["ko", "en", "zh-Hans"].includes(locale) ? locale : "ko";
   }
   function renderGrade7ContestBranch() {
     const link = $("grade7-contest-branch");
@@ -779,17 +863,26 @@
     const options = data.competitionOptions(grade);
     const selected = options.find(function (entry) { return entry.id === competition; });
     const program = selected ? selected.id : "amc8";
+    const contentLocale = currentCompetitionLocale();
+    const sasmoLocale = contentLocale;
     const branches = {
       sasmo: {
-        href: "./sasmo.html",
+        href: `./sasmo.html?grade=${grade}&locale=${encodeURIComponent(sasmoLocale)}#past-papers`,
         title: "SASMO · 대회 자료와 연습",
-        copy: "SASMO 안내와 지필드 연습 자료를 살펴봐요. 공식 대회 결과나 등급 판정은 아니에요."
+        copy: "SASMO 연도별 기출 자료실을 열어요.",
+        localized: {
+          en: ["SASMO · past papers", "Open the SASMO past-paper archive."],
+          "zh-Hans": ["SASMO · 历年试卷", "打开SASMO历年试卷资料库。"]
+        }
       },
       kangaroo: {
-        href: `https://mathkangaroo.org/mks/practice/grades-${Math.floor((grade - 1) / 2) * 2 + 1}-${Math.floor((grade - 1) / 2) * 2 + 2}/`,
-        title: "Math Kangaroo · 공식 기출 시험지",
-        copy: `${Math.floor((grade - 1) / 2) * 2 + 1}–${Math.floor((grade - 1) / 2) * 2 + 2}학년용 공식 기출 PDF를 열어요. 지필드 자체 문항과 결과 확인은 G·MAP 안에서 이어갑니다.`,
-        external: true
+        href: `./competition-paper-review.html?grade=${grade}&program=kangaroo&locale=${encodeURIComponent(contentLocale)}`,
+        title: "Math Kangaroo · 기출 풀기",
+        copy: "학년과 연도를 골라 기출을 풀고, 답을 입력해 채점한 뒤 풀이를 확인해요.",
+        localized: {
+          en: ["Math Kangaroo · Past papers", "Choose your grade and year, try a past paper, enter your answers, and review the solutions."],
+          "zh-Hans": ["数学袋鼠 · 历年试卷", "选择年级和年份，完成历年试卷，输入答案评分并查看解答。"]
+        }
       },
       amc8: {
         href: "./competition-practice.html?program=amc8",
@@ -804,35 +897,54 @@
     };
     const branch = branches[program] || branches.amc8;
     link.href = branch.href;
-    if (branch.external) {
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    } else {
-      link.removeAttribute("target");
-      link.removeAttribute("rel");
-    }
-    $("grade7-contest-title").textContent = branch.title;
-    $("grade7-contest-copy").textContent = branch.copy;
+    const localized = branch.localized && branch.localized[contentLocale];
+    $("grade7-contest-title").textContent = localized ? localized[0] : branch.title;
+    $("grade7-contest-copy").textContent = localized ? localized[1] : branch.copy;
+  }
+  function refreshCompetitionReviewLinks() {
+    const locale = currentCompetitionLocale();
+    const options = data.competitionOptions(grade);
+    const selected = options.find(function (entry) { return entry.id === competition; });
+    const defaultProgram = grade <= 8 ? "amc8" : grade <= 10 ? "amc10" : "amc12";
+    const program = selected ? selected.id : options.some(function (entry) { return entry.id === defaultProgram; }) ? defaultProgram : "amc8";
+    const href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(program)}${program === "kangaroo" ? `&locale=${encodeURIComponent(locale)}` : ""}`;
+    const kangarooLabel = {
+      ko: ["Math Kangaroo", "기출 풀기"],
+      en: ["Math Kangaroo", "See past papers"],
+      "zh-Hans": ["Math Kangaroo", "练习历年试题"]
+    }[locale];
+    const mainLabels = {
+      ko: "원본 답안 입력 · 결과 확인",
+      en: "Enter answers · Review results",
+      "zh-Hans": "输入答案 · 查看结果"
+    };
+    const mainLink = $("competition-paper-review-route");
+    mainLink.href = href;
+    mainLink.textContent = selected?.id === "kangaroo" ? `${kangarooLabel[0]} · ${kangarooLabel[1]}` : mainLabels[locale];
+    const kangarooLink = $("competition-kangaroo-original-route");
+    kangarooLink.href = `./competition-paper-review.html?grade=${grade}&program=kangaroo&locale=${encodeURIComponent(locale)}`;
+    kangarooLink.querySelector("span").textContent = kangarooLabel[0];
+    kangarooLink.querySelector("strong").textContent = kangarooLabel[1];
+    const kmoLink = $("competition-kmo-route");
+    kmoLink.href = `./kmo.html?locale=${encodeURIComponent(locale)}`;
+    kmoLink.querySelector("strong").textContent = {
+      ko: "중등부 1차·2차", en: "Junior Division · Rounds 1 and 2", "zh-Hans": "初中组 · 第一轮和第二轮"
+    }[locale];
   }
   function render(historyMode) {
     const entry = data.getGrade(grade);
-    const competitionChoices = data.competitionOptions(grade);
-    const selectedCompetition = competitionChoices.find(function (item) { return item.id === competition; });
     const defaultArchiveProgram = grade <= 8 ? "amc8" : grade <= 10 ? "amc10" : "amc12";
-    const paperReviewProgram = selectedCompetition ? competition : competitionChoices.some(function (item) { return item.id === defaultArchiveProgram; }) ? defaultArchiveProgram : "amc8";
-    $("competition-paper-review-route").href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(paperReviewProgram)}`;
-    $("competition-paper-review-route").textContent = selectedCompetition && selectedCompetition.id === "kangaroo" ? "Math Kangaroo 결과 입력 · 학년 비교" : "원본 답안 입력 · 결과 확인";
+    refreshCompetitionReviewLinks();
     const amcArchiveRoute = $("competition-amc-original-route");
     amcArchiveRoute.href = `./competition-paper-review.html?grade=${grade}&program=${encodeURIComponent(defaultArchiveProgram)}`;
-    const kangarooBandStart = grade % 2 === 1 ? grade : grade - 1;
-    const kangarooArchiveRoute = $("competition-kangaroo-original-route");
-    kangarooArchiveRoute.href = `https://mathkangaroo.org/mks/practice/grades-${kangarooBandStart}-${kangarooBandStart + 1}/`;
-    kangarooArchiveRoute.querySelector("span").textContent = `Math Kangaroo · Grade ${kangarooBandStart}–${kangarooBandStart + 1}`;
+
     const planHref = grade === 7 ? "./learning-plan.html?goal=school-g7-nsa" : "./learning-plan.html";
     $("boarding-learning-plan-link").href = planHref;
     $("boarding-learning-plan-link").textContent = grade === 7 ? "7학년 학습 계획" : "학습 계획";
     $("boarding-learning-plan-link-bottom").href = planHref;
     $("boarding-learning-plan-link-bottom").textContent = grade === 7 ? "7학년 학습 계획 보기 →" : "학습 계획 보기 →";
+    const footerPlanLink = $("boarding-learning-plan-link-footer");
+    if (footerPlanLink) footerPlanLink.href = planHref;
     setText("grade-map-title", `${grade}학년 수학 한눈에`);
     setText("grade-label", `${grade}학년`);
     setText("grade-title", entry.title);
@@ -851,6 +963,10 @@
     renderGradeButtons();
     renderComparisonOptions();
     renderComparison();
+    const schoolComparison = $("school-course-comparison");
+    schoolComparison.hidden = grade < 9;
+    $("school-course-shortcut").hidden = schoolComparison.hidden;
+    if (!schoolComparison.hidden && location.hash === "#school-course-comparison") schoolComparison.open = true;
     renderAnnualPlan(entry);
     renderStages(entry);
     renderOwnPracticeEntry();
@@ -899,4 +1015,18 @@
   renderAlgebra1Course();
   renderConceptFlows();
   setupRoadmapShortcuts();
+  let competitionLocale = window.GFIELDContentI18n?.current();
+  new MutationObserver(function () {
+    const locale = window.GFIELDContentI18n?.current();
+    if (locale === competitionLocale) return;
+    competitionLocale = locale;
+    refreshCompetitionReviewLinks();
+    renderCompetitionMockCatalog();
+    renderGrade7ContestBranch();
+    if (grade !== 7) return;
+    renderAnnualPlan();
+    renderPracticeLinks();
+    if (["ee", "geometry", "statistics"].includes(data.grade7Stops[stage]?.id)) renderStages(data.getGrade(grade));
+    if (comparisonGrade !== null) renderComparison();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

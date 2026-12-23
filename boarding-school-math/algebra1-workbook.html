@@ -8,30 +8,230 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260906-1">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./algebra1-workbook.css?v=20261103-3">
+  <link rel="stylesheet" href="./algebra1-workbook.css?v=20261221-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
+  <style>
+    [hidden] {display:none!important}
+    .revision {max-width:1060px;margin:0 auto;padding:clamp(14px,4vw,32px);font:1rem/1.55 system-ui,sans-serif;color:#2a241c}
+    .revision h1 {margin:.15em 0 .2em;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15}
+    .revision header {border:1px solid #ded7c8;border-left:4px solid #2f6b4a;border-radius:4px;padding:clamp(15px,3vw,26px);background:#fdfbf5}
+    .revision .brand {margin:0;color:#1e4631;font-weight:650;font-size:.87rem}
+    .revision .filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;margin:18px 0}
+    .revision label {display:grid;gap:4px;font-weight:650}
+    .revision select,.revision .actions a {min-height:44px;border:1px solid #c9bda2;border-radius:4px;padding:8px 11px;background:#fdfbf5;color:#1e4631;font:inherit;min-width:0}
+    .revision .actions {display:flex;flex-wrap:wrap;gap:9px}
+    .revision .actions a {text-decoration:none}
+    .revision .actions a:first-child {background:#2f6b4a;color:#fff}
+    .revision :focus-visible {outline:3px solid #a87c22;outline-offset:3px}
+    .revision .hint {margin:.55em 0 1em;color:#6e6659}
+    .revision iframe {width:100%;height:clamp(430px,75vh,1050px);border:1px solid #ded7c8;border-radius:4px;background:#fdfbf5}
+    @media (max-width:600px) {.revision iframe {height:60vh}}
+  </style>
+  <link rel="stylesheet" href="./shared/boarding-ui.css?v=20261222-1" media="screen">
 </head>
 <body class="algebra1-workbook-page">
+  <main id="revised-view" class="revision" data-content-original hidden>
+    <header>
+      <a id="revised-course" href="./boarding-roadmap.html?grade=7#algebra1-course">← Algebra 1 과정</a>
+      <p class="brand" id="revision-brand">지필드 영재교육</p>
+      <h1 id="revision-title">Algebra 1 개정 교재</h1>
+      <p><a id="rev-library" href="./print-library.html#algebra1">교재실</a></p>
+      <p id="revision-summary">본책 306문항 · 홈워크북 320문항</p>
+    </header>
+    <div class="filters">
+      <label><span id="rev-language-label">언어</span><select id="rev-language">
+        <option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option><option value="zh-Hans" lang="zh-SG">简体中文（新加坡）</option>
+      </select></label>
+      <label><span id="rev-unit-label">단원</span><select id="rev-unit"></select></label>
+      <label><span id="rev-material-label">교재</span><select id="rev-material"></select></label>
+      <label><span id="rev-edition-label">자료 종류</span><select id="rev-edition"></select></label>
+    </div>
+    <p id="rev-status" role="status"></p>
+    <div class="actions">
+      <a id="rev-open" target="_blank" rel="noopener"></a>
+      <a id="rev-download" download></a>
+      <a id="rev-practice"></a>
+      <a id="rev-challenge"></a>
+    </div>
+    <p class="hint" id="rev-hint"></p>
+    <iframe id="rev-preview" title="Algebra 1 개정판 미리보기"></iframe>
+  </main>
+  <div id="practice-view" hidden>
   <a class="skip-link" href="#workbook-pages">본문으로 바로가기</a>
   <header class="workbook-header screen-only">
     <a href="./boarding-roadmap.html?grade=7#algebra1-course">← Algebra 1 과정으로</a>
-    <span>GFIELD MATH</span>
+    <div class="workbook-language" data-content-original data-boarding-language-buttons role="group" aria-label="언어">
+      <button type="button" lang="ko" data-locale="ko" aria-pressed="true">한국어</button>
+      <button type="button" lang="en" data-locale="en" aria-pressed="false">English</button>
+      <button type="button" lang="zh-SG" data-locale="zh-Hans" aria-pressed="false">中文（新加坡）</button>
+    </div>
   </header>
   <main>
+    <nav id="lesson-picker" data-course="algebra1" class="screen-only"></nav>
     <section class="workbook-controls screen-only" aria-labelledby="workbook-title">
       <div class="controls-heading"><p>지필드 자체 과정</p><h1 id="workbook-title">Algebra 1 단원 교재</h1><span>단원과 용도를 고른 뒤 A4로 저장하거나 출력하세요.</span></div>
+      <p><a id="back-to-revised" href="?">개정판 본책·홈워크북으로</a></p>
       <div class="controls-row">
         <label for="unit-select">출력할 단원<select id="unit-select"><option value="all">전체 과정</option></select></label>
+        <label for="material-select"><span id="material-label">자료 범위</span><select id="material-select"><option value="all">전체 차시 교재</option><option value="challenge">심화 문제집</option></select></label>
         <label for="edition-select">자료 종류<select id="edition-select"><option value="student">학생용 · 풀이 공간</option><option value="teacher">교사용 · 정답과 풀이</option></select></label>
         <button id="print-workbook" type="button" disabled>준비 중…</button>
       </div>
       <p id="workbook-status" role="status" aria-live="polite"></p>
     </section>
-    <div id="workbook-pages" class="workbook-pages" tabindex="-1" aria-label="인쇄할 교재"></div>
+    <div id="workbook-pages" class="workbook-pages" data-localize-workbook tabindex="-1" aria-label="인쇄할 교재"></div>
   </main>
-  <script src="./curriculum/algebra-1-course.js?v=20261123-5"></script>
-  <script src="./shared/math-inline.js?v=20261103-17"></script>
-  <script src="./algebra1-workbook.js?v=20261103-4"></script>
-  <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
+  </div>
+  <script type="text/plain" src="./curriculum/algebra-1-course.js?v=20261213-1"></script>
+  <script type="text/plain" src="./curriculum/algebra-1-advanced.js?v=20261221-1"></script>
+  <script type="text/plain" src="./shared/boarding-content-translations.js?v=20261218-4"></script>
+  <script type="text/plain" src="./shared/boarding-content-i18n.js?v=20261211-1"></script>
+  <script type="text/plain" src="./shared/math-inline.js?v=20261103-17"></script>
+  <script type="text/plain" src="./shared/boarding-study-plan.js?v=20261213-1"></script>
+  <script type="text/plain" src="./algebra1-workbook.js?v=20261222-1"></script>
+  <script type="text/plain" src="./shared/boarding-study-return.js?v=20261217-4"></script>
+<script>
+  (() => {
+    "use strict";
+    const q = new URL(location.href);
+    const p = q.searchParams;
+    const el = id => document.getElementById(id);
+    const practice = p.get("view") === "practice" || p.has("checkAttempt") || /^#(?:lesson|practice)-/.test(q.hash);
+    const courseURL = new URL("./boarding-roadmap.html?grade=7#algebra1-course", q);
+    if (practice) {
+      el("practice-view").hidden = false;
+      const old = [...document.querySelectorAll('script[type="text/plain"][src]')];
+      for (const orig of old) {
+        const script = document.createElement("script");
+        script.async = false;
+        script.src = orig.src;
+        orig.after(script);
+      }
+      const back = el("back-to-revised");
+      const updateBack = () => {
+        const next = new URL(location.href);
+        next.hash = "";
+        for (const k of ["view", "checkAttempt", "checkQuestion"]) next.searchParams.delete(k);
+        back.href = next.href;
+      };
+      updateBack();
+      el("practice-view").addEventListener("change", updateBack);
+      el("practice-view").addEventListener("click", updateBack);
+      return;
+    }
+    const ids = ["all","expressions-equations","linear-functions","systems-inequalities","exponents-polynomials","quadratic-models"];
+    const ranges = {
+      "book:student": [[1,119],[4,28],[29,50],[51,72],[73,94],[95,119]],
+      "book:teacher": [[1,21],[2,5],[6,9],[10,13],[14,17],[18,21]],
+      "homework:student": [[1,104],[4,25],[26,44],[45,63],[64,82],[83,104]],
+      "homework:teacher": [[1,33],[2,8],[9,14],[15,20],[21,26],[27,33]]
+    };
+    const copy = {
+      ko: {
+        lang: "ko", file: "ko", brand: "지필드 영재교육", title: "Algebra 1 개정 교재",
+        summary: "본책 306문항 · 홈워크북 320문항 (차시당 10문항)",
+        course: "← Algebra 1 과정", fields: ["언어","단원","교재","자료 종류"],
+        units: ["전체 교재","문자와 식, 방정식과 부등식","일차함수","연립일차방정식과 부등식","지수법칙과 다항식","이차방정식과 이차함수"],
+        books: ["본책","홈워크북"], editions: ["학생용","교사용 정답지"],
+        open: "PDF 열기 · 인쇄", download: "전체 PDF 다운로드", practice: "웹 학습·진도 기록", challenge: "심화 문제집 · A4 인쇄",
+        pages: (a,b) => "PDF " + a + "–" + b + "쪽",
+        hint: r => "이 단원만 인쇄하려면 PDF 인쇄 창에서 페이지 범위를 " + r + "로 지정하세요.",
+        allHint: "PDF를 열고 뷰어의 인쇄 버튼을 누르세요."
+      },
+      en: {
+        lang: "en", file: "en", brand: "GFIELD Gifted Education", title: "Algebra 1 · Revised Edition",
+        summary: "Course book: 306 problems · Homework workbook: 320 problems (10 per lesson)",
+        course: "← Algebra 1 course", fields: ["Language","Unit","Book","Edition"],
+        units: ["Complete book","Expressions, Equations, and Inequalities","Linear Functions","Systems of Linear Equations and Inequalities","Exponent Rules and Polynomials","Quadratic Equations and Functions"],
+        books: ["Course Book","Homework Workbook"], editions: ["Student Edition","Teacher Answer Key"],
+        open: "Open PDF / Print", download: "Download complete PDF", practice: "Online lessons & progress", challenge: "Challenge book · A4 print",
+        pages: (a,b) => "PDF pages " + a + "–" + b,
+        hint: r => "To print only this unit, enter " + r + " as the page range in the PDF print dialog.",
+        allHint: "Open the PDF and use the viewer’s print button."
+      },
+      "zh-Hans": {
+        lang: "zh-SG", file: "zh-sg", brand: "GFIELD Gifted Education", title: "代数一 · 修订版",
+        summary: "主教材 306 题 · 课后练习 320 题（每课 10 题）",
+        course: "← 返回代数一课程", fields: ["语言","单元","教材","版本"],
+        units: ["整本教材","代数式、方程与不等式","一次函数","联立一次方程与不等式","指数定律与多项式","二次方程与二次函数"],
+        books: ["主教材","课后练习册"], editions: ["学生用书","教师参考答案"],
+        open: "打开 PDF / 打印", download: "下载完整 PDF", practice: "在线学习与进度", challenge: "进阶题集 · A4 打印",
+        pages: (a,b) => "PDF 第 " + a + "–" + b + " 页",
+        hint: r => "如只打印此单元，请在 PDF 的打印设置中输入页码范围 " + r + "。",
+        allHint: "打开 PDF，再使用阅读器的打印按钮。"
+      }
+    };
+    const valid = (value, list, fallback) => list.includes(value) ? value : fallback;
+    const aliases = {"en-SG":"en","zh-SG":"zh-Hans","zh-sg":"zh-Hans"};
+    let remembered = "";
+    try { remembered = localStorage.getItem("gfield-algebra1-print-locale") || ""; } catch (_) {}
+    const raw = p.get("locale") || remembered;
+    const state = {
+      locale: valid(aliases[raw] || raw, Object.keys(copy), "ko"),
+      unit: valid(p.get("unit"), ids, "all"),
+      material: valid(p.get("material"), ["book","homework"], q.hash === "#homework-editions" ? "homework" : "book"),
+      edition: valid(p.get("edition"), ["student","teacher"], "student")
+    };
+    const group = ["locale","unit","material","edition"];
+    const controls = ["rev-language","rev-unit","rev-material","rev-edition"].map(el);
+    const txt = (id, str) => { el(id).textContent = str; };
+    const options = (select, vals, labels) =>
+      select.replaceChildren(...vals.map((v,i) => new Option(labels[i],v)));
+    function sync() {
+      const c = copy[state.locale];
+      const unit = ids.indexOf(state.unit);
+      const book = state.material === "homework" ? 1 : 0;
+      const teacher = state.edition === "teacher" ? 1 : 0;
+      const [a,b] = ranges[state.material + ":" + state.edition][unit];
+      document.documentElement.lang = c.lang;
+      document.title = c.title + " · " + c.units[unit] + " · " + c.editions[teacher];
+      ["revision-brand","revision-title","revision-summary","revised-course"].forEach((id,i) => txt(id,[c.brand,c.title,c.summary,c.course][i]));
+      ["language","unit","material","edition"].forEach((n,i) => txt("rev-" + n + "-label",c.fields[i]));
+      options(controls[1],ids,c.units);
+      options(controls[2],["book","homework"],c.books);
+      options(controls[3],["student","teacher"],c.editions);
+      group.forEach((key,i) => {
+        controls[i].value = state[key];
+        p.set(key,state[key]);
+      });
+      if (state.unit === "all") p.delete("unit");
+      if (q.hash === "#homework-editions") q.hash = "";
+      if (location.href !== q.href) history.replaceState(null,"",q.href);
+      courseURL.searchParams.set("locale",state.locale);
+      el("revised-course").href = courseURL.href;
+      el("rev-library").href = "./print-library.html?locale="+state.locale+"#algebra1";
+      txt("rev-library", {ko:"통합본 252쪽 · 교재실",en:"Complete edition · 252 pages", "zh-Hans":"教材库 · 合订本 252 页"}[state.locale]);
+      const file = "./algebra1-print/algebra1-" + (book ? "homework-" : "") + c.file + "-" + (teacher ? "answer-key" : "student") + ".pdf";
+      const preview = file + "#page=" + a;
+      const title = [c.units[unit],c.books[book],c.editions[teacher],c.pages(a,b)].join(" · ");
+      txt("rev-status",title);
+      const frame = el("rev-preview");
+      frame.title = title;
+      if (frame.getAttribute("src") !== preview) frame.src = preview;
+      el("rev-open").href = preview;
+      el("rev-download").href = file;
+      txt("rev-open",c.open);
+      txt("rev-download",c.download);
+      txt("rev-hint",unit ? c.hint(a + "-" + b) : c.allHint);
+      const online = new URL(q.href);
+      online.searchParams.set("view","practice");
+      online.searchParams.delete("material");
+      online.searchParams.set("edition","student");
+      el("rev-practice").href = online.href;
+      txt("rev-practice",c.practice);
+      const challengeURL = new URL(online.href);
+      challengeURL.searchParams.set("material","challenge");
+      el("rev-challenge").href = challengeURL.href;
+      txt("rev-challenge",c.challenge);
+    }
+    controls.forEach((select,i) => select.addEventListener("change",() => {
+      state[group[i]] = select.value;
+      if (i === 0) { try { localStorage.setItem("gfield-algebra1-print-locale",select.value); } catch (_) {} }
+      sync();
+    }));
+    sync();
+    el("revised-view").hidden = false;
+  })();
+</script>
 </body>
 </html>

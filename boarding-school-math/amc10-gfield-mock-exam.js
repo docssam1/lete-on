@@ -8,7 +8,8 @@
   const note = document.getElementById("amc10-source-paper-note");
   document.querySelectorAll(".mock-brand, footer a").forEach(link => { link.href = `./boarding-roadmap.html?grade=${grade}#competition-diagnostic`; });
   if (year) {
-    const label = `${year} AMC 10${form ? ` ${form}` : ""}`;
+    const library = window.GFIELDAMCOriginalPaperLibrary;
+    const label = library.seasonalForm("amc10", year, form) ? library.paperTitle("amc10", year, form) : `${year} AMC 10${form ? ` ${form}` : ""}`;
     note.hidden = false;
     note.textContent = `앞서 복습한 ${label} 원본과 별도로 풀어보는 지필드 자체 모의고사입니다.`;
     const back = document.getElementById("amc10-mock-back");

@@ -21,12 +21,7 @@
     if (!source?.available || source.sourceUrl !== lib.archiveRoute(program, year, form)) return null;
     const spec = lib.formatFor(program, year, form);
     if (!Number.isInteger(spec?.itemCount) || spec.itemCount <= 0) return null;
-    // C/D are the archive codes for the fall A/B forms in 2021.
-    let suffix = form;
-    if (year === 2021 && (program === 'amc10' || program === 'amc12')) {
-      suffix = ({A:'A (Spring)', B:'B (Spring)', C:'A (Fall)', D:'B (Fall)'})[form];
-    }
-    return {program, year, form, count:spec.itemCount, label:[year, lib.archiveFor(program).title, suffix].filter(Boolean).join(' ')};
+    return {program, year, form, count:spec.itemCount, label:lib.paperTitle(program, year, form, 'en')};
   }
 
   function resolve(paper, number) {
@@ -101,10 +96,12 @@
     const n = Number(number);
     const paired = root.GFIELDAMC8ReviewPractice?.forPaper(p.program, p.year, p.form)?.[n];
     const year2023 = p.program === 'amc8' && p.year === 2023;
-    const direct = paired || (p.program==='aime' && p.year===2026 && p.form==='II' && n===1 ? aimePair : null);
-    const row = direct || root.GFIELDPaperReviewStudy?.paperFor(p)?.bank[n];
+    const study = root.GFIELDPaperReviewStudy?.paperFor(p);
+    const direct = paired || study?.itemSpecific?.[n]
+      || (p.program === 'aime' && p.year === 2026 && p.form === 'II' && n === 1 ? aimePair : null);
+    const row = direct || study?.bank[n];
     if (!row || row.answer == null || !locales.every(lang => ['prompt','hint','working'].every(k => text(row.version?.[lang]?.[k])))) return null;
-    return {direct:Boolean(direct), answer:row.answer, version:row.version, draw:row.draw || (year2023 && n===7 ? root.GFIELDStudy2023Geometry : undefined)};
+    return {direct:Boolean(direct), answer:row.answer, version:row.version, practiceVersion:row.practiceVersion, draw:row.draw || (year2023 && n===7 ? root.GFIELDStudy2023Geometry : undefined)};
   }
   root.GFIELDStudyPaperIndex = Object.freeze({lookup, item, paperHref, practice});
 })(window);

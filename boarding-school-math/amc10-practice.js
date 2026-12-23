@@ -137,6 +137,9 @@
   const selected = requestedDomains.map(function (id) { return bank.domains.includes(domainIds[id]) ? domainIds[id] : ""; }).filter(Boolean);
   const sourceYear = /^\d{4}$/.test(params.get("sourceYear") || "") ? params.get("sourceYear") : "";
   const sourceForm = /^[ABCD]$/.test(params.get("sourceForm") || "") ? params.get("sourceForm") : "";
+  const paperLibrary = window.GFIELDAMCOriginalPaperLibrary;
+  const originalForm = sourceForm || paperLibrary.formsFor("amc10", sourceYear)[0] || "";
+  const sourceTitle = paperLibrary.paperTitle("amc10", sourceYear, originalForm);
   const sourceQuestions = (params.get("sourceQuestions") || "").split(",").map(Number).filter(function (value) { return Number.isInteger(value) && value > 0 && value <= 25; });
   const mockWrongQuestions = (params.get("mockWrongQuestions") || "").split(",").map(Number).filter(function (value) { return Number.isInteger(value) && value > 0 && value <= 25; });
   if (mockWrongQuestions.length) {
@@ -147,7 +150,7 @@
     if (selected.length) activeDomains = new Set(selected);
     targetedNote.hidden = false;
     const description = document.getElementById("targeted-practice-description");
-    const sourceDescription = sourceYear ? `${sourceYear} AMC 10${sourceForm ? ` ${sourceForm}` : ""} 원본에서 표시한 ${sourceQuestions.length ? `${sourceQuestions.join(", ")}번 문항 이후 ` : ""}` : "";
+    const sourceDescription = sourceYear ? `${sourceTitle || `${sourceYear} AMC 10`} 원본에서 표시한 ${sourceQuestions.length ? `${sourceQuestions.join(", ")}번 문항 이후 ` : ""}` : "";
     const mockDescription = mockWrongQuestions.length ? `지필드 모의고사 ${mockWrongQuestions.join(", ")}번에서 다시 볼 개념을 찾았어요. ` : "";
     const conceptDescription = hasSourceConceptMatches
       ? `원본 풀이 개념 ${requestedConcepts.map(function (id) { return conceptLabels[id] || id; }).join("·")}과 연결된 GFIELD 창작 문항 ${sourceConceptItems.length}개를 먼저 모았어요.`
@@ -159,10 +162,9 @@
     const returnLink = document.getElementById("targeted-practice-return");
     returnLink.href = `./competition-paper-review.html?grade=${grade}&program=amc10${sourceYear ? `&year=${sourceYear}` : ""}${sourceForm ? `&form=${sourceForm}` : ""}`;
     const sourceLink = document.getElementById("targeted-source-paper");
-    if (sourceLink && sourceYear) {
-      const formPath = Number(sourceYear) < 2002 ? sourceYear : `${sourceYear}${sourceForm || "A"}`;
-      sourceLink.href = `https://live.poshenloh.com/past-contests/amc10/${formPath}`;
-      sourceLink.textContent = `${sourceYear} AMC 10${sourceForm ? ` ${sourceForm}` : ""} 원본 문제·답·풀이 ↗`;
+    if (sourceLink && sourceTitle) {
+      sourceLink.href = paperLibrary.archiveRoute("amc10", sourceYear, originalForm);
+      sourceLink.textContent = `${sourceTitle} 원본 문제·답·풀이 ↗`;
       sourceLink.hidden = false;
     }
   }

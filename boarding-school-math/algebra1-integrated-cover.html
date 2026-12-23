@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algebra 1 통합 교재</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;width:210mm;height:297mm;background:#fdfbf5;color:#193d2c;font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+body{padding:14mm}
+.cover{height:269mm;border:1px solid #9db6a3;padding:11mm 10mm 9mm;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.topline{display:flex;justify-content:space-between;align-items:center;padding-bottom:4mm;border-bottom:1px solid #c5d2c7;color:#486653;font-size:9pt;letter-spacing:.08em;text-transform:uppercase}
+.brand{font-weight:800;color:#226544;letter-spacing:.16em}
+.edition{font-weight:700}
+.kicker{margin:14mm 0 2mm;color:#9b741f;font-size:9pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:0;font:700 39pt/1.05 Georgia,"Noto Serif KR",serif;letter-spacing:-.03em;color:#153c2b}
+.subtitle{margin:3mm 0 0;font-size:19pt;font-weight:750;color:#276a48;letter-spacing:-.04em}
+.description{margin:4mm 0 0;max-width:150mm;color:#596b5f;font-size:10.5pt;line-height:1.65}
+.graph{margin:10mm 0 8mm;height:54mm;background:#172b53;position:relative;overflow:hidden;border-radius:1.5mm}
+.graph svg{width:100%;height:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d6d4ca;border-bottom:1px solid #d6d4ca;margin-bottom:7mm}
+.stat{padding:4mm 3mm 3.5mm;border-right:1px solid #d6d4ca}.stat:last-child{border-right:0}
+.stat strong{display:block;color:#1d6242;font:700 20pt Georgia,serif}.stat span{display:block;margin-top:1mm;color:#58665d;font-size:8.5pt;font-weight:700}
+.units{display:grid;grid-template-columns:1fr 1fr;column-gap:7mm;row-gap:3.5mm;margin-top:1mm}
+.unit{display:flex;gap:2.5mm;align-items:baseline;color:#344d3c;font-size:9pt;line-height:1.35}
+.unit b{color:#a27b25;font:700 11pt Georgia,serif;min-width:8mm}
+.bottom{margin-top:auto;padding-top:5mm;border-top:1px solid #c5d2c7;display:flex;justify-content:space-between;color:#657268;font-size:8pt}
+.bottom strong{color:#236544;letter-spacing:.1em}
+@media print{html,body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main class="cover" id="cover">
+  <div class="topline"><span class="brand">GFIELD MATH</span><span class="edition" id="edition"></span></div>
+  <p class="kicker" id="kicker"></p>
+  <h1>Algebra 1</h1>
+  <p class="subtitle" id="subtitle"></p>
+  <p class="description" id="description"></p>
+  <div class="graph" aria-hidden="true"><svg viewBox="0 0 720 190" preserveAspectRatio="none"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#365073" stroke-width="1"/></pattern></defs><rect width="720" height="190" fill="url(#grid)"/><path d="M35 160H685M90 20V172" fill="none" stroke="#7c91aa" stroke-width="1.5"/><path d="M55 150C170 125 230 105 320 92S485 55 660 25" fill="none" stroke="#f5f0df" stroke-width="4"/><circle cx="320" cy="92" r="6" fill="#c79432"/><circle cx="500" cy="53" r="6" fill="#c79432"/><text x="338" y="84" fill="#f5f0df" font-size="17" font-family="Georgia,serif">f(x)</text><text x="675" y="178" fill="#d6dfeb" font-size="13" font-family="Georgia,serif">x</text><text x="78" y="18" fill="#d6dfeb" font-size="13" font-family="Georgia,serif">y</text></svg></div>
+  <div class="stats"><div class="stat"><strong>5</strong><span id="units-count"></span></div><div class="stat"><strong>32</strong><span id="lessons-count"></span></div><div class="stat"><strong>658</strong><span id="questions-count"></span></div></div>
+  <div class="units" id="unit-list"></div>
+  <div class="bottom"><strong>GFIELD · U.S. MATHEMATICS CURRICULUM</strong><span id="edition-foot"></span></div>
+</main>
+<script>
+const copy={
+ ko:{edition:{student:"학생용",teacher:"교사용 정답·풀이"},kicker:"수업 · 연습 · 심화",subtitle:"수업과 워크북을 한 권에",description:"개념과 예제부터 차시별 워크북, 심화 문제까지 단원 순서대로 학습합니다.",units:"단원",lessons:"차시",questions:"문항",footer:{student:"학생용 통합 교재",teacher:"교사용 통합 풀이"},names:["식의 계산과 방정식","일차함수","연립방정식과 부등식","지수법칙과 다항식","이차방정식과 이차함수"]},
+ en:{edition:{student:"Student edition",teacher:"Teacher solutions"},kicker:"LESSONS · PRACTICE · CHALLENGE",subtitle:"Course and workbook in one volume",description:"Move from concepts and worked examples to lesson-by-lesson workbook practice and challenge problems.",units:"UNITS",lessons:"LESSONS",questions:"QUESTIONS",footer:{student:"Student integrated edition",teacher:"Teacher solutions edition"},names:["Expressions and equations","Linear functions","Systems and inequalities","Exponents and polynomials","Quadratic equations and functions"]},
+ "zh-Hans":{edition:{student:"学生用书",teacher:"教师答案与解答"},kicker:"课程 · 练习 · 进阶",subtitle:"课程教材与练习册合为一册",description:"按单元顺序学习概念、例题、每课练习册和进阶题。",units:"个单元",lessons:"课",questions:"道题",footer:{student:"学生综合版",teacher:"教师解答版"},names:["代数式的运算与方程","一次函数","方程组与不等式","指数法则与多项式","二次方程与二次函数"]}
+};
+const params=new URLSearchParams(location.search);const locale=params.get("locale")||"ko";const edition=params.get("edition")||"student";const c=copy[locale]||copy.ko;document.documentElement.lang=locale;document.title=locale==="ko"?"Algebra 1 통합 교재":"Algebra 1 Integrated Book";document.getElementById("edition").textContent=c.edition[edition]||c.edition.student;document.getElementById("kicker").textContent=c.kicker;document.getElementById("subtitle").textContent=c.subtitle;document.getElementById("description").textContent=c.description;document.getElementById("units-count").textContent=c.units;document.getElementById("lessons-count").textContent=c.lessons;document.getElementById("questions-count").textContent=c.questions;document.getElementById("edition-foot").textContent=c.footer[edition]||c.footer.student;document.getElementById("unit-list").innerHTML=c.names.map((name,i)=>`<div class="unit"><b>${String(i+1).padStart(2,"0")}</b><span>${name}</span></div>`).join("");
+</script>
+</body>
+</html>

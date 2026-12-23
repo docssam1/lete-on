@@ -9,19 +9,27 @@ import { BOOK07_GENERATORS } from "./book07-generators.js?v=20261126e";
 import { BOOK08_GENERATORS, BOOK08_UNIT_TEST_GENERATORS } from "./book08-generators.js?v=20261127a";
 import { BOOK09_GENERATORS, BOOK09_UNIT_TEST_GENERATORS } from "./book09-generators.js?v=20261125j";
 import { BOOK10_GENERATORS, BOOK10_UNIT_TEST_GENERATORS } from "./book10-generators.js?v=20261126e";
-import { COURSE2_G1_GENERATORS } from "./course2-g1-generators.js?v=20261123c";
-import { COURSE2_G2_GENERATORS } from "./course2-g2-generators.js?v=20261124h";
-import { COURSE2_G3_GENERATORS } from "./course2-g3-generators.js?v=20261124h";
-import { COURSE2_G4_GENERATORS } from "./course2-g4-generators.js?v=20261128g";
-import { COURSE3_G1_GENERATORS } from "./course3-g1-generators.js?v=20261129d";
+import { COURSE2_G1_GENERATORS } from "./course2-g1-generators.js?v=20261208j";
+import { COURSE2_G2_GENERATORS } from "./course2-g2-generators.js?v=20261208l";
+import { COURSE2_G3_GENERATORS } from "./course2-g3-generators.js?v=20261208l";
+import { COURSE2_G4_GENERATORS } from "./course2-g4-generators.js?v=20261208m";
+import { COURSE3_G1_GENERATORS } from "./course3-g1-generators.js?v=20261210b";
 import { COURSE3_G2_GENERATORS } from "./course3-g2-generators.js?v=20261129i";
 import { COURSE3_G3_GENERATORS } from "./course3-g3-generators.js?v=20261129i";
 import { COURSE3_G4_GENERATORS } from "./course3-g4-generators.js?v=20261129i";
 import { COURSE3_A1_GENERATORS } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_GENERATORS } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_GENERATORS } from "./course3-a3-generators.js?v=20261129m";
+import { COURSE4_G1_GENERATORS } from "./course4-g1-generators.js?v=20261208h";
+import { COURSE4_G2_GENERATORS } from "./course4-g2-generators.js?v=20261208h";
+import { COURSE4_G3_GENERATORS } from "./course4-g3-generators.js?v=20261207b";
+import { COURSE4_G4_GENERATORS } from "./course4-g4-generators.js?v=20261210b";
+import { COURSE4_A1_GENERATORS } from "./course4-a1-generators.js?v=20261207d";
+import { COURSE4_A2_GENERATORS } from "./course4-a2-generators.js?v=20261207c";
+import { COURSE4_A3_GENERATORS } from "./course4-a3-generators.js?v=20261207g";
+import { COURSE4_A4_GENERATORS } from "./course4-a4-generators.js?v=20261207m";
 import { COURSE3_A4_GENERATORS } from "./course3-a4-generators.js?v=20261129n";
-import { COURSE2_G5_GENERATORS } from "./course2-g5-generators.js?v=20261124h";
+import { COURSE2_G5_GENERATORS } from "./course2-g5-generators.js?v=20261208m";
 import { COURSE2_A1_GENERATORS } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_GENERATORS } from "./course2-a2-generators.js?v=20261129j";
 import { COURSE2_A3_GENERATORS } from "./course2-a3-generators.js?v=20261129j";
@@ -29,13 +37,13 @@ import { COURSE2_A4_GENERATORS } from "./course2-a4-generators.js?v=20261129j";
 import { COURSE2_A5_GENERATORS } from "./course2-a5-generators.js?v=20261129j";
 import { MOCK06_GENERATORS } from "./mock06-generators.js?v=20260823b";
 import { book02UnitTestProblem } from "./book02-unit-test-generators.js?v=20260918b";
-import { BOOK01_STRUCTURE_GENERATORS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK01_STRUCTURE_GENERATORS } from "./book01-structure-generators.js?v=20261208h";
 import { BOOK02_STRUCTURE_GENERATORS } from "./book02-structure-generators.js?v=20261127e";
-import { BOOK03_STRUCTURE_GENERATORS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK03_STRUCTURE_GENERATORS } from "./book03-structure-generators.js?v=20261208h";
 import { BOOK04_STRUCTURE_GENERATORS } from "./book04-structure-generators.js?v=20261128e";
 import { BOOK05_STRUCTURE_GENERATORS } from "./book05-structure-generators.js?v=20261127a";
 import { BOOK06_STRUCTURE_GENERATORS } from "./book06-structure-generators.js?v=20261128a";
-import { BOOK07_STRUCTURE_GENERATORS } from "./book07-structure-generators.js?v=20261125q";
+import { BOOK07_STRUCTURE_GENERATORS } from "./book07-structure-generators.js?v=20261208l";
 import { BOOK08_STRUCTURE_GENERATORS } from "./book08-structure-generators.js?v=20261128g";
 import { BOOK09_STRUCTURE_GENERATORS } from "./book09-structure-generators.js?v=20261128d";
 import { BOOK10_STRUCTURE_GENERATORS } from "./book10-structure-generators.js?v=20261125r";
@@ -6606,6 +6614,14 @@ export const GENERATORS = {
   ...COURSE3_A2_GENERATORS,
   ...COURSE3_A3_GENERATORS,
   ...COURSE3_A4_GENERATORS,
+  ...COURSE4_G1_GENERATORS,
+  ...COURSE4_G2_GENERATORS,
+  ...COURSE4_G3_GENERATORS,
+  ...COURSE4_G4_GENERATORS,
+  ...COURSE4_A1_GENERATORS,
+  ...COURSE4_A2_GENERATORS,
+  ...COURSE4_A3_GENERATORS,
+  ...COURSE4_A4_GENERATORS,
   ...COURSE2_G5_GENERATORS,
   ...COURSE2_A1_GENERATORS,
   ...COURSE2_A2_GENERATORS,

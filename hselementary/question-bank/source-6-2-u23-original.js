@@ -9,6 +9,7 @@ const ol=steps=>'<ol>'+steps.map(s=>`<li>${s}</li>`).join('')+'</ol>';
 const n=x=>String(Math.round(x*1e6)/1e6); // 유한소수 표시
 const ro=d=>'036'.includes(String(d).slice(-1))?'으로':'로'; // 조사
 const C=s=>`<p style="text-align:center">${s}</p>`;
+const CB=s=>`<div class="source62-orig-box" style="border:1.4px solid #222;background:#fff;padding:.4em .8em;margin:.5em 0;text-align:center">${s}</div>`; // 원본의 테두리 상자
 
 // ---------- SVG 도우미 (화면 좌표: y 아래쪽) ----------
 const r2=x=>Math.round(x*100)/100;
@@ -122,7 +123,7 @@ ITEMS['6-2-u2-e3-exploration-3']={key:'source62U2E3Exploration3',resultContract:
 // 6-2-u2-e3-example-3
 ITEMS['6-2-u2-e3-example-3']={key:'source62U2E3Example3',resultContract:'single-value',answerAssumption:'□는 0이 아닌 같은 수로 봅니다.',pool:[
  [['3.2','5.6','1.76'],'5.6','1.76','9.856','3.181','1','버림','3.18'],[['2.8','6.3','1.32'],'6.3','1.32','8.316','4.772','2','버림','4.77'],[['4.5','7.4','2.6'],'7.4','2.6','19.24','2.846','6','올림','2.85']].map(([ds,big,small,prod,q3,d3,way,ans])=>({
- prompt:`<p>다음에서 □는 모두 같은 수일 때, 가장 큰 몫은 가장 작은 몫의 약 몇 배인지 반올림하여 소수 둘째 자리까지 나타내어 보세요.</p>`+C(ds.map(d=>`□ ÷ ${d}`).join(',&nbsp;&nbsp; ')),
+ prompt:`<p>다음에서 □는 모두 같은 수일 때, 가장 큰 몫은 가장 작은 몫의 약 몇 배인지 반올림하여 소수 둘째 자리까지 나타내어 보세요.</p>`+CB(ds.map(d=>`□ ÷ ${d}`).join(',&nbsp;&nbsp; ')),
  answer:`${ans}배`,
  solution:`<p>풀이 기준: □는 0이 아닌 수로 봅니다.</p>`+ol([`같은 수를 나눌 때에는 나누는 수가 작을수록 몫이 큽니다. 가장 큰 몫은 □÷${small}, 가장 작은 몫은 □÷${big}입니다.`,
   `예를 들어 □에 ${big}×${small}=${prod}를 넣으면 가장 큰 몫은 ${prod}÷${small}=${big}, 가장 작은 몫은 ${prod}÷${big}=${small}입니다. □가 0이 아닌 다른 수여도 두 몫은 같은 배수만큼 함께 커지거나 작아지므로 몇 배인지는 변하지 않습니다.`,

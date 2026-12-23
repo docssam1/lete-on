@@ -10,6 +10,7 @@ import {
 } from './report-model.js';
 import { openSketch } from './sketch.js';
 import { TECHNIQUES, SCENES, WORKS, JUDGING } from './data/invent-gallery.js';
+import { ic } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MODE_KEY = 'sciLab.reportMode';
@@ -47,7 +48,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
 
   const shell = () => {
     const y = scrollY, nMarks = R.marks.length, nNotes = R.notes.length, open = R.notes.filter((n) => !n.done).length, ct = contestOf(R.contest);
-    const head = embedded ? '' : `<div class="wrap unit-head folder-label"><span class="label-tab">REPORT</span>
+    const head = embedded ? '' : `<div class="wrap unit-head folder-label"><span class="label-tab">탐구보고서</span>
         <div class="crumb"><span class="tag" style="background:${d.color};color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700">${esc(d.title)}</span><span class="lv">${esc(T.title)}</span><span>·</span><a href="#/u/${u.id}">${esc(u.title)}</a></div>
         <h1>${R.contest === 'invent' ? '발명 보고서' : R.contest === 'nature' ? '자연관찰 보고서' : '탐구보고서'}</h1><p class="sub">${esc(u.activity?.title || u.title)} — ${esc(T.note)}</p>
       </div>`;
@@ -57,7 +58,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
           ${(() => { const cs = CONTESTS.filter((c) => (CONTEST_OF[u.id] || ['inquiry']).includes(c.id) || c.id === R.contest);   // 이 실험이 든 대회 폴더의 양식만(대회 폴더 2026-10-25)
             return cs.length > 1 ? `<span class="seg contest" role="group" aria-label="대회">${cs.map((c) => `<button type="button" data-contest="${c.id}" aria-pressed="${R.contest === c.id}" title="${esc(c.sub)}">${esc(c.short)}</button>`).join('')}</span>` : `<a class="rp-contest-one ${cs[0].id}" href="#/contest/${cs[0].id}" title="${esc(cs[0].title)} 폴더 — 대회 안내 보기">${esc(cs[0].title)} 양식</a>`; })()}
           <span class="seg" role="group" aria-label="수준">${LEVELS.map((l) => `<button type="button" data-level="${l.id}" aria-pressed="${R.level === l.id}">${esc(l.title)}</button>`).join('')}</span>
-          <span class="seg teach" role="group" aria-label="모드"><button type="button" data-mode="study" aria-pressed="${!teach}">✏️ 학생 쓰기</button><button type="button" data-mode="teach" aria-pressed="${teach}">🖍 선생님 첨삭</button></span>
+          <span class="seg teach" role="group" aria-label="모드"><button type="button" data-mode="study" aria-pressed="${!teach}">${ic('pencil')}학생 쓰기</button><button type="button" data-mode="teach" aria-pressed="${teach}">${ic('marker')}선생님 첨삭</button></span>
           <span class="sp"></span>
           <span class="count">${nMarks ? `표시 ${nMarks}` : ''}${nNotes ? ` · 메모 ${nNotes}(남은 것 ${open})` : ''}</span>
           <button type="button" class="btn" data-print="marks">A4로 인쇄</button>
@@ -66,13 +67,13 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
         </div>
         <p class="rp-tip">${teach
           ? '<b>첨삭 방법</b> 글을 드래그하면 <b>형광펜 · 고치기 · 말풍선</b> 막대가 떠요. 고치기는 틀린 말 위에 바른 말을 빨간 손글씨로 올려요. 표시를 누르면 지워져요. 칸 아래 <b>가이드 넣기 · 질문 넣기</b>로 포스트잇을 붙여요.'
-          : `미리 채워진 글은 <b>자기 말로 고쳐</b> 써요. ${T.cells.some((c) => c.kind === 'obs' || c.photos) ? '<b>✎ 그리기</b>로 화면에 직접 그리거나, 종이에 그려 <b>📷 사진</b>으로 붙여요. ' : ''}선생님 메모를 반영했으면 <b>고쳤어요</b>에 표시해요.`}</p>
+          : `미리 채워진 글은 <b>자기 말로 고쳐</b> 써요. ${T.cells.some((c) => c.kind === 'obs' || c.photos) ? `<b>${ic('pencil')}그리기</b>로 화면에 직접 그리거나, 종이에 그려 <b>${ic('camera')}사진</b>으로 붙여요. ` : ''}선생님 메모를 반영했으면 <b>고쳤어요</b>에 표시해요.`}</p>
         <article class="rp-sheet form-${R.contest}" id="rp-sheet">
           <header class="rp-head"><div><div class="kind">${esc(ct.title)} · ${esc(T.title)}</div><h1>${esc(u.title)}</h1></div>
             <div class="rp-who"><span>이름</span><input data-who="name" value="${esc(R.cells.__name || '')}" placeholder="이름"><span>학년·반</span><input data-who="grade" value="${esc(R.cells.__grade || '')}" placeholder="${R.level === 'mid' ? '중1' : '4학년 2반'}"><span>날짜</span><input data-who="date" value="${esc(R.cells.__date || '')}" placeholder="2026-10-23"></div></header>
           ${T.cells.map((c, i) => cellHtml(c, i)).join('')}
           <div class="rp-checks"><h3>스스로 점검</h3>${T.checks.map((t, i) => `<label><input type="checkbox" data-check="${i}" ${R.cells.__checks?.includes(i) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
-          <div class="rp-foot"><span>GFIELD · ${esc(ct.title)} · ${esc(T.title)}</span><span>${R.updatedAt ? '저장 ' + new Date(R.updatedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span></div>
+          <div class="rp-foot"><span>지필드 · ${esc(ct.title)} · ${esc(T.title)}</span><span>${R.updatedAt ? '저장 ' + new Date(R.updatedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span></div>
         </article>
       </div>`;
     $app.innerHTML = embedded ? `<div class="report-page embedded ${teach ? 'teach' : ''}">${body}</div>`
@@ -86,7 +87,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
       <div class="rp-view" data-view="${key}"></div>
       <textarea class="rp-edit" data-cell="${key}" rows="${rows || 3}" placeholder="${esc(ask || '')}">${esc(R.cells[key] || '')}</textarea>
       <p class="rp-lost" data-lost="${key}" hidden></p>
-      ${teach ? '' : `<div class="rp-ctl mini no-print"><button type="button" data-edit="${key}">✏ 고쳐 쓰기</button><button type="button" class="primary" data-done="${key}">✓ 다 썼어요</button></div>`}</div>`;
+      ${teach ? '' : `<div class="rp-ctl mini no-print"><button type="button" data-edit="${key}">${ic('pencil')}고쳐 쓰기</button><button type="button" class="primary" data-done="${key}">✓ 다 썼어요</button></div>`}</div>`;
   const cellHtml = (c, i) => {
     const notes = R.notes.filter((n) => n.cell === c.key);
     const pageBreak = R.level === 'mid' && c.brk ? '<div class="rp-break"></div>' : '';
@@ -94,15 +95,15 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
     const body = c.kind === 'table' ? tableHtml(c) : c.kind === 'obs' ? obsHtml(c) : c.kind === 'venn' ? vennHtml(c)
       : c.kind === 'tree' ? `<div class="rp-tree-wrap" data-tree="${c.key}">${treeHtml(c.key)}</div>${subText(c.key, '분류 기준마다 왜 그 기준을 골랐는지', c.lines)}`
       : subText(c.key, c.ask, c.lines) + photos + (c.gallery ? galleryBtn(c.key) : '');
-    const ctl = teach ? `<div class="rp-ctl no-print"><details class="rp-add"><summary class="g">✎ 가이드 넣기</summary>${menuHtml(c.key, 'guide')}</details><details class="rp-add"><summary class="q">? 질문 넣기</summary>${menuHtml(c.key, 'question')}</details></div>` : '';
+    const ctl = teach ? `<div class="rp-ctl no-print"><details class="rp-add"><summary class="g">${ic('pencil')}가이드 넣기</summary>${menuHtml(c.key, 'guide')}</details><details class="rp-add"><summary class="q">? 질문 넣기</summary>${menuHtml(c.key, 'question')}</details></div>` : '';
     return `${pageBreak}<section class="rp-cell kind-${c.kind || 'text'}" data-key="${c.key}"><h3>${i + 1}. ${esc(c.title)}${c.ask ? `<small>${esc(c.ask)}</small>` : ''}</h3>
       <div class="rp-body">${body}${ctl}<div class="rp-notes" data-notes="${c.key}">${notes.map(noteHtml).join('')}</div></div></section>`;
   };
   const photoIdx = (key) => R.photos.map((p, i) => ({ p, i })).filter(({ p }) => (p.cell || 'result') === key);
   const photosHtml = (key, max) => {
     const list = photoIdx(key);
-    return `${list.map(({ p, i }) => `<figure class="rp-photo"><img src="${p.src}" alt="${esc(p.cap || '그림')}">${teach ? `<figcaption>${esc(p.cap || '')}</figcaption>` : `<input data-cap="${i}" value="${esc(p.cap || '')}" placeholder="설명(무엇·어디서 본 모습)"><button type="button" class="x" data-del-photo="${i}" aria-label="지우기">×</button>${p.drawn ? `<button type="button" class="redraw no-print" data-redraw="${i}">✎ 고쳐 그리기</button>` : ''}`}</figure>`).join('')}
-      ${!teach && list.length < max ? `<span class="rp-add-media no-print"><button type="button" class="rp-photo-add" data-draw-new="${key}">✎ 그리기</button><label class="rp-photo-add">📷 사진 붙이기<input type="file" accept="image/*" data-photo="${key}"></label></span>` : ''}`;
+    return `${list.map(({ p, i }) => `<figure class="rp-photo"><img src="${p.src}" alt="${esc(p.cap || '그림')}">${teach ? `<figcaption>${esc(p.cap || '')}</figcaption>` : `<input data-cap="${i}" value="${esc(p.cap || '')}" placeholder="설명(무엇·어디서 본 모습)"><button type="button" class="x" data-del-photo="${i}" aria-label="지우기">×</button>${p.drawn ? `<button type="button" class="redraw no-print" data-redraw="${i}">${ic('pencil')}고쳐 그리기</button>` : ''}`}</figure>`).join('')}
+      ${!teach && list.length < max ? `<span class="rp-add-media no-print"><button type="button" class="rp-photo-add" data-draw-new="${key}">${ic('pencil')}그리기</button><label class="rp-photo-add">${ic('camera')}사진 붙이기<input type="file" accept="image/*" data-photo="${key}"></label></span>` : ''}`;
   };
   const obsHtml = (c) => {
     const n = R.cells.__obs || c.obs || 4;
@@ -111,7 +112,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
       return `<div class="rp-obs-row" data-obs="${i}">
         <div class="rp-obs-fig"><input class="rp-obs-label" data-label="${lk}" value="${esc(R.cells[lk] ?? '')}" placeholder="${CIRCLED[i] || i + 1} 이름(모르면 번호)" ${teach ? 'readonly' : ''} aria-label="대상 번호·이름">
           ${ph ? `<img src="${ph.p.src}" alt="관찰그림 ${i + 1}">` : '<div class="rp-obs-blank">관찰그림</div>'}
-          ${teach ? '' : `<div class="rp-obs-tools no-print"><button type="button" data-draw-obs="${k}">✎ ${ph ? '고쳐 그리기' : '그리기'}</button><label>📷 사진<input type="file" accept="image/*" data-photo="${k}" data-one></label>${ph ? `<button type="button" data-del-photo="${ph.i}">지우기</button>` : ''}</div>`}</div>
+          ${teach ? '' : `<div class="rp-obs-tools no-print"><button type="button" data-draw-obs="${k}">${ic('pencil')}${ph ? '고쳐 그리기' : '그리기'}</button><label>${ic('camera')}사진<input type="file" accept="image/*" data-photo="${k}" data-one></label>${ph ? `<button type="button" data-del-photo="${ph.i}">지우기</button>` : ''}</div>`}</div>
         <div class="rp-obs-text">${subText(k, '색 · 모양 · 크기(cm) · 만져 본 느낌 · 확인한 것 → 추정', c.lines)}</div></div>`;
     }).join('');
     return `<div class="rp-obs"><div class="rp-obs-head"><span>관찰그림</span><span>설명</span></div>${rows}</div>
@@ -143,7 +144,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
   // 수상작 아이디어 갤러리 — 내 아이디어(gate 칸)를 먼저 써야 열린다
   const gateKey = () => T.cells.find((c) => c.gate)?.key;
   const gateOpen = () => !gateKey() || String(R.cells[gateKey()] || '').trim().length >= 15;
-  const galleryBtn = (key) => teach ? '' : `<div class="rp-gallery-open no-print"><button type="button" class="rp-photo-add" data-gallery="${key}" ${gateOpen() ? '' : 'disabled'}>💡 수상작에서 아이디어 얻기</button><small data-gate-msg>${gateOpen() ? '어떤 기법으로 풀었는지 보고, 빌린 것과 바꾼 것을 써요.' : `먼저 「${esc(T.cells.find((c) => c.gate)?.title || '')}」 칸에 내 생각을 써야 열려요.`}</small></div>`;
+  const galleryBtn = (key) => teach ? '' : `<div class="rp-gallery-open no-print"><button type="button" class="rp-photo-add" data-gallery="${key}" ${gateOpen() ? '' : 'disabled'}>${ic('bulb')}수상작에서 아이디어 얻기</button><small data-gate-msg>${gateOpen() ? '어떤 기법으로 풀었는지 보고, 빌린 것과 바꾼 것을 써요.' : `먼저 「${esc(T.cells.find((c) => c.gate)?.title || '')}」 칸에 내 생각을 써야 열려요.`}</small></div>`;
   const openGallery = (key) => {
     let tech = '', scene = '';
     const $g = document.createElement('div'); $g.className = 'sk-modal rp-gallery'; $g.setAttribute('role', 'dialog'); $g.setAttribute('aria-label', '수상작 아이디어');
@@ -151,7 +152,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
     const techName = (id) => TECHNIQUES.find((t) => t.id === id)?.name || id;
     const draw = () => {
       const ws = list();
-      $g.innerHTML = `<div class="sk-box"><header class="sk-head"><b>💡 수상작에서 아이디어 얻기</b><span class="sk-sp"></span><button type="button" class="sk-btn" data-close>닫기</button></header>
+      $g.innerHTML = `<div class="sk-box"><header class="sk-head"><b>${ic('bulb')}수상작에서 아이디어 얻기</b><span class="sk-sp"></span><button type="button" class="sk-btn" data-close>닫기</button></header>
         <p class="rp-g-lead">발명은 따라 하기에서 시작해요. 무엇을 만들었는지보다 <b>어떤 방법으로 불편을 풀었는지</b>를 빌려 와, 내 불편에 맞게 바꿔요. 수상작 대부분은 <b>가족이나 주변 사람이 실제로 겪은 불편</b>에서 출발했어요.</p>
         <p class="rp-g-judge">${JUDGING.map((j) => `<span><b>${esc(j.contest)}</b> ${j.items.map(esc).join(' · ')}</span>`).join('')}</p>
         <div class="rp-g-filter"><span>기법</span>${[{ id: '', name: '전체' }, ...TECHNIQUES].map((t) => `<button type="button" data-tech="${t.id}" aria-pressed="${tech === t.id}" title="${esc(t.ask || '')}">${esc(t.name)}</button>`).join('')}</div>
@@ -196,7 +197,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
       const last = note && parts.filter((q) => q.marks.includes(note)).at(-1) === p;
       return `<span class="${cls}" data-s="${p.s}" data-ids="${ids}" ${fix ? `data-fix="${esc(fix.text)}"` : ''}>${esc(p.text)}${last ? `<i class="no" data-bubble="${note.id}">${noteNo.get(note.id)}</i></span><span class="rp-bubble ${teach ? '' : 'hidden'}" data-bubble-of="${note.id}" contenteditable="false">${esc(note.text)}</span>` : '</span>'}`;
     }).join('');
-    if ($lost) { $lost.hidden = !lost.length; $lost.innerHTML = lost.length ? '글이 바뀌어 자리를 잃은 표시: ' + lost.map((m) => `<b>${esc(m.t)}</b>${m.kind === 'fix' ? ` → ${esc(m.text)}` : m.kind === 'note' ? ` 💬 ${esc(m.text)}` : ''}`).join(', ') : ''; }
+    if ($lost) { $lost.hidden = !lost.length; $lost.innerHTML = lost.length ? '글이 바뀌어 자리를 잃은 표시: ' + lost.map((m) => `<b>${esc(m.t)}</b>${m.kind === 'fix' ? ` → ${esc(m.text)}` : m.kind === 'note' ? ` ${ic('note')}${esc(m.text)}` : ''}`).join(', ') : ''; }
   };
   const drawAll = () => textKeys(T, R.cells).forEach(drawView);
 
@@ -214,7 +215,7 @@ export function renderReport(u, $app, { topbar, footer, embedded = false, refere
   };
   const showTools = (sel) => {
     killTools(); $tools = document.createElement('div'); $tools.className = 'rp-tools no-print';
-    $tools.innerHTML = '<button data-k="hl">🖍 형광펜</button><button data-k="fix">✍ 고치기</button><button data-k="note">💬 말풍선</button><button data-k="del">🗑</button>';
+    $tools.innerHTML = `<button data-k="hl">${ic('marker')}형광펜</button><button data-k="fix">${ic('pencil')}고치기</button><button data-k="note">${ic('note')}말풍선</button><button data-k="del">${ic('trash')}</button>`;
     document.body.appendChild($tools);
     const place = () => { const w = $tools.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, sel.rect.left + scrollX)), y = sel.rect.top + scrollY - $tools.offsetHeight - 10; $tools.style.left = x + 'px'; $tools.style.top = Math.max(scrollY + 8, y) + 'px'; };
     place();

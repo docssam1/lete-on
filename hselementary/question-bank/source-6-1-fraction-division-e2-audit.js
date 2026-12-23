@@ -70,7 +70,7 @@ const independentAnswer = data => {
     if (!equal(a, rational(v[6], v[7])) || !equal(b, rational(v[8], v[9]))) throw new Error("옮긴 뒤 두 물통의 양을 독립 계산하지 못했습니다.");
     const finalA = add(subtract(a, forward), backward), finalB = subtract(add(b, forward), backward);
     if (!equal(finalA, finalB)) throw new Error("두 물통의 이동 후 양이 같지 않습니다.");
-    return `A=${mixed(a)}L, B=${mixed(b)}L`;
+    return `㈎=${mixed(a)}L, ㈏=${mixed(b)}L`;
   }
   if (data.kind === "two-people-sum-difference") return mixed(divide(subtract(rational(v[0], v[1]), rational(v[2], v[3])), rational(2)));
   if (data.kind === "two-products-total-milk") {
@@ -142,7 +142,7 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
         }
         if (variant === 2 && /\b[A-B]\b/.test(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)) throw new Error("가·나 대신 Latin 기호가 남아 있습니다.");
         if (variant === 8 && /\b[A-C]\b/.test(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)) throw new Error("가·나·다 대신 Latin 기호가 남아 있습니다.");
-        if (variant === 4 && (!generated.prompt.includes("A 물통") || !generated.answerVisual.includes("marker-end") || !generated.answerVisual.includes(" L"))) throw new Error("두 물통·이동 화살표·L 단위 그림이 없습니다.");
+        if (variant === 4 && (!generated.prompt.includes("㈎ 물통") || !generated.answerVisual.includes("marker-end") || !generated.answerVisual.includes(" L"))) throw new Error("두 물통·이동 화살표·L 단위 그림이 없습니다.");
         if (variant === 7 && (!generated.prompt.includes('data-base-segments="ㄴ-ㅁ;ㅁ-ㄷ"') || !generated.answerVisual.includes('data-target-segment="ㄹ-ㄷ"') || !generated.answerVisual.includes("source61-e2-target is-solved") || !["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ"].every(point => generated.prompt.includes(point) && generated.answerVisual.includes(point)))) throw new Error("겹친 두 삼각형의 공통 바닥·점·답 높이 강조가 없습니다.");
         pools.add(generated.verifiedPoolIndex);
         answers.add(generated.answer);

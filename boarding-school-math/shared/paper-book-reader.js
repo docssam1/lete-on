@@ -8,7 +8,7 @@
   const draftPrefix = "gfield-paper-book-tab:v1:";
   let selected = null, pdf = null, loadingTask = null, libraryPromise = null;
   let generation = 0, renderVersion = 0, renderTask = null, pageNumber = 1, opened = false, printing = false, printFrame = null;
-  let resizeTimer, printVersion = 0;
+  let resizeTimer, printVersion = 0, viewer = "";
   function say(id, text) { $(id).textContent = text; }
   function translated(text) { return window.GFIELDContentI18n ? window.GFIELDContentI18n.text(text) : text; }
   function draftKey() { return selected ? draftPrefix + [selected.grade, selected.programId, selected.year, selected.form].join(":") : ""; }
@@ -18,8 +18,10 @@
       return draft && draft.version === 1 && draft.answers && typeof draft.answers === "object" ? draft : null;
     } catch (_) { return null; }
   }
-  function saveDraft() {
+  let answerNumber = 1;
+  function saveDraft(event) {
     if (!selected) return;
+    if (event?.target?.dataset.field === "answer") answerNumber = Number(event.target.dataset.question);
     const answers = {};
     document.querySelectorAll('#paper-mark-list [data-field="answer"]').forEach(function (input) {
       if (/^(?:[A-E]|[0-9]{1,3})$/.test(input.value)) answers[input.dataset.question] = input.value;
@@ -27,13 +29,15 @@
     try {
       const keys = Object.keys(sessionStorage).filter(function (key) { return key.startsWith(draftPrefix); });
       if (keys.length >= 20 && !keys.includes(draftKey())) sessionStorage.removeItem(keys[0]);
-      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, answers: answers }));
+      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, answerNumber, opened: opened, viewer: viewer,
+        officialOpened: host.dataset.officialOpened === "true", answers: answers }));
       say("book-draft-status", "이 탭에 답안을 임시 저장했어요.");
     } catch (_) { say("book-draft-status", "임시 저장을 사용할 수 없어요. 이 화면을 닫기 전에 채점해 주세요."); }
   }
   function restoreAnswers() {
     const draft = readDraft();
     if (!draft || !selected) return;
+    if (Number.isInteger(draft.answerNumber)) answerNumber = draft.answerNumber;
     let count = 0;
     document.querySelectorAll('#paper-mark-list [data-field="answer"]').forEach(function (input) {
       const value = draft.answers[input.dataset.question];
@@ -41,12 +45,15 @@
       if (valid && !input.value) { input.value = value; count += 1; }
     });
     if (count) {
-      say("book-draft-status", "이 탭에 임시 저장한 답안을 불러왔어요. 채점하려면 정답표를 대조해 주세요.");
+      say("book-draft-status", "이 탭에 임시 저장한 답안을 불러왔어요. 답안을 확인한 뒤 ‘결과 보기’를 누르세요.");
       document.dispatchEvent(new Event("gfield:paper-answers-restored"));
     }
   }
   function parsePages(value, count) {
     if (!Number.isInteger(count) || count < 1 || typeof value !== "string" || !value.trim() || value.length > 300) return null;
+    value = value.replace(/[０-９]/g, function (digit) {
+      return String(digit.charCodeAt(0) - 0xFF10);
+    }).replace(/[，、]/g, ",").replace(/[–—−－‐‑]/g, "-");
     const pages = new Set();
     for (const token of value.split(",")) {
       const match = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(token);
@@ -58,13 +65,22 @@
     return Array.from(pages).sort(function (a, b) { return a - b; });
   }
   function resetFrame() { if (printFrame) { printFrame.remove(); printFrame = null; } }
+  function answerTarget() {
+    const list = $("paper-mark-list");
+    const row = list.querySelector('[data-field="answer"][data-question="' + answerNumber + '"]')?.closest(".paper-mark-row");
+    const selector = '.omr-answer-buttons button:not(:disabled), input[data-field="answer"]:not(:disabled)';
+    return row?.querySelector('.omr-answer-buttons [aria-pressed="true"]:not(:disabled)') || row?.querySelector(selector) || list.querySelector(selector);
+  }
   function mobilePane(pane, focus) {
     workspace.dataset.mobilePane = pane;
     $("book-tab-paper").setAttribute("aria-pressed", String(pane === "paper"));
     $("book-tab-answers").setAttribute("aria-pressed", String(pane === "answers"));
     if (focus) {
-      const target = pane === "answers" ? document.querySelector('#paper-mark-list .omr-answer-buttons button, #paper-mark-list input[data-field="answer"]') : $("book-viewport");
-      if (target) { target.focus(); target.scrollIntoView({ block: "nearest" }); }
+      const target = pane === "answers" ? answerTarget() : $("book-viewport");
+      if (target) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      }
     }
     if (pane === "paper" && pdf) queueMicrotask(renderPage);
   }
@@ -75,6 +91,12 @@
     $("book-detail-marks").setAttribute("aria-pressed", "false");
     $("book-answer-heading").hidden = false;
     document.querySelector(".book-mobile-tabs").hidden = false;
+  }
+  function showWorksheet() {
+    if (!selected || opened) return;
+    viewer = "worksheet";
+    enterReading();
+    restoreAnswers();
   }
   function setControls(ready) {
     $("book-tools").hidden = !ready;
@@ -96,11 +118,27 @@
     }).catch(function (error) { libraryPromise = null; throw error; });
     return libraryPromise;
   }
+  // Screen, print and worksheet use different coordinate spaces. Limit only
+  // backing pixels, including the decoded sheets retained by the print frame.
+  function amc8RasterScale(viewport, requested, pages = 1) {
+    const small = Math.min(window.innerWidth, window.innerHeight) < 650 ||
+      window.matchMedia("(pointer: coarse)").matches || navigator.deviceMemory <= 4;
+    const perPage = small ? 4500000 : 8000000;
+    const batch = small ? 28000000 : 54000000;
+    return Math.min(requested, 4096 / Math.max(viewport.width, viewport.height),
+      Math.sqrt(Math.min(perPage, batch / pages) / (viewport.width * viewport.height)));
+  }
+  function clearSheet() {
+    const canvas = $("book-sheet").querySelector("canvas");
+    if (canvas) canvas.width = canvas.height = 0;
+    $("book-sheet").replaceChildren();
+  }
   async function renderPage() {
     if (!pdf || !opened || $("book-viewport").clientWidth < 1) return;
     const version = ++renderVersion, sourceGeneration = generation, documentPdf = pdf;
     host.dataset.renderState = "loading";
-    $("book-sheet").replaceChildren();
+    clearSheet();
+    let canvas;
     if (renderTask) renderTask.cancel();
     try {
       const page = await documentPdf.getPage(pageNumber);
@@ -110,8 +148,11 @@
       const zoom = $("book-zoom").value;
       const scale = zoom === "fit" ? available / natural.width : Number(zoom) * 96 / 72;
       const viewport = page.getViewport({ scale: scale });
-      const outputScale = Math.min(window.devicePixelRatio || 1, 2, 3600 / viewport.width);
-      const canvas = document.createElement("canvas");
+      const ratio = window.devicePixelRatio || 1;
+      const outputScale = selected.programId === "amc8"
+        ? amc8RasterScale(viewport, Math.min(4, Math.max(2, ratio)))
+        : Math.min(ratio, 2, 3600 / viewport.width);
+      canvas = document.createElement("canvas");
       canvas.width = Math.ceil(viewport.width * outputScale); canvas.height = Math.ceil(viewport.height * outputScale);
       canvas.style.width = viewport.width + "px"; canvas.style.height = viewport.height + "px";
       canvas.setAttribute("aria-hidden", "true");
@@ -127,17 +168,20 @@
       $("book-sheet").dataset.page = String(pageNumber);
       $("book-viewport").scrollTop = 0;
       host.dataset.renderState = "ready";
-      say("book-status", "원본 언어와 쪽 구성 그대로 보여 줍니다.");
+      say("book-status", "");
       $("book-render-error").hidden = true;
       setControls(true);
     } catch (error) {
       if (version !== renderVersion || sourceGeneration !== generation || error.name === "RenderingCancelledException") return;
       say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-render-error").hidden = false; $("book-retry").hidden = false;
+    } finally {
+      if (canvas && !canvas.isConnected) canvas.width = canvas.height = 0;
     }
   }
   async function openBook() {
     if (!selected || loadingTask || pdf) return;
+    viewer = "inline";
     enterReading(); restoreAnswers();
     const currentGeneration = generation;
     host.dataset.renderState = "loading";
@@ -169,6 +213,15 @@
       if (currentGeneration === generation) { loadingTask = null; $("book-open").disabled = false; }
     }
   }
+  function useOfficialBooklet() {
+    if (!selected?.booklet) return;
+    if (!opened) { enterReading(); restoreAnswers(); }
+    viewer = "official";
+    host.dataset.officialOpened = "true";
+    if (!pdf && !loadingTask) say("book-status", "새 탭에서 시험지를 보고 이곳에 답을 입력하세요.");
+    mobilePane("answers");
+    saveDraft();
+  }
   async function sourceForEditing() {
     if (!selected) throw new Error("no-paper");
     const identity = selected;
@@ -192,20 +245,33 @@
     if (pdf) pdf.loadingTask.destroy().catch(function () {}); pdf = null;
     resetFrame(); if ($("book-print-dialog").open) $("book-print-dialog").close();
     printing = false; $("book-print-confirm").disabled = false;
-    opened = false; pageNumber = 1;
+    opened = false; pageNumber = 1; answerNumber = 1; viewer = "";
+    delete host.dataset.officialOpened;
     workspace.classList.remove("is-book-open"); workspace.dataset.markDetail = "false";
     $("book-answer-heading").hidden = true; document.querySelector(".book-mobile-tabs").hidden = true;
-    $("book-sheet").replaceChildren(); $("book-zoom").value = "fit";
+    clearSheet(); $("book-zoom").value = "fit";
     $("book-open").disabled = false; $("book-retry").hidden = true; $("book-render-error").hidden = true;
     say("book-draft-status", ""); say("book-print-error", ""); say("book-print-status", "");
     host.hidden = !valid; workspace.classList.toggle("has-paper-book", Boolean(valid));
-    selected = valid ? Object.assign({}, config, { key: key, language: language, url: version && version.url || library.printRoute(config.programId, config.year, config.form) }) : null;
+    const booklet = valid && language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null;
+    selected = valid ? Object.assign({}, config, {
+      key: key,
+      language: language,
+      url: version && version.url || library.printRoute(config.programId, config.year, config.form),
+      booklet: booklet?.problems ? booklet : null
+    }) : null;
+    host.toggleAttribute("data-official-booklet", Boolean(selected?.booklet));
+    const officialLink = $("book-official");
+    officialLink.hidden = !selected?.booklet;
+    officialLink.removeAttribute("href");
+    if (selected?.booklet) officialLink.href = selected.booklet.problems;
     setControls(false); mobilePane("paper");
     if (!selected) return;
     say("book-identity", config.title); say("book-print-identity", config.title);
     $("book-source").href = selected.url;
     host.dataset.renderState = "closed";
-    say("book-status", "시험지를 펼치면 이곳에서 읽을 수 있어요.");
+    say("book-open", selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
+    say("book-status", selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
   }
   function setGradeContext(grade) {
     if (!selected || !Number.isInteger(grade) || grade < 3 || grade > 12) return;
@@ -223,7 +289,14 @@
   function marksReady() {
     if (!selected) return;
     const draft = readDraft();
-    if (draft) { restoreAnswers(); if (!opened && draft.opened !== false) openBook(); }
+    if (!draft) return;
+    restoreAnswers();
+    if (selected.booklet && draft.officialOpened === true) host.dataset.officialOpened = "true";
+    if (!opened && draft.opened !== false) {
+      if (draft.viewer === "worksheet") showWorksheet();
+      else if (draft.viewer === "official" && selected.booklet) useOfficialBooklet();
+      else openBook();
+    }
   }
   function goTo(number) {
     if (!pdf || !Number.isInteger(number) || number < 1 || number > pdf.numPages) { $("book-page").value = String(pageNumber); return; }
@@ -278,13 +351,22 @@
       for (const number of pages) {
         if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
         const page = await printDocument.getPage(number);
-        const viewport = page.getViewport({ scale: 2.5 });
-        const canvas = document.createElement("canvas"); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
         if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
+        const scale = selected.programId === "amc8"
+          ? amc8RasterScale(page.getViewport({ scale: 1 }), !permissions || permissions.includes(2048) ? 4 : 2.5, pages.length)
+          : 2.5;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas"); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        const img = doc.createElement("img"); img.alt = selected.title + " " + number;
+        try {
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+          if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
+          img.src = canvas.toDataURL("image/png");
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
         const sheet = doc.createElement("section"); sheet.className = "sheet"; sheet.dataset.page = String(number);
-        const img = doc.createElement("img"); img.alt = selected.title + " " + number; img.src = canvas.toDataURL("image/png");
-        sheet.append(img); doc.body.append(sheet); await img.decode(); canvas.width = 0; canvas.height = 0;
+        sheet.append(img); doc.body.append(sheet); await img.decode();
       }
       if (currentGeneration !== generation || currentPrint !== printVersion || !frame.isConnected) return;
       frame.dataset.pages = pages.join(","); frame.dataset.paper = selected.key;
@@ -298,6 +380,8 @@
     }
   }
   $("book-open").addEventListener("click", openBook);
+  $("book-official").addEventListener("click", useOfficialBooklet);
+  $("archive-print-link").addEventListener("click", useOfficialBooklet);
   $("book-retry").addEventListener("click", function () { if (pdf) renderPage(); else openBook(); });
   $("book-prev").addEventListener("click", function () { goTo(pageNumber - 1); });
   $("book-next").addEventListener("click", function () { goTo(pageNumber + 1); });
@@ -314,7 +398,7 @@
   });
   $("paper-mark-list").addEventListener("change", saveDraft);
   $("paper-mark-list").addEventListener("input", saveDraft);
-  $("clear-marks").addEventListener("click", function () { try { sessionStorage.removeItem(draftKey()); } catch (_) {} say("book-draft-status", "임시 답안을 지웠어요."); });
+  $("clear-marks").addEventListener("click", function () { answerNumber = 1; try { sessionStorage.removeItem(draftKey()); } catch (_) {} say("book-draft-status", "임시 답안을 지웠어요."); });
   $("book-print").addEventListener("click", function () { say("book-print-error", ""); say("book-print-status", ""); $("book-print-dialog").showModal(); });
   $("book-print-scope").addEventListener("change", function () { $("book-print-pages-field").hidden = $("book-print-scope").value !== "range"; });
   function cancelPrint() { if (printing) { printVersion += 1; printing = false; $("book-print-confirm").disabled = false; resetFrame(); say("book-print-status", ""); } }
@@ -322,6 +406,15 @@
   $("book-print-cancel").addEventListener("click", function () { cancelPrint(); $("book-print-dialog").close(); });
   $("book-print-form").addEventListener("submit", printPages);
   document.addEventListener("gfield:paper-marks-ready", marksReady);
-  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (pdf && $("book-zoom").value === "fit") renderPage(); }, 150); });
-  window.GFIELDPaperBookReader = Object.freeze({ refreshView: function () { if (pdf) renderPage(); }, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
+  let layoutWidth = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (layoutWidth !== window.innerWidth && opened && workspace.dataset.mobilePane === "answers" &&
+        $("paper-mark-list").contains(document.activeElement)) {
+      document.activeElement.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    layoutWidth = window.innerWidth;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (pdf && $("book-zoom").value === "fit") renderPage(); }, 150);
+  });
+  window.GFIELDPaperBookReader = Object.freeze({ amc8RasterScale, refreshView: function () { if (pdf) renderPage(); }, showWorksheet, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
 })();

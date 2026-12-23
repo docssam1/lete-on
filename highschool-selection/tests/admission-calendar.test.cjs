@@ -74,6 +74,46 @@ test('reviewed winter cohorts keep regular exams, starts and rolling placement d
   assert(!urgent.some(item => item.eventDate === '2026-12-10' || item.eventDate === '2027-01-04'));
 });
 
+test('empty curated grades do not erase grades from a live official notice', () => {
+  const sourceConfig = global.HIGHSELECT_ADMISSION_CALENDAR;
+  const config = structuredClone(sourceConfig);
+  const rowConfig = config.rows['WM:middle21-basic'];
+  // Reproduce the review finding: a curated date shares the live notice URL,
+  // but its grades array is an empty “unknown” placeholder.
+  const curated = rowConfig.events.find(event => event.date === '2026-12-23');
+  assert(curated, 'the December 23 Won Math event should remain configured');
+  curated.grades = [];
+  const notice = {
+    id: 'won-december-live', academy: 'WM', branch: '대치', category: 'test',
+    courseId: 'middle21-basic', title: '중2-1 기본반 입학테스트',
+    url: rowConfig.url, eventDate: '2026-12-23', publishedAt: '2026-12-07', grades: ['초5']
+  };
+  const groups = calendar.makeRows(global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs, config, {items:[notice]});
+  const won = groups.find(group => group.code === 'WM').rows.find(row => row.id === 'middle21-basic');
+  const event = calendar.monthCell(won, dates.monthAt('2026-12-04', 0)).records[0];
+  assert.deepEqual(event.grades, ['초5']);
+  assert.equal(event.detail, curated.detail, 'retain the verified curated event details');
+
+  const upcoming = calendar.upcomingFromCalendar(groups, '2026-12-04', {items:[notice]}, config);
+  const card = upcoming.find(item => item.academy === 'WM' && item.eventDate === '2026-12-23');
+  assert.deepEqual(card.grades, ['초5'], 'the D-day card input must retain the live applicant grade');
+
+  const secondNotice = {...notice, id:'won-december-live-second', grades:['초4'], publishedAt:undefined};
+  const grouped = calendar.makeRows(global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs, config,
+    {items:[notice, secondNotice]}).find(group => group.code === 'WM').rows
+    .find(row => row.id === 'middle21-basic');
+  const combined = calendar.monthCell(grouped, dates.monthAt('2026-12-04', 0)).records[0];
+  assert.deepEqual(combined.grades, ['초4','초5'], 'same-date live notices contribute all applicant grades');
+  assert.equal(combined.publishedAt, notice.publishedAt);
+
+  // The real reviewed configuration already has all three grades; this is a
+  // latent merge failure, not a currently missing grade in the December 23 row.
+  const realWon = calendar.makeRows(global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs, sourceConfig, {})
+    .find(group => group.code === 'WM').rows.find(row => row.id === 'middle21-basic');
+  assert.deepEqual(calendar.monthCell(realWon, dates.monthAt('2026-12-04', 0)).records[0].grades,
+    ['초3','초4','초5']);
+});
+
 test('DK and the Deep Thinking elementary guide are discoverable without becoming mock courses', () => {
   const config = global.HIGHSELECT_ADMISSION_CALENDAR;
   const programs = global.HIGHSELECT_PROMO_PROGRAMS;

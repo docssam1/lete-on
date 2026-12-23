@@ -60,10 +60,11 @@
           label(x+(c+w/2)*u,y+(r+h/2)*u+5,i+1,C.ink,21),'opacity="'+(step===1?part(t,i*.16,i*.16+.32):1)+'"');
       }).join(''));
     }
-    if(step===2)scene+=mark('domino-lower-bound',label(375,121,words(locale,'세 번이면 많아야 세 배치 확인','Three guesses can rule out only three','猜三次最多排除三种摆法'),C.muted,15)+
+    if(step===2)scene+=mark('domino-lower-bound',label(366,109,words(locale,'세 번 물어보면','Three guesses','猜三次'),C.muted,16)+
+      label(366,135,words(locale,'최대 세 배치 제외','Rule out at most three','最多排除三种摆法'),C.muted,16)+
       label(376,165,'3 < 4',C.teal,24));
-    if(step>=3)scene+=mark('four-side-cells',label(372,129,words(locale,'이웃한 두 칸의 색이 달라','Adjacent cells have different colours','相邻两格颜色不同'),C.muted,16)+
-      label(372,178,words(locale,'변의 가운데 칸 네 곳','Four side-middle cells','四个边中格'),C.teal,19));
+    if(step>=3)scene+=mark('four-side-cells',label(372,129,words(locale,'이웃한 두 칸의 색이 달라','Adjacent cells differ in colour','相邻两格颜色不同'),C.muted,16)+
+      label(372,178,words(locale,'변의 가운데 칸 네 곳','Four edge centres','四个边中格'),C.teal,19));
     if(step===4)scene+=mark('domino-guarantee',label(371,225,words(locale,'최소 네 번','Four turns','最少四次'),C.teal,24));
     return scene;
   }
@@ -235,7 +236,7 @@
     const hull=[[0,0],[2,0],[2,1],[-1,5],[-3,5],[-3,4]];
     let scene=segment(at([-3.7,0]),at([2.65,0]),C.line,1.3)+segment(at([0,-.7]),at([0,5.7]),C.line,1.3);
     if(step>=2)scene+=mark('sweep-hexagon',polygon(hull.map(at),C.teal,'#e0eee8',2.25));
-    scene+=polygon(start.map(at),C.blue,'#e5eef8',1.8);
+    scene+=mark('sweep-starting-rectangle',polygon(start.map(at),C.blue,'#e5eef8',1.8));
     if(step>=2){
       const w=step===2?part(t,.05,.89):1;
       const moved=start.map(p=>at(translate(p,w)));
@@ -293,8 +294,234 @@
     'Follow the crease as each vertex is folded to the centre.',
     '观察每个顶点向中心折叠时形成的折痕。'];
 
+  function shareJuice(step,t,locale){
+    const full=[6,6,6,2],even=[5,5,5,5];
+    let scene='';
+    for(const [i,amount] of (step===1?full:even).entries()){
+      const x=44+104*i, h=88*amount/6;
+      scene+=rect(x,67,65,92,{rx:5,fill:'#f4f9fc',stroke:C.blue})+
+        rect(x+2,155-h,61,h,{rx:4,fill:'#e5b36f'})+
+        (step===1&&i<3?label(x+32,184,'1',C.blue,22):frac(x+32,178,step===1?'1':'5',step===1?'3':'6',{color:C.blue,size:17}));
+    }
+    if(step===1)scene+=mark('juice-divide-four',label(129,235,'(3 +',C.ink,21)+frac(174,229,'1','3',{color:C.blue,size:18})+
+      label(226,235,') ÷ 4 =',C.ink,21)+frac(301,229,'5','6',{color:C.teal,size:22}));
+    if(step===2)scene+=mark('juice-one-sixth',
+      [44,148,252].map(x=>rect(x+2,68,61,14,{rx:3,fill:'#f3dcc0',stroke:C.gold})).join('')+
+      label(149,244,'1 −',C.ink,24)+frac(193,238,'5','6',{color:C.blue,size:20})+
+      label(230,244,'=',C.ink,21)+frac(271,238,'1','6',{color:C.teal,size:23}));
+    return scene;
+  }
+  shareJuice.prompt=['네 잔의 양을 같게 만든 뒤 가득 찬 잔에서 덜어낼 양을 구하자.',
+    'Make the four shares equal, then find how much a full glass gives up.',
+    '把四杯分得一样多，再求每杯满杯要倒出多少。'];
+
+  function discountThenTax(step,t,locale){
+    const stages=[
+      [78,'x',words(locale,'원래 가격','Original price','原价'),C.blue],
+      [235,'0.8x',words(locale,'할인 후','After discount','折扣后'),C.blue],
+      [401,'0.86x',words(locale,'세금 포함','With tax','含税'),C.teal]
+    ];
+    let scene=mark('price-discount-then-tax',stages.map(([x,value,title,color])=>
+      rect(x-68,85,136,66,{rx:7,fill:'#edf4f8'})+label(x,109,title,C.muted,14)+label(x,138,value,color,23)).join('')+
+      label(157,68,'× 0.8',C.blue,16)+label(321,68,'× 1.075',C.teal,16));
+    if(step===2)scene+=mark('price-maximum-budget',label(165,219,'0.86x ≤ 43',C.blue,25)+
+      label(274,219,'→',C.muted,22)+write(362,221,['x ≤ 50'],t,{size:25}));
+    return scene;
+  }
+  discountThenTax.prompt=['할인한 가격에 세금을 더해 예산 안에서 살 수 있는 가격을 구하자.',
+    'Apply the tax to the discounted price and compare the result with the budget.',
+    '在折后价上加税，再与预算比较。'];
+
+  function circleAreaRatio(step,t,locale){
+    let scene='';
+    for(const [x,length,adjacent,opposite] of [[99,5,4,3],[322,13,12,5]]){
+      const r=7*length,o=[x,139],a=[x-r,139],b=[x+r,139],
+        p=[a[0]+14*adjacent**2/length,a[1]-14*adjacent*opposite/length];
+      scene+=dot(...o,r,{fill:'#edf5fa',stroke:C.line,width:1.5})+
+        polygon([a,b,p],C.blue,'#e4f1f6',1.7)+segment(a,b,C.teal,3)+
+        label((a[0]+p[0])/2,(a[1]+p[1])/2-7,String(adjacent),C.blue,15)+
+        label((b[0]+p[0])/2+9,(b[1]+p[1])/2-4,String(opposite),C.blue,15)+
+        label(x,159,String(length),C.teal,18);
+    }
+    scene=mark('circle-compare-diameters',scene);
+    if(step===2)scene+=mark('circle-square-scale',frac(154,259,'5²','13²',{color:C.blue,size:19})+
+      label(213,264,'=',C.muted,22)+frac(285,259,'25','169',{color:C.teal,size:22}));
+    return scene;
+  }
+  circleAreaRatio.prompt=['원의 지름을 찾은 다음 지름의 제곱으로 넓이를 비교하자.',
+    'Identify the two diameters, then compare the squares of their lengths.',
+    '先找出两个圆的直径，再比较直径的平方。'];
+
+  function paintedStrip(step,t,locale){
+    let scene=mark('strip-common-length-unit',
+      rect(54,100,372,57,{fill:'#e5f1ef',stroke:C.teal,rx:3})+
+      label(240,78,'25 m = 2500 cm',C.blue,20)+label(240,134,'6.5 mm = 0.65 cm',C.teal,20));
+    if(step===2)scene+=mark('strip-area',write(240,220,['2500 × 0.65 = 1625 cm²'],t,{size:24}));
+    return scene;
+  }
+  paintedStrip.prompt=['길이와 너비의 단위를 센티미터로 맞추고 넓이를 구하자.',
+    'Convert the length and width to centimetres before finding the area.',
+    '把长和宽都换算成厘米，再求面积。'];
+
+  function changeSum(step,t,locale){
+    let scene=mark('entries-tripled-sum',label(240,62,words(locale,'원래 합 S','Original sum S','原来的总和 S'),C.muted,19)+
+      rect(72,101,165,44,{rx:6,fill:'#e4effa'})+label(153,130,'3S = 45',C.blue,23)+
+      label(341,130,'S = 15',C.teal,23));
+    if(step===2)scene+=mark('entries-added-sum',label(151,193,'15 + 3n = 45',C.blue,22)+
+      label(360,193,'n = 10',C.teal,24)+write(240,253,['45 − 15 = 30'],t,{size:20}));
+    return scene;
+  }
+  changeSum.prompt=['각 수를 세 배 했을 때와 각 수에 3을 더했을 때의 합을 비교하자.',
+    'Compare tripling every entry with adding 3 to every entry.',
+    '比较每项乘3与每项加3时总和的变化。'];
+
+  function recurrenceParity(step,t,locale){
+    const odd=words(locale,'홀','Odd','奇'),even=words(locale,'짝','Even','偶');
+    let scene='';
+    for(const [i,value] of [1,3,4,7,11,18,29].slice(0,step===1?5:7).entries()){
+      const x=20+i*65, isOdd=value%2, color=isOdd?C.blue:C.teal;
+      scene+=rect(x,95,57,60,{rx:6,fill:isOdd?'#e7eff8':'#e2f0eb'})+
+        label(x+28,121,String(value),color,20)+label(x+28,144,isOdd?odd:even,color,15);
+    }
+    scene=mark('recurrence-add-parities',scene);
+    if(step>=2)scene+=mark('recurrence-three-term-cycle',segment([20,176],[207,176],C.blue,2)+segment([215,176],[402,176],C.blue,2)+
+      label(240,211,odd+' → '+odd+' → '+even,C.teal,20));
+    if(step===3)scene+=mark('recurrence-even-total',write(240,264,['2023 = 3 × 674 + 1'],t,{size:23}));
+    return scene;
+  }
+  recurrenceParity.prompt=['앞의 두 항이 홀수인지 짝수인지 보고 반복되는 순서를 찾아보자.',
+    'Track the last two parities to find the repeating pattern.',
+    '观察前两项的奇偶性，找出循环规律。'];
+
+  function unitsPowerCycles(step,t,locale){
+    const list=(digit,values,i,y)=>label(58,y,digit,C.ink,21)+values.map((value,j)=>
+      rect(100+j*86,y-25,61,43,{rx:6,fill:i===j?'#dceee9':'#edf3f8'})+
+      label(131+j*86,y,String(value),i===j?C.teal:C.blue,23)).join('');
+    let scene=mark('units-cycle-two',list('2ⁿ',[2,4,8,6],2,101)+label(240,135,'2023 = 4 × 505 + 3',C.muted,17));
+    if(step>=2)scene+=mark('units-cycle-three',list('3ⁿ',[3,9,7,1],1,181)+label(240,215,'2022 = 4 × 505 + 2',C.muted,17));
+    if(step===3)scene+=mark('units-add-cycles',write(240,266,['8 + 9 = 17'],t,{size:23}));
+    return scene;
+  }
+  unitsPowerCycles.prompt=['거듭제곱의 일의 자리에서 반복되는 숫자를 찾아보자.',
+    'Find the repeating units digits for the two powers.',
+    '找出两种幂的个位数字循环。'];
+
+  function neighbouringSquares(step,t,locale){
+    let scene=mark('square-expand-border',
+      rect(64,64,133,133,{fill:'#f1e3cf',stroke:C.gold})+
+      rect(64,64,107,107,{fill:'#e3eff8',stroke:C.blue})+
+      label(115,124,'n²',C.blue,27)+label(184,122,'n',C.gold,18)+
+      label(115,188,'n',C.gold,18)+label(184,188,'1',C.gold,17)+
+      label(340,117,'(n + 1)² − n²',C.blue,24)+label(340,156,'= 2n + 1',C.teal,23));
+    if(step===2)scene+=mark('square-count-allowable-roots',label(240,234,'1 ≤ n ≤ 1011',C.teal,25)+
+      label(240,268,words(locale,'이웃한 제곱수 1011쌍','1011 pairs of consecutive squares','1011 对连续平方数'),C.muted,18));
+    return scene;
+  }
+  neighbouringSquares.prompt=['한 변을 한 칸 늘려 붙는 부분의 넓이로 이웃한 제곱수의 차를 보자.',
+    'Use the added border to see the difference between consecutive squares.',
+    '看正方形加上一圈后的面积，求相邻平方数之差。'];
+
+  function billCollections(step,t,locale){
+    let scene=mark('bills-count-parity',label(240,57,'20a + 50b + 100c = 800',C.ink,23)+
+      label(240,93,'2a + 5b + 10c = 80',C.blue,22)+
+      label(240,124,words(locale,'b는 짝수','b is even','b 是偶数'),C.muted,18));
+    if(step>=2)scene+=mark('bills-sum-range',label(125,169,'b = 2k',C.blue,21)+
+      label(319,169,'a = 40 − 5(k + c)',C.teal,21)+label(240,204,'2 ≤ k + c ≤ 7',C.teal,20));
+    if(step===3)scene+=mark('bills-count-pairs',write(240,267,['1 + 2 + 3 + 4 + 5 + 6 = 21'],t,{size:22}));
+    return scene;
+  }
+  billCollections.prompt=['50달러 지폐가 몇 장인지에 주목해 가능한 장수 조합을 세어 보자.',
+    'Use the number of $50 notes to organise the possible combinations.',
+    '从50元纸币的张数入手，整理所有可能的组合。'];
+
+  function integerEquationPairs(step,t,locale){
+    let scene=mark('integer-pairs-zero-case',label(240,47,'m² + mn + n² = m²n²',C.muted,18)+
+      label(240,77,words(locale,'m = 0 또는 n = 0','m = 0 or n = 0','m = 0 或 n = 0')+'  ⇒  (0, 0)',C.blue,21));
+    if(step>=2)scene+=mark('integer-pairs-reciprocals',frac(94,135,'1','m²',{color:C.blue,size:20})+
+      label(146,139,'+',C.muted)+frac(195,135,'1','mn',{color:C.blue,size:20})+label(245,139,'+',C.muted)+
+      frac(291,135,'1','n²',{color:C.blue,size:20})+label(368,139,'= 1',C.ink,20)+
+      label(240,187,'|m|, |n| ≥ 2  ⇒  ¼ + ¼ + ¼ < 1',C.gold,20));
+    if(step===3)scene+=mark('integer-pairs-two-nonzero',label(240,224,'m² = 1  ⇒  mn = −1',C.blue,20)+
+      write(240,270,['(0, 0), (1, −1), (−1, 1)'],t,{size:22}));
+    return scene;
+  }
+  integerEquationPairs.prompt=['0이 들어가는 경우를 먼저 확인하고, 나머지는 역수를 써서 크기를 비교하자.',
+    'Check the zero case first, then use reciprocals to bound the remaining choices.',
+    '先检查有0的情况，再用倒数限制其余取值。'];
+
+  function factorialPrimeParity(step,t,locale){
+    let scene=mark('factorials-count-copies',label(240,61,'1! × 2! × … × 16!',C.ink,23)+
+      label(240,104,words(locale,'인수 k는 17 − k번 나와요.','Factor k occurs 17 − k times.','因数 k 出现 17 − k 次。'),C.blue,20));
+    if(step>=2)scene+=mark('factorials-keep-even-integers',rect(55,132,370,45,{rx:7,fill:'#e8f3f2'})+
+      label(240,161,'2 × 4 × … × 16 = 2⁸ × 8!',C.teal,21));
+    if(step===3)scene+=mark('factorials-fix-odd-powers',label(240,208,'2¹⁵ × 3² × 5 × 7',C.blue,21)+
+      write(240,264,['2 × 5 × 7 = 70'],t,{size:25}));
+    return scene;
+  }
+  factorialPrimeParity.prompt=['각 인수가 몇 번 곱해졌는지 세고, 짝수 번씩 묶어 보자.',
+    'Count how often each factor occurs and remove matching pairs.',
+    '先数每个因数出现多少次，再去掉成对的因数。'];
+
+  function descendingDigits(step,t,locale){
+    let scene=mark('digits-reversal-pairs',label(240,55,words(locale,'0이 없으면 뒤집어 짝을 지을 수 있어요.','With no zero, reversal pairs the two types.','不含0时，反转可把两类整数一一配对。'),C.muted,19)+
+      label(129,111,'9  7  3',C.blue,25)+label(241,111,'↔',C.muted,24)+label(352,111,'3  7  9',C.blue,25));
+    if(step>=2)scene+=mark('digits-append-zero',rect(85,146,306,45,{rx:7,fill:'#e4f0e9'})+
+      label(189,175,'9  7  3',C.ink,24)+label(270,175,'0',C.teal,25)+
+      label(240,218,words(locale,'1부터 9까지에서 하나 이상 선택','Choose at least one digit from 1 to 9','从1到9中至少选一个数字'),C.muted,17));
+    if(step===3)scene+=mark('digits-count-nonempty-subsets',write(240,269,['2⁹ − 1 = 511'],t,{size:24}));
+    return scene;
+  }
+  descendingDigits.prompt=['숫자를 뒤집어 짝을 지은 뒤, 끝자리가 0인 수만 따로 세어 보자.',
+    'Pair numbers by reversing their digits, then count those ending in zero.',
+    '反转数字配对，再数出末位为0的整数。'];
+
+  function coprimeModuli(step,t,locale){
+    let scene=mark('coprime-first-modulus',label(240,46,'c = 15a + 14b',C.ink,24)+
+      rect(62,71,356,50,{rx:7,fill:'#e4effa'})+label(240,104,'c ≡ a (mod 14)',C.blue,23));
+    if(step>=2)scene+=mark('coprime-second-modulus',rect(62,133,356,50,{rx:7,fill:'#e0f0ea'})+
+      label(240,166,'c ≡ −b (mod 15)',C.teal,23));
+    if(step===3)scene+=mark('coprime-counterexample',label(131,224,'(a, b, c) = (1, 3, 57)',C.gold,18)+
+      label(353,224,'gcd(57, 210) = 3',C.gold,18)+label(240,274,'Ⅱ, Ⅲ',C.teal,25));
+    return scene;
+  }
+  coprimeModuli.prompt=['210을 14와 15로 나누어 각각과 서로소가 되는 조건을 확인하자.',
+    'Use the factors 14 and 15 to check when the expression is coprime to 210.',
+    '把210分成14与15两个因数，分别检查互质的条件。'];
+
+  function floorEquation(step,t,locale){
+    let scene=mark('floor-rule-interval',label(240,44,'k = ⌊x⌋,  k ≤ x < k + 1',C.blue,23)+
+      label(202,102,'x =',C.muted,20)+frac(271,96,'k² + 2','3',{color:C.teal,size:22}));
+    if(step>=2)scene+=mark('floor-lower-factor',label(240,146,'(k − 1)(k − 2) ≥ 0',C.blue,21));
+    if(step>=3)scene+=mark('floor-upper-factor',label(240,186,'k(k − 3) ≤ 0  ⇒  k = 0, 1, 2, 3',C.teal,20));
+    if(step===4)scene+=mark('floor-four-solutions',frac(126,242,'2','3',{color:C.teal,size:19})+
+      label(200,247,'1',C.blue,22)+label(274,247,'2',C.blue,22)+frac(351,242,'11','3',{color:C.teal,size:19}));
+    return scene;
+  }
+  floorEquation.prompt=['바닥 함수의 값을 정수 k로 두고 x가 놓이는 구간을 비교하자.',
+    'Set the floor to an integer k and compare the bounds on x.',
+    '把向下取整的结果记作整数 k，再比较 x 的上下界。'];
+
+  function arithmeticSequenceSum(step,t,locale){
+    let scene=mark('sequence-sum-two-options',label(240,49,words(locale,'S = 221 또는 223','S = 221 or 223','S = 221 或 223'),C.blue,23)+
+      label(240,89,'2S = n[2a + (n − 1)d]',C.ink,21));
+    if(step>=2)scene+=mark('sequence-sum-term-bound',
+      label(133,131,'1 + 3 + … + (2n − 1) = n²',C.blue,16)+label(338,131,'n² ≤ S < 225',C.teal,21)+
+      label(240,165,'3 ≤ n ≤ 14',C.teal,22));
+    if(step>=3)scene+=mark('sequence-sum-divisors',label(153,207,'221 = 13 × 17',C.blue,19)+
+      label(336,207,'n = 13',C.teal,22));
+    if(step===4)scene+=mark('sequence-sum-parameters',label(152,252,'a + 6d = 17',C.blue,20)+
+      write(341,256,['5 + 2 + 13 = 20'],t,{size:20}));
+    return scene;
+  }
+  arithmeticSequenceSum.prompt=['합이 될 수 있는 값을 두 가지로 나누고 항의 개수를 정해 보자.',
+    'Use the two possible sums to find the number of terms.',
+    '利用两个可能的和确定项数。'];
+
   window.GFIELDProcessAMC10B2023=Object.freeze({
-    7:squareRotation,10:dominoSearch,12:polynomialSigns,13:absoluteDiamonds,17:boxDiagonal,
-    19:frogStrip,20:sphereArcs,21:oddBins,24:sweptRectangle,25:foldedPentagon
+    1:shareJuice,2:discountThenTax,3:circleAreaRatio,4:paintedStrip,5:changeSum,6:recurrenceParity,
+    7:squareRotation,8:unitsPowerCycles,9:neighbouringSquares,10:dominoSearch,11:billCollections,
+    12:polynomialSigns,13:absoluteDiamonds,14:integerEquationPairs,15:factorialPrimeParity,
+    16:descendingDigits,17:boxDiagonal,18:coprimeModuli,19:frogStrip,20:sphereArcs,21:oddBins,
+    22:floorEquation,23:arithmeticSequenceSum,24:sweptRectangle,25:foldedPentagon
   });
 })();

@@ -67,8 +67,8 @@ function staticPreflight() {
     if (!fs.existsSync(path.join(questionBankDir, file.slice(2)))) fail(`${file} 파일이 없습니다.`);
   }
   const appText = fs.readFileSync(path.join(questionBankDir, "app.js"), "utf8");
-  if (!appText.includes("typePoolIndices.has(candidate.verifiedPoolIndex)")) fail("app.js에 유형별 fixed-pool variant 선택이 없습니다.");
-  if (!appText.includes("fallbackVariant")) fail("app.js에 fixed-pool fallback variant가 없습니다.");
+  if (!appText.includes("typePoolIndices.has(generated.verifiedPoolIndex)")) fail("app.js에 유형별 fixed-pool 중복 방지가 없습니다.");
+  if (!appText.includes("generated.verifiedVariantCount")) fail("app.js에 고정 문항 수 검증이 없습니다.");
 }
 
 function attachRuntimeListeners(page, label) {
@@ -104,6 +104,7 @@ function validateWorksheet(state, label) {
   if (grouped.size !== 3 || [...grouped.values()].some(pools => pools.length !== 3 || new Set(pools).size !== 3 || [...new Set(pools)].sort((a, b) => a - b).join(",") !== "0,1,2")) {
     fail(`${label}: 유형별 고정풀 3개가 고유하지 않습니다: ${JSON.stringify([...grouped])}`);
   }
+  if (!state.notice.includes("유사문제가 부족해") || !state.notice.includes("441개 부족")) fail(`${label}: 부족한 유사문제 안내가 없습니다 (${state.notice}).`);
   if (state.overflow || state.broken) fail(`${label}: 화면에 가로 넘침 또는 깨진 값이 있습니다.`);
 }
 
@@ -121,7 +122,8 @@ async function readWorksheet(page) {
       typeCount: Number.parseInt(document.querySelector("#selectedTypeCount")?.textContent || "0", 10),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       broken: /undefined|null|NaN|Infinity|SyntaxError/.test(document.body.innerText),
-      meta: compact(document.querySelector("#worksheetMeta")?.textContent)
+      meta: compact(document.querySelector("#worksheetMeta")?.textContent),
+      notice: compact(document.querySelector("#worksheetCompositionNotice")?.textContent)
     };
   });
 }
@@ -133,10 +135,10 @@ async function inspectViewport(browser, baseUrl, viewport, label) {
   attachRuntimeListeners(page, label);
   try {
     await selectTargetTypes(page);
-    await page.locator("#questionCountInput").fill("40");
-    const cap = await page.evaluate(() => ({ requested: document.querySelector("#questionCountInput")?.value, planned: document.querySelector("#selectedQuestionCount")?.textContent }));
-    if (cap.requested !== "40" || cap.planned !== "9") fail(`${label}: fixed-pool 용량 초과 cap이 9문항이 아닙니다 (${JSON.stringify(cap)}).`);
-    await page.locator("#questionCountInput").fill("9");
+    await page.locator("#compositionOriginalCount").selectOption("0");
+    await page.locator("#compositionSimilarCount").selectOption("150");
+    const cap = await page.evaluate(() => ({ requested: document.querySelector("#compositionSimilarCount")?.value, planned: document.querySelector("#selectedQuestionCount")?.textContent }));
+    if (cap.requested !== "150" || cap.planned !== "9") fail(`${label}: fixed-pool 용량 초과 cap이 9문항이 아닙니다 (${JSON.stringify(cap)}).`);
     await page.locator("#generateButton").click();
     await page.locator("#worksheet:not([hidden])").waitFor({ state: "visible", timeout: 20000 });
     const first = await readWorksheet(page);

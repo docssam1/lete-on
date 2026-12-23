@@ -10,6 +10,7 @@ import { createCast, NPC_CAST, NPC_LINES } from './park-chars3d.js';
 import { openSketch } from './sketch.js';
 import { STORE, emptyReport, validReport, obsKey } from './report-model.js';
 import { reportCfg } from './data/reports.js';
+import { ic } from './icons.js';
 
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,6 +25,13 @@ const ASK = {
   sand: ['유빈', '파도 닿는 모래는 단단한데 위쪽 모래는 발이 푹 빠져!', '유준', '같은 틀로 두 곳의 모래와 껍데기를 세어 보자. 물가는 어른이랑!'],
   beach: ['유준', '이 껍데기는 두 장이 짝이고, 이건 한 장이 빙글빙글 감겼어!', '유빈', '골·귀·층·나선을 번호 붙여 그려 보자.'],
   leaves: ['유준', '이 두 잎, 눈으론 구분이 안 돼.', '유빈', '길이랑 폭을 재서 비율로 바꿔 보자.'],
+  'dfly-water': ['유빈', '뜰채에 뭐가 꿈틀거려! 다리가 여섯 개야.', '유준', '물 담은 쟁반에 옮겨서 번호 붙여 그려 보자. 물가는 어른이랑!'],
+  'dfly-reed': ['유준', '갈대에 빈 껍질이 붙어 있어. 아까 물속에서 본 거랑 똑같이 생겼어!', '유빈', '다리랑 배 마디를 세어 비교해 보자. 그럼 가설을 세울 수 있겠다.'],
+  'stem-wood': ['유준', '가지치기한 나뭇가지가 쌓여 있어. 자른 끝에 동그란 줄이 보여!', '유빈', '선생님이 토막 내 준 것만 쓰자. 껍질 두께랑 둥근 줄 수를 재 보자.'],
+  'stem-grass': ['유빈', '이 풀 줄기는 만져 보니 모가 났어. 저건 마디가 있고 속이 빈 것 같아.', '유준', '자른 면을 돋보기로 보고, 아까 나뭇가지랑 무엇이 다른지 적어 보자.'],
+  'seeds': ['유빈', '나무 밑에 씨앗이 잔뜩 떨어져 있어! 날개 달린 것도 있고 가시 돋친 것도 있어.', '유준', '떨어진 것만 줍자. 높은 데서 떨어뜨려 보고, 초시계로 시간도 재 보자!'],
+  'rocks': ['유빈', '여기 돌이 다 달라! 반짝이는 것도 있고 구멍 뚫린 것도 있어.', '유준', '큰 돌은 깨지 말고, 떨어진 조각만 쟁반에 올려 보자. 돋보기랑 쇠못 챙겼지?'],
+  'vines': ['유빈', '울타리에 덩굴이 잔뜩이야. 막대를 감은 것도 있고 덩굴손으로 잡은 것도 있어!', '유준', '무엇으로 붙잡고 올라가는지부터 찾아보자. 가시 있는 건 장갑 끼고!'],
 };
 const HELLO = ['유빈', '와, 대회장이다! 어디부터 가 볼까?', '유준', '말꼬리 표를 누르면 같이 걸어갈게.'];
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -39,7 +47,7 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
         ${Object.keys(PARK.npcs || {}).filter((id) => NPC_CAST[id]).map((id) => `<div class="pk-npc" data-npc="${id}"><canvas width="132" height="120" aria-hidden="true"></canvas><button type="button" class="pk-nhit" aria-label="${esc(NPC_LINES[id]?.who || '')}에게 말 걸기"></button><div class="pk-nsay${NPC_LINES[id]?.near ? ' safe' : ''}" hidden></div></div>`).join('')}
         <div class="pk-kids" aria-hidden="true"><div class="pk-say" hidden></div><div class="pk-kid3d"><canvas width="132" height="120"></canvas><b class="nr">유빈</b><b class="dy">유준</b></div></div></div>
       ${field ? '' : `<div class="pm-title"><b>${esc(PARK.title)}</b><span>지도를 끌어서 둘러보고, 말꼬리 표를 눌러요</span></div>`}
-      ${field ? '<div class="pm-zoom"><button type="button" data-zf="1" aria-label="확대">＋</button><button type="button" data-zf="-1" aria-label="축소">－</button></div>' : `<div class="pm-ctrl"><button type="button" data-z="1" aria-label="확대">＋</button><button type="button" data-z="-1" aria-label="축소">－</button><button type="button" data-z="0">전체 지도</button><button type="button" class="pm-big" data-big>⛶ 가로로 크게</button><button type="button" class="pm-close" data-close>✕ 닫기</button></div>`}
+      ${field ? '<div class="pm-zoom"><button type="button" data-zf="1" aria-label="확대">＋</button><button type="button" data-zf="-1" aria-label="축소">－</button></div>' : `<div class="pm-ctrl"><button type="button" data-z="1" aria-label="확대">＋</button><button type="button" data-z="-1" aria-label="축소">－</button><button type="button" data-z="0">전체 지도</button><button type="button" class="pm-big" data-big>${ic('expand')}가로로 크게</button><button type="button" class="pm-close" data-close>✕ 닫기</button></div>`}
       ${PARK.placeholder ? '<span class="pm-temp">임시 그림 — 실사 조감도로 바뀔 자리</span>' : ''}
     </div>
     <div class="pk-panel" hidden aria-live="polite"></div>`;
@@ -89,11 +97,14 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
   const npcVisible = (n) => { const x = tx + (n.pos[0] / 100) * I.w * s, y = ty + (n.pos[1] / 100) * I.h * s; return x > -80 && y > -80 && x < $v.clientWidth + 80 && y < $v.clientHeight + 160; };
   const npcReset = () => npcs.forEach((n) => { n.pts = PARK.npcs[n.id]?.[kind] || []; n.i = 0; n.dir = 1; n.t = 0; n.tgt = null; n.wait = 1 + Math.random() * 4; n.pos = n.pts[0] || [0, 0]; n.A.setWalking(false); n.A.face(0); putNpc(n); });
   // why: 'near' = 아이들이 묻고 나서 자리 설명(place), 'safe' = 지키는 사람의 안전 한마디, 'tap' = 눌림(아무 줄), 없으면 = 거닐다 가끔(lines + 「한번 가 봐」 go)
+  const hits = (a, b) => { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; };
   const npcSay = (n, why) => {
     const L = n.L, ls = why === 'near' ? L.place || L.near || L.lines : why === 'safe' ? L.near : why === 'tap' ? [...(L.place || []), ...L.lines, ...(L.go || []), ...(L.near || [])] : [...L.lines, ...(L.go || [])];
     if (!ls?.length) return;
     let k = Math.floor(Math.random() * ls.length); if (ls.length > 1 && ls[k] === n.last) k = (k + 1 + Math.floor(Math.random() * (ls.length - 1))) % ls.length;
-    n.last = ls[k]; n.$say.innerHTML = `<b>${esc(L.who)}</b>${esc(ls[k])}`; n.$say.hidden = false; n.el.classList.add('talk'); n.A.wave();
+    n.last = ls[k]; n.$say.innerHTML = `<b>${esc(L.who)}</b>${esc(ls[k])}`; n.$say.hidden = false; n.sayAt = performance.now(); n.el.classList.add('talk'); n.A.wave();
+    // 말풍선이 겹치면 나중 말만 남긴다(2026-12-23 — 첫 장면에서 독쌤 말을 아이들 말풍선이 덮었다)
+    if (!$say.hidden && hits(n.$say, $say)) { clearTimeout(kid.sayT); $say.hidden = true; }
     clearTimeout(n.sayT); n.sayT = setTimeout(() => { n.$say.hidden = true; n.el.classList.remove('talk'); }, 4200);
   };
   // 아이들이 가까이 가면: 지키는 사람은 두 번에 한 번 안전 한마디부터, 그 밖에는 두 아이 중 하나가 묻고(어른께는 높임말) 그 사람이 자리를 알려 준다
@@ -104,7 +115,7 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
     // 두 아이가 말하는 중이면 묻지 않고 대답도 하지 않는다 — 1초 뒤 아직 가까우면 그때 묻는다
     if (!$say.hidden) { n.nearT = 1; return; }
     const who = Math.random() < 0.5 ? '유빈' : '유준', qs = ADULT.has(n.id) ? ['여기는 어떤 곳이에요?', '여기서는 뭘 볼 수 있어요?'] : ['여기는 어떤 곳이야?', '여기서는 뭘 볼 수 있어?'];
-    say([who, qs[Math.floor(Math.random() * qs.length)]]); setTimeout(() => { if (alive) npcSay(n, 'near'); }, 1400);
+    say([who, qs[Math.floor(Math.random() * qs.length)]]); setTimeout(() => { if (!alive) return; clearTimeout(kid.sayT); $say.hidden = true; npcSay(n, 'near'); }, 1400);
   };
   npcs.forEach((n) => n.el.querySelector('.pk-nhit').addEventListener('click', (e) => { e.stopPropagation(); if (moved > 6) return; npcSay(n, 'tap'); }));
   // 지금 화면에 보이는 사람만 골라 말하게(안 보이는 곳에서 말하면 소용없다)
@@ -179,6 +190,10 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
       }
       // 아이들이 가까이(그림 위 160px 안) 오면 그 사람이 한마디 — 자리 설명, 지키는 사람은 안전 한마디와 번갈아(같은 사람은 14초에 한 번)
       for (const n of npcs) { n.nearT -= dt; if (n.nearT <= 0 && px(kid.pos, n.pos) < 160) { n.nearT = 14; meet(n); } }
+      // 걸어가며 말풍선이 겹치면 먼저 나온 쪽을 닫는다(아이들이 말하고 있을 때만 잰다)
+      { const kidOn = !$say.hidden;
+        npcs.forEach((n) => { if (n.$say.hidden || !kidOn || !hits(n.$say, $say)) return;
+          if ((n.sayAt || 0) > (kid.sayAt || 0)) { clearTimeout(kid.sayT); $say.hidden = true; } else { clearTimeout(n.sayT); n.$say.hidden = true; n.el.classList.remove('talk'); } }); }
       talkT -= dt;
       // 그 밖에는 거닐다가 가끔 한 사람만(16~26초에 한 번, 화면에 보이고 걷고 있는 사람). 두 아이가 말하는 동안은 쉰다
       if (talkT < 0 && $say.hidden) { talkT = 16 + Math.random() * 10; const can = npcs.filter((n) => n !== lastTalker && n.$say.hidden && n.wait <= 0 && onScreen(n)); const n = can[Math.floor(Math.random() * can.length)]; if (n) { lastTalker = n; npcSay(n); } }
@@ -189,12 +204,13 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => cast.pause(!es[es.length - 1].isIntersecting)) : null; io?.observe($v);
   const face = (dx, dy = 0) => K3.face(dx, dy);
   const say = (q) => { clearTimeout(kid.sayT); if (!q) { $say.hidden = true; return; }
-    const line = (i) => { $say.innerHTML = `<b>${esc(q[i])}</b>${esc(q[i + 1])}`; $say.hidden = false; $say.style.marginLeft = '0px'; $say.style.setProperty('--tail', '50%');
+    const line = (i) => { $say.innerHTML = `<b>${esc(q[i])}</b>${esc(q[i + 1])}`; $say.hidden = false; kid.sayAt = performance.now(); $say.style.marginLeft = '0px'; $say.style.setProperty('--tail', '50%');
       // 지도 가장자리에서는 말풍선을 안쪽으로 밀고 꼬리만 아이들 쪽에 남긴다(말풍선은 화면에서 --kk배 크기)
       // 말풍선은 아이들 배율(--kk)을 되돌려 늘 같은 크기 → 옮길 거리는 부모(아이들) 단위로 sh/KK, 꼬리는 말풍선 단위(=화면)로 sh
       const r = $say.getBoundingClientRect(), V = $v.getBoundingClientRect();
       const sh = rot ? (r.bottom > V.bottom - 8 ? V.bottom - 8 - r.bottom : r.top < V.top + 8 ? V.top + 8 - r.top : 0) : (r.right > V.right - 8 ? V.right - 8 - r.right : r.left < V.left + 8 ? V.left + 8 - r.left : 0);
-      if (sh) { $say.style.marginLeft = `${sh / KK}px`; $say.style.setProperty('--tail', `calc(50% - ${sh}px)`); } };
+      if (sh) { $say.style.marginLeft = `${sh / KK}px`; $say.style.setProperty('--tail', `calc(50% - ${sh}px)`); }
+      npcs.forEach((n) => { if (!n.$say.hidden && hits(n.$say, $say)) { clearTimeout(n.sayT); n.$say.hidden = true; n.el.classList.remove('talk'); } }); };
     line(0); kid.sayT = setTimeout(() => { if (q.length < 4) { $say.hidden = true; return; } line(2); kid.sayT = setTimeout(() => { $say.hidden = true; }, 2600); }, 2600); };
   // 지도 카메라: 아이들이 화면 가운데(가로·세로 30~70%)를 벗어날 때만, 지수로 부드럽게 따라간다
   const followKid = (dt) => {
@@ -292,8 +308,8 @@ export function mountPark($host, { field = false, onArrive = null, start = '' } 
     $panel.innerHTML = `<div class="pk-talk"><p><b>${esc(q[0])}</b>${esc(q[1])}</p><p><b>${esc(q[2])}</b>${esc(q[3])}</p></div>
       <h3><i>${p.icon}</i>${esc(p.name)}${S ? `<small>${S.level === 'mid' ? '중등' : '초등'} · ${esc(S.title)}</small>` : '<small>대회 안내</small>'}</h3>
       ${S ? `<p class="pk-lead">${esc(S.lead)}</p><ol class="pk-steps">${S.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-        <div class="pk-sk"><b>✎ 여기서 바로 그리기</b><span class="pk-sk-btns">${S.mod.SPECIMENS.map((_, i) => `<button type="button" data-sk="${i}" class="${drawnAt(S, i) ? 'done' : ''}">${CIRCLED[i] || i + 1}</button>`).join('')}</span><small>관찰할 대상 번호를 골라 그려요. 그린 그림은 내 보고서 「관찰그림」 그 번호 칸에 바로 들어가요. 연필로 — 색칠·명암 없이 선으로.</small><p class="pk-sk-msg" aria-live="polite"></p></div>
-        <div class="pk-go"><a class="pk-btn" href="#/observe/${S.id}">이 자리에서 관찰하기 →</a>${sampleFor(S.id) ? `<a class="pk-btn alt" href="#/observe/${S.id}/follow">📝 예시 보고서 따라 하기</a>` : ''}<span>표본 ${S.mod.SPECIMENS.length}종 · 3D 모형 · 실사 사진 · 예시 보고서</span></div>`
+        <div class="pk-sk"><b>${ic('pencil')}여기서 바로 그리기</b><span class="pk-sk-btns">${S.mod.SPECIMENS.map((_, i) => `<button type="button" data-sk="${i}" class="${drawnAt(S, i) ? 'done' : ''}">${CIRCLED[i] || i + 1}</button>`).join('')}</span><small>관찰할 대상 번호를 골라 그려요. 그린 그림은 내 보고서 「관찰그림」 그 번호 칸에 바로 들어가요. 연필로 — 색칠·명암 없이 선으로.</small><p class="pk-sk-msg" aria-live="polite"></p></div>
+        <div class="pk-go"><a class="pk-btn" href="#/observe/${S.id}">이 자리에서 관찰하기 →</a>${sampleFor(S.id) ? `<a class="pk-btn alt" href="#/observe/${S.id}/follow">${ic('pencil')}예시 보고서 따라 하기</a>` : ''}<span>표본 ${S.mod.SPECIMENS.length}종 · 3D 모형 · 실사 사진 · 예시 보고서</span></div>`
         : `<p class="pk-lead">대회 날은 주제와 장소를 그 자리에서 받아요. 아래 안내에서 누가 나가는지, 얼마나 걸리는지, 무엇을 내는지, 심사에서 무엇을 보는지 먼저 읽어요.</p>
         <div class="pk-go"><a class="pk-btn" href="#/contest/nature" data-guide>대회 안내 읽기 ↓</a></div>`}`;
     $panel.querySelector('[data-guide]')?.addEventListener('click', (e) => { e.preventDefault(); document.getElementById('ct-guide')?.scrollIntoView({ behavior: 'smooth' }); });

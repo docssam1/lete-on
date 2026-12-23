@@ -195,3 +195,95 @@ test("rejects mismatched paper size and unknown marks", function () {
   assert.equal(analyze([entry()], 51).valid, false);
   assert.match(analyze([entry(), entry()], 2).error, /표시한 문제가 없습니다/);
 });
+
+test("Math Kangaroo uses the question's weight and distinguishes wrong, blank and unmarked", function () {
+  for (const size of [8, 10]) {
+    const count = size * 3;
+    const marks = Array.from({ length: count }, () => entry("wrong"));
+    marks[size - 1] = entry("correct");
+    marks[size] = entry("correct");
+    marks[size * 2] = entry("correct");
+    marks[count - 1] = entry("blank");
+    const result = analyze(marks, count, "kangaroo");
+    assert.equal(result.scoreEstimate.points, 12);
+    assert.equal(result.scoreEstimate.max, count * 4);
+    assert.deepEqual(result.questionBands.map(({ start, end, weight }) => [start, end, weight]),
+      [[1, size, 3], [size + 1, size * 2, 4], [size * 2 + 1, count, 5]]);
+    assert.equal(result.counts.blank, 1);
+    marks[0] = entry();
+    assert.equal(analyze(marks, count, "kangaroo").scoreEstimate, null);
+  }
+});
+
+test("Math Kangaroo can diagnose all questions in the 2020 Grades 5 through 12 worked papers", function () {
+  const practice = require("../competition/kangaroo-paper-practice.js");
+  for (const form of ["5-6", "7-8", "9-10", "11-12"]) {
+    const paper = practice.editionFor(2020, form);
+    const marks = paper.items.map(item => entry("blank", item.domain));
+    const result = analyze(marks, 30, "kangaroo");
+    assert.equal(result.valid, true);
+    assert.equal(result.counts.blank, 30);
+    assert.equal(result.domainClassified, 30);
+    assert.equal(result.reviewItems.length, 30);
+  }
+});
+
+test("Math Kangaroo excludes the voided 2019 Cyprus Cadet item from score and review", function () {
+  const marks = Array.from({ length: 30 }, () => entry("correct", "number"));
+  marks[5] = entry("wrong", "number", "calculation");
+  const result = analyze(marks, 30, "kangaroo", { scoreAdjustment: { pointsByQuestion: { 6: 0 } } });
+  assert.equal(result.complete, true);
+  assert.deepEqual(result.counts, { correct: 29, wrong: 0, blank: 0, unmarked: 0 });
+  assert.equal(result.voidedCount, 1);
+  assert.equal(result.questionBands[0].total, 9);
+  assert.equal(result.scoreEstimate.points, 117);
+  assert.equal(result.scoreEstimate.max, 117);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.domainClassified, 29);
+});
+
+test("Math Kangaroo published ranks match year and grade and do not interpolate missing scores", function () {
+  const ranks = require("../competition/kangaroo-rank-reference.js");
+  assert.equal(ranks.referenceFor(2024, 7, 75).percentile, 68.6);
+  assert.equal(ranks.referenceFor(2024, 8, 75).percentile, 59.2);
+  assert.equal(ranks.referenceFor(2025, 7, 75).percentile, 57.5);
+  assert.equal(ranks.referenceFor(2025, 8, 75).percentile, 46.1);
+  assert.equal(ranks.referenceFor(2025, 8, 3).rank, null);
+  assert.equal(ranks.referenceFor(2025, 10, 97).percentile, 84.1);
+  assert.equal(ranks.referenceFor(2025, 10, 96).rank, 17);
+  const matched96 = ranks.referenceFor(2025, 10, 96);
+  assert.equal(matched96.percentile, 83.2);
+  assert.equal(matched96.percentileCrosscheck.alternatePercentile, 77.4);
+  assert.match(matched96.percentileCrosscheck.sourceUrl, /ma-state-ranking\/$/);
+  assert.ok(ranks.referenceFor(2025, 10, 95).percentile <= matched96.percentile);
+  assert.ok(matched96.percentile <= ranks.referenceFor(2025, 10, 97).percentile);
+  assert.equal(ranks.referenceFor(2025, 10, 95).percentile, 82.5);
+  assert.equal(ranks.referenceFor(2025, 10, 114).rank, null);
+  const award = ranks.referenceFor(2026, 7, 105);
+  assert.equal(award.rankOnly, true);
+  assert.equal(award.rank, 13);
+  assert.equal(award.percentile, null);
+  assert.match(award.sourceUrl, /grade-7-national-winners\/$/);
+  assert.equal(ranks.referenceFor(2026, 11, 105).rank, 11);
+  assert.equal(ranks.referenceFor(2026, 7, 75).rank, null);
+  assert.equal(ranks.referenceFor(2026, 7, 114).rank, null);
+  assert.equal(ranks.referenceFor(2026, 3, 97), null);
+  assert.equal(ranks.referenceFor(2026, 13, 120), null);
+  assert.equal(ranks.referenceFor(2025, 3, 120), null);
+});
+
+test("2026 Kangaroo award counts stay scoped to the listed scores and exact grade", function () {
+  const ranks = require("../competition/kangaroo-rank-reference.js");
+  const grade7 = ranks.awardListFor(2026, 7);
+  const grade8 = ranks.awardListFor(2026, 8);
+  assert.equal(grade7.listed, 285);
+  assert.equal(grade7.minimumScore, 98);
+  assert.equal(grade7.rows.length, 20);
+  assert.deepEqual(grade7.rows.find(row => row.score === 105), { rank: 13, score: 105, count: 36 });
+  assert.equal(grade7.rows.filter(row => row.score > 105).reduce((total, row) => total + row.count, 0), 115);
+  assert.equal(grade8.listed, 315);
+  assert.deepEqual(grade8.rows[0], { rank: 1, score: 120, count: 11 });
+  assert.equal(ranks.awardListFor(2025, 7), null);
+  assert.equal(ranks.awardListFor(2026, 13), null);
+  assert.equal(ranks.awardListFor(2026, 1), null);
+});

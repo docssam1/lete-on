@@ -289,6 +289,12 @@
   const line = (x1, y1, x2, y2, className = "source61-volume-e2-line", role = "") => `<line class="${className}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${role ? ` data-visual-element="${role}"` : ""}/>`;
   const rect = (x, y, width, height, className = "source61-volume-e2-face", role = "") => `<rect class="${className}" x="${x}" y="${y}" width="${width}" height="${height}"${role ? ` data-visual-element="${role}"` : ""}/>`;
   const circle = (cx, cy, radius, className, role = "") => `<circle class="${className}" cx="${cx}" cy="${cy}" r="${radius}"${role ? ` data-visual-element="${role}"` : ""}/>`;
+  // 길이는 교재처럼 가는 점선 호로 나타낸다. sign=1이면 선분 진행 방향의 오른쪽(아래·오른쪽 위), -1이면 반대쪽으로 부푼다.
+  const arcDim = (a, b, bulge, role = "", sign = 1) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    const cx = (a[0] + b[0]) / 2 + (-dy / len) * bulge * 2 * sign, cy = (a[1] + b[1]) / 2 + (dx / len) * bulge * 2 * sign;
+    return `<path class="source61-volume-e2-dimension" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke-dasharray="3 3"${role ? ` data-visual-element="${role}"` : ""}/>`;
+  };
   const polygon = (points, className = "source61-volume-e2-face", role = "") => `<polygon class="${className}" points="${points.map(point => point.join(",")).join(" ")}"${role ? ` data-visual-element="${role}"` : ""}/>`;
 
   const svgStyle = `<style>.source61-volume-e2-diagram .source61-volume-e2-sheet{fill:#f8fbfd;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-face,.source61-volume-e2-diagram .source61-volume-e2-box{fill:#edf6fb;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-box-top{fill:#fff0bd;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-box-side{fill:#dceffd;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-fold{fill:none;stroke:#7891a5;stroke-width:1.5;stroke-dasharray:5 4}.source61-volume-e2-diagram .source61-volume-e2-grid{fill:none;stroke:#8ca7b8;stroke-width:.65}.source61-volume-e2-diagram .source61-volume-e2-unit-cube,.source61-volume-e2-diagram .source61-volume-e2-card{fill:#edf6fb;stroke:#294963;stroke-width:1.4}.source61-volume-e2-diagram .source61-volume-e2-card-solved{fill:#fff0bd;stroke:#b77909;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-rope{fill:none;stroke:#c47b18;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.source61-volume-e2-diagram .source61-volume-e2-rope.is-solved{stroke:#b33d35}.source61-volume-e2-diagram .source61-volume-e2-rope-hidden{fill:none;stroke:#c47b18;stroke-width:2.4;stroke-dasharray:5 4;stroke-linecap:round;opacity:.72}.source61-volume-e2-diagram .source61-volume-e2-rope-hidden.is-solved{stroke:#b33d35}.source61-volume-e2-diagram .source61-volume-e2-rope-knot{fill:#fff;stroke:#c47b18;stroke-width:3}.source61-volume-e2-diagram .source61-volume-e2-rope-knot.is-solved{stroke:#b33d35}.source61-volume-e2-diagram .source61-volume-e2-stair-cell{fill:#edf6fb;stroke:#294963;stroke-width:1.4}.source61-volume-e2-diagram .source61-volume-e2-stair-cell.is-solved{fill:#fff0bd}.source61-volume-e2-diagram .source61-volume-e2-soil-front{fill:#d9e7d0;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-soil-high{fill:#c9dfb8;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-soil-low{fill:#e3edd9;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-soil-cliff{fill:#b7ceb0;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-soil-cut{fill:#f5b7ae;fill-opacity:.82;stroke:#b33d35;stroke-width:1.5}.source61-volume-e2-diagram .source61-volume-e2-soil-fill{fill:#b7dcf0;fill-opacity:.9;stroke:#2175a6;stroke-width:1.5}.source61-volume-e2-diagram .source61-volume-e2-final-level{fill:none;stroke:#b33d35;stroke-width:3;stroke-dasharray:8 5}.source61-volume-e2-diagram .source61-volume-e2-line,.source61-volume-e2-diagram .source61-volume-e2-outline,.source61-volume-e2-diagram .source61-volume-e2-depth,.source61-volume-e2-diagram .source61-volume-e2-dimension,.source61-volume-e2-diagram .source61-volume-e2-extension{fill:none;stroke:#294963;stroke-width:2}.source61-volume-e2-diagram .source61-volume-e2-dimension{stroke:#6d8394;stroke-width:1.4}.source61-volume-e2-diagram .source61-volume-e2-extension{stroke:#9aacb9;stroke-width:1}.source61-volume-e2-diagram .source61-volume-e2-perimeter{fill:none;stroke:#c53b32;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #fff)}.source61-volume-e2-diagram .source61-volume-e2-label,.source61-volume-e2-diagram .source61-volume-e2-measure,.source61-volume-e2-diagram .source61-volume-e2-note,.source61-volume-e2-diagram .source61-volume-e2-title,.source61-volume-e2-diagram .source61-volume-e2-answer-label{font-family:Pretendard,"Malgun Gothic",Arial,sans-serif;font-size:11px;font-weight:850;fill:#183b56!important;paint-order:stroke;stroke:#fff;stroke-width:2px;stroke-linejoin:round}.source61-volume-e2-diagram .source61-volume-e2-title{font-size:13px;font-weight:950}.source61-volume-e2-diagram .source61-volume-e2-note{font-size:10px;fill:#526b7d!important}.source61-volume-e2-diagram .source61-volume-e2-answer-label{font-size:11px;font-weight:950;fill:#9a6500!important}.source61-volume-e2-diagram[data-model-key="three-rope-box"] .source61-volume-e2-title{font-size:22px}.source61-volume-e2-diagram[data-model-key="three-rope-box"] .source61-volume-e2-note{font-size:20px}.source61-volume-e2-diagram[data-model-key="three-rope-box"] .source61-volume-e2-answer-label{font-size:20px}.source61-volume-e2-diagram[data-model-key="congruent-block-stair"] .source61-volume-e2-title{font-size:20px}.source61-volume-e2-diagram[data-model-key="congruent-block-stair"] .source61-volume-e2-note{font-size:17px}.source61-volume-e2-diagram[data-model-key="congruent-block-stair"] .source61-volume-e2-measure,.source61-volume-e2-diagram[data-model-key="congruent-block-stair"] .source61-volume-e2-answer-label{font-size:18px}.source61-volume-e2-diagram[data-model-key="earthwork-leveling"] .source61-volume-e2-title{font-size:18px}.source61-volume-e2-diagram[data-model-key="earthwork-leveling"] .source61-volume-e2-note{font-size:15px}.source61-volume-e2-diagram[data-model-key="earthwork-leveling"] .source61-volume-e2-measure,.source61-volume-e2-diagram[data-model-key="earthwork-leveling"] .source61-volume-e2-answer-label{font-size:16px}.source61-volume-e2-diagram[data-model-key="soil-solids-flattened-volume"] .source61-volume-e2-title{font-size:20px}.source61-volume-e2-diagram[data-model-key="soil-solids-flattened-volume"] .source61-volume-e2-measure{font-size:19px}.source61-volume-e2-diagram[data-model-key="soil-solids-flattened-volume"] .source61-volume-e2-answer-label{font-size:17px}</style>`;
@@ -389,6 +395,16 @@
     return svg("distinct-cuboids", { values: [data.cubes, triples.length, data.allDifferent.length], level: data.level }, poolIndex, solved, content, solved ? ["unit-cube", "factor-triple", "factor-card"] : ["unit-cube"], 640, 280);
   };
 
+  // 원본: 불투명한 상자(앞면 회색·오른쪽 면 진한 회색·윗면 흰색)에 굵은 검은 끈. 가려진 부분의 끈은 그리지 않는다.
+  // band=true(예제 2-4): 앞·윗면은 흰색, 오른쪽 면은 연한 회색이고 끈은 가는 두 줄의 띠로 그린다.
+  const opaqueFaces = (markup, band = false) => markup
+    .replace(/<polygon class="source61-volume-e2-box-top"/g, '<polygon style="fill:#fff;stroke:#111;stroke-width:1.3" class="source61-volume-e2-box-top"')
+    .replace(/<polygon class="source61-volume-e2-box-side"/g, `<polygon style="fill:${band ? "#c9c9c9" : "#8e8e8e"};stroke:#111;stroke-width:1.3" class="source61-volume-e2-box-side"`)
+    .replace(/<polygon class="source61-volume-e2-box"/g, `<polygon style="fill:${band ? "#fff" : "#bdbdbd"};stroke:#111;stroke-width:1.3" class="source61-volume-e2-box"`);
+  const opaqueRope = (markup, band = false) => markup
+    .replace(/<path class="source61-volume-e2-rope-hidden/g, '<path style="fill:none;stroke:none" class="source61-volume-e2-rope-hidden')
+    .replace(/<path class="source61-volume-e2-rope( is-solved)?"/g, '<path style="fill:none;stroke:#111;stroke-width:5;stroke-linecap:butt;stroke-linejoin:miter" class="source61-volume-e2-rope$1"')
+    .replace(/(<path style="fill:none;stroke:#111;stroke-width:5;[^"]*" class="source61-volume-e2-rope[^"]*" d="([^"]*)"[^>]*\/>)/g, (all, whole, d) => band ? `${whole}<path d="${d}" style="fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:butt;stroke-linejoin:miter"/>` : whole);
   const cuboidBody = (x, y, width, height, depth, solved, role, dimensionText = "") => {
     const dx = depth;
     const dy = -depth * 0.58;
@@ -405,14 +421,16 @@
     const rightBack = [x + width + dx, joinY + dy];
     const leftBack = [x + dx, joinY + dy];
     const leftFront = [x, joinY];
-    const ropePoints = [[joinX, joinY], topFront, topBack, bottomBack, bottomFront, [joinX, joinY], rightFront, rightBack, leftBack, leftFront, [joinX, joinY]];
-    const ropePath = ropePoints.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ");
-    const continuousRope = `<path class="source61-volume-e2-rope${solved ? " is-solved" : ""}" d="${ropePath}" data-visual-element="${role}-continuous-rope" data-rope-join="${joinX},${joinY}" data-rope-style="surface-cross" data-rope-loop-count="2"/>`;
-    const knot = circle(joinX, joinY, 5, `source61-volume-e2-rope-knot${solved ? " is-solved" : ""}`, `${role}-rope-knot`);
+    // 원본 Mission 2: 불투명한 상자(앞면 회색·오른쪽 면 진한 회색·윗면 흰색)에 굵은 검은 끈. 보이는 면에 놓인 끈만 그린다(윗면 앞뒤, 앞면 세로·가로, 오른쪽 면 가로).
+    const visibleRope = [[topBack, topFront, bottomFront], [leftFront, rightFront, rightBack]];
+    const ropePath = visibleRope.map(run => run.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ")).join(" ");
+    const continuousRope = `<path class="source61-volume-e2-rope${solved ? " is-solved" : ""}" d="${ropePath}" style="fill:none;stroke:#111;stroke-width:5;stroke-linejoin:miter;stroke-linecap:butt" data-visual-element="${role}-continuous-rope" data-rope-join="${joinX},${joinY}" data-rope-style="surface-cross" data-rope-loop-count="2"/>`;
+    const knot = solved ? circle(joinX, joinY, 5, `source61-volume-e2-rope-knot is-solved`, `${role}-rope-knot`) : circle(joinX, joinY, 0.1, "source61-volume-e2-rope-knot", `${role}-rope-knot`).replace("<circle ", '<circle style="fill:none;stroke:none" ');
     // 원본 Mission 2 그림에는 "매듭" 글자가 없으므로 답 그림에만 적는다.
     const knotLabel = solved ? text(joinX + 9, joinY - 8, "매듭", "source61-volume-e2-note", "start") : "";
     const dimensions = solved && dimensionText ? text(x + width / 2, y + height + 25, dimensionText, "source61-volume-e2-answer-label") : "";
-    return `${polygon(front, `source61-volume-e2-box${solved ? " is-solved" : ""}`, `${role}-front`)}${polygon(top, "source61-volume-e2-box-top", `${role}-top`)}${polygon(side, "source61-volume-e2-box-side", `${role}-side`)}${continuousRope}${knot}${knotLabel}${dimensions}`;
+    const shade = (markup, fill) => markup.replace("<polygon ", `<polygon style="fill:${fill};stroke:#111;stroke-width:1.3" `);
+    return `${shade(polygon(front, `source61-volume-e2-box${solved ? " is-solved" : ""}`, `${role}-front`), "#bdbdbd")}${shade(polygon(top, "source61-volume-e2-box-top", `${role}-top`), "#fff")}${shade(polygon(side, "source61-volume-e2-box-side", `${role}-side`), "#8e8e8e")}${continuousRope}${knot}${knotLabel}${dimensions}`;
   };
 
   const ropeSvg = (data, poolIndex, solved) => {
@@ -433,7 +451,7 @@
         : "";
     const answerDetails = `${text(170, 226, cubeMeasure, "source61-volume-e2-answer-label")}${text(170, 248, cubeBase, "source61-volume-e2-answer-label")}${text(170, 270, cubeVertical, "source61-volume-e2-answer-label")}${text(470, 226, cuboidMeasure, "source61-volume-e2-answer-label")}${text(470, 248, cuboidBase, "source61-volume-e2-answer-label")}${text(470, 270, cuboidVertical, "source61-volume-e2-answer-label")}${text(170, 304, `가 전체 끈 길이 8×${data.side}cm=${8 * data.side}cm`, "source61-volume-e2-answer-label")}${text(470, 304, `나 전체 끈 길이 6×${data.side}cm+2×${data.height}cm=${6 * data.side + 2 * data.height}cm`, "source61-volume-e2-answer-label")}`;
     const content = `${text(170, 24, solved ? "가: 정육면체 상자" : "가", "source61-volume-e2-title")}${text(470, 24, solved ? "나: 밑면이 정사각형인 직육면체" : "나", "source61-volume-e2-title")}${cuboidBody(cube.x, cube.y, cube.side, cube.side, 34, solved, "cube", cubeMeasure)}${cuboidBody(cuboid.x, cuboid.y, cuboid.s, cuboid.h, 34, solved, "cuboid", cuboidMeasure)}${solved ? answerDetails : problemLengths}`;
-    return svg("rope-wrapped-box", { values: [data.rope, data.cubeLeft, data.cuboidLeft, data.side, data.height, data.volume], level: data.level }, poolIndex, solved, content, ["cube-continuous-rope", "cuboid-continuous-rope", "cube-rope-knot", "cuboid-rope-knot", "cube-front", "cuboid-front"], 640, 345);
+    return svg("rope-wrapped-box", { values: [data.rope, data.cubeLeft, data.cuboidLeft, data.side, data.height, data.volume], level: data.level }, poolIndex, solved, content, ["cube-continuous-rope", "cuboid-continuous-rope", "cube-rope-knot", "cuboid-rope-knot", "cube-front", "cuboid-front"], 640, solved || data.level ? 345 : 225);
   };
 
   const twoLoopRopeSvg = (data, poolIndex, solved) => {
@@ -476,7 +494,7 @@
       };
       const ropeMarkup = `${loops.includes("depth-height") ? depthHeight() : ""}${loops.includes("width-height") ? widthHeight() : ""}${loops.includes("width-depth") ? widthDepth() : ""}`;
       const dimensions = solved && role === "box-c" ? `${line(frontBottomLeft[0], frontBottomLeft[1] + 13, frontBottomRight[0], frontBottomRight[1] + 13, "source61-volume-e2-dimension", "two-loop-width-dimension")}${text(x + width / 2, y + height + 30, `가로 ${data.width}cm`, "source61-volume-e2-answer-label")}${line(x - 13, y, x - 13, y + height, "source61-volume-e2-dimension", "two-loop-height-dimension")}${text(x - 18, y + height / 2 + 4, `높이 ${data.height}cm`, "source61-volume-e2-answer-label", "end")}${path([[frontTopRight, backTopRight]], "source61-volume-e2-dimension", "two-loop-depth-dimension", "dimension")}${text(x + width + dx / 2, y + dy - 8, `깊이 ${data.depth}cm`, "source61-volume-e2-answer-label")}` : "";
-      return `${faces}${ropeMarkup}${dimensions}`;
+      return `${opaqueFaces(faces, true)}${opaqueRope(ropeMarkup, true)}${dimensions}`;
     };
     // 원본 예제 2-4는 세 상자 아래에 끈 길이(28cm 등)만 적고 가·나·다 이름이 없다.
     const caption = (x, title, first = "", second = "") => `${solved ? text(x, 26, title, "source61-volume-e2-title") : ""}${first ? text(x, 202, first, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}${second ? text(x, 232, second, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}`;
@@ -536,7 +554,7 @@
       };
       const ropeMarkup = `${loops.includes("depth-height") ? depthHeight() : ""}${loops.includes("width-height") ? widthHeight() : ""}${loops.includes("width-depth") ? widthDepth() : ""}`;
       const dimensions = solved && role === "box-c" ? `${line(frontBottomLeft[0], frontBottomLeft[1] + 12, frontBottomRight[0], frontBottomRight[1] + 12, "source61-volume-e2-dimension", "box-width-dimension")}${text(x + width / 2, y + height + 28, `${data.width}cm`, "source61-volume-e2-answer-label")}${line(x - 12, y, x - 12, y + height, "source61-volume-e2-dimension", "box-height-dimension")}${text(x - 18, y + height / 2 + 4, `${data.height}cm`, "source61-volume-e2-answer-label", "end")}${path([frontTopRight, backTopRight], "source61-volume-e2-dimension", "box-depth-dimension")}${text(x + width + dx / 2, y + dy - 8, `${data.depth}cm`, "source61-volume-e2-answer-label")}` : "";
-      return `${faces}${ropeMarkup}${dimensions}`;
+      return `${opaqueFaces(faces)}${opaqueRope(ropeMarkup)}${dimensions}`;
     };
     const easy = data.level === 0;
     const hard = data.level === 2;
@@ -722,36 +740,32 @@
     const cube = initial.solid(facts.cubeX, facts.cubeY, facts.cubeSide, facts.cubeSide, facts.cubeSide, "soil-cube", "가");
     const cuboid = initial.solid(facts.cuboidX, facts.cuboidY, data.cuboidLength, data.cuboidDepth, facts.doubledHeight / 2, "soil-cuboid", "나");
     const flatSolid = flat.solid(0, 0, data.boardLength, data.boardDepth, data.flatHeight, "flattened-soil", solved ? "고르게 편 흙" : "");
-    const initialLengthY = 326;
+    const initialLengthY = 306;
     const initialDepthStart = initial.point(data.boardLength, 0);
     const initialDepthEnd = initial.point(data.boardLength, data.boardDepth);
     const cuboidStart = initial.point(facts.cuboidX, 0);
     const cuboidEnd = initial.point(facts.cuboidX + data.cuboidLength, 0);
     const cuboidDepthEnd = initial.point(facts.cuboidX, data.cuboidDepth);
     const gapEnd = initial.point(data.boardLength, 0);
-    const flatLengthY = 304;
+    const flatLengthY = 262;
     const flatDepthStart = flat.point(data.boardLength, 0);
     const flatDepthEnd = flat.point(data.boardLength, data.boardDepth);
     const dimensions = [
-      line(...initial.point(0, 0), initialOriginX, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-dimension"),
-      line(...initial.point(data.boardLength, 0), initialOriginX + data.boardLength * initialScale, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-extension"),
-      line(initialOriginX, initialLengthY, initialOriginX + data.boardLength * initialScale, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-line"),
+      arcDim([initial.point(0, 0)[0], initial.point(0, 0)[1] + 20], [initial.point(data.boardLength, 0)[0], initial.point(data.boardLength, 0)[1] + 20], 14, "initial-board-length-dimension"),
       text(initialOriginX + data.boardLength * initialScale / 2, initialLengthY + 22, `${data.boardLength}cm`, "source61-volume-e2-measure", "middle", "initial-board-length-label"),
-      line(...initialDepthStart, ...initialDepthEnd, "source61-volume-e2-dimension", "initial-board-depth-dimension"),
+      arcDim(initialDepthStart, initialDepthEnd, 7, "initial-board-depth-dimension"),
       text(initialDepthEnd[0] + 12, initialDepthEnd[1] - 12, `${data.boardDepth}cm`, "source61-volume-e2-measure", "start", "initial-board-depth-label"),
-      line(...cuboidStart, ...cuboidEnd, "source61-volume-e2-dimension", "cuboid-length-dimension"),
+      arcDim(cuboidStart, cuboidEnd, 8, "cuboid-length-dimension"),
       text((cuboidStart[0] + cuboidEnd[0]) / 2, cuboidStart[1] + 22, `${data.cuboidLength}cm`, "source61-volume-e2-measure", "middle", "cuboid-length-label"),
-      line(...cuboidStart, ...cuboidDepthEnd, "source61-volume-e2-dimension", "cuboid-depth-dimension"),
+      arcDim(cuboidStart, cuboidDepthEnd, 6, "cuboid-depth-dimension", -1),
       text((cuboidStart[0] + cuboidDepthEnd[0]) / 2 - 8, (cuboidStart[1] + cuboidDepthEnd[1]) / 2 - 12, `${data.cuboidDepth}cm`, "source61-volume-e2-measure", "end", "cuboid-depth-label"),
-      line(...cuboidEnd, ...gapEnd, "source61-volume-e2-dimension", "right-gap-dimension"),
+      arcDim(cuboidEnd, gapEnd, 6, "right-gap-dimension"),
       text((cuboidEnd[0] + gapEnd[0]) / 2, cuboidEnd[1] - 12, `${data.rightGap}cm`, "source61-volume-e2-measure", "middle", "right-gap-label"),
-      line(...flat.point(0, 0), flatOriginX, flatLengthY, "source61-volume-e2-dimension", "flattened-length-dimension"),
-      line(...flat.point(data.boardLength, 0), flatOriginX + data.boardLength * flatScale, flatLengthY, "source61-volume-e2-dimension", "flattened-length-extension"),
-      line(flatOriginX, flatLengthY, flatOriginX + data.boardLength * flatScale, flatLengthY, "source61-volume-e2-dimension", "flattened-length-line"),
+      arcDim([flat.point(0, 0)[0], flat.point(0, 0)[1] + 14], [flat.point(data.boardLength, 0)[0], flat.point(data.boardLength, 0)[1] + 14], 12, "flattened-length-dimension"),
       text(flatOriginX + data.boardLength * flatScale / 2, flatLengthY + 22, `${data.boardLength}cm`, "source61-volume-e2-measure", "middle", "flattened-length-label"),
-      line(...flatDepthStart, ...flatDepthEnd, "source61-volume-e2-dimension", "flattened-depth-dimension"),
+      arcDim(flatDepthStart, flatDepthEnd, 7, "flattened-depth-dimension"),
       text(Math.min(flatDepthEnd[0] + 12, 590), flatDepthEnd[1] - 10, `${data.boardDepth}cm`, "source61-volume-e2-measure", "start", "flattened-depth-label"),
-      line(...flat.point(data.boardLength, 0), ...flat.point(data.boardLength, 0, data.flatHeight), "source61-volume-e2-dimension", "flattened-height-dimension"),
+      arcDim(flat.point(data.boardLength, 0), flat.point(data.boardLength, 0, data.flatHeight), 5, "flattened-height-dimension"),
       text(flat.point(data.boardLength, 0, data.flatHeight)[0] + 14, flat.point(data.boardLength, 0, data.flatHeight)[1] + 12, `${data.flatHeight}cm`, "source61-volume-e2-measure", "start", "flattened-height-label")
     ].join("");
     const mixedFraction = solved ? `<g data-visual-element="cuboid-height-mixed-fraction" class="is-solved"><text class="source61-volume-e2-answer-label" x="500" y="474" text-anchor="middle" data-visual-element="cuboid-height-whole">${facts.heightWhole}</text><text class="source61-volume-e2-answer-label" x="528" y="455" text-anchor="middle" data-visual-element="cuboid-height-numerator">1</text><line class="source61-volume-e2-line is-solved" x1="518" y1="465" x2="538" y2="465" data-visual-element="cuboid-height-fraction-bar"/><text class="source61-volume-e2-answer-label" x="528" y="487" text-anchor="middle" data-visual-element="cuboid-height-denominator">2</text><text class="source61-volume-e2-answer-label" x="560" y="474" text-anchor="start" data-visual-element="cuboid-height-unit">cm</text></g>` : "";
@@ -1007,6 +1021,7 @@
 
   const promptFor = (kind, data, level) => {
     if (kind === "exploration") {
+      if (level === 1) return "다음과 같은 방법으로 만든 상자에 한 모서리의 길이가 1cm인 정육면체 모양의 블록을 빈틈없이 가득 채우면 모두 몇 개 쌓을 수 있습니까? (단, 상자의 두께는 생각하지 않습니다.)";
       const facts = explorationFacts(data);
       const condition = level === 0
         ? `가로 ${data.width}cm, 세로 ${data.height}cm인 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다. 접은 뒤 상자의 밑면은 가로 ${facts.baseWidth}cm, 세로 ${facts.baseHeight}cm입니다.`
@@ -1014,6 +1029,11 @@
           ? `둘레가 ${facts.paperPerimeter}cm이고 가로가 세로보다 ${facts.sideDifference}cm 더 긴 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다. 종이의 가로와 세로를 먼저 구하세요.`
           : `가로 ${data.width}cm, 세로 ${data.height}cm인 종이의 네 모서리에서 한 변 ${data.cut}cm인 정사각형을 잘라 내고 접었습니다.`;
       return `${condition} 열린 상자에 1cm³ 정육면체는 몇 개 들어가는지 구하세요. (상자의 두께는 생각하지 않습니다.)`;
+    }
+    if ((kind === "example-1" || kind === "mission-1") && level === 1) {
+      return kind === "example-1"
+        ? `지민이는 한 모서리의 길이가 1cm인 정육면체 모양의 쌓기나무 ${data.cubes}개로 직육면체를 만들려고 합니다. 만들 수 있는 서로 다른 모양의 직육면체는 모두 몇 가지입니까? (단, 돌리거나 뒤집어서 같은 모양이 되는 것은 한 가지로 생각합니다.)`
+        : `한 변이 1cm인 정육면체 ${data.cubes}개를 모두 사용하여 직육면체를 만들려고 합니다. 만들 수 있는 모양은 모두 몇 가지입니까? (단, 돌리거나 뒤집어서 같은 모양이 되는 것은 한 가지로 생각합니다.)`;
     }
     if (kind === "example-1" || kind === "mission-1") {
       const facts = factorFacts(data);
@@ -1029,7 +1049,7 @@
       const dimensions = `전체 가로 ${data.totalLength}cm, 깊이 ${data.totalDepth}cm, 높이 ${data.totalHeight}cm`;
       if (level === 0) return `모양과 크기가 같은 직육면체 ${facts.blockCount}개를 그림처럼 계단 모양으로 쌓았습니다. ${dimensions}입니다. 앞에서 본 계단의 칸 수는 높은 쪽부터 ${data.columnHeights.join("칸, ")}칸이고 깊이 방향은 ${data.depthRows}줄입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
       if (level === 2) return `모양과 크기가 같은 직육면체를 그림처럼 계단 모양으로 쌓았습니다. ${dimensions}입니다. 사용한 직육면체의 수, 입체도형의 겉넓이와 부피를 모두 구하세요.`;
-      return `오른쪽 그림은 모양과 크기가 같은 직육면체 ${facts.blockCount}개를 쌓아 만든 입체도형입니다. ${dimensions}입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
+      return `오른쪽 그림은 모양과 크기가 같은 직육면체 ${facts.blockCount}개를 쌓아서 만든 입체도형입니다. 이 입체도형의 겉넓이와 부피를 구하세요.`;
     }
     if (kind === "example-3") {
       const facts = earthworkFacts(data);
@@ -1037,6 +1057,7 @@
       const easy = level === 0 ? ` 비스듬한 부분의 가로 길이는 ${facts.slopeRun}m입니다.` : level === 2 ? ` 낮은 부분의 윗변의 길이는 ${lowTopGap ? `높은 부분의 윗변보다 ${lowTopGap}m 깁니다` : "높은 부분의 윗변의 길이와 같습니다"}.` : "";
       return `오른쪽 그림과 같이 흙이 쌓여 있습니다.${easy} 높은 부분의 흙을 깎아서 낮은 부분에 쌓아 흙의 높이를 같게 만들려고 합니다. 나중에 만드는 흙의 높이는 몇 m입니까?`;
     }
+    if (kind === "example-4" && level === 1) return "똑같은 상자를 묶는 데 필요한 끈의 길이가 각각 다음 그림과 같습니다. 이 상자의 부피는 몇 cm³입니까? (단, 매듭의 길이는 생각하지 않습니다.)";
     if (kind === "example-4") {
       const facts = twoLoopRopeFacts(data);
       const condition = level === 0
@@ -1046,6 +1067,7 @@
           : `세 끈의 길이는 그림과 같이 ${facts.ropeA}cm, ${facts.ropeB}cm, ${facts.ropeC}cm입니다.`;
       return `똑같은 직육면체 모양 상자를 그림처럼 묶었습니다. ${condition} 이 상자의 부피를 구하세요. (단, 매듭의 길이는 생각하지 않습니다.)`;
     }
+    if (kind === "mission-2" && level === 1) return `정육면체 모양 가 상자와 직육면체 모양 나 상자의 밑면은 서로 합동인 정사각형 모양입니다. 길이가 ${data.rope}cm인 끈 2개를 각각 한 개씩 사용하여 다음과 같이 둘러 묶었더니 남은 끈의 길이가 가 상자는 ${data.cubeLeft}cm, 나 상자는 ${data.cuboidLeft}cm였습니다. 나 상자의 부피는 몇 cm³인지 구하세요. (단, 매듭의 길이는 생각하지 않습니다.)`;
     if (kind === "mission-2") {
       const facts = ropeFacts(data);
       const condition = level === 0
@@ -1058,8 +1080,9 @@
     if (kind === "mission-4") {
       if (level === 0) return `그림과 같이 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm인 직사각형 모양 판에 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 나의 밑면은 가로 ${data.cuboidLength}cm, 세로 ${data.cuboidDepth}cm입니다. 흙을 모두 고르게 펴서 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm, 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
       if (level === 2) return `그림과 같이 판 위의 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었다가, 모두 고르게 펴서 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 가의 한 변이나 나의 밑면 넓이는 직접 알려주지 않았습니다. 표시된 그림의 길이를 이용하여 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
-      return `그림과 같이 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm인 직사각형 모양 판에 흙으로 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 흙을 모두 고르게 펴서 가로 ${data.boardLength}cm, 세로 ${data.boardDepth}cm, 높이 ${data.flatHeight}cm인 직육면체로 만들었습니다. 나에 처음 쌓여 있던 흙의 높이를 구하세요.`;
+      return `도현이는 [그림 1]과 같이 가로가 ${data.boardLength}cm, 세로가 ${data.boardDepth}cm인 직사각형 모양의 판에 흙을 쌓아 정육면체 모양 가와 직육면체 모양 나를 만들었습니다. 그리고 이것을 다시 모두 평평하게 만들어 [그림 2]와 같이 높이가 ${data.flatHeight}cm인 직육면체 모양을 만들었습니다. 나의 흙이 쌓여 있던 높이는 몇 cm인지 구하세요.`;
     }
+    if (kind === "mission-5" && level === 1) return "같은 크기의 직육면체 모양 상자 3개를 다음 그림과 같이 끈으로 둘러 묶었더니 사용한 끈의 길이가 각각 다음과 같았습니다. 상자의 부피는 몇 cm³입니까? (단, 매듭의 길이는 생각하지 않습니다.)";
     if (kind === "mission-5") {
       const facts = threeRopeFacts(data);
       const condition = level === 0
@@ -1076,6 +1099,7 @@
         : level === 2
           ? "그림의 모서리 이름과 종이가 꺾인 자리를 이용하여 삼각형 종이를 한 평면에 펼쳐 생각하세요."
           : "";
+      if (level === 1) return `직육면체에서 모서리 ㄴㄷ의 길이는 모서리 ㄷㅅ의 길이의 4배이고 모서리 ㄷㄹ의 길이는 모서리 ㄷㅅ의 길이의 3배입니다. 이 직육면체의 겉면에 다음 그림과 같이 넓이가 ${facts.paperArea}cm²인 삼각형 모양의 종이 ㅈㅂㅅ을 붙였습니다. 이 직육면체의 부피는 몇 cm³입니까?`;
       return `직육면체에서 모서리 ㄴㄷ의 길이는 모서리 ㄷㅅ의 길이의 4배이고, 모서리 ㄷㄹ의 길이는 모서리 ㄷㅅ의 길이의 3배입니다. 이 직육면체의 겉면에 그림과 같이 넓이가 ${facts.paperArea}cm²인 삼각형 모양의 종이 한 장을 붙였습니다. ${condition} 이 직육면체의 부피는 몇 cm³인지 구하세요.`;
     }
     const easy = level === 0 ? ` 각 층의 높이는 모두 ${data.unit}cm입니다.` : level === 2 ? ` 계단의 한 층 높이와 계단 한 칸의 너비는 모두 같고, 바닥의 한 변 ${5 * data.unit}cm는 그 길이의 5배입니다.` : "";
@@ -1153,7 +1177,7 @@
     const challengeText = challengeFor(kind);
     const evidence = `<span hidden data-source-item="${type.sourceItemId}" data-pool-index="${poolIndex}" data-values="${esc(data.values.join(","))}" data-difficulty="${level}"></span>`;
     return {
-      prompt: `${problemPrompt}${support(level, help)}${challenge(level, challengeText)}${problem.visual}${evidence}`,
+      prompt: `${problemPrompt}${support(level, help)}${challenge(level, challengeText)}${kind === "exploration" && level === 1 ? `<div class="source61-volume-e2-makebox" style="border:1px dashed #555;border-radius:8px;padding:6px 14px 10px;margin:10px 0"><div style="font-size:14px;font-weight:700">◉ 상자 만들기</div>${problem.visual}<div style="font-size:14px">도화지의 네 모퉁이를 정사각형 모양으로 오려낸 후 접으면 뚜껑이 없는 직육면체 모양의 상자가 완성됩니다.</div></div>` : problem.visual}${evidence}`,
       answer: answer.answer,
       solution: answer.solution,
       answerVisual: `<div class="verified-answer-diagram source61-volume-e2-answer" data-answer-source="${type.sourceItemId}" data-verified-pool-index="${poolIndex}">${answer.visual}</div>`,

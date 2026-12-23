@@ -54,7 +54,7 @@
         text(x(c)+31.5,y(r)+29,entry,{size:typeof entry==='string'&&entry.length>4?13:19,color:fixed?C.blue:target&&step===3?C.teal:C.ink}),
       'data-cell="'+(r+1)+'-'+(c+1)+'"');
     }
-    if(step===1)picture+=caption(407,145,words(lang,'5행에서 시작','Start at row 5','从第5行开始'));
+    if(step===1)picture+=mark('array-start-at-last-row',caption(407,145,words(lang,'5행에서 시작','Start at row 5','从第5行开始')));
     if(step===2)picture+=mark('row-four',rect(x(0),y(3),252,46,{fill:'none',stroke:C.gold,width:2})+
       caption(407,145,'d = 3',C.gold));
     if(step===3)picture+=mark('target-average',caption(405,101,words(lang,'첫 행의 가운데 수','Midpoint value','中间数'))+
@@ -178,5 +178,204 @@
     'Count the loops that use exactly one edge of each numbered cell.',
     '计算每个数字格恰好使用一条边的闭合曲线条数。'];
 
-  window.GFIELDProcessAMC12A2024=Object.freeze({7:vectors,14:array,18:cards,20:probability,22:toothpicks});
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+  const shareAMC10=(number,steps)=>{
+    const render=(step,t,locale)=>window.GFIELDProcessAMC10A2024[number](step,t,locale);
+    render.stepCount=steps;
+    return render;
+  };
+
+  function compareMeansAfterRemovingSixes(step,t){
+    let scene=mark('removed-sixes-compare-counts-and-totals',
+      caption(136,63,'20 × 45 = 900',C.blue)+caption(372,63,'20 − k',C.teal)+
+      rect(76,101,348,48,{fill:'#e8f0f8',stroke:C.line,width:1.2})+
+      rect(345,101,79,48,{fill:'#f6e8d5',stroke:C.gold,width:1.2})+
+      caption(208,132,'900 − 6k',C.blue)+caption(385,132,'6k',C.gold));
+    if(step===2)scene+=mark('removed-sixes-seven-entries',
+      caption(250,200,'900 − 6k = 66(20 − k)',C.blue)+writeMath(250,255,'60k = 420, k = 7',t));
+    return scene;
+  }
+  compareMeansAfterRemovingSixes.stepCount=2;
+
+  function testLogarithmicDomain(step,t){
+    let scene=mark('trig-logs-positive-factors',
+      caption(146,62,'sin(3θ) > 0',C.blue)+caption(354,62,'cos(2θ) > 0',C.teal)+
+      caption(250,125,'sin(3θ) cos(2θ) = 1',C.ink));
+    if(step>=2)scene+=mark('trig-logs-both-factors-must-equal-one',
+      caption(147,178,'sin(3θ) = 1',C.blue)+caption(354,178,'cos(2θ) = 1',C.teal));
+    if(step===3)scene+=mark('trig-logs-no-common-input',
+      caption(142,234,'θ = 0, π, 2π',C.ink)+caption(348,234,'sin(3θ) = 0',C.gold)+
+      writeMath(250,274,'0',t,23));
+    return scene;
+  }
+  testLogarithmicDomain.stepCount=3;
+
+  function relateTheTwoAcuteAngles(step,t){
+    let scene=mark('acute-angles-first-triangle',
+      polygon([[64,181],[196,181],[64,82]],C.blue,'#e4eef8')+
+      caption(131,204,'4',C.blue)+caption(50,137,'3',C.blue)+caption(143,121,'5',C.blue)+
+      caption(173,171,'α',C.blue)+caption(127,259,'sin(2α) = 24 ÷ 25',C.blue));
+    if(step>=2)scene+=mark('acute-angles-second-triangle',
+      polygon([[264,181],[456,181],[264,125]],C.teal,'#e3f1ec')+
+      caption(361,204,'24',C.teal)+caption(249,151,'7',C.teal)+caption(348,140,'25',C.teal)+
+      caption(415,173,'β',C.teal)+caption(363,232,'cos β = 24 ÷ 25',C.teal));
+    if(step===3)scene+=mark('acute-angles-complements',frac(329,266,'π','2',{color:C.teal,size:15})+
+      caption(400,270,'− 2α',C.teal)+caption(282,270,'β =',C.ink));
+    return scene;
+  }
+  relateTheTwoAcuteAngles.stepCount=3;
+
+  function locateExponentialAxis(step,t){
+    const x0=155,y0=250;
+    const path=[...Array(37)].map((_,i)=>{
+      const x=(i-18)/8;
+      return [x0+x*45,y0-(Math.exp(x+.5)+Math.exp(.5-x)-2)*30];
+    }).filter(pos=>pos[1]>=37);
+    let scene=mark('exponential-reflection-swap-exponents',
+      '<polyline points="'+path.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+C.teal+'" stroke-width="2"/> '+
+      caption(372,73,'x → −1 − x',C.blue)+caption(373,112,'x + 1 ↔ −x',C.ink));
+    if(step>=2)scene+=mark('exponential-reflection-fixed-axis',
+      line(x0,53,x0,254,{color:C.blue,width:1.4,dash:'5 4'})+
+      caption(320,173,'x =',C.ink)+frac(381,168,'−1','2',{size:17,color:C.blue}));
+    if(step===3)scene+=mark('exponential-reflection-image',
+      segment([132.5,235],[177.5,235],C.gold,1.5)+
+      dot(132.5,235,5,{fill:C.gold})+dot(177.5,235,5,{fill:C.teal})+
+      caption(128,259,'−1',C.gold)+caption(183,259,'0',C.teal)+
+      caption(340,240,'(0,',C.ink)+frac(382,234,'1','2',{color:C.teal,size:17})+caption(412,240,')',C.ink));
+    return scene;
+  }
+  locateExponentialAxis.stepCount=3;
+
+  function multiplyConjugatePolynomialValues(step,t){
+    let scene=mark('polynomial-conjugates-pair-each-root',
+      caption(250,72,'(2i − p)(−2i − p) = p² + 4',C.blue)+
+      caption(250,129,'f(2i) × f(−2i)',C.teal));
+    if(step>=2)scene+=mark('polynomial-conjugates-two-values',
+      caption(139,188,'−5 − 10i',C.blue)+caption(369,188,'−5 + 10i',C.teal));
+    if(step===3)scene+=mark('polynomial-conjugates-product',writeMath(250,249,'25 + 100 = 125',t,24));
+    return scene;
+  }
+  multiplyConjugatePolynomialValues.stepCount=3;
+
+  function countPositionsForColouredTokens(step,t){
+    const groups=[['#f3dfdb','#a04439'],['#f6f6ee','#626464'],['#e2ebf6',C.blue]];
+    let scene=mark('token-placements-twelve-slots',groups.map(([fill,color],i)=>{
+      const x=43+i*144;
+      return rect(x,58,126,58,{fill:C.paper,stroke:color,width:1.3})+
+        [0,1,2,3].map(j=>dot(x+21+28*j,87,9,{
+          fill:step>=2&&j<3-i?fill:C.paper,stroke:color,width:1.15
+        })).join('');
+    }).join('')+caption(250,153,'220 × 36 × 7',C.blue));
+    if(step>=2)scene+=mark('token-placements-six-role-assignments',caption(250,187,'6 × 4 × 6 × 4',C.teal));
+    if(step===3)scene+=mark('token-placements-reduce-probability',
+      frac(161,233,'4','385',{size:21,color:C.teal})+writeMath(363,240,'4 + 385 = 389',t,20));
+    return scene;
+  }
+  countPositionsForColouredTokens.stepCount=3;
+
+  function findTheShorterCyclicDiagonal(step,t){
+    const at=(x,y)=>[62+30*x,141-30*y];
+    const a=at(0,0), c=at(7,0);
+    const bx=52/7,dx=65/14;
+    const b=at(bx,-Math.sqrt(64-bx*bx)),d=at(dx,Math.sqrt(25-dx*dx));
+    let scene=mark('cyclic-diagonal-first-triangle',
+      polygon([a,c,d],C.blue,'#e4eef8')+caption(135,94,'5',C.blue)+caption(257,102,'3',C.blue)+
+      caption(207,109,'120°',C.gold)+caption(377,75,'AC² = 49',C.blue));
+    if(step>=2)scene+=mark('cyclic-diagonal-find-fourth-side',
+      polygon([a,b,c],C.teal,'#e5f1ec')+caption(160,202,'8',C.teal)+caption(293,189,'3',C.teal)+
+      caption(370,129,'x² − 3x − 40 = 0',C.teal));
+    if(step===3)scene+=mark('cyclic-diagonal-ptolemy',
+      segment(b,d,C.gold,2.1)+caption(375,184,'7BD = 24 + 15',C.blue)+
+      frac(375,230,'39','7',{color:C.teal,size:21}));
+    return scene+[[a,'A',-13,3],[b,'B',0,17],[c,'C',16,0],[d,'D',0,-12]].map(([p,n,dx,dy])=>
+      dot(...p,3,{fill:C.ink})+caption(p[0]+dx,p[1]+dy,n,C.ink)).join('');
+  }
+  findTheShorterCyclicDiagonal.stepCount=3;
+
+  function boundSquareSumByTelescoping(step,t){
+    if(step===1)return mark('series-square-sum-inductive-form',
+      caption(250,61,'aₙ = n +',C.blue)+frac(329,55,'1','n',{color:C.blue,size:19})+
+      caption(164,150,'1 +',C.teal)+frac(253,143,'1','n(n − 1)',{color:C.teal,size:17})+
+      caption(251,212,'× (n − 1), + 1',C.muted));
+    let scene=mark('series-square-sum-separate-integer-part',
+      caption(167,71,'aₙ² = n² + 2 +',C.blue)+frac(313,65,'1','n²',{color:C.blue,size:18})+
+      caption(250,138,'338350 + 200 + R',C.teal));
+    if(step===3)scene+=mark('series-square-sum-two-sided-bound',
+      frac(95,192,'1','n²',{color:C.blue,size:16})+caption(145,197,'<',C.muted)+
+      frac(231,192,'1','n(n − 1)',{color:C.blue,size:16})+caption(383,199,'1 < R < 2',C.teal)+
+      writeMath(250,263,'338551',t,25));
+    return scene;
+  }
+  boundSquareSumByTelescoping.stepCount=3;
+
+  function compareRootsOfTangentPolynomial(step,t){
+    let scene=mark('tangent-squares-four-odd-angles',
+      [1,3,5,7].map((v,i)=>frac(82+112*i,70,v===1?'π':v+'π','16',{color:C.blue,size:20})).join('')+
+      caption(250,127,'cos(8u) = 0',C.teal));
+    if(step>=2)scene+=mark('tangent-squares-four-root-polynomial',
+      caption(250,174,'1 − 28T + 70T² − 28T³ + T⁴ = 0',C.blue));
+    if(step===3)scene+=mark('tangent-squares-drop-complementary-pairs',
+      caption(145,221,'π + 7π = 8π',C.gold)+caption(354,221,'3π + 5π = 8π',C.gold)+
+      writeMath(250,265,'70 − 1 − 1 = 68',t,24));
+    return scene;
+  }
+  compareRootsOfTangentPolynomial.stepCount=3;
+
+  function minimizeAcuteTetrahedronFaces(step,t){
+    if(step<=2){
+      const bottom=[130,209],top=[192,55],left=[68,117],right=[254,147];
+      let scene=mark('tetrahedron-unfold-the-two-faces',
+        polygon([left,top,right,bottom],C.blue,'#e4eef8')+segment(bottom,top,C.teal,2.2)+
+        caption(154,132,'c',C.teal)+caption(120,78,'a',C.blue)+caption(225,89,'b',C.blue));
+      if(step===2)scene+=mark('tetrahedron-the-second-diagonal',
+        segment(left,right,C.gold,1.9)+caption(374,114,'2a² + 2b² − c²',C.blue)+
+        caption(374,177,'a² + b² > c²',C.teal));
+      return scene;
+    }
+    if(step===3)return mark('tetrahedron-compare-integer-faces',
+      caption(250,67,'a² > 2b + 1',C.blue)+caption(250,140,'(a, b, c) = (4, 5, 6)',C.teal)+
+      caption(250,212,'a ≥ 4, b ≥ 6:   A ≥ 6√3',C.blue));
+    const at=([u,v,w])=>[141+139*u-57*v,229-109*w-27*u-45*v];
+    const vertices=Array.from({length:8},(_,n)=>[n&1,(n>>1)&1,(n>>2)&1]);
+    let scene=vertices.map((p,n)=>[1,2,4].filter(bit=>!(n&bit)).map(bit=>
+      line(...at(p),...at(vertices[n+bit]),{color:C.line,width:1.2,dash:'4 3'})).join('')).join('');
+    const corners=[0,3,5,6].map(n=>at(vertices[n]));
+    scene+=corners.map((p,i)=>corners.slice(i+1).map(q=>segment(p,q,C.blue,2)).join('')+dot(...p,4,{fill:C.teal})).join('');
+    return mark('tetrahedron-box-face-diagonals',scene+
+      [45,27,5].map((n,i)=>frac(320+55*i,66,String(n),'2',{size:16,color:C.blue})).join('')+
+      caption(376,119,'4², 5², 6²',C.blue)+frac(376,173,'15√7','4',{size:20,color:C.teal})+
+      caption(377,237,'15√7',C.ink));
+  }
+  minimizeAcuteTetrahedronFaces.stepCount=4;
+
+  function countMirrorSymmetricRationalGraphs(step,t){
+    if(step===1)return mark('mirror-rational-lines',
+      segment([79,223],[259,43],C.blue,2)+segment([76,51],[242,217],C.teal,2)+
+      caption(129,205,'y = x',C.blue)+caption(194,229,'y = −x + k',C.teal)+
+      caption(376,109,'a = d, b = 0:  10',C.blue)+caption(376,179,'a = −d:  110',C.teal));
+    if(step===2)return mark('mirror-rational-invariance-condition',
+      caption(250,60,'cxy + dy − ax − b = 0',C.blue)+
+      caption(250,124,'cxy + dx − ay − b = 0',C.teal)+
+      caption(250,208,'(a + d)(y − x) = 0  ⇒  d = −a',C.ink));
+    if(step===3)return mark('mirror-rational-count-exclusions',
+      caption(250,64,'10 × 11 × 11 = 1210',C.blue)+
+      caption(250,116,'bc = −a²',C.gold)+
+      [10,4,12,4,4,4].map((v,i)=>{
+        const x=79+i*68;
+        return caption(x,177,String(i),C.muted)+caption(x,216,String(v),C.teal);
+      }).join(''));
+    return mark('mirror-rational-total-graphs',
+      caption(250,116,'120 + 1210 − 10 − 28',C.blue)+writeMath(250,214,'1292',t,33));
+  }
+  countMirrorSymmetricRationalGraphs.stepCount=4;
+
+  window.GFIELDProcessAMC12A2024=Object.freeze({
+    1:shareAMC10(1,2),2:shareAMC10(2,3),3:shareAMC10(4,2),4:shareAMC10(5,2),
+    5:compareMeansAfterRemovingSixes,6:shareAMC10(7,3),7:vectors,8:testLogarithmicDomain,
+    9:shareAMC10(15,3),10:relateTheTwoAcuteAngles,11:shareAMC10(18,3),12:shareAMC10(19,3),
+    13:locateExponentialAxis,14:array,15:multiplyConjugatePolynomialValues,16:countPositionsForColouredTokens,
+    17:shareAMC10(23,3),18:cards,19:findTheShorterCyclicDiagonal,20:probability,
+    21:boundSquareSumByTelescoping,22:toothpicks,23:compareRootsOfTangentPolynomial,
+    24:minimizeAcuteTetrahedronFaces,25:countMirrorSymmetricRationalGraphs
+  });
 })();

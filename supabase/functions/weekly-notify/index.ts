@@ -63,13 +63,13 @@ function calLabel(cadence: string, k = 1): string {
   return cadence === "w2" ? `${m}월 ${nth}-${k}주차` : `${m}월 ${nth}주차`;
 }
 
-const APP_BASE = "https://docssam1.github.io/lete-on/number_magic";
+const APP_BASE = "https://docssam1.github.io/number_magic";
 
 function kstNow(): Date { return new Date(Date.now() + 9 * 3600000); }
 
 // 짧은 링크: <저장소 루트>/w/?YYWW.PART  (PART = PDF 토큰(hex 8자) 또는 과정 키). /w/index.html 이 풀어 준다.
 // 51자 — 단문 90바이트에서 한글 이름·주차까지 넣으려면 이 길이여야 한다(number_magic/ 밑이면 넘친다).
-const SHORT_BASE = "https://docssam1.github.io/lete-on/w/";
+const SHORT_BASE = "https://lete-on.gfieldacademy.net/w/";
 function shortLink(wk: string, part: string): string {
   const m = /^(\d{4})-W(\d{2})$/.exec(wk);
   const yyww = m ? m[1].slice(2) + m[2] : wk;
@@ -96,7 +96,7 @@ function smsBytes(s: string): number {
 function composeMsg(profileName: string, digest: any, cadence: string, link: { url: string; kind: string }, k = 1): { title: string; msg: string; msgType: "SMS" | "LMS" } {
   const cal = calLabel(cadence, k);
   // 단문 — 원장이 확정한 형식(2026-09-06 "이정도가 딱 단문이다"):
-  //   [numbers of magic] 8월 5-1주차 학습지⏎https://docssam1.github.io/lete-on/w/?2636.e07b75a2   (89바이트, 12월도 90)
+  //   [numbers of magic] 8월 5-1주차 학습지⏎https://lete-on.gfieldacademy.net/w/?2636.e07b75a2   (89바이트, 12월도 90)
   // 이름은 넣지 않는다(한글 3자면 이미 넘친다). 링크가 없으면 장문 폴백.
   // v17(원장 "magic 다음에 이름을 넣자"): 이름을 넣으면 '학습지'(6바이트)를 뺀다 — 3자 이름+12월+주2회도 90 안.
   // 4자 이상 이름 등으로 넘치면 이름 없는 형식으로.

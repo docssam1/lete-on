@@ -315,7 +315,7 @@ for (const [variantText, minimums] of Object.entries(observedMinimums)) for (con
   if (count < minimums[difficulty + 1]) fail(`유형 ${variantText} 난이도 ${difficulty}에서 서로 다른 핵심 후보가 ${count}개뿐입니다(최소 ${minimums[difficulty + 1]}개).`);
 }
 
-if (!/\.geometry-diagram \.source41-e4-segment\{fill:#174866/.test(styles) || !/\.geometry-diagram\.source41-e4-face \[data-feature="dot-eye"\]\{fill:#174866/.test(styles) || !/\.geometry-diagram\.source41-e4-stones \[data-stone="B"\]\{fill:#172f45/.test(styles)) fail("전용 SVG 색칠 규칙이 없습니다.");
+if (!/\.geometry-diagram \.source41-e4-segment\{fill:#3f3f3f/.test(styles) || !/\.geometry-diagram\.source41-e4-face \[data-feature="dot-eye"\]\{fill:#3f3f3f/.test(styles) || !/\.geometry-diagram\.source41-e4-stones \[data-stone="B"\]\{fill:#2b2b2b/.test(styles)) fail("전용 SVG 색칠 규칙이 없습니다.");
 if (validatedQuestions !== 72000) fail(`서로 다른 세 문항 감사 수가 정확히 72,000이 아닙니다: ${validatedQuestions}`);
 if (lockedCalls !== 4500) fail(`잠금 직접 호출 감사 수가 정확히 4,500이 아닙니다: ${lockedCalls}`);
 if (physicalOneChecks < 1000) fail(`숫자 1의 bc->ef 물리 회전 검사가 부족합니다: ${physicalOneChecks}`);

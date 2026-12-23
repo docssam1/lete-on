@@ -298,7 +298,7 @@
       "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2022B/problem/9",
       "versions": {
         "ko": {
-          "title": "일곱 번째 첨자의 항을 먼저 구하고 공차 최대화하기",
+          "title": "a₇을 먼저 구한 뒤 공차를 최대화하기",
           "steps": [
             "식에서 a₇ = 2ᵏ, k = a₇ − 27이라 쓸 수 있어. a₇이 양의 정수이므로 정수 k는 0 이상이고, 2ᵏ − k = 27이야.",
             "k = 5에서 32 − 5 = 27이야. k = 0과 1에서는 2ᵏ − k가 1이고, 그 뒤에는 계속 증가하므로 a₇ = 32뿐이야.",
@@ -311,7 +311,7 @@
           "steps": [
             "The equation gives a₇ = 2ᵏ, where k = a₇ − 27. Since a₇ is a positive integer, the integer k is nonnegative and satisfies 2ᵏ − k = 27.",
             "At k = 5, the value is 32 − 5 = 27. The expression is 1 at k = 0 and 1, then increases strictly, so a₇ = 32 is the only possibility.",
-            "The positive integer difference d obeys a₀ = 32 − 7d ≥ 1, giving d ≤ 4. The term a₂ = 32 − 5d is minimised at d = 4, giving a₀ = 4 and a₂ = 12."
+            "The progression starts at a₀, so a₀ = 32 − 7d ≥ 1 and the positive integer d is at most 4. The term a₂ = 32 − 5d is minimised at d = 4, giving a₀ = 4 and a₂ = 12."
           ],
           "check": "How many equal intervals separate a₀ and a₇?"
         },
@@ -452,7 +452,7 @@
           "steps": [
             "Let A be the bottom vertex of the square and B its upper-left vertex in the original diagram. AB rises by 4, and AB = 5, so its horizontal displacement has length 3. A perpendicular square side swaps these horizontal and vertical lengths.",
             "Put the rectangle’s lower-left corner at the origin. The square’s right vertex D has horizontal coordinate 8, so A is (4, 0). This gives B = (1, 4), the upper vertex C = (5, 7), and D = (8, 3).",
-            "From D towards C, the top edge of the rectangle is one unit higher. The full side moves 3 left for 4 up, so at this intersection the x-coordinate is 8 − 3/4 = 29/4. The outer triangle has base 29/4 − 1 = 25/4 and height 3.",
+            "From D towards C, the top edge is one unit higher. The side moves 3 left for 4 up, so it meets the edge at x = 8 − 3/4 = 29/4. The outer triangle has base 25/4 and height 3.",
             "The common area is 25 − (25/4) × 3 ÷ 2 = 125/8."
           ],
           "check": "Read the two legs of the small right triangle between the top-edge intersection and D."
@@ -564,7 +564,7 @@
             "The left side of the second equation is then a power of 2 with exponent u(6 − u). Thus u(6 − u) = 7 and (u − 3)² = 2.",
             "For either root, set y = 2ᵘ and choose the positive x with log₂ x = 64 ÷ y. These satisfy both equations. The larger value is 3 + √2."
           ],
-          "check": "Where is the positivity of log₂ x used when taking the second logarithm?"
+          "check": "Why is log₂ x positive, and why does that matter for raising it to a real power?"
         },
         "zh-Hans": {
           "title": "把两个等式都改写成以2为底的幂",
@@ -628,7 +628,7 @@
             "세 칸이면 그 세 칸이 모두 자신의 3 × 3 이웃 영역에 들어오는 칸만 색칠돼. 영역에 자기 자신도 넣으면, 처음에 색칠한 칸은 다른 두 칸을 보아야 하고 빈 칸은 세 칸을 모두 보아야 하기 때문이야.",
             "따라서 중앙만 남으려면 세 칸이 안쪽 격자의 맨 윗줄, 맨 아랫줄, 맨 왼쪽 열, 맨 오른쪽 열에 모두 걸쳐야 해. 한쪽이라도 비면 그 반대 방향으로 중앙에서 한 칸 옮겨도 세 칸을 모두 볼 수 있어.",
             "안쪽 아홉 칸에서 세 칸을 고르는 경우는 84가지야. 바깥 줄이나 열 하나를 뺀 경우 4 × 20을 빼고, 이웃한 두 경계를 함께 뺀 경우 4 × 4와 마주 보는 두 경계를 뺀 경우 2 × 1을 더해. 세 경계를 빼면 남은 칸이 두 개 이하여서 84 − 80 + 16 + 2 = 22가지야.",
-            "네 칸이면 중앙 둘레의 세 칸은 서로 이웃하면 안 돼. 이미 중앙과 이웃하므로 서로 이웃하면 색칠이 남아. 변의 가운데 칸 두 개를 고르면 서로 마주 보아야 하고, 그러면 모든 꼭짓점 칸이 둘 중 하나와 이웃해. 따라서 꼭짓점 칸이 적어도 둘이고, 마주 보는 꼭짓점 두 칸은 모든 변의 가운데 칸과 이웃하므로 같은 변 양 끝의 꼭짓점 칸이 포함돼. 그 사이 칸은 양 끝과 중앙을 보아 새로 색칠되므로 네 칸인 경우는 없어."
+            "중앙 둘레의 세 칸은 서로 이웃할 수 없어. 마주 보는 변 가운데 두 칸은 모든 꼭짓점과 이웃해. 가운데 칸 하나면 두 꼭짓점은 반대편 같은 변에 있어. 꼭짓점 세 개 중에도 같은 변에 두 개가 있어. 그 사이 칸은 중앙과 양 끝을 보아 색칠돼."
           ],
           "check": "처음 세 칸 중 하나가 중앙이라면 어떤 두 칸을 함께 골라야 네 경계에 모두 걸칠까?"
         },
@@ -638,8 +638,8 @@
             "For the centre to be filled afterwards, the initial grid has either three filled cells in all or four filled cells including the centre.",
             "With three filled cells, a cell is filled after the change exactly when its 3 × 3 neighbourhood, including itself, contains all three. A filled cell then sees the other two, while an empty cell sees all three.",
             "Only the centre has this property exactly when the three cells reach the top, bottom, left and right sides of the inner grid. If a side is missed, moving one cell away from that side still leaves all three within the neighbourhood.",
-            "There are 84 ways to choose three of the nine cells. Subtract 4 × 20 ways that miss a specified side. Restore 4 × 4 for missing two adjacent sides and 2 × 1 for missing two opposite sides. Missing three leaves fewer than three cells. The count is 84 − 80 + 16 + 2 = 22.",
-            "With four filled cells the three neighbours of the centre must be pairwise nonadjacent: each already sees the centre. Two selected edge-middle cells would have to be opposite, leaving no possible corner. Hence there are at least two corners. Opposite corners would exclude all edge-middle cells, so some selected corners share a side. The intervening cell sees those two corners and the centre, so it also fills. No four-cell pattern works."
+            "Start with 84 choices. Subtract 4 × 20 for a missed side. Add back 4 × 4 for adjacent pairs of missed sides and 2 × 1 for opposite pairs. Three missed sides leave too few cells. The count is 84 − 80 + 16 + 2 = 22.",
+            "The three neighbours cannot touch. Two opposite edge middles block all corners. With one edge middle, both corners lie opposite it. With three corners, two share a side. The middle of that side sees three and fills."
           ],
           "check": "If the centre is one of the original three cells, which pairs of other cells reach all four sides?"
         },
@@ -650,7 +650,7 @@
             "初始有三个涂色格时，一个格子变换后涂色，当且仅当以它为中心、包含自身的 3 × 3 区域涵盖全部三个涂色格。原来有色就看到另外两个，原来无色就看到三个。",
             "要使只有中心满足条件，三个涂色格必须分别到达内方格的上、下、左、右四条边。若没到达某条边，从中心向那条边的反方向移一格，仍能看到三个格。",
             "九格选三格有84种。减去漏掉某一边的 4 × 20 种。漏掉相邻两边的 4 × 4 种及漏掉相对两边的 2 × 1 种各被多减一次，因此加回。漏掉三边不足三格。共 84 − 80 + 16 + 2 = 22 种。",
-            "初始有四个涂色格时，中心外的三个必须互不相邻，否则某格既与中心相邻，也与另一个涂色格相邻，便会保留。若选两个边中格，它们必须相对，却会排除每个角格，所以至少选了两个角格。相对的角格会排除所有边中格，因此必有同一边的两个角格，中间格看到两个角格及中心，便会涂色。因此四格情形没有解。"
+            "中心外的三格不能相邻。若选两个边中格，它们必须相对，此时四个角格都不能选。若只选一个边中格，两个角格都在它的对边。若选三个角格，也必有两个同边。两角的中间格与中心及两角相邻，所以也会被涂色。"
           ],
           "check": "若起初的三个格中有中心格，另外哪两格能使图案到达四条边？"
         }
@@ -755,7 +755,7 @@
             "Let r be a candidate radius and d its centre’s distance from the origin. Tangency to radius 2 requires d = r + 2 or d = |r − 2|. Tangency to radius 8 requires d = r + 8 or d = |r − 8|.",
             "The compatible pairs (r, d) are (3, 5) from r + 2 = 8 − r, and (5, 3) from |r − 2| = |r − 8|. The option r + 8 is larger than either distance allowed by the small circle.",
             "The third circle has centre (5, 0) and radius √3. For either candidate radius the distance to this centre is r + √3 or r − √3.",
-            "The possible centres are intersections of the circle of radius d about the origin with a circle of one of those distances about (5, 0). Both distances lie strictly between 0 and 10 for r = 3 and between 2 and 8 for r = 5. Thus each distance gives two intersections, or four circles per radius.",
+            "A candidate centre is at distance d from O and r ± √3 from (5, 0). The latter distances are between 0 and 10 for d = 5, and between 2 and 8 for d = 3. Each gives two intersections, so each radius gives four circles.",
             "The sum of the areas is 4 × 3²π + 4 × 5²π = 136π."
           ],
           "check": "What would happen to the count if the radii of the centre-location circles added to or differed by 5?"
@@ -794,7 +794,7 @@
           "steps": [
             "The first duration is less than 1, so she always takes a second step. She stops there if t₁ + t₂ > 1 and takes a third step if t₁ + t₂ < 1. The diagonal of the unit square gives probability 1/2 for each.",
             "The durations are independent of the distances. With two steps, the region x₁ + x₂ > 1 is half of a unit square, giving probability 1/2.",
-            "With three steps, the points with distance sum at most 1 form a tetrahedron in the unit cube whose three intercepts are 1. Its base area is 1/2 and height is 1, giving volume 1/6. The chance of exceeding 1 is 5/6.",
+            "With three steps, a total distance at most 1 forms a tetrahedron with unit intercepts. Its base area is 1/2 and height is 1, so the volume is 1/6. The probability of exceeding 1 is 5/6.",
             "Combining the cases gives (1/2) × (1/2) + (1/2) × (5/6) = 2/3."
           ],
           "check": "Why does knowing that she stops after step two leave the distributions of x₁ and x₂ unchanged?"
@@ -903,7 +903,7 @@
         "en": {
           "title": "Subtract the four corner cutouts from the enclosing square",
           "steps": [
-            "Centre the small square at the origin, so its top edge is at height 1/2. In the original diagram, the opposite edge of the hexagon that shares the bottom edge lies at y = h. Parallel sides of that hexagon are √3 apart, so h = √3 − 1/2.",
+            "Centre the square at the origin. Its bottom edge is at y = −1/2. The adjacent hexagon’s opposite side is √3 higher, so it lies at h = √3 − 1/2.",
             "The slanted edge leaving (1/2, h) has slope −√3. It meets the reflected boundary from the right at (v, v). Solving v = h − √3(v − 1/2) gives v = 5/2 − √3.",
             "The outer shape fits in a square of side 2h with four corner cutouts. At the upper right, the segment from (h, h) to (v, v) splits the cutout into two congruent triangles, each with base h − 1/2 and height h − v.",
             "The area is 4h² − 4(h − 1/2)(h − v) = 16√3 − 23. Hence m + n + p = 16 + 3 − 23 = −4."

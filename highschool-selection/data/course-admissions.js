@@ -21,11 +21,12 @@
     'DP:common2-skill': { pattern: '공(?:통수학|수)\\s*2\\s*실력', links: [{ label: '제로관 모집·입반 안내', url: DP_ZERO, note: '대치 제로관 · 실력과정 시험 150분' }] },
     'DP:algebra-basic': { pattern: '대수\\s*기본', links: [{ label: '제로관 모집·입반 안내', url: DP_ZERO, note: '대치 제로관 · 대수 기본 시험 150분' }] },
     'DP:middle-transfer': { pattern: '중등관.*진도|중[123].*편입', links: [{ label: '중등관 진도·입반 안내', url: blog('dpmath', '224408399028'), note: '대치 중등관 · 지원 반의 진도·결원 확인' }] },
-    'WM:middle21-basic': { pattern: '중2\\s*[-·]\\s*1\\s*기본', entryScope: '중1 대수·기하 · 통계 제외', links: [{ label: '모집·입반 안내', url: blog('wonmath563', '224393421982'), note: '대치 · 2026년 10월 개강 공지' }], prepGuide: {
+    'WM:middle21-basic': { pattern: '중2\\s*[-·]\\s*1\\s*기본', entryScope: '중1 대수·기하 · 통계 제외', links: [{ label: '모집·입반 안내', url: blog('wonmath563', '224495081082'), note: '대치 · 2027년 1월 개강 공지 · 12월 23일 시험' }], prepGuide: {
       sourceTitle: '원수학 중2-1 기본반 입학테스트 준비 안내',
       sourceType: '준비 안내 자료',
       testVersions: [
-        { label: '최신 기준 · 2026년 10월 개강', questions: '50문항 · 대수 25 + 기하 25', timing: '대수 70분 · 기하 70분 · 휴식 20분', cutoff: '합격 기준: 총 35개 이상, 대수 17개 이상, 기하 15개 이상. 총 32개 이상은 풀이 검토' },
+        { label: '최신 기준 · 2027년 1월 개강', questions: '50문항 · 대수 25 + 기하 25', timing: '대수 70분 · 기하 70분 · 휴식 20분', cutoff: '합격 기준: 총 35개 이상, 대수 17개 이상, 기하 15개 이상. 총 32개 이상은 풀이 검토' },
+        { label: '이전 기준 · 2026년 10월 개강', questions: '50문항 · 대수 25 + 기하 25', timing: '대수 70분 · 기하 70분 · 휴식 20분', cutoff: '합격 기준: 총 35개 이상, 대수 17개 이상, 기하 15개 이상. 총 32개 이상은 풀이 검토' },
         { label: '이전 기준 · 2026년 7월 개강', questions: '40문항 · 대수 20 + 기하 20', timing: '대수 50분 · 기하 50분', cutoff: '합격 기준: 총 28개 이상, 대수 13개 이상, 기하 12개 이상' }
       ],
       strategy: [

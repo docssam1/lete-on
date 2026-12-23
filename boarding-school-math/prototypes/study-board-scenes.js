@@ -19,59 +19,8 @@
   const stageOf = (s,n) => Math.max(0,Math.min(n,Math.trunc(Number(s)||0)));
   const svg = (title,body) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="100%" role="img" aria-label="'+esc(title)+'" style="display:block;background:#fff;font-family:system-ui, sans-serif;font-variant-numeric:tabular-nums"><title>'+esc(title)+'</title>'+body+'</svg>';
 
-  const aime1 = {
-    program:'aime',year:2026,form:'II',number:1,answer:'178',result:'178',
-    title:T('등차수열의 제10항','The tenth term','等差数列的第十项'),
-    hint:T('4에서 24까지 같은 크기로 몇 번 움직이는 모습을 떠올려 보세요. 34에도 같은 간격으로 닿아야 해요.',
-      'Imagine moving from 4 to 24 in equal jumps. The same jump size must also land on 34.',
-      '从 4 出发，每次前进同样的距离。这样的步长要能到达 24，也能到达 34。'),
-    idea:T('첫째항에서 다른 항까지의 차는 공차의 배수예요. 공차는 두 차의 공약수에서 찾을 수 있어요.',
-      'The distance from the first term to any later term is a multiple of the common difference. Look for a common divisor of the two distances.',
-      '数列中每一项与首项的差都是公差的倍数，所以可以从两个差的公因数中找公差。'),
-    steps:[
-      frame(T('첫째항에서 얼마나 떨어져 있을까?','Measure from the first term','从首项到这两项相差多少？'),
-        T('4에서 24까지는 20, 4에서 34까지는 30이에요. 두 거리 모두 공차 d만큼씩 건너서 갈 수 있어야 해요.',
-          'From 4 the two distances are 20 and 30. Each distance must contain a whole number of jumps of size d.',
-          '从 4 到 24 相差 20，从 4 到 34 相差 30。这两段都要能走整数个长度为 d 的步子。')),
-      frame(T('두 수의 공약수 찾기','Find the common divisors','找出两个数的公因数'),
-        T('20과 30의 최대공약수는 10이에요. 가능한 공차는 10의 양의 약수인 1, 2, 5, 10이에요.',
-          'The greatest common divisor of 20 and 30 is 10. Its positive divisors give every possible jump size.',
-          '20 和 30 的最大公因数是 10。10 的所有正因数都是可行的步长。')),
-      frame(T('9번 건너서 제10항 구하기','Take nine jumps to the tenth term','走九步到第十项'),
-        T('첫째항 4에 공차를 아홉 번 더해요. 공차가 1, 2, 5, 10일 때 제10항은 차례로 13, 22, 49, 94예요.',
-          'Starting at 4, add the common difference nine times. The four possible tenth terms are 13, 22, 49 and 94.',
-          '从首项 4 开始，加九次公差。当公差分别是 1、2、5、10 时，第十项分别是 13、22、49、94。')),
-      frame(T('네 수열의 제10항 더하기','Add the four tenth terms','把四个第十项相加'),
-        T('각 수열에서 한 항씩 더하면 13 + 22 + 49 + 94 = 178이에요.',
-          'Taking one tenth term from each sequence gives 13 + 22 + 49 + 94 = 178.',
-          '从每个数列取第十项，相加得 13 + 22 + 49 + 94 = 178。'))]
-  };
-  aime1.draw = (st, lang) => {
-    const s=stageOf(st,4), l=lidx(lang);
-    let b='';
-    if(s<2){
-      b+=ln(60,173,448,173,ink,2.4)+path('M438 167l10 6-10 6',ink,2.4);
-      for(let i=0;i<=30;i++)b+=ln(70+i*11,173-(i%5===0?7:3.5),70+i*11,173+(i%5===0?7:3.5),edge);
-      for(const [x,num] of [[70,4],[290,24],[400,34]])b+=dot(x,173,6.5,teal)+txt(x,211,num,25);
-      if(s===0)b+=txt(250,274,T('첫째항 4   ·   일정한 간격 d','First term 4   ·   Equal jumps of d','首项为 4，每一步长度为 d')[l],18,grey);
-      if(s===1)b+=path('M70 151v-15h220v15')+txt(180,122,'24 − 4 = 20',21,teal,650)+path('M70 227v15h330v-15',gold)+txt(235,280,'34 − 4 = 30',21,gold,650);
-    }else if(s===2){
-      const labels=T(['20의 약수','30의 약수','공약수'],['Divisors of 20','Divisors of 30','Common divisors'],['20 的因数','30 的因数','公因数'])[l];
-      const cols=[1,2,3,4,5,6,10,15,20,30], rows=[[1,2,4,5,10,20],[1,2,3,5,6,10,15,30],[1,2,5,10]];
-      rows.forEach((arr,r)=>{const y=64+r*96;b+=txt(39,y,labels[r],17,r===2?teal:grey,650,'start');
-        for(let i=0;i<10;i++){const val=cols[i],x=54+i*43;
-          if(arr.includes(val)){const common=rows[2].includes(val);b+=rect(x-18,y+11,36,32,common?mist:'#f3f5f6',common?teal:'none',6,1)+txt(x,y+34,val,18,common?teal:ink,650);}
-        }});
-    }else{
-      const a=[1,2,5,10], x=[99,200,301,402];
-      b+=txt(250,68,'a₁₀ = 4 + 9d',31,ink,660);
-      b+=txt(40,128,'d',21,grey,600);
-      b+=txt(40,226,'a₁₀',21,grey,600);
-      a.forEach((v,i)=>{b+=rect(x[i]-27,100,54,40,'#f0f4f5','none',7)+txt(x[i],128,v,21,ink,650)+ln(x[i],149,x[i],177,edge)+path('M'+(x[i]-4)+' 173l4 5 4-5',edge)+dot(x[i],219,25,mist)+txt(x[i],226,4+9*v,22,teal,700);});
-      if(s===4)b+=path('M99 257v12h303v-12',teal)+txt(250,313,'13 + 22 + 49 + 94 = 178',24,teal,700);
-    }
-    return svg(s?aime1.steps[s-1].line[l]:aime1.title[l],b);
-  };
+  // Legacy link for the first AIME II question. The shared paper registry supplies its worked diagram.
+  const aime1 = {program:'aime',year:2026,form:'II',number:1};
 
   const amc6 = {
     program:'amc8',year:2026,form:'',number:6,answer:'E',result:'2/5',

@@ -470,7 +470,7 @@
           "title": "Alternate between row and column progressions",
           "steps": [
             "Set the entry in row 5, column 4 to d. Row 5 is then 4d, 3d, 2d, d, 0. In column 1, the row 4 entry is halfway between rows 3 and 5, so it is 6 + 2d.",
-            "In column 4, row 4 is two thirds of the way from 48 to d and equals 16 + (2d)/3. In row 4 the value 16 lies two thirds of the way from column 1 to column 4. Thus 48 = (6 + 2d) + 2(16 + (2d)/3), which gives d = 3.",
+            "In column 4, row 4 is two thirds of the way from 48 to d: 16 + (2d)/3. In row 4, the third entry is two thirds across, giving 48 = (6 + 2d) + 2(16 + (2d)/3). Hence d = 3.",
             "Column 1 has equal entries 12 in rows 3 and 5, so its row 1 entry is 12. In column 3 the last two entries are 16 and 6, giving 46 at row 1. The requested entry is the midpoint of 12 and 46, which is 29."
           ],
           "check": "What is the common difference in row 5 in terms of d?"
@@ -610,7 +610,7 @@
           "title": "Track the angle between successive shared diameters",
           "steps": [
             "A shared rectangle diagonal is a diameter of the circle through the card vertices. Put θ = angle ACB. Then tan θ = 1 ÷ (2 + √3) = 2 − √3, so θ = 15°. The central angle subtending the short side AB is 30°.",
-            "The two diameters for the first card have directions 30° and 0°, after choosing a reference direction. Those for the second have directions 0° and −30°, and those for the third are −30° and −60°. Each step introduces a diameter 30° farther clockwise.",
+            "The first card has diameter directions 30° and 0°. The next pairs are 0°, −30° and −30°, −60°. Each new diameter turns 30° clockwise.",
             "A diameter direction repeats after 180° because both of its ends are vertices. The first repetition of B’s 30° direction is at −150°, reached with the sixth card counting the first one."
           ],
           "check": "Why is the central angle twice the angle at C?"
@@ -645,7 +645,7 @@
           "title": "Use the cosine rule and Ptolemy’s theorem to compare diagonals",
           "steps": [
             "In triangle CDA, the cosine rule gives AC² = 3² + 5² − 2 × 3 × 5 × cos 120° = 49, hence AC = 7.",
-            "Since ABCD is cyclic, angle ABC is 60°. Write AB = x and apply the cosine rule in triangle ABC to get x² − 3x − 40 = 0. The positive root is 8.",
+            "Opposite angles in cyclic ABCD sum to 180°, so ∠ABC = 60°. Set AB = x. The cosine rule in triangle ABC gives x² − 3x − 40 = 0, with positive root 8.",
             "By Ptolemy’s theorem, the product of the diagonals is the sum of the two products of opposite sides. Thus 7 × BD = 8 × 3 + 3 × 5, giving BD = 39/7, which is shorter than AC."
           ],
           "check": "Which two pairs of sides appear in Ptolemy’s theorem here?"
@@ -707,14 +707,14 @@
           "steps": [
             "a₁ = 2, a₂ = 5/2, a₃ = 10/3을 보면 aₙ = n + 1/n을 생각할 수 있어. aₙ₋₁ = (n − 1) + 1/(n − 1)을 점화식의 오른쪽에 넣으면 1 + 1/(n(n − 1))이야. 양변에 n − 1을 곱하고 1을 더하면 aₙ = n + 1/n이므로 귀납적으로 성립해.",
             "제곱하면 aₙ² = n² + 2 + 1/(n²)이야. 처음 100개 제곱수의 합은 (100 × 101 × 201) ÷ 6 = 338350이므로 제곱합은 338550 + R이야. 여기서 R = 1 + 1/4 + … + 1/10000이야.",
-            "n ≥ 2일 때 1/(n²) < 1/(n(n − 1)) = 1/(n − 1) − 1/n이야. 처음 항을 제외한 나머지를 비교해 더하면 1 < R < 2 − 1/100 < 2가 돼. 따라서 구하는 정수는 338551이야."
+            "n ≥ 2일 때 1/(n²) < 1/(n(n − 1)) = 1/(n − 1) − 1/n이야. 처음 항을 제외한 나머지를 비교해 더하면 1 < R < 2 − 1/100 < 2가 돼. 따라서 제곱합 이하의 가장 큰 정수는 338551이야."
           ],
           "check": "왜 양옆 분수가 연달아 나오는 합에서 중간 항들이 서로 없어질까?"
         },
         "en": {
           "title": "Find the nth term and bound the sum of its squares",
           "steps": [
-            "The first terms 2, 5/2 and 10/3 suggest aₙ = n + 1/n. Substituting aₙ₋₁ = (n − 1) + 1/(n − 1) into the right side gives 1 + 1/(n(n − 1)). Multiply by n − 1 and add 1 to obtain the proposed formula, proving it by induction.",
+            "The terms suggest aₙ = n + 1/n. With aₙ₋₁ = (n − 1) + 1/(n − 1), the recurrence gives (aₙ − 1)/(n − 1) = 1 + 1/(n(n − 1)). Thus aₙ = n + 1/n by induction.",
             "Squaring gives aₙ² = n² + 2 + 1/(n²). The first 100 square integers sum to (100 × 101 × 201) ÷ 6 = 338350, so the required sum is 338550 + R, where R = 1 + 1/4 + … + 1/10000.",
             "For n ≥ 2, compare 1/(n²) with the larger 1/(n(n − 1)) = 1/(n − 1) − 1/n. These upper estimates telescope, so 1 < R < 2 − 1/100 < 2. The greatest integer at most the sum is 338551."
           ],
@@ -752,8 +752,8 @@
           "steps": [
             "If no vertical edge crosses the numbered row, the loop stays on one side of it. To give all eight marked cells one edge, it must enclose exactly the full upper row or the full lower row.",
             "A crossing already supplies the required edge to the numbered cells touching it. This forbids horizontal turns at both ends of the crossing, so it continues straight to the top and bottom of the grid.",
-            "The rest of a single loop stays on one side of such a full-height crossing. Only one numbered cell on the unused side can get its edge from the crossing itself. It follows that the left crossing uses one of the leftmost two grid lines and the right crossing uses one of the rightmost two.",
-            "The four choices leave 6, 5, 5 and 4 numbered cells between the crossing edges with no edge yet assigned. For each of these cells choose its top or bottom independently. The two paths along the strips above and below are then fixed. Including the noncrossing loops gives 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146."
+            "The loop lies to one side of a full-height crossing. Only one numbered cell on the other side can get an edge. Each crossing must therefore use one of the two outermost lines on its side.",
+            "The four cases leave 6, 5, 5 and 4 numbered cells without an edge. Choosing the top or bottom edge of each fixes both paths. Add the two loops without crossings: 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146."
           ],
           "check": "Why is a horizontal turn forbidden immediately after crossing the numbered row?"
         },
@@ -813,7 +813,7 @@
         "ko": {
           "title": "네 면이 합동인 사면체의 최소 겉넓이",
           "steps": [
-            "각 면의 변을 a < b < c라 하자. 서로 맞은편에 있는 모서리는 길이가 같아. 길이 c인 모서리를 공유하는 두 면에서 길이 a인 변이 같은 끝점에 닿으면, 그 두 변이 이루는 다른 면이 이등변삼각형이 돼. 따라서 두 변은 서로 다른 끝점에 닿아야 해. 두 면을 펼치면 한 대각선이 c인 평행사변형이 돼.",
+            "각 면의 변을 a < b < c라 하자. 모서리 c를 공유하는 두 면에서 길이 a인 변은 c의 서로 다른 끝점에 닿아야 해. 같은 끝점에 닿으면 다른 면이 이등변삼각형이 되기 때문이야. 두 면을 펼치면 한 대각선이 c인 평행사변형이 돼.",
             "다른 대각선의 제곱은 2a² + 2b² − c²이야. 접었을 때 이 대각선의 양 끝이 가까워지는데 완성된 사면체에서 이 거리도 c여야 하므로, 펼쳤을 때의 길이는 c보다 커야 해. 따라서 a² + b² > c²이고 각 면은 예각삼각형이야.",
             "정수 변에서 c ≥ b + 1이므로 a² > c² − b² ≥ 2b + 1이야. a ≤ 3이면 이 조건을 만족할 수 없어. a = 4, b = 5일 때는 가능한 c가 6뿐이야. 가장 큰 각 γ는 60° 이상 90° 미만이므로 b ≥ 6인 다른 후보의 한 면 넓이는 ab sin γ ÷ 2 ≥ 6√3이고, 이는 4, 5, 6인 면의 넓이보다 커.",
             "4, 5, 6인 경우 실제로 만들 수 있어. 직육면체의 변을 √(45/2), √(27/2), √(5/2)로 하고 서로 이웃하지 않는 꼭짓점 네 개를 고르면 각 면의 변이 4, 5, 6이 돼. 헤론의 공식으로 한 면 넓이는 15√7 ÷ 4이므로 겉넓이는 15√7이야."
@@ -823,10 +823,10 @@
         "en": {
           "title": "Minimise the surface area of four congruent faces",
           "steps": [
-            "Let a < b < c be the side lengths of a face. Opposite edges of the tetrahedron have equal lengths, since at each shared edge the other two sides cannot match in the same endpoint order without forcing an isosceles face. Unfold the pair sharing an edge of length c to get a parallelogram with that edge as one diagonal.",
+            "Let the face sides be a < b < c. The two sides of length a meeting the shared edge c must touch opposite endpoints, or another face is isosceles. The two faces unfold to a parallelogram with diagonal c.",
             "The other diagonal has square 2a² + 2b² − c². Folding brings its ends closer, so to make the opposite edge of length c, the unfolded diagonal must be longer than c. Thus a² + b² > c², making the face acute.",
-            "Since c ≥ b + 1, acuteness requires a² > c² − b² ≥ 2b + 1. This rules out a ≤ 3. If a = 4 and b = 5, the only possible c is 6. The largest angle γ is between 60° and 90°, so any remaining candidate, with a ≥ 4 and b ≥ 6, has area ab sin γ ÷ 2 ≥ 6√3, larger than that of the 4–5–6 face.",
-            "The 4–5–6 faces really can close: choose four pairwise nonadjacent vertices of a box with edges √(45/2), √(27/2), and √(5/2). The chosen edges are face diagonals of lengths 4, 5 and 6. Heron’s formula gives 15√7 ÷ 4 for one face, so the total is 15√7."
+            "Acuteness gives a² > c² − b² ≥ 2b + 1, so a ≥ 4. If a = 4 and b = 5, then c = 6. Otherwise b ≥ 6. For the other candidates, the largest angle is 60° to 90°, so one face has area at least 6√3 > 15√7 ÷ 4.",
+            "In a box with edge squares 45/2, 27/2 and 5/2, four pairwise nonadjacent corners form a tetrahedron with 4–5–6 faces. Heron gives 15√7 ÷ 4 per face, hence 15√7 in total."
           ],
           "check": "If the largest angle were right, why would folding make the opposite edge too short?"
         },
@@ -862,8 +862,8 @@
           "title": "Swap the coordinates and require the same graph",
           "steps": [
             "Reflection in y = x swaps x and y. If c = 0, the graph is a line with d nonzero. The line y = x gives 10 choices with a = d and b = 0. Perpendicular lines of slope −1 give 110 choices with a = −d.",
-            "If c is nonzero and ad = bc, the graph is a horizontal line with a point missing and cannot be symmetric. Otherwise, clearing the denominator gives exactly the same curve cxy + dy − ax − b = 0. Subtracting its swapped equation gives (a + d)(y − x). Since the curve has points off the mirror, symmetry holds exactly when d = −a.",
-            "There are 10 × 11 × 11 = 1210 choices with nonzero c and d = −a, before removing the cases bc = −a². When a = 0, b must be zero, giving 10 excluded choices. For |a| equal to 1, 2, 3, 4 and 5, the excluded counts are 4, 12, 4, 4 and 4, including signs. For instance, |a| = 2 allows absolute pairs (1, 4), (2, 2), (4, 1).",
+            "For c ≠ 0, ad = bc gives a horizontal line with a hole, so it fails. Otherwise the graph is cxy + dy − ax − b = 0. Subtract its swapped equation to get (a + d)(y − x), so symmetry requires d = −a.",
+            "There are 10 × 11 × 11 = 1210 candidates with c ≠ 0 and d = −a. Exclude bc = −a². For |a| = 0, 1, 2, 3, 4, 5, the counts are 10, 4, 12, 4, 4, 4. For |a| = 2, the absolute pairs are (1, 4), (2, 2), (4, 1).",
             "The total is 120 + 1210 − 10 − 28 = 1292."
           ],
           "check": "Why must a line of slope 1 pass through the origin to qualify?"

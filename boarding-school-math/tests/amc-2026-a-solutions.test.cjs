@@ -93,14 +93,15 @@ test('the least modulus and the two tangent circles match independent calculatio
 test('every 2026 A diagram advances with the corresponding written solution',()=>{
   global.window={};
   try{
-    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2026-a','motion-amc12-2026-a']){
+    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2026-a','motion-amc12-2026-a','ink-2023-core']){
       require('../prototypes/'+name+'.js');
     }
     for(const [pack,program] of [[amc10,'AMC10'],[amc12,'AMC12']]){
       const boards=window['GFIELDProcess'+program+'A2026'];
       for(const [number,draw] of Object.entries(boards)){
-        assert.equal(draw.prompt.length,3);
         const total=pack.items[number-1].versions.en.steps.length;
+        if(draw.prompt!==undefined)assert.equal(draw.prompt.length,3);
+        if(draw.stepCount!==undefined)assert.equal(draw.stepCount,total);
         for(let locale=0;locale<3;locale++){
           let previous=new Set();
           for(let step=1;step<=total;step++){

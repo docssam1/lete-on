@@ -10,13 +10,6 @@
   const T = (x, y, s, size, color, anchor) => G().text(x, y, String(s), { size, color: color || INK, anchor: anchor || 'middle', weight: 600 });
   const poly = (pts, fill, st, w, op) => '<polygon points="' + pts.map(q => q.map(v => Math.round(v * 10) / 10).join(',')).join(' ') + '" fill="' + fill + '" stroke="' + st + '" stroke-width="' + (w == null ? 1.6 : w) + '" stroke-linejoin="round"' + (op != null && op < 1 ? ' opacity="' + op + '"' : '') + '/>';
   const ln = (x1, y1, x2, y2, c, w, dash) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + (w || 1.5) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/>';
-  const arr = (x1, y1, x2, y2, p, c) => {
-    if (p <= 0) return '';
-    const a = Math.atan2(y2 - y1, x2 - x1), hx = (s) => [x2 - 9 * Math.cos(a + s), y2 - 9 * Math.sin(a + s)];
-    const h1 = hx(.45), h2 = hx(-.45);
-    return stroke('M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, Math.min(1, p / .85), c, 2.4) +
-      (p > .85 ? stroke('M' + h1[0] + ' ' + h1[1] + ' L' + x2 + ' ' + y2 + ' L' + h2[0] + ' ' + h2[1], seg(p, .85, 1), c, 2.4) : '');
-  };
   const cross = (x, y, p, c, r = 7) => stroke('M' + (x - r) + ' ' + (y - r) + ' L' + (x + r) + ' ' + (y + r), seg(p, 0, .5), c, 2.6) +
     stroke('M' + (x + r) + ' ' + (y - r) + ' L' + (x - r) + ' ' + (y + r), seg(p, .5, 1), c, 2.6);
 
@@ -117,52 +110,48 @@
   };
 
   // ======================= #24 =======================
-  const U = 8, HH = 14.6, BY = 150, AY = BY - U * HH, HALF = .54 * HH * U;
+  // Both figures use the same scale. Draw each boundary once; only the
+  // shaded fill is clipped to the cross-section, with no overlapping edges.
+  const U = 10, HH = 14.6, AY = 28, BY = AY + HH * U, HALF = 80;
   const wAt = y => HALF * (y - AY) / (BY - AY);
-  const LCX = 125, RCX = 370, cutL = AY + 11 * U, cutR = BY - 5 * U;
-  const tri24 = (cx, y1, y2) => [[cx - wAt(y1), y1], [cx + wAt(y1), y1], [cx + wAt(y2), y2], [cx - wAt(y2), y2]];
-  const whole = cx => [[cx, AY], [cx + HALF, BY], [cx - HALF, BY]];
-  const base24 = l => {
-    let h = poly(whole(LCX), '#ffffff', INK, 2) + poly(tri24(LCX, cutL, BY), '#bfe6df', TEAL, 1.6) + ln(LCX - wAt(cutL), cutL, LCX + wAt(cutL), cutL, TEAL, 2);
-    h += poly(whole(RCX), '#ffffff', INK, 2) + poly([[RCX, AY], [RCX + wAt(cutR), cutR], [RCX - wAt(cutR), cutR]], '#bfe6df', TEAL, 1.6) + ln(RCX - wAt(cutR), cutR, RCX + wAt(cutR), cutR, TEAL, 2);
-    h += ln(LCX, AY + 2, LCX, cutL - 2, INK, 1.3, '4 3') + T(LCX + 8, 80, '11', 15, INK, 'start');
-    h += ln(RCX, cutR + 2, RCX, BY - 2, INK, 1.3, '4 3') + T(RCX + 8, 135, '5', 15, INK, 'start');
-    [[LCX, 'B'], [RCX, 'B']].forEach(([x, s]) => { h += T(x, AY - 6, s, 14); });
-    [LCX, RCX].forEach(x => { h += T(x - HALF - 8, BY + 14, 'A', 14) + T(x + HALF + 8, BY + 14, 'C', 14); });
-    h += T(247, 100, '=', 26, MUTED) + T(247, 120, tr(l, '색칠한 넓이', 'shaded areas', '涂色面积'), 11, MUTED);
+  const LCX = 143, RCX = 346, cutL = AY + 11 * U, cutR = BY - 5 * U;
+  const whole = x => [[x, AY], [x + HALF, BY], [x - HALF, BY]];
+  const top24 = (x, y) => [[x, AY], [x + wAt(y), y], [x - wAt(y), y]];
+  const base24 = () => {
+    const left = [[LCX - wAt(cutL), cutL], [LCX + wAt(cutL), cutL], [LCX + HALF, BY], [LCX - HALF, BY]];
+    let h = poly(left, '#c5dce5', 'none', 0) + poly(top24(RCX, cutR), '#c5dce5', 'none', 0);
+    for (const [x, y, a, b, label] of [[LCX, cutL, AY, cutL, '11'], [RCX, cutR, cutR, BY, '5']]) {
+      h += poly(whole(x), 'none', INK, 2) + ln(x - wAt(y), y, x + wAt(y), y, INK, 1.8);
+      h += ln(x, a, x, b, MUTED, 1.2, '5 4') + ln(x - 8, b, x - 8, b - 8, MUTED, 1.1) + ln(x - 8, b - 8, x, b - 8, MUTED, 1.1);
+      h += T(x + 14, (a + b) / 2 + 6, label, 19);
+      h += T(x, AY - 7, 'B', 19) + T(x - HALF - 9, BY + 13, 'A', 19) + T(x + HALF + 9, BY + 13, 'C', 19);
+    }
     return h;
   };
-  const prompt24 = ['AB = BC인 이등변삼각형 ABC 두 개에 각각 밑변 AC에 평행한 선분을 한 개씩 그렸어요. 왼쪽은 꼭짓점 B에서 높이 11인 윗부분을 빼고 아래쪽을 칠했고, 오른쪽은 AC에서 높이 5 위에 선분을 그어 윗부분을 칠했어요. 두 칠한 넓이가 같을 때 삼각형 ABC의 높이는 얼마인가요?',
-    'Two copies of isosceles triangle ABC (AB = BC) each have a segment parallel to base AC. On the left, the top triangle at vertex B has height 11 and the part below it is shaded. On the right, the segment is 5 above AC and the triangle above it is shaded. The two shaded areas are equal. What is the height of triangle ABC?',
-    '两个相同的等腰三角形 ABC（AB = BC），各画一条平行于底边 AC 的线段。左图中顶点 B 处的上方小三角形高为 11，其下方部分涂色；右图中线段在 AC 上方 5 处，其上方的三角形涂色。两块涂色面积相等，求三角形 ABC 的高。'];
+  const prompt24 = ['합동인 두 이등변삼각형 ABC(AB = BC)에 밑변 AC와 평행한 선분을 그었다. 왼쪽 삼각형의 윗부분의 높이는 11이고, 오른쪽 삼각형의 아랫부분의 높이는 5이다. 색칠한 두 부분의 넓이가 같을 때 삼각형 ABC의 높이를 구하시오.',
+    'In two congruent triangles ABC with AB = BC, the cuts are parallel to AC. The top triangle on the left has height 11. The lower trapezoid on the right has height 5. If the shaded areas are equal, find the height of ABC.',
+    '在两个全等的等腰三角形 ABC（AB = BC）中，各画一条与底边 AC 平行的线段。左图上方的小三角形高为 11，右图下方的梯形高为 5。若两块涂色部分的面积相等，求三角形 ABC 的高。'];
+  const work24 = content => '<g class="ink-working">' + content + '</g>';
   const s24_1 = (p, l) => {
-    let h = arr(40, AY, 40, BY, seg(p, 0, .3), BLUE) + arr(40, BY, 40, AY, seg(p, .15, .3), BLUE) + (p > .3 ? '<text x="26" y="' + ((AY + BY) / 2 + 5) + '" text-anchor="middle" font-size="17" fill="' + BLUE + '" font-style="italic" font-family="\'Bradley Hand\',cursive">h</text>' : '');
-    h += stroke('M' + LCX + ' ' + AY + ' L' + (LCX + wAt(cutL)) + ' ' + cutL + ' L' + (LCX - wAt(cutL)) + ' ' + cutL + ' Z', seg(p, .2, .45), RED, 3);
-    h += stroke('M' + RCX + ' ' + AY + ' L' + (RCX + wAt(cutR)) + ' ' + cutR + ' L' + (RCX - wAt(cutR)) + ' ' + cutR + ' Z', seg(p, .4, .65), RED, 3);
-    h += p > .4 ? T(150, 112, tr(l, '닮음', 'similar', '相似'), 12, RED) : '';
-    h += p > .55 ? '<g opacity="' + seg(p, .55, .8) + '">' + T(250, 192, tr(l, '작은 삼각형 ÷ 전체 = (높이 ÷ h)²', 'small ÷ whole = (height ÷ h)²', '小三角形 ÷ 整体 = (高 ÷ h)²'), 15, INK) + '</g>' : '';
+    let h = stroke('M40 28H50 M45 28V174 M40 174H50', seg(p, 0, .3), BLUE, 1.4);
+    if (p > .3) h += T(30, 107, 'h', 19, BLUE);
+    for (const [x,y,t] of [[LCX,cutL,.2],[RCX,cutR,.4]]) {
+      h += stroke('M' + top24(x,y).map(([a,b]) => a + ' ' + b).join('L') + 'Z', seg(p,t,t+.25), RED, 1.55);
+    }
+    if (p > .55) h += work24('<g opacity="' + seg(p,.55,.8) + '">' +
+      T(250, 208, tr(l, '넓이의 비 = (높이의 비)²', 'Area ratio = (height ratio)²', '面积比 = (高的比)²'), 16, BLUE) + '</g>');
     return h;
   };
-  const s24_2 = (p, l) => {
-    let h = stroke('M' + (LCX - wAt(cutL)) + ' ' + cutL + ' L' + (LCX + wAt(cutL)) + ' ' + cutL + ' L' + (LCX + HALF) + ' ' + BY + ' L' + (LCX - HALF) + ' ' + BY + ' Z', seg(p, 0, .3), TEAL, 3.2);
-    h += stroke('M' + (RCX + 52) + ' ' + AY + ' L' + (RCX + 52) + ' ' + cutR, seg(p, .25, .5), BLUE, 2.4) + stroke('M' + (RCX + 46) + ' ' + AY + ' L' + (RCX + 58) + ' ' + AY + ' M' + (RCX + 46) + ' ' + cutR + ' L' + (RCX + 58) + ' ' + cutR, seg(p, .45, .55), BLUE, 2);
-    h += p > .5 ? T(RCX + 62, (AY + cutR) / 2 + 5, 'h − 5', 14, BLUE, 'start') : '';
-    h += ink(LCX, 137, ['1 − (', ['11', 'h'], ')²'], seg(p, .3, .6), TEAL, 13);
-    h += ink(RCX, 96, ['(', ['h−5', 'h'], ')²'], seg(p, .45, .7), TEAL, 11);
-    h += ink(250, 216, ['1 − (', ['11', 'h'], ')² = (', ['h − 5', 'h'], ')²'], seg(p, .55, 1), INK, 19);
-    return h;
+  const s24_2 = p => {
+    let h = stroke('M63 174H223 M' + (LCX - wAt(cutL)) + ' 138H' + (LCX + wAt(cutL)), seg(p, 0, .35), TEAL, 1.8);
+    h += stroke('M412 28H422 M417 28V124 M412 124H422', seg(p, .25, .55), BLUE, 1.4);
+    if (p > .5) h += T(428, 82, 'h − 5', 17, BLUE, 'start');
+    return h + work24(ink(250, 234, ['1 − (', ['11', 'h'], ')² = (', ['h − 5', 'h'], ')²'], seg(p, .55, 1), INK, 20));
   };
-  const s24_3 = (p, l) => {
-    let h = '';
-    h += ring(LCX + 15, 76, 15, 12, seg(p, 0, .1), RED) + ring(RCX + 14, 131, 12, 12, seg(p, .05, .15), RED);
-    h += ink(250, 240, ['h² − 11² = (h − 5)²'], seg(p, .1, .35), INK, 19);
-    const toks = ['h² − 121 = h² − 10h + 25'];
-    h += ink(250, 262, toks, seg(p, .35, .65), INK, 19);
-    const L = lay(250, toks, 19), ls = L.items.filter(i => i.k === 'l');
-    ls.slice(0, 2).forEach((it, n) => { h += stroke('M' + (it.ax - 1) + ' 256 L' + (it.ax + it.w + 10) + ' 256', seg(p, .62 + n * .05, .67 + n * .05), RED, 2.6); });
-    h += ink(250, 284, ['10h = 146 , h = 14.6'], seg(p, .72, 1), TEAL, 19);
-    h += ring(322.4, 284, 21.5, 11, seg(p, .96, 1), GOLD);
-    h += arr(52, BY, 52, AY, seg(p, .8, 1), GOLD);
+  const s24_3 = p => {
+    let h = ring(LCX + 14, 83, 13, 12, seg(p, 0, .15), RED) + ring(RCX + 14, 149, 11, 12, seg(p, .1, .25), RED);
+    h += work24(ink(250, 259, ['h² − 121 = h² − 10h + 25'], seg(p, .2, .6), INK, 18) +
+      ink(250, 281, ['10h = 146 , h = 14.6'], seg(p, .6, 1), TEAL, 19));
     return h;
   };
 
@@ -213,6 +202,6 @@
   };
 
   I.register(23, { prompt: prompt23, base: base23, steps: [s23_1, s23_2, s23_3] });
-  I.register(24, { prompt: prompt24, base: base24, steps: [s24_1, s24_2, s24_3] });
+  I.register(24, { prompt: prompt24, base: base24, steps: [s24_1, s24_2, s24_3] }).wideWork = {width:800, height:200, x:400, y:-146};
   I.register(25, { prompt: prompt25, base: base25, steps: [s25_1, s25_2, s25_3] });
 })();

@@ -190,9 +190,91 @@
   }
   floorIntervals.prompt=['정수 부분을 n으로 고정하고, 작은 근이 해당 구간에 들어가는 조건을 찾아보자.','Fix the integer part at n and find when the smaller root lies in that interval.','固定整数部分为 n，再找出较小的根落在该区间内的条件。'];
 
+  function percentageOfRemainder(step,t,locale){
+    const x=42,y=84,u=3.94;
+    let art=mark('percent-of-remainder-after-first-share',
+      rect(x,y,70*u,51,{fill:'#e4edf8',stroke:C.blue})+
+      rect(x+70*u,y,30*u,51,{fill:'#e4f0ea',stroke:C.teal})+
+      label(x+35*u,y+33,'70%',C.blue,24)+label(x+85*u,y+33,'30%',C.teal,22));
+    if(step===2)art+=mark('percent-of-remainder-two-thirds',
+      rect(x+70*u,y+75,10*u,43,{fill:'#f1dfc7',stroke:C.gold})+
+      rect(x+80*u,y+75,20*u,43,{fill:'#e4f0ea',stroke:C.teal})+
+      label(x+75*u,y+102,'10%',C.gold,15)+label(x+90*u,y+102,'20%',C.teal,19)+
+      write(180,252,['30% × 2 ÷ 3 = 20%'],t,{size:23}));
+    return art;
+  }
+  percentageOfRemainder.prompt=['전체의 70%를 덜어 낸 뒤 남은 부분을 셋으로 나누어 보자.',
+    'Remove 70% of the whole, then split the remainder into three equal parts.',
+    '先去掉整体的70%，再将剩下的部分平均分成三份。'];
+
+  function nestedLogarithmChangeBase(step,t,locale){
+    let art=mark('nested-logs-use-common-variable',
+      label(238,53,'t = log₂ n > 0',C.blue,23)+
+      label(119,106,'log₁₆ n = t ÷ 4',C.blue,21)+label(358,106,'log₄ n = t ÷ 2',C.gold,21));
+    if(step>=2)art+=mark('nested-logs-equate-arguments',
+      label(240,162,'2 log₂(t ÷ 4) = log₂(t ÷ 2)',C.ink,22)+
+      label(241,210,'(t ÷ 4)² = t ÷ 2',C.teal,24));
+    if(step===3)art+=mark('nested-logs-digit-sum',
+      label(111,266,'t = 8',C.blue,22)+label(235,266,'n = 256',C.teal,22)+write(390,266,['2 + 5 + 6 = 13'],t,{size:19}));
+    return art;
+  }
+  nestedLogarithmChangeBase.prompt=['안쪽과 바깥쪽 로그의 밑을 맞추고 로그 안의 값을 비교하자.',
+    'Change bases, then compare the arguments of the logarithms.',
+    '统一内外两层的对数底数，再比较真数。'];
+
+  function nestedRadicalExponent(step,t,locale){
+    let art=mark('radicals-share-one-base',
+      frac(93,63,'1','a',{color:C.blue,size:20})+label(145,70,'+',C.muted,20)+
+      frac(201,63,'1','ab',{color:C.blue,size:20})+label(252,70,'+',C.muted,20)+
+      frac(311,63,'1','abc',{color:C.blue,size:20})+label(363,70,'=',C.muted,20)+
+      frac(415,63,'25','36',{color:C.teal,size:20}));
+    if(step>=2)art+=mark('radicals-bound-first-index',
+      label(150,152,'b, c ≥ 2',C.ink,22)+label(347,152,'a = 2',C.teal,25));
+    if(step===3)art+=mark('radicals-determine-middle-index',
+      label(241,219,'c(7b − 18) = 18',C.blue,23)+write(241,272,['7b − 18 = 3 ⇒ b = 3'],t,{size:22}));
+    return art;
+  }
+  nestedRadicalExponent.prompt=['근호를 거듭제곱으로 나타내고 지수만 비교해 보자.',
+    'Rewrite the radicals as powers and compare the exponents.',
+    '把根式写成幂，再比较指数。'];
+
+  function lcmGcdPrimeChoices(step,t,locale){
+    const xs=[127,252,371],row=(y,items,color)=>items.map((v,i)=>label(xs[i],y,v,color,i===2?20:22)).join('');
+    let art=mark('gcd-lcm-allowed-primes',
+      label(240,50,'n = 2ᵃ × 3ᵇ × 5ᶜ × 7ᵈ',C.ink,24));
+    if(step>=2)art+=mark('gcd-lcm-first-two-exponents',
+      row(113,['2','3 ≤ a ≤ 8','6'],C.blue)+row(151,['3','1 ≤ b ≤ 4','4'],C.blue));
+    if(step>=3)art+=mark('gcd-lcm-last-two-exponents',
+      row(189,['5','c = 3','1'],C.gold)+row(227,['7','d = 0, 1','2'],C.gold));
+    if(step===4)art+=mark('gcd-lcm-total-integer-options',write(240,276,['6 × 4 × 1 × 2 = 48'],t,{size:23}));
+    return art;
+  }
+  lcmGcdPrimeChoices.prompt=['최대공약수와 최소공배수에서 각 소인수의 지수를 따로 확인하자.',
+    'Compare the exponent of each prime in the gcd and lcm separately.',
+    '在最大公因数与最小公倍数中逐个比较各质数的指数。'];
+
+  function imaginaryGeometricSeries(step,t,locale){
+    let art=mark('complex-series-square-and-imaginary-part',
+      label(241,52,'(2 + i)² = 3 + 4i',C.blue,24)+
+      label(240,103,'Im((aₙ + bₙi)²) = 2aₙbₙ',C.ink,22));
+    if(step>=2)art+=mark('complex-series-ratio-converges',
+      label(137,161,'r =',C.ink,21)+frac(207,155,'3 + 4i','7',{color:C.blue,size:21})+
+      label(333,163,'|r| = 5 ÷ 7 < 1',C.teal,20));
+    if(step===3)art+=mark('complex-series-half-imaginary-sum',
+      label(126,239,'S =',C.ink,22)+frac(176,231,'7','8',{color:C.blue,size:19})+
+      label(222,239,'+',C.muted,21)+frac(267,231,'7i','8',{color:C.gold,size:19})+
+      write(393,242,[['7','16']],t,{size:24}));
+    return art;
+  }
+  imaginaryGeometricSeries.prompt=['복소수를 제곱했을 때의 허수부를 이용해 등비급수로 바꾸자.',
+    'Use the imaginary part of the square to obtain a geometric series.',
+    '利用复数平方后的虚部，将原式化为等比级数。'];
+
   window.GFIELDProcessAMC12A2020=Object.freeze({
-    2:letterSegments,6:shadedSymmetry,7:amc10[10],9:tangentIntersections,11:amc10[13],12:turnedLine,14:octagonArea,
-    15:complexDistances,16:amc10[16],17:logarithmChords,18:amc10[20],20:amc10[23],23:amc10[25],
-    24:equilateralRotation,25:floorIntervals
+    1:percentageOfRemainder,2:letterSegments,3:amc10[4],4:amc10[6],5:amc10[7],6:shadedSymmetry,
+    7:amc10[10],8:amc10[11],9:tangentIntersections,10:nestedLogarithmChangeBase,11:amc10[13],
+    12:turnedLine,13:nestedRadicalExponent,14:octagonArea,15:complexDistances,16:amc10[16],
+    17:logarithmChords,18:amc10[20],19:amc10[21],20:amc10[23],21:lcmGcdPrimeChoices,
+    22:imaginaryGeometricSeries,23:amc10[25],24:equilateralRotation,25:floorIntervals
   });
 })();

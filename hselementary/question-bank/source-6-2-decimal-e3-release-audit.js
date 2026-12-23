@@ -208,7 +208,7 @@ function solve(source, item, level) {
       Object.assign(rows, { "반복 묶음": `${block}, 33번`, "소수 100째 자리 (반올림 후)": fraction[99], "정수 부분의 숫자의 합": String(integerSum) });
       facts.decimalPlaces = 100;
     } else if (source.suffix === "mission-1") {
-      assert.match(text, /소수 첫째 자리까지 구한 수와 소수 둘째 자리까지 구한 수의 차/);
+      assert.match(text, /소수 첫째 자리까지 구한 몫과 반올림하여 소수 둘째 자리까지 구한 몫의 차/);
       const first = round(quotient, 1), second = round(quotient, 2);
       const difference = first * 10n - second;
       answer = fixed(difference < 0n ? -difference : difference, 2);

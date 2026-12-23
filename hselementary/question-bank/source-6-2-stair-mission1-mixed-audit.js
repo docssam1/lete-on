@@ -23,7 +23,7 @@ async function main(){
         for(let v=0;v<3;v++)assert.deepEqual(await inspect(stairs.nth(v),v,level,mode),[]);
         for(const item of await items.all())await visibleLayout(item,false);
         assert.equal(await view.locator(mode==="problem"?".source62-t-pattern-given":".source62-t-pattern-answer").count(),3);
-        const operations=view.locator('img[src*="source-6-2-operations-v3/"]');assert.equal(await operations.count(),3);assert(await operations.evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth===1280&&i.naturalHeight===1040)));
+        const operations=view.locator('.source62-operation-picture svg.source62-solid');assert.equal(await operations.count(),3);assert(await operations.evaluateAll(figures=>figures.every(s=>s.querySelectorAll("[data-cell]").length>=8&&!s.querySelector("image"))));
         if(mode==="problem")assert.equal(await view.locator(".source62-stair1-answer,.source62-t-pattern-answer,.source62-operation-answer").count(),0);
         if(width===1280&&process.env.HSE_CREATE_PDF==="1"){
           await page.evaluate(mode=>{document.body.dataset.printMode=mode;dispatchEvent(new Event("beforeprint"));},mode);await page.emulateMedia({media:"print"});

@@ -5,6 +5,7 @@
   const common=window.GFIELDProcessAMC10B2019;
   const mark=(name,body)=>group(body,'data-mark="'+name+'"');
   const label=(x,y,value,color=C.ink,size=18)=>text(x,y,value,{color,size});
+  const note=(x,y,locale,ko,en,zh)=>label(x,y,[ko,en,zh][locale],C.muted,16);
   const seg=(a,b,color=C.ink,width=2,dash)=>line(...a,...b,{color,width,dash});
   const progress=(step,n,t)=>step===n?part(t,0,.85):1;
   const draw=(a,b,p,color=C.teal,width=3)=>seg(a,[mix(a[0],b[0],p),mix(a[1],b[1],p)],color,width);
@@ -103,16 +104,27 @@
       const [x,y]=p[n];
       return seg([x-14,y-9],[x+14,y+9],C.gold,1.8)+seg([x+14,y-9],[x-14,y+9],C.gold,1.8)+label(x,y+39,'0',C.gold,16);
     }).join('')+label(p[0][0],105,'1',C.blue,16));
-    const arrows=(a,b,rise)=>{
-      const x1=a[0]+12,x2=b[0]-12,y=a[1]-15;
-      return '<path d="M '+x1+' '+y+' Q '+((x1+x2)/2)+' '+(y-rise)+' '+x2+' '+y+'" fill="none" stroke="'+C.gold+'" stroke-width="1.5"/>'+
-        path([[x2-7,y-1],[x2,y],[x2-3,y-7]],C.gold,1.5);
+    const incoming=(from,to,rise,offset,color,strokeProgress)=>{
+      const x1=p[from][0]+8,x2=p[to][0]+offset,y=p[to][1]-17;
+      const curve='<path d="M '+x1+' '+y+' Q '+((x1+x2)/2)+' '+(y-rise)+' '+x2+' '+y+
+        '" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" pathLength="100" '+
+        'stroke-dasharray="100" stroke-dashoffset="'+(100*(1-strokeProgress))+'"/>';
+      const head=strokeProgress>=.94?path([[x2-8,y-2],[x2,y],[x2-3,y-8]],color,2):'';
+      return group(curve+head,'data-jump-from="'+from+'" data-jump-to="'+to+'"');
     };
     const number=(n,c)=>frac(p[n][0],p[n][1]+30,...values[n],{color:c,size:15});
-    if(step>=2)art+=mark('lily-pad-two-incoming-jumps',arrows(p[0],p[1],27)+arrows(p[0],p[2],68)+
-      [1,2,4,5].map(n=>number(n,C.blue)).join('')+
-      label(249,137,['앞의 두 확률을 더해 2로 나눠요','Add the two previous probabilities and divide by 2','前两个概率相加，再除以 2'][locale],C.blue,16));
-    if(step===3)art+=mark('lily-pad-target-probability',[7,8,9,10].map(n=>number(n,n===10?C.teal:C.blue)).join(''));
+    if(step>=2)art+=mark('lily-pad-two-incoming-jumps',
+      incoming(0,2,56,-10,C.gold,progress(step,2,t))+
+      incoming(1,2,26,9,C.blue,progress(step,2,t))+
+      [1,2,4,5].map(n=>number(n,n===2?C.teal:C.blue)).join('')+
+      label(145,135,'p₂ =',C.teal,18)+frac(178,130,1,2,{color:C.gold,size:15})+
+      label(215,135,'· p₀ +',C.gold,17)+frac(253,130,1,2,{color:C.blue,size:15})+
+      label(290,135,'· p₁ =',C.blue,17)+frac(328,130,3,4,{color:C.teal,size:15})+
+      label(248,165,['0번에서 두 칸, 1번에서 한 칸','Two pads from 0, or one pad from 1','从第 0 片跳两片，或从第 1 片跳一片'][locale],C.ink,15));
+    if(step===3)art+=mark('lily-pad-target-probability',
+      incoming(8,10,30,-10,C.gold,progress(step,3,t))+
+      incoming(9,10,15,9,C.blue,progress(step,3,t))+
+      [7,8,9,10].map(n=>number(n,n===10?C.teal:C.blue)).join(''));
     return art;
   }
   lilyPads.prompt=['포식자가 있는 연잎의 확률을 0으로 두고, 앞 두 연잎에서 오는 확률을 더해 보자.','Set the predator pads’ probabilities to zero and add the two possible incoming jumps.','把有捕食者的荷叶的概率设为零，再合并两种跳入的概率。'];
@@ -178,8 +190,59 @@
   }
   centroidAreas.prompt=['세 무게중심이 만든 삼각형과 ABD의 변을 비교한 뒤, 대각선 BD 양쪽 넓이를 더해 보자.','Compare the sides of the centroid triangle with those of ABD, then add the areas across BD.','比较重心三角形与 ABD 的边，再把 BD 两侧的面积相加。'];
 
+  function alternatingSymmetricTerms(step,t,locale){
+    let art=mark('alternating-terms-equal-at-reflection',
+      label(240,52,'f(1 − x) = f(x)',C.blue,26)+
+      frac(126,113,'k','2019',{color:C.blue,size:21})+label(240,120,'↔',C.muted,24)+
+      frac(354,113,'2019 − k','2019',{color:C.teal,size:21}));
+    if(step>=2)art+=mark('alternating-terms-opposite-parity',
+      note(240,185,locale,'2019가 홀수라 두 항의 부호가 달라요','2019 is odd, so the signs are opposite','2019 是奇数，所以两项的符号相反')+
+      label(240,222,'f(x) − f(1 − x)',C.gold,23));
+    if(step===3)art+=mark('alternating-terms-all-cancel',write(240,273,['0'],t,{size:30}));
+    return art;
+  }
+  alternatingSymmetricTerms.prompt=['합의 앞과 뒤에서 값은 같고 부호가 반대인 항을 찾아 짝지어 보자.',
+    'Pair equal values with opposite signs from the two ends of the sum.',
+    '从和式两端把数值相同、符号相反的项配对。'];
+
+  function logSideLengthTriangle(step,t,locale){
+    const a=[58,154],b=[199,154],c=[102,54];
+    let art=mark('log-triangle-side-lengths',
+      poly([a,b,c],C.blue,'#e2eef8')+label(127,177,'3',C.ink,19)+
+      label(65,104,'t ÷ 2',C.blue,18)+label(173,100,'t',C.teal,21)+
+      label(351,79,'t = log₂ x',C.blue,24));
+    if(step>=2)art+=mark('log-triangle-inequalities',
+      label(350,145,'2 < t < 6',C.teal,23));
+    if(step===3)art+=mark('log-triangle-count-integers',
+      label(349,199,'4 < x < 64',C.blue,24)+write(350,267,['63 − 5 + 1 = 59'],t,{size:19}));
+    return art;
+  }
+  logSideLengthTriangle.prompt=['두 로그를 같은 밑으로 바꾼 뒤 삼각형이 되기 위한 범위를 찾자.',
+    'Put the logarithms in one base and apply the triangle inequalities.',
+    '统一两个对数的底数，再应用三角形的三边关系。'];
+
+  function rootsEqualCoefficientSet(step,t,locale){
+    let art=mark('coefficient-set-two-distinct-values',
+      label(240,48,'{a, b, c} = {r, s}',C.ink,25)+
+      note(240,82,locale,'서로 다른 두 값','Two distinct values','两个不同的值'));
+    if(step>=2)art+=mark('coefficient-set-case-a-equals-b',
+      label(92,135,'a = b',C.blue,22)+label(323,135,'(a, c) = (−1, 0), (1, −2)',C.blue,20));
+    if(step>=3)art+=mark('coefficient-set-case-a-equals-c',
+      label(92,183,'a = c',C.gold,22)+label(323,183,'a³ + a + 1 = 0',C.gold,22));
+    if(step>=4)art+=mark('coefficient-set-case-b-equals-c',
+      label(92,229,'b = c',C.teal,22)+label(323,229,'a = 1,  b = c = −1 ÷ 2',C.teal,19));
+    if(step===5)art+=mark('coefficient-set-four-solutions',write(240,275,['2 + 1 + 1 = 4'],t,{size:23}));
+    return art;
+  }
+  rootsEqualCoefficientSet.prompt=['어느 두 계수가 같은지 세 경우로 나누고 근의 합과 곱을 이용하자.',
+    'Split by which coefficients agree, then use the sum and product of the roots.',
+    '根据哪两个系数相等分情况，再用根的和与积。'];
+
   window.GFIELDProcessAMC12B2019=Object.freeze({
-    3:halfTurn,10:roadRoutes,11:cubePairs,12:adjacentTriangles,15:common[20],16:lilyPads,17:complexRoots,
-    18:pyramidSection,19:common[22],20:common[23],23:common[25],24:projectedCube,25:centroidAreas
+    1:common[1],2:common[2],3:halfTurn,4:common[6],5:common[7],6:common[10],7:common[13],
+    8:alternatingSymmetricTerms,9:logSideLengthTriangle,10:roadRoutes,11:cubePairs,12:adjacentTriangles,
+    13:common[17],14:common[19],15:common[20],16:lilyPads,17:complexRoots,18:pyramidSection,
+    19:common[22],20:common[23],21:rootsEqualCoefficientSet,22:common[24],23:common[25],
+    24:projectedCube,25:centroidAreas
   });
 })();

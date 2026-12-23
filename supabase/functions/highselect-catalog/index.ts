@@ -74,14 +74,15 @@ function handleStudy(req: Request) {
   if (!studyHandler) {
     const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
     const db = createClient(base, secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+    const read = (endpoint: string, query: Record<string, string>, authorization: string) =>
+      fetch(base + "/functions/v1/" + endpoint + "?" + new URLSearchParams(query), {
+        headers: { authorization, apikey: "sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I" },
+        redirect: "error", signal: AbortSignal.timeout(7000),
+      });
     studyHandler = createStudyHandler({
       db, pack: studyPack,
-      readExamAPI(query, authorization) {
-        return fetch(base + "/functions/v1/highselect-exams?" + new URLSearchParams(query), {
-          headers: { authorization, apikey: "sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I" },
-          redirect: "error", signal: AbortSignal.timeout(7000),
-        });
-      },
+      readExamAPI: (query, authorization) => read("highselect-exams", query, authorization),
+      readTransferGrants: authorization => read("highselect-pages-dpm22-r31116-a", {action: "exams"}, authorization),
     });
   }
   return studyHandler(req);

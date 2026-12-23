@@ -90,7 +90,7 @@
       rect(x,y+3*u,4*u,u,{fill:'none',stroke:C.teal,width:2}));
     if(step===1)art+=note(373,138,locale,'합이 4인 행과 열','Row and column totalling 4','和为4的行与列');
     if(step===2)art+=mark('zero-row-and-column',rect(x,y,3*u,u,{fill:'none',stroke:C.gold,width:2})+
-      rect(x,y,u,3*u,{fill:'none',stroke:C.gold,width:2})+note(373,138,locale,'남은 부분의 합이 0인 행과 열','Remaining row and column of zeros','剩余部分和为0的行与列'));
+      rect(x,y,u,3*u,{fill:'none',stroke:C.gold,width:2})+note(373,138,locale,'남은 부분의 합이 0인 행과 열','Remaining row and column: 0s','剩余部分和为0的行与列'));
     if(step===3)art+=mark('forced-binary-grid',rect(x+u,y+u,2*u,2*u,{fill:'none',stroke:C.gold,width:2})+
       note(375,140,locale,'가운데 네 칸도 정해져요','The last four entries are fixed','最后四格也已确定'));
     if(step===4)art+=mark('row-column-permutations',note(379,127,locale,'행과 열을 각각 배열','Permute rows and columns','分别排列行与列')+
@@ -191,9 +191,72 @@
     'Draw the enclosing square and find the four areas to subtract.',
     '画出外接正方形，求四个需要减去的角部面积。'];
 
+  function arithmeticTermMaximumGap(step,t,locale){
+    let scene=mark('sequence-log-exponent',label(240,53,'a₇ = 2ᵏ,  k = a₇ − 27',C.blue,23)+
+      label(240,103,'2ᵏ − k = 27',C.teal,25));
+    if(step>=2)scene+=mark('sequence-unique-term-seven',label(132,161,'k = 5',C.blue,22)+
+      label(348,161,'a₇ = 32',C.teal,23));
+    if(step===3)scene+=mark('sequence-max-gap-min-term',label(240,204,'32 − 7d ≥ 1  ⇒  d ≤ 4',C.ink,21)+
+      write(240,265,['a₂ = 32 − 5 × 4 = 12'],t,{size:23}));
+    return scene;
+  }
+  arithmeticTermMaximumGap.prompt=['일곱 번째 항을 먼저 구하고 가능한 가장 큰 공차를 찾자.',
+    'Find the term at index seven, then use the largest possible common difference.',
+    '先求下标为7的项，再找最大的公差。'];
+
+  function conjugateCubeRoots(step,t,locale){
+    const o=[153,155],r=82,z=polar(o,r,2*Math.PI/3),w=polar(o,r,4*Math.PI/3),one=polar(o,r,0);
+    let scene=segment([48,155],[268,155],C.line)+segment([153,53],[153,253],C.line)+
+      circle(o,r,C.line,'#f4f8fc',1.4)+
+      mark('conjugates-unit-circle',segment(o,z,C.blue,2.2)+segment(o,w,C.gold,2.2)+
+        vertex(z,'z',-14,-7,C.blue)+vertex(w,'w',-14,11,C.gold)+vertex(one,'1',13,18,C.teal)+
+        label(362,94,'t² + t + 1 = 0',C.blue,22));
+    if(step>=2)scene+=mark('conjugates-cube-equals-one',label(355,161,'z³ = w³ = 1',C.teal,22));
+    if(step===3)scene+=mark('conjugates-power-sum',write(352,232,['1 + 1 = 2'],t,{size:26}));
+    return scene;
+  }
+  conjugateCubeRoots.prompt=['서로 켤레인 두 복소수를 세제곱하면 어떤 값이 되는지 확인하자.',
+    'Find what happens when the two conjugate complex numbers are cubed.',
+    '检查两个共轭复数的立方分别是什么。'];
+
+  function fourDiceFailureCases(step,t,locale){
+    const die=(x,y,v,fill,color)=>rect(x-27,y-22,54,43,{rx:7,fill,stroke:C.line,width:1.5})+label(x,y+7,v,color,20);
+    let scene=mark('four-dice-no-high-roll',
+      [84,168,252,336].map(x=>die(x,83,'≤ 4','#e8f0f9',C.blue)).join('')+
+      frac(416,80,'16','81',{color:C.blue,size:17}));
+    if(step>=2)scene+=mark('four-dice-only-one-qualifies',
+      [84,168,252,336].map((x,i)=>die(x,155,i===0?'> 4':'≤ 2',i===0?'#f3e7d4':'#e5f1eb',i===0?C.gold:C.teal)).join('')+
+      frac(416,152,'4','81',{color:C.blue,size:17})+
+      label(221,197,words(locale,'큰 눈이 나오는 위치는 네 곳','The high roll has four possible positions','较大点数可出现在四个位置'),C.muted,16));
+    if(step===3)scene+=mark('four-dice-success-probability',label(90,252,'1 −',C.ink,21)+
+      frac(143,245,'16','81',{color:C.blue,size:19})+label(188,251,'−',C.ink,21)+
+      frac(230,245,'4','81',{color:C.blue,size:19})+label(275,251,'=',C.muted,21)+
+      frac(333,245,'61','81',{color:C.teal,size:22}));
+    return scene;
+  }
+  fourDiceFailureCases.prompt=['두 조건을 만족하지 않는 경우를 서로 겹치지 않게 나누자.',
+    'Split the ways to fail into two disjoint cases.',
+    '把不满足条件的情形分成两个互不重叠的情况。'];
+
+  function twoExponentialEquations(step,t,locale){
+    let scene=mark('exponential-transform-variable',label(126,61,'u = log₂ y',C.ink,22)+
+      label(352,61,'y = 2ᵘ',C.blue,22)+label(240,110,'log₂ x = 2⁶ ÷ 2ᵘ',C.teal,23));
+    if(step>=2)scene+=mark('exponential-complete-square',label(240,164,'u(6 − u) = 7',C.blue,23)+
+      label(240,199,'(u − 3)² = 2',C.teal,23));
+    if(step===3)scene+=mark('exponential-select-larger-root',
+      label(134,256,'3 − √2',C.blue,22)+write(354,257,['3 + √2'],t,{size:26}));
+    return scene;
+  }
+  twoExponentialEquations.prompt=['밑을 2로 맞추고 log₂ y에 대한 이차방정식을 만들자.',
+    'Rewrite with base 2 to get a quadratic in log₂ y.',
+    '把式子统一成以2为底，得到关于 log₂ y 的二次方程。'];
+
   const prior=window.GFIELDProcessAMC10B2022;
   window.GFIELDProcessAMC12B2022=Object.freeze({
-    2:prior[2],5:rotatePoint,8:implicitCurves,10:midpointHexagon,13:prior[16],14:parabolaAngle,17:binaryArray,
-    18:prior[19],19:centroidTriangle,21:prior[22],22:prior[23],24:heptagonChords,25:hexagonCutouts
+    1:prior[1],2:prior[2],3:prior[6],4:prior[7],5:rotatePoint,6:prior[8],7:prior[10],
+    8:implicitCurves,9:arithmeticTermMaximumGap,10:midpointHexagon,11:conjugateCubeRoots,
+    12:fourDiceFailureCases,13:prior[16],14:parabolaAngle,15:prior[17],16:twoExponentialEquations,
+    17:binaryArray,18:prior[19],19:centroidTriangle,20:prior[21],21:prior[22],22:prior[23],
+    23:prior[25],24:heptagonChords,25:hexagonCutouts
   });
 })();

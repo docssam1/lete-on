@@ -264,9 +264,99 @@
     'Find the highest odd-degree coefficient in the complex power.',
     '从复数的幂中找出最高奇次项的系数。'];
 
+  function logarithmicMidpoint(step,t,locale){
+    const of=(x,y)=>[44+18*x,249-42*y];
+    const a=6-2*Math.sqrt(5),b=6+2*Math.sqrt(5),p=of(a,Math.log2(a)),q=of(b,Math.log2(b)),m=of(6,2);
+    const curve=Array.from({length:37},(_,i)=>.55+i*.3).map(x=>of(x,Math.log2(x)));
+    let scene=segment(of(0,0),of(11.8,0),C.line)+segment(of(0,-.6),of(0,3.7),C.line)+
+      path(curve,C.blue,1.7)+label(207,86,'y = log₂ x',C.blue,16)+
+      mark('log-midpoint-chord',segment(p,q,C.teal,2.3)+vertex(p,'A',-11,18,C.blue)+vertex(q,'B',13,-1,C.blue)+
+      vertex(m,'(6, 2)',-2,24,C.teal)+label(361,67,'a + b = 12',C.blue,20)+label(361,105,'log₂ a + log₂ b = 4',C.blue,17));
+    if(step>=2)scene+=mark('log-midpoint-product',label(361,152,'ab = 16',C.teal,22)+
+      label(360,193,'(a − b)² = 144 − 64',C.blue,17));
+    if(step===3)scene+=mark('log-midpoint-distance',write(358,248,['√80 = 4√5'],t,{size:22}));
+    return scene;
+  }
+  logarithmicMidpoint.prompt=['중점의 좌표를 이용해 두 가로 좌표의 합과 곱을 구하자.',
+    'Use the midpoint coordinates to find the sum and product of the two x-coordinates.',
+    '利用中点坐标求两个横坐标的和与积。'];
+
+  function positiveRatio(step,t,locale){
+    let scene=mark('positive-ratio-branches',label(240,54,'(y − x)² = 4y²',C.ink,23)+
+      rect(47,86,165,48,{rx:6,fill:'#f5e8dc'})+rect(267,86,165,48,{rx:6,fill:'#e7f3ef'})+
+      label(130,116,'x = −y',C.gold,23)+label(350,116,'x = 3y',C.teal,23)+
+      label(130,156,words(locale,'양수 조건에 맞지 않음','Fails positivity','不满足正数条件'),C.muted,17));
+    if(step>=2)scene+=mark('positive-ratio-substitute',label(155,202,'y³ = 9y²',C.blue,22)+label(343,202,'y = 9',C.teal,23));
+    if(step===3)scene+=mark('positive-ratio-total',write(240,262,['x + y = 27 + 9 = 36'],t,{size:22}));
+    return scene;
+  }
+  positiveRatio.prompt=['제곱을 풀어 두 식을 만든 뒤 양수 조건을 확인하자.',
+    'Take the two square-root branches and apply the positivity condition.',
+    '开平方得到两种情况，再检查正数条件。'];
+
+  function adjacentCubes(step,t,locale){
+    let scene=mark('cubes-pair-neighbours',label(240,54,'(2³ − 1³) + (4³ − 3³) + … + (18³ − 17³)',C.ink,21)+
+      rect(61,84,358,74,{rx:6,fill:'#e9f2f8'})+label(240,114,'(2k)³ − (2k − 1)³',C.blue,23)+
+      label(240,144,'= 12k² − 6k + 1',C.teal,23));
+    if(step===2)scene+=mark('cubes-sum-terms',label(123,197,'∑k² = 285',C.blue,20)+label(347,197,'∑k = 45',C.blue,20)+
+      write(240,259,['12 × 285 − 6 × 45 + 9 = 3159'],t,{size:22}));
+    return scene;
+  }
+  adjacentCubes.prompt=['이웃한 세제곱끼리 짝지어 합을 구하자.',
+    'Pair each even cube with the preceding odd cube.',
+    '把每个偶数的立方与前一个奇数的立方配对。'];
+
+  function productOfLogRoots(step,t,locale){
+    let scene=mark('log-roots-normalize-base',label(240,41,'t = log₂₀₂₃ x',C.blue,23)+
+      label(240,75,'a = log₂₀₂₃ 7,  b = log₂₀₂₃ 289',C.blue,18)+label(240,105,'a + b = 1',C.teal,21));
+    if(step>=2)scene+=mark('log-roots-clear-denominators',frac(111,144,'1','t + a',{color:C.blue,size:17})+
+      label(166,148,'+',C.muted)+frac(220,144,'1','t + b',{color:C.blue,size:17})+label(279,148,'=',C.muted)+
+      frac(337,144,'1','t + 1',{color:C.teal,size:18})+label(240,188,'t² = 1 − ab',C.teal,23));
+    if(step>=3)scene+=mark('log-roots-opposite-values',
+      segment([68,226],[406,226],C.line,2)+[124,238,352].map((x,i)=>dot(x,226,i===1?3:5,{fill:i===1?C.muted:C.blue})).join('')+
+      label(124,252,'−√(1 − ab)',C.blue,16)+label(238,252,'0',C.muted,16)+label(352,252,'√(1 − ab)',C.blue,16));
+    if(step===4)scene+=mark('log-roots-product',label(240,285,'x₁x₂ = 2023⁰ = 1',C.teal,20));
+    return scene;
+  }
+  productOfLogRoots.prompt=['밑을 2023으로 통일하면 두 해가 어떻게 연결되는지 보자.',
+    'Use a common logarithm base to see how the two solutions are related.',
+    '把对数统一换成以2023为底，再看两个解之间的关系。'];
+
+  function divisorFunction(step,t,locale){
+    let scene=mark('divisor-function-unique',label(240,38,'f(1) = 1',C.blue,22)+
+      label(240,74,words(locale,'d > 1이면 n ÷ d < n','d > 1 means n ÷ d < n','d > 1 时，n ÷ d < n'),C.muted,20));
+    if(step>=2)scene+=mark('divisor-function-prime-powers',rect(45,102,390,65,{rx:8,fill:'#e9f2f9'})+
+      label(240,127,'g(pᵉ) = 1 − p',C.blue,21)+label(240,153,'pᵉ + (1 − p)(1 + p + … + pᵉ⁻¹) = 1',C.blue,17));
+    if(step>=3)scene+=mark('divisor-function-multiply-sums',label(240,204,
+      words(locale,'소인수별 약수의 합을 각각 계산','Multiply the separate prime-power sums','将各素数幂对应的和相乘'),C.muted,17)+
+      label(240,232,'1 × 1 × … × 1 = 1',C.teal,20));
+    if(step===4)scene+=mark('divisor-function-value',write(240,274,['f(2023) = (1 − 7)(1 − 17) = 96'],t,{size:20}));
+    return scene;
+  }
+  divisorFunction.prompt=['소수의 거듭제곱부터 계산해 약수의 합을 소인수별로 나누자.',
+    'Evaluate the prime powers first, then factor the divisor sum.',
+    '先处理素数的幂，再按素因子拆开约数和。'];
+
+  function threeEqualityConditions(step,t,locale){
+    let scene=mark('three-equality-lower-bounds',
+      ['1 + 2a ≥ 2√(2a)','2 + 2b ≥ 4√b','2a + b ≥ 2√(2ab)'].map((f,i)=>
+        rect(57,43+i*46,366,38,{rx:5,fill:i%2?'#eaf5ef':'#eaf1f8'})+
+        label(240,69+i*46,f,i%2?C.teal:C.blue,22)).join(''));
+    if(step>=2)scene+=mark('three-equality-product',label(240,206,'2√(2a) · 4√b · 2√(2ab) = 32ab',C.blue,20));
+    if(step===3)scene+=mark('three-equality-pair',label(171,260,'1 = 2a,  2 = 2b,  2a = b',C.ink,18)+
+      label(329,260,'(',C.teal,21)+frac(346,255,'1','2',{color:C.teal,size:19})+label(376,260,', 1)',C.teal,20));
+    return scene;
+  }
+  threeEqualityConditions.prompt=['세 부등식에서 등호가 동시에 성립하는 값을 찾아보자.',
+    'Find the values that give equality in all three inequalities.',
+    '找出能让三个不等式同时取等号的数值。'];
+
   const shared=window.GFIELDProcessAMC10A2023;
   window.GFIELDProcessAMC12A2023=Object.freeze({
-    9:shared?.[11],11:slopeAngle,14:unityRoots,15:zigzagProjection,16:imaginaryMaximum,
-    17:frogJumps,18:shared?.[22],20:rowSum,21:shared?.[25],24:subsetStarts,25:tangentPolynomial
+    1:shared?.[1],2:shared?.[2],3:shared?.[3],4:shared?.[5],5:shared?.[7],
+    6:logarithmicMidpoint,7:shared?.[9],8:shared?.[10],9:shared?.[11],10:positiveRatio,
+    11:slopeAngle,12:adjacentCubes,13:shared?.[16],14:unityRoots,15:zigzagProjection,
+    16:imaginaryMaximum,17:frogJumps,18:shared?.[22],19:productOfLogRoots,20:rowSum,
+    21:shared?.[25],22:divisorFunction,23:threeEqualityConditions,24:subsetStarts,25:tangentPolynomial
   });
 })();

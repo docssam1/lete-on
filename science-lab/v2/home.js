@@ -131,8 +131,8 @@ export function pageHome($app, store, teacher) {
   const feature = go, rest = LABS.filter((l) => l !== feature && is2022(l.id)), old = LABS.filter((l) => l !== feature && !is2022(l.id));
   $app.innerHTML = `<div class="h">
     <header class="h-top"><div class="h-wrap">
-      <a class="h-brand" href="#/"><img src="${A}docssam-A1-mouth-closed.webp" alt="" width="28" height="42"><span>docssam <b>과학 탐구 랩</b></span></a>
-      <nav class="h-nav" aria-label="바로 가기"><a href="#h-labs">실험 수업</a><a href="#h-map">로드맵</a><a href="#h-old">예전 교과서</a><a href="#h-modes">수업 방식</a><a href="#/bank">문제은행</a><a class="h-intro" href="../intro/">교재 소개</a></nav>
+      <a class="h-brand" href="#/"><img src="${A}docssam-A1-mouth-closed.webp" alt="" width="28" height="42"><span>지필드 <b>사이언스 랩</b></span></a>
+      <nav class="h-nav" aria-label="바로 가기"><a href="#h-labs">실험 수업</a><a href="#h-map">로드맵</a><a href="#h-old">예전 교과서</a><a href="#h-modes">수업 방식</a><a href="#/bank">문제은행</a><a class="h-keep" href="../#/contest/inquiry">대회 준비</a><a class="h-intro" href="../intro/">교재 소개</a></nav>
     </div></header>
 
     <section class="h-hero"><div class="h-wrap h-hero-in">
@@ -186,7 +186,7 @@ export function pageHome($app, store, teacher) {
         </div>
       </div></section>
     </main>
-    <footer class="h-foot"><div class="h-wrap"><p><b>docssam 과학 탐구 랩</b> · 지필드 실험 과학 영재</p><p>정거장을 끝내면 깃발이 꽂혀요. 준비 중인 정거장은 차례로 열려요.</p></div></footer>
+    <footer class="h-foot"><div class="h-wrap"><p><b>지필드 사이언스 랩</b> · 지필드 실험 과학 영재</p><p>정거장을 끝내면 깃발이 꽂혀요. 준비 중인 정거장은 차례로 열려요.</p></div></footer>
   </div>
   <div class="toast" role="status" aria-live="polite" hidden></div>
   <div class="sheet-bg" hidden></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden></section>`;

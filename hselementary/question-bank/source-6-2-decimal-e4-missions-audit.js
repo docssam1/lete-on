@@ -40,7 +40,8 @@ for (const [index, reviewed] of review.missions.entries()) {
   assert.equal(publicType.reviewLocked, false);
   assert.equal(publicType.generatorKey, `sourceGrade6DecimalE4Mission${index + 1}`);
   assert.equal(publicType.problemVisualRequired, false, "원문에 없는 그림은 생성하지 않음");
-  assert.equal(window.HSE_GENERATORS.generate(publicType, 0, 0, 1).answer, reviewed.independentAnswer);
+  // 화면 기호는 원본의 ㉠㉡㉢㉣, 기록 문구는 ㄱㄴㄷㄹ 표기이므로 비교 전에 맞춘다.
+  assert.equal(window.HSE_GENERATORS.generate(publicType, 0, 0, 1).answer.replace(/㉠/g, "ㄱ").replace(/㉡/g, "ㄴ").replace(/㉢/g, "ㄷ").replace(/㉣/g, "ㄹ"), reviewed.independentAnswer);
   assert.equal(window.HSE_GENERATORS.generate({ ...publicType, reviewLocked: true }, 0, 0, 1), null, `${id}: 잠금이 생성기보다 우선`);
 }
 

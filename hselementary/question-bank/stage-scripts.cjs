@@ -27,7 +27,8 @@ const entries = matches.map(match => {
   const start = code.replace(/^\uFEFF/, "").replace(/^(?:(?:\s+)|(?:\/\/[^\n]*(?:\n|$))|(?:\/\*[\s\S]*?\*\/))*/, "");
   const iife = /^(?:\(function\b|\(\(\)|\(\s*async\b|!function\b)/.test(start);
   const sensitive = /document\s*\.\s*(?:currentScript|write)\b|\bimportScripts\s*\(|\bimport\s*\(|sourceMappingURL/.test(code);
-  return { name, code, eligible: iife && !sensitive && Buffer.byteLength(code) <= 500000, original: match[0] };
+  // The advisor reuses these scripts but leaves out the bank UI by its file name, so app.js is never bundled.
+  return { name, code, eligible: name !== "app.js" && iife && !sensitive && Buffer.byteLength(code) <= 500000, original: match[0] };
 });
 const replacements = Array(entries.length).fill("");
 let pending = [], bytes = 0, bundled = 0, groups = 0;

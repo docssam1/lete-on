@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Grade 6–10 선택형 지필드 자체 SAT Math 기초 복습입니다. 공식 SAT 진단이나 점수 예측이 아닙니다.">
+  <meta name="description" id="sat-description" content="Grade 6–10 선택형 지필드 자체 SAT Math 기초 복습입니다. 공식 SAT 진단이나 점수 예측이 아닙니다.">
   <title>SAT Math 기초 연결 연습 · G·MAP</title>
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260918-1">
   <link rel="stylesheet" href="./competition-practice.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
-  <link rel="stylesheet" href="./sat-foundation-practice.css?v=20261103-2">
+  <link rel="stylesheet" href="./sat-foundation-practice.css?v=20261213-1">
 </head>
 <body class="gfield-ui sat-foundation-practice-page">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header">
     <a class="brand" id="sat-brand-route" href="./boarding-roadmap.html?grade=7"><b>G·MAP</b><span>개념부터 시험까지</span></a>
-    <nav aria-label="주요 탐색"><a id="sat-nav-route" href="./boarding-roadmap.html?grade=7">7학년 성장 지도</a><a href="./concept-learning.html">개념 학습</a><a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/overview" target="_blank" rel="noopener noreferrer">College Board SAT Math ↗</a></nav>
+    <nav aria-label="주요 탐색"><a id="sat-nav-route" href="./boarding-roadmap.html?grade=7">7학년 성장 지도</a><a id="sat-concept-link" href="./concept-learning.html">개념 학습</a><a id="sat-official-link" href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/overview" target="_blank" rel="noopener noreferrer">College Board SAT Math ↗</a></nav>
     <a class="back-link" id="sat-back-route" href="./boarding-roadmap.html?grade=7#annual-plan">로드맵으로</a>
+    <div class="sat-languages" role="group" aria-label="언어 선택"><button type="button" data-locale="ko" lang="ko">한국어</button><button type="button" data-locale="en" lang="en-SG">English</button><button type="button" data-locale="zh-Hans" lang="zh-Hans">中文（新加坡）</button></div>
   </header>
 
   <main id="main" tabindex="-1">
@@ -41,7 +42,7 @@
 
     <section class="bank-toolbar" aria-label="연습 진행 상태">
       <div><strong id="sat-item-count">20문항</strong><span> · 답을 골라 풀이와 연결 질문을 확인하세요.</span></div>
-      <div class="progress-summary"><strong id="sat-progress">0 / 20</strong><span>정답 확인</span></div>
+      <div class="progress-summary" role="status" aria-live="polite"><strong id="sat-progress">0 / 20</strong><span>정답 확인</span></div>
     </section>
 
     <section class="sat-layout">
@@ -61,7 +62,8 @@
 
   <footer><span>G·MAP · GFIELD original SAT Math foundation practice</span><a id="sat-footer-route" href="./boarding-roadmap.html?grade=7">7학년 로드맵으로 돌아가기</a></footer>
   <script src="./shared/math-inline.js?v=20261103-17"></script>
-  <script src="./competition/sat-foundation-practice-bank.js?v=20261103-2"></script>
-  <script src="./sat-foundation-practice.js?v=20261103-4"></script>
+  <script src="./competition/sat-foundation-practice-bank.js?v=20261213-2"></script>
+  <script src="./competition/sat-foundation-practice-locales.js?v=20261213-1"></script>
+  <script src="./sat-foundation-practice.js?v=20261213-1"></script>
 </body>
 </html>

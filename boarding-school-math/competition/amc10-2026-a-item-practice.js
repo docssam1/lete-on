@@ -2,6 +2,7 @@
 // Korean, English and Singapore Simplified Chinese prompts, hints and worked solutions are static.
 (function (root) {
   'use strict';
+  const previous = root.GFIELDAMCItemPractice;
   const items = [
   {
     "number": 1,
@@ -649,7 +650,8 @@
 ];
   const bank = Object.freeze(Object.fromEntries(items.map(item => [item.number, Object.freeze(item)])));
   function forPaper(program, year, form) {
-    return program === 'amc10' && Number(year) === 2026 && String(form || '').toUpperCase() === 'A' ? bank : null;
+    if (program === 'amc10' && Number(year) === 2026 && String(form || '').toUpperCase() === 'A') return bank;
+    return previous?.forPaper(program, year, form) || null;
   }
   const api = Object.freeze({ forPaper });
   if (typeof module === 'object' && module.exports) module.exports = api;

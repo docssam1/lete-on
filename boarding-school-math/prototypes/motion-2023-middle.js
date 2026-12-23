@@ -69,17 +69,17 @@
     return drawing;
   }
   function disks(stage, progress, locale) {
-    const x=151, y=147, unit=32, violet='#514bb2';
+    const x=151, y=147, unit=32, grid='#9cabb7', shade='#adc4d8';
     const small=[[1.5,-1.5],[2.5,0],[1.5,1.5]].map(([dx,dy])=>[x+dx*unit,y+dy*unit]);
     let base='';
     for (let n=-3; n<=3; n++) {
-      base += ln(x+n*unit,y-3*unit,x+n*unit,y+3*unit,rule,.8,'3 4') +
-        ln(x-3*unit,y+n*unit,x+3*unit,y+n*unit,rule,.8,'3 4');
+      base += ln(x+n*unit,y-3*unit,x+n*unit,y+3*unit,grid,.7,'3 4') +
+        ln(x-3*unit,y+n*unit,x+3*unit,y+n*unit,grid,.7,'3 4');
     }
-    base += circ(x,y,3*unit,'none',ink,1.5);
-    base += circ(x-unit,y,2*unit,violet,ink,1.2);
-    for (const centre of [x-2*unit,x]) base += circ(centre,y,unit,white,ink,1);
-    for (const [cx,cy] of small) base += circ(cx,cy,unit/2,violet,ink,1);
+    base += circ(x,y,3*unit,'none',ink,1.15);
+    base += circ(x-unit,y,2*unit,shade,ink,1.15);
+    for (const centre of [x-2*unit,x]) base += circ(centre,y,unit,white,ink,1.15);
+    for (const [cx,cy] of small) base += circ(cx,cy,unit/2,shade,ink,1.15);
 
     const problem = '<g data-ink="problem-geometry">' + base + '</g>';
     if(stage===0)return problem;

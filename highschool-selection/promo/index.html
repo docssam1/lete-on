@@ -211,10 +211,21 @@
     const grid=document.getElementById('program-grid');
     grid.innerHTML=data.profiles.filter(profile=>profile.code===selectedProgram).map((profile,i)=>{
       const facts=profile.facts.map(fact=>`<li><span>${esc(fact.label)}</span><b>${esc(fact.value)}</b><em class="evidence-state ${esc(fact.state)}">${esc(stateLabel[fact.state])}</em></li>`).join('');
-      const ids=[...new Set(profile.facts.flatMap(fact=>fact.sourceIds||[]).concat(profile.cutline?.sourceIds||[]))];
+      const ids=[...new Set(profile.facts.flatMap(fact=>fact.sourceIds||[]).concat(profile.cutline?.sourceIds||[],(profile.roundProfiles||[]).flatMap(round=>round.sourceIds||[])))];
       const links=ids.map(id=>data.sources[id]).filter(Boolean).map(source=>`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)} <small>${esc(source.grade)}</small></a>`).join('');
       const cutline=profile.cutline;
-      const cutlineBox=`<div class="cutline-box ${esc(cutline.state)}"><span>공개 회차 커트라인</span><strong>${esc(cutline.display)}</strong><small>${esc(cutline.context)}</small></div>`;
+      const rounds=profile.roundProfiles||[];
+      const cutlineBox=rounds.length
+        ? `<section class="cutline-box has-rounds" aria-label="과정·회차별 공개 합격 기준"><span>과정·회차별 공개 합격 기준 ${rounds.length}건</span><ul class="cutline-round-list">${rounds.map(round=>{
+            const state=round.state==='superseded'?'이전 공지 기준':round.selectionMethod==='pending'?'발표 대기':'해당 공지 기준';
+            const sections=round.sectionMinimums?.length?` · 대수 ${round.sectionMinimums[0]}개 이상 / 기하 ${round.sectionMinimums[1]}개 이상`:'';
+            const percentSections=round.sectionMinimumPercentages?.length?` · ${round.sectionMinimumPercentages.map(item=>`${esc(item.label)} ${item.minimum}% 이상`).join(' / ')}`:'';
+            const review=round.reviewFrom?`<small>총 ${round.reviewFrom}개부터 풀이 과정 검토</small>`:'';
+            const format=round.questionCount?`${round.questionCount}문항${round.durationMinutes?` · ${round.durationMinutes}분`:''}${round.sectionCounts?.length?` · ${round.sectionCounts.join('+')}문항`:''}${round.sectionMinutes?.length?` · 영역별 ${round.sectionMinutes.join('분 · ')}분`:''}${round.breakMinutes?` · 휴식 ${round.breakMinutes}분`:''}`:'';
+            const result=round.selectionDisplay?esc(round.selectionDisplay):round.minimum!=null?`${round.minimum} / ${round.questionCount}문항 이상${sections}${percentSections}`:'기준 확인 필요';
+            return `<li class="${round.state==='superseded'?'is-superseded':''}"><div><b>${esc(round.round)} · ${esc(round.course)}</b><em>${state}</em></div>${format||round.examWindow?`<small>${esc([round.examWindow,format].filter(Boolean).join(' · '))}</small>`:''}<strong>${result}</strong>${review}</li>`;
+          }).join('')}</ul><small>기준은 학원·과정·공지 회차별로 다릅니다. 이전 공지 기준은 해당 공지 당시 기준입니다.</small></section>`
+        : `<div class="cutline-box ${esc(cutline.state)}"><span>공개 회차 커트라인</span><strong>${esc(cutline.display)}</strong><small>${esc(cutline.context)}</small></div>`;
       return `<article class="profile-card"><header><span>${String(i+1).padStart(2,'0')}</span><b>${esc(profile.eyebrow)}</b></header><h3>${esc(profile.publicName)}</h3><p>${esc(profile.summary)}</p><ul class="fact-list">${facts}</ul>${cutlineBox}<div class="style-note"><b>출제 대비 방향</b><p>${esc(profile.style)}</p></div><p class="caveat">${esc(profile.caveat)}</p>${links?`<details><summary>공개 근거 보기</summary><div class="source-list">${links}</div></details>`:''}</article>`;
     }).join('');
     document.getElementById('source-policy').textContent=`확인일 ${data.updatedAt} · ${data.evidencePolicy}`;

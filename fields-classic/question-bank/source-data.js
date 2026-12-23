@@ -1,28 +1,36 @@
 import { CONCEPT_DEFINITION_BY_ID, TYPE_CONCEPT_LESSONS } from "./concept-data.js";
 import { applyTextbookRemaps, TEXTBOOK_REMAPS } from "./textbook-remaps.js?v=20261125b";
-import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261208h";
 import { BOOK02_STRUCTURE_TYPE_ROWS, BOOK02_STRUCTURE_GUIDES, BOOK02_STRUCTURE_REMAPS } from "./book02-structure-generators.js?v=20261127e";
-import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261208h";
 import { BOOK04_STRUCTURE_TYPE_ROWS, BOOK04_STRUCTURE_GUIDES, BOOK04_STRUCTURE_REMAPS } from "./book04-structure-generators.js?v=20261128e";
 import { BOOK05_STRUCTURE_TYPE_ROWS, BOOK05_STRUCTURE_GUIDES, BOOK05_STRUCTURE_REMAPS } from "./book05-structure-generators.js?v=20261127a";
 import { BOOK06_STRUCTURE_TYPE_ROWS, BOOK06_STRUCTURE_GUIDES, BOOK06_STRUCTURE_REMAPS } from "./book06-structure-generators.js?v=20261128a";
-import { BOOK07_STRUCTURE_TYPE_ROWS, BOOK07_STRUCTURE_GUIDES, BOOK07_STRUCTURE_REMAPS } from "./book07-structure-generators.js?v=20261125q";
+import { BOOK07_STRUCTURE_TYPE_ROWS, BOOK07_STRUCTURE_GUIDES, BOOK07_STRUCTURE_REMAPS } from "./book07-structure-generators.js?v=20261208l";
 import { BOOK08_STRUCTURE_TYPE_ROWS, BOOK08_STRUCTURE_GUIDES, BOOK08_STRUCTURE_REMAPS } from "./book08-structure-generators.js?v=20261128g";
 import { BOOK09_STRUCTURE_TYPE_ROWS, BOOK09_STRUCTURE_GUIDES, BOOK09_STRUCTURE_REMAPS } from "./book09-structure-generators.js?v=20261128d";
 import { BOOK10_STRUCTURE_TYPE_ROWS, BOOK10_STRUCTURE_GUIDES, BOOK10_STRUCTURE_REMAPS } from "./book10-structure-generators.js?v=20261125r";
-import { COURSE2_G1_TYPE_ROWS, COURSE2_G1_GUIDES } from "./course2-g1-generators.js?v=20261123c";
-import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators.js?v=20261124h";
-import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261124h";
-import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
-import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261129d";
+import { COURSE2_G1_TYPE_ROWS, COURSE2_G1_GUIDES } from "./course2-g1-generators.js?v=20261208j";
+import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators.js?v=20261208l";
+import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261208l";
+import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261208m";
+import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261208m";
 import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129i";
 import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129i";
 import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129i";
+import { COURSE4_G1_TYPE_ROWS, COURSE4_G1_GUIDES } from "./course4-g1-generators.js?v=20261208h";
+import { COURSE4_G2_TYPE_ROWS, COURSE4_G2_GUIDES } from "./course4-g2-generators.js?v=20261208h";
+import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators.js?v=20261207b";
+import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators.js?v=20261207c";
+import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";
+import { COURSE4_A2_TYPE_ROWS, COURSE4_A2_GUIDES } from "./course4-a2-generators.js?v=20261207c";
+import { COURSE4_A3_TYPE_ROWS, COURSE4_A3_GUIDES } from "./course4-a3-generators.js?v=20261207g";
+import { COURSE4_A4_TYPE_ROWS, COURSE4_A4_GUIDES } from "./course4-a4-generators.js?v=20261207m";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
 import { COURSE3_A4_TYPE_ROWS, COURSE3_A4_GUIDES } from "./course3-a4-generators.js?v=20261129n";
-import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
+import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261208m";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261129j";
 import { COURSE2_A3_TYPE_ROWS, COURSE2_A3_GUIDES } from "./course2-a3-generators.js?v=20261129j";
@@ -1219,6 +1227,14 @@ TYPES.push(...COURSE3_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE3_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A2 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G2 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -2123,6 +2139,14 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE3_A2_GUIDES,
   ...COURSE3_A3_GUIDES,
   ...COURSE3_A4_GUIDES,
+  ...COURSE4_G1_GUIDES,
+  ...COURSE4_G2_GUIDES,
+  ...COURSE4_G3_GUIDES,
+  ...COURSE4_G4_GUIDES,
+  ...COURSE4_A1_GUIDES,
+  ...COURSE4_A2_GUIDES,
+  ...COURSE4_A3_GUIDES,
+  ...COURSE4_A4_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5387,17 +5411,308 @@ export const COURSE3_CURRICULUM = [
   { id: "course-03-a4", course: 3, label: "A4", title: "하노이탑과 직선의 방정식", units: C3_A4_UNITS,
     source: { textbook: "3과정 A4 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a4", goldenBellIncluded: false } }
 ];
-export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
+const C4_G1_UNITS = [
+  c2Unit("삼각형의 외심", [9, 6], [6, 4], 6, 27, [
+    ["activity", 1, [1, 2, 3, 4], "c4-circum-angle"], ["activity", 1, [5], "c4-diameter-chords"], ["activity", 1, [6, 7, 8, 9], "c4-chord-cross"],
+    ["check", 1, [1, 4, 5, 6], "c4-circum-angle"], ["check", 1, [2], "c4-trapezoid-midline"], ["check", 1, [3], "c4-centroid-ratio"],
+    ["activity", 2, [1], "c4-circumscribed-quad"], ["activity", 2, [2, 3, 4, 5, 6], "c4-tangent-circle"],
+    ["check", 2, [1, 2, 3, 4], "c4-tangent-circle"],
+    ["advanced", 1, [1, 2], "c4-chord-cross"], ["advanced", 1, [3, 4, 6], "c4-circum-angle"], ["advanced", 1, [5], "c4-diameter-chords"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "c4-circum-angle"], ["practice", 1, [11], "c4-diameter-chords"], ["practice", 1, [12, 13, 14, 15], "c4-chord-cross"],
+    ["practice", 1, [16, 17, 18, 21], "c4-circum-angle"], ["practice", 1, [19, 20], "c4-centroid-ratio"], ["practice", 1, [22, 23, 24, 25, 26, 27], "c4-tangent-circle"]
+  ]),
+  c2Unit("삼각형의 내심", [8, 5], [4, 6], 5, 21, [
+    ["activity", 1, [1, 5], "c4-incircle-tangent"], ["activity", 1, [2, 6], "c4-incenter-angle"], ["activity", 1, [3], "c4-circum-incenter"], ["activity", 1, [4], "c4-incircle-radius"], ["activity", 1, [7, 8], "c4-incenter-parallel"],
+    ["check", 1, [1, 2, 3, 4], "c4-incircle-radius"],
+    ["activity", 2, [1], "c4-incircle-radius"], ["activity", 2, [2], "c4-incenter-angle"], ["activity", 2, [3, 4, 5], "c4-incircle-tangent"],
+    ["check", 2, [1, 2, 3], "c4-incenter-angle"], ["check", 2, [4, 5, 6], "c4-incircle-radius"],
+    ["advanced", 1, [1, 2], "c4-incenter-parallel"], ["advanced", 1, [3], "c4-circum-incenter"], ["advanced", 1, [4, 5], "c4-incircle-radius"],
+    ["practice", 1, [1, 3], "c4-incenter-angle"], ["practice", 1, [2, 6, 12], "c4-circum-incenter"], ["practice", 1, [4, 7, 10, 11], "c4-incenter-parallel"], ["practice", 1, [5, 8, 19, 20, 21], "c4-incircle-tangent"],
+    ["practice", 1, [9, 13, 14, 15, 16, 17, 18], "c4-incircle-radius"]
+  ]),
+  c2Unit("사영정리와 닮음", [5, 7, 4], [4, 5, 4], 6, 29, [
+    ["activity", 1, [1], "c3-similar-common-angle"], ["activity", 1, [2, 3], "c3-similar-parallel"], ["activity", 1, [4, 5], "c4-tangent-secant"],
+    ["check", 1, [1, 2], "c3-similar-common-angle"], ["check", 1, [3], "c3-similar-parallel"], ["check", 1, [4], "c3-trapezoid-parallel-segment"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7], "c4-projection"],
+    ["check", 2, [1, 2, 3, 4, 5], "c4-projection"],
+    ["activity", 3, [1, 2], "c3-similar-common-angle"], ["activity", 3, [3, 4], "c3-hourglass-area"],
+    ["check", 3, [1, 2], "c3-trapezoid-parallel-segment"], ["check", 3, [3, 4], "c4-tangent-secant"],
+    ["advanced", 1, [1, 2], "c4-projection"], ["advanced", 1, [3, 4], "c4-tangent-secant"], ["advanced", 1, [5, 6], "c3-hourglass-area"],
+    ["practice", 1, [1, 2, 3], "c3-similar-common-angle"], ["practice", 1, [4, 5, 6, 25, 26, 27], "c3-similar-parallel"], ["practice", 1, [7, 8, 9, 10, 11, 12, 22, 23, 24], "c4-projection"],
+    ["practice", 1, [13, 14, 15], "c3-trapezoid-parallel-segment"], ["practice", 1, [16, 17, 18, 28, 29], "c4-tangent-secant"], ["practice", 1, [19, 20, 21], "c3-hourglass-area"]
+  ]),
+  c2Unit("무게중심과 사다리꼴", [7, 5, 5], [4, 5, 5], 6, 28, [
+    ["activity", 1, [1, 2, 3, 4], "c4-trapezoid-midline"], ["activity", 1, [5, 6, 7], "c4-centroid-ratio"],
+    ["check", 1, [1, 2, 3, 4], "c4-trapezoid-midline"],
+    ["activity", 2, [1, 2], "c4-centroid-ratio"], ["activity", 2, [3, 4, 5], "c4-centroid-coord"],
+    ["check", 2, [1, 2, 3], "c4-centroid-ratio"], ["check", 2, [4, 5], "c4-centroid-coord"],
+    ["activity", 3, [1, 2, 3, 4, 5], "c4-centroid-area"],
+    ["check", 3, [1, 2, 3], "c4-centroid-area"], ["check", 3, [4, 5], "c4-centroid-ratio"],
+    ["advanced", 1, [1, 2], "c4-centroid-area"], ["advanced", 1, [3, 4], "c4-centroid-coord"], ["advanced", 1, [5, 6], "c4-trapezoid-midline"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 19, 20, 21], "c4-centroid-ratio"], ["practice", 1, [7, 8, 9, 13, 14, 15, 25, 26, 27, 28], "c4-centroid-area"],
+    ["practice", 1, [10, 11, 12, 22, 23, 24], "c4-centroid-coord"], ["practice", 1, [16, 17, 18], "c4-trapezoid-midline"]
+  ])
+];
+const n4 = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const C4_G2_UNITS = [
+  c2Unit("피타고라스의 정리와 넓이", [8, 6, 6], [6, 5, 5], 6, 24, [
+    ["activity", 1, [1, 2, 3, 5, 6], "c4-pyth-side"], ["activity", 1, [4], "c4-equilateral-area"], ["activity", 1, [7, 8], "c4-ortho-quad"],
+    ["activity", 2, n4(1, 6), "c4-equal-area"],
+    ["activity", 3, n4(1, 4), "c4-shoelace"], ["activity", 3, [5, 6], "c4-equal-area"],
+    ["check", 1, [1, 2], "c4-pyth-side"], ["check", 1, [3], "c4-equilateral-area"], ["check", 1, [4, 5, 6], "c4-ortho-quad"],
+    ["check", 2, n4(1, 5), "c4-equal-area"],
+    ["check", 3, [1, 2, 3], "c4-shoelace"], ["check", 3, [4, 5], "c4-equal-area"],
+    ["advanced", 1, [1, 2], "c4-pyth-side"], ["advanced", 1, [3, 4], "c4-equal-area"], ["advanced", 1, [5, 6], "c4-shoelace"],
+    ["practice", 1, [1, 2, 3, 4, 10, 11, 12], "c4-pyth-side"], ["practice", 1, [5, 6], "c4-equilateral-area"], ["practice", 1, [7, 8, 9, 19, 20, 21], "c4-ortho-quad"],
+    ["practice", 1, n4(13, 18), "c4-equal-area"], ["practice", 1, [22, 23, 24], "c4-shoelace"]
+  ]),
+  c2Unit("경우의 수와 순열", [4, 7, 6], [4, 5, 6], 4, 28, [
+    ["activity", 1, [1, 2], "c4-routes"], ["activity", 1, [3], "c4-coin-pay"], ["activity", 1, [4], "c4-color-count"],
+    ["activity", 2, [1, 2, 3, 4], "c4-digit-numbers"], ["activity", 2, [5, 6, 7], "c4-arrange"],
+    ["activity", 3, n4(1, 6), "c4-card-sum"],
+    ["check", 1, [1], "c4-routes"], ["check", 1, [2], "c4-coin-pay"], ["check", 1, [3, 4], "c4-color-count"],
+    ["check", 2, [1, 2], "c4-arrange"], ["check", 2, [3, 4, 5], "c4-digit-numbers"],
+    ["check", 3, n4(1, 6), "c4-card-sum"],
+    ["advanced", 1, [1], "c4-arrange"], ["advanced", 1, [2], "c4-color-count"], ["advanced", 1, [3], "c4-digit-numbers"], ["advanced", 1, [4], "c4-card-sum"],
+    ["practice", 1, [1, 2, 3], "c4-routes"], ["practice", 1, n4(4, 14), "c4-digit-numbers"], ["practice", 1, n4(15, 20), "c4-arrange"], ["practice", 1, n4(21, 28), "c4-card-sum"]
+  ]),
+  c2Unit("파스칼 삼각형과 조합", [5, 5, 2], [4, 4, 2], 5, 16, [
+    ["activity", 1, [1, 2, 3], "c4-multiset-perm"], ["activity", 1, [4, 5], "c4-grid-path"],
+    ["activity", 2, [1, 2, 3], "c4-choose"], ["activity", 2, [4, 5], "c4-pascal"],
+    ["activity", 3, [1, 2], "c4-multi-choose"],
+    ["check", 1, [1], "c4-multiset-perm"], ["check", 1, [2, 3, 4], "c4-grid-path"],
+    ["check", 2, [1], "c4-pascal"], ["check", 2, [2, 3, 4], "c4-choose"],
+    ["check", 3, [1, 2], "c4-multi-choose"],
+    ["advanced", 1, [1], "c4-multiset-perm"], ["advanced", 1, [2], "c4-grid-path"], ["advanced", 1, [3], "c4-choose"], ["advanced", 1, [4], "c4-pascal"], ["advanced", 1, [5], "c4-multi-choose"],
+    ["practice", 1, [1, 2, 3], "c4-multiset-perm"], ["practice", 1, [4, 5], "c4-grid-path"], ["practice", 1, n4(6, 11), "c4-choose"], ["practice", 1, [12, 13], "c4-pascal"], ["practice", 1, [14, 15, 16], "c4-multi-choose"]
+  ]),
+  c2Unit("확률과 기대값", [5, 4, 5], [5, 3, 4], 6, 31, [
+    ["activity", 1, n4(1, 5), "c4-prob-basic"],
+    ["activity", 2, n4(1, 4), "c4-prob-complement"],
+    ["activity", 3, n4(1, 5), "c4-expectation"],
+    ["check", 1, n4(1, 5), "c4-prob-basic"],
+    ["check", 2, n4(1, 3), "c4-prob-complement"],
+    ["check", 3, n4(1, 4), "c4-expectation"],
+    ["advanced", 1, [1, 2], "c4-prob-repeat"], ["advanced", 1, [3], "c4-expectation"], ["advanced", 1, [4], "c4-prob-complement"], ["advanced", 1, [5, 6], "c4-prob-basic"],
+    ["practice", 1, [1, 2, 3, 6, 7, 8, 9, 18, 19], "c4-prob-basic"], ["practice", 1, [4, 5, 10, 11, 12, 13, 14], "c4-prob-repeat"],
+    ["practice", 1, [15, 16, 17, 20, 21], "c4-prob-complement"], ["practice", 1, n4(22, 31), "c4-expectation"]
+  ])
+];
+const C4_G3_UNITS = [
+  c2Unit("무리수와 인수분해", [12, 6, 10], [6, 6, 8], 6, 26, [
+    ["activity", 1, n4(1, 5), "c4-double-root"], ["activity", 1, n4(6, 10), "c4-rationalize"], ["activity", 1, [11, 12], "c4-product-formula"],
+    ["activity", 2, n4(1, 6), "c4-product-formula"],
+    ["activity", 3, n4(1, 10), "c4-quad-solve"],
+    ["check", 1, n4(1, 3), "c4-double-root"], ["check", 1, n4(4, 6), "c4-rationalize"],
+    ["check", 2, n4(1, 6), "c4-product-formula"],
+    ["check", 3, n4(1, 8), "c4-quad-solve"],
+    ["advanced", 1, [1, 2], "c4-product-formula"], ["advanced", 1, [3], "c4-double-root"], ["advanced", 1, [4], "c4-rationalize"], ["advanced", 1, [5, 6], "c4-quad-solve"],
+    ["practice", 1, n4(1, 3), "c4-double-root"], ["practice", 1, n4(4, 6), "c4-rationalize"], ["practice", 1, n4(7, 12), "c4-product-formula"], ["practice", 1, n4(13, 26), "c4-quad-solve"]
+  ]),
+  c2Unit("삼각비", [6, 5, 9], [5, 5, 6], 6, 27, [
+    ["activity", 1, n4(1, 3), "c4-trig-ratio"], ["activity", 1, n4(4, 6), "c4-trig-special"],
+    ["activity", 2, n4(1, 5), "c4-trig-identity"],
+    ["activity", 3, n4(1, 6), "c4-trig-height"], ["activity", 3, n4(7, 9), "c4-triangle-area-sin"],
+    ["check", 1, [1, 2], "c4-trig-ratio"], ["check", 1, n4(3, 5), "c4-trig-special"],
+    ["check", 2, n4(1, 5), "c4-trig-identity"],
+    ["check", 3, n4(1, 4), "c4-trig-height"], ["check", 3, [5, 6], "c4-triangle-area-sin"],
+    ["advanced", 1, [1, 2], "c4-trig-identity"], ["advanced", 1, [3, 4], "c4-trig-height"], ["advanced", 1, [5, 6], "c4-triangle-area-sin"],
+    ["practice", 1, n4(1, 3), "c4-trig-special"], ["practice", 1, n4(4, 9), "c4-trig-identity"], ["practice", 1, n4(10, 15), "c4-trig-height"], ["practice", 1, n4(16, 18), "c4-triangle-area-sin"], ["practice", 1, n4(19, 21), "c4-trig-ratio"], ["practice", 1, n4(22, 27), "c4-trig-height"]
+  ]),
+  c2Unit("사인법칙과 코사인법칙", [5, 4, 5], [3, 6, 5], 5, 28, [
+    ["activity", 1, n4(1, 5), "c4-sine-law"],
+    ["activity", 2, n4(1, 4), "c4-cosine-law"],
+    ["activity", 3, n4(1, 5), "c4-heron"],
+    ["check", 1, n4(1, 3), "c4-sine-law"],
+    ["check", 2, n4(1, 6), "c4-cosine-law"],
+    ["check", 3, n4(1, 5), "c4-heron"],
+    ["advanced", 1, [1], "c4-sine-law"], ["advanced", 1, [2, 3], "c4-cosine-law"], ["advanced", 1, [4, 5], "c4-heron"],
+    ["practice", 1, n4(1, 7), "c4-sine-law"], ["practice", 1, n4(8, 20), "c4-cosine-law"], ["practice", 1, n4(21, 24), "c4-heron"], ["practice", 1, n4(25, 28), "c4-cosine-law"]
+  ]),
+  c2Unit("파푸스의 정리와 입체도형", [6, 2, 3], [4, 4, 4], 6, 18, [
+    ["activity", 1, n4(1, 3), "c4-median"], ["activity", 1, n4(4, 6), "c4-stewart"],
+    ["activity", 2, [1, 2], "c4-shortest-path"],
+    ["activity", 3, n4(1, 3), "c4-solid-diagonal"],
+    ["check", 1, [1, 2], "c4-median"], ["check", 1, [3, 4], "c4-stewart"],
+    ["check", 2, n4(1, 4), "c4-shortest-path"],
+    ["check", 3, n4(1, 4), "c4-solid-diagonal"],
+    ["advanced", 1, [1, 2], "c4-median"], ["advanced", 1, [3, 4], "c4-shortest-path"], ["advanced", 1, [5, 6], "c4-solid-diagonal"],
+    ["practice", 1, n4(1, 3), "c4-median"], ["practice", 1, n4(4, 6), "c4-stewart"], ["practice", 1, n4(7, 9), "c4-solid-diagonal"], ["practice", 1, n4(10, 15), "c4-shortest-path"], ["practice", 1, n4(16, 18), "c4-solid-diagonal"]
+  ])
+];
+const C4_G4_UNITS = [
+  c2Unit("원과 직선", [11, 8], [4, 7], 5, 24, [
+    ["activity", 1, n4(1, 4), "c4-chord-dist"], ["activity", 1, n4(5, 8), "c4-tangent-len"], ["activity", 1, n4(9, 11), "c4-circum-quad-sides"],
+    ["activity", 2, n4(1, 8), "c4-incircle"],
+    ["check", 1, [1, 2], "c4-chord-dist"], ["check", 1, [3, 4], "c4-tangent-len"],
+    ["check", 2, n4(1, 4), "c4-incircle"], ["check", 2, n4(5, 7), "c4-circum-quad-sides"],
+    ["advanced", 1, [1, 2], "c4-tangent-len"], ["advanced", 1, [3, 4], "c4-incircle"], ["advanced", 1, [5], "c4-chord-dist"],
+    ["practice", 1, n4(1, 3), "c4-chord-dist"], ["practice", 1, n4(4, 9), "c4-tangent-len"], ["practice", 1, n4(10, 12), "c4-circum-quad-sides"], ["practice", 1, n4(13, 15), "c4-chord-dist"], ["practice", 1, n4(16, 18), "c4-incircle"], ["practice", 1, n4(19, 21), "c4-tangent-len"], ["practice", 1, n4(22, 24), "c4-incircle"]
+  ]),
+  c2Unit("공통접선과 원주각", [5, 7], [4, 7], 4, 27, [
+    ["activity", 1, n4(1, 5), "c4-common-tangent"],
+    ["activity", 2, n4(1, 7), "c4-inscribed-angle"],
+    ["check", 1, n4(1, 4), "c4-common-tangent"],
+    ["check", 2, n4(1, 4), "c4-inscribed-angle"], ["check", 2, n4(5, 7), "c4-cyclic-quad"],
+    ["advanced", 1, [1, 2], "c4-common-tangent"], ["advanced", 1, [3, 4], "c4-cyclic-quad"],
+    ["practice", 1, n4(1, 6), "c4-common-tangent"], ["practice", 1, n4(7, 9), "c4-power-point"], ["practice", 1, n4(10, 12), "c4-tangent-len"], ["practice", 1, n4(13, 15), "c4-power-point"], ["practice", 1, n4(16, 21), "c4-inscribed-angle"], ["practice", 1, n4(22, 24), "c4-cyclic-quad"], ["practice", 1, n4(25, 27), "c4-inscribed-angle"]
+  ]),
+  c2Unit("원과 비례", [6, 4, 8], [6, 5, 4], 5, 20, [
+    ["activity", 1, n4(1, 6), "c4-power-point"],
+    ["activity", 2, n4(1, 4), "c4-power-point"],
+    ["activity", 3, n4(1, 4), "c4-umbrella"], ["activity", 3, n4(5, 8), "c4-ptolemy"],
+    ["check", 1, n4(1, 6), "c4-power-point"],
+    ["check", 2, n4(1, 5), "c4-power-point"],
+    ["check", 3, [1, 2], "c4-umbrella"], ["check", 3, [3, 4], "c4-ptolemy"],
+    ["advanced", 1, [1, 2], "c4-power-point"], ["advanced", 1, [3], "c4-umbrella"], ["advanced", 1, [4, 5], "c4-ptolemy"],
+    ["practice", 1, n4(1, 9), "c4-power-point"], ["practice", 1, n4(10, 12), "c4-umbrella"], ["practice", 1, n4(13, 15), "c4-power-point"], ["practice", 1, n4(16, 20), "c4-ptolemy"]
+  ]),
+  c2Unit("수열의 합", [7, 4], [4, 4], 6, 21, [
+    ["activity", 1, n4(1, 7), "c4-diff-seq"],
+    ["activity", 2, n4(1, 4), "c4-seq-sum"],
+    ["check", 1, [1, 2], "c4-diff-seq"], ["check", 1, [3, 4], "c4-seq-pattern"],
+    ["check", 2, n4(1, 4), "c4-seq-sum"],
+    ["advanced", 1, [1, 2], "c4-diff-seq"], ["advanced", 1, [3, 4], "c4-seq-pattern"], ["advanced", 1, [5, 6], "c4-seq-sum"],
+    ["practice", 1, n4(1, 6), "c4-diff-seq"], ["practice", 1, n4(7, 12), "c4-seq-pattern"], ["practice", 1, n4(13, 21), "c4-seq-sum"]
+  ])
+];
+const C4_A1_UNITS = [
+  c2Unit("도형의 평행이동", [2, 4, 3], [2, 2, 5], 4, 13, [
+    ["activity", 1, n4(1, 2), "c4-abs-graph"], ["activity", 2, n4(1, 4), "c4-parabola-shift"], ["activity", 3, n4(1, 3), "c4-abs-equation"],
+    ["check", 1, n4(1, 2), "c4-abs-graph"], ["check", 2, n4(1, 2), "c4-parabola-shift"], ["check", 3, n4(1, 5), "c4-abs-equation"],
+    ["advanced", 1, [1], "c4-abs-graph"], ["advanced", 1, [2, 3], "c4-abs-equation"], ["advanced", 1, [4], "c4-parabola-shift"],
+    ["practice", 1, n4(1, 4), "c4-abs-graph"], ["practice", 1, n4(5, 7), "c4-parabola-shift"], ["practice", 1, n4(8, 13), "c4-abs-equation"]
+  ]),
+  c2Unit("일차함수", [6, 4, 7], [6, 4, 5], 5, 26, [
+    ["activity", 1, n4(1, 6), "c4-linear-basic"], ["activity", 2, n4(1, 4), "c4-linear-eq"], ["activity", 3, n4(1, 7), "c4-linear-range"],
+    ["check", 1, n4(1, 6), "c4-linear-basic"], ["check", 2, n4(1, 4), "c4-linear-eq"], ["check", 3, n4(1, 5), "c4-linear-range"],
+    ["advanced", 1, [1, 2], "c4-linear-range"], ["advanced", 1, [3, 4], "c4-linear-eq"], ["advanced", 1, [5], "c4-line-area"],
+    ["practice", 1, n4(1, 7), "c4-linear-basic"], ["practice", 1, n4(8, 11), "c4-line-area"], ["practice", 1, n4(12, 17), "c4-linear-eq"], ["practice", 1, n4(18, 21), "c4-linear-range"], ["practice", 1, n4(22, 24), "c4-linear-eq"], ["practice", 1, n4(25, 26), "c4-line-area"]
+  ]),
+  c2Unit("대칭과 정점", [7, 7, 2], [4, 5, 4], 5, 27, [
+    ["activity", 1, n4(1, 7), "c4-line-position"], ["activity", 2, n4(1, 7), "c4-fixed-point"], ["activity", 3, n4(1, 2), "c4-line-area"],
+    ["check", 1, n4(1, 4), "c4-line-position"], ["check", 2, n4(1, 5), "c4-fixed-point"], ["check", 3, n4(1, 4), "c4-line-area"],
+    ["advanced", 1, [1, 2], "c4-line-position"], ["advanced", 1, [3, 4], "c4-fixed-point"], ["advanced", 1, [5], "c4-line-area"],
+    ["practice", 1, n4(1, 3), "c4-line-position"], ["practice", 1, n4(4, 9), "c4-line-area"], ["practice", 1, n4(10, 12), "c4-line-position"], ["practice", 1, n4(13, 15), "c4-fixed-point"], ["practice", 1, n4(16, 18), "c4-line-position"], ["practice", 1, n4(19, 24), "c4-line-area"], ["practice", 1, n4(25, 27), "c4-line-position"]
+  ]),
+  c2Unit("연립방정식", [6, 8, 1], [4, 4, 3], 6, 24, [
+    ["activity", 1, n4(1, 6), "c4-system-position"], ["activity", 2, n4(1, 8), "c4-system-solve"], ["activity", 3, [1], "c4-three-var"],
+    ["check", 1, n4(1, 4), "c4-system-position"], ["check", 2, n4(1, 4), "c4-system-solve"], ["check", 3, [1], "c4-three-var"], ["check", 3, [2, 3], "c4-parabola-coef"],
+    ["advanced", 1, [1, 2], "c4-system-position"], ["advanced", 1, [3, 4], "c4-system-solve"], ["advanced", 1, [5], "c4-three-var"], ["advanced", 1, [6], "c4-parabola-coef"],
+    ["practice", 1, n4(1, 8), "c4-system-position"], ["practice", 1, n4(9, 15), "c4-system-solve"], ["practice", 1, n4(16, 21), "c4-three-var"], ["practice", 1, n4(22, 24), "c4-parabola-coef"]
+  ])
+];
+const C4_A2_UNITS = [
+  c2Unit("부등식과 해석기하", [6, 5, 5], [5, 4, 5], 5, 25, [
+    ["activity", 1, n4(1, 6), "c4-abs-inequality"], ["activity", 2, n4(1, 5), "c4-ineq-property"], ["activity", 3, n4(1, 5), "c4-literal-ineq"],
+    ["check", 1, n4(1, 5), "c4-abs-inequality"], ["check", 2, n4(1, 4), "c4-ineq-property"], ["check", 3, n4(1, 5), "c4-literal-ineq"],
+    ["advanced", 1, [1, 2], "c4-abs-inequality"], ["advanced", 1, [3, 4], "c4-ineq-property"], ["advanced", 1, [5], "c4-literal-ineq"],
+    ["practice", 1, n4(1, 8), "c4-abs-inequality"], ["practice", 1, n4(9, 16), "c4-ineq-property"], ["practice", 1, n4(17, 25), "c4-literal-ineq"]
+  ]),
+  c2Unit("부등식의 활용", [7, 4, 3], [3, 3, 2], 4, 24, [
+    ["activity", 1, n4(1, 4), "c4-concentration"], ["activity", 1, n4(5, 7), "c4-discount"], ["activity", 2, n4(1, 4), "c4-chair-ineq"], ["activity", 3, n4(1, 3), "c4-avg-speed"],
+    ["check", 1, n4(1, 3), "c4-discount"], ["check", 2, n4(1, 3), "c4-chair-ineq"], ["check", 3, n4(1, 2), "c4-avg-speed"],
+    ["advanced", 1, [1, 2], "c4-concentration"], ["advanced", 1, [3], "c4-discount"], ["advanced", 1, [4], "c4-chair-ineq"],
+    ["practice", 1, n4(1, 6), "c4-concentration"], ["practice", 1, n4(7, 12), "c4-discount"], ["practice", 1, n4(13, 18), "c4-chair-ineq"], ["practice", 1, n4(19, 24), "c4-avg-speed"]
+  ]),
+  c2Unit("농도와 비율", [4, 6], [3, 4], 4, 23, [
+    ["activity", 1, n4(1, 4), "c4-alloy"], ["activity", 2, n4(1, 6), "c4-mean-count"],
+    ["check", 1, n4(1, 3), "c4-alloy"], ["check", 2, n4(1, 2), "c4-mean-count"], ["check", 2, n4(3, 4), "c4-salt-swap"],
+    ["advanced", 1, [1], "c4-alloy"], ["advanced", 1, [2], "c4-mean-count"], ["advanced", 1, [3, 4], "c4-salt-swap"],
+    ["practice", 1, n4(1, 9), "c4-alloy"], ["practice", 1, n4(10, 18), "c4-mean-count"], ["practice", 1, n4(19, 23), "c4-salt-swap"]
+  ]),
+  c2Unit("평균속력과 상대속도", [4, 5], [4, 4], 4, 18, [
+    ["activity", 1, n4(1, 4), "c4-avg-speed"], ["activity", 2, n4(1, 3), "c4-rel-speed"], ["activity", 2, [4], "c4-meeting"], ["activity", 2, [5], "c4-newton"],
+    ["check", 1, n4(1, 4), "c4-avg-speed"], ["check", 2, [1, 2], "c4-rel-speed"], ["check", 2, [3], "c4-meeting"], ["check", 2, [4], "c4-newton"],
+    ["advanced", 1, [1], "c4-avg-speed"], ["advanced", 1, [2], "c4-rel-speed"], ["advanced", 1, [3], "c4-meeting"], ["advanced", 1, [4], "c4-newton"],
+    ["practice", 1, n4(1, 6), "c4-avg-speed"], ["practice", 1, n4(7, 12), "c4-rel-speed"], ["practice", 1, n4(13, 15), "c4-meeting"], ["practice", 1, n4(16, 18), "c4-newton"]
+  ])
+];
+const C4_A3_UNITS = [
+  c2Unit("제곱근과 무리수", [5, 7, 6], [6, 6, 5], 6, 23, [
+    ["activity", 1, [1, 2], "c4-root-value"], ["activity", 1, [3, 4, 5], "c4-inverse-sum"], ["activity", 2, n4(1, 4), "c4-sqrt-table"], ["activity", 2, [5, 6, 7], "c4-int-frac"], ["activity", 3, [1, 2, 3], "c4-denominate"], ["activity", 3, [4, 5, 6], "c4-double-radical"],
+    ["check", 1, [1, 2, 3], "c4-root-value"], ["check", 1, [4, 5, 6], "c4-inverse-sum"], ["check", 2, [1, 2, 3], "c4-sqrt-table"], ["check", 2, [4, 5, 6], "c4-int-frac"], ["check", 3, [1, 2, 3], "c4-denominate"], ["check", 3, [4, 5], "c4-double-radical"],
+    ["advanced", 1, [1], "c4-root-value"], ["advanced", 1, [2], "c4-inverse-sum"], ["advanced", 1, [3], "c4-denominate"], ["advanced", 1, [4], "c4-double-radical"], ["advanced", 1, [5], "c4-int-frac"], ["advanced", 1, [6], "c4-sqrt-table"],
+    ["practice", 1, n4(1, 3), "c4-root-value"], ["practice", 1, n4(4, 8), "c4-inverse-sum"], ["practice", 1, n4(9, 11), "c4-sqrt-table"], ["practice", 1, n4(12, 14), "c4-int-frac"], ["practice", 1, n4(15, 19), "c4-denominate"], ["practice", 1, n4(20, 23), "c4-double-radical"]
+  ]),
+  c2Unit("전개공식과 변형공식", [6, 4, 2], [5, 5, 4], 5, 20, [
+    ["activity", 1, [1, 2, 3], "c4-expand-tele"], ["activity", 1, [4, 5, 6], "c4-sum-squares"], ["activity", 2, [1, 2], "c4-sum-squares"], ["activity", 2, [3, 4], "c4-cube-sum"], ["activity", 3, [1, 2], "c4-reduce-degree"],
+    ["check", 1, [1, 2], "c4-expand-tele"], ["check", 1, [3, 4, 5], "c4-sum-squares"], ["check", 2, [1, 2], "c4-sum-squares"], ["check", 2, [3, 4, 5], "c4-cube-sum"], ["check", 3, n4(1, 4), "c4-reduce-degree"],
+    ["advanced", 1, [1], "c4-expand-tele"], ["advanced", 1, [2], "c4-sum-squares"], ["advanced", 1, [3, 4], "c4-cube-sum"], ["advanced", 1, [5], "c4-reduce-degree"],
+    ["practice", 1, n4(1, 4), "c4-expand-tele"], ["practice", 1, n4(5, 10), "c4-sum-squares"], ["practice", 1, n4(11, 14), "c4-cube-sum"], ["practice", 1, n4(15, 20), "c4-reduce-degree"]
+  ]),
+  c2Unit("인수분해", [5, 4, 5], [3, 3, 3], 3, 23, [
+    ["activity", 1, n4(1, 5), "c4-factor-basic"], ["activity", 2, [1, 2], "c4-factor-subst"], ["activity", 2, [3, 4], "c4-biquadratic"], ["activity", 3, n4(1, 5), "c4-factor-theorem"],
+    ["check", 1, n4(1, 3), "c4-factor-basic"], ["check", 2, [1, 2], "c4-factor-subst"], ["check", 2, [3], "c4-biquadratic"], ["check", 3, n4(1, 3), "c4-factor-theorem"],
+    ["advanced", 1, [1], "c4-biquadratic"], ["advanced", 1, [2], "c4-factor-subst"], ["advanced", 1, [3], "c4-factor-theorem"],
+    ["practice", 1, n4(1, 6), "c4-factor-basic"], ["practice", 1, n4(7, 11), "c4-factor-subst"], ["practice", 1, n4(12, 16), "c4-biquadratic"], ["practice", 1, n4(17, 23), "c4-factor-theorem"]
+  ]),
+  c2Unit("포물선과 도형의 이동", [4, 4, 5], [5, 4, 6], 5, 23, [
+    ["activity", 1, n4(1, 4), "c4-point-line"], ["activity", 2, n4(1, 4), "c4-discriminant"], ["activity", 3, n4(1, 5), "c4-vertex-translate"],
+    ["check", 1, n4(1, 5), "c4-point-line"], ["check", 2, n4(1, 4), "c4-discriminant"], ["check", 3, n4(1, 6), "c4-vertex-translate"],
+    ["advanced", 1, [1], "c4-point-line"], ["advanced", 1, [2, 3], "c4-discriminant"], ["advanced", 1, [4, 5], "c4-vertex-translate"],
+    ["practice", 1, n4(1, 7), "c4-point-line"], ["practice", 1, n4(8, 14), "c4-discriminant"], ["practice", 1, n4(15, 23), "c4-vertex-translate"]
+  ])
+];
+const C4_A4_UNITS = [
+  c2Unit("이차방정식과 판별식", [7, 5], [4, 5], 5, 15, [
+    ["activity", 1, n4(1, 7), "c4-a4-quad-solve"], ["activity", 2, n4(1, 5), "c4-disc-condition"],
+    ["check", 1, n4(1, 4), "c4-a4-quad-solve"], ["check", 2, n4(1, 5), "c4-disc-condition"],
+    ["advanced", 1, [1, 2], "c4-a4-quad-solve"], ["advanced", 1, [3, 4, 5], "c4-disc-condition"],
+    ["practice", 1, n4(1, 6), "c4-a4-quad-solve"], ["practice", 1, n4(7, 15), "c4-disc-condition"]
+  ]),
+  c2Unit("근과 계수와의 관계", [7, 3, 2], [4, 4, 3], 6, 30, [
+    ["activity", 1, n4(1, 4), "c4-vieta-basic"], ["activity", 1, n4(5, 7), "c4-vieta-make"], ["activity", 2, n4(1, 3), "c4-vieta-wrong"], ["activity", 3, [1, 2], "c4-real-cond"],
+    ["check", 1, [1, 2], "c4-vieta-basic"], ["check", 1, [3, 4], "c4-vieta-make"], ["check", 2, n4(1, 4), "c4-vieta-wrong"], ["check", 3, [1], "c4-real-cond"], ["check", 3, [2, 3], "c4-two-lines"],
+    ["advanced", 1, [1, 2], "c4-vieta-basic"], ["advanced", 1, [3], "c4-vieta-make"], ["advanced", 1, [4], "c4-vieta-wrong"], ["advanced", 1, [5], "c4-real-cond"], ["advanced", 1, [6], "c4-two-lines"],
+    ["practice", 1, n4(1, 8), "c4-vieta-basic"], ["practice", 1, n4(9, 14), "c4-vieta-make"], ["practice", 1, n4(15, 20), "c4-vieta-wrong"], ["practice", 1, n4(21, 25), "c4-real-cond"], ["practice", 1, n4(26, 30), "c4-two-lines"]
+  ]),
+  c2Unit("이차함수와 그래프", [6, 3], [4, 4], 4, 22, [
+    ["activity", 1, n4(1, 6), "c4-parabola-features"], ["activity", 2, n4(1, 3), "c4-parabola-transform"],
+    ["check", 1, n4(1, 4), "c4-parabola-features"], ["check", 2, n4(1, 4), "c4-parabola-transform"],
+    ["advanced", 1, [1, 2], "c4-parabola-features"], ["advanced", 1, [3, 4], "c4-parabola-transform"],
+    ["practice", 1, n4(1, 12), "c4-parabola-features"], ["practice", 1, n4(13, 22), "c4-parabola-transform"]
+  ]),
+  c2Unit("최댓값과 최솟값", [7, 4, 2, 6], [3, 2, 3, 2], 6, 21, [
+    ["activity", 1, n4(1, 4), "c4-quad-extreme"], ["activity", 1, n4(5, 7), "c4-multi-var-min"], ["activity", 2, n4(1, 4), "c4-disc-extreme"], ["activity", 3, n4(1, 2), "c4-amgm"], ["activity", 4, n4(1, 6), "c4-amgm"],
+    ["check", 1, n4(1, 2), "c4-quad-extreme"], ["check", 1, [3], "c4-multi-var-min"], ["check", 2, n4(1, 2), "c4-disc-extreme"], ["check", 3, n4(1, 3), "c4-amgm"], ["check", 4, n4(1, 2), "c4-amgm"],
+    ["advanced", 1, [1], "c4-quad-extreme"], ["advanced", 1, [2], "c4-multi-var-min"], ["advanced", 1, [3, 4], "c4-disc-extreme"], ["advanced", 1, [5, 6], "c4-amgm"],
+    ["practice", 1, n4(1, 7), "c4-quad-extreme"], ["practice", 1, n4(8, 11), "c4-multi-var-min"], ["practice", 1, n4(12, 16), "c4-disc-extreme"], ["practice", 1, n4(17, 21), "c4-amgm"]
+  ])
+];
+export const COURSE4_CURRICULUM = [
+  { id: "course-04-g1", course: 4, label: "G1", title: "삼각형의 성질과 닮음", units: C4_G1_UNITS,
+    source: { textbook: "4과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g1", goldenBellIncluded: false } },
+  { id: "course-04-a1", course: 4, label: "A1", title: "일차함수와 연립방정식", units: C4_A1_UNITS,
+    source: { textbook: "4과정 A1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a1", goldenBellIncluded: false } },
+  { id: "course-04-g2", course: 4, label: "G2", title: "경우의 수와 확률", units: C4_G2_UNITS,
+    source: { textbook: "4과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g2", goldenBellIncluded: false } },
+  { id: "course-04-a2", course: 4, label: "A2", title: "부등식과 해석기하·농도·속력", units: C4_A2_UNITS,
+    source: { textbook: "4과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a2", goldenBellIncluded: false } },
+  { id: "course-04-g3", course: 4, label: "G3", title: "무리수와 삼각비", units: C4_G3_UNITS,
+    source: { textbook: "4과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g3", goldenBellIncluded: false } },
+  { id: "course-04-a3", course: 4, label: "A3", title: "제곱근·전개공식·인수분해·이차함수", units: C4_A3_UNITS,
+    source: { textbook: "4과정 A3 수업용 교재(N21)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a3", goldenBellIncluded: false } },
+  { id: "course-04-g4", course: 4, label: "G4", title: "원과 비례", units: C4_G4_UNITS,
+    source: { textbook: "4과정 G4 수업용 교재(N21)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g4", goldenBellIncluded: false } },
+  { id: "course-04-a4", course: 4, label: "A4", title: "이차방정식과 이차함수", units: C4_A4_UNITS,
+    source: { textbook: "4과정 A4 수업용 교재(N21)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a4", goldenBellIncluded: false } }
+];
+export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || COURSE4_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
 // (원장 2026-11-21, 서버 _shared/fields-membership.js FIELDS_BOOKS와 같은 차례). 아직 만들지 않은 권은 건너뛴다.
 const COURSE2_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4", "g5", "a5"];
 // 3과정도 기하·대수 번갈아 G1 → A1 → … → G4 → A4, 2과정 A5 다음에 잇는다(원장 2026-11-29)
 const COURSE3_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4"];
+// 4과정도 같은 차례(원장 2026-12-06) — 만든 권만
+const COURSE4_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4"];
 export const GM_PATH = [...CURRICULUM, ...COURSE2_ORDER
   .map((key) => COURSE2_CURRICULUM.find((book) => book.id === `course-02-${key}`)).filter(Boolean)
   .map((book) => ({ ...book, label: `2과정 ${book.label}` })), ...COURSE3_ORDER
   .map((key) => COURSE3_CURRICULUM.find((book) => book.id === `course-03-${key}`)).filter(Boolean)
-  .map((book) => ({ ...book, label: `3과정 ${book.label}` }))];
+  .map((book) => ({ ...book, label: `3과정 ${book.label}` })), ...COURSE4_ORDER
+  .map((key) => COURSE4_CURRICULUM.find((book) => book.id === `course-04-${key}`)).filter(Boolean)
+  .map((book) => ({ ...book, label: `4과정 ${book.label}` }))];
 
 export const typeById = (id) => byId[id];
 

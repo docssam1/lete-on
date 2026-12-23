@@ -78,7 +78,7 @@ function expected(generated, sourceId) {
     return generated.answer;
   }
   if (sourceId.endsWith("example-3")) {
-    const equations = [...generated.prompt.matchAll(/(?:가 × 나|나 × 다|가 × 다) = ([\d.]+)/g)];
+    const equations = [...generated.prompt.matchAll(/(?:㉮ × ㉯|㉯ × ㉰|㉮ × ㉰) = ([\d.]+)/g)];
     assert.equal(equations.length, 3, "세 곱셈 누락");
     const [ab, bc, ac] = equations.map(equation => fraction(equation[1]));
     const candidates = Array.from({ length: 100 }, (_, index) => fraction(String((index + 1) / 10)))

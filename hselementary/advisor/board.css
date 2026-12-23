@@ -9,7 +9,7 @@
 .ad-board-paper { position: relative; min-height: 150px; padding: 10px 8px 7px; overflow: hidden; border: 1px solid rgba(91,111,87,.12); background: rgba(255,254,248,.38); }
 .ad-board-ink { display: block; width: 100%; max-width: 100%; overflow: visible; }
 .ad-board-ink .ad-pen-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .44s ease-out forwards; }
-.ad-board-ink .ad-hand-text { font-family: "Gaegu", "Comic Sans MS", cursive; opacity: 0; animation: ad-text-reveal .22s ease-out forwards; }
+.ad-board-ink .ad-hand-text { font-family: "Gaegu", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 400; paint-order: stroke fill; stroke: currentColor; stroke-width: .2px; stroke-linejoin: round; opacity: 0; animation: ad-text-reveal .22s ease-out forwards; }
 .ad-board-caption { position: absolute; right: 10px; bottom: 5px; margin: 0; color: #83897d; font: 14px/1.2 "Gaegu", "Comic Sans MS", cursive; }
 .ad-board-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
 .ad-board-count { flex: 1; text-align: center; color: #7d8479; font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -38,3 +38,132 @@
 #boardStatus {max-width:100%;font-size:12px}
 #questionPrompt {word-break:keep-all}
 #answerInput {font-size:16px;min-width:0}
+
+/* 그림 위 판서·지문 형광펜·지문 아래 글 표시 */
+.ad-layer text, .ad-hand { font-family: "Gaegu", "Apple SD Gothic Neo", sans-serif; }
+.ad-layer .ad-pen { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .8s ease-out forwards; }
+.ad-layer .ad-fade { opacity: 0; animation: ad-text-reveal .55s ease forwards; }
+.ad-layer .is-static { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+.ad-layer .ad-pen.is-static { stroke-dasharray: none; }
+.ad-layer .is-old { opacity: .5; }
+.ad-question-marks .ad-ul { fill: none; stroke: #d4452f; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .5s ease-out forwards; }
+.ad-question-marks .ad-ul.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+.prompt-note { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 2px; padding: 8px 11px; border-left: 3px solid #a85f48; background: #fbf6ea; font-size: 14px; line-height: 1.5; color: #3b473d; }
+.prompt-note .pn-item b { margin-right: 4px; color: #a85f48; font-size: 12px; letter-spacing: .02em; }
+.prompt-note .pn-step { flex-basis: 100%; }
+.prompt-note .pn-step b { color: #2f6fb0; }
+@media (prefers-reduced-motion: reduce) { .ad-layer .ad-pen, .ad-layer .ad-fade, .ad-question-marks .ad-ul { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+@media (min-width: 701px) { .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+
+/* 선생님 풀이 글씨체: 레벨업 판서 기준 (설명 = 고딕, 식·정답·그림 위 글씨 = 나눔 펜 손글씨) */
+/* .question-prompt 를 붙인 선택자: paper.css 의 「문제 그림 글자는 Pretendard」(.question-prompt svg text)보다 우선해야 그림 위 판서가 손글씨가 된다. */
+.question-prompt .ad-layer text, .ad-layer text, .ad-hand { font-family: "LV Hand", "Nanum Pen Script", "Gaegu", cursive; font-weight: 400; }
+/* 손글씨가 그림 가장자리에서 몇 px 잘리지 않게, 판서가 얹힌 그림은 바깥도 보인다. */
+.question-prompt svg:has(.ad-layer) { overflow: visible; }
+.ad-board-ink { display: block; width: 100%; font-size: 15px; }
+.ad-board-ink .ad-say { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 8px; font: 600 16px/1.55 "Noto Sans KR", Pretendard, "Apple SD Gothic Neo", sans-serif; color: #1f2a44; word-break: keep-all; }
+.ad-board-ink .ad-say-no { flex: none; min-width: 22px; height: 22px; margin-top: 2px; display: grid; place-items: center; border-radius: 50%; background: #1f4fbf; color: #fff; font: 700 12px/1 system-ui; }
+.ad-board-ink .ad-line { margin: 0; font-size: 27px; line-height: 1.3; letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.ad-board-ink .ad-eq { color: #1f4fbf; }
+.ad-board-ink .ad-eq.is-old { color: #6d86c9; }
+.ad-board-ink .ad-answer-line { color: #d4452f; font-size: 38px; }
+.ad-board-ink .ad-ch { opacity: 0; animation: ad-text-reveal .12s ease forwards; }
+.ad-board-ink .ad-ch.is-static { opacity: 1; animation: none; }
+@media (max-width: 420px) { .ad-board-ink .ad-line { font-size: 25px; } .ad-board-ink .ad-say { font-size: 15px; } }
+
+/* 오른쪽: 번호 붙은 설명이 쌓인다 */
+.ad-board-ink .ad-item { display: flex; gap: 8px; margin: 0 0 12px; font: 500 15.5px/1.7 Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #6b7280; word-break: keep-all; overflow-wrap: anywhere; }
+.ad-board-ink .ad-item p { margin: 0; min-width: 0; }
+.ad-board-ink .ad-item.is-now { color: #111; font-weight: 600; }
+.ad-board-ink .ad-item-no { flex: none; color: #1f4fbf; font-weight: 800; }
+.ad-board-ink .ad-item-answer { display: inline-block; margin-top: 2px; padding: 6px 14px; border-radius: 12px; background: #fff1ea; color: #c2410c; font: 800 17px/1.5 Pretendard, "Apple SD Gothic Neo", sans-serif; }
+.ad-board-ink .ad-ch.is-static { opacity: 1; }
+/* 왼쪽: 문제 아래에 손으로 적어 가는 풀이 */
+.question-scroll { position: relative; }
+.ad-work { margin: 10px 2px 6px; font-size: 27px; line-height: 1.34; }
+.ad-work-block { display: flex; gap: 10px; align-items: baseline; margin: 0 0 6px; color: #2457c5; }
+.ad-work-block.is-now { color: #0f6b43; }
+.ad-work-no { flex: none; min-width: 19px; height: 19px; display: inline-grid; place-items: center; align-self: center; border: 1.5px solid currentColor; border-radius: 50%; font: 700 11px/1 system-ui; font-style: normal; opacity: .75; }
+.ad-work-body { min-width: 0; overflow-wrap: anywhere; }
+.ad-work .ad-ch { opacity: 0; animation: ad-text-reveal .12s ease forwards; }
+.ad-work .ad-ch.is-static { opacity: 1; animation: none; }
+.ad-work .math-fraction { font-size: .8em; margin: 0 .1em; vertical-align: middle; }
+.ad-work-block.is-answer { min-width: 0; margin-top: 10px; color: #c93428; font-size: 32px; }
+.ad-work-circle { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 2px 20px; border: 2.5px solid #d63a2f; border-radius: 50%; transform: rotate(-2deg); overflow-wrap: anywhere; white-space: normal; }
+.question-scroll .ad-arrow-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
+.ad-arrow-layer .ad-arrow { fill: none; stroke: #e06a52; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .6s ease-out .1s forwards; }
+.ad-arrow-layer .ad-arrow-head { fill: none; stroke: #e06a52; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: ad-text-reveal .2s ease .6s forwards; }
+@media (max-width: 420px) { .ad-work { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .ad-work .ad-ch, .ad-arrow-layer .ad-arrow, .ad-arrow-layer .ad-arrow-head { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+
+/* 문제의 표 빈칸에 쓴 손글씨 */
+.ad-question-marks .ad-cell { font-family: "LV Hand", "Nanum Pen Script", "Gaegu", cursive; fill: #c93428; opacity: 0; animation: ad-text-reveal .2s ease forwards; }
+.ad-question-marks .ad-cell.is-static { opacity: 1; animation: none; }
+
+/* 판서는 또렷하게: 지난 단계도 읽히게, 선은 조금 굵게 */
+.ad-layer .is-old { opacity: .82; }
+.question-prompt .ad-question-marks .ad-ul, .question-prompt .ad-question-marks .ad-mark-underline { stroke: #e0533d; stroke-width: 3; opacity: .9; }
+/* 글로 적힌 보기의 ○·× */
+.question-prompt .ad-question-marks .ad-opt { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .45s ease-out forwards; }
+.question-prompt .ad-question-marks .ad-opt-o { stroke: #1f8a52; }
+.question-prompt .ad-question-marks .ad-opt-x { stroke: #d4452f; }
+.question-prompt .ad-question-marks .ad-opt.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .question-prompt .ad-question-marks .ad-opt { animation-duration: .01ms; animation-delay: 0ms !important; } }
+
+/* 원문 SVG의 전개도·겨냥도 표현: 질문은행 전용 CSS를 어드바이저 화면에서 유지한다. */
+.p52e31-question,.p52e31-solution,.p52e32-question,.p52e32-solution,.p52e33-question,.p52e33-solution,.p53m1-question,.p53m1-solution,.p53m2-question,.p53m2-solution { color:#191511; line-height:1.6; }
+.p52e31-question>p,.p52e31-solution>p,.p52e32-question>p,.p52e32-solution>p,.p52e33-question>p,.p52e33-solution>p,.p53m1-question>p,.p53m1-solution>p,.p53m2-question>p,.p53m2-solution>p { margin:0 0 .7em; }
+.p52e31-figures,.p52e32-figures,.p52e33-figures,.p53m1-figures,.p53m2-figures { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p52e31-cube,.p52e31-net,.p52e32-vessel,.p52e32-net,.p52e33-cube,.p52e33-net,.p53m1-cube,.p53m1-net,.p53m2-cube,.p53m2-net { display:block; width:100%; height:auto; }
+.p52e31-cube .cube-faces,.p52e31-net .net-squares { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p52e31-cube .cube-faces .shade,.p52e31-net .net-squares { fill:#eee; }
+.p52e31-cube .cube-edges,.p52e31-cube .cube-lines,.p52e31-net .net-lines,.p52e32-vessel .box,.p52e32-vessel .water-edge,.p52e32-net .folds,.p52e33-cube .cube-edges,.p52e33-cube .cube-lines,.p52e33-net .net-lines,.p53m1-cube .hidden,.p53m1-cube .loop,.p53m1-net .net-outline,.p53m1-net .net-folds,.p53m1-net .given-line,.p53m1-net .answer-lines { fill:none; stroke:#191511; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.p52e31-cube .cube-lines,.p52e31-net .net-lines { stroke-width:2.5; }
+.p52e31-cube .hidden,.p52e32-vessel .hidden,.p52e32-net .folds,.p52e33-cube .hidden,.p53m1-cube .hidden,.p53m1-net .net-folds { stroke-dasharray:4 3; }
+.p52e32-vessel .water,.p52e32-net .wet-areas { fill:#aaa; }
+.p52e32-net .net-squares { fill:#fff; stroke:none; }
+.p52e32-net .net-outline { fill:none; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p52e32-net .wet-areas { stroke:none; }
+.p52e33-cube .cube-lines,.p52e33-net .net-lines { stroke-width:2.6; }
+.p52e33-net .net-squares { fill:#fff; stroke:#191511; stroke-width:1.5; }
+.p53m1-cube .faces { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m1-cube .faces .side,.p53m1-net .net-squares { fill:#eee; }
+.p53m1-cube .loop,.p53m1-net .given-line,.p53m1-net .answer-lines { stroke-width:2.3; }
+.p53m1-net .net-squares { stroke:none; }
+.p52e31-net .net-labels text,.p52e31-cube .cube-labels text,.p52e32-net .labels text,.p52e32-vessel .labels text,.p52e33-net .net-labels text,.p52e33-cube .cube-labels text { fill:#191511; paint-order:stroke; stroke:#fff; stroke-width:2px; stroke-linejoin:round; }
+.p52e31-net .net-labels text,.p52e31-cube .cube-labels text,.p52e32-net .labels text,.p52e32-vessel .labels text,.p52e33-net .net-labels text,.p52e33-cube .cube-labels text { font-family:'Noto Serif KR',serif; font-size:19px; }
+.p53m1-net .net-labels text,.p53m1-cube .labels text { fill:#191511; font-family:'Noto Serif KR',serif; font-size:19px; paint-order:stroke; stroke:#fff; stroke-width:2px; stroke-linejoin:round; }
+.p53m2-figures figure { margin:0; min-width:0; }
+@media(max-width:480px) {
+  .p52e31-figures,.p52e32-figures,.p52e33-figures,.p53m1-figures,.p53m2-figures { grid-template-columns:1fr; max-width:245px; gap:3px; }
+  .p53m2-figures { max-width:240px; }
+}
+
+/* 5-2 심화 3단원 Mission 4–6 원문 그림 스타일. Advisor에는 문제은행의 문항별 CSS가
+   자동 연결되지 않으므로 원본의 회색 면, 실선, 점선을 이 화면에서 유지한다. */
+.p53m4-question,.p53m4-solution,.p53m5-question,.p53m5-solution,.p53m6-question,.p53m6-solution { color:#191511; line-height:1.6; }
+.p53m4-question>p,.p53m4-solution>p,.p53m5-question>p,.p53m5-solution>p,.p53m6-question>p,.p53m6-solution>p { margin:0 0 .7em; }
+.p53m4-figures { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p53m4-cube,.p53m4-net,.p53m5-cube,.p53m5-net,.p53m6-cube,.p53m6-net { display:block; width:100%; height:auto; }
+.p53m4-answer-figure { width:min(100%,260px); margin:2mm auto; }
+.p53m4-cube .faces,.p53m6-cube .faces { fill:#fff; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m4-cube .front,.p53m4-net .net-squares { fill:#eee; }
+.p53m4-cube .right { fill:#ccc; }
+.p53m4-cube .hidden,.p53m4-cube .answer-lines,.p53m4-net .net-outline,.p53m4-net .net-folds,.p53m4-net .net-lines,
+.p53m6-cube .hidden,.p53m6-cube .bands,.p53m6-net .net-outline,.p53m6-net .net-folds,.p53m6-net .given-lines,.p53m6-net .answer-lines { fill:none; stroke:#191511; stroke-width:1.5; stroke-linejoin:round; }
+.p53m4-cube .answer-lines,.p53m4-net .net-lines,.p53m6-cube .bands,.p53m6-net .given-lines,.p53m6-net .answer-lines { stroke-width:2.3; }
+.p53m4-cube .hidden,.p53m4-net .net-folds,.p53m6-cube .hidden,.p53m6-net .net-folds { stroke-dasharray:4 3; }
+.p53m4-net .net-squares { fill:#eee; stroke:none; }
+.p53m6-net .net-squares { fill:#fff; stroke:none; }
+.p53m4-net .labels,.p53m4-cube .labels { fill:#191511; font:15px 'Noto Serif KR',serif; }
+.p53m5-cubes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:8px auto; gap:8px; }
+.p53m5-nets,.p53m5-answer-nets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:540px; margin:4px auto; gap:8px; }
+.p53m5-nets figure,.p53m5-answer-nets figure { display:flex; align-items:flex-start; margin:0; min-width:0; }
+.p53m5-nets figcaption,.p53m5-answer-nets figcaption { padding-top:8px; font-size:13px; }
+.p53m5-nets svg,.p53m5-answer-nets svg { min-width:0; }
+.p53m6-figures { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:8px; align-items:center; max-width:660px; margin:10px auto; }
+.p53m6-figures figure { min-width:0; margin:0; }
+.p53m6-figures figcaption { margin:2px 0; text-align:center; font-size:12px; }
+@media(max-width:480px) {
+  .p53m4-figures,.p53m6-figures { grid-template-columns:1fr; max-width:255px; gap:3px; }
+}

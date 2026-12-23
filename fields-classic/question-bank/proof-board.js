@@ -4,6 +4,7 @@
 //   - 오른쪽 「따져 보기」 칸에 지난 장면의 주장(line)과 근거(why)가 차례로 쌓인다(논증의 사슬).
 //   - 「다른 모양으로」: 같은 논증을 다른 삼각형·다른 정다각형·다른 시각으로 다시 — 한 그림이 아니라 모든 경우에 맞는다는 것(일반화)을 눈으로 본다.
 // 덱 안에서는 concept-board.js와 같은 약속: step(±1)이 장면을 넘기면 true, 끝이면 false.
+import { symHtml } from "./geo-notation.js?v=20261208w";
 export const C = {
   ink: "#26324a", soft: "#9aa6c4", paper: "#fffdf7", back: "#f3ead6", line: "#d9cfb8",
   red: "#e8503a", green: "#2f9e5f", blue: "#2f6fe0", purple: "#8e5bd8", orange: "#f39a1e", teal: "#1f9aa8",
@@ -41,6 +42,22 @@ export const ease = (t) => { t = clamp(t); return t < 0.5 ? 2 * t * t : 1 - (-2 
 export const phase = (k, i, a = 0, b = 1) => ease((clamp(k - i) - a) / (b - a));
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
 const escText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// 「다른 모양으로」를 뚝 바꾸지 않고 과정이 보이게(원장 2026-12-08 「크기가 변해도 일 때는 대충 만들지 마 과정이 있어야지」):
+// 두 params의 수를 섞는다. 모양(키·배열 길이·글자·함수)이 다르면 섞을 수 없어 null — 그때는 겹쳐 바꾼다.
+export function mixParams(a, b, u) {
+  const mix = (x, y) => {
+    // 두 끝이 모두 정수면 정수로 — 그림 속 길이·개수 글자가 「6.7 × 3.3」처럼 되지 않고 한 칸씩 늘고 준다
+    if (typeof x === "number" && typeof y === "number") { const v = x + (y - x) * u; return Number.isInteger(x) && Number.isInteger(y) ? Math.round(v) : v; }
+    if (typeof x !== typeof y) throw 0;
+    if (typeof x === "function") throw 0;
+    if (Array.isArray(x)) { if (!Array.isArray(y) || x.length !== y.length) throw 0; return x.map((v, i) => mix(v, y[i])); }
+    if (x && typeof x === "object") { const ka = Object.keys(x), kb = Object.keys(y || {}); if (ka.length !== kb.length || ka.some((k) => !(k in y))) throw 0; const o = {}; for (const k of ka) o[k] = mix(x[k], y[k]); return o; }
+    if (x !== y) throw 0;
+    return x;
+  };
+  try { return mix(a, b); } catch { return null; }
+}
 
 // ── 그림 그리기(문자열을 모아 한 번에 넣는다) ──
 let figN = 0;
@@ -213,11 +230,11 @@ export function mountProof(host, proof, { deckNav = false, onStep = () => {}, on
   const draw = () => { const f = figure(); proof.draw(f, k, p); figEl.innerHTML = f.svg(); };
   function texts() {
     const s = scenes[cur];
-    sayEl.innerHTML = esc(val(s.say, p));
+    sayEl.innerHTML = symHtml(esc(val(s.say, p)));
     ledger.innerHTML = scenes.slice(0, cur + 1).map((x, i) => {
       const line = val(x.line, p), why = val(x.why, p);
       if (!line) return "";
-      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${esc(line)}</span>${why ? `<span class="pf-why"><b>까닭</b>${esc(why)}</span>` : ""}</li>`;
+      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${symHtml(esc(line))}</span>${why ? `<span class="pf-why"><b>이유</b>${symHtml(esc(why))}</span>` : ""}</li>`;
     }).join("");
     const now = ledger.querySelector(".is-now");
     if (now) now.scrollIntoView({ block: "nearest" });
@@ -255,7 +272,21 @@ export function mountProof(host, proof, { deckNav = false, onStep = () => {}, on
     if (act === "next") { if (!step(1)) play(0); }
     if (act === "prev") step(-1);
     if (act === "again") play(cur);
-    if (act === "vary") { seed += 1; p = proof.params(seed); play(cur); }
+    if (act === "vary") {
+      seed += 1;
+      const from = p, to = proof.params(seed);
+      // 섞어도 그림 속 수가 맞는 논증만(morph: true) — 넓이처럼 params에 계산한 값이 들어 있으면 중간 그림의 수가 어긋난다
+      if (reduced || !proof.morph || !mixParams(from, to, 0)) { p = to; play(cur); return; }
+      // 지금 장면을 다 그린 채로 모양이 천천히 바뀐다
+      run += 1; const my = run, t0 = performance.now(), ms = 1600; k = cur + 1; playing = true;
+      const tick = (now) => {
+        if (my !== run) return;
+        const t = Math.min(1, (now - t0) / ms), u = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        p = t < 1 ? mixParams(from, to, u) : to; draw();
+        if (t < 1) requestAnimationFrame(tick); else playing = false;
+      };
+      requestAnimationFrame(tick);
+    }
   });
   root.addEventListener("keydown", (e) => {
     if (deckNav) return;

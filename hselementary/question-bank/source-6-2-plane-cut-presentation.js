@@ -18,10 +18,12 @@
   const a=assets()?.image(file);if(!a||a.width!==1600)throw new Error("Verified plane-cut image not available");
   return `<button type="button" class="source62-cut-zoom" data-cut-file="${escape(a.file)}" title="그림 확대" aria-label="${escape(label)} 확대"><img src="./assets/source-6-2-plane-cut/${escape(a.file)}" width="${a.width}" height="${a.height}" alt="${escape(label)}" data-glyph-size="${glyphSize}"></button>`;
  }
+ const figs=()=>typeof module==="object"&&module.exports?require("./source-6-2-solid-figures.js"):(typeof window!=="undefined"?window:globalThis).HSE62_SOLID_FIGURES;
+ function givenSolid(dims){return figs().cutSolid(dims[0],dims[1],dims[2]);}
  function render(id,variant,level,bank=false){
   const q=contracts.generate(id,variant,level);
-  const dimensions=q.model.dimensions.join("x"),refImages=bank?{solid:assetImage("reference-solid.png","쌓기나무 8개를 자르는 원문 예시",0),sections:{1:assetImage("reference-layer-1.png","1층을 자른 원문 예시",0),2:assetImage("reference-layer-2.png","2층을 자른 원문 예시",0)}}:null;
-  return Object.freeze({...q,prompt:`<div class="source62-cut-given">${q.sourceReferencePanelRequired?`<p>${escape(q.sourceReferencePromptText)}</p>${reference.render(refImages)}`:""}<p>${escape(q.promptText)}</p><div data-cut-solid="given" data-cut-n="${q.model.n}">${bank?assetImage(`${dimensions}-given.png`,"세 점을 지나는 평면으로 자르는 입체",72):""}</div>${q.responseLayers.length?`<div class="source62-cut-layers source62-cut-response">${layerFigures(q,"blank")}</div>`:""}</div>`,
+  const dimensions=q.model.dimensions.join("x"),refImages=bank?{solid:figs().cutSolid(2,2,2,{letters:false,points:false}),sections:{1:assetImage("reference-layer-1.png","1층을 자른 원문 예시",0),2:assetImage("reference-layer-2.png","2층을 자른 원문 예시",0)}}:null;
+  return Object.freeze({...q,prompt:`<div class="source62-cut-given">${q.sourceReferencePanelRequired?`<p>${escape(q.sourceReferencePromptText)}</p>${reference.render(refImages)}`:""}<p>${escape(q.promptText)}</p><div data-cut-solid="given" data-cut-n="${q.model.n}">${bank?givenSolid(q.model.dimensions):""}</div>${q.responseLayers.length?`<div class="source62-cut-layers source62-cut-response">${layerFigures(q,"blank")}</div>`:""}</div>`,
    answer:Array.isArray(q.answer)?q.answer.map((n,i)=>`(${i+1}) ${n}개`).join("; "):`${q.answer}개`,
    answerVisual:`<div class="source62-cut-answer"><div data-cut-solid="answer" data-cut-n="${q.model.n}">${bank?assetImage(`${dimensions}-${level===0?"cut-top":"cut-all"}.png`,"잘린 쌓기나무",72):""}</div><div class="source62-cut-layers">${layerFigures(q,"cut")}</div>${level===2?`<p>닿기만 한 쌓기나무</p><div class="source62-cut-layers">${layerFigures(q,"touch")}</div>`:""}</div>`,
    solution:q.solutionText,answerKeyVisual:true});

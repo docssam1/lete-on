@@ -356,7 +356,7 @@
           "title": "두 목록에서 중앙값보다 작거나 같은 항 세기",
           "steps": [
             "4040개를 오름차순으로 놓으면 가운데는 2020번째와 2021번째 항이야. 첫 목록에서 2020까지의 정수는 하나씩 나오고, 둘째 목록에서 44² = 1936과 45² = 2025 사이에는 제곱수가 없어.",
-            "1976까지 첫 목록에 1976개, 둘째 목록에 44개가 있어. 따라서 1976이 2020번째야. 다음 정수 1977을 포함하면 한 항만 추가되므로 1977이 2021번째야.",
+            "같은 수가 두 목록에 있어도 각각 한 항으로 세어. 1976 이하에는 첫 목록 1976항과 둘째 목록 44항이 있어 1976이 2020번째야. 다음 항인 1977이 2021번째야.",
             "중앙값은 (1976 + 1977) ÷ 2 = 1976.5야."
           ],
           "check": "어떤 제곱수는 두 목록에 한 번씩 나온다는 점이 이 개수에 어떻게 반영되는지 말해 봐."
@@ -365,7 +365,7 @@
           "title": "Count the entries at or below each candidate middle value",
           "steps": [
             "The middle positions of the sorted list of 4040 entries are 2020 and 2021. The first list has each integer through 2020. The second has no squares strictly between 44² = 1936 and 45² = 2025.",
-            "Through 1976 there are 1976 entries from the first list and 44 from the second, making 1976 the 2020th entry. Including 1977 adds exactly one entry, so 1977 is the 2021st.",
+            "Count duplicates from the two lists as separate entries. Up to 1976 there are 1976 integers and 44 squares, making it the 2020th entry. The next entry is 1977.",
             "Their mean gives the median (1976 + 1977) ÷ 2 = 1976.5."
           ],
           "check": "Explain how this count handles values that occur in both lists."
@@ -374,7 +374,7 @@
           "title": "分别统计两个列表中不超过候选值的项",
           "steps": [
             "4040项从小到大排列，中间是第2020项与第2021项。第一个列表包含1到2020的每个整数；第二个列表在 44² = 1936 与 45² = 2025 之间没有平方数。",
-            "到1976为止，第一个列表有1976项，第二个有44项，所以1976在第2020位。加入1977只多一项，因此1977在第2021位。",
+            "同时在两表出现的数按两项计算。不超过1976的整数有1976项，平方数有44项，所以1976是第2020项。下一项是1977。",
             "中位数是 (1976 + 1977) ÷ 2 = 1976.5。"
           ],
           "check": "说明若同一个数在两个列表都出现，这种计数怎样处理。"
@@ -434,7 +434,7 @@
         "en": {
           "title": "Use reflection symmetry after the first jump",
           "steps": [
-            "Starting on a diagonal, reflection in that diagonal exchanges horizontal and vertical exit sides without changing path probabilities. The frog almost surely reaches a side because any block of three leftward steps forces an exit. Thus the vertical exit probability from a diagonal is 1/2.",
+            "From a diagonal, reflection swaps horizontal and vertical exits. The frog exits almost surely because three consecutive left jumps force an exit. Each type of exit thus has probability 1/2.",
             "From (1, 2) a left jump lands directly on the vertical side at (0, 2). The other moves lead to (2, 2), (1, 1) and (1, 3), all on diagonals.",
             "The first jump is left with probability 1/4 and in one of the other directions with probability 3/4. So the vertical exit probability is 1/4 + 3/4 × 1/2 = 5/8."
           ],
@@ -493,7 +493,7 @@
       "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/15",
       "versions": {
         "ko": {
-          "title": "소인수 지수의 짝수 선택 세기",
+          "title": "약수의 소인수 지수가 모두 짝수인 경우 세기",
           "steps": [
             "12!을 소인수분해하면 2¹⁰ × 3⁵ × 5² × 7 × 11이야. 예를 들어 2의 지수는 2, 4, 8의 배수 개수인 6 + 3 + 1 = 10이야.",
             "약수를 만들려면 각 소수의 지수를 0부터 최대 지수까지 골라. 따라서 약수는 11 × 6 × 3 × 2 × 2 = 792개야.",
@@ -566,7 +566,7 @@
           "title": "부호가 음인 구간에 양쪽 끝의 근도 포함하기",
           "steps": [
             "근 1²부터 100²까지는 모두 서로 달라. 가장 큰 근 오른쪽에서 모든 인수가 양수이고, 근을 하나 지날 때마다 부호가 바뀌어.",
-            "따라서 P(n) ≤ 0인 범위는 양쪽 끝을 포함하는 [1², 2²], [3², 4²], …, [99², 100²]야.",
+            "홀수와 다음 짝수의 제곱 사이에서 P(n)은 음수야. 양 끝의 근에서는 P(n) = 0이므로 [1², 2²], [3², 4²], …, [99², 100²]의 양 끝도 포함해.",
             "홀수 k에 대해 [k², (k + 1)²]에는 (k + 1)² − k² + 1 = 2k + 2개의 정수가 있어. k = 1, 3, …, 99에서 이 수들은 4, 8, …, 200이므로 합은 4 × 50 × 51 ÷ 2 = 5100이야."
           ],
           "check": "근 사이에 있는 두 정수를 예로 골라 인수의 부호가 어떻게 달라지는지 확인해 봐."
@@ -575,7 +575,7 @@
           "title": "Include both endpoints of the intervals with negative sign",
           "steps": [
             "All the roots from 1² to 100² are distinct. To their right every factor is positive, and crossing a root changes the sign.",
-            "Thus P(n) ≤ 0 precisely in the closed intervals [1², 2²], [3², 4²], …, [99², 100²].",
+            "The negative intervals run from each odd square to the next even square. The roots also count because P(n) = 0 there, giving [1², 2²], [3², 4²], …, [99², 100²].",
             "For odd k, the interval [k², (k + 1)²] contains (k + 1)² − k² + 1 = 2k + 2 integers. For k = 1, 3, …, 99, these counts are 4, 8, …, 200. Their sum is 4 × 50 × 51 ÷ 2 = 5100."
           ],
           "check": "Choose integers in two adjacent gaps and compare the signs of the polynomial there."
@@ -584,7 +584,7 @@
           "title": "把多项式为负的区间两端也计入",
           "steps": [
             "从 1² 到 100² 的根互不相同。最大根右侧各因子都为正。每跨过一个根，多项式就变号。",
-            "所以 P(n) ≤ 0 的范围是闭区间 [1², 2²]、[3², 4²]、…、[99², 100²]。",
+            "每个奇数的平方与下一个偶数的平方之间，P(n) 为负。两端都是根，也满足 P(n) = 0，所以区间是 [1², 2²]、[3², 4²]、…、[99², 100²]。",
             "对奇数 k，闭区间 [k², (k + 1)²] 含有 (k + 1)² − k² + 1 = 2k + 2 个整数。当 k 为1、3、…、99时，个数依次为4、8、…、200，总和为 4 × 50 × 51 ÷ 2 = 5100。"
           ],
           "check": "从相邻的两个根间区间各取一个整数，比较多项式的符号。"
@@ -749,17 +749,17 @@
             "n ≥ 2에서 1000 = qn + r이라 하자. r ≥ 2이면 998, 999, 1000을 n으로 나눈 몫이 모두 q라서 합은 3q야.",
             "r = 0이면 세 몫은 q − 1, q − 1, q이고, r = 1이면 q − 1, q, q야. 두 경우 모두 합은 3으로 나누어떨어지지 않아.",
             "따라서 n은 1000 또는 999의 1이 아닌 약수야. 1000 = 2³ × 5³에는 약수가 16개이고, 999 = 3³ × 37에는 8개가 있어. 공통 약수 1은 두 목록에서 빼야 해.",
-            "n = 1에서는 원래 합이 2997로 3의 배수이므로 세지 않아. 따라서 모두 15 + 7 = 22개야."
+            "n = 1이면 원래 합은 2997로 3의 배수라서 세지 않아. 1000의 약수 15개와 999의 약수 7개를 더해 22개야."
           ],
           "check": "n = 2의 세 몫을 직접 구해 어느 경우인지 확인해 봐."
         },
         "en": {
           "title": "Find the divisors that make the integer quotients change",
           "steps": [
-            "For n ≥ 2 write 1000 = qn + r. If r ≥ 2, the integer quotients for 998, 999 and 1000 are all q, giving 3q.",
+            "For n ≥ 2, write 1000 = qn + r. If r ≥ 2, the floor quotients of 998, 999 and 1000 divided by n are all q, giving the sum 3q.",
             "If r = 0 the quotients are q − 1, q − 1 and q. If r = 1 they are q − 1, q and q. Neither sum is divisible by 3.",
             "Thus n must be a divisor other than 1 of either 1000 or 999. Their prime factorizations, 2³ × 5³ and 3³ × 37, give 16 and 8 divisors. Only 1 is common to both lists.",
-            "For n = 1 the original sum is 2997, which is divisible by 3. The count is therefore 15 + 7 = 22."
+            "For n = 1 the original sum is 2997, divisible by 3, so it is excluded. The counts are 15 divisors of 1000 and 7 of 999, giving 22."
           ],
           "check": "Compute the three quotients for n = 2 to see which case it belongs to."
         },
@@ -769,7 +769,7 @@
             "对 n ≥ 2，写成 1000 = qn + r。若 r ≥ 2，998、999、1000 除以 n 的整数商都是 q，总和为 3q。",
             "r = 0 时，三个商是 q − 1、q − 1、q；r = 1 时是 q − 1、q、q。两种情形的和都不能被3整除。",
             "所以 n 是1000或999的非1因数。由 1000 = 2³ × 5³ 与 999 = 3³ × 37，两者分别有16和8个因数。共有的因数只有1。",
-            "n = 1 时原式是2997，能被3整除，所以不用计入。所求数量为 15 + 7 = 22。"
+            "n = 1 时，原式的和为2997，能被3整除，因此不计入。1000 的约数有15个符合，999 的约数有7个，共22个。"
           ],
           "check": "计算 n = 2 时的三个商，确认属于哪种情形。"
         }
@@ -861,7 +861,7 @@
           "title": "한 개·두 개·세 개를 다시 굴릴 때의 확률 비교하기",
           "steps": [
             "처음 합이 7이면 그대로 두어. 그 외에 가장 작은 두 눈의 합이 6 이하이면 그 두 주사위를 고정해 한 개를 다시 굴릴 때 1/6의 확률로 이겨. 두 개를 다시 굴릴 때의 최고 확률 5/36보다 커.",
-            "가장 작은 두 눈의 합이 7 이상이면 하나만 바꾸어 이길 수 없어. 두 개를 다시 굴릴 때에는 가장 작은 눈 u를 남겨. u = 1, 2, 3이면 각각 5/36, 4/36, 3/36이고, u ≥ 4이면 2/36 이하야. 세 개를 다시 굴릴 때는 합이 7인 세 눈의 순서가 15가지라 확률은 15/216이야.",
+            "가장 작은 두 눈의 합이 7 이상이면 한 개만 다시 굴려서는 못 이겨. 두 개를 다시 굴릴 때 최솟값 u를 남기면 u = 1, 2, 3에서 확률은 5/36, 4/36, 3/36이고 그 이상은 2/36 이해야. 세 개를 다시 굴리면 15/216이야.",
             "따라서 두 개를 다시 굴리는 경우는 가장 작은 두 눈의 합이 7 이상이고 u가 1, 2, 3인 경우야. u = 1이면 나머지는 6, 6이라 순서가 3가지야. u = 2이면 다른 두 눈은 5나 6이고 u의 자리까지 세면 3 × 2² = 12가지야. u = 3이면 나머지는 4, 5, 6이 가능해 3 × 3² = 27가지야.",
             "모두 42가지이므로 확률은 42/216 = 7/36이야."
           ],
@@ -870,9 +870,9 @@
         "en": {
           "title": "Compare the chances from rerolling one, two or three dice",
           "steps": [
-            "Keep an initial sum of 7. Otherwise, if the two smallest faces sum to at most 6, keeping those two and rerolling one succeeds with probability 1/6. This exceeds the best two-dice reroll probability, 5/36.",
-            "If the two smallest faces sum to at least 7, one reroll cannot win. The best two-dice strategy keeps the smallest face u. Its probabilities for u = 1, 2 and 3 are 5/36, 4/36 and 3/36, and for u ≥ 4 the probability is at most 2/36. Rerolling all three gives 15/216, counting the 15 ordered rolls with sum 7.",
-            "So both conditions are needed: the two smallest sum to at least 7, and u is 1, 2 or 3. If u = 1, the other faces are both 6, giving three orders. If u = 2, the others are 5 or 6, giving 3 × 2² = 12 orders. If u = 3, the others are 4, 5 or 6, giving 3 × 3² = 27.",
+            "Keep a sum of 7. Otherwise, if the two smallest faces sum to at most 6, reroll the third die for a win chance of 1/6. The best two-dice reroll chance is 5/36.",
+            "If one reroll cannot win, keep the smallest face u for two rerolls. For u = 1, 2, 3, the chances are 5/36, 4/36 and 3/36. A larger u gives at most 2/36. Three rerolls give 15/216.",
+            "Two rerolls win the comparison for u = 1, 2, 3 when both other faces are at least 7 − u. The smallest face is unique. Counting its three positions gives 3, 3 × 2² = 12, and 3 × 3² = 27.",
             "Thus 42 of the 216 initial ordered rolls qualify. The probability is 7/36."
           ],
           "check": "Starting from (1, 6, 6), compare the win probabilities to check why keeping the 1 is best."

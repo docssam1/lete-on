@@ -132,13 +132,16 @@
   const selected = requestedDomains.map(function (id) { return bank.domains.includes(domainIds[id]) ? domainIds[id] : ""; }).filter(Boolean);
   const sourceYear = /^\d{4}$/.test(params.get("sourceYear") || "") ? params.get("sourceYear") : "";
   const sourceForm = /^[ABCD]$/.test(params.get("sourceForm") || "") ? params.get("sourceForm") : "";
+  const paperLibrary = window.GFIELDAMCOriginalPaperLibrary;
+  const originalForm = sourceForm || paperLibrary.formsFor("amc12", sourceYear)[0] || "";
+  const sourceTitle = paperLibrary.paperTitle("amc12", sourceYear, originalForm);
   const sourceQuestions = (params.get("sourceQuestions") || "").split(",").map(Number).filter(function (value) { return Number.isInteger(value) && value > 0 && value <= 25; });
   const mockWrongQuestions = (params.get("mockWrongQuestions") || "").split(",").map(Number).filter(function (value, index, values) { return Number.isInteger(value) && value > 0 && value <= 25 && values.indexOf(value) === index; });
   if (selected.length || sourceYear || sourceQuestions.length || mockWrongQuestions.length || requestedConcepts.length) {
     if (selected.length) activeDomains = new Set(selected);
     targetedNote.hidden = false;
     const description = document.getElementById("targeted-practice-description");
-    const sourceDescription = sourceYear ? `${sourceYear} AMC 12${sourceForm ? ` ${sourceForm}` : ""} 원본에서 표시한 ${sourceQuestions.length ? `${sourceQuestions.join(", ")}번 문항 이후 ` : ""}` : "";
+    const sourceDescription = sourceYear ? `${sourceTitle || `${sourceYear} AMC 12`} 원본에서 표시한 ${sourceQuestions.length ? `${sourceQuestions.join(", ")}번 문항 이후 ` : ""}` : "";
     const mockDescription = mockWrongQuestions.length ? `지필드 모의고사에서 틀리거나 비워 둔 ${mockWrongQuestions.join(", ")}번 문항 · ` : "";
     const conceptDescription = hasSourceConceptMatches
       ? `원본 풀이 개념 ${requestedConcepts.map(function (id) { return conceptLabels[id] || id; }).join("·")}과 연결된 GFIELD 창작 문항 ${sourceConceptItems.length}개를 먼저 모았어요.`

@@ -174,7 +174,9 @@
       segment(m.backTopLeft, m.backTopRight, "source61-volume-e4-edge", "back-top-edge"),
       segment(m.backTopRight, m.backBottomRight, "source61-volume-e4-edge", "back-right-edge"),
       segment(m.backTopRight, m.frontTopRight, "source61-volume-e4-edge", "top-depth-edge"),
-      segment(m.backBottomRight, m.frontBottomRight, "source61-volume-e4-hidden-edge", "bottom-depth-edge")
+      segment(m.backBottomRight, m.frontBottomRight, "source61-volume-e4-hidden-edge", "bottom-depth-edge"),
+      segment(m.backBottomLeft, m.frontBottomLeft, "source61-volume-e4-hidden-edge", "bottom-left-depth-edge"),
+      segment(m.backBottomLeft, m.backBottomRight, "source61-volume-e4-hidden-edge", "bottom-back-edge")
     ].join("");
     return { model: m, markup: `<g data-visual-element="solid-tank">${faces}${water}${edges}</g>`, water: { frontWaterLeft, frontWaterRight, backWaterLeft, backWaterRight } };
   };
@@ -205,15 +207,24 @@
     const b = at(n, unitHeight, d.height);
     const top = at(c, unitHeight, d.height);
     const j = at(c, unitHeight, d.segment);
-    const tilted = `<g data-visual-element="tilted-cross-section">${polygon([n, c, top, b], "source61-volume-e4-diamond", "tilted-face")}${polygon([n, c, j, b], `source61-volume-e4-water${solved ? " is-solved" : ""}`, "tilted-water")}${segment(b, j, "source61-volume-e4-water-line", "water-segment")}${segment(point(n.x - 150, n.y), point(n.x + 120, n.y), "source61-volume-e4-floor", "bottom-contact")}</g>`;
+    // 원본: ㉯의 물은 점무늬, ㉮의 수조 물은 회색으로 칠한다.
+    // 같은 id 패턴은 숨은 정답 화면과 겹쳐 사라질 수 있어, 물 안쪽 점을 하나의 경로로 직접 그린다.
+    const inside = (pt, poly) => { let hit = false; for (let a = 0, z = poly.length - 1; a < poly.length; z = a++) { const p1 = poly[a], p2 = poly[z]; if ((p1.y > pt[1]) !== (p2.y > pt[1]) && pt[0] < (p2.x - p1.x) * (pt[1] - p1.y) / (p2.y - p1.y) + p1.x) hit = !hit; } return hit; };
+    const waterPoly = [n, c, j, b];
+    const dotMinX = Math.min(...waterPoly.map(q => q.x)), dotMaxX = Math.max(...waterPoly.map(q => q.x)), dotMinY = Math.min(...waterPoly.map(q => q.y)), dotMaxY = Math.max(...waterPoly.map(q => q.y));
+    let dotPath = "";
+    for (let gy = Math.ceil(dotMinY / 6) * 6, row = 0; gy <= dotMaxY; gy += 6, row += 1) for (let gx = Math.ceil(dotMinX / 6) * 6 + (row % 2 ? 3 : 0); gx <= dotMaxX; gx += 6) if (inside([gx, gy], waterPoly)) dotPath += `M${gx} ${gy}h0`;
+    const dots = `<path d="${dotPath}" style="fill:none;stroke:#444;stroke-width:1.9;stroke-linecap:round" data-visual-element="tilted-water-dots"/>`;
+    const tiltedWater = polygon(waterPoly, `source61-volume-e4-water${solved ? " is-solved" : ""}`, "tilted-water");
+    const tilted = `<g data-visual-element="tilted-cross-section">${polygon([n, c, top, b], "source61-volume-e4-diamond", "tilted-face")}${tiltedWater}${dots}${segment(b, j, "source61-volume-e4-water-line", "water-segment")}${segment(point(n.x - 150, n.y), point(n.x + 120, n.y), "source61-volume-e4-floor", "bottom-contact")}</g>`;
     const showTarget = stage === "segment";
     const targetText = solved ? `ㅈㄷ = ${d.segment}cm` : "ㅈㄷ = □ cm";
     const labels = [
-      label(m.frontTopLeft.x - 18, m.backTopLeft.y - 10, "㉮", "source61-volume-e4-subtitle"),
+      label(m.frontTopLeft.x - 18, m.backTopLeft.y - 10, "㉮", "source61-volume-e4-subtitle").replace("<text ", '<text style="font-size:21px" '),
       label((m.frontBottomLeft.x + m.frontBottomRight.x) / 2, m.frontBottomLeft.y + 22, `${d.depth}cm`),
       label((m.frontBottomRight.x + m.backBottomRight.x) / 2 + 22, (m.frontBottomRight.y + m.backBottomRight.y) / 2 + 18, `${d.width}cm`, "source61-volume-e4-label", "start"),
       label(m.backTopRight.x + 10, (m.backTopRight.y + m.backBottomRight.y) / 2, `${d.height}cm`, "source61-volume-e4-label", "start"),
-      label(b.x - 26, top.y + 6, "㉯", "source61-volume-e4-subtitle"),
+      label(b.x - 26, top.y + 6, "㉯", "source61-volume-e4-subtitle").replace("<text ", '<text style="font-size:21px" '),
       label(top.x, top.y - 8, "ㅅ"),
       label(b.x - 10, b.y + 5, "ㅂ", "source61-volume-e4-label", "end"),
       label(j.x + 10, j.y + 4, "ㅈ", "source61-volume-e4-label", "start"),
@@ -230,7 +241,7 @@
       label(m.backTopRight.x + 6, m.backTopRight.y - 4, "ㅅ", "source61-volume-e4-label", "start"),
       label(m.backTopLeft.x - 4, m.backTopLeft.y - 6, "ㅇ", "source61-volume-e4-label", "end")
     ].join("");
-    return { content: `${tank.markup}${tilted}${labels}`, required: ["solid-tank", "depth-edge", "tilted-cross-section", "tilted-face", "tilted-water", "water-segment", "bottom-contact"] };
+    return { content: `${tank.markup.replace(/class="source61-volume-e4-water"/g, 'class="source61-volume-e4-water" style="fill:#d2d2d2"')}${tilted}${labels}`, required: ["solid-tank", "depth-edge", "tilted-cross-section", "tilted-face", "tilted-water", "water-segment", "bottom-contact"] };
   };
 
   const tiltedSvg = (d, stage, solved, answer) => {

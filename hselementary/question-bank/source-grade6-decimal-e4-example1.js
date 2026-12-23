@@ -106,7 +106,7 @@
     const difficultyDesign = ["guided", "source", "independent-reasoning"][level];
     const evidence = `<span hidden data-source61-e4ex1-kind="equal-rectangle-grid-triangle-area-ratio" data-source-item="${sourceItemId}" data-result-contract="single-value" data-difficulty-design="${difficultyDesign}"></span>`;
     return {
-      prompt: `같은 크기의 직사각형을 겹치지 않게 이어 붙여 만든 도형 위에 삼각형 ㄱㄴㄷ을 그렸습니다. 도형 전체의 넓이는 삼각형 ㄱㄴㄷ의 넓이의 몇 배인지 소수로 나타내세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
+      prompt: `다음은 크기가 같은 직사각형을 겹치지 않게 이어 붙여 만든 도형 위에 삼각형 ㄱㄴㄷ을 그린 것입니다. 도형 전체의 넓이는 삼각형 ㄱㄴㄷ의 넓이의 몇 배인지 소수로 나타내세요.${svg(data, false, poolIndex)}${extra}${evidence}`,
       answer: `${fmt(f.ratio)}배`,
       solution: `같은 크기의 직사각형은 모두 ${f.cellCount}개이고, 한 칸의 넓이는 ${fmt(f.cellWidth)}×${fmt(data.cellHeight)}=${fmt(f.cellArea)}cm²이므로 도형 전체의 넓이는 ${fmt(f.wholeArea)}cm²입니다. 삼각형 ㄱㄴㄷ의 밑변은 ${fmt(data.totalWidth)}cm, 높이는 ${fmt(f.triangleHeight)}cm이므로 넓이는 ${fmt(data.totalWidth)}×${fmt(f.triangleHeight)}÷2=${fmt(f.triangleArea)}cm²입니다. 따라서 ${fmt(f.wholeArea)}÷${fmt(f.triangleArea)}=${fmt(f.ratio)}배입니다.`,
       answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-e4ex1-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${svg(data, true, poolIndex)}${mathBoard(data, f)}<div class="solution-answer-caption">문제와 같은 격자와 삼각형에서 두 넓이를 확인한 답</div></div>`,

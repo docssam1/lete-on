@@ -800,34 +800,34 @@
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">250307600</div></div>",
           "answer": "이억 오천삼십만 칠천육백",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><ol><li>뒤에서부터 네 자리씩 끊으면 2억 5030만 7600입니다.</li><li>따라서 이억 오천삼십만 칠천육백이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><ol><li>일의 자리부터 네 자리씩 끊으면 2 | 5030 | 7600이고, 왼쪽부터 억, 만, 일의 묶음입니다.</li><li>즉 2억 5030만 7600입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 2억 → 이억, 5030만 → 오천삼십만</li><li>이어서 7600 → 칠천육백</li><li>따라서 이억 오천삼십만 칠천육백이라고 읽습니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">708415200</div></div>",
           "answer": "칠억 팔백사십일만 오천이백",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><ol><li>뒤에서부터 네 자리씩 끊으면 7억 841만 5200입니다.</li><li>따라서 칠억 팔백사십일만 오천이백이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><ol><li>일의 자리부터 네 자리씩 끊으면 7 | 0841 | 5200이고, 왼쪽부터 억, 만, 일의 묶음입니다.</li><li>즉 7억 841만 5200입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 7억 → 칠억, 841만 → 팔백사십일만</li><li>이어서 5200 → 오천이백</li><li>따라서 칠억 팔백사십일만 오천이백이라고 읽습니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">3045012800</div></div>",
           "answer": "삼십억 사천오백일만 이천팔백",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><ol><li>뒤에서부터 네 자리씩 끊으면 30억 4501만 2800입니다.</li><li>따라서 삼십억 사천오백일만 이천팔백이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><ol><li>일의 자리부터 네 자리씩 끊으면 30 | 4501 | 2800이고, 왼쪽부터 억, 만, 일의 묶음입니다.</li><li>즉 30억 4501만 2800입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 30억 → 삼십억, 4501만 → 사천오백일만</li><li>이어서 2800 → 이천팔백</li><li>따라서 삼십억 사천오백일만 이천팔백이라고 읽습니다.</li></ol></div>"
         }
       ],
       "hard": [
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">9407300560012000</div></div>",
           "answer": "구천사백칠조 삼천오억 육천일만 이천",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><ol><li>뒤에서부터 네 자리씩 끊으면 9407조 3005억 6001만 2000입니다.</li><li>따라서 구천사백칠조 삼천오억 육천일만 이천이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"0\"><ol><li>일의 자리부터 네 자리씩 끊으면 9407 | 3005 | 6001 | 2000이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 9407조 3005억 6001만 2000입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 9407조 → 구천사백칠조, 3005억 → 삼천오억</li><li>이어서 6001만 → 육천일만, 2000 → 이천</li><li>따라서 구천사백칠조 삼천오억 육천일만 이천이라고 읽습니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">2058730040906008</div></div>",
           "answer": "이천오십팔조 칠천삼백억 사천구십만 육천팔",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><ol><li>뒤에서부터 네 자리씩 끊으면 2058조 7300억 4090만 6008입니다.</li><li>따라서 이천오십팔조 칠천삼백억 사천구십만 육천팔이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"1\"><ol><li>일의 자리부터 네 자리씩 끊으면 2058 | 7300 | 4090 | 6008이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 2058조 7300억 4090만 6008입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 2058조 → 이천오십팔조, 7300억 → 칠천삼백억</li><li>이어서 4090만 → 사천구십만, 6008 → 육천팔</li><li>따라서 이천오십팔조 칠천삼백억 사천구십만 육천팔이라고 읽습니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">6012000803500700</div></div>",
           "answer": "육천십이조 팔억 삼백오십만 칠백",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><ol><li>뒤에서부터 네 자리씩 끊으면 6012조 8억 350만 700입니다.</li><li>따라서 육천십이조 팔억 삼백오십만 칠백이라고 읽습니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-1\" data-pool-index=\"2\"><ol><li>일의 자리부터 네 자리씩 끊으면 6012 | 0008 | 0350 | 0700이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 6012조 8억 350만 700입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 6012조 → 육천십이조, 8억 → 팔억</li><li>이어서 350만 → 삼백오십만, 700 → 칠백</li><li>따라서 육천십이조 팔억 삼백오십만 칠백이라고 읽습니다.</li></ol></div>"
         }
       ]
     },
@@ -1016,34 +1016,34 @@
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">이억 오천삼십만 사백</div></div>",
           "answer": "5개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><ol><li>이억 오천삼십만 사백을 수로 나타내면 250300400입니다.</li><li>숫자 0은 모두 5개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>이억 → 2, 오천삼십만 → 5030</li><li>사백 → 0400</li><li>묶음을 차례로 붙여 쓰면 250300400입니다.</li><li>묶음마다 0의 개수를 세어 더하면 0 + 2 + 3 = 5(개)입니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">사십일억 육백만 이백</div></div>",
           "answer": "6개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><ol><li>사십일억 육백만 이백을 수로 나타내면 4106000200입니다.</li><li>숫자 0은 모두 6개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>사십일억 → 41, 육백만 → 0600</li><li>이백 → 0200</li><li>묶음을 차례로 붙여 쓰면 4106000200입니다.</li><li>묶음마다 0의 개수를 세어 더하면 0 + 3 + 3 = 6(개)입니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">삼십억 구십만</div></div>",
           "answer": "8개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><ol><li>삼십억 구십만을 수로 나타내면 3000900000입니다.</li><li>숫자 0은 모두 8개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>삼십억 → 30, 구십만 → 0090</li><li>말하지 않은 일 묶음 → 0000</li><li>묶음을 차례로 붙여 쓰면 3000900000입니다.</li><li>묶음마다 0의 개수를 세어 더하면 1 + 3 + 4 = 8(개)입니다.</li></ol></div>"
         }
       ],
       "hard": [
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">팔천오조 이십억 삼백만 오</div></div>",
           "answer": "11개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><ol><li>팔천오조 이십억 삼백만 오를 수로 나타내면 8005002003000005입니다.</li><li>숫자 0은 모두 11개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"0\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>팔천오조 → 8005, 이십억 → 0020</li><li>삼백만 → 0300, 오 → 0005</li><li>묶음을 차례로 붙여 쓰면 8005002003000005입니다.</li><li>묶음마다 0의 개수를 세어 더하면 2 + 3 + 3 + 3 = 11(개)입니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">삼천이십조 칠천억 사천구십만 육백</div></div>",
           "answer": "10개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><ol><li>삼천이십조 칠천억 사천구십만 육백을 수로 나타내면 3020700040900600입니다.</li><li>숫자 0은 모두 10개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"1\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>삼천이십조 → 3020, 칠천억 → 7000</li><li>사천구십만 → 4090, 육백 → 0600</li><li>묶음을 차례로 붙여 쓰면 3020700040900600입니다.</li><li>묶음마다 0의 개수를 세어 더하면 2 + 3 + 2 + 3 = 10(개)입니다.</li></ol></div>"
         },
         {
           "prompt": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">칠천육십조 삼백팔억 이천오만 팔</div></div>",
           "answer": "9개",
-          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><ol><li>칠천육십조 삼백팔억 이천오만 팔을 수로 나타내면 7060030820050008입니다.</li><li>숫자 0은 모두 9개입니다.</li></ol></div>"
+          "solution": "<div class=\"source6-original\" data-source-item-id=\"4-1s-u1-e1-mission-2\" data-pool-index=\"2\"><ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>칠천육십조 → 7060, 삼백팔억 → 0308</li><li>이천오만 → 2005, 팔 → 0008</li><li>묶음을 차례로 붙여 쓰면 7060030820050008입니다.</li><li>묶음마다 0의 개수를 세어 더하면 2 + 2 + 2 + 3 = 9(개)입니다.</li></ol></div>"
         }
       ]
     },

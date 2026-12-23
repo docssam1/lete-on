@@ -23,31 +23,57 @@
     const right = h.map(row => Math.max(...row)).reverse();
     return { top:h.map(row => row.map(n => +!!n)), front, right, back:[...front].reverse(), left:[...right].reverse() };
   }
-  function grid(values, name, filled) {
-    const top = name === "위", rows = top ? values.length : Math.max(...values)+1, cols = top ? values[0].length : values.length;
-    const c = 24, start = 9, w = cols*c+18, height = rows*c+18;
-    const shapes = [];
-    if (filled) for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
-      if (top ? values[y][x] : rows-y <= values[x]) shapes.push(`<rect class="stack-view-cell" x="${start+x*c}" y="${start+y*c}" width="${c}" height="${c}"/>`);
-    }
-    for (let x=0;x<=cols;x++) shapes.push(`<line x1="${start+x*c}" y1="${start}" x2="${start+x*c}" y2="${start+rows*c}"/>`);
-    for (let y=0;y<=rows;y++) shapes.push(`<line x1="${start}" y1="${start+y*c}" x2="${start+cols*c}" y2="${start+y*c}"/>`);
-    return `<figure><figcaption>${name}</figcaption><svg class="source62-stack-view" data-view="${name}" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" role="img" aria-label="${name}에서 본 모양을 ${filled ? "나타낸" : "그리는 빈"} 격자">${shapes.join("")}</svg>${top ? '<figcaption>앞쪽</figcaption>' : ""}</figure>`;
+  const F = window.HSE62_SOLID_FIGURES;
+  if (!F) throw new Error("쌓기나무 입체 그림 그리개를 먼저 불러와야 합니다.");
+  const label = name => name === "오른쪽" ? "옆" : name;
+  const speak = (name, level) => name === "오른쪽" ? (level === 2 ? "옆(오른쪽)" : "옆") : name;
+  const keyOf = {"위":"top","앞":"front","오른쪽":"right","뒤":"back","왼쪽":"left"};
+  // 한 방향 모양 칸: 위는 줄×칸, 나머지는 칸 수×층 수
+  function viewSpec(values, name, minCols, minRows) {
+    const top = name === "위", cols = Math.max(minCols, top ? values[0].length : values.length);
+    const rows = top ? Math.max(minRows, values.length) : Math.max(minRows, Math.max(...values));
+    return {cols, rows, top, values};
   }
-  function panels(v, names, phase, givenName = null) {
-    const namesToKeys = {"위":"top","앞":"front","오른쪽":"right","뒤":"back","왼쪽":"left"};
-    return `<div class="source62-observation-grids" data-phase="${phase}">${names.map(name => grid(v[namesToKeys[name]],name,phase === "answer" || name === givenName)).join("")}</div>`;
+  function filledOf(spec) {
+    return spec.top ? F.topFilled(spec.values) : F.frontFilled(spec.values, spec.rows);
+  }
+  function separate(v, names, filledNames, o) {
+    const list = names.map(name => {
+      const spec = viewSpec(v[keyOf[name]], name, o.minCols, o.minRows);
+      return {cols:spec.cols, rows:spec.rows, label:label(name), filled:filledNames.includes(name) ? filledOf(spec) : null};
+    });
+    return `<div class="source62-solid-views" data-layout="separate">${F.separateViews(list,{cell:o.cell||24,outer:o.outer||"solid",inner:o.inner||"dashed"})}</div>`;
+  }
+  function boxes(definition, v, names, filledNames, level) {
+    if (definition.sourceItemId === "6-2-u3-e1-example-1" && level < 2) {
+      const vs = {top:v.top, front:v.front, right:v.right}, show = {};
+      for (const name of filledNames) show[keyOf[name]] = v[keyOf[name]];
+      const data = {top:show.top ? v.top : [], front:show.front || [], right:show.right || []};
+      return `<div class="source62-solid-views" data-layout="single-box">${F.singleBox138(data, filledNames.length > 0)}</div>`;
+    }
+    const opts = definition.sourceItemId === "6-2-u3-e1-example-1" ? {minCols:3,minRows:3,outer:"dashed",inner:"dotted"} : {minCols:4,minRows:4,outer:"solid",inner:"dashed"};
+    return separate(v, names, filledNames, opts);
+  }
+  function picture(definition, h) {
+    return definition.sourceItemId === "6-2-u3-e1-example-1" ? F.example11(h) : F.mission1(h);
   }
   function build(definition, poolIndex, level) {
     const h = definition.pools[poolIndex], v = views(h), total = h.flat().reduce((a,b) => a+b,0);
     const names = level === 2 ? definition.hardNames : definition.names;
-    const scaffold = level === 0 ? ` ${definition.given}에서 본 모양은 그려져 있습니다.` : "";
+    const first = definition.sourceItemId === "6-2-u3-e1-example-1";
+    const given = level === 0 ? definition.given : null;
     const requested = level === 0 ? names.filter(name=>name!==definition.given) : names;
+    const askNames = requested.map(name => speak(name, level)).join(", ");
+    const lead = first ? `왼쪽 그림은 쌓기나무 ${total}개로 만든 모양입니다.` : `쌓기나무 ${total}개로 쌓은 모양입니다.`;
+    const scaffold = level === 0 ? ` ${speak(definition.given, level)}에서 본 모양은 그려져 있습니다.` : "";
+    const text = `${lead}${scaffold} ${first || level === 2 ? askNames : askNames.replace(", ", "과 ")}에서 본 모양을${requested.length>1 ? " 각각" : ""} 그려 보세요.`;
+    const fig = `<div class="source62-observation-picture">${picture(definition, h)}</div>`;
+    const problemBoxes = boxes(definition, v, names, given ? [given] : [], level);
     return {
-      prompt:`쌓기나무 ${total}개로 만든 모양입니다.${scaffold} ${requested.join(", ")}에서 본 모양을${requested.length>1 ? " 각각" : ""} 그리세요.<div class="source62-observation-picture"><img src="./assets/source-6-2-observation/${definition.sourceItemId}-v${poolIndex}.png" width="1280" height="1040" alt="앞쪽과 오른쪽이 표시된 쌓기나무 입체 그림"></div>${panels(v,names,"problem",level===0 ? definition.given : null)}`,
+      prompt:`<p class="source62-solid-text">${text}</p><div class="source62-solid-row" data-source="${definition.sourceItemId}">${fig}${problemBoxes}</div>`,
       answer:"그림 참조", answerKeyVisual:true,
-      answerVisual:`<div class="source62-observation-answer" data-answer-source="${definition.sourceItemId}" data-print-weight="compact">${panels(v,names,"answer")}</div>`,
-      solution:`앞에서는 같은 세로줄에 겹치는 기둥 중 가장 높은 기둥까지 보입니다. 오른쪽에서는 앞쪽 기둥이 왼쪽에 보입니다.${level===2 ? " 뒤쪽과 왼쪽의 모양은 각각 앞쪽과 오른쪽 모양의 좌우가 바뀝니다." : ""}`,
+      answerVisual:`<div class="source62-observation-answer" data-answer-source="${definition.sourceItemId}" data-print-weight="compact">${boxes(definition, v, names, names, level)}</div>`,
+      solution:`앞에서는 같은 세로줄에 겹치는 기둥 중 가장 높은 기둥까지 보입니다. 옆에서는 앞쪽 기둥이 왼쪽에 보입니다.${level===2 ? " 뒤쪽과 왼쪽의 모양은 각각 앞쪽과 옆 모양의 좌우가 바뀝니다." : ""}`,
       difficultyDesign:definition.given === "위" ? ["top-view-given","source-solid-to-three-views","solid-to-five-views"][level] : ["front-view-given","source-solid-to-two-views","solid-to-four-views"][level]
     };
   }

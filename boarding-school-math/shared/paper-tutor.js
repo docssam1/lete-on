@@ -4,11 +4,16 @@
   const dlg = $('paper-tutor'), trigger = $('paper-tutor-open'), nav = $('tutor-list'), board = $('tutor-board');
   if (!dlg || !trigger) return;
   const strings = {
-    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록','이전 단계','먼저 볼 곳','문항 그림과 풀이 표시','이 문항은 준비된 그림 풀이가 없어 글 풀이로 안내해요.','이어서 보기','일시정지','학습 데스크에서 그림 풀이 보기','원문 문제','그림 판서 풀이','단계','시작하기','자세한 원문 풀이','앞에서 본 단계','이 문제에 대해 질문하기','준비된 이 문항의 풀이 단계에서만 찾아 답해요. 외부 AI나 인터넷은 쓰지 않아요.','이 단계의 그림을 불러오지 못했어요. 글 설명을 따라가 보세요.','더 보기','내 답과 정답','위의 현재 설명을 확인하세요.','풀이로 돌아가기','문제 보기'],
-    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list','Previous step','Where to look','Question figure and annotation','No prepared figure is available for this question, so the explanation is text only.','Continue','Pause','Open the figure walkthrough on the study desk','Original question','Worked on the board','Step','Begin','Full authored step','Earlier steps','Ask about this problem','Answers come only from this question’s prepared steps. No outside AI or internet is used.','The figure for this step could not load. Follow the written explanation.','More','My answer and the key','See the current explanation above.','Back to solution','Show question'],
-    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。','返回解析','查看题目']
+    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록','이전 단계','먼저 볼 곳','문항 그림과 풀이 표시','이 문항은 준비된 그림 풀이가 없어 글 풀이로 안내해요.','이어서 보기','일시정지','학습 데스크에서 그림 풀이 보기','원문 문제','그림 판서 풀이','단계','시작하기','자세한 원문 풀이','앞에서 본 단계','이 문제에 대해 질문하기','준비된 이 문항의 풀이 단계에서만 찾아 답해요. 외부 AI나 인터넷은 쓰지 않아요.','이 단계의 그림을 불러오지 못했어요. 글 설명을 따라가 보세요.','더 보기','내 답과 정답','위의 현재 설명을 확인하세요.','풀이로 돌아가기','문제 강조'],
+    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list','Previous step','Where to look','Question figure and annotation','No prepared figure is available for this question, so the explanation is text only.','Continue','Pause','Open the figure walkthrough on the study desk','Original question','Worked on the board','Step','Begin','Full authored step','Earlier steps','Ask about this problem','Answers come only from this question’s prepared steps. No outside AI or internet is used.','The figure for this step could not load. Follow the written explanation.','More','My answer and the key','See the current explanation above.','Back to solution','Highlight'],
+    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。','返回解析','标记题目']
   };
   const calculatedResult={ko:'풀이 결과',en:'Mathematical result','zh-Hans':'推导结果'};
+  const notebookCopy={
+    ko:{save:'오답노트에 담기',open:'내 오답노트 열기',error:'이 기기에 저장하지 못했어요. 다시 시도해 주세요.'},
+    en:{save:'Add to notebook',open:'Open my notebook',error:'Could not save on this device. Try again.'},
+    'zh-Hans':{save:'加入错题本',open:'打开我的错题本',error:'无法保存在此设备。请重试。'}
+  };
   const guides={
     ko:{concept:'힌트에서 필요한 개념을 먼저 짚고 유사문제에서 다시 써 보세요.',approach:'첫 단계만 보고, 다음 식이나 그림을 직접 만들어 보세요.',calculation:'기출 풀이의 계산을 한 줄씩 다시 해 보세요.',reading:'주어진 조건과 구하려는 것을 한 줄씩 적고 풀이와 대조하세요.',time:'시간을 재지 않고 유사문제를 먼저 풀어 보세요.',skipped:'넘긴 문항의 첫 단계만 확인한 뒤 이어서 풀어 보세요.','could-not-start':'‘어디서 시작할까요?’를 눌러 첫 단서를 찾아보세요.'},
     en:{concept:'Identify the idea in the hint, then use it in the similar problem.',approach:'Read the first step, then write the next equation or draw the diagram yourself.',calculation:'Recalculate each line of the original solution.',reading:'Write down the given conditions and the target, then compare with the solution.',time:'Try the similar problem without a timer.',skipped:'Read the first step of the skipped problem, then continue on your own.','could-not-start':'Choose “How do I start?” for a first clue.'},
@@ -89,7 +94,8 @@
       basisShared:(k,total)=>'只覆盖本题 '+total+' 个概念中的 '+k+' 个。这是概念练习，不是同题型的同类题。',
       part:'解题部分',partPrev:'上一部分',partNext:'下一部分'}
   };
-  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove','back','showQ'];
+  const stepRangeCopy={ko:n=>'이 풀이에는 '+n+'단계까지 있어요.',en:n=>'This solution has '+n+' steps.','zh-Hans':n=>'这道题的解答共 '+n+' 步。'};
+  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove','back','highlightQ'];
   let pack=null, bank=null, id='', lang='ko', n=1, missedOnly=false, step=0, tab='ask', response='', showHint=false, showWork=false, feedback='', draft='', records={};
   // How each question's practice was matched (AMC 10/12/AIME only): number -> {status:'exact'|'shared'|'unavailable', total, covered}.
   let practiceInfo={};
@@ -100,11 +106,10 @@
   let originalDraft='',originalFeedback='',answerOpen=false;
   // Open state of the quiet disclosures (data-fold = ask|answer|more|prior|full). Kept across rerenders, cleared per question.
   let folds={};
-  // Short landscape viewports (phones, 1280x656 tablets): the full question stem is collapsed by default behind a toggle.
+  // Highlighting the question must never hide the diagram or change its position.
   // Must stay identical to the SHORT media query in paper-tutor.css.
   const compactMQ=matchMedia('(orientation:landscape) and (min-width:540px) and (max-height:600px), (orientation:landscape) and (min-width:1000px) and (max-height:700px)');
-  let promptOpen=null;
-  const promptShown=()=>!compactMQ.matches||promptOpen===true;
+  let promptEmphasized=false;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const t=k=>strings[lang][indices.indexOf(k)] || k;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -122,9 +127,17 @@
   function evidence(){const report=document.querySelector('.review-report'), rows=new Map();if(!report||report.hidden)return rows;
     for(const el of $('report-review-items-list').children)if(el.dataset.reviewQuestion) rows.set(Number(el.dataset.reviewQuestion),el.dataset);return rows;}
   function numbers(rows=evidence()){return pack.items.map(q=>q.number).filter(i=>!missedOnly||rows.has(i));}
-  function restore(){try{return JSON.parse(localStorage.getItem('gfield-reviewed-practice-v1:'+id))||{};}catch{return {};}}
-  function save(){try{localStorage.setItem('gfield-reviewed-practice-v1:'+id,JSON.stringify(records));}catch{} updateProgress();}
-  // Item-specific practice is real only when the dedicated AMC 8 bank supplies this exact item and it is the entry in use.
+  const practiceProgress=window.GFIELDStudyNotebook;
+  const practiceToken=no=>practiceProgress.practiceKey(no,bank?.[no]?.practiceVersion);
+  const isPracticed=no=>records[practiceToken(no)]===true;
+  function restore(paper=pack?.paper){return practiceProgress.practiceResults(paper);}
+  function savePractice(){
+    records[practiceToken(n)]=true;
+    practiceProgress.recordPractice(pack.paper,n,bank[n].practiceVersion);
+    syncReportCompletion();
+    updateProgress();
+  }
+  // A direct pair must come from the current paper and item.
   function isDirect(no,p=pack?.paper){
     if(!p||!bank)return false;
     const authored = pack?.itemSpecific?.[no];
@@ -137,9 +150,7 @@
   // AMC 10/12/AIME practice: which tier the match is on, and the wording that says so.
   const practiceStatus=no=>isDirect(no)?'direct':practiceInfo[no]?.status||'';
   const practiceUnavailable=no=>!isDirect(no)&&practiceInfo[no]?.status==='unavailable'&&!bank?.[no];
-  // What the practice for this question really is. 'direct' = a verified item-level pair (AMC 8 only); 'concept' = an
-  // exercise linked through shared concept tags (AMC 10/12/AIME); 'none' = nothing linked. All helper copy follows this,
-  // never the program name, so a direct claim is made only where a direct pair exists for that very question.
+  // Use the item-level pair when present. The fallback practice bank links by concept.
   const practiceKind=no=>isDirect(no)?'direct':bank?.[no]?'concept':'none';
   // Generic intro: the original wording only for a direct pair.
   const introText=no=>({direct:()=>t('fallback'),concept:()=>practiceCopy[lang].introConcept,none:()=>practiceCopy[lang].introNone})[practiceKind(no)]();
@@ -159,10 +170,11 @@
   }
   const pendingNote=()=>{const s=el('span','tutor-practice-pending',practiceCopy[lang].pending);s.setAttribute('role','note');s.dataset.practiceBasis='unavailable';return s;};
   function updateProgress(){
-    const e=$('tutor-report-progress'), rows=evidence(), language=document.documentElement.lang;
-    e.hidden=!id||!rows.size||locked();if(e.hidden){e.textContent='';return;}
-    const count=[...rows.keys()].filter(no=>records[no]===true).length;
-    const size=rows.size, directCount=[...rows.keys()].filter(no=>isDirect(no)).length;
+    const e=$('tutor-report-progress'), language=document.documentElement.lang;
+    const linkedQuestions=[...evidence().keys()].filter(no=>bank?.[no]);
+    e.hidden=!id||!linkedQuestions.length||locked();if(e.hidden){e.textContent='';return;}
+    const count=linkedQuestions.filter(isPracticed).length;
+    const size=linkedQuestions.length, directCount=linkedQuestions.filter(no=>isDirect(no)).length;
     const kind=directCount===size?'direct':directCount===0?'concept':'mixed';
     // Only an all-direct set says similar problems; concept practice states its scope; a mixed set is named neutrally.
     const scope=kind!=='concept'?'':practiceCopy[language.startsWith('en')?'en':language.startsWith('zh')?'zh-Hans':'ko'].progressScope;
@@ -170,83 +182,29 @@
     else if(language.startsWith('zh')) e.textContent=({direct:'同类题',concept:'概念练习',mixed:'练习'})[kind]+'已答对 '+count+' / '+size+' 道'+scope;
     else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답'+scope;
   }
-  // Verified scene registries are loaded per paper, on demand, from the same origin.
-  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2','ink-2023-core.js?v=20261204-1','motion-authored-steps.js?v=20261205-3'];
-  const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
-  // ANNUAL_INK_YEARS: the assembler appends each newly activated year to this single list.
-  const annualInkYears=[2024,2025,2026,2022,2020,2019,2018];
-  for(const year of annualInkYears)amc8Files[year]=['ink-2023-core.js?v=20261204-1','ink-annual.js?v=20261204-4','ink-amc8-'+year+'.js?v=20261204-1'];
-  const formVersions=Object.fromEntries('amc10-2019-a:24 amc12-2019-a:24 amc10-2019-b:25 amc12-2019-b:25 amc10-2020-a:22 amc12-2020-a:22 amc10-2020-b:23 amc12-2020-b:23 amc10-2021-a:32 amc12-2021-a:20 amc10-2021-b:21 amc12-2021-b:21 amc10-2021-c:18 amc12-2021-c:18 amc10-2021-d:19 amc12-2021-d:19 amc10-2022-a: amc10-2022-b:17 amc12-2022-a:11 amc12-2022-b:17 amc10-2023-a:12 amc10-2023-b:14 amc12-2023-a:13 amc12-2023-b:15 amc10-2024-a:1 amc10-2024-b:9 amc12-2024-a:1 amc12-2024-b:10 amc10-2025-a:26 amc12-2025-a:26 amc10-2025-b:27 amc12-2025-b:27 amc10-2026-a:29 amc12-2026-a:29 amc10-2026-b:30 amc12-2026-b:30'.split(' ').map(s=>s.split(':')));
-  const paperLoads=new Map(),scriptLoads=new Map();let baseLoad=null;
-  function loadScript(src){
-    if(!scriptLoads.has(src))scriptLoads.set(src,new Promise(done=>{
-      const script=document.createElement('script');
-      script.src=new URL('prototypes/'+src,document.baseURI).href;
-      script.async=false;
-      script.onload=script.onerror=()=>done();
-      document.head.append(script);
-    }));
-    return scriptLoads.get(src);
-  }
-  const loadAll=async files=>{for(const f of files)await loadScript(f);};
   const paperKey=p=>[p.program,p.year,p.form].join(':');
-  function motionFiles(p){
-    // AIME has authored I/II solution packs but no item-specific motion scripts.
-    if(p.program==='aime')return [];
-    if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
-    const form=String(p.form||'').toLowerCase();
-    const suffix=p.year+'-'+form;
-    const key=p.program+'-'+suffix;
-    const fileFor=id=>'motion-'+id+'.js'+(formVersions[id]?'?v=20261204-'+formVersions[id]:'');
-    if(!Object.hasOwn(formVersions,key))return null;
-    // Shared artwork uses the same script order as the standalone study desk.
-    const amc12First=suffix==='2024-a';
-    if(p.program==='amc10'&&amc12First)return [fileFor('amc12-'+suffix),fileFor(key)];
-    if(p.program==='amc12'&&!amc12First)return [fileFor('amc10-'+suffix),fileFor(key)];
-    return [fileFor(key)];
+  const motionLoader=window.GFIELDContestMotionLoader;
+  let motionRequest='';
+  function ensureMotion(paper){
+    const key=paperKey(paper);
+    if (!motionLoader||motionLoader.ready(paper)||motionRequest===key)return;
+    motionRequest=key;
+    motionLoader.ensure(paper).then(()=>{
+      if(motionRequest===key)motionRequest='';
+      if(dlg.open&&pack&&paperKey(pack.paper)===key){render();revealStep();}
+    });
   }
-  function ensureMotion(p){
-    const files=motionFiles(p),key=paperKey(p);if(!files||paperLoads.has(key))return;
-    // A page that already mounted the process player may still need the ink writer and fallback
-    // board, but do not execute the player bundle a second time.
-    const sharedFiles=window.GFIELDProcessPlayer?motionBase.filter(f=>!f.startsWith('study-process-player.js')):motionBase;
-    baseLoad=baseLoad||loadAll(sharedFiles);
-    paperLoads.set(key,baseLoad.then(()=>loadAll(files)).then(()=>{paperLoads.set(key,true);if(dlg.open&&pack&&paperKey(pack.paper)===key)render();}));
-  }
-  function registries(p){
-    if(p.program==='amc8'&&!p.form)return [window['GFIELDProcess'+p.year],window['GFIELDProcessCues'+p.year]];
-    const s=p.program.toUpperCase()+p.form+p.year;return [window['GFIELDProcess'+s],window['GFIELDProcessCues'+s]];
-  }
-  // Pairing follows the study desk (study-board.js): a registered renderer for the same program/year/form/number is mounted
-  // at the authored text step of that same item (stage k <-> authored step k). Only the 2023 AMC 8 scripts define cues;
-  // when a cue exists its stage count must equal the authored step count. Otherwise each authored step must render non-empty markup.
-  // Returns {scene, registered}; registered without scene means the pairing could not be verified.
   function specificSceneFor(no,stepCount){
-    const none={scene:null,registered:false};
-    if(!pack||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer||!window.GFIELDHandwriting)return none;
-    const [reg,cues]=registries(pack.paper),render=reg?.[no];
-    if(typeof render!=='function')return none;
-    const cue=typeof cues?.[no]==='function'?cues[no]:null,li=Math.max(0,['ko','en','zh-Hans'].indexOf(lang));
-    const miss={scene:null,registered:true};
-    if(!(stepCount>0))return miss;
-    // Renderers that declare stepCount (ink boards) are validated against the authored steps even without cues.
-    if(render.stepCount!==undefined&&render.stepCount!==stepCount)return miss;
-    if(cue){
-      let count=0;for(let k=1;k<=8;k++){try{if(!cue(k,0,0))break;count=k;}catch{break;}}
-      if(count!==stepCount)return miss;
+    if(pack&&motionLoader?.ready(pack.paper)&&window.GFIELDProcessPlayer&&window.GFIELDHandwriting){
+      const locale=['ko','en','zh-Hans'].indexOf(lang);
+      return window.GFIELDAuthoredStepBoard?.specificFor(pack.paper,no,stepCount,locale)||{scene:null,registered:false};
     }
-    for(let k=1;k<=stepCount;k++){
-      try{
-        const out=render(k,1,li);
-        if(typeof out!=='string'||!/<(?:g|path|line|rect|circle|polygon|polyline|text)\b/.test(out)||/\b(?:NaN|undefined)\b/.test(out))return miss;
-      }catch{return miss;}
-    }
-    return {scene:{render,cue},registered:true};
+    return {scene:null,registered:false};
   }
   function sceneFor(no,version,stage,page=0){
     const found=specificSceneFor(no,version.steps.length);
     // Never replace a validated per-item figure (including shared AMC 10/12 artwork).
-    if(found.scene||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer)return found;
+    if(found.scene||!motionLoader?.ready(pack.paper)||!window.GFIELDProcessPlayer)return found;
     if(!['amc10','amc12','aime'].includes(pack.paper.program))return found;
     const api=window.GFIELDAuthoredStepBoard;
     let scene=api?.create(version.steps,stage,0);
@@ -257,7 +215,7 @@
   const clearMotion=()=>window.GFIELDProcessPlayer?.clear();
   // Cancels the Continue timer and (unless pausing) the drawing scene.
   function stopPlay(clear=true){clearTimeout(timer);timer=0;playing=false;if(clear)clearMotion();}
-  function resetItem(){stopPlay();animate=false;step=0;boardPage=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';matchedLine=-1;originalDraft='';originalFeedback='';answerOpen=false;sourceOpen=false;folds={};promptOpen=null;}
+  function resetItem(){stopPlay();animate=false;step=0;boardPage=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';matchedLine=-1;originalDraft='';originalFeedback='';answerOpen=false;sourceOpen=false;folds={};promptEmphasized=false;}
   function disclosure(name,label){
     const d=el('details','tutor-fold'),s=el('summary','',label);
     d.dataset.fold=name;d.open=folds[name]===true;d.append(s);
@@ -270,14 +228,19 @@
     if(scene.kind)host.dataset.boardKind=scene.kind;
     window.GFIELDProcessPlayer.mount(host,{key:'tutor:'+id+':'+item.number+':'+stage+':'+(scene.page||0)+':'+lang+':'+nonce,lang:li,stage,render:scene.render,cue:scene.cue||undefined,drawNew:animate,label:label+(scene.pages>1?' · '+practiceCopy[lang].part+' '+(scene.page+1)+'/'+scene.pages:'')+' · '+labelQ(item.number),durationMs:5500});
     // The player's own controls stay intact but sit in a closed native disclosure instead of directly under the drawing.
-    host.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
+    const svg=host.querySelector('svg');
+    svg?.setAttribute('preserveAspectRatio','xMidYMid meet');
+    if(svg&&scene.render.wideWork)workLayouts.set(svg,{normal:scene.render.viewBox,...scene.render.wideWork});
+    // Keep live captions and playback separate so the current step can follow the ink.
+    fig.append(host);
+    const caption=host.querySelector('.sb-motion-cue');
+    if(caption)fig.append(caption);
     const controls=host.querySelector('.sb-motion-controls');
     if(controls){
       const fold=disclosure('playback',['판서 재생 조절','Playback controls','播放控制'][li]);
-      controls.replaceWith(fold);fold.append(controls);
+      fold.append(controls);fig.append(fold);
     }
     let text='';if(scene.cue){try{text=String(scene.cue(stage,0,li)||'').trim();}catch{}}
-    fig.append(host);
     if(text){const look=el('p','tutor-look');look.append(el('strong','',t('look')+' · '));math(look.appendChild(el('span')),text);fig.append(look);}
     return fig;
   }
@@ -333,6 +296,78 @@
     figurePractice=practice;
     return practice;
   }
+  // A translated stem can wrap to a different line count after rotation or font loading.
+  // Give the ink the space left below it, independent of the current scroll position.
+  const stackedMQ=matchMedia('(max-width:999px)');
+  const workLayouts=new WeakMap();
+  function fitFigure(ink){
+    const svg=ink.querySelector('svg');
+    if(!svg||!ink.clientHeight||!ink.clientWidth)return;
+    const layout=workLayouts.get(svg);
+    if(layout){
+      // Put the writing beside the printed figure only when it gives both
+      // a larger scale. One transform moves the complete stack on replay.
+      const {normal,width,height,x,y}=layout;
+      const scale=(w,h)=>Math.min(ink.clientWidth/w,ink.clientHeight/h);
+      const wide=scale(width,height)>1.04*scale(...normal.split(' ').slice(2).map(Number));
+      svg.setAttribute('viewBox',wide?'0 0 '+width+' '+height:normal);
+      svg.style.setProperty('--work-offset',wide?'translate('+x+'px,'+y+'px)':'none');
+    }else if(pack?.paper?.program==='amc8'&&svg.closest('[data-stage="0"]')&&!svg.dataset.framed){
+      // At entry, the rows for future steps are still empty. Fit only the
+      // printed problem, leaving space around labels and the ends of lines.
+      const b=svg.getBBox();
+      if(!b.width||!b.height)return;
+      const w=Math.max(320,b.width+24),h=Math.max(136,b.height+24);
+      svg.setAttribute('viewBox',[b.x+(b.width-w)/2,b.y+(b.height-h)/2,w,h].join(' '));
+      svg.dataset.framed='true';
+    }
+  }
+  function fitInk(){
+    const prompt=$('tutor-stage-prompt');
+    if(!dlg.open||!prompt)return;
+    const ink=stageEl.querySelector('.tutor-motion .sb-visual');
+    if(!ink)return;
+    let room;
+    if(compactMQ.matches){
+      // On a short phone one extra wrapped line can push the drawing off screen.
+      // Share more width with the problem only if the normal split cannot fit it.
+      const layout=$('tutor-workspace');
+      const size=layout.clientWidth+'x'+layout.clientHeight;
+      if(prompt.dataset.fitSize!==size){
+        prompt.dataset.fitSize=size;
+        prompt.classList.remove('is-long-prompt');
+      }
+      const remaining=()=>stageEl.getBoundingClientRect().bottom-ink.getBoundingClientRect().top-stageEl.scrollTop-3;
+      room=remaining();
+      if(room<97&&!prompt.classList.contains('is-long-prompt')){
+        prompt.classList.add('is-long-prompt');
+        room=remaining();
+      }
+    }else{
+      const current=board.querySelector('.tutor-current-text');
+      if(!current||getComputedStyle(stageEl).display!=='contents'){
+        fitFigure(ink);
+        return;
+      }
+      const workspace=$('tutor-workspace');
+      const pane=getComputedStyle(workspace).display==='contents'?workspace.parentElement:workspace;
+      // In a single column, reserve the measured height of the current explanation too.
+      room=ink.getBoundingClientRect().height+pane.getBoundingClientRect().bottom-current.getBoundingClientRect().bottom-pane.scrollTop-10;
+    }
+    ink.style.setProperty('--ink-height',Math.max(97,Math.floor(room))+'px');
+    fitFigure(ink);
+  }
+  const inkObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitInk):null;
+  function watchReading(){
+    inkObserver?.disconnect();
+    const prompt=$('tutor-stage-prompt');
+    if(!prompt||!stageEl.querySelector('.sb-visual'))return;
+    if(inkObserver){
+      for(const node of [stageEl,prompt,dlg.querySelector('.tutor-layout'),board.querySelector('.tutor-current-text')]){
+        if(node)inkObserver.observe(node);
+      }
+    }else requestAnimationFrame(fitInk);
+  }
   function drawStage(item,v,visual,found,copy,twin){
     figurePractice=false;figureNote=false;
     if(!stageEl)return false;
@@ -340,23 +375,35 @@
     if(srcKey!==key){srcKey=key;srcHost=el('div','tutor-source-host');srcMounted=false;}
     srcItem=item.number;
     stageEl.replaceChildren();
-    const head=el('div','tutor-stage-head'),heading=el('h3','',tab==='practice'?t('practice'):(v?.title||copy.domains[item.domain]||labelQ(n)));heading.id='tutor-topic';
+    const head=el('div','tutor-stage-head'),heading=el('h3','',tab==='practice'?practiceName(n):(v?.title||copy.domains[item.domain]||labelQ(n)));heading.id='tutor-topic';
     const prompt=tab==='practice'?null:found?.scene?.render.prompt?.[['ko','en','zh-Hans'].indexOf(lang)];
     head.append(heading);
     if(prompt&&compactMQ.matches){
-      const pb=button('prompt',t('showQ'));
-      pb.className='tutor-prompt-toggle';pb.setAttribute('aria-expanded',String(promptShown()));pb.setAttribute('aria-controls','tutor-stage-prompt');
+      const pb=button('prompt',t('highlightQ'));
+      pb.className='tutor-prompt-toggle';pb.setAttribute('aria-pressed',String(promptEmphasized));pb.setAttribute('aria-controls','tutor-stage-prompt');
       head.append(pb);
     }
-    if(!prompt){
+    const practiceDrawing=tab==='practice'&&twin&&bank[n].draw;
+    if(!prompt&&tab!=='practice'){
       const link=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
-      link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
+      const paper=pack.paper;
+      const chineseLink=lang==='zh-Hans'
+        ? window.GFIELDAMCOriginalPaperLibrary.chineseStudyRoute(paper.program,paper.year,paper.form,item.number) : '';
+      link.href=chineseLink||item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
       head.append(link);
     }
     const art=el('div','tutor-art');let mounted=false;
-    if(found?.scene&&tab!=='practice'){
-      if(visual){const fig=figure(found.scene,visual,item);art.append(fig);mounted=true;addFigureActions(fig,found.scene,twin);}
-      else{
+    if(practiceDrawing){
+      const sketch=el('figure','tutor-practice-figure');
+      sketch.innerHTML=practiceDrawing(lang,showWork);
+      art.append(sketch);
+    }else if(found?.scene&&tab!=='practice'){
+      if(visual){
+        let fig;
+        try{fig=figure(found.scene,visual,item);}catch{clearMotion();}
+        mounted=Boolean(fig?.querySelector('.tutor-motion svg'));
+        if(mounted){art.append(fig);addFigureActions(fig,found.scene,twin);}
+      }else{
         const base=baseFigure(found.scene,item);
         if(base){art.append(base);addFigureActions(base,found.scene,twin);}
         // No base drawing: the single Begin button lives in the step row beside the explanation, not here.
@@ -368,17 +415,30 @@
     const body=el('div','tutor-original-body');body.id='tutor-source-body';body.hidden=!sourceOpen;body.append(srcHost);
     drawer.append(toggle,body);
     stageEl.append(head);
-    if(prompt){const pe=math(el('p','tutor-stage-prompt'),prompt);pe.id='tutor-stage-prompt';pe.hidden=!promptShown();stageEl.append(pe);}
-    stageEl.append(art,drawer);
+    if(tab==='practice'&&twin){
+      const sheet=el('div','tutor-practice-sheet');
+      sheet.append(math(el('p','tutor-prompt'),twin.prompt));
+      if(practiceDrawing)sheet.append(art);
+      stageEl.append(sheet);
+    }
+    if(prompt){
+      const pe=math(el('p','tutor-stage-prompt'),prompt);
+      pe.id='tutor-stage-prompt';
+      pe.tabIndex=-1;
+      pe.classList.toggle('is-emphasized',promptEmphasized);
+      stageEl.append(pe);
+    }
+    if(tab!=='practice'&&art.childElementCount)stageEl.append(art);
+    stageEl.append(drawer);
     ensureSource();
     return mounted;
   }
   stageEl?.addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]');if(!b)return;
     if(b.dataset.action==='prompt'){
-      promptOpen=!promptShown();
-      b.setAttribute('aria-expanded',String(promptShown()));
-      const pe=$('tutor-stage-prompt');if(pe)pe.hidden=!promptShown();
+      promptEmphasized=!promptEmphasized;
+      b.setAttribute('aria-pressed',String(promptEmphasized));
+      $('tutor-stage-prompt')?.classList.toggle('is-emphasized',promptEmphasized);
       return;
     }
     if(b.dataset.action==='source'){
@@ -396,23 +456,65 @@
       act('next',b);(board.querySelector('[data-action="next"]:not(:disabled)')||board).focus();
     }else if(b.dataset.action==='practice'){
       act('practice',b);
-      // Show and focus the practice surface (its return control) right away, also in the stacked portrait layout.
-      const target=board.querySelector('[data-action="askMode"]')||board;
-      target.focus({preventScroll:true});
-      (board.querySelector('.tutor-practice-bar')||target).scrollIntoView({block:'start',inline:'nearest'});
+      (board.querySelector('[data-action="askMode"]')||board).focus({preventScroll:true});
     }
   });
   stageEl?.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||!compactMQ.matches||promptOpen!==true)return;
-    e.preventDefault();e.stopPropagation();promptOpen=false;
+    if(e.key!=='Escape'||!compactMQ.matches||!promptEmphasized)return;
+    e.preventDefault();e.stopPropagation();promptEmphasized=false;
     const pe=$('tutor-stage-prompt'),tb=stageEl.querySelector('.tutor-prompt-toggle');
-    if(pe)pe.hidden=true;if(tb){tb.setAttribute('aria-expanded','false');tb.focus();}
+    pe?.classList.remove('is-emphasized');if(tb){tb.setAttribute('aria-pressed','false');tb.focus();}
   });
-  compactMQ.addEventListener('change',()=>{if(dlg.open&&pack&&!locked())render();});
+  compactMQ.addEventListener('change',()=>{
+    if(dlg.open&&pack&&!locked()){
+      promptEmphasized=false;
+      listExpanded=false;
+      render();
+      resetReading();
+      revealStep();
+    }
+  });
   function deskLink(item){
     const p=pack.paper,a=el('a','tutor-desk',t('desk')+' ↗'),q=encodeURIComponent;
     a.href='./prototypes/study-desk.html?board=review&program='+q(p.program)+'&year='+q(p.year)+'&form='+q(p.form||'')+'&number='+q(item.number)+'&locale='+q(lang)+'&explain=1';
     a.target='_blank';a.rel='noopener noreferrer';return a;
+  }
+  function notebookFor(paper){
+    const available=window.GFIELDAMCStudyPapers?.papers?.some(entry=>
+      entry.available&&paperKey(entry)===paperKey(paper));
+    return available?window.GFIELDStudyNotebook:null;
+  }
+  function notebookActions(paper,number,notebook){
+    const row=el('div','tutor-notebook');
+    const copy=notebookCopy[lang];
+    if(notebook.get(paper,number)){
+      const link=el('a','tutor-notebook-link',copy.open+' ↗');
+      const params=new URLSearchParams({board:'review',program:paper.program,year:paper.year,
+        form:paper.form||'',number,locale:lang,notebook:'1'});
+      link.href='./prototypes/study-desk.html?'+params;
+      link.target='_blank';link.rel='noopener noreferrer';
+      row.append(link);
+    }else{
+      const add=button('notebookAdd',copy.save);
+      add.className='tutor-text';
+      const status=el('span','tutor-notebook-status');
+      status.setAttribute('role','status');
+      row.append(add,status);
+    }
+    return row;
+  }
+  function saveNotebookQuestion(control){
+    if(!pack||locked())return;
+    const paper=pack.paper,notebook=notebookFor(paper);
+    const row=control.closest('.tutor-notebook');
+    if(!notebook?.add(paper,n)){
+      row.querySelector('[role="status"]').textContent=notebookCopy[lang].error;
+      return;
+    }
+    if(isPracticed(n)&&isDirect(n))notebook.markPractice(paper,n,true);
+    const updated=notebookActions(paper,n,notebook);
+    row.replaceWith(updated);
+    updated.querySelector('a, button')?.focus({preventScroll:true});
   }
   function originalKey(){
     if(!pack)return null;
@@ -450,9 +552,9 @@
     stepForward(v);
     playing=step<v.steps.length;
     const compact=compactMQ.matches;
-    if(compact)promptOpen=false;
+    if(compact)promptEmphasized=false;
     render();
-    if(compact)resetReading();
+    if(compact||(stackedMQ.matches&&$('tutor-stage-prompt')))resetReading();else revealStep();
     if(playing)schedule(v);
     if(had)(board.querySelector('[data-action="'+had+'"]:not(:disabled)')||board.querySelector('[data-action="prev"]:not(:disabled)')||board).focus({preventScroll:compact});
   }
@@ -464,9 +566,22 @@
     board.scrollTop=0;
   }
   function focusProblem(){
-    stageEl.focus({preventScroll:true});
+    ($('tutor-stage-prompt')||stageEl).focus({preventScroll:true});
     resetReading();
     revealCurrent();
+    revealStep();
+  }
+  // In portrait the problem and explanation share one scroll area. Bring the current
+  // calculation into view while keeping the top of the drawing on screen.
+  function revealStep(){
+    const layout=dlg.querySelector('.tutor-layout');
+    if(!step||tab!=='ask'||getComputedStyle(layout).display!=='block')return;
+    const ink=stageEl.querySelector('.tutor-motion .sb-visual');
+    const current=board.querySelector('.tutor-current-text');
+    if(!ink||!current)return;
+    const viewport=layout.getBoundingClientRect();
+    const offset=current.getBoundingClientRect().bottom+12-viewport.bottom;
+    layout.scrollTop+=Math.min(Math.max(0,offset),ink.getBoundingClientRect().top-viewport.top-4);
   }
   // Keeps the selected number inside the independently scrolling rail without moving any other scroller.
   function revealCurrent(){
@@ -476,11 +591,57 @@
     if(r.top<p.top)nav.scrollTop-=p.top-r.top+8;else if(r.bottom>p.bottom)nav.scrollTop+=r.bottom-p.bottom+8;
   }
   window.addEventListener('resize',()=>{if(dlg.open)revealCurrent();});
-  function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);listExpanded=false;resetItem();records=restore();render();if(!dlg.open)dlg.showModal();focusProblem();}
+  // On rotation WebKit may resize the reading area again after the media query fires.
+  // Keep the ink and calculation together without moving an active answer field.
+  if(typeof ResizeObserver==='function'){
+    // Some WebViews dispatch 'resize' with the old rail height during rotation.
+    new ResizeObserver(()=>{if(dlg.open)revealCurrent();}).observe(nav);
+    new ResizeObserver(()=>{
+      if(dlg.open&&!compactMQ.matches&&!dlg.querySelector('input:focus,textarea:focus'))revealStep();
+    }).observe(dlg.querySelector('.tutor-layout'));
+  }
+  // Remember the reading position only. Never persist the question text, answer drafts or playback state.
+  const positionKey=()=> 'gfield-paper-tutor:v1:'+id;
+  function savedPosition(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(positionKey()));
+      if(Number.isInteger(saved?.n)&&pack?.items[saved.n-1])return saved;
+    }catch{}
+    return null;
+  }
+  function open(number, fromReport=false){
+    if(!pack||locked())return;
+    // A review link or a deep link always names the question to open.
+    const saved=number===undefined?savedPosition():null;
+    const target=number??saved?.n??1;
+    if(!pack.items[target-1])return;
+    n=target;missedOnly=fromReport&&evidence().has(n);listExpanded=false;
+    resetItem();
+    if(Number.isInteger(saved?.step)&&saved.step>0){
+      step=Math.min(saved.step,solution()?.steps.length||0);
+      if(Number.isInteger(saved.boardPage)&&saved.boardPage>0)boardPage=saved.boardPage;
+    }
+    records=restore();render();
+    if(!dlg.open)dlg.showModal();
+    focusProblem();
+  }
   function close(){stopPlay();if(dlg.open)dlg.close();}
   dlg.addEventListener('close',()=>{stopPlay();dlg.dataset.art='false';});
+  let syncVersion = 0;
   function sync(paper, authored, pref) {
-    const current = locked() ? null : window.GFIELDPaperReviewStudy?.paperFor(paper);
+    const version = ++syncVersion;
+    const practice = window.GFIELDContestPracticeLoader;
+    if (!locked() && practice && !practice.ready(paper)) {
+      if (paperKey(paper) !== id) applyPaper(paper, authored, pref, true);
+      practice.ensure(paper).then(() => {
+        if (version === syncVersion) applyPaper(paper, authored, pref);
+      });
+      return;
+    }
+    applyPaper(paper, authored, pref);
+  }
+  function applyPaper(paper, authored, pref, waiting = false) {
+    const current = locked() || waiting ? null : window.GFIELDPaperReviewStudy?.paperFor(paper);
     const directPractice = current && window.GFIELDAMC8ReviewPractice?.forPaper(paper.program, paper.year, paper.form);
     // A paired AMC 8 set becomes available together with its own explanations.
     const nextPack = current ? authored || (directPractice ? null : current) : null;
@@ -497,14 +658,14 @@
       stageEl?.replaceChildren();
       stageEl?.replaceChildren();srcHost=null;srcKey='';srcMounted=false;sourceOpen=false;
       id = nextId;
-      records = id ? restore() : {};
+      records = id ? restore(paper) : {};
       resetItem();
     }
     lang = nextLang;
     pack = nextPack;
     // AMC 10/12/AIME: concept-matched practice with its match tier. AMC 8 keeps its own item-level pairs; if the matcher
     // is not loaded the previous concept mapping stays in force.
-    const matched = directPractice ? null : window.GFIELDContestPracticeMatch?.bankFor(paper, current);
+    const matched = !current || directPractice ? null : window.GFIELDContestPracticeMatch?.bankFor(paper, current);
     // Prefer a question's authored item-level pair over the generic concept match.
     // Keep the concept-matched bank for questions that do not have their own pair.
     const matchedBank = directPractice || matched?.bank || current?.bank || {};
@@ -522,13 +683,44 @@
     const reportButton=$('tutor-report-open');
     reportButton.hidden=!pack||locked()||!evidence().size;
     reportButton.textContent=uiLang.startsWith('en')?'Review incorrect and unanswered questions':uiLang.startsWith('zh')?'复习错题与未答题':'오답·미응답 다시 풀기';
-    updateProgress();
+    updateProgress();syncReportCompletion();
     if (dlg.open && changed) render();
     if (!targetConsumed && initialTarget && pack && paper.program === initialTarget[1] &&
         paper.year === Number(initialTarget[2]) && paper.form === (initialTarget[3] || '') && !locked()) {
       targetConsumed = true;
       open(Number(initialTarget[4]));
     }
+  }
+  function updateQuestionButton(b,no,rows){
+    const marks=[labelQ(no)];
+    if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}else delete b.dataset.status;
+    if(isPracticed(no)){b.dataset.done='true';marks.push(t('done'));}else delete b.dataset.done;
+    b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');
+  }
+  function syncReportCompletion(){
+    const language=document.documentElement.lang;
+    const label=language.startsWith('en')?'Practice complete':language.startsWith('zh')?'相似题已完成':'유사문제 완료';
+    const persisted=pack&&!locked()?restore(pack.paper):null;
+    for(const row of $('report-review-items-list').children){
+      const number=Number(row.dataset.reviewQuestion);
+      let badge=row.querySelector('[data-similar-complete]');
+      const complete=persisted&&isDirect(number)&&persisted[practiceToken(number)]===true;
+      if(!complete){badge?.remove();continue;}
+      if(!badge){
+        badge=el('span','paper-similar-complete');
+        badge.dataset.similarComplete='';
+        badge.dataset.contentOriginal='';
+        row.append(badge);
+      }
+      if(badge.textContent!==label)badge.textContent=label;
+    }
+  }
+  function syncPracticeCompletion(){
+    if(tab!=='practice')return;
+    const note=board.querySelector(':scope > .tutor-note');if(!note)return;
+    const badge=board.querySelector(':scope > .tutor-complete');
+    if(!isPracticed(n))badge?.remove();
+    else if(!badge)board.insertBefore(el('p','tutor-complete','✓ '+t('done')),note);
   }
   function drawNav(rows){
     const top=nav.scrollTop;
@@ -546,7 +738,7 @@
     }
     const grid=el('div','tutor-numbers');
     for(const no of numbers(rows)){const b=button('pick',String(no));b.dataset.number=no;b.setAttribute('aria-current',no===n?'true':'false');
-      const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(records[no]===true){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
+      updateQuestionButton(b,no,rows);grid.append(b);}
     panel.append(filters,grid);
     nav.append(toggle,panel);
     nav.scrollTop=top;
@@ -594,9 +786,11 @@
         const main=math(el('p','tutor-current-text'),short||v.steps[stage-1]);
         main.setAttribute('aria-current','step');
         card.append(main);
-        if(!found?.scene&&paperLoads.get(paperKey(pack.paper))===true){
+        if(!found?.scene&&motionLoader?.ready(pack.paper)){
           card.append(el('p','tutor-note',t('noScene')));
           if(found?.registered)card.append(deskLink(item));
+        }else if(found?.scene&&!mounted&&tab==='ask'){
+          card.append(el('p','tutor-note',t('noArt')));
         }
         if(v.grid){const grid=el('table','edited-solution-grid');for(const r of v.grid){const tr=el('tr');for(const cell of r){const td=el('td','',cell);td.dataset.tile=cell;tr.append(td);}grid.append(tr);}card.append(grid);}
         if(short){const full=disclosure('full',t('fullStep'));full.append(math(el('p','tutor-full-step'),v.steps[stage-1]));card.append(full);}
@@ -606,7 +800,7 @@
           prior.append(list);card.append(prior);
         }
         board.append(card);
-      }else if(v&&!mounted&&found?.scene&&!stageEl?.querySelector('.tutor-motion svg')){board.append(el('p','tutor-note',t('noArt')));}
+      }
       // Question disclosure. It uses only this question's prepared steps; no model, no network.
       const askBox=disclosure('ask',t('askOpen'));
       askBox.append(el('p','tutor-limit',t('limit')));
@@ -620,6 +814,7 @@
       askBox.append(options);
       const talk=el('div','tutor-reply');talk.setAttribute('aria-live',playing?'off':'polite');
       if(response==='fallback')talk.append(el('p','',v?introText(n):copy.fallback));
+      if(response==='stepRange'&&v)talk.append(el('p','',stepRangeCopy[lang](v.steps.length)));
       if(response==='noPractice')talk.append(el('p','',practiceCopy[lang].none));
       // The first hint never shows an authored step when that step is the only (final-answer) step.
       if(response==='hint'){
@@ -647,18 +842,31 @@
         }
         board.append(answerBox);
       }
-      // Rarely used: automatic playback and start-over.
-      if(v||step||response){
+      const notebook=notebookFor(pack.paper);
+      const course=window.GFIELDPaperReviewCourse?.linkFor(pack.paper,n,lang);
+      if(v||step||response||notebook||course){
         const moreBox=disclosure('more',t('more')),row=el('div','tutor-chips');
         if(v)row.append(button(playing?'pausePlay':'continue',t(playing?'pause':'cont')));
         if(v)row.lastChild.disabled=step>=v.steps.length&&!playing;
         if(step||response){const b=button('reset',t('reset'));b.className='tutor-text';row.append(b);}
-        moreBox.append(row);board.append(moreBox);
+        if(course){
+          const link=el('a','tutor-notebook-link tutor-course-link',course.text);
+          link.href=course.href;
+          link.setAttribute('aria-label',course.ariaLabel);
+          link.dataset.reviewCourse=course.node.id;
+          link.dataset.contentOriginal='';
+          link.dataset.readingLocale=lang;
+          link.target='_blank';
+          link.rel='noopener';
+          moreBox.append(link);
+        }
+        if(row.childElementCount)moreBox.append(row);
+        if(notebook)moreBox.append(notebookActions(pack.paper,n,notebook));
+        board.append(moreBox);
       }
     }else{
-      board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
+      if(!bank[n].draw)board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
       if(!direct&&practiceInfo[n]){const basis=el('p','tutor-practice-basis',basisText(n));basis.dataset.practiceBasis=practiceInfo[n].status;board.append(basis);}
-      board.append(math(el('p','tutor-prompt'),twin.prompt));
       const form=el('form','tutor-answer');form.dataset.grade='';const label=el('label','',t('my'));const input=el('input');input.name='answer';input.inputMode=String(bank[n].answer).includes('/')?'text':'numeric';input.autocomplete='off';input.maxLength=20;input.value=draft;input.disabled=feedback==='yes';label.append(input);
       const grade=button('grade',t('submit'));grade.type='submit';grade.disabled=feedback==='yes';form.append(label,grade);board.append(form);
       const status=el('p','tutor-feedback',feedback?t(feedback):'');status.setAttribute('role','status');board.append(status);
@@ -667,9 +875,13 @@
       if(feedback==='yes'){choices.append(button('retry',t('retry')));}
       board.append(choices);
       if(showHint)board.append(math(el('p','tutor-reply'),twin.hint));
-      if(showWork)board.append(math(el('p','tutor-reply'),twin.working));
-      if(records[n]===true)board.append(el('p','tutor-complete','✓ '+t('done')));
+      if(showWork){
+        const worked=math(el('p','tutor-reply tutor-practice-work'),twin.working);
+        worked.tabIndex=-1;
+        board.append(worked);
+      }
       board.append(el('small','tutor-note',t('separate')));
+      syncPracticeCompletion();
     }
     if(!mounted)clearMotion();
     sceneShown=mounted;animate=false;dlg.dataset.art=String(mounted);
@@ -686,7 +898,9 @@
     const seasons={en:{'가을':'Fall','봄':'Spring'},'zh-Hans':{'가을':'秋季','봄':'春季'}};
     $('tutor-paper').textContent=name.replace(/ · (가을|봄)$/,(_,season)=>' · '+(seasons[lang]?.[season]||season));
     $('tutor-item').textContent=labelQ(n);stageEl?.setAttribute('aria-label',t('fig'));
-    $('tutor-heading').textContent=t('title');$('tutor-close').textContent=t('close');drawNav(rows);drawBoard(rows);}
+    $('tutor-heading').textContent=t('title');$('tutor-close').textContent=t('close');drawNav(rows);drawBoard(rows);watchReading();
+    try{sessionStorage.setItem(positionKey(),JSON.stringify({n,step,boardPage}));}catch{}
+  }
   function act(action,b){
     if(!pack||locked()){close();return;}
     if(action==='pausePlay'){stopPlay(false);window.GFIELDProcessPlayer?.pause();render();return;}
@@ -711,34 +925,58 @@
       else if(step<v.steps.length){stepForward(v);playing=step<v.steps.length;}
     }
     else if(action==='prev'){step=Math.max(0,step-1);boardPage=0;answerOpen=false;response=step?'steps':'';}
-    else if(action==='explain'&&solution()&&matchedLine>=0){step=Math.min(matchedLine+1,solution().steps.length);boardPage=0;response='explain';animate=true;nonce++;}
+    else if(action==='explain'&&solution()&&matchedLine>=0&&matchedLine<solution().steps.length){step=matchedLine+1;answerOpen=false;boardPage=0;response='explain';animate=true;nonce++;}
+    else if(action==='stepRange')response='stepRange';
     else if(action==='check')response='check';
     else if(action==='hint')showHint=!showHint;
     else if(action==='worked')showWork=!showWork;
     else if(action==='reset'){resetItem();}
     else if(action==='retry'){draft='';feedback='';showWork=false;showHint=false;}
     else response='fallback';
-    const stageNav=compactMQ.matches&&(action==='next'||action==='prev'||action==='drawScene'||action==='continue');
-    // A "Show question" overlay left open must not cover the newly drawn step.
-    if(stageNav)promptOpen=false;
+    const stageNav=(compactMQ.matches||(stackedMQ.matches&&$('tutor-stage-prompt')))&&(action==='next'||action==='prev'||action==='explain'||action==='drawScene'||action==='continue');
+    // Begin each step with the question still visible, without the previous highlight.
+    if(stageNav)promptEmphasized=false;
     render();
     // On compact stages, stepping returns the reading panes to the top so the new explanation is not left off screen.
-    if(stageNav)resetReading();
+    if(stageNav||action==='practice'||action==='askMode'||(action==='prev'&&!step))resetReading();
+    if(['next','prev','continue','askMode'].includes(action))revealStep();
     if(action==='continue'&&playing)schedule(solution());
   }
-  function intent(text){const s=text.trim().toLowerCase();
-    if(/유사|비슷|연습|similar|practice|同类|类似|练习/.test(s))return 'practice';
-    if(/검산|확인|점검|check|verify|检查|检验/.test(s))return 'check';
-    if(/다음|단계|next|step|下一步|步骤/.test(s))return 'next';
-    if(/처음|시작|힌트|어디서|어디부터|모르겠|start|hint|begin|提示|开始|入手/.test(s))return 'start';
-    // Match question words against this item's own steps. No model or network fallback.
+  function questionTerms(text) {
+    return text.normalize('NFKC').toLowerCase()
+      .replace(/서로\s*만나는\s*점|만나는\s*점/g, '교점')
+      .replace(/\bintersections\b/g, 'intersection')
+      .replace(/相交点/g, '交点');
+  }
+  function intent(text) {
+    const s=questionTerms(text.trim());
+    const explicit=s.match(/(?:\bstep\s*(-?\d+(?:\.\d+)?)\b|\b(\d+)(?:st|nd|rd|th)?\s+step\b|단계\s*(-?\d+(?:\.\d+)?)|第\s*(-?\d+(?:\.\d+)?)\s*步|步骤\s*(-?\d+(?:\.\d+)?)|(-?\d+(?:\.\d+)?)\s*(?:번째\s*)?단계)/u);
     const v=solution();
-    if(!v)return 'fallback';
+    if(explicit){
+      if(!v)return 'fallback';
+      const number=Number(explicit.slice(1).find(Boolean));
+      if(!Number.isInteger(number)||number<1||number>v.steps.length)return 'stepRange';
+      matchedLine=number-1;
+      return 'explain';
+    }
+    if(/^(?:이전\s*단계|previous step(?: please)?|上一步)[?？!., ]*$/u.test(s))return 'prev';
+    if(/^(?:다음\s*단계|next step(?: please)?|下一步)[?？!., ]*$/u.test(s))return 'next';
+    if(/유사(?:한)?\s*문제|비슷한\s*문제|연습\s*문제|\b(?:similar (?:problem|question|exercise|one)|practice (?:problem|question|exercise))\b|(?:同类|类似|练习)(?:的)?题/.test(s) ||
+      /^(?:유사|비슷|연습|similar|practice|同类|类似|练习)[?？!., ]*$/u.test(s))return 'practice';
+    if(/^(?:검산|확인|점검|check|verify|检查|检验)[?？!., ]*$/u.test(s))return 'check';
+    if(/^(?:힌트(?:\s*주세요)?|hint(?: please)?|提示|start|begin|처음부터)[?？!., ]*$/u.test(s) ||
+      /어디서\s*시작|어디부터|모르겠|\b(?:how|where) (?:do|should|can) i (?:start|begin)\b|\b(?:give me|have) a hint\b|怎么开始|如何入手|给我(?:一个)?提示/u.test(s))return 'start';
+    if(!v || /^(?:question\s*\d+|\d+\s*번\s*(?:문제|문항)|第\s*\d+\s*题)[?？!., ]*$/u.test(s))return 'fallback';
+    // Reuse the authored explanation. Match whole numbers, not digits inside a different score or value.
     const normalized=s.replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
-    const words=(normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])
+    const words=[...new Set((normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])
       .flatMap(word=>/^[\u3400-\u9fff]{3,}$/.test(word)?Array.from({length:word.length-1},(_,i)=>word.slice(i,i+2)):[word])
-      .filter(word=>!['why','how','the','what','this','that','does','can','you','are','explain','왜','어떻게','설명','이유','풀이','나요','为什么','什么'].includes(word));
-    const scores=v.steps.map(line=>words.reduce((sum,w)=>sum+(line.toLowerCase().includes(w)?1:0),0));
+      .filter(word=>!['why','how','the','what','this','that','does','can','you','are','explain','왜','어떻게','설명','이유','풀이','나요','为什么','什么'].includes(word)))];
+    const scores=v.steps.map(function (line) {
+      const indexed=questionTerms(line);
+      const numbers=new Set(indexed.match(/\d+(?:[./]\d+)?%?/g)||[]);
+      return words.reduce((sum,word)=>sum+((/^\d/.test(word)?numbers.has(word):indexed.includes(word))?1:0),0);
+    });
     const best=Math.max(...scores);
     if(best>0){matchedLine=scores.indexOf(best);return 'explain';}
     if(/^(풀이|설명|이유|왜|why|explain|解法|为什么)[?？! .]*$/.test(s))return 'next';
@@ -767,11 +1005,44 @@
     if(e.target.name==='answer')draft=e.target.value;
     if(e.target.name==='originalAnswer')originalDraft=e.target.value;
   });
-  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);if(a==='nextQ'){focusProblem();return;}
-    if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
+  function focusPracticeWork(){
+    const worked=board.querySelector('.tutor-practice-work');
+    worked?.focus({preventScroll:true});
+    if(worked&&compactMQ.matches){
+      // A long stem on a short phone may leave part of the worked drawing below the fold.
+      stageEl.querySelector('.tutor-practice-figure')?.scrollIntoView({block:'nearest'});
+      // Keep the sticky return controls above the first line of the explanation.
+      board.scrollTop+=worked.getBoundingClientRect().top-board.querySelector('.tutor-practice-bar').getBoundingClientRect().bottom-8;
+    }else worked?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;
+    if(a==='notebookAdd'){saveNotebookQuestion(b);return;}
+    act(a,b);if(a==='nextQ'){focusProblem();return;}
+    if(a==='worked'&&showWork&&bank[n]?.draw){focusPracticeWork();return;}
+    if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});return;}}
     const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus({preventScroll:true});});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
-    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;folds.ask=true;act(intent(text));if(tab==='practice'){(board.querySelector('[data-action="askMode"]')||board).focus();return;}}
+    if(e.target.hasAttribute('data-ask')){
+      const text=e.target.elements.question.value.trim();
+      if(!text)return;
+      folds.ask=true;
+      const action=intent(text);
+      act(action);
+      if(tab==='practice'){
+        (board.querySelector('[data-action="askMode"]')||board).focus({preventScroll:true});
+        return;
+      }
+      if(['explain','next','prev'].includes(action)){
+        const current=board.querySelector('.tutor-current-text[aria-current="step"]');
+        if(current){
+          current.tabIndex=-1;
+          current.focus({preventScroll:compactMQ.matches});
+          return;
+        }
+      }
+      board.querySelector('input[name="question"]')?.focus();
+      return;
+    }
     else if(e.target.hasAttribute('data-original-answer')){
       originalDraft=e.target.elements.originalAnswer.value;
       const value=originalDraft.normalize('NFKC').trim();
@@ -781,7 +1052,13 @@
       return;
     }
     else {draft=e.target.elements.answer.value;const value=draft.normalize('NFKC').trim();feedback=!value?'empty':window.GFIELDPaperReviewStudy.accepts(value,bank[n].answer)?'yes':'no';
-      if(feedback==='yes'){records[n]=true;save();showWork=true;}render();}
+      if(feedback==='yes'){
+        savePractice();showWork=true;
+        if(isDirect(n))notebookFor(pack.paper)?.markPractice(pack.paper,n,true);
+      }
+      render();
+      if(feedback==='yes'&&bank[n].draw){focusPracticeWork();return;}
+    }
     (board.querySelector('input:not(:disabled)')||board).focus();
   });
   $('report-review-items-list').addEventListener('click',e=>{const b=e.target.closest('[data-open-tutor]');if(b)open(Number(b.dataset.openTutor),true);});
@@ -799,6 +1076,13 @@
   $('tutor-language-group')?.addEventListener('click', event => {
     const b = event.target.closest('[data-tutor-lang]');
     if (b && b.dataset.tutorLang !== lang) { setLanguage(b.dataset.tutorLang); b.focus(); }
+  });
+  window.addEventListener('storage',event=>{
+    if(locked()||!pack?.paper||!practiceProgress.isPracticeChange(pack.paper,event))return;
+    records=restore(pack.paper);updateProgress();syncReportCompletion();
+    const rows=evidence();
+    for(const b of nav.querySelectorAll('.tutor-numbers button[data-number]'))updateQuestionButton(b,Number(b.dataset.number),rows);
+    if(dlg.open)syncPracticeCompletion();
   });
   trigger.addEventListener('click',()=>open());$('tutor-close').addEventListener('click',close);
   window.GFIELDPaperTutor=Object.freeze({sync});

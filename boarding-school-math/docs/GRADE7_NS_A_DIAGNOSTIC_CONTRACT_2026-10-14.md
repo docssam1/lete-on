@@ -64,6 +64,8 @@ The local report layer keeps the same boundary. The student projection omits lea
 
 The local scoring-readiness layer separates fourteen automatic items from four teacher-scored items. Before all four reviews are bound to the same attempt and immutable item IDs, student status exposes only counts and a pending state—never a partial score or analysis. A complete reviewed draft is rebuilt in blueprint order and must pass the diagnostic engine before analysis or report projection.
 
+A submitted blank uses `omitted: true` with zero points and no error type. The overall score still uses the full exam denominator. Focus and difficulty summaries count only answers with reviewed evidence. A focus with no observations has a null percentage and requests another observation. Written responses, including confirmed blanks, keep the same bound teacher-review requirement. Existing scored records can omit the new field.
+
 ## Gate matrix for SOL · 울트라 item authoring
 
 | Gate | Pass condition | Required evidence |

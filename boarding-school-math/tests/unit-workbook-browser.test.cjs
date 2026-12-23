@@ -18,6 +18,7 @@ const geometrySource=require("../learning/grade6-g-a-unit-workbook.js");
 const distributionSource=require("../learning/grade6-sp-b-unit-workbook.js");
 const grade7RatioSource=require("../learning/grade7-rp-a-unit-workbook.js");
 const grade7NumberSource=require("../learning/grade7-ns-a-unit-workbook.js");
+const contestFoundationSources=require("../learning/contest-foundations-workbooks.js");
 const root=path.resolve(__dirname,"..","..");
 let server,browser,baseUrl;
 function type(file){if(file.endsWith(".html"))return"text/html; charset=utf-8";if(file.endsWith(".css"))return"text/css; charset=utf-8";if(file.endsWith(".js"))return"text/javascript; charset=utf-8";return"application/octet-stream";}
@@ -413,7 +414,7 @@ test("Grade 7 proportionality completion unlocks only its own recheck",async fun
   await context.addInitScript(function(){localStorage.removeItem("gfield-unit-workbook:7.RP.A:v1");});
   await page.goto(`${baseUrl}?cluster=7.RP.A&mode=recheck&audience=student&locale=en&paper=A4`,{waitUntil:"networkidle"});assert.equal(new URL(page.url()).searchParams.get("mode"),"workbook");assert.equal(await page.locator('[data-mode="recheck"]').isDisabled(),true);
   for(const item of grade7RatioSource.pack.workbookItems){const card=page.locator(`[data-item-id="${item.id}"]`);await card.locator(`[data-answer-id="${grade7RatioSource.solveItem(item)}"]`).click();}
-  assert.equal(await page.locator("#progress-chip").innerText(),"36 / 36");assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook:7.RP.A:v1");}),"complete-v1");assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(),true);await page.locator('[data-mode="recheck"]').click();assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator('[data-item-id="g7rpa-r04"] .choice-label mfrac').count(),4);assert.equal(await page.locator('[data-item-id="g7rpa-r04"] .choice-label').evaluateAll(function(nodes){return nodes.filter(function(node){return /[−-]?\d+x\s*\/\s*\d+/.test(node.textContent);}).length;}),0);assert.equal(await page.locator(".teacher-key,.teacher-move").count(),0);assert.deepEqual(errors,[]);await context.close();
+  assert.equal(await page.locator("#progress-chip").innerText(),"36 / 36");await page.waitForFunction(key=>localStorage.getItem(key)==="complete-v1","gfield-unit-workbook:7.RP.A:v1");assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook:7.RP.A:v1");}),"complete-v1");assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(),true);await page.locator('[data-mode="recheck"]').click();assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator('[data-item-id="g7rpa-r04"] .choice-label mfrac').count(),4);assert.equal(await page.locator('[data-item-id="g7rpa-r04"] .choice-label').evaluateAll(function(nodes){return nodes.filter(function(node){return /[−-]?\d+x\s*\/\s*\d+/.test(node.textContent);}).length;}),0);assert.equal(await page.locator(".teacher-key,.teacher-move").count(),0);assert.deepEqual(errors,[]);await context.close();
 });
 
 test("Grade 7 proportionality Chinese teacher guide and mobile view keep the audience and layout boundary",async function(){
@@ -435,14 +436,24 @@ test("Grade 7 rational-number student book renders 36 answer-safe items with sta
   assert.equal(await page.locator(".g7nsa-property-model").count(),2);assert.match(await page.locator('[data-item-id="g7nsa-w22"] .problem-prompt').innerText(),/교환법칙.*결합법칙/);assert.match(await page.locator('[data-item-id="g7nsa-w26"] .problem-prompt').innerText(),/분배법칙/);assert.deepEqual(await page.locator('.g7nsa-property-model').evaluateAll(function(nodes){return nodes.map(function(node){return{fractions:node.querySelectorAll("mfrac").length,operators:Array.from(node.querySelectorAll("b")).map(function(operator){return operator.textContent.trim();}),blank:node.lastElementChild.textContent.trim()};});}),[{fractions:3,operators:["×","×","="],blank:"?"},{fractions:4,operators:["+","="],blank:"?"}]);
   assert.ok(await page.locator("main mfrac").count()>80);assert.equal(await page.locator(".problem-prompt,.choice-label,.problem-visual,.concept-card,.scope-notice,.reflection-box").evaluateAll(function(nodes){return(nodes.map(function(node){return node.innerText;}).join("\n").match(/[−-]?\d+\s*\/\s*[1-9]\d*/g)||[]).length;}),0);
   const first=page.locator('[data-item-id="g7nsa-w01"]'),correct=grade7NumberSource.solveItem(grade7NumberSource.pack.workbookItems[0]),wrong=correct==="A"?"B":"A";await first.locator(`[data-answer-id="${wrong}"]`).click();assert.equal(await first.locator(".choice-feedback.wrong").count(),1);await first.locator(`[data-answer-id="${correct}"]`).click();assert.equal(await first.locator(".choice-feedback.correct").count(),1);assert.equal(await page.locator("#progress-chip").innerText(),"1 / 36");
-  await page.emulateMedia({media:"print"});assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
+  await page.emulateMedia({media:"print"});
+  const styles = await first.locator(".choice-button").evaluateAll(function (buttons) {
+    return buttons.map(function (button) {
+      const style = getComputedStyle(button);
+      return [style.color, style.borderColor, style.backgroundColor, style.boxShadow];
+    });
+  });
+  assert.equal(styles.length, 4);
+  assert.equal(new Set(styles.map(JSON.stringify)).size, 1, "student printing hides previously selected answers");
+  assert.equal(await first.locator(".choice-feedback").isVisible(), false);
+  assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
 });
 
 test("Grade 7 rational-number completion key is isolated and unlocks only its eight-item recheck",async function(){
   const context=await browser.newContext({viewport:{width:1180,height:900}});const page=await context.newPage();const errors=errorsFor(page);await context.addInitScript(function(){localStorage.setItem("gfield-unit-workbook:7.RP.A:v1","complete-v1");localStorage.setItem("gfield-unit-workbook:6.NS.C:v1","complete-v1");});
   await page.goto(`${baseUrl}?cluster=7.NS.A&mode=recheck&audience=student&locale=en&paper=A4`,{waitUntil:"networkidle"});assert.equal(new URL(page.url()).searchParams.get("mode"),"workbook");assert.equal(await page.locator('[data-mode="recheck"]').isDisabled(),true);
   for(const item of grade7NumberSource.pack.workbookItems){const card=page.locator(`[data-item-id="${item.id}"]`);await card.locator(`[data-answer-id="${grade7NumberSource.solveItem(item)}"]`).click();}
-  assert.equal(await page.locator("#progress-chip").innerText(),"36 / 36");assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook:7.NS.A:v1");}),"complete-v1");assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(),true);await page.locator('[data-mode="recheck"]').click();assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator("#progress-chip").innerText(),"0 / 8");assert.equal(await page.locator(".teacher-key,.teacher-move").count(),0);assert.deepEqual(await page.locator(".practice-heading h2").allInnerTexts(),["New items · Eight-structure recheck","New items · Eight-structure recheck"]);assert.match(await page.locator("#concept-link").getAttribute("href"),/mode=workbook.*cluster=7\.NS\.A#unit-concepts$/);assert.deepEqual(errors,[]);await context.close();
+  assert.equal(await page.locator("#progress-chip").innerText(),"36 / 36");await page.waitForFunction(key=>localStorage.getItem(key)==="complete-v1","gfield-unit-workbook:7.NS.A:v1");assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook:7.NS.A:v1");}),"complete-v1");assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(),true);await page.locator('[data-mode="recheck"]').click();assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator("#progress-chip").innerText(),"0 / 8");assert.equal(await page.locator(".teacher-key,.teacher-move").count(),0);assert.deepEqual(await page.locator(".practice-heading h2").allInnerTexts(),["New items · Eight-structure recheck","New items · Eight-structure recheck"]);assert.match(await page.locator("#concept-link").getAttribute("href"),/mode=workbook.*cluster=7\.NS\.A#unit-concepts$/);assert.deepEqual(errors,[]);await context.close();
 });
 
 test("Grade 7 NS.A saves answer-free correct item IDs on-device and clears them on request",async function(){
@@ -450,11 +461,13 @@ test("Grade 7 NS.A saves answer-free correct item IDs on-device and clears them 
   await page.goto(`${baseUrl}?cluster=7.NS.A&mode=workbook&audience=student&locale=ko&paper=A4&standard=7.NS.A.2d`,{waitUntil:"networkidle"});
   const item=grade7NumberSource.pack.workbookItems.find(function(problem){return problem.standardIds.includes("7.NS.A.2d");});
   await page.locator(`[data-item-id="${item.id}"] [data-answer-id="${grade7NumberSource.solveItem(item)}"]`).click();
+  await page.waitForFunction(()=>Boolean(localStorage.getItem("gfield-unit-workbook-progress:7.NS.A:v1")));
   const saved=await page.evaluate(function(){return JSON.parse(localStorage.getItem("gfield-unit-workbook-progress:7.NS.A:v1"));});
   assert.deepEqual(Object.keys(saved).sort(),["correctByStandard","correctItemIds","packId","schemaVersion","totalByStandard"].sort(),"storage schema allows only item IDs and aggregate counts, never answer or response fields");assert.equal(saved.packId,"gfield-grade7-ns-a-unit-workbook-v1");
   assert.deepEqual(saved.correctItemIds,[item.id]);assert.equal(saved.correctByStandard["7.NS.A.2d"],1);assert.equal(saved.totalByStandard["7.NS.A.2d"],4);
   await page.reload({waitUntil:"networkidle"});assert.equal(await page.locator("#progress-chip").innerText(),"1 / 4");assert.match(await page.locator(`[data-item-id="${item.id}"] .choice-feedback`).innerText(),/이 기기에서 이전에 맞힌 문항/);assert.equal(await page.locator("#local-progress-note").isVisible(),true);assert.equal(await page.locator("#clear-local-progress").isVisible(),true);assert.deepEqual(await page.evaluate(function(){return[document.documentElement.scrollWidth,document.documentElement.clientWidth];}),[390,390]);
   page.once("dialog",function(dialog){dialog.accept();});await page.locator("#clear-local-progress").click();
+  await page.waitForFunction(()=>localStorage.getItem("gfield-unit-workbook-progress:7.NS.A:v1")===null);
   assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook-progress:7.NS.A:v1");}),null);assert.equal(await page.evaluate(function(){return localStorage.getItem("gfield-unit-workbook:7.NS.A:v1");}),null);assert.equal(await page.locator("#progress-chip").innerText(),"0 / 4");assert.deepEqual(errors,[]);await context.close();
 });
 
@@ -519,4 +532,272 @@ test("Grade 7 rational-number teacher recheck exposes guidance without student c
   const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=errorsFor(page);await page.goto(`${baseUrl}?cluster=7.NS.A&mode=recheck&audience=teacher&locale=zh-Hans&paper=Letter`,{waitUntil:"networkidle"});
   assert.equal(new URL(page.url()).searchParams.get("mode"),"recheck");assert.equal(await page.locator(".book-page").count(),5);assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator(".teacher-key").count(),8);assert.equal(await page.locator(".teacher-move").count(),8);assert.equal(await page.locator(".choice-button,.answer-input,.record-page,#unit-concepts").count(),0);assert.deepEqual(await page.locator(".practice-heading h2").allInnerTexts(),["新题 · 八种结构复测","新题 · 八种结构复测","新题 · 八种结构复测","新题 · 八种结构复测"]);assert.match(await page.locator("#concept-link").getAttribute("href"),/audience=teacher.*mode=workbook.*locale=zh-Hans.*paper=Letter.*cluster=7\.NS\.A#unit-concepts$/);
   await page.emulateMedia({media:"print"});assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
+});
+
+test("long Chinese contest questions keep both practice cards within the A4 columns", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.emulateMedia({ media: "print" });
+    for (const audience of ["student", "teacher"]) {
+      await page.goto(baseUrl + "?cluster=contest-solid-measurement&mode=workbook&locale=zh-Hans&paper=A4&audience=" + audience);
+      const problem = page.locator('[data-item-id="solid-measure-04"]');
+      await problem.waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      assert.ok(await problem.evaluate(card => {
+        const grid = card.parentElement.getBoundingClientRect();
+        const cards = [...card.parentElement.children].map(child => child.getBoundingClientRect());
+        return cards.length === 2 &&
+          Math.abs(cards[0].width - cards[1].width) <= 1 &&
+          cards.every(box => box.left >= grid.left - 1 && box.right <= grid.right + 1) &&
+          card.scrollWidth <= card.clientWidth + 1;
+      }), audience);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("vector concept explanations and teaching guidance fit the A4 page", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.emulateMedia({ media: "print" });
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      await page.goto(baseUrl + "?cluster=contest-vector-geometry&mode=workbook&audience=teacher&paper=A4&locale=" + locale);
+      const conceptPage = page.locator("#unit-concepts");
+      await conceptPage.locator(".teacher-observation").waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      assert.equal(await conceptPage.locator(".concept-card").count(), 2);
+      assert.ok(await conceptPage.evaluate(sheet => {
+        const contentEnd = sheet.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sheet).paddingBottom);
+        return [...sheet.children].every(child => child.getBoundingClientRect().bottom <= contentEnd + 1);
+      }), locale);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("a third contest concept prints on a new page with continuous numbering", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.goto(baseUrl + "?cluster=contest-extrema&mode=workbook&audience=teacher&locale=ko&paper=A4");
+    await page.locator("#unit-concepts-2").waitFor();
+    assert.deepEqual(await page.locator("#unit-concepts .concept-number").allTextContents(), ["1", "2"]);
+    assert.deepEqual(await page.locator("#unit-concepts-2 .concept-number").allTextContents(), ["3"]);
+    assert.equal(await page.locator("#unit-concepts-2 .teacher-observation").count(), 1);
+    assert.equal(await page.locator(".book-problem").count(), 8);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".concept-page").evaluateAll(pages =>
+      pages.filter(sheet => sheet.scrollHeight > sheet.clientHeight + 1).length), 0);
+    await page.goto(baseUrl + "?cluster=contest-place-value&mode=workbook&audience=student&locale=en&paper=A4#unit-concepts-2");
+    const fraction = page.locator("#unit-concepts-2 mfrac").filter({ hasText: "100a+10b+c" });
+    assert.deepEqual(await fraction.locator(":scope > *").allTextContents(), ["100a+10b+c", "999"]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("four original Grade 6 mini-workbooks store completion locally and hide worked answers from student print", async function () {
+  const context = await browser.newContext({ viewport: { width: 794, height: 1123 } });
+  const page = await context.newPage();
+  const errors = errorsFor(page);
+  const clusters = ["contest-alternating-row-numbering", "contest-decimal-rounding-boundaries", "contest-exposed-cube-faces", "contest-balance-weight-differences"];
+  try {
+    for (const cluster of clusters) {
+      const source = contestFoundationSources[cluster];
+      await page.emulateMedia({ media: "screen" });
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=student&paper=A4&locale=ko");
+      await page.waitForFunction(() => document.getElementById("print-book")?.dataset.ready === "true");
+      assert.equal(await page.locator(".concept-card").count(), 1, cluster);
+      assert.equal(await page.locator(".book-problem").count(), 2, cluster);
+      assert.equal(await page.locator(".student-worked-solution").count(), 2, cluster);
+      assert.equal(await page.locator(".teacher-key,.teacher-move").count(), 0, cluster);
+      for (const item of source.pack.workbookItems) {
+        const card = page.locator('[data-item-id="' + item.id + '"]');
+        await card.locator(".answer-input").fill(source.formatResult(item));
+        await card.locator(".check-button").click();
+        assert.equal(await card.locator(".choice-feedback.correct").count(), 1, item.id);
+      }
+      assert.equal(await page.locator("#progress-chip").textContent(), "2 / 2", cluster);
+      assert.equal(await page.evaluate(key => localStorage.getItem(key), source.pack.completionKey), "complete-v1", cluster);
+      assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(), true, cluster);
+      await page.locator('[data-mode="recheck"]').click();
+      assert.equal(await page.locator(".book-problem").count(), 1, cluster);
+
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=student&paper=A4&locale=en");
+      await page.waitForFunction(() => document.getElementById("print-book")?.dataset.ready === "true");
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await page.locator(".student-worked-solution").evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).display !== "none").length), 0, cluster);
+      assert.deepEqual(await page.locator(".book-page").evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).length), 0, cluster);
+
+      await page.emulateMedia({ media: "screen" });
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=teacher&paper=A4&locale=zh-Hans");
+      await page.locator(".teacher-key").first().waitFor();
+      assert.equal(await page.locator(".teacher-key").count(), 2, cluster);
+      assert.equal(await page.locator(".answer-input,.student-worked-solution").count(), 0, cluster);
+      await page.emulateMedia({ media: "print" });
+      assert.deepEqual(await page.locator(".book-page").evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).length), 0, cluster + " teacher");
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("opening a workbook requests only its own lesson assets", async function () {
+  const page = await browser.newPage();
+  const lessonFiles = [];
+  page.on("request", request => {
+    if (request.resourceType() !== "script") return;
+    const file = new URL(request.url()).pathname;
+    if (file.includes("/learning/") || file.includes("/geometry/")) lessonFiles.push(path.posix.basename(file));
+  });
+  const routes = [
+    ["", ["grade6-sp-a-unit-workbook.js"]],
+    ["?cluster=6.NS.C", ["grade6-ns-c-clinic-pack.js", "grade6-ns-c-unit-workbook.js", "render.js"]],
+    ["?cluster=7.NS.A&audience=student&mockQuestion=ns-a-m01", ["grade7-mock-review-practice.js", "grade7-ns-a-unit-workbook.js", "render.js"]],
+    ["?cluster=7.NS.A&audience=teacher&mockQuestion=ns-a-m01", ["grade7-ns-a-unit-workbook.js", "render.js"]],
+    ["?cluster=contest-primary-unit-squares", ["contest-foundations-workbooks.js"]]
+  ];
+  try {
+    for (const [query, expected] of routes) {
+      lessonFiles.length = 0;
+      await page.goto(baseUrl + query);
+      await page.locator('.book-problem').first().waitFor();
+      assert.deepEqual(lessonFiles.slice().sort(), expected, query);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("a failed workbook request can be retried without changing its study link", async function () {
+  const page = await browser.newPage();
+  try {
+    const query = "?cluster=contest-primary-unit-squares&locale=zh-Hans&study=1&studyGrade=4&paper=A4#unit-concept-1";
+    let attempts = 0;
+    await page.route("**/contest-foundations-workbooks.js*", async route => {
+      attempts += 1;
+      if (attempts === 1) await route.fulfill({ status: 503 });
+      else await route.continue();
+    });
+    await page.goto(baseUrl + query);
+    const retry = page.locator("#book-content").getByRole("button");
+    await retry.waitFor();
+    assert.equal(await page.locator(".book-page").count(), 0);
+    assert.equal(await page.locator("#print-book").isEnabled(), false);
+    assert.equal(attempts, 1);
+    assert.equal(page.url(), baseUrl + query);
+    await retry.click();
+    await page.locator(".book-cover h1").filter({ hasText: "数单位正方形求面积" }).waitFor();
+    const expected = new URL(baseUrl + query);
+    const restored = new URL(page.url());
+    for (const [key, value] of expected.searchParams) assert.equal(restored.searchParams.get(key), value);
+    assert.equal(restored.hash, expected.hash);
+    assert.equal(attempts, 2);
+    assert.equal(await page.locator("#study-return-link").count(), 1);
+    await page.waitForFunction(() => document.getElementById("print-book").dataset.ready === "true");
+  } finally {
+    await page.close();
+  }
+});
+
+test("Grade 7 geometry prints complete cross-sections, angle diagrams and inline fractions", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.goto(`${baseUrl}?cluster=7.G.A&locale=ko&audience=student&paper=A4`);
+    const pyramid = page.locator('[data-item-id="g7ga-08"] .problem-visual svg');
+    await pyramid.waitFor();
+    assert.equal(await pyramid.locator("line").count(), 8);
+
+    await page.goto(`${baseUrl}?cluster=7.G.B&locale=en&audience=teacher&paper=A4`);
+    const linearPair = page.locator('[data-item-id="g7gb-06"] .problem-visual svg');
+    await linearPair.waitFor();
+    assert.equal(await linearPair.locator("path[data-angle]").count(), 2);
+    assert.equal(await linearPair.locator("line").evaluateAll(rays => rays.every(ray => {
+      const { x, y, width, height } = ray.ownerSVGElement.viewBox.baseVal;
+      return ["x1", "x2"].every(key => +ray.getAttribute(key) > x && +ray.getAttribute(key) < x + width)
+        && ["y1", "y2"].every(key => +ray.getAttribute(key) > y && +ray.getAttribute(key) < y + height);
+    })), true);
+    assert.equal(await page.locator('[data-item-id="g7gb-09"] .teacher-key math mfrac').count(), 1);
+    assert.doesNotMatch(await page.locator(".book-problem").allInnerTexts().then(values => values.join(" ")), /<\/?(?:math|mfrac|mn|mi)\b/);
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const clipped = await page.locator(".book-page").evaluateAll(sheets => sheets.filter(sheet =>
+      sheet.scrollHeight > sheet.clientHeight + 2 || sheet.scrollWidth > sheet.clientWidth + 2
+    ).map(sheet => sheet.dataset.pageNumber));
+    assert.deepEqual(clipped, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Grade 7 statistics preserves matched plot scales and answer-free printed tables", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    await page.goto(`${baseUrl}?cluster=7.SP.B&locale=en&audience=student&paper=A4`);
+    const paired = page.locator('[data-item-id="g7spb-03"] .problem-visual svg');
+    await paired.waitFor();
+    const steps = await paired.locator("circle").evaluateAll(nodes =>
+      nodes.map(node => ({ x: node.cx.baseVal.value, y: node.cy.baseVal.value }))
+    );
+    assert.equal(steps.length, 8);
+    assert.equal(steps[3].x, steps[4].x, "value 5 lines up across the two plots");
+    assert.equal(steps[1].x, steps[2].x, "repeated value 3 retains its position");
+    assert.notEqual(steps[1].y, steps[2].y, "repeated value 3 stacks above its first dot");
+    assert.equal(await paired.locator("desc").textContent(), "Group A: 1, 3, 3, 5. Group B: 5, 7, 7, 9.");
+
+    await page.goto(`${baseUrl}?cluster=7.SP.A&locale=en&audience=student&paper=A4`);
+    const sample = page.locator('[data-item-id="g7spa-07"] .problem-visual table');
+    await sample.waitFor();
+    assert.deepEqual(await sample.locator("tbody td").allTextContents(), ["11", "13", "15"]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.setViewportSize({ width: 794, height: 1123 });
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const clipped = await page.locator(".book-page").evaluateAll(sheets => sheets.filter(sheet =>
+      sheet.scrollHeight > sheet.clientHeight + 2 || sheet.scrollWidth > sheet.clientWidth + 2
+    ).map(sheet => sheet.dataset.pageNumber));
+    assert.deepEqual(clipped, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Grade 7 probability simulation and pair questions count each pair as one trial", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    const errors = errorsFor(page);
+    await page.goto(baseUrl + "?cluster=7.SP.C.models&locale=en&standard=7.SP.C.8c");
+    const simulation = page.locator(".probability-simulation");
+    await simulation.waitFor();
+    const key = "gfield-unit-workbook-progress:7.SP.C.models:v1";
+    await page.evaluate(() => {
+      const digits = [0.02, 0.92, 0.52, 0.72];
+      let index = 0;
+      Math.random = () => digits[index++ % digits.length];
+    });
+    await simulation.getByRole("button", { name: "Run 20 trials" }).click();
+    assert.deepEqual(await simulation.locator(".simulation-summary strong").allTextContents(), ["20", "10"]);
+    assert.equal(await simulation.locator(".simulation-pairs .is-success").count(), 10);
+    assert.equal(await simulation.locator(".simulation-pairs .is-failure").count(), 10);
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
+    await page.locator("#locale-select").selectOption("zh-Hans");
+    assert.deepEqual(await simulation.locator(".simulation-summary strong").allTextContents(), ["20", "10"]);
+    await simulation.getByRole("button", { name: "重新开始" }).click();
+    assert.equal(await simulation.locator(".simulation-pairs li").count(), 0);
+    assert.equal(await page.locator(".book-problem").count(), 2);
+    const question = page.locator('[data-item-id="g7spcm-08"]');
+    await question.locator('[data-answer-id="D"]').click();
+    assert.equal(await question.locator(".choice-feedback.wrong").count(), 1);
+    await question.locator('[data-answer-id="B"]').click();
+    assert.equal(await question.locator(".choice-feedback.correct").count(), 1);
+    await page.waitForFunction(k => Boolean(localStorage.getItem(k)), key);
+    assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).correctByStandard["7.SP.C.8c"], key), 1);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await simulation.isVisible(), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
 });

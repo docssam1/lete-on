@@ -173,7 +173,7 @@ function originalAnswer(source) {
     return finite(division(chosen.dividend, decimal(f.newDivisor), source.suffix === "example-3" ? 2 : 1).remainder);
   }
   if (source.suffix === "mission-1") {
-    const values = f.pairs.map(([a, b], i) => ({ label: ["ㄱ", "ㄴ", "ㄷ", "ㄹ"][i], remainder: division(decimal(a), decimal(b), 1).remainder }));
+    const values = f.pairs.map(([a, b], i) => ({ label: ["㉠", "㉡", "㉢", "㉣"][i], remainder: division(decimal(a), decimal(b), 1).remainder }));
     values.sort((a, b) => compare(a.remainder, b.remainder) > 0n ? -1 : 1);
     return values.map(value => value.label).join(", ");
   }
@@ -203,7 +203,7 @@ function sourceSelfChecks() {
   assert.equal(originals.length, 12);
   assert.equal(sources.length, 11);
   for (const source of originals) {
-    assert.equal(originalAnswer(source), source.answer, idFor(source));
+    assert.equal(originalAnswer(source).replace(/㉠/g, "ㄱ").replace(/㉡/g, "ㄴ").replace(/㉢/g, "ㄷ").replace(/㉣/g, "ㄹ"), source.answer, idFor(source));
     counts.sourceFactChecks += 1;
   }
   equal(round(decimal("2.545"), 2), decimal("2.55"));
@@ -297,6 +297,9 @@ function directDivision(text, place) {
   return { dividend, divisor };
 }
 function tableRows(markup, phase) {
+  // 6-2 심화 원본 대조(2026-12-16): Mission 1의 문제 표는 원본처럼 2×2 배열(div 격자)이다.
+  const grid = phase === "problem" && markup.match(/<div class="source62-e4-problem-grid"[^>]*data-phase="problem"[^>]*>([\s\S]*)<\/div>\s*$/);
+  if (grid) return [...grid[1].matchAll(/<div><span>([^<]*)<\/span> ([\s\S]*?)<\/div>/g)].map(row => [plain(row[1]), plain(row[2])]);
   const tables = [...markup.matchAll(/<table\b[^>]*data-phase="([^"]+)"[^>]*>([\s\S]*?)<\/table>/g)];
   assert.equal(tables.length, 1);
   assert.equal(tables[0][1], phase);
@@ -459,7 +462,7 @@ function solve(source, item, level) {
     assert.equal(expressions.length, 4);
     const pairs = [], results = [];
     for (const [i, [label, expression]] of expressions.entries()) {
-      assert.equal(label, ["ㄱ", "ㄴ", "ㄷ", "ㄹ"][i]);
+      assert.equal(label, ["㉠", "㉡", "㉢", "㉣"][i]);
       const [, term, divisor, shown] = match(expression, `^(\\([^()]*\\)|\\d+(?:\\.\\d+)?)÷${N}${level === 0 ? `=${N} … □` : ""}$`);
       if (level === 2 && i === 0) assert.match(term, /^\(\d+(?:\.\d+)?\+\d+(?:\.\d+)?\)$/);
       else assert.match(term, /^\d+(?:\.\d+)?$/);
@@ -631,7 +634,8 @@ function verify(source, item, level, pool) {
   assert.doesNotMatch(plain(item.solution), /√|제곱근|순열|조합/);
   if (level === 1 && pool === 0) {
     assert.deepEqual(computed.facts, source.facts, "Exact independently read original conditions, not producer pools");
-    assert.equal(computed.answer, source.answer);
+    // 화면 기호는 원본의 ㉠㉡㉢㉣, 공개 기록(원본 기록 문구)은 ㄱㄴㄷㄹ 표기이므로 비교 전에 맞춘다.
+    assert.equal(computed.answer.replace(/㉠/g, "ㄱ").replace(/㉡/g, "ㄴ").replace(/㉢/g, "ㄷ").replace(/㉣/g, "ㄹ"), source.answer);
   }
   return computed;
 }

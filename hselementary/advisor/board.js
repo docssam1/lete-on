@@ -47,6 +47,41 @@
     return node;
   }
   function escRE(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  /* 풀이 한 단계에서 「문제 위에 손으로 적을 것」을 고른다: 판서 자료의 식 줄 → 문장 속 식 → 문장 끝의 결과 값 */
+  const UNIT = '(?:\\s?(?:cm²|m²|cm³|m³|cm|mm|km|mL|kg|m|g|L|%|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일|군데|칸|마리|그루|송이|권|자루|대|그룹|묶음|줄|바퀴))?';
+  /* 분수(3/4, 2 1/3, {㉠}/5)는 한 덩어리로 본다. 잘라 읽으면 틀린 식이 적힌다 */
+  const PART = '(?:\\{[^{}\\n]{1,40}\\}|[\\d□]+)';
+  const FRAC = '\\(*(?:\\d+\\s)?' + PART + '\\/' + PART + '\\)*';
+  /* 「2억 5000만」의 억·만·조도 한 수다. 잘라 읽으면 「5=10」 같은 틀린 식이 된다 */
+  const NUM = '[\\d㉠-㉿□(][\\d,.°㉠-㉿□()]*(?:(?:조(?!각)|억|만(?!큼|\\s?(?:맞|식|곱)))\\)*(?:\\s?\\(*[\\d,]+[조억만]\\)*)*(?:\\s?[\\d,]+(?![\\d,]|\\s?[개명원장번]))?)?';
+  const TERM = '(?:' + FRAC + '|' + NUM + ')' + UNIT;
+  const EXPR = new RegExp('(?:' + TERM + '\\s*(?:[+−×÷=<>]|-(?=\\s*[\\d(㉠-㉿□])|…)\\s*)+' + TERM, 'gu');
+  const TAIL = new RegExp('([\\d㉠-㉿□{][\\d,.\\s°\\/{}]*' + UNIT + ')\\s*(?:입니다|이다|이 됩니다|가 됩니다|이에요|예요)?[.]?$', 'u');
+  function workLines(t) {
+    const parts = String(t).split('\n');
+    if (parts[0].trim().startsWith('※')) return [];   // 답지 기준 표시는 문제 위에 적지 않는다
+    if (parts.length > 1) return parts.slice(1).map(x => x.trim()).filter(Boolean);
+    const text = parts[0].replace(/\s+/gu, ' ').trim();
+    /* 괄호 안에 우리말이 있으면 식이 「27×」처럼 잘린다. 잘린 식은 버리고 아래의 메모로 적는다 */
+    const whole = x => x && !/[=+\-−×÷]$/u.test(x) && x.split('(').length === x.split(')').length;
+    /* 앞뒤에 연산 기호나 붙은 글자가 남는 것은 잘린 식이므로 적지 않는다 */
+    const OPS = '[+−×÷=<>\\/∗•⊤⊥↑↓▷◁∘⊚♥♡★☆△▲▽▼◎○●◇◆⊙∨∧※*◉◈♣♠■▣◐⊗⊕-]';
+    const before = new RegExp(`(?:${OPS}\\s*|[조억만천{}²³.,\\d]|\\d\\s?(?:시간|km|kg|cm|분|m|L|일|원|억|만|조)\\s*|\\d[과와]\\s*|[\\d조억만]의\\s*|[\\d)]\\s*:\\s*|[A-Za-z]\\(?|[×÷+−=]\\s*[가-힣]+\\s*)$`, 'u');
+    const after = new RegExp(`^(?:\\s*${OPS}|(?:조|억|천|²|³)|\\s?\\d|…|\\s*나머지|[과와]\\s?\\d|\\s*:\\s*[\\d(])`, 'u');
+    const cut = m => before.test(text.slice(0, m.index)) || after.test(text.slice(m.index + m[0].length));
+    const found = text.match(EXPR) || [];
+    const runs = [...text.matchAll(EXPR)].filter(m => !cut(m)).map(m => m[0]).map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim()).filter(whole);
+    if (runs.length) return runs.slice(0, 3);
+    const tail = !found.length && text.match(TAIL);   // 잘린 식이 있던 문장은 끝 수만 떼어 적지 않는다
+    /* 값만 떼어 「→ 4명」으로 적으면 무엇의 값인지 알 수 없다. 식이 없으면 수가 든 마지막 마디를
+       그대로 메모처럼 적는다(이음말과 맺는 서술어만 뺀다). 앞을 잘라 「…」로 시작하게 하지 않는다. */
+    const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x) || (tail && /[㉠-㉿□]/u.test(x))).pop();
+    if (!clause) return [];
+    const memo = clause.replace(/^(?:따라서|그러므로|그래서|즉)[,\s]+/u, '').replace(/[.]$/u, '')
+      .replace(/(?:(?:이|가) 됩니다|입니다|이다|이에요|예요)$/u, '')
+      .replace(/\s*[^\s\d]*니다$/u, '').trim();   // 수가 든 마지막 말은 남긴다
+    return memo ? [memo] : [];
+  }
 
   const Board = {
     _host: null, _state: null, _resize: null,
@@ -56,14 +91,14 @@
       if (this._host) this._host.replaceChildren();
       clearPromptMarks();
     },
-    show({ steps = [], answer = '', onFinish = function () {} } = {}) {
+    show({ steps = [], answer = '', onFinish = function () {}, spec = null } = {}) {
       this.reset();
       this._host = document.getElementById('boardSurface');
       if (!this._host) return;
-      this._state = { steps: Array.isArray(steps) ? steps.map(String) : [], answer: String(answer), onFinish, index: -1, done: false };
+      this._state = { steps: Array.isArray(steps) ? steps.map(x => (x && typeof x === 'object') ? { ...x, t: String(x.t) } : { t: String(x) }) : [], answer: String(answer), onFinish, spec, index: -1, done: false };
       const shell = html('div', 'ad-board', this._host);
       const paper = html('div', 'ad-board-paper', shell);
-      const svg = el('svg', { class: 'ad-board-ink', role: 'img', 'aria-label': '손글씨 풀이 판서', viewBox: '0 0 700 220' }, paper);
+      const svg = html('div', 'ad-board-ink', paper); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '손글씨 풀이 판서');
       const caption = html('p', 'ad-board-caption', paper, '풀이 시작을 누르면 한 단계씩 써 내려갑니다.');
       const nav = html('div', 'ad-board-nav', shell);
       const prev = html('button', 'ad-board-button ad-board-prev', nav, '← 이전');
@@ -73,7 +108,7 @@
       prev.addEventListener('click', () => this._move(-1));
       next.addEventListener('click', () => this._move(1));
       this._state.ui = { shell, paper, svg, caption, prev, next, counter };
-      this._resize = () => { if (this._state && this._state.index >= 0) this._draw(); this._markQuestion(); };
+      this._resize = () => { if (this._state && this._state.index >= 0) { this._fresh = false; this._draw(); this._fresh = true; } };
       window.addEventListener('resize', this._resize, { passive: true });
       this._move(1);
     },
@@ -89,50 +124,120 @@
     _draw() {
       const s = this._state, u = s.ui, index = s.index;
       if (index < 0) return;
+      const fresh = this._fresh !== false;
       const isAnswer = index === s.steps.length;
       const relationAnswer = s.answer.match(/^\(1\)\s*[><=],\s*\(2\)\s*[><=],\s*\(3\)\s*[><=],\s*\(4\)\s*[><=]$/u);
       const answerText = relationAnswer ? `답: ${s.answer.replace(/\(\d\)\s*/gu, '').replace(/,\s*/gu, ' ')}` : `답: ${s.answer}`;
-      const text = isAnswer ? (s.answer ? answerText : '풀이를 마쳤어요.') : s.steps[index];
+      const cur = isAnswer ? null : s.steps[index];
       u.svg.replaceChildren();
       this._markQuestion();
-      document.getElementById('answerWrap').hidden = !isAnswer;
-      const width = Math.max(170, u.svg.clientWidth);
-      const g = el('g', { transform: 'translate(4 8)' }, u.svg);
-      let x = 0, y = 0, delay = 0;
-      const fontSize = 25;
-      const advance = ch => /[.,: ]/.test(ch) ? 8 : glyphs[ch] ? 15 : 23;
-      for (const word of text.match(/=?\d+(?:[.,]\d+)*(?:[×÷+−]\d+)*|[^\d\s=]+|=|\s/g) || []) {
-        const length = [...word].reduce((sum,c) => sum + advance(c),0);
-        if (x && length <= width-12 && x+length > width-12) { x=0; y+=34; }
-        for (const ch of word) {
-        if (ch === '\n') { x=0; y+=34; continue; }
-        if (x+advance(ch)>width-12) { x=0; y+=34; }
-        if (!x && ch === ' ') continue;
-        const paths = glyphs[ch];
-        if (paths) {
-          paths.forEach((d, i) => {
-            const p = el('path', { d, transform: `translate(${x} ${y}) scale(14 20)`, fill: 'none', stroke: isAnswer ? RUST : (/[=+−×÷]/.test(ch) ? GREEN : INK), 'stroke-width': '.103', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1', class: 'ad-pen-stroke' }, g);
-            p.style.animationDelay = `${delay + i * 100}ms`;
-          });
-          delay += 90;
-          x += advance(ch);
+      document.getElementById('answerWrap').hidden = !isAnswer || Boolean(s.spec && s.spec.answerInPrompt);
+      let delay = 0;
+      /* 레벨업 판서와 같은 글씨: 설명 문장은 고딕, 식과 정답은 손글씨(나눔 펜) */
+      /* 글자 하나씩 쓰되 분수(3/4)는 문제은행처럼 쌓은 분수로, 제곱 단위는 위첨자로 쓴다 */
+      const notation = window.HSE_MATH_NOTATION;
+      const putChars = (parent, text, animate, step) => {
+        [...text].forEach(ch => {
+          const c = html('span', animate && fresh ? 'ad-ch' : 'ad-ch is-static', parent, ch);
+          if (animate && fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : step; }
+        });
+      };
+      const putTokens = (parent, tokens, animate, step) => tokens.forEach(token => {
+        if (token.type === 'text') putChars(parent, token.value, animate, step);
+        else if (token.type === 'fraction') {
+          const frac = html('span', 'math-fraction', parent);
+          putTokens(html('span', '', frac), token.numerator, animate, step);
+          putTokens(html('span', '', frac), token.denominator, animate, step);
+        } else if (token.type === 'mixed') {
+          const mixed = html('span', 'math-mixed-number', parent);
+          putChars(html('span', '', mixed), String(token.whole), animate, step);
+          putTokens(mixed, [token.fraction], animate, step);
         } else {
-          const t = el('text', { x, y: y + 19, class: 'ad-hand-text', 'font-size': fontSize, fill: isAnswer ? RUST : INK }, g);
-          t.textContent = ch;
-          t.style.animationDelay = `${delay}ms`;
-          delay += ch.trim() ? 38 : 0;
-          x += advance(ch);
+          const unit = html('span', 'math-unit', parent);
+          putChars(unit, token.base, animate, step);
+          putChars(html('sup', '', unit), token.power, animate, step);
+        }
+      });
+      const putText = (parent, text, animate, step) => putTokens(parent, notation ? notation.tokenize(text) : [{ type: 'text', value: text }], animate, step);
+      /* 레벨업 학습 도우미 방식(원장 2026-12-07): 손글씨는 문제 위(아래 여백)에 적어 가고, 오른쪽에는 번호 붙은 설명이 차곡차곡 쌓인다 */
+      const upto = isAnswer ? s.steps.length : index + 1;
+      s.steps.slice(0, upto).forEach((st, k) => {
+        const item = html('div', 'ad-item' + (!isAnswer && k === index ? ' is-now' : ''), u.svg);
+        html('b', 'ad-item-no', item, `${k + 1}.`);
+        putText(html('p', '', item), st.t.split('\n').join(' · '), false, 0);
+      });
+      if (isAnswer) putText(html('div', 'ad-item-answer', u.svg), s.answer ? answerText : '풀이를 마쳤어요.', false, 0);
+      const scroller = document.querySelector('.question-scroll');
+      let current = null;
+      if (scroller) {
+        const work = html('div', 'ad-work ad-hand'); work.setAttribute('aria-hidden', 'true');
+        const promptEl = document.getElementById('questionPrompt'); promptEl.after(work);
+        s.steps.slice(0, upto).forEach((st, k) => {
+          const lines = Array.isArray(st.work) ? st.work.map(String).map(x => x.trim()).filter(Boolean) : workLines(st.t); if (!lines.length) return;
+          const now = !isAnswer && k === index;
+          const block = html('div', 'ad-work-block' + (now ? ' is-now' : ''), work);
+          html('i', 'ad-work-no', block, String(k + 1));
+          const body = html('div', 'ad-work-body', block);
+          lines.forEach(line => putText(html('div', 'ad-work-line', body), line, now, 34));
+          if (now || (isAnswer && s.spec && s.spec.answerInPrompt && !s.answer)) current = block;
+        });
+        if (isAnswer && s.answer) {
+          const block = html('div', 'ad-work-block is-answer is-now', work);
+          putText(html('span', 'ad-work-circle', block), answerText, true, 60);
+          current = block;
+        }
+        if (current) {
+          const drawingSteps = s.steps.some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length)));
+          const hasDrawing = s.spec && (s.spec.keepDrawingVisible || drawingSteps || (s.spec.answerStep?.ops && s.spec.answerStep.ops.length));
+          if (isAnswer && hasDrawing) {
+            const targets = [...document.querySelectorAll('#questionPrompt svg[data-board-target]')];
+            const box = scroller.getBoundingClientRect();
+            const fallbackTarget = !targets.length && s.spec.keepDrawingVisible ? document.querySelector('#questionPrompt svg') : null;
+            const top = targets.length ? Math.min(...targets.map(target => target.getBoundingClientRect().top))
+              : fallbackTarget ? fallbackTarget.getBoundingClientRect().top : NaN;
+            if (Number.isFinite(top)) scroller.scrollTop = Math.max(0, scroller.scrollTop + top - box.top - 4);
+            else {
+              const rect = current.getBoundingClientRect();
+              if (rect.bottom > box.bottom) scroller.scrollTop += rect.bottom - box.bottom + 8;
+            }
+          }
+          else {
+            const box = scroller.getBoundingClientRect(), r = current.getBoundingClientRect();
+            if (r.bottom > box.bottom) scroller.scrollTop += r.bottom - box.bottom + 8;
+            if (s.spec && s.spec.alignWorkBlocks) {
+              const start = scroller.getBoundingClientRect().top + 6;
+              const partial = [...work.querySelectorAll('.ad-work-block')].find(block => {
+                const rect = block.getBoundingClientRect();
+                return rect.top < start && rect.bottom > start;
+              });
+              if (partial) scroller.scrollTop += partial.getBoundingClientRect().bottom - start + 6;
+            }
+          }
+          if (!isAnswer && current === work.firstElementChild) this._arrow(scroller, current);
         }
       }
-      }
-      u.svg.setAttribute('viewBox', '0 0 '+width+' '+(y+60));
-      u.svg.style.height = (y+60)+'px';
-      u.svg.setAttribute('aria-label', text);
+      u.svg.setAttribute('aria-label', isAnswer ? answerText : cur.t.replace(/\n/g, ' '));
       u.caption.textContent = isAnswer ? '마지막 단계 · 정답' : `풀이 ${index + 1}단계`;
       u.counter.textContent = `${index + 1} / ${s.steps.length + 1}`;
       u.prev.disabled = index <= 0;
       u.next.textContent = isAnswer ? '처음부터 다시 ↻' : (index === s.steps.length - 1 ? '정답 확인 →' : '다음 단계 →');
       u.shell.classList.toggle('is-answer', isAnswer);
+      u.paper.scrollTop = u.paper.scrollHeight;   // 새로 쓴 설명이 늘 보이게
+    },
+    /* 문제에서 밑줄 친 곳 → 방금 적은 손글씨로 가는 화살표(가까울 때만) */
+    _arrow(scroller, block) {
+      const marks = [...scroller.querySelectorAll('.ad-question-marks .ad-mark-underline, .ad-question-marks .ad-ul')];
+      if (!marks.length) return;
+      const base = scroller.getBoundingClientRect(), to = block.getBoundingClientRect();
+      const x1 = to.left - base.left + 40, y1 = to.top - base.top + scroller.scrollTop - 2;
+      let best = null;
+      marks.forEach(m => { const r = m.getBoundingClientRect(); if (!r.width) return; const x = r.left + r.width / 2 - base.left, y = r.bottom - base.top + scroller.scrollTop + 3; const d = y1 - y; if (d > 14 && d < 150 && (!best || d < best.d)) best = { x, y, d }; });
+      if (!best) return;
+      const svg = el('svg', { class: 'ad-question-marks ad-arrow-layer', 'aria-hidden': 'true', width: scroller.scrollWidth, height: scroller.scrollHeight }, scroller);
+      const mx = (best.x + x1) / 2 - 22, my = (best.y + y1) / 2;
+      el('path', { class: 'ad-arrow', pathLength: 1, d: `M${best.x} ${best.y} Q${mx} ${my} ${x1} ${y1}` }, svg);
+      const ang = Math.atan2(y1 - my, x1 - mx), head = k => `${x1 - 9 * Math.cos(ang + k)} ${y1 - 9 * Math.sin(ang + k)}`;
+      el('path', { class: 'ad-arrow-head', d: `M${head(.5)} L${x1} ${y1} L${head(-.5)}` }, svg);
     },
     _drawHint() {
       const s = this._state, u = s.ui;
@@ -145,7 +250,28 @@
       clearPromptMarks();
       const prompt = document.getElementById('questionPrompt'), s = this._state;
       if (!prompt || !s) return;
-      const refs = s.steps[s.index] || s.answer;
+      const cur = s.index >= s.steps.length ? (s.spec && s.spec.answerStep) : s.steps[s.index];
+      const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
+      const upto = s.index >= s.steps.length ? steps.length : s.index + 1;
+      const hasMarks = steps.slice(0, upto).some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length) || (step.cells && step.cells.length)));
+      if (cur && hasMarks && root.FigureMarks) {
+        const fresh = this._fresh !== false;
+        root.FigureMarks.paintFigure(prompt, steps, s.index, null, s.index >= s.steps.length);
+        const overlay = el('svg', { class: 'ad-question-marks', 'aria-hidden': 'true' }, prompt);
+        overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
+        overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
+        root.FigureMarks.highlight(prompt, overlay, (cur.hl || []).concat(s.index === 0 && s.spec && s.spec.ask ? [s.spec.ask] : []), fresh);
+        /* 글로 적힌 보기의 ○·×는 한 번 그으면 다음 단계에도 남는다 */
+        root.FigureMarks.markOptions(prompt, overlay, steps.slice(0, s.index + 1).flatMap((x, k) => (x.opts || []).map(([key, kind]) => [key, kind, fresh && k === s.index])));
+        /* 문제의 표 빈칸에 쓴 수(cells: [[빈칸 차례, 값]])도 다음 단계까지 남는다 */
+        root.FigureMarks.writeCells(prompt, overlay, steps.slice(0, upto).flatMap((x, k) => ((x && x.cells) || []).map(([n, v]) => [n, v, fresh && k === s.index])));
+        if (!overlay.childElementCount) overlay.remove();
+        const noteEl = document.getElementById('promptNoteStep');
+        if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }
+        return;
+      }
+      const noteEl0 = document.getElementById('promptNoteStep'); if (noteEl0) noteEl0.parentElement.hidden = true;
+      const refs = (typeof cur === 'object' && cur ? cur.t : cur) || s.answer;
       const tokens = [...new Set(refs.match(/(?<![0-9.])\d+(?:\.\d+)?/gu) || [])]
         .filter(v => /\d/.test(v)).sort((a, b) => b.length - a.length);
       if (!tokens.length) return;
@@ -163,6 +289,8 @@
         for (const node of nodes) {
           re.lastIndex = 0; let m;
           while ((m = re.exec(node.nodeValue)) && marked < 3) {
+            /* (1)·(2) 같은 작은 문제 번호는 수가 아니므로 표시하지 않는다 */
+            if (token.length === 1 && node.nodeValue[m.index - 1] === '(' && node.nodeValue[m.index + 1] === ')') continue;
             const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + token.length);
             [...range.getClientRects()].forEach(rect => {
               const x = rect.left - base.left, y = rect.bottom - base.top - 3;
@@ -175,12 +303,15 @@
           if (marked >= 3) break;
         }
       });
+      if (!overlay.childElementCount) overlay.remove();
     }
   };
 
   function clearPromptMarks() {
     const prompt = document.getElementById('questionPrompt');
-    if (prompt) prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove());
+    document.querySelectorAll('.ad-work, .ad-arrow-layer').forEach(n => n.remove());
+    if (prompt) { prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove()); if (root.FigureMarks) root.FigureMarks.clearLayer(prompt); }
+    const noteStep = document.getElementById('promptNoteStep'); if (noteStep) { noteStep.textContent = ''; noteStep.parentElement.hidden = true; }
   }
   root.AdvisorBoard = Board;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { Board._host = document.getElementById('boardSurface'); });

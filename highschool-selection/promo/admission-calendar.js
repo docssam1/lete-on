@@ -53,13 +53,23 @@
           live.push(...dates.eventDates(notice).map(date => ({date, url: notice.url, grades, publishedAt: notice.publishedAt})));
         }
         const revised = new Set(live.map(event => event.url));
-        const records = new Map(fixed.filter(event => !revised.has(event.url) ||
+        const fixedByDate = new Map(fixed.filter(event => !revised.has(event.url) ||
           live.some(current => current.url === event.url && current.date === event.date)).map(event => [event.date, event]));
+        const records = new Map(fixedByDate);
         for (const event of live) {
           // Only deduplicate individual dates. Keep verified grade and class labels on overlapping posts.
           const previous = records.get(event.date);
-          records.set(event.date, previous ? {...event, ...previous, publishedAt: event.publishedAt}
-            : event);
+          const reviewedGrades = fixedByDate.get(event.date)?.grades;
+          const grades = reviewedGrades?.length ? reviewedGrades :
+            sortedGrades([...(previous?.grades || []), ...(event.grades || [])]);
+          records.set(event.date, previous ? {
+            ...event,
+            ...previous,
+            // Curated rows sometimes use [] as “not specified”. Do not let that
+            // placeholder erase or prevent combining grades from official notices.
+            grades,
+            publishedAt: event.publishedAt || previous.publishedAt
+          } : {...event, grades});
         }
         return {
           id, academy: program.code, label: row.label || knownCourses.get(id), type: row.type || '',

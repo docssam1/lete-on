@@ -16,9 +16,9 @@ const sourceLedger = JSON.parse(fs.readFileSync(path.join(__dirname, "source-inv
 const readinessItem = readiness.items.find(item => item.sourceItemId === sourceItemId);
 const sourceLedgerItem = sourceLedger.items.find(item => item.sourceItemId === sourceItemId);
 const expectedAnswers = new Map([
-  ["24:7:7:8:4:3:9:4", "가=3/5, 나=9/5, 다=9/20"],
-  ["15:4:2:5:5:4:23:4", "가=5/2, 나=15/4, 다=2"],
-  ["14:3:3:7:3:2:3:1", "가=9/8, 나=9/4, 다=3/4"]
+  ["24:7:7:8:4:3:9:4", "㉮=3/5, ㉯=9/5, ㉰=9/20"],
+  ["15:4:2:5:5:4:23:4", "㉮=5/2, ㉯=15/4, ㉰=2"],
+  ["14:3:3:7:3:2:3:1", "㉮=9/8, ㉯=9/4, ㉰=3/4"]
 ]);
 const difficultyNames = { "-1": "guided", "0": "source", "1": "independent-reasoning" };
 const failures = [];
@@ -78,7 +78,7 @@ function independentSolution(values) {
   check(equal(multiply(a, multiplier), divide(b, divisor)), "구한 값이 첫째 식을 만족하지 않습니다.");
   check(equal(divide(a, c), ratio), "구한 값이 둘째 식을 만족하지 않습니다.");
   check(equal(add(b, c), sum), "구한 값이 셋째 식을 만족하지 않습니다.");
-  return `가=${text(a)}, 나=${text(b)}, 다=${text(c)}`;
+  return `㉮=${text(a)}, ㉯=${text(b)}, ㉰=${text(c)}`;
 }
 
 check(Boolean(type) && type.generatorKey === generatorKey && !type.reviewLocked, "예제 1-4 공개 원장이 전용 생성기에 연결되지 않았습니다.");

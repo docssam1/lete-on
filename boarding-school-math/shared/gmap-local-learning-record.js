@@ -22,6 +22,14 @@
   const GFIELD_MOCK_RESULT_RULES = Object.freeze({
     "gfield-grade7-ns-a-mock-v1": Object.freeze({ formVersion: "2026-11-03-v1", title: "7.NS.A 유리수 연산", clusterId: "7.NS.A", prefix: "ns-a-m", standards: ["7.NS.A.1", "7.NS.A.2", "7.NS.A.3"], itemsPerStandard: [5, 5, 4] }),
     "gfield-grade7-rp-a-mock-v1": Object.freeze({ formVersion: "2026-11-04-v1", title: "7.RP.A 비와 비례 관계", clusterId: "7.RP.A", prefix: "rp-a-m", standards: ["7.RP.A.1", "7.RP.A.2", "7.RP.A.3"], itemsPerStandard: [4, 5, 5] }),
+    "gfield-grade7-sp-c-mock-v1": Object.freeze({ formVersion: "2026-12-13-v2", title: "7.SP.C 확률과 결과의 목록", clusterId: "7.SP.C", prefix: "sp-c-m", standards: ["7.SP.C.7a", "7.SP.C.8a", "7.SP.C.8b"], itemsPerStandard: [4, 2, 2], itemStandards: ["7.SP.C.7a", "7.SP.C.7a", "7.SP.C.7a", "7.SP.C.7a", "7.SP.C.8a", "7.SP.C.8b", "7.SP.C.8b", "7.SP.C.8a"] }),
+    "gfield-grade7-sp-a-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "표본과 모집단 모의고사", clusterId: "7.SP.A", prefix: "sp-a-m", standards: ["7.SP.A.1", "7.SP.A.2"], itemsPerStandard: [4, 4], itemStandards: ["7.SP.A.1", "7.SP.A.1", "7.SP.A.1", "7.SP.A.1", "7.SP.A.2", "7.SP.A.2", "7.SP.A.2", "7.SP.A.2"] }),
+    "gfield-grade7-sp-b-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "두 집단의 분포 비교 모의고사", clusterId: "7.SP.B", prefix: "sp-b-m", standards: ["7.SP.B.3", "7.SP.B.4"], itemsPerStandard: [4, 4], itemStandards: ["7.SP.B.3", "7.SP.B.3", "7.SP.B.3", "7.SP.B.3", "7.SP.B.4", "7.SP.B.4", "7.SP.B.4", "7.SP.B.4"] }),
+    "gfield-grade7-sp-c-models-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "확률 모형과 모의실험 모의고사", clusterId: "7.SP.C.models", prefix: "sp-cm-m", standards: ["7.SP.C.5", "7.SP.C.6", "7.SP.C.7b", "7.SP.C.8c"], itemsPerStandard: [2, 2, 2, 2], itemStandards: ["7.SP.C.5", "7.SP.C.5", "7.SP.C.6", "7.SP.C.6", "7.SP.C.7b", "7.SP.C.7b", "7.SP.C.8c", "7.SP.C.8c"] }),
+    "gfield-grade7-ee-a-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "식과 상황 표현 모의고사", clusterId: "7.EE.A", prefix: "ee-a-m", standards: ["7.EE.A.1", "7.EE.A.2"], itemsPerStandard: [5, 3], itemStandards: ["7.EE.A.1", "7.EE.A.1", "7.EE.A.1", "7.EE.A.1", "7.EE.A.2", "7.EE.A.2", "7.EE.A.2", "7.EE.A.1"] }),
+    "gfield-grade7-ee-b-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "방정식과 부등식 모의고사", clusterId: "7.EE.B", prefix: "ee-b-m", standards: ["7.EE.B.3", "7.EE.B.4a", "7.EE.B.4b"], itemsPerStandard: [3, 2, 3], itemStandards: ["7.EE.B.3", "7.EE.B.3", "7.EE.B.3", "7.EE.B.4a", "7.EE.B.4a", "7.EE.B.4b", "7.EE.B.4b", "7.EE.B.4b"] }),
+    "gfield-grade7-g-a-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "축척·삼각형·단면 모의고사", clusterId: "7.G.A", prefix: "g-a-m", standards: ["7.G.A.1", "7.G.A.2", "7.G.A.3"], itemsPerStandard: [3, 3, 2], itemStandards: ["7.G.A.1", "7.G.A.1", "7.G.A.1", "7.G.A.2", "7.G.A.2", "7.G.A.2", "7.G.A.3", "7.G.A.3"] }),
+    "gfield-grade7-g-b-mock-v1": Object.freeze({ formVersion: "2026-12-13-v1", title: "원·각·넓이와 부피 모의고사", clusterId: "7.G.B", prefix: "g-b-m", standards: ["7.G.B.4", "7.G.B.5", "7.G.B.6"], itemsPerStandard: [2, 3, 3], itemStandards: ["7.G.B.4", "7.G.B.4", "7.G.B.5", "7.G.B.5", "7.G.B.5", "7.G.B.6", "7.G.B.6", "7.G.B.6"] }),
     "gfield-grade7-amc8-style-mock-v1": Object.freeze({ formVersion: "2026-11-04-v1", title: "지필드 AMC 8 스타일 모의고사 · 1회", clusterId: "AMC8", prefix: "amc8-g7-m", standards: ["수 감각·비율", "대수·규칙", "기하·좌표", "경우의 수·확률", "정수·자료 해석"], itemsPerStandard: [5, 5, 5, 5, 5] }),
     "gfield-grade7-amc8-style-mock-v2": Object.freeze({ formVersion: "2026-11-04-v2", title: "지필드 AMC 8 스타일 모의고사 · 2회", clusterId: "AMC8", prefix: "amc8-g7-v2-m", gradeRange: Object.freeze({ min: 6, max: 8 }), standards: ["수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석"], itemsPerStandard: [5, 5, 5, 5, 5], itemStandards: ["수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석", "수 감각·비율", "대수·규칙", "기하·공간", "경우의 수·확률", "정수·자료 해석"] }),
     "gfield-amc10-concept-mock-v1": Object.freeze({
@@ -237,12 +245,13 @@
     };
   }
   function sanitizedCompetitionEvidence(value) {
-    if (!object(value) || !["gfield-competition-evidence-v1", "gfield-competition-evidence-v2", "gfield-competition-evidence-v3", "gfield-competition-evidence-v4", "gfield-competition-evidence-v5", "gfield-competition-evidence-v6"].includes(value.schemaVersion) || value.programId !== "sasmo" || value.verifiedRealPaper !== true || value.officialAwardPrediction !== false || !object(value.score)) return null;
+    if (!object(value) || !["gfield-competition-evidence-v1", "gfield-competition-evidence-v2", "gfield-competition-evidence-v3", "gfield-competition-evidence-v4", "gfield-competition-evidence-v5", "gfield-competition-evidence-v6", "gfield-competition-evidence-v7"].includes(value.schemaVersion) || value.programId !== "sasmo" || value.verifiedRealPaper !== true || value.officialAwardPrediction !== false || !object(value.score)) return null;
     const versionTwo = value.schemaVersion === "gfield-competition-evidence-v2";
     const versionThree = value.schemaVersion === "gfield-competition-evidence-v3";
     const versionFour = value.schemaVersion === "gfield-competition-evidence-v4";
     const versionFive = value.schemaVersion === "gfield-competition-evidence-v5";
     const versionSix = value.schemaVersion === "gfield-competition-evidence-v6";
+    const versionSeven = value.schemaVersion === "gfield-competition-evidence-v7";
     const versionedDiagnostics = versionTwo || versionThree || versionFour || versionFive || versionSix;
     if (typeof value.formId !== "string" || !/^sasmo-[0-9]{4}-g(?:[2-9]|10)-[a-z0-9-]{3,64}$/.test(value.formId) || !Number.isInteger(value.year) || typeof value.levelId !== "string") return null;
     const identity = /^sasmo-([0-9]{4})-g([2-9]|10)-/.exec(value.formId);
@@ -268,6 +277,8 @@
     if (axes.some(function (axis) { return axis.itemCount < 0 || axis.correct < 0 || axis.incorrect < 0 || axis.blank < 0 || axis.correct + axis.incorrect + axis.blank !== axis.itemCount || axis.percentage < 0 || axis.percentage > 100; })) return null;
     if (axes.length === 6 && ["correct", "incorrect", "blank"].some(function (field) { return axes.reduce(function (total, axis) { return total + axis[field]; }, 0) !== value.score[field]; })) return null;
     const taxonomyPending2019 = value.formId === "sasmo-2019-g6-baseline-a";
+    const taxonomyPending = taxonomyPending2019 || ["sasmo-2020-g6-local-a", "sasmo-2023-g6-local-a"].includes(value.formId);
+    if (versionSeven && value.formId !== "sasmo-2020-g6-local-a" && value.formId !== "sasmo-2023-g6-local-a") return null;
     const diagnosticAxes = versionedDiagnostics ? sanitizeAxes(value.diagnosticAxes) : [];
     if (versionedDiagnostics) {
       if (value.formId !== "sasmo-2019-g6-baseline-a" || value.sourceFingerprintSha256 !== REVIEWED_2019_G6_SOURCE_SHA256) return null;
@@ -303,7 +314,7 @@
       if (diagnosticAxes.some(function (axis, index) { return axes[index].itemCount - axis.itemCount !== (expectedAxisExclusions[axis.axisId] || 0); })) return null;
     }
     function expectedReviewEntry(questionNumber, outcome) {
-      const diagnosticEligibility = [9, 15, 21].includes(questionNumber) ? "review-required" : questionNumber === 19 ? "score-only" : "eligible";
+      const diagnosticEligibility = !versionSix ? "eligible" : [9, 15, 21].includes(questionNumber) ? "review-required" : questionNumber === 19 ? "score-only" : "eligible";
       return {
         questionNumber,
         sectionId: questionNumber <= 15 ? "A" : "B",
@@ -314,7 +325,7 @@
       };
     }
     let reviewQueue = [];
-    if (versionSix) {
+    if (versionSix || versionSeven) {
       if (!Array.isArray(value.reviewQueue) || value.reviewQueue.length > 25) return null;
       const allowedKeys = ["diagnosticEligibility", "outcome", "pointsEarned", "questionNumber", "reviewCommentCode", "sectionId"];
       reviewQueue = value.reviewQueue.map(function (entry, index) {
@@ -329,12 +340,16 @@
       const blank = reviewQueue.filter(function (entry) { return entry.outcome === "blank"; }).length;
       if (value.score.incorrect !== incorrect || value.score.blank !== blank || value.score.correct !== 25 - reviewQueue.length) return null;
       const queued = new Map(reviewQueue.map(function (entry) { return [entry.questionNumber, entry]; }));
-      const expectedRawScore = REVIEWED_2019_G6_AXIS_BY_QUESTION.reduce(function (total, axisId, index) {
-        const questionNumber = index + 1;
-        const entry = queued.get(questionNumber);
-        return total + (entry ? entry.pointsEarned : questionNumber <= 15 ? 2 : 4);
-      }, 0);
+      const expectedRawScore = reviewQueue.reduce(function (score, entry) {
+        return score + entry.pointsEarned - (entry.sectionId === "A" ? 2 : 4);
+      }, 70);
       if (expectedRawScore !== value.score.rawScore) return null;
+      if (versionSeven && (
+        !Array.isArray(value.diagnosticExcludedQuestionNumbers) || value.diagnosticExcludedQuestionNumbers.length !== 0 ||
+        !Array.isArray(value.scoreOnlyQuestionNumbers) || value.scoreOnlyQuestionNumbers.length !== 0 ||
+        !Array.isArray(value.reviewRequiredQuestionNumbers) || value.reviewRequiredQuestionNumbers.length !== 0 ||
+        value.score.percentOfMax !== Math.round(1000 * expectedRawScore / 70) / 10
+      )) return null;
       function expectedAxisRows(excludedNumbers) {
         const excluded = new Set(excludedNumbers);
         const rows = Object.keys(AXIS_PRIORITIES).map(function (axisId) { return { axisId, itemCount: 0, correct: 0, incorrect: 0, blank: 0 }; });
@@ -353,9 +368,11 @@
           });
         });
       }
-      const expectedAxes = expectedAxisRows([]);
-      const expectedDiagnosticAxes = expectedAxisRows([9, 15, 19, 21]);
-      if (JSON.stringify(axes) !== JSON.stringify(expectedAxes) || JSON.stringify(diagnosticAxes) !== JSON.stringify(expectedDiagnosticAxes)) return null;
+      if (versionSix) {
+        const expectedAxes = expectedAxisRows([]);
+        const expectedDiagnosticAxes = expectedAxisRows([9, 15, 19, 21]);
+        if (JSON.stringify(axes) !== JSON.stringify(expectedAxes) || JSON.stringify(diagnosticAxes) !== JSON.stringify(expectedDiagnosticAxes)) return null;
+      }
     } else if (Object.prototype.hasOwnProperty.call(value, "reviewQueue")) return null;
     const prediction = object(value.prediction) ? {
       state: typeof value.prediction.state === "string" ? value.prediction.state.slice(0, 60) : "collect-another-real-paper",
@@ -389,15 +406,89 @@
       diagnosticExcludedQuestionNumbers: versionFive || versionSix ? [9, 15, 19, 21] : versionFour ? [9, 15, 19] : versionThree ? [15, 19] : versionTwo ? [19] : [],
       scoreOnlyQuestionNumbers: versionedDiagnostics ? [19] : [],
       reviewRequiredQuestionNumbers: versionFive || versionSix ? [9, 15, 21] : versionFour ? [9, 15] : versionThree ? [15] : [],
-      ...(versionSix ? { reviewQueue } : {}),
-      diagnosticState: taxonomyPending2019 && !(versionFive || versionSix) ? "legacy-diagnostic-superseded" : taxonomyPending2019 ? "taxonomy-review-pending" : "legacy",
-      strengths: taxonomyPending2019 ? [] : Array.isArray(value.strengths) ? value.strengths.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],
-      weaknesses: taxonomyPending2019 ? [] : Array.isArray(value.weaknesses) ? value.weaknesses.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],
-      priorityAxis: taxonomyPending2019 ? null : AXIS_PRIORITIES[value.priorityAxis] && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === value.priorityAxis && axis.evidenceState === "sufficient"; })) ? value.priorityAxis : null,
+      ...(versionSix || versionSeven ? { reviewQueue } : {}),
+      diagnosticState: taxonomyPending2019 && !(versionFive || versionSix) ? "legacy-diagnostic-superseded" : taxonomyPending ? "taxonomy-review-pending" : "legacy",
+      strengths: taxonomyPending ? [] : Array.isArray(value.strengths) ? value.strengths.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],
+      weaknesses: taxonomyPending ? [] : Array.isArray(value.weaknesses) ? value.weaknesses.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],
+      priorityAxis: taxonomyPending ? null : AXIS_PRIORITIES[value.priorityAxis] && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === value.priorityAxis && axis.evidenceState === "sufficient"; })) ? value.priorityAxis : null,
       readinessBand: typeof value.readinessBand === "string" ? value.readinessBand.slice(0, 40) : null,
       prediction: prediction,
       recordedAt: typeof value.recordedAt === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value.recordedAt) ? value.recordedAt : new Date().toISOString()
     };
+  }
+  function sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet) {
+    const questions = value.reviewQuestions;
+    const paper = value.paper;
+    if (!kangarooPaper || !object(paper) || !object(questions)
+      || JSON.stringify(Object.keys(questions).sort()) !== JSON.stringify(["blank", "wrong"])
+      || summary.unmarked !== 0 || !Number.isInteger(paper.points) || paper.max !== scoreMax
+      || (paper.edition != null && !["us", "cyprus", "mawhiba"].includes(paper.edition))) return null;
+    if (summary.wrong + summary.blank === 0) return null;
+    const voided = cyprus2019Cadet ? new Set([6]) : new Set();
+    if ((summary.voided ?? 0) !== voided.size) return null;
+    function validNumbers(numbers) {
+      return Array.isArray(numbers) && numbers.length <= summary.itemCount
+        && Array.from(numbers).every(function (number, index) {
+          return Number.isInteger(number) && number >= 1 && number <= summary.itemCount
+            && !voided.has(number) && (!index || number > numbers[index - 1]);
+        });
+    }
+    if (!validNumbers(questions.wrong) || !validNumbers(questions.blank)
+      || questions.wrong.length !== summary.wrong || questions.blank.length !== summary.blank) return null;
+    const missed = new Set(questions.wrong.concat(questions.blank));
+    if (missed.size !== questions.wrong.length + questions.blank.length
+      || summary.correct !== summary.itemCount - voided.size - missed.size) return null;
+    const bandSize = summary.itemCount / 3;
+    let points = 0;
+    let max = 0;
+    for (let number = 1; number <= summary.itemCount; number += 1) {
+      if (voided.has(number)) continue;
+      const weight = 3 + Math.floor((number - 1) / bandSize);
+      max += weight;
+      if (!missed.has(number)) points += weight;
+    }
+    if (paper.max !== max || paper.points !== points) return null;
+    return { wrong: questions.wrong.slice(), blank: questions.blank.slice() };
+  }
+  function sanitizedAuthoredReviewQuestions(value, summary, programId) {
+    const questions = value.reviewQuestions;
+    const paper = value.paper;
+    const counts = { amc8: 25, amc10: 25, amc12: 25, aime: 15 };
+    const count = counts[programId];
+    if (!count || !object(paper) || !object(questions)
+      || JSON.stringify(Object.keys(questions).sort()) !== JSON.stringify(["blank", "wrong"])
+      || summary.unmarked !== 0 || summary.itemCount !== count || typeof paper.points !== "number"
+      || !Number.isFinite(paper.points) || !Number.isInteger(paper.points * 2)
+      || !Number.isInteger(paper.max) || !Number.isInteger(summary.voided ?? 0)
+      || !Number.isInteger(paper.year) || paper.year < 1950 || paper.year > 2100) return null;
+    const validForm = programId === "amc8" ? paper.form === ""
+      : programId === "aime" ? ["I", "II"].includes(paper.form)
+        : ["A", "B", "C", "D"].includes(paper.form);
+    const voided = programId === "amc12" && paper.year === 2025 && paper.form === "A" ? 1 : 0;
+    const expectedMax = programId === "amc8" ? 25 : programId === "aime" ? 15 : 150;
+    if (!validForm || paper.max !== expectedMax || (summary.voided ?? 0) !== voided
+      || paper.points < 0 || paper.points > expectedMax) return null;
+    function validNumbers(numbers) {
+      if (!Array.isArray(numbers) || numbers.length > count) return false;
+      for (let i = 0; i < numbers.length; i += 1) {
+        if (!Object.prototype.hasOwnProperty.call(numbers, i) || !Number.isInteger(numbers[i])
+          || numbers[i] < 1 || numbers[i] > count || numbers[i] === 25 && voided
+          || i > 0 && numbers[i] <= numbers[i - 1]) return false;
+      }
+      return true;
+    }
+    if (!validNumbers(questions.wrong) || !validNumbers(questions.blank)
+      || !questions.wrong.length && !questions.blank.length
+      || questions.wrong.length !== summary.wrong || questions.blank.length !== summary.blank
+      || summary.correct !== count - voided - summary.wrong - summary.blank
+      || summary.correct + summary.wrong + summary.blank + voided !== count) return null;
+    const missed = new Set(questions.wrong.concat(questions.blank));
+    if (missed.size !== questions.wrong.length + questions.blank.length) return null;
+    const expectedPoints = programId === "amc8" ? summary.correct
+      : programId === "aime" ? summary.correct
+        : summary.correct * 6 + summary.blank * 1.5 + voided * 6;
+    if (paper.points !== expectedPoints) return null;
+    return { wrong: questions.wrong.slice(), blank: questions.blank.slice() };
   }
   function sanitizedCompetitionDiagnostic(value) {
     if (!object(value) || value.schemaVersion !== "gfield-competition-diagnostic-v1" || !["amc8", "amc10", "amc12", "aime", "kangaroo", "sasmo"].includes(value.programId) || !Number.isInteger(value.grade) || value.grade < 3 || value.grade > 12 || (value.programId === "amc8" && (value.grade < 6 || value.grade > 8)) || (value.programId === "amc10" && (value.grade < 7 || value.grade > 10)) || (value.programId === "amc12" && value.grade < 8) || (value.programId === "aime" && value.grade < 8) || !object(value.summary) || !Array.isArray(value.domains) || !Array.isArray(value.reasons)) return null;
@@ -405,7 +496,10 @@
     if (value.officialPercentile != null && (value.programId !== "kangaroo" || !Number.isFinite(value.officialPercentile) || value.officialPercentile < 0 || value.officialPercentile > 100)) return null;
     if (!["itemCount", "correct", "wrong", "blank", "unmarked", "attempted", "domainClassified", "reasonClassified"].every(function (key) { return Number.isInteger(summary[key]) && summary[key] >= 0; })) return null;
     const voided = summary.voided ?? 0;
-    if (voided !== 0 && (voided !== 1 || value.programId !== "amc12" || value.paper?.year !== 2025 || value.paper.form !== "A")) return null;
+    const cyprus2019Cadet = value.programId === "kangaroo" && value.paper?.edition === "cyprus"
+      && value.paper.year === 2019 && value.paper.form === "7-8" && [7, 8].includes(value.grade);
+    const allowedVoided = cyprus2019Cadet || (value.programId === "amc12" && value.paper?.year === 2025 && value.paper.form === "A");
+    if ((voided !== 0 && (voided !== 1 || !allowedVoided)) || (cyprus2019Cadet && (voided !== 1 || summary.itemCount !== 30))) return null;
     if (summary.itemCount < 1 || summary.itemCount > 30 || summary.correct + summary.wrong + summary.blank + summary.unmarked + voided !== summary.itemCount || summary.attempted !== summary.correct + summary.wrong || summary.domainClassified > summary.itemCount || summary.reasonClassified > summary.wrong) return null;
     const legacyAmc8Domains = value.programId === "amc8" && value.domains.length === 4;
     const domains = value.domains.slice(0, 6).map(function (domain) {
@@ -414,6 +508,17 @@
       const name = domain.id === "number" && value.programId === "amc8" && !legacyAmc8Domains ? "수·비례·추정" : COMPETITION_DOMAIN_LABELS[domain.id];
       return { id: domain.id, name: name, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank, rate: rate, evidence: domain.attempted >= 3 ? "3문제 이상" : domain.attempted ? "3문제 미만 · 비교 보류" : "미측정" };
     }).filter(Boolean);
+    const kangarooBand = value.grade - (value.grade % 2 === 0 ? 1 : 0);
+    const kangarooPaper = value.programId === "kangaroo" && summary.itemCount === (value.grade <= 4 ? 24 : 30) &&
+      value.paper?.form === `${kangarooBand}-${kangarooBand + 1}`;
+    const scoreMax = kangarooPaper ? (cyprus2019Cadet ? 117 : summary.itemCount * 4)
+      : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150;
+    const reviewQuestions = value.programId === "kangaroo"
+      ? sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet)
+      : sanitizedAuthoredReviewQuestions(value, summary, value.programId);
+    const correct = summary.correct;
+    const low = 3 * Math.min(9, correct) + 4 * Math.min(10, Math.max(0, correct - 9)) + 5 * Math.max(0, correct - 19);
+    const high = 5 * Math.min(10, correct) + 4 * Math.min(10, Math.max(0, correct - 10)) + 3 * Math.max(0, correct - 20);
     const reasons = value.reasons.slice(0, 5).map(function (reason) {
       return object(reason) && COMPETITION_REASON_IDS.has(reason.id) && Number.isInteger(reason.count) && reason.count > 0 && reason.count <= summary.wrong ? { id: reason.id, count: reason.count } : null;
     }).filter(Boolean);
@@ -432,13 +537,14 @@
       programTitle: String(value.programTitle || value.programId.toUpperCase()).slice(0, 40),
       grade: value.grade,
       paperLabel: typeof value.paperLabel === "string" ? value.paperLabel.trim().slice(0, 80) : "",
-      ...(object(value.paper) && ["amc8", "amc10", "amc12", "aime"].includes(value.programId)
+      ...(object(value.paper) && (kangarooPaper || ["amc8", "amc10", "amc12", "aime"].includes(value.programId))
         && Number.isInteger(value.paper.year) && value.paper.year >= 1950 && value.paper.year <= 2100
-        && typeof value.paper.form === "string" && /^(?:|A|B|C|D|I|II)$/.test(value.paper.form)
+        && typeof value.paper.form === "string" && (kangarooPaper || (value.programId === "amc8" ? value.paper.form === "" : value.programId === "aime" ? ["I", "II"].includes(value.paper.form) : /^[ABCD]$/.test(value.paper.form)))
         ? { paper: { year: value.paper.year, form: value.paper.form,
+          ...(kangarooPaper && ["mawhiba", "cyprus"].includes(value.paper.edition) ? { edition: value.paper.edition } : {}),
           ...(summary.unmarked === 0 && Number.isFinite(value.paper.points) && value.paper.points >= 0
-            && value.paper.max === (value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150)
-            && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * 2)
+            && value.paper.max === scoreMax && (!cyprus2019Cadet || (value.paper.points >= low && value.paper.points <= high))
+            && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * (kangarooPaper ? 1 : 2))
             ? { points: value.paper.points, max: value.paper.max } : {}) } } : {}),
       examDate: typeof value.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.examDate) && !Number.isNaN(Date.parse(`${value.examDate}T00:00:00Z`)) && new Date(`${value.examDate}T00:00:00Z`).toISOString().slice(0, 10) === value.examDate ? value.examDate : null,
       officialPercentile: value.programId === "kangaroo" && Number.isFinite(value.officialPercentile) ? value.officialPercentile : null,
@@ -454,6 +560,7 @@
         && value.blankReasons.every(function (row) { return object(row) && ["time", "skipped", "could-not-start"].includes(row.id) && Number.isInteger(row.count) && row.count > 0; })
         && value.blankReasons.reduce(function (sum, row) { return sum + row.count; }, 0) <= summary.blank
         ? { blankReasons: value.blankReasons.map(function (row) { return { id: row.id, count: row.count }; }) } : {}),
+      ...(reviewQuestions ? { reviewQuestions: reviewQuestions } : {}),
       savedAt: typeof value.savedAt === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value.savedAt) ? value.savedAt : new Date().toISOString()
     };
   }
@@ -576,7 +683,8 @@
           const titles = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME" };
           if (match && titles[entry.programId] === match[2]) paper = { year: Number(match[1]), form: match[3] || "" };
         }
-        return [entry.grade, entry.programId, entry.examDate, paper ? "paper:" + paper.year + ":" + paper.form : "memo:" + entry.paperLabel].join(":");
+        const paperIdentity = paper ? ["paper", paper.year, paper.form, paper.edition || ""].join(":") : "memo:" + entry.paperLabel;
+        return [entry.grade, entry.programId, entry.examDate, paperIdentity].join(":");
       }
       const identity = identityFor(sanitized);
       const next = records.filter(function (entry) { return !identity || identityFor(entry) !== identity; });

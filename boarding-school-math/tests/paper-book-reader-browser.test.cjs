@@ -32,7 +32,7 @@ test('reader loads only on request, navigates and zooms while answers survive re
  await page.reload();await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(),'unmarked');
  await page.locator('#apply-answer-key').click();await page.locator('.review-form-actions button[type=submit]').click();await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-17');await page.locator('#save-diagnostic').click();const stored=await page.evaluate(()=>localStorage.getItem('gmap-local-learning-record-v1:competition-diagnostic-history-v1'));assert.doesNotMatch(stored,/"answers"|"responses"|"questionNumber"/);
  await page.locator('#archive-year').selectOption('2024', { force: true });assert.equal(await page.locator('#book-sheet canvas').count(),0);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');assert.equal(await page.locator('#book-open').isVisible(),true);
- await page.locator('#archive-year').selectOption('2025', { force: true });await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');await page.locator('#clear-marks').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');await page.reload();assert.equal(await page.locator('#book-open').isVisible(),true);
+ await page.locator('#archive-year').selectOption('2025', { force: true });await ready(page,3);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'E');await page.locator('#clear-marks').click();await page.locator('#exam-confirm-action').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');await page.reload();assert.equal(await page.locator('#book-open').isVisible(),true);
  assert.deepEqual(errors,[]);await context.close();
 });
 
@@ -44,6 +44,36 @@ test('printing renders exactly all, current or selected original pages and rejec
  await page.locator('#book-print-scope').selectOption('all');await page.locator('#book-print-confirm').click();await printed(page,'1,2,3');
  await page.locator('#book-print-scope').selectOption('review');await page.locator('#book-print-confirm').click();await page.waitForFunction(()=>document.getElementById('book-print-error').textContent.includes('먼저 채점'));await page.locator('#book-print-cancel').click();
  assert.equal(await page.locator('#book-print-dialog').isVisible(),false);assert.deepEqual(errors,[]);await context.close();
+});
+
+test('selected pages accept English dashes and Chinese fullwidth page numbers',async t=>{
+ const {page,context,errors}=await setup(5,390);
+ t.after(()=>context.close());
+ await open(page);
+ for(const [locale,input,pages] of [
+  ['en','1–2, 4','1,2,4'],
+  ['zh-Hans','５、２－３，３','2,3,5'],
+  ['ko','１−２，５','1,2,5']
+ ]){
+  await page.locator('[data-boarding-content-locale]').selectOption(locale);
+  await page.evaluate(()=>GFIELDContentI18n.refresh());
+  const dialog=page.locator('#book-print-dialog');
+  if(!await dialog.isVisible())await page.locator('#book-print').click();
+  await page.locator('#book-print-scope').selectOption('range');
+  await page.locator('#book-print-pages').fill(input);
+  await page.locator('#book-print-confirm').click();
+  const frame=page.locator('.paper-book-print-frame');
+  await page.waitForFunction(wanted=>document.querySelector('.paper-book-print-frame')?.dataset.pages===wanted,pages);
+  assert.equal(await frame.contentFrame().locator('.sheet').count(),3);
+  assert.equal(await page.locator('#book-sheet').getAttribute('data-page'),'1');
+ }
+ for(const invalid of ['３－１','６','①','１，','１ーー３']){
+  await page.locator('#book-print-pages').fill(invalid);
+  await page.locator('#book-print-confirm').click();
+  await page.waitForFunction(()=>Boolean(document.getElementById('book-print-error').textContent.trim()));
+  assert.equal(await page.locator('.paper-book-print-frame').getAttribute('data-pages'),'1,2,5');
+ }
+ assert.deepEqual(errors,[]);
 });
 
 test('review printing uses only a complete heading map and keeps continuation pages',async()=>{
@@ -72,3 +102,43 @@ test('load errors allow retry without losing answers and switching papers cannot
 async function openReviewOptions(page) {
   if (await page.locator("#review-extra-options").getAttribute("open") === null) await page.locator("#review-extra-options > summary").click();
 }
+
+test('returning to answers, rotating and reloading keep the response in view per paper',async t=>{
+ const {page,context,errors}=await setup(3,390);
+ t.after(()=>context.close());
+ page.setDefaultTimeout(6000);
+ const tab=name=>page.locator('#book-tab-'+name).click();
+ const answer=page.locator('.paper-mark-row:nth-child(25) [data-omr-choice="B"]');
+ async function checkCursor(){
+   await page.waitForFunction(()=>{
+     const target=document.querySelector('.paper-mark-row:nth-child(25) [data-omr-choice="B"]');
+     const r=target.getBoundingClientRect();
+     return target.getAttribute('aria-pressed')==='true'&&r.top>document.querySelector('#book-tab-answers').getBoundingClientRect().bottom&&r.bottom<=innerHeight;
+   });
+ }
+ await open(page);
+ await page.locator('#book-next').click();
+ await ready(page,2);
+ await tab('answers');
+ await page.locator('.paper-mark-row:nth-child(1) [data-omr-choice="A"]').click();
+ await answer.click();
+ for(const locale of ['ko','en','zh-Hans']){
+   await page.locator('[data-boarding-content-locale]').selectOption(locale);
+   await page.evaluate(()=>GFIELDContentI18n.refresh());
+   await tab('paper');
+   await ready(page,2);
+   await tab('answers');
+   await checkCursor();
+   await page.setViewportSize({width:844,height:390});
+   await checkCursor();
+   await page.setViewportSize({width:390,height:844});
+   await checkCursor();
+ }
+ await page.reload();await ready(page,2);await tab('answers');await checkCursor();
+ await page.locator('#archive-year').selectOption('2024',{force:true});
+ await page.locator('#book-open').click();await ready(page);
+ await tab('answers');
+ assert.equal(await answer.getAttribute('aria-pressed'),'false');
+ assert.ok(await page.locator('.paper-mark-row:first-child').evaluate(row=>row.contains(document.activeElement)));
+ assert.deepEqual(errors,[]);
+});

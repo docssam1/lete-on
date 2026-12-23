@@ -110,3 +110,32 @@ test('annual schedule keeps twelve consecutive months in one table and preserves
     assert.equal(await grid.getByRole('status').innerText(), '이 학년의 공개 일정이 없습니다.');
   } finally { await local.close(); }
 });
+
+test('Won Math December grade filter and D-day card show the reviewed applicant cohort', async () => {
+  const local = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try {
+    await local.clock.setFixedTime(new Date('2026-12-04T03:00:00Z'));
+    await local.goto(server.base + 'promo/');
+
+    const wonCard = local.locator('#home-notice-board .news-upcoming-list li')
+      .filter({hasText:'원수학'}).filter({hasText:'12월 23일'});
+    await wonCard.waitFor();
+    assert.equal(await wonCard.locator('.news-dday').innerText(), 'D-19');
+    assert.match(await wonCard.locator('.news-applicant').innerText(), /초3·초4·초5/);
+
+    const grid = local.locator('.calendar-grid');
+    const wonRow = grid.locator('tr').filter({hasText:'중2-1 기본반'});
+    await local.getByRole('button',{name:'초5',exact:true}).click();
+    assert.equal(await wonRow.count(), 1, '초5 filter includes the December 23 Won Math entry test');
+    const decemberCell = wonRow.locator('td').nth(1); // November then December; the class header is a th
+    assert.match(await decemberCell.innerText(), /12\/23/);
+    assert.match(await decemberCell.locator('a').getAttribute('aria-label'), /초3·초4·초5/);
+
+    await local.getByRole('button',{name:'초6',exact:true}).click();
+    const historicalWonRow = grid.locator('tr').filter({hasText:'중2-1 기본반'});
+    assert.equal(await historicalWonRow.count(), 1,
+      'the course remains visible because its earlier opening records include 초6');
+    assert.doesNotMatch(await historicalWonRow.locator('td').nth(1).innerText(), /12\/23/,
+      '초6 filter excludes the December 23 entry test even while retaining the course row');
+  } finally { await local.close(); }
+});

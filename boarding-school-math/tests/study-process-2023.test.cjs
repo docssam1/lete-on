@@ -58,12 +58,12 @@ test('questions 7 and 12 start from the problem drawing and keep it under each l
 test('question 20 draws the given list once, without any solution, and every later step keeps it',()=>{
   const base=render[20].base(0),texts=[...base.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(m=>m[1]);
   assert.match(base,/^<g data-ink="given-list">/);
-  assert.equal(texts.length,1,'only the caption is typed; the five given numbers are handwritten');
+  assert.deepEqual(texts.slice(1),['3','3','8','11','28'],'only the five given values are printed');
   assert.match(texts[0],/처음 주어진 자료/);
   assert.ok((base.match(/<rect\b/g)||[]).length>=5,'five boxes for 3, 3, 8, 11, 28');
-  assert.ok((base.match(/<path\b/g)||[]).length>0,'given numbers are written as pen strokes');
+  assert.doesNotMatch(base,/<path\b/,'pen strokes are reserved for the solution');
   assert.doesNotMatch(base,/range-bound|median-mode-tests|new-list-check|NaN|undefined/);
-  assert.doesNotMatch(texts.join(' '),/[0-9]/,'no typed number, so no answer or working leaks into the base');
+  assert.doesNotMatch(texts[0],/[0-9]/,'the caption must not reveal the answer');
   for(const l of [0,1,2]){
     const b=render[20].base(l);
     for(let s=1;s<=3;s++)for(const p of [0,.3,.7,1])assert.ok(render[20](s,p,l).startsWith(b),'Q20 step '+s+' keeps the given list, locale '+l);
