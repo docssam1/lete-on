@@ -47,3 +47,8 @@
 .recap { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: r; } .recap li { counter-increment: r; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: center; padding: 11px 14px; border-radius: 14px; background: var(--paper); border: 3px solid var(--black); font-size: 17.5px; font-weight: 750; letter-spacing: -.02em; animation: come .45s ease-out backwards; } .recap li::before { content: counter(r); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--yellow); font-weight: 850; } .recap li:nth-child(2) { animation-delay: .8s; } .recap li:nth-child(3) { animation-delay: 1.6s; } .recap li:nth-child(4) { animation-delay: 2.4s; }
 @media (prefers-reduced-motion: reduce) { .recap li { animation: none; } }
 @media (max-width: 599px) { #app:has(.is-order) .quest { display: none; } }
+@media (max-width: 599px) { .rail ~ .thermo .tube { height: 50px; } .rail ~ .thermo output { font-size: 28px; } }
+@media (max-height: 500px) and (min-width: 600px) { .prize .seal, .prize .seal svg { width: 64px; height: 64px; } .prize { padding-block: 0; } }
+/* 고를 것이 많은 단계는 지난 단계 줄을 접고 무대를 낮춰 한 화면에 담는다 */
+@media (max-width: 599px), (max-height: 500px) { #panel:has(.is-order) .rail { display: none; } #app:has(.is-order) .quest { display: none; } }
+@media (max-width: 599px) { .stage:has(.is-order) .lab, .stage:has(.dial):has(.count) .lab { height: 30vh; min-height: 200px; } #panel:has(.count) .rail em { display: none; } }

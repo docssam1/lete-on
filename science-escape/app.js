@@ -167,7 +167,7 @@ async function mission() {
     // 1 예상
     say("m1"); quest("세워 둔 자동차는 <b>왜 녹았을까요?</b>"); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
     // 2 그냥 햇빛
-    L.view("bench"); say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: -2.5 }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next("거울 쓰러 가기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal);
+    $(".level").hidden = true; L.view("bench"); say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: -2.5 }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next("거울 쓰러 가기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal);
     // 3 거울 고르기
     L.setHeat(0); L.dark(); say("m4"); quest("거울을 고르면 바로 <b>실험</b>해 볼 수 있어요."); await choose(rail(2, memo), O.shuffle(r, mirrorPics), "concave", { hero, cols: "is-3", tryOut: async (k) => { L.setMirror(k, 2.5); snd.beam(); await L.shine({ at: k === "concave" ? -2.5 : null }); }, hint: (k) => (k === "flat" ? "빛이 나란히 되돌아가요. 한곳에 모이지 않아요." : "빛이 넓게 퍼져서 더 약해져요.") }); if (!ok()) return; memo[2] = "오목 거울";
     // 4 초점 맞추기
