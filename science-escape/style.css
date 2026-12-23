@@ -15,7 +15,7 @@
 .pick.is-now { border-image-source: url("../number-escape/assets/ui-key-yellow.webp?v=5"); } .pick.is-ok { border-image-source: url("./assets/ui-key-orange.webp"); color: var(--paper); } .pick.is-no { animation: shake .35s; } .pick[hidden] { display: none; }
 /* 거울 그림 */
 .ry { width: 100%; max-width: 230px; display: block; margin: 0 auto; overflow: visible; } .ry path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ry-mirror { stroke: #2b6f94; stroke-width: 5; } .ry-back { stroke: #7f8b93; stroke-width: 4; } .ry-in { stroke: #e0a100; stroke-width: 2.6; fill: none; } .ry-out { stroke: #dd3f0c; stroke-width: 2.6; } .ry-focus { fill: #dd3f0c; stroke: #fff; stroke-width: 2; } .ry-hide { fill: #f06a12; } .ry-q { font: 700 30px var(--face); text-anchor: middle; fill: #fff; }
+.ry-back { stroke: #7a4a12; stroke-width: 9; } .ry-mirror { stroke: #8cc9ee; stroke-width: 6; } .ry-shine { stroke: #fff; stroke-width: 2; } .ry-cap { fill: #e0a63a; stroke: #7a4a12; stroke-width: 1.4; } .ry-in { stroke: #e0a100; stroke-width: 2.6; fill: none; } .ry-out { stroke: #dd3f0c; stroke-width: 2.6; } .ry-focus { fill: #dd3f0c; stroke: #fff; stroke-width: 2; } .ry-hide { fill: #f06a12; } .ry-q { font: 700 30px var(--face); text-anchor: middle; fill: #fff; }
 .pick.is-ok .ry { background: var(--paper); border-radius: 8px; } .cap2 { text-align: center; font-weight: 700; font-size: 20px; }
 /* 온도계 */
 .thermo { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: center; border: 10px solid transparent; border-image: url("../number-escape/assets/ui-paper.webp?v=5") 26 fill / 10px; padding: 2px 8px; }

@@ -18,4 +18,4 @@ jobs:
           mkdir -p science-escape/voice/raw && find parts -name '*.mp3' -exec cp {} science-escape/voice/raw/ \;
           python3 -c "import json,glob,os;q='science-escape/voice/raw/report.json';r=json.load(open(q)) if os.path.exists(q) else {};[r.update(json.load(open(f))) for f in glob.glob('parts/**/report*.json',recursive=True)];json.dump(r,open('science-escape/voice/raw/report.json','w'),ensure_ascii=False,indent=1)"
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add science-escape/voice/raw && git commit -qm "과학방탈출: 녹음 원본 모으기(자동)" && git push
+          git add science-escape/voice/raw && git commit -qm "과학방탈출: 녹음 원본 모으기(자동)" && git pull -q --rebase && git push
