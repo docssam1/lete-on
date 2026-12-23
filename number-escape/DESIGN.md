@@ -30,6 +30,7 @@
 | `char3d.js` | 열쇠구멍 친구와 연산 기호 친구 다섯(기호 친구는 아직 안 씀) |
 | `gems.js` · `games.js` | 미션·연산 게임 문제 만들기 |
 | `sheet.html` · `sheet.js` · `sheet.css` | 학습지 네 가지 + 정답지. 주소가 같으면 같은 학습지 |
+| `paper.js` | 종이 틀(머리줄 · 배너 · 안전띠 · 문제 칸 · 도장 자리). 과학 탐구지도 같이 쓴다. 배너 그림은 `tools/render-characters.mjs wide` |
 | `voice/` | `lines.json` 대본 → `make.py`(OmniVoice, 러너) → `raw/` 깨끗한 녹음 → `robot.sh` 로봇 느낌 → `<이름>.mp3`·`list.js` |
 | `tools/render-characters.mjs` | 입체를 그림으로 찍기(`ui`를 붙이면 화면 부품만). `lab3d.js`·`char3d.js`를 고치면 다시 |
 | `check.mjs` | 문제 다시 계산. 최소 횟수는 가능한 옮기기를 끝까지 해 보는 다른 길로 확인 |
