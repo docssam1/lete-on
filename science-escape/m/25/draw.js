@@ -1,6 +1,6 @@
 // 지구와 생명 방 5번(지구의 기울기)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=27";
-import { DATES, TILT, SPOTS, dateAt, hours } from "./calc.js?v=27";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=28";
+import { DATES, TILT, SPOTS, dateAt, hours } from "./calc.js?v=28";
 const RAD = Math.PI / 180, f1 = (v) => v.toFixed(1), NIGHT = "#3a4596", DAY = "#ffcf3a", sunny = (x, y, r, n = 8) => { let o = ""; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o += line(f1(x + Math.cos(a) * r * 1.3), f1(y + Math.sin(a) * r * 1.3), f1(x + Math.cos(a) * r * 1.65), f1(y + Math.sin(a) * r * 1.65), C.orange, 3); } return o + circ(x, y, r, C.yel, INK, 2.2); };
 /** 옆에서 본 지구: 왼쪽에서 햇빛. d = 때(0~3), marks = [[자리(도), 이름표]] 마을 고리, blank = 고리를 안 칠함, deg = 기울기 글 */
 export function earthPic({ d = 1, marks = [], blank = false, tilt = null, deg = false, rays = true, shade = true } = {}) {

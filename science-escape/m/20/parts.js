@@ -1,5 +1,5 @@
 // 물질 방 10번의 입체 부품: 수국 꽃송이 · 잎 · 산성도 재는 기구 · 유리 찻잔 · 유리 주전자 · 레몬 · 방울병 · 보라 양배추 · 나비완두 꽃 · 우비 모자. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, FACE, BIG } from "../kit3d.js?v=27";
+import { PI, clamp, FACE, BIG } from "../kit3d.js?v=28";
 export const hx = (s) => (typeof s === "string" ? parseInt(s.slice(1), 16) : s), BUD = 0xdcf29a;
 /** 액체 재질: 유리 안에서도 색이 또렷하다 */
 export const liquidM = (K, c, o = {}) => K.col(hx(c), { roughness: 0.08, emissive: hx(c), emissiveIntensity: 0.34, transparent: true, opacity: 0.93, ...o });

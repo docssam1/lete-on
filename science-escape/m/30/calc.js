@@ -1,7 +1,7 @@
 // 지구와 생명 방 10번(유전)의 셈. 그림 없이 셈만 한다.
 // 쪽지(유전자) 1 = 드러나는 것, 0 = 숨는 것. 짝은 [1, 0] 꼴, 종류(kind)는 드러나는 쪽지의 수: 2 둘 다 · 1 섞인 짝 · 0 숨는 쪽지만 둘.
 // 특징 하나를 유전자 한 쌍이 정한다고 본 모형이다. 실제 토마토의 모양과 옥수수의 색은 여러 유전자가 함께 정한다.
-import { shuffle } from "../../optics.js?v=27";
+import { shuffle } from "../../optics.js?v=28";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const TRAITS = {
   corn: { who: "옥수수", A: "보라", a: "노랑", An: "보라 알", an: "노란 알", one: "알", big: "보라 옥수수", small: "노란 옥수수", child: "알" },

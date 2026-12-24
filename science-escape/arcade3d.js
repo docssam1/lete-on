@@ -1,8 +1,8 @@
 // 놀이판의 입체 무대: 놀이 다섯(톡톡 고르기 · 짝 맞추기 · 불빛 기억하기 · 딱 맞게 멈추기 · 별 조각 받기)과, 어떻게 하는지 보여 주는 손. 규칙과 누르는 단추(투명, 글자표)는 arcade.js가 이 위에 얹는다.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { toy, makeHand, gloss, glass } from "./toys3d.js?v=27";
-import { HERO } from "./friends3d.js?v=27";
+import { toy, makeHand, gloss, glass } from "./toys3d.js?v=28";
+import { HERO } from "./friends3d.js?v=28";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), back = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 export function createArcade(holder) {
   const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); holder.append(canvas); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(globalThis.__LAB_DPR || Math.min(2, globalThis.devicePixelRatio || 1)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = !globalThis.__LAB_DPR; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -22,7 +22,9 @@ export function createArcade(holder) {
   const hand = makeHand(); hand.visible = false; scene.add(hand); const hp = new V();
   const palm = { show(x, y, z, s = 1) { hand.visible = true; hand.scale.setScalar(s); hp.set(x, y, z); hand.position.copy(hp); hand.quaternion.copy(cam.quaternion); }, hide() { hand.visible = false; }, to(x, y, z, sec = 0.7) { const a = hp.clone(), b = new V(x, y, z); return tween(sec, (k) => { hp.lerpVectors(a, b, ease(k)); hand.position.copy(hp); hand.quaternion.copy(cam.quaternion); }); }, async tap() { const d = new V(0, -0.35, -0.5).applyQuaternion(cam.quaternion); await tween(0.32, (k) => { hand.position.copy(hp).addScaledVector(d, Math.sin(k * PI)); }); } };
   function clear() { jobs.clear(); mode = null; world.clear(); hand.visible = false; bits.forEach((o) => { o.visible = false; }); }
-  function tick(ms) { if (dead) return; raf = requestAnimationFrame(tick); if (document.hidden) { last = ms; return; } const dt = Math.min(0.05, (ms - last) / 1000 || 0) * speed(); last = ms; now += dt; for (const j of [...jobs]) { const k = clamp((now - j.at) / j.sec); j.fn(k); if (k >= 1) { jobs.delete(j); j.ok(); } } mode?.tick?.(now, dt); renderer.render(scene, cam); }
+  /** 느린 기기에서는 그림의 촘촘함을 한 칸씩, 그래도 느리면 그림자를 꺼서 손이 끊기지 않게 한다 */
+  let lag = 0, cnt = 0; function slow(d) { if (globalThis.__LAB_DPR || !(d > 0 && d < 400)) return; lag += d; if (++cnt < 40) return; const m = lag / cnt, r = renderer.getPixelRatio(); lag = cnt = 0; if (m <= 26) return; if (r > 1) { renderer.setPixelRatio(Math.max(1, r * 0.75)); renderer.setSize(W, H, false); } else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } else if (r > 0.7) { renderer.setPixelRatio(0.7); renderer.setSize(W, H, false); } }
+  function tick(ms) { if (dead) return; raf = requestAnimationFrame(tick); if (document.hidden) { last = ms; return; } slow(ms - last); const dt = Math.min(0.05, (ms - last) / 1000 || 0) * speed(); last = ms; now += dt; for (const j of [...jobs]) { const k = clamp((now - j.at) / j.sec); j.fn(k); if (k >= 1) { jobs.delete(j); j.ok(); } } mode?.tick?.(now, dt); renderer.render(scene, cam); }
   const set = (m) => { mode = m; m.fit?.(W / H); frame(); onSize(); return m; }, boxOf = (l) => { const a = l.map((p) => screen(...p)), x = a.map((p) => p[0]), y = a.map((p) => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; };
 
   /* 1. 톡톡 고르기: 구멍 아홉에서 물건이 솟아오른다 */
@@ -70,5 +72,5 @@ export function createArcade(holder) {
   }
   let gt = null; const glowTex = () => (gt ||= (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), k = g.createRadialGradient(128, 128, 0, 128, 128, 128); k.addColorStop(0, "rgba(255,255,255,1)"); k.addColorStop(0.35, "rgba(255,255,255,.45)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })());
   size(); raf = requestAnimationFrame(tick);
-  return { canvas, pick, cards, lights, thermo, fall, palm, screen, tween, calm, get size() { return [W, H]; }, onSize(f) { onSize = f; f(); }, wait: (s) => tween(s, () => {}), destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); } };
+  return { canvas, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }), pick, cards, lights, thermo, fall, palm, screen, tween, calm, get size() { return [W, H]; }, onSize(f) { onSize = f; f(); }, wait: (s) => tween(s, () => {}), destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); } };
 }

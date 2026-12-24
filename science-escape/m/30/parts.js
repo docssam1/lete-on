@@ -1,6 +1,6 @@
 // 유전 미션이 함께 쓰는 입체 부품: 옥수수 자루와 껍질 · 알 · 방울토마토 포기 · 완두꽃 · 특징 쪽지 · 옥수숫대 밭.
-import { TRAITS } from "./calc.js?v=27";
-import { PI, clamp, mix, BIG } from "../kit3d.js?v=27";
+import { TRAITS } from "./calc.js?v=28";
+import { PI, clamp, mix, BIG } from "../kit3d.js?v=28";
 export const PURPLE = 0x7d45e6, YELLOW = 0xffc21f, SLIP = { corn: ["#cdb0ff", "#ffe25e"], tom: ["#ffa893", "#ffe0b0"], pea: ["#cdb0ff", "#ffffff"] };
 let kernelG = null;
 /** 옥수수 알의 모양: 모서리가 둥근 통통한 네모 */

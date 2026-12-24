@@ -1,6 +1,6 @@
 // 3번 미션(중력)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as G from "./gravity.js?v=27";
-import { placePic, tiltPic, springPic, swingPic } from "./draw-gravity.js?v=27";
+import * as G from "./gravity.js?v=28";
+import { placePic, tiltPic, springPic, swingPic } from "./draw-gravity.js?v=28";
 const P = G.PLACES, W = G.weigh;
 export function gravitySheets({ st, bx, key, lines, opt, img, shuffle }) {
   const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row">${a}<div>${b}</div></div>`, places = (list) => `<div class="gv-places">${list.map(([p, t]) => `<figure>${placePic(p)}<figcaption>${t}</figcaption></figure>`).join("")}</div>`;

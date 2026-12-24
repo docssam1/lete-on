@@ -1,7 +1,7 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 셈. 그림 없이 셈만 한다.
 // 번개 길: 작은 모형 번개는 맞닿은 금속으로만 흐르고, 집에 붙은 금속이 있으면 집으로도 흐른다(이해를 돕는 규칙. 진짜 번개는 나무에도 떨어진다).
 // 천둥: 소리는 1초에 약 340 m, 3초에 약 1 km(실제 값).
-import { shuffle } from "../../optics.js?v=27";
+import { shuffle } from "../../optics.js?v=28";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 
 /* ── 게임 1 번개 길 잇기 ── */

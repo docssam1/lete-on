@@ -1,6 +1,6 @@
 // 지구와 생명 방 9번(열매)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=27";
-import { PIS, PART, FRUITS, ids } from "./calc.js?v=27";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=28";
+import { PIS, PART, FRUITS, ids } from "./calc.js?v=28";
 const leaf = (x, y, a = 0, k = 1, c = "#48b85e") => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${path("M0 0Q7 -9 17 -4Q11 6 0 0Z", c, INK, 1.8)}</g>`, stem = (x, y, x2, y2) => line(x, y, x2, y2, INK, 5) + line(x, y, x2, y2, "#7fbf4f", 2.4), shine = (x, y, a = 5, b = 3) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#fff" opacity=".75" transform="rotate(-35 ${x} ${y})"/>`;
 /* 열매: 겉모습 길, 색, 속살 색, 위에 얹는 것 */
 const BODY = {

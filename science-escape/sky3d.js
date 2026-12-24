@@ -1,9 +1,9 @@
 // 지구와 생명 방 1번 미션의 무대 둘. 책 모드 = 보름달 뜬 밤 언덕의 천문대(슈퍼문), 스토리 모드 = 눈 쌓인 겨울 천문대(1월의 해와 7월의 해). moon3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k) = 사진판: 0 지난 사진 한 장 · 0.35 새 사진이 붙음 · 1 두 사진을 겹쳐 봄(테두리가 남는다). 크기 비는 실제 값이다(달 1.14배, 해 1.034배).
-import { noteMaker } from "./moon3d.js?v=27";
-import { buildEarth } from "./fall3d.js?v=27";
-import { moonMap } from "./sight3d.js?v=27";
-import { pathPoint, FLAT } from "./draw-sight.js?v=27";
+import { noteMaker } from "./moon3d.js?v=28";
+import { buildEarth } from "./fall3d.js?v=28";
+import { moonMap } from "./sight3d.js?v=28";
+import { pathPoint, FLAT } from "./draw-sight.js?v=28";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), BIG = '"Black Han Sans Escape", "Pretendard Escape", sans-serif', TXT = '"Pretendard Escape", sans-serif';
 let sd = 31; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 export function buildSky({ THREE, city, add, gloss, glow, tex, rbox, M, story = false }) {
