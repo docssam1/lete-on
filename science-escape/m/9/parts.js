@@ -1,6 +1,6 @@
 // 에너지 방 9번(떨림과 소리)의 입체 부품: 물결 화면 · 빗 · 손가락 · 홈 파인 길 · 뚜껑 없는 차 · 음표 · 줄 · 컵 · 병 · 빨대 피리 · 아이. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, BIG, FACE } from "../kit3d.js?v=21";
-import { TINT } from "./calc.js?v=21";
+import { PI, clamp, BIG, FACE } from "../kit3d.js?v=22";
+import { TINT } from "./calc.js?v=22";
 export const WIN = 1 / 20;   // 물결 화면에 보이는 시간(초)
 /** 물결 화면. draw({ f 1초 떨림, amp 크기, c 색, hide, text 왼쪽 위 글, n 물결 수(f 대신) }) */
 export function waveBoard(K, p, w, h, x, y, z, { rim = "white", ppu = 130 } = {}) {

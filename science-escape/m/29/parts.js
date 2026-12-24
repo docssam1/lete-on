@@ -1,7 +1,7 @@
 // 열매 미션이 함께 쓰는 입체 부품: 꽃가루를 받은 만큼 자라는 딸기꽃 · 반으로 자른 꽃과 열매 · 반짝이는 열매 열일곱 가지 · 바구니 · 벌 · 붓 · 큰 딸기꽃.
-import { PI, clamp, mix, ease } from "../kit3d.js?v=21";
-import { berry } from "../17/parts.js?v=21";
-import { PIS, ZONE, FRUITS } from "./calc.js?v=21";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=22";
+import { berry } from "../17/parts.js?v=22";
+import { PIS, ZONE, FRUITS } from "./calc.js?v=22";
 /** 한꺼번에 그리는 조각. put(i, 자리, 방향, [크기 셋], 색) */
 export function inst(K, p, geo, mat, n) { const { THREE } = K, im = new THREE.InstancedMesh(geo, mat, n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0, 0, 1), s = new THREE.Vector3(), c = new THREE.Color(); im.frustumCulled = false; im.castShadow = false; for (let i = 0; i < n; i++) { im.setMatrixAt(i, M.makeScale(0, 0, 0)); im.setColorAt(i, c.set(0xffffff)); } p.add(im); return { o: im, put(i, at, dir, k, color) { q.setFromUnitVectors(z, dir); im.setMatrixAt(i, M.compose(at, q, s.set(...k.map((v) => Math.max(1e-4, v))))); if (color !== undefined) im.setColorAt(i, c.set(color)); }, off(i) { im.setMatrixAt(i, M.makeScale(0, 0, 0)); }, flush() { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }; }
 const petalShape = (K) => { const s = new K.THREE.Shape(); s.moveTo(-0.12, 0); s.bezierCurveTo(-0.62, 0.3, -0.66, 1.05, -0.12, 1.12); s.quadraticCurveTo(0, 1.04, 0.12, 1.12); s.bezierCurveTo(0.66, 1.05, 0.62, 0.3, 0.12, 0); s.closePath(); return new K.THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.04, bevelSegments: 3, curveSegments: 16 }); };

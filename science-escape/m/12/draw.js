@@ -1,5 +1,5 @@
 // 물질 방 2번(갇힌 수증기)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, dash } from "../svg.js?v=21";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, dash } from "../svg.js?v=22";
 /** 통과 뚜껑: n = 물 숟가락(10 mL씩), L = 수증기 부피(null이면 아직 안 끓임), flag = 깃발 높이(L) */
 export function tankPic({ n = 1, L = null, flag = null, bell = false, num = true, blank = false } = {}) {
   const top = 14, bot = 138, Y = (v) => bot - 12 - v / 102 * (bot - top - 26), y = L === null ? bot - 12 - n * 2 : Y(L); let o = rect(34, bot, 72, 9, C.gray, 3) + rect(36, top, 68, bot - top, "#fff", 6);

@@ -1,6 +1,6 @@
 // 에너지 방 9번(떨림과 소리)의 셈. 그림 없이 셈만 한다.
 // 1초에 떨리는 수 = 1초에 가는 거리 ÷ 간격. 빗은 「1 cm에 든 빗살 × 1초에 긁는 cm」, 도로는 「1초에 가는 cm ÷ 홈 사이 cm」, 줄은 길이가 절반이면 두 배.
-import { shuffle } from "../../optics.js?v=21";
+import { shuffle } from "../../optics.js?v=22";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), up = (a) => [...a].sort((x, y) => x - y);
 /* 게임 1 빗 긁기: 0 진짜로 긁기 · 1 알맞은 빠르기에서 멈추기 · 2 빗과 빠르기 고르기(가장 천천히) */
 export const DENS = [4, 5, 6, 8, 10], CM = 6, SPEEDS = [10, 20, 30, 40, 50, 60], hits = (d, v) => d * v;

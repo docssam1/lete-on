@@ -1,8 +1,8 @@
 // 지구와 생명 방 3번(지구 자기장)의 실험대: 막대자석과 나침반 여덟 · 북극 지도와 움직이는 별 · 오로라 고리 지도 · 화살표를 돌리는 나침반 자물쇠.
-import { SPOT, SPOTS, needleAt, norm, poleAt, KS, star, RING, RM, sees, NAMES, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=21";
-import { paintPolar, paintCurtain, paintNight, xy } from "./map.js?v=21";
-import { traces } from "./draw.js?v=21";
-import { PI, clamp, mix, FACE, BIG } from "../kit3d.js?v=21";
+import { SPOT, SPOTS, needleAt, norm, poleAt, KS, star, RING, RM, sees, NAMES, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=22";
+import { paintPolar, paintCurtain, paintNight, xy } from "./map.js?v=22";
+import { traces } from "./draw.js?v=22";
+import { PI, clamp, mix, FACE, BIG } from "../kit3d.js?v=22";
 const RAD = PI / 180;
 export const lockColor = 0x3f7fd0;
 /** 나침반(앞을 본다): turn(각도) 빨간 끝이 가리키는 쪽, 오른쪽 0도 */

@@ -1,7 +1,7 @@
 // 물질 방 6번(과냉각)의 실험대: 찬바람으로 조용히 식히는 물병 · 톡 건드리는 물과 얼음 저울 · 똑딱이 손난로와 뜨거운 냄비 · 배 속에 찬물을 품은 자물쇠.
-import { deg, ice, NAMES } from "./calc.js?v=21";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=21";
-import { bottle, warmer, meter, blower, mallet, pot, heatWaves } from "./parts.js?v=21";
+import { deg, ice, NAMES } from "./calc.js?v=22";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=22";
+import { bottle, warmer, meter, blower, mallet, pot, heatWaves } from "./parts.js?v=22";
 export const lockColor = 0x5d6cf0;
 export function belly(K, g) { K.disc(g, 0.13, 0x2f9df0, 0, 0, 0.004); for (let i = 0; i < 6; i++) { const b = K.box(g, 0.022, 0.2, 0.02, "white", 0, 0, 0.022, 0.01); b.rotation.z = i * PI / 3; } K.ring(g, 0.13, 0.022, "yel", 0, 0, 0.014); }
 export function build(K) {

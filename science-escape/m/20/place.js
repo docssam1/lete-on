@@ -1,9 +1,9 @@
 // 물질 방 10번(색이 바뀌는 물감)의 무대 둘. 책 모드 = 보슬비 내리는 수국 꽃길(한 그루에 세 가지 색), 스토리 모드 = 파스텔 꽃차 가게(레몬을 넣자 보라가 된 차).
 // burn(k): 책 — 0 연두색 봉오리 → 1 파랑 · 보라 · 분홍으로 활짝. 스토리 — 0 파란 차에 레몬을 듦 → 0.46 방울이 떨어지며 물듦 → 1 보라색 차.
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=21";
-import { stageOf } from "../stage.js?v=21";
-import { person } from "../16/parts.js?v=21";
-import { mop, leaf, bush, tester, cup, slice, halfLemon, lemon, teapot, pea, rainHat, umbrella, liquidM, BUD } from "./parts.js?v=21";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=22";
+import { stageOf } from "../stage.js?v=22";
+import { person } from "../16/parts.js?v=22";
+import { mop, leaf, bush, tester, cup, slice, halfLemon, lemon, teapot, pea, rainHat, umbrella, liquidM, BUD } from "./parts.js?v=22";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, col, lit, glass, dots, puffs, screen, label, note, add, basic, flat, tex, rnd } = K, ticks = []; let burn, at, look, stageLight; const B = 0x3f7dff, P = 0x9a5cf0, R = 0xff5fa6;
   const plate = (p, t, x, y, z, w, h, rim, ink = "#14171a", size = 0.56) => { const g = group(p, x, y, z); box(g, w + 0.24, h + 0.24, 0.16, rim, 0, 0, -0.05, 0.2); box(g, w, h, 0.1, "white", 0, 0, 0.02, 0.16); screen(g, w - 0.08, h - 0.08, 0, 0, 0.08, { ppu: 170 }).paint((c, W, H) => { c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "middle"; const T = [t].flat(); T.forEach((q, i) => { let f = H / T.length * size; do c.font = `400 ${f}px ${BIG}`; while (c.measureText(q).width > W * 0.92 && --f > 10); c.fillText(q, W / 2, H * (i + 0.53) / T.length); }); }); return g; };

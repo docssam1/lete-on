@@ -1,6 +1,6 @@
 // 지구와 생명 방 7번(산을 넘는 바람)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=21";
-import { topT, endT, cap, TEMPS } from "./calc.js?v=21";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=22";
+import { topT, endT, cap, TEMPS } from "./calc.js?v=22";
 const n1 = (v) => v.toFixed(1), prof = (s) => (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, Math.abs(s)))) ** 1.1, short = (t) => (t < 0 ? `−${-t}도` : `${t}도`), drop = (x, y, r = 4.4, f = C.blue, k = 1.4) => path(`M${n1(x)} ${n1(y - r * 1.5)}Q${n1(x + r * 1.25)} ${n1(y)} ${n1(x + r * 0.8)} ${n1(y + r * 0.62)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(x - r * 0.8)} ${n1(y + r * 0.62)}Q${n1(x - r * 1.25)} ${n1(y)} ${n1(x)} ${n1(y - r * 1.5)}Z`, f, INK, k);
 const cloud = (x, y, r, f = "#fff") => `<g>${path(`M${n1(x - r * 1.9)} ${n1(y + r * 0.7)}a${n1(r * 0.8)} ${n1(r * 0.8)} 0 0 1 ${n1(r * 0.5)} ${n1(-r * 1.4)}a${n1(r)} ${n1(r)} 0 0 1 ${n1(r * 1.8)} ${n1(-r * 0.35)}a${n1(r * 0.85)} ${n1(r * 0.85)} 0 0 1 ${n1(r * 1.3)} ${n1(r * 1.75)}Z`, f, INK, 1.8)}</g>`;
 /** 산을 자른 그림. t0 · top · end = 적을 온도(null이면 빈칸, false면 안 그림), cl = 구름, askH = 높이 물음표 */

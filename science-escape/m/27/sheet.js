@@ -1,6 +1,6 @@
 // 지구와 생명 방 7번(산을 넘는 바람)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=21";
-import { hillPic, bowlPic, capPic, dayPic, slopePic, awayPic, bagPic, lockPic, flagPic, laundryPic } from "./draw.js?v=21";
+import * as P from "./calc.js?v=22";
+import { hillPic, bowlPic, capPic, dayPic, slopePic, awayPic, bagPic, lockPic, flagPic, laundryPic } from "./draw.js?v=22";
 export function sheets(K) {
   const { key, lines, opt, shuffle, pick, int, ans, job, chips, row, fill, pack, cols, cells, bx, st } = K, D = P.deg, KA = ["가", "나", "다", "라"], tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), over = (pic, b, h = 38) => `<div style="display:grid;justify-items:center;gap:1.4mm;width:100%">${tall(pic, h)}${b}</div>`, two = (a, b) => `<div style="display:flex;gap:6mm;align-items:center;justify-content:center;white-space:nowrap">${a}${b}</div>`, small = (t) => `<p style="margin:0;font-size:11.5pt;line-height:1.35;text-align:center">${t}</p>`, grid = (L, n, h) => `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:1.4mm 1.6mm;width:100%;justify-items:center">${L.map(([p, t]) => `<figure style="margin:0;text-align:center;font-size:10.8pt;line-height:1.25">${tall(p, h)}${t}</figure>`).join("")}</div>`;
   const RULE = "맑은 공기 1 km에 10도, 구름 속 5도<br>내려올 때는 1 km에 10도", trip = (r, max = -15) => { for (;;) { const H = pick(r, P.HS), C = int(r, 1, 4), T0 = pick(r, [10, 12, 15, 16, 18, 20, 22, 24, 25]); if (C < H && P.topT(T0, C, H) >= max) return { H, C, T0, top: P.topT(T0, C, H), end: P.endT(T0, C, H), n: H - C }; } };

@@ -1,5 +1,5 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots } from "../svg.js?v=21";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots } from "../svg.js?v=22";
 export const GLOW = "#f4ff5c", AQUA = "#5ff0ff", NIGHT = "#3b49b8";
 export const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, ""), size = (svg, mm) => svg.replace("<svg ", `<svg style="height:${mm}mm" `);
 const rays = (x, y, r, c = GLOW, n = 8, l = 5) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return line((x + Math.cos(a) * r).toFixed(1), (y + Math.sin(a) * r).toFixed(1), (x + Math.cos(a) * (r + l)).toFixed(1), (y + Math.sin(a) * (r + l)).toFixed(1), c === GLOW ? "#f2a900" : "#1a8fd0", 2); }).join("");
