@@ -1,19 +1,19 @@
 // 신나는 과학 방탈출 — 에너지 방 미션 1(거울) · 2(렌즈) · 3(중력, 실험은 app-gravity.js) · 4(무중력 상태, app-fall.js), 물질 방 미션 1(번호 11, 굳는 온도, app-heat.js), 지구와 생명 방 미션 1(번호 21, 보이는 크기, app-sight.js). 미션마다 사건 둘(cases.js): 책 모드 · 스토리 모드
 // 처음 화면 = 과학 섬(app-island.js, 방 셋과 주사위 탐험). 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울(물건) 고르기 → 초점 맞추기 → 이유 찾기 → 문 열림.
-import { gamesOf, gameById, missionOf, OPEN, ROOMS, roomOf, noOf, opened, ALL } from "./units.js?v=25";
-import * as O from "./optics.js?v=25";
-import { gravityLabs } from "./app-gravity.js?v=25";
-import { fallLabs } from "./app-fall.js?v=25";
-import { heatLabs } from "./app-heat.js?v=25";
-import { sightLabs } from "./app-sight.js?v=25";
-import { island } from "./app-island.js?v=25";
-import { raySvg } from "./draw.js?v=25";
-import { jo } from "./josa.js?v=25";
-import { has, part, dataOf } from "./m/index.js?v=25";
-import { labKit } from "./m/labkit.js?v=25";
+import { gamesOf, gameById, missionOf, OPEN, ROOMS, roomOf, noOf, opened, ALL } from "./units.js?v=26";
+import * as O from "./optics.js?v=26";
+import { gravityLabs } from "./app-gravity.js?v=26";
+import { fallLabs } from "./app-fall.js?v=26";
+import { heatLabs } from "./app-heat.js?v=26";
+import { sightLabs } from "./app-sight.js?v=26";
+import { island } from "./app-island.js?v=26";
+import { raySvg } from "./draw.js?v=26";
+import { jo } from "./josa.js?v=26";
+import { has, part, dataOf } from "./m/index.js?v=26";
+import { labKit } from "./m/labkit.js?v=26";
 import { stamp } from "../number-escape/art.js?v=6";
-import { caseNow, casesOf, setCase } from "./cases.js?v=25";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps, hum } from "./kit.js?v=25";
+import { caseNow, casesOf, setCase } from "./cases.js?v=26";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps, hum } from "./kit.js?v=26";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS } = O, tools = () => O.SETS[caseNow().set];
 /* 도구에 따라 달라지는 말 */
@@ -27,7 +27,7 @@ const WORDS = {
 }, words = () => WORDS[caseNow().set] || WORDS.mirror;
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=25"); const id = caseNow().id, no = caseNow().m; if (has(no) && !LABS[caseNow().set]) { const set = caseNow().set, x = await part(no, "labs"); LABS[set] ||= x.labs(labKit(TOOLS)); } const L = await m.openSun({ onTap: (i, j) => tap(i, j), mode: id }); if (lab || caseNow().id !== id) { L.destroy(); return getLab(); } lab = L; lab.mode = id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
+async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=26"); const id = caseNow().id, no = caseNow().m; if (has(no) && !LABS[caseNow().set]) { const set = caseNow().set, x = await part(no, "labs"); LABS[set] ||= x.labs(labKit(TOOLS)); } const L = await m.openSun({ onTap: (i, j) => tap(i, j), mode: id }); if (lab || caseNow().id !== id) { L.destroy(); return getLab(); } lab = L; lab.mode = id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
 let town = null;
 function show(html) { view++; town?.destroy(); town = null; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
@@ -49,14 +49,14 @@ const got = (m) => casesOf(m).reduce((n, c) => n + stamps(c.id).filter(Boolean).
 async function village() {
   if (lab) { lab.destroy(); lab = null; }
   const at = show(`<div class="home village"><div class="lab is-full"><p class="wait">마을로 가는 중이에요</p></div><div class="bar"><a class="link" href="#/">처음으로</a><h1>어느 방에 갈까요?</h1>${speaker()}</div>${ROOMS.map((r) => `<a class="gate is-${r.id}" href="#/rooms/${r.id}" data-gate="${r.id}"><span class="plate"><b>${r.name} 방</b><em>도장 ${sumOf(r)} / ${opened(r.id).length * 6}</em></span></a>`).join("")}</div>`), put = (T) => { for (const el of $$("[data-gate]")) { const [x, y, w, h] = T.rect(el.dataset.gate); Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); el.classList.add("is-on"); } };
-  let T; try { const m = await import("./town3d.js?v=25"); if (at !== view) return; T = m.createTown({ onFrame: put }); } catch (e) { console.warn(e); if (at === view) rooms(ROOMS[0].id); return; }
+  let T; try { const m = await import("./town3d.js?v=26"); if (at !== view) return; T = m.createTown({ onFrame: put }); } catch (e) { console.warn(e); if (at === view) rooms(ROOMS[0].id); return; }
   town = T; T.attach($(".lab")); ready(); let busy = false;
   $$("[data-gate]").forEach((a) => { a.onclick = async (e) => { e.preventDefault(); if (busy) return; busy = true; snd.bolt(); later(250).then(() => at === view && snd.door()); $(".village").classList.add("is-going"); await T.enter(a.dataset.gate); if (at === view) location.hash = `#/rooms/${a.dataset.gate}`; }; });
 }
 /* 미션 모아 보기: 방을 고르면 그림 · 제목 · 받은 도장이 보인다 */
 function rooms(id) {
   const R = ROOMS.find((r) => r.id === id); if (!R) return village(); const i = ROOMS.indexOf(R), open = opened(R.id), sum = sumOf(R);
-  const tile = (name, k) => { const m = i * 10 + k + 1, n = open.includes(m) ? got(m) : 0; return open.includes(m) ? `<li><a class="mis ${n === 6 ? "is-full" : ""}" href="#/cases/${m}" ${m === caseNow().m ? 'aria-current="true"' : ""}><img src="./assets/pick-case-${casesOf(m)[1].id}.webp?v=25" alt="" loading="lazy"><b>${k + 1}</b><strong>${esc(name)}</strong><span class="${n ? "is-on" : ""}">${n === 6 ? "도장을 다 모았어요" : `도장 ${n} / 6`}</span></a></li>` : `<li><div class="mis is-soon"><b>${k + 1}</b><strong>${esc(name)}</strong><span>곧 열려요</span></div></li>`; };
+  const tile = (name, k) => { const m = i * 10 + k + 1, n = open.includes(m) ? got(m) : 0; return open.includes(m) ? `<li><a class="mis ${n === 6 ? "is-full" : ""}" href="#/cases/${m}" ${m === caseNow().m ? 'aria-current="true"' : ""}><img src="./assets/pick-case-${casesOf(m)[1].id}.webp?v=26" alt="" loading="lazy"><b>${k + 1}</b><strong>${esc(name)}</strong><span class="${n ? "is-on" : ""}">${n === 6 ? "도장을 다 모았어요" : `도장 ${n} / 6`}</span></a></li>` : `<li><div class="mis is-soon"><b>${k + 1}</b><strong>${esc(name)}</strong><span>곧 열려요</span></div></li>`; };
   show(`<div class="bar"><a class="link" href="#/rooms">방 고르기</a><h1>${R.name} 방</h1></div><div class="rooms"><nav class="doors" aria-label="방">${ROOMS.map((r) => `<a href="#/rooms/${r.id}" ${r === R ? 'aria-current="page"' : ""}><img src="./assets/fr-${r.friend}.webp" alt=""><b>${r.name}</b></a>`).join("")}</nav><p class="room-now">${jo2(R.pal, "이/가")} 지키는 방이에요. 도장 ${sum} / ${open.length * 6}</p><ol class="mises">${R.missions.map(tile).join("")}</ol></div>`);
 }
 const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c % 28 ? a : b); };
@@ -74,7 +74,7 @@ async function story() {
 /* 사건 고르기: 책 모드 · 스토리 모드 */
 async function cases(no) {
   const m = ALL().includes(Number(no)) ? Number(no) : caseNow().m, R = roomOf(m); if (m !== caseNow().m) { setCase(store.mode = casesOf(m)[0].id); save(); }
-  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1><a class="link is-list" href="#/rooms/${R.id}">미션 목록</a>${speaker()}</div><div class="choose"><nav class="swap" aria-label="방">${ROOMS.map((r) => `<a class="is-${r.id}" href="#/cases/${r === R ? m : opened(r.id)[0]}" ${r === R ? 'aria-current="page"' : ""}><img src="./assets/fr-${r.friend}.webp" alt=""><b>${r.name}</b></a>`).join("")}</nav><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=25" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1><a class="link is-list" href="#/rooms/${R.id}">미션 목록</a>${speaker()}</div><div class="choose"><nav class="swap" aria-label="방">${ROOMS.map((r) => `<a class="is-${r.id}" href="#/cases/${r === R ? m : opened(r.id)[0]}" ${r === R ? 'aria-current="page"' : ""}><img src="./assets/fr-${r.friend}.webp" alt=""><b>${r.name}</b></a>`).join("")}</nav><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=26" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
   $$("[data-case]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); setCase(store.mode = b.dataset.case); save(); snd.tap(); location.hash = store.seenBy?.[store.mode] ? "#/chapter" : "#/story"; }; });
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready();
 }
@@ -213,41 +213,44 @@ async function solve(id, lv, q, L, i, n, ok, hero) {
 async function play(id) {
   const g = pickGame(id); if (!g) return games(); store.told[id] = true; const GAMES = gamesOf(caseNow().m), at = frame(g.name, { nav: gnav(g), step: 1, back: ["#/games", "게임 고르기"], side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); L.lockUp(); L.view(id === "bend" || isGrav() ? "tank" : "bench", true); ready(); let turn = 0, first = true;
   const run = async (lv) => {
-    const mine = ++turn, ok = () => at === view && mine === turn, r = O.rng((Math.random() * 1e9) | 0), n = 5, list = makeList(id, lv, n, r); $(".level").hidden = false; say(first ? "h1" : g.trick); L.lockUp();
-    for (let i = 0; i < n; i++) {
-      const q = list[i]; hero(""); if (!first && i) say(g.trick); first = false; if (isTest) window.__sciN = i;
+    const mine = ++turn, ok = () => at === view && mine === turn, keepRun = (store.run ||= {}), old = first && keepRun[id]?.lv === lv ? keepRun[id] : null, seed = old?.seed || ((Math.random() * 1e9) | 0) + 1, r = O.rng(seed), n = 5, list = makeList(id, lv, n, r); $(".level").hidden = false; say(first ? "h1" : g.trick); L.lockUp();
+    for (let i = old ? Math.min(n - 1, old.i) : 0; i < n; i++) {
+      const q = list[i]; keepRun[id] = { lv, seed, i, c: caseNow().id, t: Date.now() }; if (!i) delete keepRun[id]; save(); hero(""); if (!first && i) say(g.trick); first = false; if (isTest) window.__sciN = i;
       await solve(id, lv, q, L, i, n, ok, hero);
       if (!ok()) return;
     }
-    const s = (store.games[id] ||= [0, 0, 0]); s[lv] = 1; save(); quest(""); snd.win(); say("h2"); $(".level").hidden = true; const k = GAMES[GAMES.indexOf(g) + 1], p = $("#panel");
+    const s = (store.games[id] ||= [0, 0, 0]); s[lv] = 1; delete keepRun[id]; save(); quest(""); snd.win(); say("h2"); $(".level").hidden = true; const k = GAMES[GAMES.indexOf(g) + 1], p = $("#panel");
     p.innerHTML = `<div class="paper prize"><span class="seal">${stamp()}</span><p>${LEVELS[lv]} 도장을 받았어요.</p></div>${lv < 2 ? '<button type="button" class="btn is-main" data-up>더 어렵게 풀기</button>' : ""}<button type="button" class="btn" data-more>한 번 더 풀기</button><a class="btn" href="${k ? `#/${store.told[k.id] ? "play" : "teach"}/${k.id}` : "#/mission"}">${k ? `다음 게임, ${k.name}` : "미션 하러 가기"}</a><a class="link help" href="./sheet.html?case=${caseNow().id}&t=${id}&lv=${lv}">학습지로 더 풀기</a>`; snd.stamp();
     $("[data-more]", p).onclick = () => run(lv); if ($("[data-up]", p)) $("[data-up]", p).onclick = () => $('[data-lv="1"]').click();
   };
-  levels(run);
+  { const o = store.run?.[id]; if (o) store.lv = o.lv; } levels(run);
 }
 
 /* 미션 */
 const rail = (k, memo) => `<ol class="rail">${caseNow().rail.map((t, i) => `<li class="${i < k ? "is-done" : i === k ? "is-now" : ""}"><b>${i + 1}</b><span>${t}</span>${i < k && memo[i] ? `<em>${memo[i]}</em>` : ""}</li>`).join("")}</ol>`;
 async function mission() {
-  const C = caseNow(), SUSPECTS = C.suspects, WHY = C.why, TRAP = C.trap, T = words(), S = tools(), at = frame(C.title, { side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); ready(); let turn = 0;
+  const C = caseNow(), SUSPECTS = C.suspects, WHY = C.why, TRAP = C.trap, T = words(), S = tools(), at = frame(C.title, { side: levelHtml }), L = await stageOn(at); if (!L) return; const hero = heroOf(L); ready(); let turn = 0, resume = false; const all = (store.mis ||= {}), saved = () => all[C.id], drop = () => { delete all[C.id]; save(); };
   const run = async (lv) => {
-    const mine = ++turn, ok = () => at === view && mine === turn, r = O.rng((Math.random() * 1e9) | 0), lock = LOCKS[lv], memo = []; L.lockUp(); L.setMirror(null); L.setLock(lock.id); L.setTarget(L.home); L.view("room", true); if (isGrav()) { L.setLock(L.lockKind); L.hangLock(); L.render(); } $(".level").hidden = false;
+    const had = resume ? saved() : null; resume = false; const mis = { at: had?.at || 0, keep(k) { this.at = k; all[C.id] = { lv, at: k, memo: [...memo], guess, t: Date.now() }; save(); } };
+    const mine = ++turn, ok = () => at === view && mine === turn, r = O.rng((Math.random() * 1e9) | 0), lock = LOCKS[lv], memo = [...(had?.memo || [])]; let guess = had?.guess; L.lockUp(); L.setMirror(null); L.setLock(lock.id); L.setTarget(L.home); L.view("room", true); if (isGrav()) { L.setLock(L.lockKind); L.hangLock(); L.render(); } $(".level").hidden = false;
     // 1 예상
-    say("m1"); quest(C.quest); const guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo;
+    if (mis.at < 1) { say("m1"); quest(C.quest); guess = await choose(rail(0, memo), SUSPECTS, "", { any: true, cols: "is-1", hero: () => {} }); if (!ok()) return; memo[0] = SUSPECTS.find((s) => s.id === guess).memo; mis.keep(1); }
     // 2~4 저울 자물쇠(3번 미션)
-    $(".level").hidden = true; if (isGrav()) { if (!(await labs().steps(lv, L, { rail, memo, ok, hero, r, C }))) return; } else {
+    $(".level").hidden = true; if (mis.at >= 4) { /* 이유 찾기부터 */ } else if (isGrav()) { if (!(await labs().steps(lv, L, { rail, memo, ok, hero, r, C, mis }))) return; mis.keep(4); } else {
     // 2 그냥 햇빛
-    L.view("bench"); say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: L.home }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next(C.tools, rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal);
+    L.view("bench"); if (mis.at < 2) { say("m2"); quest(`<b>${lock.name}</b>는 ${lock.goal}도에서 녹아요.`); await next("햇빛 비추기", rail(1, memo) + thermo(lock.goal)); if (!ok()) return; $("#panel").innerHTML = rail(1, memo) + thermo(lock.goal); snd.beam(); await L.shine({ direct: true, at: L.home }); if (!ok()) return; setTemp(O.heat(1), lock.goal); L.setHeat(0.12); hero("oops", "shake"); say("m3"); memo[1] = `${O.heat(1)}도`; await next(C.tools, rail(1, memo) + thermo(lock.goal)); if (!ok()) return; setTemp(O.heat(1), lock.goal); mis.keep(2); }
     // 3 거울 고르기
-    L.setHeat(0); L.dark(); say("m4"); quest(C.ask3); const list = missionPics(), good = list.find((p) => p.kind === S.main), obj = good.obj || null; await choose(rail(2, memo), O.shuffle(r, list), good.id, { hero, cols: "is-3", tryOut: async (id) => { const p = list.find((x) => x.id === id); L.setMirror(p.kind, Math.abs(L.home), 16, { obj: p.obj }); snd.beam(); await L.shine({ at: p === good ? L.home : null }); }, hint: (id) => T.miss[id] }); if (!ok()) return; memo[2] = obj ? C.suspects.find((x) => x.id === "glass").memo : S.names[S.main];
+    L.setHeat(0); L.dark(); const list = missionPics(), good = list.find((p) => p.kind === S.main), obj = good.obj || null; if (mis.at < 3) { say("m4"); quest(C.ask3); await choose(rail(2, memo), O.shuffle(r, list), good.id, { hero, cols: "is-3", tryOut: async (id) => { const p = list.find((x) => x.id === id); L.setMirror(p.kind, Math.abs(L.home), 16, { obj: p.obj }); snd.beam(); await L.shine({ at: p === good ? L.home : null }); }, hint: (id) => T.miss[id] }); if (!ok()) return; memo[2] = obj ? C.suspects.find((x) => x.id === "glass").memo : S.names[S.main]; mis.keep(3); } else L.setMirror(good.kind, Math.abs(L.home), 16, { obj });
     // 4 초점 맞추기
     const box = obj && lv !== 1 ? obj : null, fs = box ? [2.5, 3, 3.5] : [1.5, 2, 3, 3.5], f = fs[Math.floor(r() * fs.length)], far = (box ? [2, 4.5, 4] : [1, 4.5, 4, 3.5]).filter((v) => Math.abs(v - f) >= 1 && !O.hits(S.main, f, O.rayYs(8, S.half), S.dir * v, 0, S.r)), pos = far[Math.floor(r() * far.length)] ?? 4.5; say("m5"); quest([`${jo2(lock.name, "을/를")} 끌어서 <b>빛이 모이는 곳</b>에 놓아요.`, `${T.both} ${lock.goal}도를 넘겨요.`, `<b>${lock.goal}도</b>까지 올려야 해요. ${T.some}`][lv]);
-    const t = await focusLab(L, { f, at: lv === 1 ? 4.5 : pos, rays: lv === 2 ? 4 : 8, goal: lock.goal, lock: lock.id, ctl: [["pos"], ["pos", "bend"], ["pos", "tiles"]][lv], head: rail(3, memo), hero, obj: box }); if (!ok()) return; memo[3] = `${t}도`; await say("m6"); if (!ok()) return;
+    const t = await focusLab(L, { f, at: lv === 1 ? 4.5 : pos, rays: lv === 2 ? 4 : 8, goal: lock.goal, lock: lock.id, ctl: [["pos"], ["pos", "bend"], ["pos", "tiles"]][lv], head: rail(3, memo), hero, obj: box }); if (!ok()) return; memo[3] = `${t}도`; await say("m6"); if (!ok()) return; mis.keep(4);
     }
     // 5 이유 찾기
     L.setHeat(0); L.dark(); say("m7"); quest(lv ? "일어난 차례대로 눌러요. <b>맞지 않는 말</b>도 섞여 있어요." : "<b>일어난 차례대로</b> 눌러요."); await order(rail(4, memo), WHY, O.shuffle(r, [...WHY, ...TRAP.slice(0, lv)]), hero); if (!ok()) return;
-    $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<div class="sam">${an("teach")}<p>안쌤이 정리해 줄게요</p></div><ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", isGrav() ? snd.gem : snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
+    drop(); $(".level").hidden = true; quest(""); $("#panel").innerHTML = `<div class="sam">${an("teach")}<p>안쌤이 정리해 줄게요</p></div><ol class="recap">${WHY.map((t) => `<li>${t}</li>`).join("")}</ol>`; const told = say("m8"); await L.scene("truth", isGrav() ? snd.gem : snd.sizzle); await Promise.race([told, later(9000)]); if (!ok()) return; await later(500); if (ok()) finish(lv, guess);
   };
+  /* 하던 미션이 있으면 그 단계부터 */
+  const old = saved(); if (old && old.at) { store.lv = old.lv; $(".level").hidden = true; quest(""); $("#say").textContent = "하던 미션이 있어요. 이어서 할까요?"; const go = await new Promise((y) => { $("#panel").innerHTML = `${rail(old.at, old.memo)}<button type="button" class="btn is-main" data-on>이어서 하기</button><button type="button" class="btn" data-new>처음부터 하기</button>`; $("[data-on]").onclick = () => { snd.tap(); y(true); }; $("[data-new]").onclick = () => { snd.tap(); y(false); }; onKey = () => { onKey = null; y(true); }; }); onKey = null; if (at !== view) return; if (!go) { drop(); } else resume = true; }
   levels(run); if (isTest) window.__mission = { WHY };
 }
 /** 이유 카드를 차례대로 누른다 */

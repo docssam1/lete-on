@@ -1,8 +1,8 @@
 // 에너지 방 5번(전파와 금속)의 무대 둘. 책 모드 = 별이 뜬 저녁 부엌(금속 그릇의 찬밥), 스토리 모드 = 햇살 드는 아파트 일 층(승강기).
 // burn(k): 책 0 전자레인지가 도는 중 → 0.5 꺼낸 밥이 차가움 → 1 그대로 / 스토리 0 문이 열림 → 0.5 닫혀서 끊김 → 1 다시 열려 이어짐
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=25";
-import { stageOf } from "../stage.js?v=25";
-import { buildBowl, packets, silver } from "./rig.js?v=25";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=26";
+import { stageOf } from "../stage.js?v=26";
+import { buildBowl, packets, silver } from "./rig.js?v=26";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, lit, glass, puffs, screen, label, note, add, basic, flat, rnd } = K, ticks = []; let burn, at, look, stageLight;
   /** 전화기 화면: bars 0 ~ 4 */

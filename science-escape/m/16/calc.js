@@ -1,7 +1,7 @@
 // 물질 방 6번(과냉각)의 셈. 그림 없이 셈만 한다.
 // 얼음 1 g이 생길 때 나오는 열은 물 80 g을 1도 올린다. 그래서 0도보다 d도 차가운 물 M g을 건드리면 M × d ÷ 80 g이 언다(실제 값에 가깝다).
 // 물이 식는 빠르기, 저절로 어는 온도, 바람 칸 수, 손난로가 따뜻한 시간은 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=25";
+import { shuffle } from "../../optics.js?v=26";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const LATENT = 80, MAXD = 12, NAMES = ["가", "나", "다"], ice = (M, d) => M * d / LATENT, least = (M, goal) => Math.ceil(goal * LATENT / M - 1e-9);
 /** 온도 글: 영하 5도 · 0도 · 3도 */

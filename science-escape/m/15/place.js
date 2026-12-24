@@ -1,8 +1,8 @@
 // 물질 방 5번(기름과 물)의 무대 둘. 책 모드 = 맑은 날의 소방 시범 마당(유리 상자 속 모형 냄비 불), 스토리 모드 = 노을 진 바닷가의 새우튀김 트럭.
 // burn(k): 0 일이 벌어지기 전 → 0.36 펑 터지는 순간 → 0.46 가장 큰 모습 → 1 끝난 뒤(기름 자국이 남음)
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=25";
-import { stageOf } from "../stage.js?v=25";
-import { cutPot, glassPot, shrimp, wet, oily, hop, seg, OIL } from "./parts.js?v=25";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=26";
+import { stageOf } from "../stage.js?v=26";
+import { cutPot, glassPot, shrimp, wet, oily, hop, seg, OIL } from "./parts.js?v=26";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, lit, glass, puffs, dots, screen, sign, label, flame, note, add, basic, flat, rnd } = K, ticks = [], W = wet(K), O = oily(K), POP = 0.36; let burn, at, look, stageLight, KK = 1;
 

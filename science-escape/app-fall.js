@@ -1,6 +1,6 @@
 // 4번 미션의 실험(승강기 저울 · 떨어지는 상자 · 지구 둘레 돌기)과 저울 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-gravity.js와 같은 짜임.
-import * as F from "./fall.js?v=25";
-import { movePic, boxPic } from "./draw-fall.js?v=25";
+import * as F from "./fall.js?v=26";
+import { movePic, boxPic } from "./draw-fall.js?v=26";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), SEC = 1.6;
 export function fallLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h, G = { still: 1, side: 1, up: 1.5, down: 0.5, drop: 0 };
@@ -76,11 +76,11 @@ export function fallLabs(h) {
   }
 
   /* 미션 2~4단계 */
-  async function steps(lv, L, { rail, memo, ok, hero, r, C }) {
-    const g = L.grav, n = 2; L.view("tank"); L.rig("lift"); g.move("still", 0); g.scale.set(n); g.scale.pull(0); g.scale.goal(0); g.scale.unlock(0); say("m2"); quest("바늘이 <b>0 N</b>을 가리키면 자물쇠가 열려요."); await next("재어 보기", rail(1, memo) + gauge(0, 0).replace("0 N</output>", "? N</output>")); if (!ok()) return false;
-    $("#panel").innerHTML = rail(1, memo) + gauge(0, 0); snd.drop(); await settle(L, 60, 1.1); if (!ok()) return false; setGauge(60); hero("oops", "shake"); say("m3"); memo[1] = "60 N"; await next(C.tools, rail(1, memo) + gauge(60, 0)); if (!ok()) return false;
-    say("m4"); quest(C.ask3); let last = "still"; const hint = { up: "90 N이에요. 홱 올라갈 때는 더 세게 눌러요.", side: "그대로 60 N이에요. 옆으로 천천히 가도 추는 용수철을 당겨요." }; await choose(rail(2, memo) + gauge(60, 0), h.shuffle(r, moveList(["up", "side", "drop"])), "drop", { hero, cols: "is-3", tryOut: async (id) => { if (last !== "still") await rest(L, n, last); last = id; await run(L, id, n); setGauge(F.reads(id, n), id === "drop"); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "줄 놓기";
-    await rest(L, n, "drop"); if (!ok()) return false; const q = F.orbitPuzzle(lv, r); say("m5"); quest([`빠르기를 맞춰서 우주정거장이 <b>동그란 길</b>로 돌게 해요. 안에 저울이 실려 있어요.`, `갈 길을 <b>먼저 생각하고</b> 빠르기를 맞춰 쏘아요.`, `1초에 <b>${q.v} km</b>로 쏘아요. <b>알맞은 높이</b>를 찾아 동그랗게 돌게 해요.`][lv]);
+  async function steps(lv, L, { rail, memo, ok, hero, r, C, mis }) {
+    const g = L.grav, n = 2; L.view("tank"); L.rig("lift"); g.move("still", 0); g.scale.set(n); g.scale.pull(0); g.scale.goal(0); g.scale.unlock(0); if (mis.at < 2) { say("m2"); quest("바늘이 <b>0 N</b>을 가리키면 자물쇠가 열려요."); await next("재어 보기", rail(1, memo) + gauge(0, 0).replace("0 N</output>", "? N</output>")); if (!ok()) return false;
+    $("#panel").innerHTML = rail(1, memo) + gauge(0, 0); snd.drop(); await settle(L, 60, 1.1); if (!ok()) return false; setGauge(60); hero("oops", "shake"); say("m3"); memo[1] = "60 N"; await next(C.tools, rail(1, memo) + gauge(60, 0)); if (!ok()) return false; mis.keep(2); }
+    if (mis.at < 3) { say("m4"); quest(C.ask3); let last = "still"; const hint = { up: "90 N이에요. 홱 올라갈 때는 더 세게 눌러요.", side: "그대로 60 N이에요. 옆으로 천천히 가도 추는 용수철을 당겨요." }; await choose(rail(2, memo) + gauge(60, 0), h.shuffle(r, moveList(["up", "side", "drop"])), "drop", { hero, cols: "is-3", tryOut: async (id) => { if (last !== "still") await rest(L, n, last); last = id; await run(L, id, n); setGauge(F.reads(id, n), id === "drop"); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "줄 놓기";
+    await rest(L, n, "drop"); if (!ok()) return false; mis.keep(3); } const q = F.orbitPuzzle(lv, r); say("m5"); quest([`빠르기를 맞춰서 우주정거장이 <b>동그란 길</b>로 돌게 해요. 안에 저울이 실려 있어요.`, `갈 길을 <b>먼저 생각하고</b> 빠르기를 맞춰 쏘아요.`, `1초에 <b>${q.v} km</b>로 쏘아요. <b>알맞은 높이</b>를 찾아 동그랗게 돌게 해요.`][lv]);
     const v = await orbitLab(L, q, { head: rail(3, memo), live: lv === 0, hero }); if (!ok()) return false; memo[3] = `${v} km`; await say("m6"); return ok();
   }
   const why = () => `<div class="why-two"><figure>${boxPic("press")}<figcaption>가만히 있을 때</figcaption></figure><figure>${boxPic("float")}<figcaption>함께 떨어질 때</figcaption></figure></div>`;

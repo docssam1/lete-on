@@ -1,6 +1,6 @@
 // 지구와 생명 방 6번(높이와 기온)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, thermo } from "../svg.js?v=25";
-import { WEAR, deg, temp, lineOf } from "./calc.js?v=25";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, thermo } from "../svg.js?v=26";
+import { WEAR, deg, temp, lineOf } from "./calc.js?v=26";
 const mixC = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, k)))).join()})`;
 /** 공기 색: 따뜻하면 분홍빛, 차가우면 하늘빛 */
 export const airC = (t) => (t > 12 ? mixC([255, 236, 190], [255, 158, 132], (t - 12) / 22) : mixC([176, 218, 255], [255, 236, 190], (t + 14) / 26));

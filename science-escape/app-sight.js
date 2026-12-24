@@ -1,7 +1,7 @@
 // 지구와 생명 방 1번 미션의 실험(딱 가리기 · 달 사진 찍기 · 멀리 가까이)과 둥근 창 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-heat.js와 같은 짜임.
-import * as S from "./sight.js?v=25";
-import { caseNow } from "./cases.js?v=25";
-import { seenPic, railPic, photoPic, pathPic } from "./draw-sight.js?v=25";
+import * as S from "./sight.js?v=26";
+import { caseNow } from "./cases.js?v=26";
+import { seenPic, railPic, photoPic, pathPic } from "./draw-sight.js?v=26";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export function sightLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h;
@@ -67,11 +67,11 @@ export function sightLabs(h) {
   }
 
   /* 미션 2~4단계 */
-  async function steps(lv, L, { rail, memo, ok, hero, r, C }) {
-    const g = L.grav, A = 6, B = 12, Y = 100; L.view("tank"); L.rig("rail"); g.set({ a: A, x: 90, B, Y, lock: true }); say("m2"); quest("둥근 창에 <b>달이 꼭 맞게 차 보여야</b> 자물쇠가 열려요."); const want = (k, t) => `<div class="paper is-want">${seenPic(k, { lock: true })}<p class="cap2">${t}</p></div>`; await next("한쪽 눈으로 보기", rail(1, memo) + want(1, "이렇게 보여야 열려요")); if (!ok()) return false;
-    $("#panel").innerHTML = rail(1, memo); snd.tap(); await L.tween(0.9, () => {}); if (!ok()) return false; snd.no(); hero("oops", "shake"); L.tween(0.8, (k) => g.nope(k)); say("m3"); memo[1] = "작아요"; await next(C.tools, rail(1, memo) + want(12 / 90 * 6 / 12 / 0.12, "90 cm에 둔 달")); if (!ok()) return false;
-    say("m4"); quest(C.ask3); const text = { light: "달을 더 밝게 켜기", up: "달을 높이 올리기", near: "달을 눈 가까이 옮기기" }, hint = { light: "밝아졌지만 크기는 그대로예요.", up: "자리만 높아졌고 크기는 거의 그대로예요." };
-    await choose(rail(2, memo), h.shuffle(r, Object.keys(text).map((k) => ({ id: k, text: text[k] }))), "near", { hero, cols: "is-1", tryOut: async (id) => { g.bright(0); g.lift(0); g.set({ x: 90 }); if (id === "light") await L.tween(0.9, (k) => g.bright(k)); else if (id === "up") await L.tween(0.9, (k) => g.lift(ease(k) * 0.16)); else await roll(L, 90, 70, 1, (v) => g.set({ x: v })); }, hint: (id) => hint[id] }); if (!ok()) return false; g.bright(0); g.lift(0); memo[2] = "가까이";
+  async function steps(lv, L, { rail, memo, ok, hero, r, C, mis }) {
+    const g = L.grav, A = 6, B = 12, Y = 100; L.view("tank"); L.rig("rail"); g.set({ a: A, x: 90, B, Y, lock: true }); if (mis.at < 2) { say("m2"); quest("둥근 창에 <b>달이 꼭 맞게 차 보여야</b> 자물쇠가 열려요."); const want = (k, t) => `<div class="paper is-want">${seenPic(k, { lock: true })}<p class="cap2">${t}</p></div>`; await next("한쪽 눈으로 보기", rail(1, memo) + want(1, "이렇게 보여야 열려요")); if (!ok()) return false;
+    $("#panel").innerHTML = rail(1, memo); snd.tap(); await L.tween(0.9, () => {}); if (!ok()) return false; snd.no(); hero("oops", "shake"); L.tween(0.8, (k) => g.nope(k)); say("m3"); memo[1] = "작아요"; await next(C.tools, rail(1, memo) + want(12 / 90 * 6 / 12 / 0.12, "90 cm에 둔 달")); if (!ok()) return false; mis.keep(2); }
+    if (mis.at < 3) { say("m4"); quest(C.ask3); const text = { light: "달을 더 밝게 켜기", up: "달을 높이 올리기", near: "달을 눈 가까이 옮기기" }, hint = { light: "밝아졌지만 크기는 그대로예요.", up: "자리만 높아졌고 크기는 거의 그대로예요." };
+    await choose(rail(2, memo), h.shuffle(r, Object.keys(text).map((k) => ({ id: k, text: text[k] }))), "near", { hero, cols: "is-1", tryOut: async (id) => { g.bright(0); g.lift(0); g.set({ x: 90 }); if (id === "light") await L.tween(0.9, (k) => g.bright(k)); else if (id === "up") await L.tween(0.9, (k) => g.lift(ease(k) * 0.16)); else await roll(L, 90, 70, 1, (v) => g.set({ x: v })); }, hint: (id) => hint[id] }); if (!ok()) return false; g.bright(0); g.lift(0); memo[2] = "가까이"; mis.keep(3); }
     say("m5"); quest(["달을 움직여서 <b>둥근 창에 꼭</b> 맞춰요.", `달은 ${A} cm, 창은 ${B} cm예요. 창은 ${Y} cm 뒤에 있어요. <b>몇 cm에 둘지</b> 생각해요.`, `달도 고르고 자리도 맞춰요. 눈에서 <b>가장 멀리</b> 두고 ${B} cm 창을 채워요.`][lv]);
     const q = lv === 2 ? { list: [3, 6, 9], a: 3, B, Y, start: 80, need: 75, answer: { a: 9, x: 75 } } : { a: A, B, Y, start: 80, answer: 50 }, [, x] = await blockLab(L, q, { head: rail(3, memo), hero, live: lv === 0, lock: true }); if (!ok()) return false; memo[3] = `${x} cm`; await say("m6"); return ok();
   }

@@ -1,8 +1,8 @@
 // 물질 방 4번(타는 데 필요한 산소)의 무대 둘. 책 모드 = 안전 체험관(유리 막 속 작은 모형 상자, 다친 사람 없음), 스토리 모드 = 단풍 든 가을 캠핑장(숯불 화로).
 // burn(k): 책 — 0 문이 닫혀 꺼져 가는 불 → 0.36 문이 열리며 화르륵 → 1 활활. 스토리 — 0 까만 숯 → 0.46 부채질에 빨개짐 → 1 활활, 옆 화로는 그대로 까맣다.
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=25";
-import { stageOf } from "../stage.js?v=25";
-import { tear, blaze, coals, sparks, fan, skewer, guy } from "./parts.js?v=25";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=26";
+import { stageOf } from "../stage.js?v=26";
+import { tear, blaze, coals, sparks, fan, skewer, guy } from "./parts.js?v=26";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, soft, lit, glass, dots, puffs, screen, sign, label, note, add, basic, flat, tex, rnd } = K, ticks = []; let burn, at, look, stageLight; const POP = 0.36;
   const shout = (p, t, w = 3.4) => { const o = screen(p, w, w * 0.72, 0, 0, 0, { ppu: 150, order: 9 }); o.paint((g, W, H) => { g.beginPath(); for (let i = 0; i < 28; i++) { const a = i * PI / 14, q = i % 2 ? 0.34 : 0.48; g.lineTo(W / 2 + Math.cos(a) * W * q, H / 2 + Math.sin(a) * H * q); } g.closePath(); g.fillStyle = "#ffe000"; g.fill(); g.lineWidth = 11; g.lineJoin = "round"; g.strokeStyle = "#14171a"; g.stroke(); g.fillStyle = "#e8344a"; g.font = `400 ${W * 0.19}px ${BIG}`; g.textAlign = "center"; g.fillText(t, W / 2, H / 2 + W * 0.07); }); o.o.visible = false; return o.o; };

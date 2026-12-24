@@ -1,6 +1,6 @@
 // 3번 미션의 실험(무게 맞추기 · 질량과 무게 · 달에서 공치기)과 저울 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h).
-import * as G from "./gravity.js?v=25";
-import { placePic, tiltPic } from "./draw-gravity.js?v=25";
+import * as G from "./gravity.js?v=26";
+import { placePic, tiltPic } from "./draw-gravity.js?v=26";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), P = G.PLACES;
 export function gravityLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h;
@@ -73,10 +73,10 @@ export function gravityLabs(h) {
   }
 
   /* 미션 2~4단계 */
-  async function steps(lv, L, { rail, memo, ok, hero, r, C }) {
-    const g = L.grav, pick = (a) => a[Math.floor(r() * a.length)]; L.view("tank"); L.rig("scale"); g.place("earth"); g.scale.set(0); g.scale.pull(0); g.scale.goal(20); g.scale.unlock(0); say("m2"); quest("바늘이 <b>20 N</b>을 가리키면 자물쇠가 열려요."); await next("추 걸기", rail(1, memo) + gauge(0, 20)); if (!ok()) return false;
-    $("#panel").innerHTML = rail(1, memo) + gauge(0, 20); g.scale.set(0, 1); snd.drop(); setGauge(120); await settle(L, 120, 1.2); if (!ok()) return false; hero("oops", "shake"); say("m3"); memo[1] = "120 N"; await next(C.tools, rail(1, memo) + gauge(120, 20)); if (!ok()) return false;
-    say("m4"); quest(C.ask3); const hint = { jupiter: "300 N이에요. 목성은 지구보다 더 세게 끌어당겨요.", peak: "거의 그대로예요. 산꼭대기도 지구라서 끌어당기는 힘이 비슷해요." }; await choose(rail(2, memo) + gauge(120, 20), h.shuffle(r, placeList(["moon", "jupiter", "peak"])), "moon", { hero, cols: "is-3", tryOut: async (id) => { snd.beam(); await travel(L, id); setGauge(G.weigh(id, 0, 1), id === "moon"); await settle(L, G.weigh(id, 0, 1), 1.1); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "달";
+  async function steps(lv, L, { rail, memo, ok, hero, r, C, mis }) {
+    const g = L.grav, pick = (a) => a[Math.floor(r() * a.length)]; L.view("tank"); L.rig("scale"); g.place("earth"); g.scale.set(0); g.scale.pull(0); g.scale.goal(20); g.scale.unlock(0); if (mis.at < 2) { say("m2"); quest("바늘이 <b>20 N</b>을 가리키면 자물쇠가 열려요."); await next("추 걸기", rail(1, memo) + gauge(0, 20)); if (!ok()) return false;
+    $("#panel").innerHTML = rail(1, memo) + gauge(0, 20); g.scale.set(0, 1); snd.drop(); setGauge(120); await settle(L, 120, 1.2); if (!ok()) return false; hero("oops", "shake"); say("m3"); memo[1] = "120 N"; await next(C.tools, rail(1, memo) + gauge(120, 20)); if (!ok()) return false; mis.keep(2); }
+    if (mis.at < 3) { say("m4"); quest(C.ask3); const hint = { jupiter: "300 N이에요. 목성은 지구보다 더 세게 끌어당겨요.", peak: "거의 그대로예요. 산꼭대기도 지구라서 끌어당기는 힘이 비슷해요." }; await choose(rail(2, memo) + gauge(120, 20), h.shuffle(r, placeList(["moon", "jupiter", "peak"])), "moon", { hero, cols: "is-3", tryOut: async (id) => { snd.beam(); await travel(L, id); setGauge(G.weigh(id, 0, 1), id === "moon"); await settle(L, G.weigh(id, 0, 1), 1.1); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "달"; mis.keep(3); }
     const q = lv === 0 ? { place: "moon", goal: pick([10, 15, 25, 30]), ctl: ["n"] } : lv === 1 ? { place: "earth", goal: pick([25, 35, 40, 45]), ctl: ["place", "n"], places: ["earth", "moon", "jupiter"] } : { place: "moon", goal: pick([55, 65, 70, 75, 85]), ctl: ["b", "n"] }; if (lv === 2) q.need = G.fewest(q.goal, ["moon"], true);
     say("m5"); quest([`이번 자물쇠는 <b>${q.goal} N</b>이에요. 3 kg 추 하나가 달에서는 5 N이에요.`, `장소를 고르고 추를 걸어 <b>${q.goal} N</b>을 만들어요.`, `이번 자물쇠는 <b>${q.goal} N</b>이에요. 달에서 12 kg 추는 20 N, 3 kg 추는 5 N이에요. <b>가장 적은 추</b>로 맞춰요.`][lv]);
     const w = await scaleLab(L, { ...q, head: rail(3, memo), hero }); if (!ok()) return false; memo[3] = `${w} N`; await say("m6"); return ok();

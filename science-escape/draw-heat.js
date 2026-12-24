@@ -1,5 +1,5 @@
 // 물질 방 1번 미션의 작은 그림(단추 · 탐구지): 자른 달걀 네 모습 · 먹을거리 컵 · 물 온도 · 열이 들어가는 길. 그림 속에 답을 쓰지 않는다.
-import { FOODS, isSet } from "./heat.js?v=25";
+import { FOODS, isSet } from "./heat.js?v=26";
 const bowl = '<path class="eg-bowl" d="M16 46Q18 90 58 92H92Q132 90 134 46z"/><ellipse class="eg-rim" cx="75" cy="46" rx="59" ry="15"/>';
 /** 자른 달걀: half 반숙 · hard 완숙(반으로 자름) · spa 노른자만 익음 · raw 덜 익음(그릇에 깨 넣음) · blank 색칠할 빈 달걀 */
 export function eggPic(kind, cls = "") {

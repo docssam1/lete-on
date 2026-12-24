@@ -1,6 +1,6 @@
 // 물질 방 1번 미션의 실험(불 조절하기 · 달걀 시계 · 달걀 속 맞히기)과 달걀 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-fall.js와 같은 짜임.
-import * as H from "./heat.js?v=25";
-import { eggPic, cupsPic, waterPic, heatPic } from "./draw-heat.js?v=25";
+import * as H from "./heat.js?v=26";
+import { eggPic, cupsPic, waterPic, heatPic } from "./draw-heat.js?v=26";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export function heatLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h, FIRE = (t) => Math.min(1, 0.25 + Math.max(0, t - 30) / 80);
@@ -75,11 +75,11 @@ export function heatLabs(h) {
   }
 
   /* 미션 2~4단계 */
-  async function steps(lv, L, { rail, memo, ok, hero, r, C }) {
-    const g = L.grav, wantHtml = `<div class="paper is-want">${eggPic("spa")}<p class="cap2">자물쇠가 좋아하는 달걀</p></div>`; L.view("tank"); eggUp(L, 100); g.order("spa"); say("m2"); quest("<b>노른자만 익은 달걀</b>을 올려야 자물쇠가 열려요."); await next("펄펄 끓는 물에 삶기", rail(1, memo) + wantHtml); if (!ok()) return false;
-    $("#panel").innerHTML = rail(1, memo); await cook(L, 100, 12, 2); if (!ok()) return false; snd.no(); hero("oops", "shake"); L.tween(0.8, (k) => g.nope(k)); say("m3"); memo[1] = "완숙"; await next(C.tools, `${rail(1, memo)}<div class="paper is-want">${eggPic("hard")}<p class="cap2">100도 물에 12분</p></div>`); if (!ok()) return false;
-    say("m4"); quest(C.ask3); const way = { short: [100, 3], low: [50, 30], warm: [70, 25] }, text = { short: "끓는 물에 아주 짧게", low: "50도 물에 오래", warm: "70도 물에 오래" }, hint = { short: "아직 열이 들어가지 않아서 노른자도 흰자도 흐물흐물해요.", low: "아무리 오래 두어도 50도에서는 노른자가 굳지 않아요." };
-    await choose(rail(2, memo), h.shuffle(r, Object.keys(way).map((k) => ({ id: k, text: text[k], pic: waterPic(way[k][0]) }))), "warm", { hero, cols: "is-3", tryOut: async (id) => { g.open(false); g.boilEgg(way[id][0], 0); await warm(L, way[id][0], 0.5, false); await cook(L, ...way[id]); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "70도";
+  async function steps(lv, L, { rail, memo, ok, hero, r, C, mis }) {
+    const g = L.grav, wantHtml = `<div class="paper is-want">${eggPic("spa")}<p class="cap2">자물쇠가 좋아하는 달걀</p></div>`; L.view("tank"); eggUp(L, 100); g.order("spa"); if (mis.at < 2) { say("m2"); quest("<b>노른자만 익은 달걀</b>을 올려야 자물쇠가 열려요."); await next("펄펄 끓는 물에 삶기", rail(1, memo) + wantHtml); if (!ok()) return false;
+    $("#panel").innerHTML = rail(1, memo); await cook(L, 100, 12, 2); if (!ok()) return false; snd.no(); hero("oops", "shake"); L.tween(0.8, (k) => g.nope(k)); say("m3"); memo[1] = "완숙"; await next(C.tools, `${rail(1, memo)}<div class="paper is-want">${eggPic("hard")}<p class="cap2">100도 물에 12분</p></div>`); if (!ok()) return false; mis.keep(2); }
+    if (mis.at < 3) { say("m4"); quest(C.ask3); const way = { short: [100, 3], low: [50, 30], warm: [70, 25] }, text = { short: "끓는 물에 아주 짧게", low: "50도 물에 오래", warm: "70도 물에 오래" }, hint = { short: "아직 열이 들어가지 않아서 노른자도 흰자도 흐물흐물해요.", low: "아무리 오래 두어도 50도에서는 노른자가 굳지 않아요." };
+    await choose(rail(2, memo), h.shuffle(r, Object.keys(way).map((k) => ({ id: k, text: text[k], pic: waterPic(way[k][0]) }))), "warm", { hero, cols: "is-3", tryOut: async (id) => { g.open(false); g.boilEgg(way[id][0], 0); await warm(L, way[id][0], 0.5, false); await cook(L, ...way[id]); }, hint: (id) => hint[id] }); if (!ok()) return false; memo[2] = "70도"; mis.keep(3); }
     say("m5"); quest(["물은 70도예요. <b>시간을 맞춰서</b> 노른자만 익혀요.", "물도 고르고 시간도 맞춰서 <b>노른자만</b> 익혀요.", "물도 고르고, 노른자만 익는 <b>가장 짧은 시간</b>을 찾아요."][lv]);
     const [, t] = await eggLab(L, { ctl: lv ? ["water", "time"] : ["time"], list: [60, 70, 90], W: lv ? 90 : 70, goal: "spa", start: h.shuffle(r, [2, 5, 8])[0], ...(lv === 2 ? { need: H.minutes(70, "spa")[0] } : {}), answer: { W: 70, t: H.minutes(70, "spa") } }, { head: rail(3, memo), hero }); if (!ok()) return false; memo[3] = `${t}분`; await say("m6"); return ok();
   }

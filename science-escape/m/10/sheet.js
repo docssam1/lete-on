@@ -1,7 +1,7 @@
 // 에너지 방 10번(공기층과 열)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=25";
-import { wearPic, slicePic, padPic, iglooPic, cocoaPic, bearPic, doPic } from "./draw.js?v=25";
-import { thermo } from "../svg.js?v=25";
+import * as P from "./calc.js?v=26";
+import { wearPic, slicePic, padPic, iglooPic, cocoaPic, bearPic, doPic } from "./draw.js?v=26";
+import { thermo } from "../svg.js?v=26";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, job, chips, row, fill, pack, stack, cells, bx, st, pair } = K, W = P.WEAR, IDS = P.IDS, T = P.tidy, nm = (a) => a.map((k) => W[k].name).join(", "), cold = P.cold;
   const CSS = "<style>.s10 .mi{height:var(--h)}.mi-row.is-w10{gap:2.4mm;align-items:end}.mi-row.is-w10 .mi{height:21mm!important}.mi-row.is-w10 figure{font-size:11pt}.mi-row.is-p10 .mi{height:23mm!important}.mi-row.is-p10{gap:3mm}.mi-pair.is-g10{grid-template-columns:52mm minmax(0,1fr);gap:3mm}.mi-pair.is-g10>.mi{height:32mm}.mi-pair.is-d10{grid-template-columns:31mm minmax(0,1fr);gap:2mm}.mi-pair.is-d10>.mi{height:25mm!important}.mi-pair.is-d10 .opt3{font-size:10.8pt}.mi-row.is-w10:not(:has(> :nth-child(4))) .mi{height:27mm!important}.mi-row.is-p10:not(:has(> :nth-child(4))) .mi{height:27mm!important}.mi-how.is-10 .mi{height:27mm}.mi-how.is-g .mi{height:34mm}.mi-how{gap:5mm}.mi-pair>.mi.is-cocoa10{height:30mm}.mi-pair>.mi.is-do10{height:30mm}.mi-pair>.mi.is-bear10{height:36mm}.mi-row .mi.is-bear10{height:30mm}</style>", S10 = (x, h = 24) => `<div class="s10" style="--h:${h}mm">${x}</div>`, coats = (a, wet = []) => row(a.map((k) => [wearPic(k, { wet: wet.includes(k) }), W[k].name]), "is-w10"), pads = (S, o) => row(S.map((s, i) => [padPic(s, o), P.LET[i]]), "is-p10"), some = (r, n) => shuffle(r, IDS).slice(0, n).sort((a, b) => IDS.indexOf(a) - IDS.indexOf(b));

@@ -1,6 +1,6 @@
 // 물질 방 10번(색이 바뀌는 물감)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=25";
-import { bottlePic, cupPic, stripPic, dryPic, paintPic, flowerPic, potPic, twoPic, scalePic, spoonPic, teaPic, dropPic, rootPic } from "./draw.js?v=25";
+import * as P from "./calc.js?v=26";
+import { bottlePic, cupPic, stripPic, dryPic, paintPic, flowerPic, potPic, twoPic, scalePic, spoonPic, teaPic, dropPic, rootPic } from "./draw.js?v=26";
 export function sheets(K) {
   const { key, lines, img, shuffle, opt, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, { LIQ, CAB, FLOWER, TEA, DRY, J, no } = P, IDS = P.IDS, GA = P.GA, Q = (t) => `<p>${t}</p>`, NM = (id) => LIQ[id].n, CN = (id) => CAB[LIQ[id].c].n, FN = (c) => FLOWER[c].n, ox = (j) => `${j[1] ? "○" : "×"}. ${j[2]}`, tray = (ids) => `<div style="border:.4mm solid var(--black);border-radius:2mm;padding:1mm 2mm;font-size:11pt;font-weight:700;text-align:center;width:100%;line-height:1.35">${ids.map(NM).join(", ")}</div>`, sz = (pic, mm) => pic.replace("<svg ", `<svg style="height:${mm}mm" `), gap = (w = 22, h = 5.4) => `<i style="display:inline-block;width:${w}mm;height:${h}mm;border-bottom:.45mm solid var(--black)"></i>`, numbered = (P5, n) => Array.from({ length: n }, (_, j) => `<p style="font-size:11.5pt;white-space:nowrap;line-height:1.35">${j + 1} ${P5[j][0]} ${gap()}</p>`).join("");
   const table = (rows) => `<table class="gv-t" style="font-size:11.5pt;line-height:1.25">${rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td style="padding:.9mm 2mm">${c}</td>` : `<th style="padding:.9mm 2mm">${c}</th>`)).join("")}</tr>`).join("")}</table>`;

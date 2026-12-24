@@ -1,6 +1,6 @@
 // 지구와 생명 방 10번(유전)의 작은 그림: 쪽지 · 열매와 알 · 짝짓기 표 · 옥수수 자루 · 집안 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt } from "../svg.js?v=25";
-import { TRAITS, pairOf, cells, kindOf, NM, RATIO } from "./calc.js?v=25";
+import { S, C, INK, rect, circ, oval, path, line, txt } from "../svg.js?v=26";
+import { TRAITS, pairOf, cells, kindOf, NM, RATIO } from "./calc.js?v=26";
 /** 쪽지 색: [드러나는 것, 숨는 것] */
 export const TONE = { corn: ["#cdb0ff", "#ffe25e"], tom: ["#ffa893", "#ffe0b0"], pea: ["#cdb0ff", "#ffffff"] };
 const at = (x, y, s, o) => `<g transform="translate(${x} ${y}) scale(${s})">${o}</g>`;

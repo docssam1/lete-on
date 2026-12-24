@@ -49,10 +49,10 @@ export function labKit(h) {
    * 미션 2~4단계. o = { ready(L) 실험대 차리기, quest2, want "이렇게 되어야 열려요" 그림, first "단추 글", fail async() 실패하는 모습, after "실패한 뒤 종이", memo2,
    *   picks: { id: 글 }, right, hint: { id: 글 }, tries async(id) 고른 대로 해 보기, memo3, quest4: [셋], lab(lv) → dialLab 옵션, memo4(s) }
    */
-  async function missionSteps(lv, L, { rail, memo, ok, hero, r, C }, o) {
-    L.view("tank"); o.ready(L); say("m2"); quest(o.quest2); await next(o.first, rail(1, memo) + (o.want || "")); if (!ok()) return false;
-    $("#panel").innerHTML = rail(1, memo); snd.tap(); await o.fail(); if (!ok()) return false; snd.no(); hero("oops", "shake"); say("m3"); memo[1] = o.memo2; await next(C.tools, rail(1, memo) + (o.after || "")); if (!ok()) return false;
-    say("m4"); quest(C.ask3); await choose(rail(2, memo), h.shuffle(r, Object.keys(o.picks).map((k) => ({ id: k, text: o.picks[k] }))), o.right, { hero, cols: o.cols || "is-1", tryOut: o.tries, hint: (id) => o.hint[id] }); if (!ok()) return false; await o.reset?.(); memo[2] = o.memo3;
+  async function missionSteps(lv, L, { rail, memo, ok, hero, r, C, mis }, o) {
+    L.view("tank"); o.ready(L); if (mis.at < 2) { say("m2"); quest(o.quest2); await next(o.first, rail(1, memo) + (o.want || "")); if (!ok()) return false;
+    $("#panel").innerHTML = rail(1, memo); snd.tap(); await o.fail(); if (!ok()) return false; snd.no(); hero("oops", "shake"); say("m3"); memo[1] = o.memo2; await next(C.tools, rail(1, memo) + (o.after || "")); if (!ok()) return false; mis.keep(2); }
+    if (mis.at < 3) { say("m4"); quest(C.ask3); await choose(rail(2, memo), h.shuffle(r, Object.keys(o.picks).map((k) => ({ id: k, text: o.picks[k] }))), o.right, { hero, cols: o.cols || "is-1", tryOut: o.tries, hint: (id) => o.hint[id] }); if (!ok()) return false; await o.reset?.(); memo[2] = o.memo3; mis.keep(3); } else await o.reset?.();
     say("m5"); quest(o.quest4[lv]); const s = o.run ? await o.run(rail(3, memo), r) : await dialLab(L, { head: rail(3, memo), hero, ...o.lab(lv, r) }); if (!ok()) return false; memo[3] = o.memo4(s); await say("m6"); return ok();
   }
   /** 연습 문제 묶음: 바로 앞 문제와 같은 답이 이어지지 않게 */
