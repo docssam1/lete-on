@@ -3,7 +3,8 @@
 import m5 from "./5/data.js?v=12";
 import m12 from "./12/data.js?v=12";
 import m13 from "./13/data.js?v=12";
-export const DATA = [m5, m12, m13];
+import m22 from "./22/data.js?v=12";
+export const DATA = [m5, m12, m13, m22];
 export const has = (m) => DATA.some((d) => d.m === m), dataOf = (m) => DATA.find((d) => d.m === m);
 export const part = (m, name) => import(`./${m}/${name}.js?v=12`);
 /** 입체 화면에 넘길 실험대와 무대. 예전 미션(1~4 · 11 · 21)은 null */
