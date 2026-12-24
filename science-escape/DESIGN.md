@@ -65,7 +65,7 @@
 - 확인: `node science-escape/check.mjs`(문제를 다른 길로 다시 셈).
 
 ## 5. 남은 것
-- 다음 미션(차례는 `units.js`): 에너지 5번(책 5번 / 스토리 「승강기 안에서 전화가 끊긴 이유」). 앞에서 보는 실험대는 `gravity3d.js` · `fall3d.js`처럼 하나 더 짓고 `sun3d.js`의 `grav` 표와 `app.js`의 `LABS`에 더한다.
+- **5번 미션부터는 미션 하나가 폴더 하나다**(`m/<번호>/`, 2026-12-24). 만드는 법은 `m/README.md`, 남은 미션의 설계는 `m/PLAN.md`, 본보기는 `m/12`(물질 방 2번 갇힌 수증기). 이름 · 대사는 `data.js`, 실험대 · 무대 · 탐구지는 그 미션을 열 때만 불러온다. `m/index.js`에 이름을 더하면 방에 저절로 열린다(`units.js OPEN`). 대사는 `node tools/lines.mjs`가 `voice/lines.json`으로 옮긴다(talk.js는 고치지 않는다). 그림은 `M=<번호> node tools/render.mjs mission`, 흐름 검사는 `tools/flow.cjs` · `flows.sh`, 탐구지는 `tools/sheets.cjs`.
 - 세 방이 모두 열렸다: 에너지 1~4번, 물질 1번, 지구와 생명 1번. 미션 번호는 방마다 열 개씩: 에너지 1~10 · 물질 11~20 · 지구와 생명 21~30(`units.js` `OPEN` · `roomOf` · `noOf` · `ALL`). 사건이 생기면 실험 게임이 주사위 놀이의 실험 칸에 저절로 더해지게 `units.js`에 넣는다.
 - 숏폼 영상 파일은 아직 만들지 않았다.
 - 실제 휴대폰 · 패드의 빠르기, 소리를 귀로 듣기, 카톡 보내기, 종이 인쇄는 확인 못 했다. 가로로 든 폴드에서 이유 찾기 카드가 여섯 장이면 조금 밀어 내려야 한다.
