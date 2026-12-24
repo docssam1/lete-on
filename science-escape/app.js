@@ -43,10 +43,11 @@ async function mini(id, lv, seed, who) {
 const ISLE = island({ app, dialog, $, $$, esc, show, later, calm, store, save, snd, burst, talk, speaker, line, mini, isTest, view: () => view, setKey: (f) => { onKey = f; }, stopLab: () => { if (lab) { lab.destroy(); lab = null; } } });
 const home = () => ISLE.home();
 
-/* 방 셋: 과학 친구들 */
+/* 미션 모아 보기: 방을 고르면 그림 · 제목 · 받은 도장이 보인다 */
 function rooms(id) {
-  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>과학 방탈출의 방 셋</h1></div><div class="rooms">${ROOMS.map((r, i) => `<section class="room" data-room="${r.id}"><div class="room-top"><img src="./assets/fr-${r.friend}.webp" alt="${r.pal}"><h2>${r.name} 방</h2><p>${jo2(r.pal, "이/가")} 지켜요</p></div><ol>${r.missions.map((m, k) => (k >= (OPEN[r.id] || 0) ? `<li><b>${k + 1}</b><span>${esc(m)}</span></li>` : `<li class="is-open"><a class="btn ${k + 1 === OPEN[r.id] ? "is-main" : ""}" href="#/cases/${i * 10 + k + 1}">${k + 1}번 사건 고르기</a></li>`)).join("")}</ol><p class="soon">${OPEN[r.id] ? `${OPEN[r.id] + 1}번부터는 다음에 열려요` : "다음에 열리는 방이에요"}</p></section>`).join("")}</div>`);
-  if (id) $(`[data-room="${id}"]`)?.scrollIntoView();   // 섬에서 누른 방부터 보인다
+  const R = ROOMS.find((r) => r.id === id) || roomOf(caseNow().m), i = ROOMS.indexOf(R), open = opened(R.id), got = (m) => casesOf(m).reduce((n, c) => n + stamps(c.id).filter(Boolean).length, 0), sum = open.reduce((n, m) => n + got(m), 0);
+  const tile = (name, k) => { const m = i * 10 + k + 1, n = open.includes(m) ? got(m) : 0; return open.includes(m) ? `<li><a class="mis ${n === 6 ? "is-full" : ""}" href="#/cases/${m}" ${m === caseNow().m ? 'aria-current="true"' : ""}><img src="./assets/pick-case-${casesOf(m)[1].id}.webp?v=17" alt="" loading="lazy"><b>${k + 1}</b><strong>${esc(name)}</strong><span class="${n ? "is-on" : ""}">${n === 6 ? "도장을 다 모았어요" : `도장 ${n} / 6`}</span></a></li>` : `<li><div class="mis is-soon"><b>${k + 1}</b><strong>${esc(name)}</strong><span>곧 열려요</span></div></li>`; };
+  show(`<div class="bar"><a class="link" href="#/">처음으로</a><h1>미션 모아 보기</h1></div><div class="rooms"><nav class="doors" aria-label="방">${ROOMS.map((r) => `<a href="#/rooms/${r.id}" ${r === R ? 'aria-current="page"' : ""}><img src="./assets/fr-${r.friend}.webp" alt=""><b>${r.name}</b></a>`).join("")}</nav><p class="room-now">${jo2(R.pal, "이/가")} 지키는 방이에요. 도장 ${sum} / ${open.length * 6}</p><ol class="mises">${R.missions.map(tile).join("")}</ol></div>`);
 }
 const jo2 = (w, pair) => { const [a, b] = pair.split("/"), c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c % 28 ? a : b); };
 
@@ -63,7 +64,7 @@ async function story() {
 /* 사건 고르기: 책 모드 · 스토리 모드 */
 async function cases(no) {
   const m = ALL().includes(Number(no)) ? Number(no) : caseNow().m, R = roomOf(m); if (m !== caseNow().m) { setCase(store.mode = casesOf(m)[0].id); save(); }
-  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1>${speaker()}</div><div class="choose"><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=17" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1><a class="link is-list" href="#/rooms/${R.id}">미션 목록</a>${speaker()}</div><div class="choose"><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=17" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
   $$("[data-case]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); setCase(store.mode = b.dataset.case); save(); snd.tap(); location.hash = store.seenBy?.[store.mode] ? "#/chapter" : "#/story"; }; });
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready();
 }
