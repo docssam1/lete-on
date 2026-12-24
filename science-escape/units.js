@@ -6,7 +6,7 @@ export const ROOMS = [
   { id: "earth", name: "지구와 생명", friend: "sprout", pal: "새싹이", missions: ["1월의 해가 7월보다 조금 큰 이유", "보름달이 붉게 변한 밤", "나침반이 가리키는 북쪽이 움직인다", "높은 산에서 얼굴이 더 빨리 타는 이유", "반바지를 입은 호주의 산타", "산꼭대기에만 눈이 남아 있는 이유", "산을 넘어온 바람이 뜨거워진 이유", "여름밤 풀숲에서 깜빡이는 불빛", "딸기 씨가 겉에 붙어 있는 이유", "한 자루에 여러 색 알이 박힌 옥수수"] }
 ];
 /** 열려 있는 미션 수(방마다) */
-export const OPEN = { energy: 4, matter: 2, earth: 1 };
+export const OPEN = { energy: 4, matter: 1, earth: 1 }; ROOMS.forEach((r, i) => { while (DATA.some((d) => d.m === i * 10 + OPEN[r.id] + 1)) OPEN[r.id]++; });   // 5번 미션부터는 m/index.js에 이름이 있으면 차례대로 열린다
 /** 미션 번호는 방마다 열씩: 에너지 1~10 · 물질 11~20 · 지구와 생명 21~30. 화면에는 방 안의 차례(1~10)로 보인다 */
 export const roomOf = (m) => ROOMS[Math.floor((m - 1) / 10)] || ROOMS[0], noOf = (m) => ((m - 1) % 10) + 1, opened = (id) => Array.from({ length: OPEN[id] || 0 }, (_, i) => ROOMS.findIndex((r) => r.id === id) * 10 + i + 1), ALL = () => ROOMS.flatMap((r) => opened(r.id));
 const G = {

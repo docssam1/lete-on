@@ -13,7 +13,7 @@ import { has, part, dataOf } from "./m/index.js?v=11";
 import { labKit } from "./m/labkit.js?v=11";
 import { stamp } from "../number-escape/art.js?v=6";
 import { caseNow, casesOf, setCase } from "./cases.js?v=11";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps } from "./kit.js?v=11";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps, hum } from "./kit.js?v=11";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS } = O, tools = () => O.SETS[caseNow().set];
 /* 도구에 따라 달라지는 말 */
@@ -160,7 +160,7 @@ function bendLab(L, q, { head = "", live = true, hero }) {
 }
 
 const dotsOf = (i, n) => n < 2 ? "" : `<ol class="dots" aria-label="다섯 문제 가운데 ${i + 1}번째">${Array.from({ length: n }, (_, k) => `<li class="${k < i ? "is-done" : k === i ? "is-now" : ""}"><img src="./assets/fr-${roomOf(caseNow().m).friend}.webp" alt=""></li>`).join("")}</ol>`;
-const TOOLS = { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots: dotsOf, shuffle: O.shuffle, view: () => view, key: (f) => { onKey = f; }, order: (...a) => order(...a) }, LABS = { gravity: gravityLabs(TOOLS), fall: fallLabs(TOOLS), heat: heatLabs(TOOLS), sight: sightLabs(TOOLS) }, labs = () => LABS[caseNow().set], isGrav = () => has(caseNow().m) || Boolean(labs());   // 앞에서 보는 실험대(3번 저울 · 4번 승강기와 지구 둘레)
+const TOOLS = { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots: dotsOf, shuffle: O.shuffle, view: () => view, key: (f) => { onKey = f; }, order: (...a) => order(...a), tone: hum }, LABS = { gravity: gravityLabs(TOOLS), fall: fallLabs(TOOLS), heat: heatLabs(TOOLS), sight: sightLabs(TOOLS) }, labs = () => LABS[caseNow().set], isGrav = () => has(caseNow().m) || Boolean(labs());   // 앞에서 보는 실험대(3번 저울 · 4번 승강기와 지구 둘레)
 
 /* 실험 게임: 튜토리얼 → 다섯 문제 */
 const gnav = (g) => [[`#/teach/${g.id}`, "튜토리얼"], [`#/play/${g.id}`, "연습"]];

@@ -1,6 +1,6 @@
 // 입체를 그림으로 찍는다: node science-escape/tools/render.mjs [chars|ui|cases|props|photo|photobook|picks|wide(1번 거울) · props2|photo2|photo3|picks2(2번 렌즈) · places|props3|photo4|photo5|picks3(3번 중력) · photo6|photo7|picks4(4번 무중력 상태) · photo8|photo9|picks5(물질 방 1번 굳는 온도) · photo10|photo11|picks6(지구와 생명 방 1번 보이는 크기) · people(과학 섬 사건의 사람들)] → assets/*.webp (sun3d.js · friends3d.js를 고치면 다시)
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || "playwright"), root = path.resolve(import.meta.dirname, "../.."), out = path.join(root, "science-escape/assets");
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || (fs.existsSync("/opt/node22/lib/node_modules/playwright") ? "/opt/node22/lib/node_modules/playwright" : "playwright")), root = path.resolve(import.meta.dirname, "../.."), out = path.join(root, "science-escape/assets");
 const srv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (q.url === "/") { s.setHeader("content-type", "text/html"); return s.end("<body style='margin:0'></body>"); } fs.readFile(f, (e, b) => { s.setHeader("content-type", f.endsWith("js") ? "text/javascript" : "application/octet-stream"); e ? (s.statusCode = 404, s.end()) : s.end(b); }); }).listen(0);
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const JOBS = {

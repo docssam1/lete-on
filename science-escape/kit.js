@@ -21,6 +21,8 @@ const wake = () => { try { if (!ac) { ac = new AudioContext(); const c = ac.crea
 const tone = (f, t = 0, d = .12, type = "triangle", g = .12, to = f) => { if (store.mute || !wake()) return; try { const o = ac.createOscillator(), a = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + d); a.gain.setValueAtTime(.0001, s); a.gain.exponentialRampToValueAtTime(g, s + .006); a.gain.exponentialRampToValueAtTime(.0006, s + d); o.connect(a).connect(bus); o.start(s); o.stop(s + d + .02); } catch { /* 소리 없이 */ } };
 /* 유리 종소리: 바탕음 위에 빨리 사라지는 높은 울림을 얹는다 */
 const bell = (f, t = 0, d = .5, g = .2) => { tone(f, t, d, "sine", g); tone(f * 2, t, d * .6, "sine", g * .35); tone(f * 2.76, t, d * .35, "sine", g * .22); tone(f * 5.4, t, d * .14, "sine", g * .12); };
+/** 떨림 수 f인 소리를 sec초 동안(9번 미션) */
+export const hum = (f, sec = .6) => tone(f, 0, sec, "triangle", .2);
 /* 잇달아 맞히면 정답 소리가 한 음씩 올라간다 */
 let streak = 0; const UP = [1, 1.122, 1.26, 1.335, 1.498];
 export const snd = {
