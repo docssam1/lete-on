@@ -1,6 +1,6 @@
 // 지구와 생명 방 9번(열매)의 셈과 문제. 그림 없이 내용만 있다.
 // 수박 · 오이 · 참외 · 호박은 씨방과 꽃받기가 붙어서 자라 책마다 참열매로도 헛열매로도 적는다. 그래서 참열매 · 헛열매 문제에는 내지 않는다(real: null). 바나나 · 파인애플 · 딸기는 과일 · 열매채소 문제에 내지 않는다(plant: null).
-import { shuffle } from "../../optics.js?v=20";
+import { shuffle } from "../../optics.js?v=21";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const FRUITS = {
   persim: { name: "감", real: true, plant: "tree", seed: null }, peach: { name: "복숭아", real: true, plant: "tree", seed: "one" }, mandarin: { name: "귤", real: true, plant: "tree", seed: null }, plum: { name: "자두", real: true, plant: "tree", seed: "one" }, cherry: { name: "앵두", real: true, plant: "tree", seed: "one" }, grape: { name: "포도", real: true, plant: "tree", seed: null },

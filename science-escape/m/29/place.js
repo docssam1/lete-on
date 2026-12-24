@@ -1,10 +1,10 @@
 // 지구와 생명 방 9번(열매)의 무대 둘. 책 모드 = 열매 큰잔치(커다란 두 바구니와 수박밭 · 감나무), 스토리 모드 = 커다란 딸기꽃과 벌의 정원.
 // burn(k): 책 0 수박이 앞 상에 → 0.5 과일 바구니에서 통 튕김 → 1 열매채소 바구니에 쏙. 스토리 0 꽃 → 0.35 꽃가루를 다 받음 → 1 커다란 딸기
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
-import { stageOf } from "../stage.js?v=20";
-import { kid } from "../6/parts.js?v=20";
-import { bloomBerry, cutBloom, fruit, basket, bee, bigFlower, brush } from "./parts.js?v=20";
-import { ids, rest } from "./calc.js?v=20";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=21";
+import { stageOf } from "../stage.js?v=21";
+import { kid } from "../6/parts.js?v=21";
+import { bloomBerry, cutBloom, fruit, basket, bee, bigFlower, brush } from "./parts.js?v=21";
+import { ids, rest } from "./calc.js?v=21";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, tube, slab, col, lit, screen, label, note, dots, add, soft, rnd, dome } = K, ticks = []; let burn, at, look, light;
   const sprinkle = (p, n, r, c, spot, o) => { const d = dots(p, n, r, c, { seg: 10, ...o }); for (let i = 0; i < n; i++) d.put(i, ...spot(i)); d.flush(); d.o.receiveShadow = true; return d; };

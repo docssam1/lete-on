@@ -1,6 +1,6 @@
 // 물질 방 9번(산과 탄산 칼슘)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=20";
-import { gas, LIQ } from "./calc.js?v=20";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=21";
+import { gas, LIQ } from "./calc.js?v=21";
 const f1 = (v) => (+v).toFixed(1), hex = (n) => `#${n.toString(16).padStart(6, "0")}`, dots = (L, r, f = "#fff") => L.map(([x, y, k = 1]) => circ(x, y, r * k, f, INK, 1.3)).join("");
 const SPECK = [[0.2, 0.3], [0.5, 0.18], [0.78, 0.36], [0.34, 0.6], [0.62, 0.55], [0.16, 0.8], [0.48, 0.86], [0.84, 0.76]], speck = (x, y, w, h, c = "#7d6f86") => SPECK.map(([a, b], i) => `<circle cx="${f1(x + a * w)}" cy="${f1(y + b * h)}" r="${i % 3 ? 1.7 : 2.4}" fill="${i % 2 ? c : "#e58aa0"}"/>`).join("");
 /** 산성도 숫자의 색(시험지) */

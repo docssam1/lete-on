@@ -1,7 +1,7 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=20";
-import { rng } from "../../optics.js?v=20";
-import { boardPic, itemPic, stormPic, watchPic, mapPic, safePic, planePic } from "./draw.js?v=20";
+import * as P from "./calc.js?v=21";
+import { rng } from "../../optics.js?v=21";
+import { boardPic, itemPic, stormPic, watchPic, mapPic, safePic, planePic } from "./draw.js?v=21";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, job, chips, row, fill, pack, cols, stack, cells, bx, st, pair } = K, I = P.ITEMS, T = P.ALL, nm = (k) => T[k].short || T[k].name, items = Object.keys(I), at = (i) => `${P.row(i) + 1}줄 ${P.col(i) + 1}칸`, spots = (a) => a.map(at).join(", ");
   const CSS = "<style>.mi-pair>.mi.is-board6{height:45mm}.mi-pair.is-b6{grid-template-columns:45mm minmax(0,1fr);gap:2mm}.mi-pair.is-b6 p{font-size:11.5pt}.mi-pair>.mi.is-safe6{height:36mm}.mi-pair>.mi.is-watch6{height:36mm}.s6 .mi{height:var(--h)}.mi-row.is-5 .mi{height:15mm}.mi-row.is-5{gap:1.5mm}.mi-row.is-5 figure{flex:1 1 0;font-size:10pt}.mi-row .mi.is-safe6{height:24mm}.mi-how.is-b6 .mi{height:38mm}.mi-how.is-m6 .mi{height:32mm}.mi-row.is-4:has(.is-safe6){display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 4mm}.mi-row.is-4 .mi.is-safe6{height:20mm}</style>", S6 = (x, h = 28) => `<div class="s6" style="--h:${h}mm">${x}</div>`, on = (q, put) => (i) => q.cells[i] === "m" || put.includes(i), WHERE = ["땅으로 안전하게", "집으로도 흘러요", "중간에 끊겨요"];

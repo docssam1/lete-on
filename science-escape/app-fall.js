@@ -1,6 +1,6 @@
 // 4번 미션의 실험(승강기 저울 · 떨어지는 상자 · 지구 둘레 돌기)과 저울 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-gravity.js와 같은 짜임.
-import * as F from "./fall.js?v=20";
-import { movePic, boxPic } from "./draw-fall.js?v=20";
+import * as F from "./fall.js?v=21";
+import { movePic, boxPic } from "./draw-fall.js?v=21";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), SEC = 1.6;
 export function fallLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h, G = { still: 1, side: 1, up: 1.5, down: 0.5, drop: 0 };

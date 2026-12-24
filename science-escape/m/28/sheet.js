@@ -1,6 +1,6 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=20";
-import { beadPic, flyPic, mixPic, barPic, whoPic, pairPic, sparkPic, size } from "./draw.js?v=20";
+import * as P from "./calc.js?v=21";
+import { beadPic, flyPic, mixPic, barPic, whoPic, pairPic, sparkPic, size } from "./draw.js?v=21";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, long, stack, cells, bx, st } = K, I = P.ITEMS, HOW = ["스스로 빛나요", "빛을 튕겨요"], N4 = ["가", "나", "다", "라"], one = (pic, mm, cap = "") => `<div class="mi-row"><figure>${size(pic, mm)}<figcaption>${cap}</figcaption></figure></div>`, none = (n) => "0".repeat(n), at = (s) => P.ons(s).map((i) => i + 1).join(", "), wide = (pic, mm = 34) => pic.replace("<svg ", `<svg style="width:100%;height:auto;max-height:${mm}mm" `), lcm = (a, b) => { for (let i = a; ; i += a) if (i % b === 0) return i; };
   function blink(r) {

@@ -1,6 +1,6 @@
 // 3번 미션의 달: 책 모드 「우주인은 천하장사」(짐 상자) · 스토리 모드 「달에서 친 공이 멀리 날아간 이유」(방망이와 공). heap3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k)은 사건이 일어나는 정도다: 책 모드 = 상자를 든 높이, 스토리 모드 = 공이 날아간 만큼. 달에는 공기가 없어 하늘이 까맣고 그림자가 짙다.
-import { globe } from "./gravity3d.js?v=20";
+import { globe } from "./gravity3d.js?v=21";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 let sd = 21; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 우주인: 둥근 헬멧 · 금빛 창 · 통통한 우주복. arms[0] 왼팔 · [1] 오른팔(어깨에서 돈다) */

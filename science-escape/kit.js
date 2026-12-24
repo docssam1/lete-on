@@ -1,7 +1,7 @@
 // 과학 방탈출이 쓰는 소리 · 목소리 · 기록 · 작은 도구. 소리와 「딩동댕」은 연산 방탈출(../number-escape/app.js)과 같은 것이다.
-import { VOICED } from "./voice/list.js?v=20";
-import { TALK, PAL, SAM, lineId } from "./talk.js?v=20";
-import { CASES, setCase, caseNow } from "./cases.js?v=20";
+import { VOICED } from "./voice/list.js?v=21";
+import { TALK, PAL, SAM, lineId } from "./talk.js?v=21";
+import { CASES, setCase, caseNow } from "./cases.js?v=21";
 export const app = document.getElementById("app"), dialog = document.getElementById("dialog"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -43,7 +43,7 @@ addEventListener("pointerdown", wake, true); addEventListener("keydown", wake, t
 export const talk = {
   face(f) { face = f; },
   stop() { if (speech) { speech.onended = speech.onerror = null; speech.pause(); speech = null; } face(false); },
-  play(name) { this.stop(); const id = voiceId(name), who = SAM.includes(id) ? "sam" : PAL.includes(id) ? "pal" : "hero", read = later(700 + (TALK[id]?.length || 0) * 95); if (store.mute || !VOICED.has(id)) { face(true, who); return read.then(() => { if (!speech) face(false); }); } return new Promise((ok) => { const s = speech = box; s.src = `./voice/${id}.mp3?v=20`; s.onended = () => { face(false); ok(); }; s.onerror = () => { face(false); read.then(ok); }; s.play().then(() => face(true, who)).catch(() => read.then(ok)); }); }
+  play(name) { this.stop(); const id = voiceId(name), who = SAM.includes(id) ? "sam" : PAL.includes(id) ? "pal" : "hero", read = later(700 + (TALK[id]?.length || 0) * 95); if (store.mute || !VOICED.has(id)) { face(true, who); return read.then(() => { if (!speech) face(false); }); } return new Promise((ok) => { const s = speech = box; s.src = `./voice/${id}.mp3?v=21`; s.onended = () => { face(false); ok(); }; s.onerror = () => { face(false); read.then(ok); }; s.play().then(() => face(true, who)).catch(() => read.then(ok)); }); }
 };
 export const speaker = () => `<button type="button" class="sound" data-sound aria-pressed="${!store.mute}">${store.mute ? "소리 켜기" : "소리 끄기"}</button>`;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; store.mute = !store.mute; save(); if (store.mute) talk.stop(); b.textContent = store.mute ? "소리 켜기" : "소리 끄기"; b.setAttribute("aria-pressed", String(!store.mute)); });

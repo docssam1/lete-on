@@ -1,7 +1,7 @@
 // 지구와 생명 방 5번(지구의 기울기)의 실험대: 하루를 돌리는 지구와 낮 시계 · 해 둘레의 네 자리와 계절 창문 · 기우는 햇빛 등과 칸 바닥 · 해바라기 자물쇠.
-import { DATES, hours, place, hm, seasonOf, SPOTS, dateAt, TILT, ROWS, height, MOON } from "./calc.js?v=20";
-import { earth, hut, sunflower, sunBall, paintSeason, axisAt, LAM } from "./globe.js?v=20";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
+import { DATES, hours, place, hm, seasonOf, SPOTS, dateAt, TILT, ROWS, height, MOON } from "./calc.js?v=21";
+import { earth, hut, sunflower, sunBall, paintSeason, axisAt, LAM } from "./globe.js?v=21";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=21";
 const RAD = PI / 180;
 export const lockColor = 0x35b46a;
 /** 문에 걸린 작은 자물쇠의 배: 해바라기 */

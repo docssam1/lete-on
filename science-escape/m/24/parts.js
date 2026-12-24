@@ -1,5 +1,5 @@
 // 높이와 공기층 미션이 함께 쓰는 입체 부품: 스키 타는 친구(고글 자국) · 여객기 · 빛줄기 · 공기 이불 · 파라솔.
-import { PI, clamp, mix } from "../kit3d.js?v=20";
+import { PI, clamp, mix } from "../kit3d.js?v=21";
 /** 스키 타는 친구. 발바닥 높이 0, 머리 위 2.7. tan(0~1) 얼굴이 타는 정도(고글 자리는 하얗다) · lift(0~1) 고글 올리기 · wear 입힐 것 */
 export function buildKid(K, p, { s = 1, coat = "orange", pants = "blue", ski = false, cap = "purple" } = {}) {
   const { THREE, group, box, cyl, ball, ring, tube, add, col } = K, g = group(p, 0, 0, 0, s), body = group(g);

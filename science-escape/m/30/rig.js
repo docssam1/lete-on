@@ -1,7 +1,7 @@
 // 지구와 생명 방 10번(유전)의 실험대: 쪽지가 날아드는 짝짓기 표 · 알을 따는 옥수수와 그릇 · 숨은 쪽지 찾기 판과 집안 그림 · 배 속에 옥수수가 열리는 자물쇠.
-import { TRAITS, pairOf, cells, kindOf, NM, KIDS, earOf } from "./calc.js?v=20";
-import { ear, corn, child, adult, slip, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=20";
-import { PI, clamp, mix, ease } from "../kit3d.js?v=20";
+import { TRAITS, pairOf, cells, kindOf, NM, KIDS, earOf } from "./calc.js?v=21";
+import { ear, corn, child, adult, slip, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=21";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=21";
 export const lockColor = 0x3f7fd0;
 /** 문에 걸린 작은 자물쇠의 배: 보라 알과 노란 알 */
 export function belly(K, g) { K.cyl(g, 0.135, 0.135, 0.04, 0xfff1c4, 0, 0, 0.01, 40).rotation.x = PI / 2; K.ring(g, 0.135, 0.02, "yel", 0, 0, 0.04); [[-0.055, 0.055, 1], [0.055, 0.055, 1], [-0.055, -0.055, 1], [0.055, -0.055, 0]].forEach(([x, y, v]) => { const o = K.add(g, kernelGeo(K.THREE), K.col(v ? PURPLE : YELLOW), x, y, 0.05); o.scale.set(0.046, 0.046, 0.03); }); }

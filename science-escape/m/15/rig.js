@@ -1,7 +1,7 @@
 // 물질 방 5번(기름과 물)의 실험대: 층층이 쌓는 유리 통 · 냄비와 번호 칸 · 불 받침 셋 · 배 속에 기름 냄비를 품은 자물쇠.
-import { THINGS, HOT, CELLS, FIRES, TOOLS, SAFE } from "./calc.js?v=20";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
-import { cutPot, shrimp, wet, oily, hop, seg, OIL, WATER } from "./parts.js?v=20";
+import { THINGS, HOT, CELLS, FIRES, TOOLS, SAFE } from "./calc.js?v=21";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=21";
+import { cutPot, shrimp, wet, oily, hop, seg, OIL, WATER } from "./parts.js?v=21";
 export const lockColor = 0x8b5cf0;
 export function belly(K, g) { K.ring(g, 0.125, 0.018, "white", 0, 0, 0.01); K.disc(g, 0.12, 0xfff3cf, 0, 0, 0.012); K.box(g, 0.15, 0.07, 0.05, "mint", 0, -0.045, 0.03, 0.02); K.box(g, 0.12, 0.02, 0.055, OIL, 0, -0.012, 0.032, 0.005); for (const [x, r] of [[-0.03, 0.022], [0.032, 0.022], [0, 0.03]]) { const f = K.ball(g, r, K.basic({ color: x ? 0xff8a1f : 0xffc62a }), x, 0.03, 0.04); f.scale.y = 1.6; } }
 export function build(K) {
