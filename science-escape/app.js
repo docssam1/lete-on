@@ -9,6 +9,8 @@ import { sightLabs } from "./app-sight.js?v=11";
 import { island } from "./app-island.js?v=11";
 import { raySvg } from "./draw.js?v=11";
 import { jo } from "./josa.js?v=11";
+import { has, part, dataOf } from "./m/index.js?v=11";
+import { labKit } from "./m/labkit.js?v=11";
 import { stamp } from "../number-escape/art.js?v=6";
 import { caseNow, casesOf, setCase } from "./cases.js?v=11";
 import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps } from "./kit.js?v=11";
@@ -25,7 +27,7 @@ const WORDS = {
 }, words = () => WORDS[caseNow().set] || WORDS.mirror;
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=11"); if (lab) return getLab(); lab = m.createSun({ onTap: (i, j) => tap(i, j), mode: caseNow().id }); lab.mode = caseNow().id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
+async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=11"); const id = caseNow().id, no = caseNow().m; if (has(no) && !LABS[caseNow().set]) { const set = caseNow().set, x = await part(no, "labs"); LABS[set] ||= x.labs(labKit(TOOLS)); } const L = await m.openSun({ onTap: (i, j) => tap(i, j), mode: id }); if (lab || caseNow().id !== id) { L.destroy(); return getLab(); } lab = L; lab.mode = id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
 function show(html) { view++; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
 async function stageOn(at) { let L; try { L = await getLab(); } catch (e) { console.warn(e); const w = $(".wait"); if (w) w.textContent = "이 기기에서는 입체 화면을 열 수 없어요. 탐구지로 풀어 봐요."; return null; } if (at !== view) return null; L.attach($(".lab")); return L; }
@@ -72,7 +74,7 @@ async function board(title, cards, back, line, foot = "") {
   const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="${back[0]}">${back[1]}</a><h1>${esc(caseNow().title)}</h1>${speaker()}</div><div class="choose"><h2>${title}</h2><div class="choices">${cards.join("")}</div>${foot}</div></div>`);
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready(); talk.play(line);
 }
-const chapter = () => board("무엇부터 할까요?", [card("#/games", pic(gamesOf(caseNow().m)[1].id), "실험 게임", { lens: "물과 렌즈 실험 셋", gravity: "저울과 공 실험 셋", fall: "떨어지고 도는 실험 셋", heat: "데우고 익히는 실험 셋", sight: "멀고 가까운 실험 셋" }[caseNow().set] || "거울과 빛 실험 셋"), card("#/mission", pic({ heat: "mission-egg", sight: "mission-ring" }[caseNow().set] || "mission"), "미션", "사건 풀고 탈출하기", seals(stamps())), card(`./sheet.html?case=${caseNow().id}`, "../number-escape/assets/pick-sheet.webp?v=6", "탐구지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
+const chapter = () => board("무엇부터 할까요?", [card("#/games", pic(gamesOf(caseNow().m)[1].id), "실험 게임", { lens: "물과 렌즈 실험 셋", gravity: "저울과 공 실험 셋", fall: "떨어지고 도는 실험 셋", heat: "데우고 익히는 실험 셋", sight: "멀고 가까운 실험 셋" }[caseNow().set] || dataOf(caseNow().m)?.chapter || "거울과 빛 실험 셋"), card("#/mission", pic({ heat: "mission-egg", sight: "mission-ring" }[caseNow().set] || (has(caseNow().m) ? `mission-${caseNow().m}` : "mission")), "미션", "사건 풀고 탈출하기", seals(stamps())), card(`./sheet.html?case=${caseNow().id}`, "../number-escape/assets/pick-sheet.webp?v=6", "탐구지", "종이에 풀어 보기")], ["#/cases", "사건 고르기"], "c1", '<div class="cover-links"><a class="link" href="#/story">이야기 다시 보기</a><a class="link" href="#/rooms">방 셋 둘러보기</a></div>');
 const games = () => board("어떤 실험을 해 볼까요?", gamesOf(caseNow().m).map((g) => card(`#/${store.told[g.id] ? "play" : "teach"}/${g.id}`, pic(g.id), g.name, g.note, seals(store.games[g.id] || []))), ["#/chapter", "챕터로"], "g0");
 
 /* 실험대 틀 */
@@ -158,7 +160,7 @@ function bendLab(L, q, { head = "", live = true, hero }) {
 }
 
 const dotsOf = (i, n) => n < 2 ? "" : `<ol class="dots" aria-label="다섯 문제 가운데 ${i + 1}번째">${Array.from({ length: n }, (_, k) => `<li class="${k < i ? "is-done" : k === i ? "is-now" : ""}"><img src="./assets/fr-${roomOf(caseNow().m).friend}.webp" alt=""></li>`).join("")}</ol>`;
-const TOOLS = { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots: dotsOf, shuffle: O.shuffle, view: () => view, key: (f) => { onKey = f; } }, LABS = { gravity: gravityLabs(TOOLS), fall: fallLabs(TOOLS), heat: heatLabs(TOOLS), sight: sightLabs(TOOLS) }, labs = () => LABS[caseNow().set], isGrav = () => Boolean(labs());   // 앞에서 보는 실험대(3번 저울 · 4번 승강기와 지구 둘레)
+const TOOLS = { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots: dotsOf, shuffle: O.shuffle, view: () => view, key: (f) => { onKey = f; }, order: (...a) => order(...a) }, LABS = { gravity: gravityLabs(TOOLS), fall: fallLabs(TOOLS), heat: heatLabs(TOOLS), sight: sightLabs(TOOLS) }, labs = () => LABS[caseNow().set], isGrav = () => has(caseNow().m) || Boolean(labs());   // 앞에서 보는 실험대(3번 저울 · 4번 승강기와 지구 둘레)
 
 /* 실험 게임: 튜토리얼 → 다섯 문제 */
 const gnav = (g) => [[`#/teach/${g.id}`, "튜토리얼"], [`#/play/${g.id}`, "연습"]];

@@ -1,5 +1,6 @@
 // 녹음이 있는 대사. voice/lines.json의 text와 같아야 한다(고치면 둘 다 고치고 다시 녹음). PAL = 번쩍이와 보글이, SAM = 안쌤이 하는 말(안쌤 목소리)
 export const PAL = ["s6", "m3-s6", "m4-s6", "m11-s6", "m21-s6"], SAM = ["s4", "m8", "w1", "w2", "w3", "w4", "bk-s4", "bk-m8", "bk-w1", "bk-w2", "bk-w4", "k2-s4", "k2-m8", "k2-w1", "k2-w2", "k2-w4", "y2-s4", "y2-m8", "y2-w1", "y2-w2", "y2-w3", "y2-w4", "k3-s4", "k3-m8", "k3-w1", "k3-w2", "k3-w4", "y3-s4", "y3-m8", "y3-w1", "y3-w2", "y3-w3", "y3-w4", "k4-s4", "k4-m8", "k4-w1", "k4-w2", "k4-w4", "y4-s4", "y4-m8", "y4-w1", "y4-w2", "y4-w3", "y4-w4", "v3", "v4", "v18", "k11-s4", "k11-m8", "k11-w1", "k11-w2", "k11-w4", "y11-s4", "y11-m8", "y11-w1", "y11-w2", "y11-w3", "y11-w4", "k21-s4", "k21-m8", "k21-w1", "k21-w2", "k21-w4", "y21-s4", "y21-m8", "y21-w1", "y21-w2", "y21-w3", "y21-w4"];
+import { LINES, whoOf } from "./m/index.js?v=11";
 export const TALK = {
  "s1": "햇빛이 환하게 드는 아침, 아무도 없는 빈방이에요.",
  "s2": "어? 하얀 커튼에서 연기가 나더니, 동그란 구멍이 뚫렸어요!",
@@ -284,5 +285,6 @@ export const TALK = {
   "ef2": "가까운 공이 더 크게 보여요. 진짜 크기는 똑같아요.",
   "ef3": "큰 공도 아주 멀리 두면 작은 공과 똑같이 보여요."
 };
+Object.assign(TALK, LINES); for (const id in LINES) { const w = whoOf(id); if (w === "pal") PAL.push(id); else if (w === "sam") SAM.push(id); }   // 5번 미션부터의 대사는 m/<번호>/data.js
 /** 사건마다 따로 둔 대사가 있으면 그 이름으로(앞머리는 cases.js 의 voice) */
 export const lineId = (id, heads = []) => heads.map((h) => h + id).find((x) => TALK[x]) || id;

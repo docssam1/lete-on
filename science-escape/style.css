@@ -165,3 +165,8 @@
 .si { max-width: 150px; margin: 0 auto; } .si.is-rail { max-width: 100%; } .is-3 .si { max-width: 96px; } .paper.is-want .si { max-width: 110px; } .why-two .si { max-width: 130px; }
 @media (max-height: 500px) and (min-width: 600px) { .paper.is-want .si { max-width: 92px; } }
 @media (max-height: 500px) and (min-width: 600px) { .paper.is-want .si { max-width: 62px; } .paper.is-want:has(.si) { padding: 4px 10px; } }
+/* 5번 미션부터의 작은 그림(m/svg.js)과 모두 고르기 */
+.mi { display: block; width: 100%; max-width: 170px; margin: 0 auto; height: auto; } .pick .mi { max-width: 74px; } .is-want > .mi { max-width: 150px; } .paper > .mi.is-food { max-width: 96px; } .paper > .mi.is-bar { max-width: 300px; } .why-two .mi { max-width: 150px; } .picks.is-many .pick { font-size: 15.5px; } .picks.is-many.is-place { grid-template-columns: repeat(3, minmax(0, 1fr)); } .picks.is-set .pick { min-height: 52px; }
+@media (max-height: 500px) and (min-width: 600px) { .is-want > .mi { max-width: 92px; } .pick .mi { max-width: 46px; } .paper > .mi { max-width: 110px; } .picks.is-many .pick { font-size: 12.5px; } }
+@media (max-width: 599px) { .is-want > .mi { max-width: 112px; } .pick .mi { max-width: 56px; } .picks.is-many .pick { font-size: 13.5px; } }
+@media (max-width: 599px) { #panel:has(.dial):has([data-go]) .rail em { display: none; } }

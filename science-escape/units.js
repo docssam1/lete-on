@@ -1,11 +1,12 @@
 // 과학 방탈출의 방과 미션. 책(『안쌤과 함께하는 신나는 과학 방탈출』)에서 미션을 이미 푼 아이가 오므로, 같은 번호는 책의 그 번호와 같은 원리를 다른 사건으로 묻는 유사 미션이다(원장 2026-12-23). 여기 이름은 스토리 모드 제목이고, 책 모드 제목은 cases.js에 있다. 책의 문장 · 그림 · 보기는 쓰지 않는다.
+import { DATA } from "./m/index.js?v=11";
 export const ROOMS = [
   { id: "energy", name: "에너지", friend: "sunny", pal: "번쩍이", missions: ["빈방 커튼이 탄 이유", "어항 옆 공책이 그을린 이유", "달에서 친 공이 멀리 날아간 이유", "떨어지는 놀이기구에서 물이 떠오른 이유", "승강기 안에서 전화가 끊긴 이유", "벼락 맞은 비행기가 멀쩡한 이유", "쇠못은 가라앉는데 쇠배는 뜨는 이유", "높은 건물 사이에서 우산이 뒤집힌 이유", "빗을 빨리 긁으면 높은 소리가 나는 이유", "눈으로 만든 집이 따뜻한 이유"] },
   { id: "matter", name: "물질", friend: "bubble", pal: "보글이", missions: ["낮은 불에 오래 익힌 고기가 부드러운 이유", "칼집 안 낸 군밤이 터진 이유", "산 위에서 과자 봉지가 빵빵해진 이유", "꺼져 가던 숯불이 부채질에 살아난 이유", "뜨거운 기름에 젖은 새우를 넣으면?", "손난로 속 단추를 누르면 굳는 이유", "천천히 얼린 딸기가 흐물흐물한 이유", "입에서 톡 터지는 주스 알갱이의 비밀", "식초에 담근 달걀 껍데기가 사라진 이유", "레몬을 넣으면 색이 바뀌는 보라색 차"] },
   { id: "earth", name: "지구와 생명", friend: "sprout", pal: "새싹이", missions: ["1월의 해가 7월보다 조금 큰 이유", "보름달이 붉게 변한 밤", "나침반이 가리키는 북쪽이 움직인다", "높은 산에서 얼굴이 더 빨리 타는 이유", "반바지를 입은 호주의 산타", "산꼭대기에만 눈이 남아 있는 이유", "산을 넘어온 바람이 뜨거워진 이유", "여름밤 풀숲에서 깜빡이는 불빛", "딸기 씨가 겉에 붙어 있는 이유", "한 자루에 여러 색 알이 박힌 옥수수"] }
 ];
 /** 열려 있는 미션 수(방마다) */
-export const OPEN = { energy: 4, matter: 1, earth: 1 };
+export const OPEN = { energy: 4, matter: 2, earth: 1 };
 /** 미션 번호는 방마다 열씩: 에너지 1~10 · 물질 11~20 · 지구와 생명 21~30. 화면에는 방 안의 차례(1~10)로 보인다 */
 export const roomOf = (m) => ROOMS[Math.floor((m - 1) / 10)] || ROOMS[0], noOf = (m) => ((m - 1) % 10) + 1, opened = (id) => Array.from({ length: OPEN[id] || 0 }, (_, i) => ROOMS.findIndex((r) => r.id === id) * 10 + i + 1), ALL = () => ROOMS.flatMap((r) => opened(r.id));
 const G = {
@@ -40,4 +41,5 @@ const G = {
     { id: "far", name: "멀리 가까이", note: "보이는 크기를 맞혀요", trick: "진짜 크기와 눈까지의 거리를 함께 떠올려요." }
   ]
 };
+for (const d of DATA) G[d.m] = d.games;   // 5번 미션부터는 m/<번호>/data.js에 있다
 export const gamesOf = (m) => G[m] || G[1], gameById = (id) => Object.values(G).flat().find((g) => g.id === id) || null, missionOf = (id) => Number(Object.keys(G).find((m) => G[m].some((g) => g.id === id)) || 1);

@@ -1,5 +1,7 @@
 // 미션마다 사건 둘(원장 2026-12-23 「원본 만든 게 아깝잖아 book 모드 스토리모드2」): 책 모드 = 책의 그 미션을 우리 글과 그림으로, 스토리 모드 = 원리는 같고 이야기가 다른 새 사건.
 // 실험 게임 셋은 두 모드가 같이 쓴다. m = 미션 번호, kind = 모드, set = 실험 도구(optics.js SETS), voice = 대사 이름 앞머리(talk.js lineId)
+import { DATA } from "./m/index.js?v=11";
+import { SETS } from "./optics.js?v=11";
 const BOOK = { kind: "book", mode: "책 모드", note: "책에서 만난 사건" }, STORY = { kind: "story", mode: "스토리 모드", note: "이야기가 다른 새 사건" };
 const LENS = { m: 2, set: "lens", rail: ["예상하기", "그냥 햇빛", "물건 고르기", "초점 맞추기", "이유 찾기"], tools: "물건 고르러 가기", ask3: "햇빛 앞에 놓으면 바로 <b>실험</b>해 볼 수 있어요." };
 const MIRROR = { m: 1, set: "mirror", rail: ["예상하기", "그냥 햇빛", "거울 고르기", "초점 맞추기", "이유 찾기"], tools: "거울 쓰러 가기", ask3: "거울을 고르면 바로 <b>실험</b>해 볼 수 있어요." };
@@ -83,4 +85,5 @@ export const CASES = {
     why: ["지구가 해 둘레의 납작한 길을 돌아요", "1월 초에 해와 가장 가까워져요", "가까운 것은 더 크게 보여요", "1월 사진의 해가 조금 더 크게 찍혀요"], trap: ["해가 겨울에 부풀어요", "사진기가 추워서 커져요"],
     explain: ["지구는 해 둘레를 살짝 납작한 동그라미 길로 돌아요. 1월 초에 가장 가깝고, 7월 초에 가장 멀어요.", "1월에는 약 1억 4710만 km, 7월에는 약 1억 5210만 km 떨어져 있어요. 그래서 1월의 해가 3 %쯤 크게 보여요.", "여름과 겨울은 거리 때문에 생기지 않아요. 지구가 기울어진 채로 돌아서, 햇빛을 받는 모습이 달라지기 때문이에요."], same: "<b>책에서 본 슈퍼문</b>도 가까이 와서 크게 보였어요. 크기가 달라진 것이 아니라 거리가 달라진 거예요.", more: "1월에 해가 더 가까운데 우리나라는 왜 추울까요?", answer: "지구가 기울어져 있기 때문이에요. 겨울에는 햇빛이 비스듬히 들어오고, 낮도 짧아요." }
 };
+for (const d of DATA) for (const kind of ["book", "story"]) { const c = d.cases[kind], id = `${kind}${d.m}`; CASES[id] = { id, ...(kind === "book" ? BOOK : STORY), m: d.m, set: `m${d.m}`, rail: d.rail, tools: d.tools, ask3: d.ask3, voice: [`${kind === "book" ? "k" : "y"}${d.m}-`, `m${d.m}-`], seal: `s${d.m}${kind[0]}`, same: "", story: [["s1", "enter"], ["s2", "car", "gem"], ["s3", "ask"], ["s4", "file", "gem"], ["", "leave"], ["s5", "room", "bolt"], ["s6", "sunny", "drop"], ["s7", "ready"]], ...c }; SETS[`m${d.m}`] ||= { ...SETS.mirror, id: `m${d.m}` }; }
 let now = "book"; export const setCase = (id) => { now = CASES[id] ? id : "book"; return CASES[now]; }, caseNow = () => CASES[now], casesOf = (m) => Object.values(CASES).filter((c) => c.m === m);

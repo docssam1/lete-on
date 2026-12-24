@@ -1,0 +1,18 @@
+// 이야기 앞부분의 공용 연출(5번 미션부터). 미션의 무대(place.js)가 at.film에 자리와 카메라만 적어 둔다.
+// 차례: start 첫 화면 → enter 둘러보기 → car 일이 벌어짐(burn 0 → mid) → ask 단서 가까이(burn → 1), 탐정이 갸웃 → file 안쌤의 부탁 → leave.
+export function storyScenes(k, { hero, teacher, pal, mood, go, face, pop, marks, bubble, fade, HY }) {
+  const { seat, stand2, shot, tween, wait, ease, mix } = k, at = k.spot, T = k.THREE, F = at.film, G = F.floor ?? 0.14, mid = F.mid ?? 0.4;
+  /* 과학 친구의 선물이 자물쇠로 날아간다(실험실 장면) */
+  const gift = F.gift?.(T), dust = Array.from({ length: 14 }, (_, i) => { const o = !i && gift ? gift : new T.Mesh(new T.OctahedronGeometry(1, 0), new T.MeshBasicMaterial({ color: (F.dust || [0xffe36a, 0xffffff, 0xff9ec6])[i % 3], toneMapped: false })); o.visible = false; k.scene.add(o); return o; }), big = F.giftSize || 0.3;
+  k.bubble = async (from, p) => { await tween(2, (t) => dust.forEach((o, i) => { const u = i ? (t * 1.6 - i * 0.05) % 1 : Math.min(1, t * 1.25); o.visible = u > 0 && t < 0.98; if (!o.visible) return; o.position.set(mix(from[0] - 0.4, p.x, u) + (i ? Math.sin(i * 2.4 + t * 9) * 0.2 : 0), mix(from[1] - 0.2, p.y - (i ? 0 : 0.2), u) + Math.sin(u * Math.PI) * (i ? 0.75 : 0.95) + (i ? Math.cos(i * 3) * 0.16 : 0), mix(from[2] + 0.3, p.z + 0.35, u)); if (i) o.rotation.set(t * 5 + i, t * 7, 0); else o.rotation.y = t * 6; o.scale.setScalar(i ? (0.04 + (i % 3) * 0.02) * Math.sin(u * Math.PI) : big * (0.5 + 0.5 * Math.sin(Math.min(1, u) * Math.PI))); })); dust.forEach((o) => { o.visible = false; }); };
+  const cam = (v) => ({ t: v[0], d: v[1], w: v[2], h: v[3] }), run = async (list, first = 0) => { for (const [i, [v, sec = 0, slow = false, hold = 0]] of list.entries()) { const p = shot(cam(v), i || first ? sec : 0, slow); if (!slow) await p; if (hold) await wait(hold); } };
+  const H = { from: [-6.4, 2.2], to: [-0.9, 2.1], sec: 1.6, s: 0.54, turn: 0.5, q: [-1.8, 3.35, 1.8], ...F.hero }, S = { from: -8.2, to: -3.5, z: 1.2, s: 0.94, ry: 0.12, turn: -0.6, bubble: [-1.6, 4.85, 1.6], ...F.sam };
+  return {
+    async start() { k.lockUp(); k.burn(0); k.cityRays(); k.use("city"); mood(""); hero.box.visible = pal.box.visible = false; stand2(null); at.clear?.(); await shot(cam(F.open), 0); },
+    async enter() { await wait(0.5); await run(F.enter, 1); await wait(F.rest ?? 0.9); },
+    async car(cue) { const [a, b, sec = 4.4] = F.event; shot(cam(a), 0); shot(cam(b), sec, true); await wait(0.6); if (!F.cueLate) cue?.(); await tween(F.time ?? 1.8, (t) => k.burn((F.ease === false ? t : ease(t)) * mid)); if (F.cueLate) cue?.(); await wait(F.hold ?? 1.4); },
+    async ask() { const [a, b] = F.clue; shot(cam(a), 0); shot(cam(b), 2); await tween(F.time2 ?? 1.8, (t) => k.burn(mid + t * (1 - mid))); await wait(1.2); hero.box.visible = true; mood(""); seat(hero, H.from[0], G + HY, H.from[1], H.s, H.from[0] < H.to[0] ? Math.PI / 2 : -Math.PI / 2); shot(cam(F.meet), 0); await go(hero, H.to[0], H.to[1], H.sec, H.turn); hero.play("shake"); for (let i = 0; i < 3; i++) { await pop(marks[i], H.q[0] + i * 0.95, H.q[1] + (i === 1 ? 0.32 : 0), H.q[2]); await wait(0.1); } await wait(1); },
+    async file(cue) { marks.forEach((m) => { m.visible = false; }); shot(cam(F.talk || F.meet), 0); face(hero, S.turn); stand2("hello", S.from, S.z, S.s, S.ry); await tween(1.3, (t) => { teacher.position.x = mix(S.from, S.to, ease(t)); teacher.position.y = G + Math.abs(Math.sin(t * Math.PI * 3)) * 0.1; }); stand2("teach", S.to, S.z, S.s, S.ry); teacher.position.y = G; cue?.(); await pop(bubble, ...S.bubble); await wait(2.1); hero.setMood("happy"); hero.play("jump"); await wait(1); },
+    async leave() { await fade(1, 0); bubble.visible = false; }
+  };
+}

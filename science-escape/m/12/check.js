@@ -1,0 +1,15 @@
+// 갇힌 수증기: 다른 길로 다시 센다 — 김은 1분씩 쌓아 보고, 수증기는 10 mL씩 더해 본다.
+import * as P from "./calc.js";
+export function check({ add, no, O, sheets, strip }) {
+  const pile = (make, s, min) => { let k = 0; for (let i = 0; i < min; i++) k += Math.max(0, make - s); return k; }, steam = (n) => { let v = 0; for (let i = 0; i < n; i++) v += 17; return v; };
+  for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 400; s++) { const r = O.rng(s * 13 + lv), a = P.puffPuzzle(lv, r), b = P.ventPuzzle(lv, r); add(2);
+    const okA = [1, 2, 3, 4, 5, 6].filter((n) => (lv === 2 ? steam(n) >= a.goal : steam(n) === a.goal)); if (okA[0] !== a.answer.n || (lv < 2 && okA.length !== 1)) no("부풀리기", a);
+    if (lv < 2) { const ok = [0, 1, 2, 3, 4].filter((k) => pile(b.make, k, b.min) < 10); if (ok[0] !== b.answer.s || b.answer.s < 1) no("칼집", b); } else { const ok = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((t) => pile(b.make, b.slits, t) < 10); if (ok.at(-1) !== b.answer.t || pile(b.make, b.slits, b.answer.t + 1) < 10) no("오래 굽기", b); }
+    for (const q of P.foodQuiz(lv, 5, r)) { add(); if (q.type === "one" && (q.a === "in") !== P.FOODS[q.food].pop) no("음식", q); if (q.type === "all" && (q.list.length !== 5 || q.list.filter((k) => P.FOODS[k].pop).sort().join() !== [...q.a].sort().join())) no("모두 고르기", q); if (q.type === "fix" && !P.FOODS[q.food].pop) no("고치기", q); } if (lv === 0 && new Set(P.foodQuiz(0, 5, r).map((q) => q.food)).size !== 5) no("같은 음식이 두 번"); }
+  for (let lv = 0; lv < 3; lv++) for (let s = 1; s <= 80; s++) { const g = sheets(lv).gens; for (const id of ["puff", "vent"]) { const p = g[id](O.rng(s * 41)); p.items.forEach(([a], i) => { add(); const t = strip(a), k = strip(p.keys[i]); let m;
+    if ((m = t.match(/^1분에 김이 (\d+)칸 생기고, 칼집 하나로 1칸씩 나가요\. (\d+)분/))) { const c = strip(p.items[i][1]).match(/칼집 (\d)개/)[1], v = pile(+m[1], +c, +m[2]); if (!k.includes(`= ${v}칸, ${v >= 10 ? "터져요" : "안 터져요"}`)) no("김 칸", t, k); }
+    else if ((m = t.match(/김이 (\d+)칸 생겨요\. (\d+)분 동안/))) { let c = 0; while (pile(+m[1], c, +m[2]) >= 10) c++; if (!k.startsWith(`${c}개`)) no("칼집 수", t, k); }
+    else if ((m = t.match(/김이 (\d+)칸 생기고 칼집은 (\d)개/))) { let x = 1; while (pile(+m[1], +m[2], x + 1) < 10) x++; if (!k.endsWith(`${x}분`)) no("굽는 시간", t, k); }
+    else if ((m = t.match(/김이 (\d+)칸 생겨요\. 칼집 (\d)개로 (\d)분 굽고, 칼집을 (\d)개 더 내서 (\d)분/))) { const v = pile(+m[1], +m[2], +m[3]) + pile(+m[1], +m[2] + +m[4], +m[5]); if (!k.includes(`모두 ${v}칸. ${v >= 10 ? "터져요" : "안 터져요"}`)) no("두 번 굽기", t, k); }
+    else if ((m = t.match(/물 (\d+) mL를 모두 끓여요/)) && !k.endsWith(`= ${steam(m[1] / 10)} L`)) no("수증기", t, k); else if ((m = t.match(/물 (\d+) mL가 모두 수증기/)) && !k.endsWith(`= ${steam(m[1] / 10)} L`)) no("수증기", t, k); else if ((m = t.match(/^(\d+) L에 있는 종/))) { let c = 0; while (steam(c) < +m[1]) c++; if (!k.endsWith(`${c * 10} mL`)) no("종", t, k); } else if ((m = t.match(/물 (\d+) mL를 더 끓이면/)) && !k.endsWith(`= ${+k.split(" ")[0] + steam(m[1] / 10)} L`)) no("더 끓이기", t, k); else if ((m = t.match(/물이 (\d) mg.*알 (\d)개/)) && !k.endsWith(`= ${1700 * m[1] * m[2]} mm³`)) no("옥수수", t, k); }); } }
+}
