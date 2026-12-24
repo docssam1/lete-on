@@ -1,7 +1,7 @@
 // 지구와 생명 방 5번(지구의 기울기)의 실험 셋과 해바라기 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=22";
-import { caseNow } from "../../cases.js?v=22";
-import { earthPic, seasonPic, orbitPic, lampPic, lockPic } from "./draw.js?v=22";
+import * as P from "./calc.js?v=23";
+import { caseNow } from "../../cases.js?v=23";
+import { earthPic, seasonPic, orbitPic, lampPic, lockPic } from "./draw.js?v=23";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, note, tellOf } = K, card = (pic, cap) => `<div class="paper is-want">${pic}<p class="cap2">${cap}</p></div>`, HERO = () => {};
   if (!document.getElementById("css-m25")) { const c = document.createElement("style"); c.id = "css-m25"; c.textContent = '.paper>.mi.is-lamp25,.paper>.mi.is-orbit25,.is-want>.mi.is-lamp25,.is-want>.mi.is-orbit25{max-width:190px}@media (max-height:500px) and (min-width:600px){.paper>.mi.is-lamp25,.paper>.mi.is-orbit25,.is-want>.mi.is-lamp25,.is-want>.mi.is-orbit25{max-width:116px}}.picks.is-m25{grid-template-columns:repeat(4,minmax(0,1fr))}.is-m25 .pick{padding-inline:2px;font-size:20px;font-weight:700}.is-m25 .pick .mi{max-width:92px}.trip25{display:flex;gap:8px;justify-content:center}.trip25>div{flex:1 1 0;max-width:210px;display:grid;justify-items:center;align-content:center;gap:4px;padding:8px 6px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #dfe4f2;text-align:center;font-weight:700;font-size:16px;line-height:1.3;word-break:keep-all}.trip25>.is-now{box-shadow:inset 0 0 0 4px #ff6fae;background:#fff3f9}.trip25>.is-done{opacity:.55;background:#d9f7e6}.trip25 .mi{max-width:84px}@media (max-width:599px){.trip25>div{font-size:13.5px;padding:5px 4px}.trip25 .mi{max-width:58px}.is-m25 .pick{font-size:17px;padding-block:5px}.is-m25 .pick .mi{max-width:68px}}@media (max-height:500px) and (min-width:600px){.trip25>div{font-size:11.5px;padding:3px}.trip25 .mi{max-width:40px}.is-m25 .pick{font-size:14px;min-height:0!important;padding-block:2px}.is-m25 .pick .mi{max-width:54px}}'; document.head.append(c); }

@@ -1,5 +1,5 @@
 // 물질 방 3번(압력과 부피)의 입체 부품: 과자 봉지 · 잠수부 · 물고기 · 산호 · 케이블카. 실험대(rig.js)와 무대(place.js)가 같이 쓴다.
-import { PI, clamp, BIG } from "../kit3d.js?v=22";
+import { PI, clamp, BIG } from "../kit3d.js?v=23";
 /** 과자 봉지. set(f): 바닷가 크기의 f배(1 납작 ~ 2 터질 듯). clear면 속이 보이는 투명 봉지 */
 export function buildBag(K, p, s = 1, { clear = false } = {}) {
   const { THREE, add, col, glass, group, slab, tex } = K, g = group(p, 0, 0, 0, s), N = 30, M = 36, H = 1.02, C0 = 0.86, map = clear ? null : tex(512, 640, (c, w, h) => {

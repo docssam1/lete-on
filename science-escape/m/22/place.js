@@ -1,10 +1,10 @@
 // 지구와 생명 방 2번(일식과 월식)의 무대 둘. 책 모드 = 한낮의 해바라기 축제(일식), 스토리 모드 = 가을밤 바닷가 등대(월식).
 // burn(k): 책 0 쨍쨍한 해 → 0.42 절반쯤 가려짐 → 0.92부터 깜깜함. 스토리 0 보름달 → 0.42 절반이 그림자 → 0.92부터 붉은 달
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=22";
-import { stageOf } from "../stage.js?v=22";
-import { paintSun, paintMoon, paintCones, cones, sunSee, starry } from "./paint.js?v=22";
-import { look as lookAt } from "./calc.js?v=22";
-import { sunBall, moonTex, landTex, twoFace } from "./rig.js?v=22";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=23";
+import { stageOf } from "../stage.js?v=23";
+import { paintSun, paintMoon, paintCones, cones, sunSee, starry } from "./paint.js?v=23";
+import { look as lookAt } from "./calc.js?v=23";
+import { sunBall, moonTex, landTex, twoFace } from "./rig.js?v=23";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, soft, lit, glass, screen, sign, label, note, add, basic, flat, rnd } = K, ticks = [], sm = (k) => k * k * (3 - 2 * k), LZ = -55;
   let burn, at, look, base, refs = null, KK = 0; const inst = (geo, mat, list) => { const o = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); list.forEach(([x, y, z, rx = 0, ry = 0, rz = 0, s = 1], i) => o.setMatrixAt(i, m.compose(new V(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new V(s, s, s)))); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; home.add(o); return o; };

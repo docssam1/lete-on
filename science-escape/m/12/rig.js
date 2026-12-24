@@ -1,6 +1,6 @@
 // 물질 방 2번(갇힌 수증기)의 실험대: 뚜껑이 올라가는 유리 통 · 김이 차는 밤 · 속이 보이는 전자레인지 · 배 속에 밤을 품은 자물쇠.
-import { liters, UNIT, FOODS } from "./calc.js?v=22";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=22";
+import { liters, UNIT, FOODS } from "./calc.js?v=23";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=23";
 const N1 = [[0, 1.42], [0.5, 1.05], [1.0, 0.66], [1.22, 0.1], [1.12, -0.55], [0.72, -0.98], [0, -1.12]], outline = (k) => { const a = N1.map(([x, y]) => [x * k, y * k]); return [...a, ...a.slice(1, -1).reverse().map(([x, y]) => [-x, y])]; };
 const smooth = (THREE, k) => new THREE.SplineCurve([...outline(k), outline(k)[0]].map((q) => new THREE.Vector2(...q))).getPoints(80);
 /** 밤: 속이 보이게 앞을 자른 껍질. 무대에서도 쓴다 */

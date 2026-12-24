@@ -1,9 +1,9 @@
 // 과학 섬: 처음 화면(방 셋이 보이는 섬)과 주사위 탐험의 놀이판을 한 무대에 짓는다. 외부 모델 없이 코드로. 길과 칸은 party.js, 자리는 그대로 세계 좌표(x, z).
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { buildFriend, HERO } from "./friends3d.js?v=22";
-import { NODES, KINDS, ZONES } from "./party.js?v=22";
-import { buildLand, SITE, ground } from "./land3d.js?v=22";
+import { buildFriend, HERO } from "./friends3d.js?v=23";
+import { NODES, KINDS, ZONES } from "./party.js?v=23";
+import { buildLand, SITE, ground } from "./land3d.js?v=23";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), mix = (a, b, k) => a + (b - a) * k;
 let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 칸 그림(둥근 디딤돌 위) */

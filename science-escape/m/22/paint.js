@@ -1,5 +1,5 @@
 // 일식과 월식의 하늘 그림(캔버스). 실험대(rig.js)와 무대(place.js)가 같은 그림을 쓴다. 탐구지의 SVG 그림은 draw.js.
-import { cones } from "./calc.js?v=22";
+import { cones } from "./calc.js?v=23";
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** 지구 그림자의 크기: 달 자리에서 달보다 2.65배쯤 크다(실제 값에 가깝다) */
 export const SHADE = 2.65;

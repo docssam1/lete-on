@@ -1,7 +1,7 @@
 // 지구와 생명 방 2번(일식과 월식)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=22";
-import { SUN, MOON, EARTH, LOCK, TOWNS, town, cones } from "./calc.js?v=22";
-import { SKY, SHADE } from "./paint.js?v=22";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=23";
+import { SUN, MOON, EARTH, LOCK, TOWNS, town, cones } from "./calc.js?v=23";
+import { SKY, SHADE } from "./paint.js?v=23";
 let uid = 0; const PI = Math.PI, DARK = "#28336b", NIGHT = "#22305c", f1 = (v) => Math.round(v * 10) / 10, none = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
 const clip = (shape, body) => { const id = `ec${++uid}`; return `<defs><clipPath id="${id}">${shape}</clipPath></defs><g clip-path="url(#${id})">${body}</g>`; };
 const sunBall = (x, y, r, rays = true) => (rays ? Array.from({ length: 8 }, (_, i) => { const a = i * PI / 4 + 0.2; return line(f1(x + Math.cos(a) * r * 1.22), f1(y + Math.sin(a) * r * 1.22), f1(x + Math.cos(a) * r * 1.48), f1(y + Math.sin(a) * r * 1.48), C.orange, Math.max(1.6, r * 0.14)); }).join("") : "") + circ(x, y, r, C.yel, INK, 2);

@@ -1,6 +1,6 @@
 // 에너지 방 5번(전파와 금속)의 셈. 그림 없이 셈만 한다.
 // 이해를 돕는 모형: 유리는 그대로, 젖은 수건 한 장은 절반을 빨아들이고, 금속은 모두 튕긴다. 그물 구멍은 물결 길이의 절반보다 작으면 못 지나간다(진짜 전자레인지 문의 구멍은 1 mm쯤으로 훨씬 작다).
-import { shuffle } from "../../optics.js?v=22";
+import { shuffle } from "../../optics.js?v=23";
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 /** 가운데 판 다섯 가지. t = 젖은 수건 장수, metal = 금속판 */
 export const WALLS = { glass: { name: "유리판", t: 0 }, t1: { name: "수건 1장", t: 1 }, t2: { name: "수건 2장", t: 2 }, t3: { name: "수건 3장", t: 3 }, metal: { name: "금속판", t: 0, metal: true } };

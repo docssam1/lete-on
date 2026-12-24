@@ -1,8 +1,8 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 무대 둘. 책 모드 = 바위로 둘러싸인 밤바다와 부두(야광충), 스토리 모드 = 여름밤 시냇가 갈대밭(반딧불이).
 // burn(k): 책 0 잔잔하고 깜깜한 바다 → 0.42 배가 지나가며 빛남 → 1 물결마다 푸른빛. 스토리 0 깜깜한 풀숲 → 1 반딧불이가 모두 켜짐
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=22";
-import { stageOf } from "../stage.js?v=22";
-import { buildFly, buildSpark, beads, halo, LIME, AQUA } from "./parts.js?v=22";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=23";
+import { stageOf } from "../stage.js?v=23";
+import { buildFly, buildSpark, beads, halo, LIME, AQUA } from "./parts.js?v=23";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, soft, glass, dots, screen, label, sign, note, add, basic, flat, rnd } = K, ticks = []; let burn, at, look, stageLight, KK = 0, held = false;
   const inst = (geo, mat, list) => { const o = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); list.forEach(([x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx], i) => o.setMatrixAt(i, m.compose(new V(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new V(sx, sy, sx)))); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; home.add(o); return o; };

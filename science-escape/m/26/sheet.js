@@ -1,6 +1,6 @@
 // 지구와 생명 방 6번(높이와 기온)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=22";
-import { wearPic, stepPic, mountPic, peakPic, layerPic, floorPic, flakePic, whyPic, graphPic, thermo } from "./draw.js?v=22";
+import * as P from "./calc.js?v=23";
+import { wearPic, stepPic, mountPic, peakPic, layerPic, floorPic, flakePic, whyPic, graphPic, thermo } from "./draw.js?v=23";
 export function sheets(K) {
   const box = (mm) => `<i class="bx" style="width:${mm}mm"></i>`, { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, cells, bx, st } = K, deg = P.deg, N = P.NAMES, W = P.WEAR, WN = P.KINDS.map((k) => W[k].name), foot = (h) => (h ? `${h} km` : "바닷가");
   const tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), over = (pic, b, h = 32) => `<div style="display:grid;justify-items:center;gap:1.6mm;width:100%">${tall(pic, h)}${b}</div>`, two = (...a) => `<div style="display:flex;gap:6mm;align-items:center;justify-content:center;flex-wrap:nowrap">${a.join("")}</div>`, small = (t) => `<p style="margin:0;font-size:12pt;text-align:center">${t}</p>`, below = `<div class="ln">${box(28)} 도</div>`;

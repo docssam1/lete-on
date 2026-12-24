@@ -1,7 +1,7 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 실험대: 신호를 주고받는 반딧불이와 대답 등불 · 알갱이가 짝짓는 유리병 · 불을 끄는 깜깜 상자 · 배 속에 반딧불이를 품은 자물쇠.
-import { ITEMS, MAX, bright } from "./calc.js?v=22";
-import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=22";
-import { buildFly, buildSpark, beads, halo, LIME, AQUA } from "./parts.js?v=22";
+import { ITEMS, MAX, bright } from "./calc.js?v=23";
+import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=23";
+import { buildFly, buildSpark, beads, halo, LIME, AQUA } from "./parts.js?v=23";
 export const lockColor = 0x7a5cf0;
 export function belly(K, g) { K.disc(g, 0.13, 0x2b3796, 0, 0, 0.005); K.ring(g, 0.13, 0.018, "yel", 0, 0, 0.012); const f = buildFly(K, g, 0.082); f.g.position.set(0.012, 0, 0.05); }
 export function build(K) {

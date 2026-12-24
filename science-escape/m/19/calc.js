@@ -1,6 +1,6 @@
 // 물질 방 9번(산과 탄산 칼슘)의 셈. 그림 없이 셈만 한다.
 // 탄산 칼슘 1 g이 산에 모두 녹으면 이산화 탄소 240 mL쯤(실온에서의 어림값), 그때 드는 식초는 25 mL쯤(산이 5%쯤인 식초의 어림값). 산성도 숫자(pH)는 흔한 값의 어림이고, 돌이 닳는 칸은 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=22";
+import { shuffle } from "../../optics.js?v=23";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const GAS = 240, VIN = 25, gas = (g) => GAS * g, needV = (g) => VIN * g, melted = (g, v) => Math.min(g, v / VIN), MAXG = 7;
 /** 병에 넣는 조각들. fizz = 탄산 칼슘이라 식초에 녹아 거품이 난다 */
