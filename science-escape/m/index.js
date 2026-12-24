@@ -2,12 +2,13 @@
 // data.js 이름 · 게임 · 사건 둘 · 대사(처음부터 부른다) / rig.js 실험대 · place.js 무대 둘 · labs.js 실험 셋과 미션 · sheet.js 탐구지(그 미션을 열 때 부른다) / calc.js 셈 · draw.js 작은 그림 / check.js 검사
 import m5 from "./5/data.js?v=15";
 import m6 from "./6/data.js?v=15";
+import m7 from "./7/data.js?v=15";
 import m12 from "./12/data.js?v=15";
 import m13 from "./13/data.js?v=15";
 import m14 from "./14/data.js?v=15";
 import m22 from "./22/data.js?v=15";
 import m23 from "./23/data.js?v=15";
-export const DATA = [m5, m6, m12, m13, m14, m22, m23];
+export const DATA = [m5, m6, m7, m12, m13, m14, m22, m23];
 export const has = (m) => DATA.some((d) => d.m === m), dataOf = (m) => DATA.find((d) => d.m === m);
 export const part = (m, name) => import(`./${m}/${name}.js?v=15`);
 /** 입체 화면에 넘길 실험대와 무대. 예전 미션(1~4 · 11 · 21)은 null */
