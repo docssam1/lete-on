@@ -1,7 +1,7 @@
 // 물질 방 8번(얇은 막)의 실험대: 칼슘 물에서 구슬 건지기 · 접시에 엎어 보는 젤리 · 자른 구슬과 자 · 배 속에서 구슬을 터뜨리는 자물쇠.
-import { BATH, MATS, ACTS, NAMES, R0 } from "./calc.js?v=24";
-import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=24";
-import { cutBead, orb, splash, beaker, ladle, dropper, pudding, seaweed, redweed, eggs, powder } from "./parts.js?v=24";
+import { BATH, MATS, ACTS, NAMES, R0 } from "./calc.js?v=25";
+import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=25";
+import { cutBead, orb, splash, beaker, ladle, dropper, pudding, seaweed, redweed, eggs, powder } from "./parts.js?v=25";
 export const lockColor = 0x12b5c9, MATC = { alg: 0x43cf9a, agar: 0xff86ba, egg: 0xfffdf4, gela: 0xffb52e };
 export function belly(K, g) { K.disc(g, 0.135, 0xffffff, 0, 0, 0.002); K.disc(g, 0.115, 0xffd36a, 0, 0, 0.008); const b = K.ball(g, 0.09, "orange", 0, 0, 0.01); b.scale.z = 0.35; K.ball(g, 0.02, "white", -0.035, 0.04, 0.045); K.ring(g, 0.135, 0.02, "white", 0, 0, 0.014); }
 const f1 = (v) => String(Math.round(v * 10) / 10);

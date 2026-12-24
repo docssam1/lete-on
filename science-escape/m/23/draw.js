@@ -1,7 +1,7 @@
 // 지구와 생명 방 3번(지구 자기장)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, path, line, txt, arr } from "../svg.js?v=24";
-import { SPOT, SPOTS, needleAt, field, POLE, RM, RING, star, KS, poleAt, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=24";
-import { landPath, xy } from "./map.js?v=24";
+import { S, C, INK, rect, circ, path, line, txt, arr } from "../svg.js?v=25";
+import { SPOT, SPOTS, needleAt, field, POLE, RM, RING, star, KS, poleAt, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=25";
+import { landPath, xy } from "./map.js?v=25";
 const RAD = Math.PI / 180;
 /** 나침반: ang = 빨간 끝이 가리키는 쪽(오른쪽 0도, 시계 반대 방향). null이면 바늘 없음 */
 export const compass = (x, y, r, ang, { ask = false, num = "" } = {}) => { let o = circ(x, y, r, "#fff", INK, r * 0.14); if (ang !== null) { const c = Math.cos(ang * RAD) * r * 0.78, s = -Math.sin(ang * RAD) * r * 0.78, w = r * 0.24, px = -s / (r * 0.78) * w, py = c / (r * 0.78) * w, f = (v) => v.toFixed(1); o += `<path d="M${f(x + c)} ${f(y + s)}L${f(x + px)} ${f(y + py)}L${f(x - px)} ${f(y - py)}Z" fill="${C.red}" stroke="${INK}" stroke-width="${f(r * 0.06)}" stroke-linejoin="round"/><path d="M${f(x - c)} ${f(y - s)}L${f(x + px)} ${f(y + py)}L${f(x - px)} ${f(y - py)}Z" fill="#fff" stroke="${INK}" stroke-width="${f(r * 0.06)}" stroke-linejoin="round"/>` + circ(x, y, r * 0.09, INK, INK, 0); } if (ask) o += txt(x, y + r * 0.42, "?", r * 1.2, { c: C.red }); if (num) o += circ(x - r * 0.78, y - r * 0.78, r * 0.42, C.yel, INK, 1.6) + txt(x - r * 0.78, y - r * 0.78 + r * 0.24, num, r * 0.66); return o; };

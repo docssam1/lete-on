@@ -1,5 +1,5 @@
 // 물질 방 8번(얇은 막)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=24";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=25";
 const f1 = (v) => Math.round(v * 10) / 10, JU = "#ff9a1f", JE = "#ffe7a3", OUT = "#d5fff1";
 /** 자른 구슬. mm 막 두께, way in 안쪽 · out 바깥쪽, ruler 자(1 mm 눈금), empty 막을 비워 둠(색칠용), dash 처음 방울 점선 */
 export function beadPic({ mm = 0, way = "in", ruler = false, empty = false, dash = false, tag = "", u = 6.4, pop = false } = {}) {

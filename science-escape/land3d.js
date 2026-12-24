@@ -1,7 +1,7 @@
 // 과학 섬의 땅: 항구에서 산길을 올라 성벽 위를 걷고, 숲과 출렁다리를 지나 다리로 만을 건너는 큰 섬. 길과 칸의 자리는 party.js가 정하고, 땅은 그 길의 높이에 맞춰 스스로 솟는다.
 import { THREE } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { NODES, KINDS, roadOf } from "./party.js?v=24";
+import { NODES, KINDS, roadOf } from "./party.js?v=25";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, st = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** 큰 집이 서는 자리 [x, 높이, z] */
 export const SITE = { energy: [-12.6, 4.7, -6.9], matter: [0, 0.62, 6.7], earth: [12.9, 3.3, -5.4], light: [0, 4.9, -7.5] };

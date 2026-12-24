@@ -1,9 +1,9 @@
 // 지구와 생명 방 4번(높이와 공기층)의 실험대: 공기 이불 열 장과 오르내리는 전망대 · 햇볕 통과 그늘 · 승무원의 기록 통 · 배에 감지기를 단 자물쇠.
-import { AIR, HS, over, reach, bounce, PATHS, LIMIT, CREW, filled, MIN } from "./calc.js?v=24";
-import { buildKid, buildJet, rays, quilt, parasol } from "./parts.js?v=24";
-import { PCOL } from "./draw.js?v=24";
-import { paintWorld, onGlobe } from "../23/map.js?v=24";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=24";
+import { AIR, HS, over, reach, bounce, PATHS, LIMIT, CREW, filled, MIN } from "./calc.js?v=25";
+import { buildKid, buildJet, rays, quilt, parasol } from "./parts.js?v=25";
+import { PCOL } from "./draw.js?v=25";
+import { paintWorld, onGlobe } from "../23/map.js?v=25";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=25";
 const RAD = PI / 180, UV = 0x8b5cf0, PINK = 0xff5fa2, hexOf = (s) => parseInt(s.slice(1), 16);
 export const lockColor = 0x3f7fd0;
 /** 문에 걸린 작은 자물쇠의 배: 둥근 감지기 */

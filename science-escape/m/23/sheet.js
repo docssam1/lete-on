@@ -1,6 +1,6 @@
 // 지구와 생명 방 3번(지구 자기장)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=24";
-import { needlePic, fieldPic, driftPic, ringPic, realPic, headPic, globePic, runPic, magPic } from "./draw.js?v=24";
+import * as P from "./calc.js?v=25";
+import { needlePic, fieldPic, driftPic, ringPic, realPic, headPic, globePic, runPic, magPic } from "./draw.js?v=25";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, cells, bx, st } = K, W4 = ["오른쪽", "왼쪽", "위쪽", "아래쪽"], AX = { 2: "위쪽", 4: "왼쪽", 5: "오른쪽", 7: "아래쪽" }, way = (o, s) => P.WAY[P.TURNS.reduce((a, b) => (P.gap(b, P.needleAt(o, s)) < P.gap(a, P.needleAt(o, s)) ? b : a))], EW = ["동쪽으로", "서쪽으로"], KA = ["가", "나", "다"];
   /** 넓은 그림을 위에 크게, 답은 아래에 */

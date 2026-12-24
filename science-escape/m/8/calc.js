@@ -1,6 +1,6 @@
 // 에너지 방 8번(바람길)의 셈. 그림 없이 셈만 한다.
 // 폭 × 빠르기가 늘 같다는 것은 이해를 돕는 모형이다(높이가 같은 길에 같은 양의 공기가 지나갈 때). 층마다 받는 미는 힘의 칸 수도 모형 값이다.
-import { shuffle } from "../../optics.js?v=24";
+import { shuffle } from "../../optics.js?v=25";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const fast = (F, w) => F / w, tidy = (x) => Math.round(x * 10) / 10;
 
