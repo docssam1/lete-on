@@ -1,8 +1,8 @@
 // 물질 방 9번(산과 탄산 칼슘)의 무대 둘. 책 모드 = 벚꽃 핀 봄 공원과 박물관, 하얀 대리석 탑과 유리집 / 스토리 모드 = 과학 축제 천막 속 큰 병의 달걀.
 // burn(k): 책 0 또렷한 토끼 → 0.45 비와 새똥을 맞아 흐릿해짐 → 0.95 유리집이 내려와 덮음 / 스토리 0 막 담근 달걀 → 0.46 거품이 다닥다닥 → 1 껍데기가 사라짐
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=18";
-import { stageOf } from "../stage.js?v=18";
-import { IVORY, tower, rabbit, egg, graniteMat, scallop } from "./parts.js?v=18";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=19";
+import { stageOf } from "../stage.js?v=19";
+import { IVORY, tower, rabbit, egg, graniteMat, scallop } from "./parts.js?v=19";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, cone, tube, lathe, col, lit, glass, puffs, dots, screen, sign, label, note, add, basic, soft, tex, flat, rnd } = K, ticks = []; let burn, at, look, stageLight, KK = 1;
   const foam = col(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.15 });

@@ -1,6 +1,6 @@
 // 지구와 생명 방 4번(높이와 공기층)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=18";
-import { over, reach, bounce, HS, PATHS, LIMIT, dose } from "./calc.js?v=18";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=19";
+import { over, reach, bounce, HS, PATHS, LIMIT, dose } from "./calc.js?v=19";
 const UV = "#8f66ee", BLK = "#ffb02e", ray = (x, y, l = 9, c = UV) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + l}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`, mix = (a, b, k) => Math.round(a + (b - a) * k);
 /** 공기 이불 기둥: h = 서 있는 높이(km), S0 = 내려오는 줄기, got = 닿은 줄기를 보일지, blank = 이불에 색을 안 칠함, ask = 높이를 숨김 */
 export function airPic({ h = 0, S0 = 20, got = true, snow = false, blank = false, num = true, sent = true } = {}) {

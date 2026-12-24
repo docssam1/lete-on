@@ -1,7 +1,7 @@
 // 물질 방 4번(타는 데 필요한 산소)의 실험대: 유리병을 씌우는 촛불 · 부채질하는 숯불 화로 · 세 가지 표시등과 불 끄기 · 배 속에 숯불을 품은 자물쇠.
-import { burn, oxy, FULL, TOP, NAMES, HOLES } from "./calc.js?v=18";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=18";
-import { tear, blaze, candle, coals, sparks, fan, skewer } from "./parts.js?v=18";
+import { burn, oxy, FULL, TOP, NAMES, HOLES } from "./calc.js?v=19";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=19";
+import { tear, blaze, candle, coals, sparks, fan, skewer } from "./parts.js?v=19";
 export const lockColor = 0xf2508f;
 export function belly(K, g) { K.disc(g, 0.125, 0x3a1c4a, 0, 0, 0.004); for (const [x, y, c] of [[-0.05, -0.05, 0xc81e00], [0.05, -0.05, 0xb01800], [0, -0.015, 0xe03400]]) { const b = K.ball(g, 0.042, K.lit(c, 0.35), x, y, 0.03); b.scale.z = 0.6; } const f = tear(K, g, 0, 0.0, 0.05, 0.13); f.set(1); K.ring(g, 0.125, 0.02, "yel", 0, 0, 0.012); }
 const TONE = ["pink", "yel", "mint", "purple", "orange"], cbrt = Math.cbrt;

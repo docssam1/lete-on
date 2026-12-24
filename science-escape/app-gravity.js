@@ -1,6 +1,6 @@
 // 3번 미션의 실험(무게 맞추기 · 질량과 무게 · 달에서 공치기)과 저울 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h).
-import * as G from "./gravity.js?v=18";
-import { placePic, tiltPic } from "./draw-gravity.js?v=18";
+import * as G from "./gravity.js?v=19";
+import { placePic, tiltPic } from "./draw-gravity.js?v=19";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), P = G.PLACES;
 export function gravityLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h;

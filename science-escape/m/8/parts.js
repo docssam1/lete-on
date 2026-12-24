@@ -1,5 +1,5 @@
 // 에너지 방 8번(바람길)의 입체 부품: 흐르는 바람 줄과 나뭇잎 · 바람개비 · 뒤집히는 우산 · 반짝이는 빌딩 · 비틀린 빌딩 · 바람 기계 · 구멍 뚫린 빌딩. 실험대(rig.js)와 무대(place.js)가 같이 쓴다.
-import { PI, clamp, mix } from "../kit3d.js?v=18";
+import { PI, clamp, mix } from "../kit3d.js?v=19";
 const cache = new Map();
 /** 혜성 모양 바람 무늬: 꼬리는 옅고 머리는 둥글다 */
 function comet(THREE, c, core) { const key = c + core; if (cache.has(key)) return cache.get(key).clone(); const o = document.createElement("canvas"); o.width = 256; o.height = 48; const g = o.getContext("2d"), draw = (x0, r, rgb, a) => { const k = g.createLinearGradient(x0, 0, 232, 0); k.addColorStop(0, `rgba(${rgb},0)`); k.addColorStop(0.45, `rgba(${rgb},${a * 0.75})`); k.addColorStop(1, `rgba(${rgb},${a})`); g.fillStyle = k; g.beginPath(); g.moveTo(x0, 24); g.quadraticCurveTo(120, 24 - r, 232 - r, 24 - r); g.arc(232 - r, 24, r, -PI / 2, PI / 2); g.quadraticCurveTo(120, 24 + r, x0, 24); g.fill(); }; draw(8, 21, c, 1); draw(70, 10, core, 0.95); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; cache.set(key, t); return t.clone(); }

@@ -1,8 +1,8 @@
 // 물질 방 8번(얇은 막)의 무대 둘. 책 모드 = 하양 분홍 디저트 가게(달걀프라이처럼 생긴 망고 요구르트 후식), 스토리 모드 = 파스텔 쇼핑몰의 톡톡 주스 가게.
 // burn(k): 책 — 0 봉긋한 노른자 → 0.4 숟가락으로 콕 → 1 망고 즙이 흐름. 스토리 — 0 알갱이를 빨아올림 → 0.45 톡 → 1 주스가 퍼진 뒤.
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=18";
-import { stageOf } from "../stage.js?v=18";
-import { cutBead, orb, splash, beaker, ladle, seaweed, redweed, powder, mango, eggDish, person, shout as shoutOf, JUICE } from "./parts.js?v=18";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=19";
+import { stageOf } from "../stage.js?v=19";
+import { cutBead, orb, splash, beaker, ladle, seaweed, redweed, powder, mango, eggDish, person, shout as shoutOf, JUICE } from "./parts.js?v=19";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, slab, lathe, col, lit, glass, dots, screen, label, note, add, basic, flat, tex, rnd } = K, ticks = []; let burn, at, look, stageLight; const shout = (...a) => shoutOf(K, ...a);
   const plank = (p, x, y, z, w, h, rim, paint, ppu = 190) => { const g = group(p, x, y, z); box(g, w + 0.24, h + 0.24, 0.14, rim, 0, 0, -0.05, 0.16); box(g, w, h, 0.1, "white", 0, 0, 0, 0.12); screen(g, w - 0.08, h - 0.08, 0, 0, 0.06, { ppu }).paint(paint); return g; }, words = (rows, bg = "#fff") => (g, w, h) => { g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill(); g.textAlign = "center"; g.textBaseline = "middle"; rows.forEach(([t, c = "#14171a", f = 1], i) => { let q = Math.min(h / (rows.length + 0.3) * 0.78 * f, 200); g.font = `400 ${q}px ${BIG}`; while (g.measureText(t).width > w * 0.92) g.font = `400 ${--q}px ${BIG}`; g.fillStyle = c; g.fillText(t, w / 2, h * (i + 0.55) / rows.length); }); };

@@ -1,8 +1,8 @@
 // 물질 방 1번 미션 스토리 모드: 요리 대회. 왼쪽 냄비는 센 불에 30분, 오른쪽 냄비는 낮은 불에 3시간. 같은 고기인데 하나는 질기고 하나는 부드럽다.
 // burn(k) = 포크로 누른 정도: 0 그대로 · 1 왼쪽은 포크가 튕기고, 오른쪽은 결대로 풀어진다. moon3d.js와 같은 약속(home · burn · lines · at · stage).
-import { buildFriend } from "./friends3d.js?v=18";
-import { noteMaker } from "./moon3d.js?v=18";
-import { buildSteam } from "./spa3d.js?v=18";
+import { buildFriend } from "./friends3d.js?v=19";
+import { noteMaker } from "./moon3d.js?v=19";
+import { buildSteam } from "./spa3d.js?v=19";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), BIG = '"Black Han Sans Escape", "Pretendard Escape", sans-serif', TXT = '"Pretendard Escape", sans-serif';
 let sd = 19; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 export function buildCook({ THREE, city, add, gloss, glow, tex, rbox, M }) {

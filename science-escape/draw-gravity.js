@@ -1,6 +1,6 @@
 // 3번 미션의 작은 그림(단추 · 탐구지): 장소 · 용수철저울 · 양팔저울 · 공치기 들판. 접시는 평평하게 그린다.
-import { MAX, FIELD, arc } from "./gravity.js?v=18";
-export const placePic = (id) => `<img class="place-pic" src="./assets/place-${id}.webp?v=18" alt="">`;
+import { MAX, FIELD, arc } from "./gravity.js?v=19";
+export const placePic = (id) => `<img class="place-pic" src="./assets/place-${id}.webp?v=19" alt="">`;
 const slug = (x, y, w, h, t, c) => `<rect class="gv-kg ${c}" x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="2.5"/><text class="gv-kt ${c}" x="${x}" y="${y - h / 2 + 3.2}">${t}</text>`;
 /** 양팔저울. l · r = 올린 추의 수, state = left · level · right */
 export function tiltPic(state, { l = 1, r = 1, w = 150, h = 92, kg = false, blank = false } = {}) {

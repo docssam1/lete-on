@@ -1,5 +1,5 @@
 // 에너지 방 7번(부력)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=18";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=19";
 const COL = { red: [C.red, "#ff9aa6"], blue: [C.blue, "#a5cdf5"], yel: [C.yel, "#ffeaa0"], green: [C.green, "#a9e0b3"] }, water = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.sky}"/>`;
 /** 고래 저울에 매단 블록과 넘친 물. g = 눈금(null이면 빈칸), c = 컵의 물(null이면 빈 컵) */
 export function dunkPic({ per = 30, n = 0, g = null, c = null, color = "red", num = true } = {}) {

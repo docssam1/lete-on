@@ -1,7 +1,7 @@
 // 에너지 방 7번(부력)의 실험 셋과 쇠 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=18";
-import { caseNow } from "../../cases.js?v=18";
-import { dunkPic, thingPic, balPic, shipPic, lockPic, forcePic } from "./draw.js?v=18";
+import * as P from "./calc.js?v=19";
+import { caseNow } from "../../cases.js?v=19";
+import { dunkPic, thingPic, balPic, shipPic, lockPic, forcePic } from "./draw.js?v=19";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, gauge, note, tellOf, roll } = K, fig = (pic, t, cls = "") => `<div class="paper ${cls}">${pic}<p class="cap2">${t}</p></div>`, mL = (v) => `${v} mL`, T = P.THINGS, CLR = { red: "빨강", blue: "파랑", yel: "노랑" };
   if (!document.getElementById("css-m7")) { const c = document.createElement("style"); c.id = "css-m7"; c.textContent = '.picks.is-load7{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.is-load7 .pick,.is-ship7 .pick{font-size:15px;padding-inline:0}.is-load7 .pick span,.is-ship7 .pick span{white-space:nowrap}.picks.is-ship7{grid-template-columns:repeat(4,minmax(0,1fr))}.is-ship7 .pick small{display:block;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap}.box7{display:inline-block;width:34px;border:2px solid #14171a;border-radius:6px}@media (max-width:599px){.is-ship7 .pick{font-size:12.5px;letter-spacing:-.05em}.is-ship7 .pick small{font-size:10.5px}.is-load7 .pick{font-size:13px;letter-spacing:-.04em}.box7{width:26px}.paper>.mi.is-bal,.paper>.mi.is-ship{max-width:130px}}@media (max-height:500px) and (min-width:600px){.is-load7 .pick,.is-ship7 .pick{min-height:0!important;padding-block:2px;font-size:12.5px}.is-ship7 .pick small{font-size:10px}.box7{width:20px;border-width:1.5px}.is-ship7 .mi{display:none}.is-blk7 .pick .mi{max-width:34px}}'; document.head.append(c); }
