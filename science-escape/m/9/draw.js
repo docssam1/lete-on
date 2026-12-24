@@ -1,5 +1,5 @@
 // 에너지 방 9번(떨림과 소리)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=17";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=18";
 export const HUE = { 6: C.purple, 5: C.blue, 4: C.mint, 3: C.orange, 2: C.pink }, inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
 const sine = (n, x, y, w, a) => { const N = Math.max(24, n * 14); return Array.from({ length: N + 1 }, (_, i) => `${i ? "L" : "M"}${(x + w * i / N).toFixed(1)} ${(y - Math.sin(i / N * n * Math.PI * 2) * a).toFixed(1)}`).join(""); };
 /** 물결: 같은 시간 동안 n번. amp = 크기(세기), blank = 빈 칸 */

@@ -1,10 +1,10 @@
 // 지구와 생명 방 3번(지구 자기장)의 무대 둘. 책 모드 = 고려 궁궐의 밤(붉은 오로라), 스토리 모드 = 햇살 좋은 작은 비행장(활주로 번호 35 → 36).
 // burn(k): 책 0 별밤 → 1 붉은 오로라. 스토리 0 번호 35 → 0.42 지우고 새로 칠하는 중 → 1 번호 36
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=17";
-import { stageOf } from "../stage.js?v=17";
-import { paintWorld, paintCurtain, paintVeil, paintNight, onGlobe } from "./map.js?v=17";
-import { poleAt } from "./calc.js?v=17";
-import { mapDisc, starSlab, compass3d, curtain } from "./rig.js?v=17";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=18";
+import { stageOf } from "../stage.js?v=18";
+import { paintWorld, paintCurtain, paintVeil, paintNight, onGlobe } from "./map.js?v=18";
+import { poleAt } from "./calc.js?v=18";
+import { mapDisc, starSlab, compass3d, curtain } from "./rig.js?v=18";
 const RAD = PI / 180;
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, lit, screen, sign, label, note, add, basic, flat, rnd } = K, ticks = []; let burn, at, look, light, KK = 0;

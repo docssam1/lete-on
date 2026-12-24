@@ -1,5 +1,5 @@
 // 3번 미션의 실험대: 장소가 바뀌는 큰 화면 앞에 용수철저울 · 양팔저울 · 공치기 들판. 셈은 gravity.js, 자리와 카메라는 sun3d.js.
-import { MAX, FIELD, arc } from "./gravity.js?v=17";
+import { MAX, FIELD, arc } from "./gravity.js?v=18";
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /* 장소 그림(화면 · 단추 · 탐구지가 같이 쓴다) */

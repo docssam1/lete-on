@@ -1,6 +1,6 @@
 // 물질 방 4번(타는 데 필요한 산소)의 셈. 그림 없이 셈만 한다.
 // 공기 100칸 가운데 산소는 21칸쯤이고, 촛불은 16칸쯤에서 꺼진다(실제 값에 가깝다. 산소가 다 없어지는 것이 아니다). 초 하나가 1 L에 10초, 숯불이 1초에 오르는 온도, 공기구멍 칸 수는 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=17";
+import { shuffle } from "../../optics.js?v=18";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const SEC = 10, FULL = 21, OUT = 16, JARS = [1, 2, 3, 4, 6], MAXL = 6, MAXC = 5, NAMES = ["가", "나", "다", "라"];
 /** 병 L 리터에 초 n개: 타는 시간(초). 초가 많으면 산소를 나누어 쓴다 */

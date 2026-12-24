@@ -1,7 +1,7 @@
 // 지구와 생명 방 6번(높이와 기온)의 실험 셋과 눈송이 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=17";
-import { caseNow } from "../../cases.js?v=17";
-import { wearPic, stepPic, mountPic, peakPic, layerPic, floorPic, flakePic, whyPic } from "./draw.js?v=17";
+import * as P from "./calc.js?v=18";
+import { caseNow } from "../../cases.js?v=18";
+import { wearPic, stepPic, mountPic, peakPic, layerPic, floorPic, flakePic, whyPic } from "./draw.js?v=18";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, step, missionSteps, listOf, gauge, note, tellOf, roll } = K, card = (pic, cap) => `<div class="paper is-want">${pic}<p class="cap2">${cap}</p></div>`, deg = P.deg, NONE = () => {};
   if (!document.getElementById("css-m26")) { const c = document.createElement("style"); c.id = "css-m26"; c.textContent = '.picks.is-m26{grid-template-columns:repeat(4,minmax(0,1fr))}.is-m26 .pick{padding:8px 3px;font-size:14.5px;line-height:1.25}.is-m26 .pick .mi{max-width:62px}.is-m26 .pick small{display:block;font-size:.88em;opacity:.8}.picks.is-m26o .pick{min-height:54px;font-size:16px;line-height:1.25}.picks.is-m26c{grid-template-columns:minmax(0,1fr)}.picks.is-m26c .pick{min-height:46px;font-size:16px}.paper>.mi.is-step26,.is-want>.mi.is-step26,.paper>.mi.is-layer26{max-width:230px}.is-want>.mi.is-flake26{max-width:104px}@media (max-width:599px){.is-m26 .pick{font-size:12.5px;padding:6px 1px}.is-m26 .pick .mi{max-width:50px}.picks.is-m26o .pick{font-size:14.5px;min-height:48px}.picks.is-m26c .pick{font-size:14.5px;min-height:42px;padding-block:6px}.is-place .pick .mi.is-peak26{max-width:50px}}@media (max-height:500px) and (min-width:600px){.is-m26 .pick{font-size:11.5px;min-height:0!important;padding-block:3px}.is-m26 .pick .mi{max-width:36px}.picks.is-m26o .pick,.picks.is-m26c .pick{font-size:12.5px;min-height:34px;padding-block:3px}.is-place .pick .mi.is-peak26{max-width:34px}.paper>.mi.is-step26,.is-want>.mi.is-step26,.paper>.mi.is-layer26{max-width:130px}.is-want>.mi.is-flake26{max-width:64px}}'; document.head.append(c); }

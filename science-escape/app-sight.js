@@ -1,7 +1,7 @@
 // 지구와 생명 방 1번 미션의 실험(딱 가리기 · 달 사진 찍기 · 멀리 가까이)과 둥근 창 자물쇠. 화면 틀과 도구는 app.js가 넘겨준다(h). app-heat.js와 같은 짜임.
-import * as S from "./sight.js?v=17";
-import { caseNow } from "./cases.js?v=17";
-import { seenPic, railPic, photoPic, pathPic } from "./draw-sight.js?v=17";
+import * as S from "./sight.js?v=18";
+import { caseNow } from "./cases.js?v=18";
+import { seenPic, railPic, photoPic, pathPic } from "./draw-sight.js?v=18";
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export function sightLabs(h) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, dots, view } = h;

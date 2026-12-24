@@ -1,5 +1,5 @@
 // 에너지 방 5번(전파와 금속)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=17";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=18";
 const f1 = (v) => Number(v.toFixed(1)), G = (x, y, a, b, k = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${k})">${b}</g>`;
 /** 전파 하나: 꼬불꼬불한 화살표. (x, y)는 꼬리, a = 도 */
 export const wv = (x, y, a = 0, c = C.orange, k = 1) => G(x, y, a, `<path d="M0 0q2.5 -6 5 0t5 0t5 0t5 0" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M0 0q2.5 -6 5 0t5 0t5 0t5 0" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M19 -4.6L27 0L19 4.6Z" fill="${c}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`, k);

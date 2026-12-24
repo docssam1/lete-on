@@ -1,6 +1,6 @@
 // 물질 방 5번(기름과 물)의 셈. 그림 없이 셈만 한다.
 // 무게는 실제에 가까운 값(100 mL의 g). 기름이 튀는 칸 수와 식는 빠르기는 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=17";
+import { shuffle } from "../../optics.js?v=18";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 /** d = 100 mL의 무게(g). solid = 넣는 물건 */
 export const THINGS = {

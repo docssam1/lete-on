@@ -1,8 +1,8 @@
 // 물질 방 7번(얼음 알갱이)의 무대 둘. 책 모드 = 파스텔 아이스크림 연구소(액체 질소는 유리벽 뒤 기계가 붓는다), 스토리 모드 = 햇살 좋은 딸기밭과 딸기 모양 가게.
 // burn(k): 책 0 붓기 전 → 0.46 구름이 뭉게뭉게 → 1 완성 / 스토리 0 꽁꽁 언 딸기 → 0.46 한 그릇이 주저앉음 → 1 다 녹음
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=17";
-import { stageOf } from "../stage.js?v=17";
-import { lens, cells, berry, puddle, tank, mixer, cream, plate } from "./parts.js?v=17";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=18";
+import { stageOf } from "../stage.js?v=18";
+import { lens, cells, berry, puddle, tank, mixer, cream, plate } from "./parts.js?v=18";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, col, lit, glass, puffs, screen, sign, label, note, add, rnd } = K, ticks = [];
   let burn, at, look, stageLight, KK = 1; const step = (k, L) => L[Math.min(L.length - 1, Math.floor(clamp(k, 0, 0.9999) * L.length))];
