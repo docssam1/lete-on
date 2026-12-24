@@ -1,6 +1,6 @@
 // 지구와 생명 방 2번(일식과 월식)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=16";
-import { orbitPic, sidePic, seePic, skyPic } from "./draw.js?v=16";
+import * as P from "./calc.js?v=17";
+import { orbitPic, sidePic, seePic, skyPic } from "./draw.js?v=17";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, SK = P.SKIES, EVT = { solar: "일식", lunar: "월식", "": "안 일어나요" }, HOW = ["다 가려져요", "일부만 가려져요", "안 가려져요"], KN = ["일식", "월식", "그냥 달"], kn = (k) => ({ solar: KN[0], lunar: KN[1], shape: KN[2] }[k]);
   const side = (pic, b) => `<div class="mi-pair" style="grid-template-columns:51mm minmax(0,1fr);gap:2.4mm">${pic}<div>${b}</div></div>`, DN = { near: "땅 가까이", far: "해 가까이" }, seeOf = (d, k, v) => P.look(P.moonAt(k, d), P.town(v)), full = (d, k) => P.TOWNS.find((v) => ["total", "ring"].includes(seeOf(d, k, v).kind));

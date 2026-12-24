@@ -1,10 +1,10 @@
 // 지구와 생명 방 4번(높이와 공기층)의 무대 둘. 책 모드 = 창밖에 여객기가 보이는 공항 승무원 방, 스토리 모드 = 햇볕 쨍쨍한 높은 산의 스키장.
 // burn(k): 책 0 비행기가 들어오기 전 → 0.5 도착 → 1 측정기와 기록판이 채워짐. 스토리 0 비탈 위 → 0.55 미끄러져 내려와 섬 → 0.9 고글을 올린 얼굴
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=16";
-import { stageOf } from "../stage.js?v=16";
-import { paintWorld } from "../23/map.js?v=16";
-import { buildKid, buildJet, rays, quilt } from "./parts.js?v=16";
-import { routeGlobe } from "./rig.js?v=16";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=17";
+import { stageOf } from "../stage.js?v=17";
+import { paintWorld } from "../23/map.js?v=17";
+import { buildKid, buildJet, rays, quilt } from "./parts.js?v=17";
+import { routeGlobe } from "./rig.js?v=17";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, lit, glass, screen, label, note, dots, add, basic, flat, soft, rnd } = K, ticks = []; let burn, at, look, light;
   /** 숫자가 뜨는 작은 측정기 */

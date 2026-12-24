@@ -1,7 +1,7 @@
 // 에너지 방 8번(바람길)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=16";
-import { rng } from "../../optics.js?v=16";
-import { gapPic, pinPic, towerPic, mapPic, umbPic, doPic } from "./draw.js?v=16";
+import * as P from "./calc.js?v=17";
+import { rng } from "../../optics.js?v=17";
+import { gapPic, pinPic, towerPic, mapPic, umbPic, doPic } from "./draw.js?v=17";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, job, chips, row, fill, pack, stack, cells, bx, st, pair } = K, N8 = P.NAMES, sum = (h) => h.reduce((s, _, i) => s + P.push(h, i), 0), fl = (a) => [...a].sort((x, y) => x - y).map((i) => `${i + 1}층`).join(", ");
   const CSS = "<style>.s8 .mi{height:var(--h)}.mi-pair.is-t8{grid-template-columns:48mm minmax(0,1fr);gap:2.5mm}.mi-pair.is-t8>.mi{height:43mm}.mi-pair.is-t8 p{font-size:11.5pt}.mi-row .mi.is-gap8{height:19mm}.mi-row:has(.is-tower8) .mi{height:33mm}.mi-how.is-w8 .mi{height:28mm}.mi-how.is-t8 .mi{height:36mm}.mi-pair>.mi.is-pin8{height:32mm}.mi-pair>.mi.is-do8{height:32mm}.mi-pair>.mi.is-umb8{height:30mm}.mi-how{gap:5mm}</style>", S8 = (x, h = 30) => `<div class="s8" style="--h:${h}mm">${x}</div>`;

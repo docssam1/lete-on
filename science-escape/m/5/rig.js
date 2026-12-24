@@ -1,6 +1,6 @@
 // 에너지 방 5번(전파와 금속)의 실험대: 안테나와 전화기 사이의 판 · 구멍이 바뀌는 금속 그물 · 속이 보이는 전자레인지 · 배 속에 찬밥을 품은 자물쇠.
-import { DISHES } from "./calc.js?v=16";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=16";
+import { DISHES } from "./calc.js?v=17";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=17";
 /** 전파: 꼬불꼬불한 화살표 떼. put(i, x, y, z, 방향, 크기) 뒤에 flush() */
 export function packets(K, p, n, c = 0xff8a1f, s = 1) {
   const { THREE, lit, V } = K, pts = Array.from({ length: 33 }, (_, i) => new V(-0.3 + i / 32 * 0.42, Math.sin(i / 32 * PI * 4) * 0.085, 0)), parts = [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.042, 10), new THREE.ConeGeometry(0.115, 0.2, 20).rotateZ(-PI / 2).translate(0.2, 0, 0), new THREE.SphereGeometry(0.042, 10, 8).translate(-0.3, 0, 0)].map((g) => g.toNonIndexed());

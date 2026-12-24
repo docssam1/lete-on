@@ -1,7 +1,7 @@
 // 물질 방 3번(압력과 부피)의 실험대: 추를 얹는 유리 통 · 케이블카가 오르는 산과 과자 봉지 · 방울이 떠오르는 바다 수조 · 배 속에 풍선을 품은 자물쇠와 펌프.
-import { squeeze, atm, press, bag, deep, at as bubAt, fix, TOP } from "./calc.js?v=16";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=16";
-import { buildBag, buildDiver, buildFish, buildCoral, buildCabin } from "./parts.js?v=16";
+import { squeeze, atm, press, bag, deep, at as bubAt, fix, TOP } from "./calc.js?v=17";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=17";
+import { buildBag, buildDiver, buildFish, buildCoral, buildCabin } from "./parts.js?v=17";
 export const lockColor = 0x12a594;
 export function belly(K, g) { K.disc(g, 0.125, 0x24407f, 0, 0, 0.004); const b = K.ball(g, 0.078, "red", 0, 0, 0.03); b.scale.z = 0.6; K.ball(g, 0.018, "white", -0.028, 0.034, 0.07); K.ring(g, 0.125, 0.02, "yel", 0, 0, 0.012); }
 const TONE = ["pink", "yel", "mint", "orange", "blue", "purple", "green"], cbrt = Math.cbrt;
