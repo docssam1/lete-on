@@ -19,7 +19,7 @@
 1. `m/README.md`, `m/PLAN.md`의 그 미션 칸, `m/12`의 여덟 파일, `kit3d.js` · `labkit.js` · `film.js`를 읽는다.
 2. `data.js` → `calc.js` → `draw.js` → `rig.js` → `place.js` → `labs.js` → `sheet.js` → `check.js`. 그다음 `m/index.js`에 import 한 줄과 `DATA`에 이름을 더한다(번호 차례).
 3. 무대를 찍어 눈으로 본다: `bash tools/look.sh 13`(→ `$SHOTS/Mbook13.png`, `Mstory13.png` : room · 증거 넷 · 네 컷 · 카드 · 처음 화면).
-4. 흐름: `CASE=book13 node tools/flow.cjs "ph teach-<게임>"` … 게임 셋 × `teach-` · `play-<게임>0|1|2`, `mission0|1|2`, `story`(두 사건). 화면은 pc · ph(390) · ps(360) · fd(접힌 폰 762×438). 여러 개는 `bash tools/flows.sh book13 "pc teach-a" "ph play-a1" …`(동시에 둘까지). 화면 사진은 `$SHOTS/s-*.png` — `node tools/mont.cjs 나갈파일.png 폭 칸수 사진들…`로 이어 붙여 **반드시 눈으로 본다**.
+4. 흐름: 만드는 동안에는 고친 게임 하나만 `CASE=book13 node tools/flow.cjs ph play-a1`로 본다. 다 만든 뒤 **`bash tools/quick.sh 13 게임1 게임2 게임3` 한 번**(열여섯 흐름, 3분쯤 — 뒤에서 돌린다)이면 된다. 화면 모음 `$SHOTS/LAB13.png`를 눈으로 본다. 고친 것이 있으면 그 흐름만 다시 돈다. 모든 화면 크기 × 단계를 되풀이하지 않는다.
 5. 그림: `M=13 node tools/render.mjs mission` → `bash tools/imgs.sh 13 게임1 게임2 게임3`으로 27장을 한 장에 모아 본다.
 6. 탐구지: `CASE=book13 G=게임1,게임2,게임3 node tools/sheets.cjs`와 `CASE=story13 REP=1 node tools/sheets.cjs` → 넘침 0. `$SHOTS/w-*.png`를 눈으로 본다.
 7. `M=13 node check.mjs` → 틀린 것 0.
@@ -35,5 +35,6 @@
 - **무대**: 두 무대는 서로 아주 다른 곳이어야 한다(낮/밤, 안/밖, 계절). 단서 넷은 사진만 봐도 알아볼 만큼 크게. 이유 확인(truth, x = `K.TX`)은 말 없이 봐도 원리가 보여야 한다: 왼쪽 오른쪽 견주기나 앞뒤 견주기 + 쪽지(note) 두세 장.
 - **입체**: 상 윗면 · 바닥 높이를 맞춰 물건이 뜨거나 파묻히지 않게. 투명한 것 안의 물건은 재질을 `transparent: true`로 두고 `renderOrder`를 준다. 처음 한 장(tick 전)에도 자리에 있어야 한다. `burn(k)`는 언제 불러도 그 모습 그대로(순서에 기대지 않는다).
 - 소스에 적는 주소는 모두 `?v=12` 꼬리표를 붙인다(지금 판과 같게). 새 html은 만들지 않는다.
+- **빠르게**(원장 2026-12-24 「빠르게 검수하며 빠르게 진행」): 사진은 무대를 다 지은 뒤 한 번, 고친 뒤 한 번이면 된다. 파일은 한 번에 끝까지 쓰고, 고칠 것은 모아서 한꺼번에 고친다. 문제와 답을 다시 셈하는 check.js는 줄이지 않는다.
 - **작업 자리가 따로면**(git worktree) 입체 부품이 `world-explorer/vendor`를 부르니 그 폴더도 함께 받아 둔다.
 - 본보기는 이제 셋: `m/12`(갇힌 수증기) · `m/13`(압력과 부피, 때맞춰 멈추기와 크기 차례) · `m/5`(전파와 금속, 판 고르기와 그물 구멍). 앞의 미션과 **무대 · 실험대 · 자물쇠의 모습이 겹치지 않게** 한다(부엌 · 전자레인지 · 화로 · 바닷속 · 산꼭대기 · 승강기 로비는 썼다). 보고서 첫 쪽의 번호(marks)는 증거의 얼굴이나 글자를 가리지 않는 자리에.
