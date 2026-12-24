@@ -60,9 +60,10 @@
   const tapedCylinder = svg("0 0 300 260", "테이프가 여러 바퀴 감긴 원기둥", `
     <path d="M76 46a70 24 0 0 1 140 0v158a70 24 0 0 1-140 0z" fill="#eee" stroke="#222" stroke-width="2"/><ellipse cx="146" cy="46" rx="70" ry="24" fill="#fff" stroke="#222" stroke-width="2"/>
     <path d="M76 84a70 24 0 0 0 140 0M76 124a70 24 0 0 0 140 0M76 164a70 24 0 0 0 140 0" fill="none" stroke="#222" stroke-width="5"/><path d="M76 84a70 24 0 0 1 140 0M76 124a70 24 0 0 1 140 0M76 164a70 24 0 0 1 140 0" fill="none" stroke="#222" stroke-width="1.5"/>`);
-  const wireCones = svg("0 0 410 220", "모선 길이가 다른 원뿔 두 개", `
-    <g fill="#fff" stroke="#222" stroke-width="2"><path d="M62 62L28 151a60 20 0 0 0 120 0Z"/><ellipse cx="88" cy="151" rx="60" ry="20" fill="none"/><path d="M253 62L219 151a60 20 0 0 0 120 0Z"/><ellipse cx="279" cy="151" rx="60" ry="20" fill="none"/></g>
-    <path d="M62 62L88 151M253 62L279 151" stroke="#222" stroke-width="1.5"/><path d="M68 58L117 131M259 58L306 130" stroke="#555" stroke-width="1.5" stroke-dasharray="3 4"/><text x="62" y="45" text-anchor="middle" font-size="15">ㄱ</text><text x="253" y="45" text-anchor="middle" font-size="15">ㄴ</text><text x="115" y="99" font-size="15">22 cm</text><text x="302" y="99" font-size="15">20 cm</text>`);
+  const wireCones = svg("0 0 410 220", "철사로 만든 원뿔 모양 2개. 왼쪽은 꼭짓점에서 내려오는 철사가 3개이고 모선이 22cm, 오른쪽은 4개이고 모선이 20cm", `
+    <g fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="92" cy="172" rx="63" ry="25"/><path d="M92 40L29 172M92 40L155 172M92 40L84 196.8"/><ellipse cx="300" cy="172" rx="54" ry="21"/><path d="M300 48L246 172M300 48L354 172M300 48L282 191.8M300 48L316 151.9"/></g>
+    <g fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="2 4"><path d="M97 40Q138 50 147 90M157 114Q163 140 157 168"/><path d="M305 48Q342 58 351 90M361 114Q364 142 357 169"/></g>
+    <text x="132" y="107" font-size="15" fill="#222">22 cm</text><text x="338" y="107" font-size="15" fill="#222">20 cm</text>`);
   const cone10 = svg("0 0 280 220", "모선 10cm, 밑면 반지름 2.5cm인 원뿔", `
     <path d="M138 24L50 168M138 24L226 168" fill="none" stroke="#222" stroke-width="2"/><path d="M50 168A88 25 0 0 1 226 168" fill="none" stroke="#222" stroke-width="1.7" stroke-dasharray="4 4"/><path d="M226 168A88 25 0 0 1 50 168" fill="none" stroke="#222" stroke-width="2"/><path d="M138 168H226" stroke="#222" stroke-width="1.6"/><text x="187" y="88" font-size="15">10 cm</text><text x="148" y="192" font-size="14">2.5 cm</text>`);
   const rollingCone = svg("0 0 360 270", "원뿔이 점 O를 중심으로 원을 그리며 굴러가는 그림", `
@@ -133,8 +134,8 @@
     },
     "6-2s-u6-e2-example-1": {
       prompt: P("철사를 사용하여 오른쪽 그림과 같이 서로 다른 원뿔 모양 2개를 만들었다. 두 원뿔 모양을 만드는 데 사용한 철사의 길이가 각각 128.8cm로 같았다면 두 원뿔 모양에서 원 모양을 만드는 데 사용한 철사의 길이의 차는 몇 cm인가? (원주율: 3.14)") + wireCones,
-      answer: "4cm",
-      solution: P("두 철사 길이가 같으므로 밑면 원에 사용한 길이의 차는 모선 길이 두 개씩의 차와 같다.")
+      answer: "14cm",
+      solution: P("왼쪽 원뿔은 모선에 22cm 철사 3개를 썼으므로 원 모양에 쓴 철사는 128.8−22×3=62.8cm이다. 오른쪽 원뿔은 20cm 철사 4개를 썼으므로 128.8−20×4=48.8cm이다. 따라서 차는 62.8−48.8=14cm이다.")
     },
     "6-2s-u6-e2-example-2": {
       prompt: P("오른쪽 그림은 모선의 길이가 10cm, 밑면의 반지름의 길이가 2.5cm인 원뿔이다. 이 원뿔의 옆면을 전개도로 나타내면 중심각의 크기는 몇 도인가? (원주율: 3.14)") + cone10,

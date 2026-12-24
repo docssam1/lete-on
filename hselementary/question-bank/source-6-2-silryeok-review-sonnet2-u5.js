@@ -131,12 +131,12 @@
 
     // ---- 사용자 하나씩 확인 결정 반영 (2026-12-15 4차) ----
     openC("6-2s-u5-practice-81-original", "single-value", "match", " 두 우리가 꼭짓점에서만 맞닿아 있어 반대쪽으로 건너갈 수 없다는 읽기로 필기 답과 독립 계산이 일치함."),
-    openC("6-2s-u5-e1-mission-6", "single-value", "mismatch", " 곧은 부분의 구조를 사용자가 확인했고 필기와 다른 답을 사용자가 확인함. 서로 다른 두 방법으로 독립 계산해 확인함."),
-    openC("6-2s-u5-e1-example-2", "single-value", "none", " 책에 필기 답이 없어 사용자가 정한 도형 구조로 서로 다른 두 방법으로 독립 계산해 확인함."),
+    { ...openC("6-2s-u5-e1-mission-6", "single-value", "mismatch"), reason: "답 없는 같은 교재의 인쇄 그림과 대조해 그림을 바로잡음" },
+    { ...openC("6-2s-u5-e1-example-2", "single-value", "none"), reason: "답 없는 같은 교재의 인쇄 그림과 대조해 그림을 바로잡음" },
     openC("6-2s-u5-e2-example-1", "multi-part", "none", " 책에 필기 답이 없어 사용자가 정한 도형 구조로 서로 다른 두 방법으로 독립 계산해 확인함."),
     openC("6-2s-u5-e3-exploration", "single-value", "mismatch", " 그림 (나)의 구조를 사용자가 확인했고 필기와 다른 답을 사용자가 확인함. 서로 다른 두 방법으로 독립 계산해 확인함."),
     openC("6-2s-u5-e3-example-2", "single-value", "mismatch", " 작은 반원의 위치를 사용자가 확인했고 필기와 다른 답을 사용자가 확인함. 서로 다른 두 방법으로 독립 계산해 확인함."),
-    openC("6-2s-u5-e3-example-4", "single-value", "match", " 사용자가 확인한 그림 구조로 필기 답과 독립 계산이 일치함."),
+    { ...openC("6-2s-u5-e3-example-4", "single-value", "match"), reason: "답 없는 같은 교재의 인쇄 그림과 대조해 그림을 바로잡음" },
     openC("6-2s-u5-e3-mission-1", "single-value", "match", " 길이 표시의 위치를 사용자가 확인했고 필기 답 상자와 독립 계산이 일치함."),
     openC("6-2s-u5-e3-mission-6", "single-value", "match", " 색칠 범위를 사용자가 확인했고 필기와 독립 계산이 일치함."),
     openC("6-2s-u5-e4-exploration", "single-value", "match", " 사용자가 확인한 그림 구조로 필기 답과 독립 계산이 일치함. 격자 계산으로도 확인함."),
