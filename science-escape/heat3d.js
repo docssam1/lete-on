@@ -1,5 +1,5 @@
 // 물질 방 1번 미션의 실험대: 유리 냄비와 불 · 큰 온도계 · 먹을거리 컵 셋 · 달걀과 시계 · 자른 달걀 접시 · 달걀을 먹는 자물쇠. 셈은 heat.js, 자리와 카메라는 sun3d.js.
-import { isSet, whiteOf, yolkOf, inside } from "./heat.js?v=13";
+import { isSet, whiteOf, yolkOf, inside } from "./heat.js?v=14";
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, FACE = '"Pretendard Escape", sans-serif';
 let sd = 21; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 달걀 껍데기 모양: 아래가 통통한 둥근 달걀(높이 약 1.3) */

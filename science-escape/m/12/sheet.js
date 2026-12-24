@@ -1,6 +1,6 @@
 // 물질 방 2번(갇힌 수증기)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=13";
-import { tankPic, nutPic, foodPic, barPic } from "./draw.js?v=13";
+import * as P from "./calc.js?v=14";
+import { tankPic, nutPic, foodPic, barPic } from "./draw.js?v=14";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, F = P.FOODS, HOW = ["터질 수 있어요", "안 터져요"];
   function puff(r) {

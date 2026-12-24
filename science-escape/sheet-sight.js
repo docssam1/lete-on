@@ -1,6 +1,6 @@
 // 지구와 생명 방 1번 미션(보이는 크기)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as S from "./sight.js?v=13";
-import { seenPic, railPic, pathPic, photoPic } from "./draw-sight.js?v=13";
+import * as S from "./sight.js?v=14";
+import { seenPic, railPic, pathPic, photoPic } from "./draw-sight.js?v=14";
 export function sightSheets({ st, bx, key, lines, opt, img, shuffle }) {
   const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row">${a}<div>${b}</div></div>`;
   const fill = (n, make) => { const out = [], used = new Set(); for (let i = 0; out.length < n && i < 4000; i++) { const v = make(out.length); if (!v || used.has(v[0])) continue; used.add(v[0]); out.push(v.slice(1)); } return out; }, pack = (o, list) => ({ ...o, cols: 2, items: list.map((x) => [x[0], x[1]]), keys: list.map((x) => x[2]) });
