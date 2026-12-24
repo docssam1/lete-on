@@ -1,8 +1,8 @@
 // 지구와 생명 방 5번(지구의 기울기)의 무대 둘. 책 모드 = 밤 열두 시에도 해가 떠 있는 피오르 마을의 백야 축제, 스토리 모드 = 한여름 크리스마스의 호주 바닷가.
 // burn(k): 책 0 저녁 9시 → 1 밤 12시(해가 옆으로 흘러 바다 바로 위). 스토리 0 먼 바다의 파도타기 → 0.6 모래밭에 내림 → 1 손 흔드는 산타와 불 켜진 나무
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=19";
-import { stageOf } from "../stage.js?v=19";
-import { earth, hut, santa, paintSeason, axisAt, LAM, sunBall } from "./globe.js?v=19";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
+import { stageOf } from "../stage.js?v=20";
+import { earth, hut, santa, paintSeason, axisAt, LAM, sunBall } from "./globe.js?v=20";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, cone, tube, lathe, slab, col, lit, screen, label, note, dots, add, basic, flat, soft, rnd, tex } = K, ticks = []; let burn, at, look, light;
   const plane = (w, d, m, x, y, z) => flat(add(home, new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), m, x, y, z, false));

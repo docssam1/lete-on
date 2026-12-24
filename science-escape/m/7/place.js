@@ -1,8 +1,8 @@
 // 에너지 방 7번(부력)의 무대 둘. 책 모드 = 햇살 가득한 온실(물에 담그는 양팔 저울), 스토리 모드 = 낮의 항구(쇠못과 쇠배).
 // burn(k): 책 0 물 밖에서 수평 → 0.45 물속 → 1 기운 저울 / 스토리 0 쇠못이 공중 → 0.36 퐁당 → 1 바닥
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=19";
-import { stageOf } from "../stage.js?v=19";
-import { buildTank, buildThing, buildBalance, buildHull, buildCrate, buildDuck } from "./parts.js?v=19";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=20";
+import { stageOf } from "../stage.js?v=20";
+import { buildTank, buildThing, buildBalance, buildHull, buildCrate, buildDuck } from "./parts.js?v=20";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, disc, cone, tube, col, glass, puffs, dots, screen, sign, label, note, add, flat, rnd, tex } = K, ticks = [], steel = col(0xc6d4f2, { metalness: 0.3, roughness: 0.24 }); let burn, at, look, stageLight;
   const nail = (p, s = 1) => { const g = group(p, 0, 0, 0, s); cyl(g, 0.085, 0.085, 1.1, steel, 0, 0.05, 0, 26); cone(g, 0.085, 0.3, steel, 0, -0.65, 0, 26).rotation.z = PI; cyl(g, 0.24, 0.24, 0.08, steel, 0, 0.62, 0, 36); for (let i = 0; i < 3; i++) ring(g, 0.09, 0.014, steel, 0, 0.42 - i * 0.07, 0, true); return g; };

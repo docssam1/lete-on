@@ -1,7 +1,7 @@
 // 지구의 기울기 미션이 함께 쓰는 입체 부품: 낮과 밤이 나뉜 기울어진 지구(마을 고리 48구슬) · 해 · 해바라기 화분 · 산타 · 계절 창문 그림.
-import { PI, clamp, mix } from "../kit3d.js?v=19";
-import { paintWorld, onGlobe } from "../23/map.js?v=19";
-import { TILT } from "./calc.js?v=19";
+import { PI, clamp, mix } from "../kit3d.js?v=20";
+import { paintWorld, onGlobe } from "../23/map.js?v=20";
+import { TILT } from "./calc.js?v=20";
 const RAD = PI / 180, EPS = TILT * RAD;
 /** 해가 왼쪽(-x)에 있는 옆모습에서 때 lam(0 6월 · 90 9월 · 180 12월 · 270 3월)의 축 */
 export const axisAt = (lam) => [-Math.sin(EPS) * Math.cos(lam * RAD), Math.cos(EPS), -Math.sin(EPS) * Math.sin(lam * RAD)], LAM = [270, 0, 90, 180];

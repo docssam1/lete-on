@@ -1,6 +1,6 @@
 // 4번 미션의 실험대: 오르내리는 유리 승강기(용수철저울 또는 물컵 · 사과 · 공 · 젤리) · 지구 둘레 돌기. 셈은 fall.js, 자리와 카메라는 sun3d.js. 저울은 3번 미션 것(gravity3d.js buildScale)을 같이 쓴다.
-import { buildScale } from "./gravity3d.js?v=19";
-import { MOVES, laneR, flight, steps } from "./fall.js?v=19";
+import { buildScale } from "./gravity3d.js?v=20";
+import { MOVES, laneR, flight, steps } from "./fall.js?v=20";
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 둥근 지구의 겉(바다 · 땅 · 구름). 둘레를 돌며 볼 수 있게 가로로 이어지는 그림 */

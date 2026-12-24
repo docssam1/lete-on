@@ -1,6 +1,6 @@
 // 에너지 방 8번(바람길)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=19";
-import { edges, nookAt, SEG, ROWS, NAMES, FLOORS, WIND, push } from "./calc.js?v=19";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=20";
+import { edges, nookAt, SEG, ROWS, NAMES, FLOORS, WIND, push } from "./calc.js?v=20";
 /** 바람 줄: 끝이 말린 물결 */
 export const gust = (x, y, l, c = C.blue, k = 3) => path(`M${x} ${y}q${l * 0.25} -5 ${l * 0.5} 0t${l * 0.5} 0`, "none", c, k) + path(`M${x + l - 6} ${y - 5}l6 5l-7 4`, "none", c, k);
 /** 바람개비. n = 빠르기 표시 줄(0 ~ 3) */

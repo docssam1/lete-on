@@ -1,8 +1,8 @@
 // 물질 방 9번(산과 탄산 칼슘)의 실험대: 풍선이 달린 병 · 산성도 자 앞에 늘어선 병 넷 · 돌림판 위의 돌과 식초 방울 · 유리집 넷 · 열쇠구멍이 조개껍데기로 덮인 자물쇠.
-import { gas, MAXG, LIQ, ABC, THINGS, BITS, STONE, VIN } from "./calc.js?v=19";
-import { tone } from "./draw.js?v=19";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=19";
-import { melter, scallop, things, bits, tower, graniteMat } from "./parts.js?v=19";
+import { gas, MAXG, LIQ, ABC, THINGS, BITS, STONE, VIN } from "./calc.js?v=20";
+import { tone } from "./draw.js?v=20";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
+import { melter, scallop, things, bits, tower, graniteMat } from "./parts.js?v=20";
 export const lockColor = 0x5b8def;
 const keyhole = (K, g, z) => { K.cyl(g, 0.055, 0.055, 0.02, "black", 0, 0.035, z, 26).rotation.x = PI / 2; K.slab(g, [[-0.03, 0.02], [0.03, 0.02], [0.052, -0.11], [-0.052, -0.11]], 0.004, "black", 0, 0, z - 0.02); };
 export function belly(K, g) { K.cyl(g, 0.17, 0.17, 0.03, "yel", 0, 0, 0, 40).rotation.x = PI / 2; const s = scallop(K, g, K.col(0xffb6cf, { roughness: 0.3 }), K.col(0xff8db4, { roughness: 0.3 }), 0.17); s.position.set(0, 0.02, 0.05); }

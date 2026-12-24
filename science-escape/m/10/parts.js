@@ -1,6 +1,6 @@
 // 에너지 방 10번(공기층과 열)의 입체 부품: 물주머니 곰과 옷 여섯 벌 · 속이 보이는 솜 · 벽돌로 쌓은 눈집 · 털모자 아이 · 코코아 잔. 실험대(rig.js)와 무대(place.js)가 같이 쓴다.
-import { PI, clamp, mix, ease } from "../kit3d.js?v=19";
-import { kid } from "../6/parts.js?v=19";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=20";
+import { kid } from "../6/parts.js?v=20";
 export const CLOTH = { inner: 0xffa9cc, tee: 0x2fc9b6, knit: 0xffc62a, vest: 0x9a6cf5, pad: 0xff4f86, wind: 0x2fa8f2 }, AIR = 0xaee4ff, WATER = 0x2f7fe0;
 const BODY = [[0.34, 0.2], [0.54, 0.34], [0.65, 0.62], [0.65, 0.9], [0.55, 1.2], [0.38, 1.5], [0.3, 1.64]], R = (y) => { let i = 1; while (i < BODY.length - 1 && BODY[i][1] < y) i++; const [a, p] = BODY[i - 1], [b, q] = BODY[i]; return mix(a, b, clamp((y - p) / (q - p))); };
 /** 몸을 두르는 옷 한 벌(소매 빼고). d 두께, bump 볼록한 누빔 */

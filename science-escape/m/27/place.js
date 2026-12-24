@@ -1,9 +1,9 @@
 // 지구와 생명 방 7번(산을 넘는 바람)의 무대 둘. 책 모드 = 동해가 보이는 소나무 언덕의 산불 감시탑, 스토리 모드 = 산 하나를 사이에 둔 비 오는 앞마을과 빨래 마르는 뒷마을.
 // burn(k): 책 0 잔잔한 아침 → 0.5 산 쪽에서 센 바람 · 습도 뚝 → 1 빨간 깃발. 스토리 0 젖은 빨래 → 1 바람에 바싹 마른 빨래
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=19";
-import { stageOf } from "../stage.js?v=19";
-import { buildKid, parasol, rays } from "../24/parts.js?v=19";
-import { crossing, mountain, flow, sock, tower, flag, prof, pinwheel } from "./parts.js?v=19";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=20";
+import { stageOf } from "../stage.js?v=20";
+import { buildKid, parasol, rays } from "../24/parts.js?v=20";
+import { crossing, mountain, flow, sock, tower, flag, prof, pinwheel } from "./parts.js?v=20";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, cone, lathe, slab, col, lit, glass, screen, label, note, dots, add, flat, soft, rnd } = K, ticks = []; let burn, at, look, light;
   const gift = (T) => pinwheel(T), dust = [0x8fd0ff, 0xffffff, 0xffb35a];

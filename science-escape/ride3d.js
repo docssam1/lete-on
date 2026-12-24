@@ -1,7 +1,7 @@
 // 4번 미션 스토리 모드: 놀이공원의 높은 탑에서 뚝 떨어지는 유리 칸. 보글이가 든 컵의 물이 떠오른다. moon3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k) = 떨어진 정도: 0 꼭대기 · 1 땅 가까이(아직 떨어지는 중). 물은 떨어지기 시작하면 바로 컵에서 떠오른다.
-import { buildFriend } from "./friends3d.js?v=19";
-import { noteMaker } from "./moon3d.js?v=19";
+import { buildFriend } from "./friends3d.js?v=20";
+import { noteMaker } from "./moon3d.js?v=20";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 let sd = 51; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 export function buildRide({ THREE, city, add, gloss, glow, tex, rbox, M }) {
