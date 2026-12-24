@@ -1,11 +1,12 @@
 // 5번 미션부터의 목록. 미션 하나 = m/<번호>/ 폴더 하나(번호는 units.js: 에너지 1~10 · 물질 11~20 · 지구와 생명 21~30).
 // data.js 이름 · 게임 · 사건 둘 · 대사(처음부터 부른다) / rig.js 실험대 · place.js 무대 둘 · labs.js 실험 셋과 미션 · sheet.js 탐구지(그 미션을 열 때 부른다) / calc.js 셈 · draw.js 작은 그림 / check.js 검사
 import m5 from "./5/data.js?v=14";
+import m6 from "./6/data.js?v=14";
 import m12 from "./12/data.js?v=14";
 import m13 from "./13/data.js?v=14";
 import m22 from "./22/data.js?v=14";
 import m23 from "./23/data.js?v=14";
-export const DATA = [m5, m12, m13, m22, m23];
+export const DATA = [m5, m6, m12, m13, m22, m23];
 export const has = (m) => DATA.some((d) => d.m === m), dataOf = (m) => DATA.find((d) => d.m === m);
 export const part = (m, name) => import(`./${m}/${name}.js?v=14`);
 /** 입체 화면에 넘길 실험대와 무대. 예전 미션(1~4 · 11 · 21)은 null */
