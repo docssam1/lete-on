@@ -1,7 +1,7 @@
 // 물질 방 4번(타는 데 필요한 산소)의 실험 셋과 숯불 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=15";
-import { caseNow } from "../../cases.js?v=15";
-import { jarPic, airPic, coalPic, candleFan, partPic, wayPic, triPic, lockPic, boxPic } from "./draw.js?v=15";
+import * as P from "./calc.js?v=16";
+import { caseNow } from "../../cases.js?v=16";
+import { jarPic, airPic, coalPic, candleFan, partPic, wayPic, triPic, lockPic, boxPic } from "./draw.js?v=16";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, gauge, note, tellOf, shuffle } = K, fig = (pic, t) => `<div class="paper">${pic}<p class="cap2">${t}</p></div>`, sec = (v) => `${v}초`;
   if (!document.getElementById("css-m14")) { const c = document.createElement("style"); c.id = "css-m14"; c.textContent = '.picks.is-j5{grid-template-columns:repeat(5,minmax(0,1fr))}.is-j5 .pick{font-size:15px;padding-inline:0}.is-j5 .pick .mi{max-width:58px}.paper>.mi.is-coal{max-width:180px}.paper>.mi.is-tri{max-width:170px}@media (max-width:599px){.is-j5 .pick .mi{max-width:52px}.paper>.mi.is-coal,.paper>.mi.is-tri{max-width:140px}.paper>.mi.is-tank{max-width:120px}}@media (max-height:500px) and (min-width:600px){.is-j5 .pick{font-size:12.5px;min-height:0!important;padding-block:0}.is-j5 .pick .mi{max-width:36px}.paper>.mi.is-coal,.paper>.mi.is-tri{max-width:104px}.paper>.mi.is-tank{max-width:86px}.why-two .mi{max-width:120px}}'; document.head.append(c); }

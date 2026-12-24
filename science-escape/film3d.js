@@ -1,10 +1,10 @@
 // 이야기 애니메이션 연출: 장면마다 카메라 · 걸음 · 표정 · 소품. 무대와 인물은 sun3d.js가 만들어 넘겨준다. 대사는 talk.js의 s1~s7(녹음과 같은 글)
-import { bookScenes } from "./film-book3d.js?v=15";
-import { moonScenes } from "./film-moon3d.js?v=15";
-import { fallScenes } from "./film-fall3d.js?v=15";
-import { heatScenes } from "./film-heat3d.js?v=15";
-import { sightScenes } from "./film-sight3d.js?v=15";
-import { lensScenes } from "./film-lens3d.js?v=15";
+import { bookScenes } from "./film-book3d.js?v=16";
+import { moonScenes } from "./film-moon3d.js?v=16";
+import { fallScenes } from "./film-fall3d.js?v=16";
+import { heatScenes } from "./film-heat3d.js?v=16";
+import { sightScenes } from "./film-sight3d.js?v=16";
+import { lensScenes } from "./film-lens3d.js?v=16";
 export function createFilm(k) {
   const { THREE, scene, hero, pal, teacher, glow, glowMap, tween, wait, shot, seat, stand2, clamp, ease, mix } = k, PI = Math.PI, HY = 2.45 * 0.56, LOCK = [0.86, 1.62, -4.34];
   const card = (w, h, draw, size) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); s.renderOrder = 20; s.visible = false; s.userData.size = [size * w / h, size]; scene.add(s); return s; };

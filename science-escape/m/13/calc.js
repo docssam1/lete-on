@@ -1,6 +1,6 @@
 // 물질 방 3번(압력과 부피)의 셈. 그림 없이 셈만 한다. 온도가 같으면 누르는 힘 × 부피는 늘 같다.
 // 물속: 10 m마다 1기압(실제 값에 가깝다). 산: 1 km마다 한 칸(바닷가 10칸) — 5 km까지는 실제와 비슷한 모형 값. 추 하나 = 1기압은 이해를 돕는 모형 값.
-import { shuffle } from "../../optics.js?v=15";
+import { shuffle } from "../../optics.js?v=16";
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 
 /* 게임 1 공기 꾹 누르기: 추 n개 + 바깥 공기 = n + 1기압 */
