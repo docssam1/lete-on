@@ -170,3 +170,5 @@
 @media (max-height: 500px) and (min-width: 600px) { .is-want > .mi { max-width: 92px; } .pick .mi { max-width: 46px; } .paper > .mi { max-width: 110px; } .picks.is-many .pick { font-size: 12.5px; } }
 @media (max-width: 599px) { .is-want > .mi { max-width: 112px; } .pick .mi { max-width: 56px; } .picks.is-many .pick { font-size: 13.5px; } }
 @media (max-width: 599px) { #panel:has(.dial):has([data-go]) .rail em { display: none; } }
+/* 작은 화면의 도장 칸: 도장과 글을 나란히 두어 단추까지 한 화면에 들어오게 */
+@media (max-height: 500px) and (min-width: 600px), (max-width: 599px) and (max-height: 760px) { .prize { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 10px; padding-block: 2px; } .prize .seal, .prize .seal svg { width: 50px; height: 50px; } .prize p { margin: 0; } }
