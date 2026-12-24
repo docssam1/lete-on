@@ -1,6 +1,6 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다. 물건 그림(ICON)은 실험대의 칸에도 그대로 그린다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=14";
-import { W, H, row, col, ITEMS, spot, SPOTS, NAMES, GAP } from "./calc.js?v=14";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=15";
+import { W, H, row, col, ITEMS, spot, SPOTS, NAMES, GAP } from "./calc.js?v=15";
 const f1 = (v) => Number(v.toFixed(1)), G = (x, y, k, b, a = 0) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${k})">${b}</g>`, STEEL = "#c3d3e2", ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 /** 물건 열두 가지: [길, 색(null이면 선만), 선 굵기, 선 색]. 60 × 60 칸 */
 export const ICON = {

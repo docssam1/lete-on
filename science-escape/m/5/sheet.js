@@ -1,6 +1,6 @@
 // 에너지 방 5번(전파와 금속)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=14";
-import { wavePic, flockPic, meshPic, dishPic, placePic, ovenPic, scenePic } from "./draw.js?v=14";
+import * as P from "./calc.js?v=15";
+import { wavePic, flockPic, meshPic, dishPic, placePic, ovenPic, scenePic } from "./draw.js?v=15";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, job, chips, row, fill, pack, cols, long, stack, cells, bx, st, pair } = K, D = P.DISHES, L = P.PLACES, nm = (k) => D[k].short || D[k].name, FATE = Object.values(P.FATE), OKS = ["넣어도 돼요", "넣으면 안 돼요"], tw = (t, metal) => [...Array(t).fill("towel"), ...(metal ? ["metal"] : [])], NS = [8, 16, 24, 32, 40, 48], S5 = (x, h = 22) => `<div class="s5" style="--h:${h}mm">${x}</div>`, CSS = "<style>.s5 .mi{height:var(--h)}.mi-how.is-wide5 .mi{height:23mm}.wide5{margin-top:1mm}.mi-how.is-mesh5 .mi{height:34mm}</style>";
   /** 절반씩 줄어드는 식: 16 → 8 → 4 */

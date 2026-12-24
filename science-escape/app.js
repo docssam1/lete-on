@@ -1,19 +1,19 @@
 // 신나는 과학 방탈출 — 에너지 방 미션 1(거울) · 2(렌즈) · 3(중력, 실험은 app-gravity.js) · 4(무중력 상태, app-fall.js), 물질 방 미션 1(번호 11, 굳는 온도, app-heat.js), 지구와 생명 방 미션 1(번호 21, 보이는 크기, app-sight.js). 미션마다 사건 둘(cases.js): 책 모드 · 스토리 모드
 // 처음 화면 = 과학 섬(app-island.js, 방 셋과 주사위 탐험). 이야기 → 고르기(실험 게임 셋 · 미션 · 탐구지). 미션은 예상 → 그냥 햇빛 → 거울(물건) 고르기 → 초점 맞추기 → 이유 찾기 → 문 열림.
-import { gamesOf, gameById, missionOf, OPEN, ROOMS, roomOf, noOf, opened, ALL } from "./units.js?v=14";
-import * as O from "./optics.js?v=14";
-import { gravityLabs } from "./app-gravity.js?v=14";
-import { fallLabs } from "./app-fall.js?v=14";
-import { heatLabs } from "./app-heat.js?v=14";
-import { sightLabs } from "./app-sight.js?v=14";
-import { island } from "./app-island.js?v=14";
-import { raySvg } from "./draw.js?v=14";
-import { jo } from "./josa.js?v=14";
-import { has, part, dataOf } from "./m/index.js?v=14";
-import { labKit } from "./m/labkit.js?v=14";
+import { gamesOf, gameById, missionOf, OPEN, ROOMS, roomOf, noOf, opened, ALL } from "./units.js?v=15";
+import * as O from "./optics.js?v=15";
+import { gravityLabs } from "./app-gravity.js?v=15";
+import { fallLabs } from "./app-fall.js?v=15";
+import { heatLabs } from "./app-heat.js?v=15";
+import { sightLabs } from "./app-sight.js?v=15";
+import { island } from "./app-island.js?v=15";
+import { raySvg } from "./draw.js?v=15";
+import { jo } from "./josa.js?v=15";
+import { has, part, dataOf } from "./m/index.js?v=15";
+import { labKit } from "./m/labkit.js?v=15";
 import { stamp } from "../number-escape/art.js?v=6";
-import { caseNow, casesOf, setCase } from "./cases.js?v=14";
-import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps, hum } from "./kit.js?v=14";
+import { caseNow, casesOf, setCase } from "./cases.js?v=15";
+import { app, dialog, $, $$, esc, later, calm, store, save, snd, burst, talk, speaker, img, line, stamps, hum } from "./kit.js?v=15";
 
 const isTest = new URLSearchParams(location.search).get("test") === "1", { LEVELS, LOCKS } = O, tools = () => O.SETS[caseNow().set];
 /* 도구에 따라 달라지는 말 */
@@ -27,7 +27,7 @@ const WORDS = {
 }, words = () => WORDS[caseNow().set] || WORDS.mirror;
 let lab = null, view = 0, tap = () => {}, onKey = null;
 addEventListener("keydown", (e) => { if (onKey && !dialog.open && e.key === "Enter" && !e.target.closest?.("button, a, input")) { e.preventDefault(); onKey(); } });
-async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=14"); const id = caseNow().id, no = caseNow().m; if (has(no) && !LABS[caseNow().set]) { const set = caseNow().set, x = await part(no, "labs"); LABS[set] ||= x.labs(labKit(TOOLS)); } const L = await m.openSun({ onTap: (i, j) => tap(i, j), mode: id }); if (lab || caseNow().id !== id) { L.destroy(); return getLab(); } lab = L; lab.mode = id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
+async function getLab() { if (lab?.mode === caseNow().id) return lab; if (lab) { lab.destroy(); lab = null; } await document.fonts.load('400 40px "Black Han Sans Escape"', "가").catch(() => {}); await document.fonts.load('700 40px "Pretendard Escape"', "가?").catch(() => {}); const m = await import("./sun3d.js?v=15"); const id = caseNow().id, no = caseNow().m; if (has(no) && !LABS[caseNow().set]) { const set = caseNow().set, x = await part(no, "labs"); LABS[set] ||= x.labs(labKit(TOOLS)); } const L = await m.openSun({ onTap: (i, j) => tap(i, j), mode: id }); if (lab || caseNow().id !== id) { L.destroy(); return getLab(); } lab = L; lab.mode = id; talk.face((on, who) => lab?.talk(on, who)); return lab; }
 function show(html) { view++; talk.stop(); tap = () => {}; onKey = null; if (lab) lab.onDrag = null; app.innerHTML = html; scrollTo(0, 0); return view; }
 /** 입체 무대를 화면에 붙인다. 화면이 바뀌었으면 null */
 async function stageOn(at) { let L; try { L = await getLab(); } catch (e) { console.warn(e); const w = $(".wait"); if (w) w.textContent = "이 기기에서는 입체 화면을 열 수 없어요. 탐구지로 풀어 봐요."; return null; } if (at !== view) return null; L.attach($(".lab")); return L; }
@@ -63,7 +63,7 @@ async function story() {
 /* 사건 고르기: 책 모드 · 스토리 모드 */
 async function cases(no) {
   const m = ALL().includes(Number(no)) ? Number(no) : caseNow().m, R = roomOf(m); if (m !== caseNow().m) { setCase(store.mode = casesOf(m)[0].id); save(); }
-  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1>${speaker()}</div><div class="choose"><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=14" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
+  const at = show(`<div class="home"><div class="lab is-full">${wait}</div><div class="bar"><a class="link" href="#/">처음으로</a><h1>${R.name} 방</h1>${speaker()}</div><div class="choose"><nav class="nos" aria-label="미션">${opened(R.id).map((x) => `<a href="#/cases/${x}" ${x === m ? 'aria-current="page"' : ""} aria-label="미션 ${noOf(x)}">${noOf(x)}</a>`).join("")}</nav><h2>어떤 사건을 풀까요?</h2><div class="choices is-cases">${casesOf(m).map((c) => `<a class="choice" href="#/chapter" data-case="${c.id}"><img src="./assets/pick-case-${c.id}.webp?v=15" alt=""><strong>${c.mode}</strong><b>${esc(c.title)}</b><span>${c.note}</span>${seals(stamps(c.id))}</a>`).join("")}</div></div></div>`);
   $$("[data-case]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); setCase(store.mode = b.dataset.case); save(); snd.tap(); location.hash = store.seenBy?.[store.mode] ? "#/chapter" : "#/story"; }; });
   const L = await stageOn(at); if (!L) return; L.lockUp(); L.scene("cover"); ready();
 }

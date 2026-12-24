@@ -1,6 +1,6 @@
 // 과학 방탈출 에너지 방 3번 미션의 무게 계산: 끌어당기는 힘이 다른 곳 · 용수철저울 · 양팔저울 · 공치기. 그림 없이 셈만 한다.
 // 지구에서 1 kg의 무게를 10 N으로, 달은 그 6분의 1, 목성은 2.5배로 셈한다(초등 과학의 어림값). 공은 45도로 치고 공기는 없다고 셈한다.
-import { shuffle } from "./optics.js?v=14";
+import { shuffle } from "./optics.js?v=15";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 /** per = 3 kg 추 하나의 무게(N), k = 지구의 몇 배로 끌어당기나 */
 export const PLACES = { earth: { name: "지구", per: 30, k: 1 }, moon: { name: "달", per: 5, k: 1 / 6 }, jupiter: { name: "목성", per: 75, k: 2.5 }, station: { name: "우주정거장", per: 0, k: 0 }, peak: { name: "높은 산꼭대기", per: 30, k: 1 } };
