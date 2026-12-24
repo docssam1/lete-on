@@ -1,6 +1,6 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 셈. 그림 없이 셈만 한다.
 // 신호 = "101000" 꼴(1 켜짐 · 0 꺼짐, 한 칸이 한 박자). 빛 물질 한 알 + 산소 한 알 → 빛 한 칸은 이해를 돕는 모형이다.
-import { shuffle } from "../../optics.js?v=23";
+import { shuffle } from "../../optics.js?v=24";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const ons = (s) => [...s].flatMap((c, i) => (c === "1" ? [i] : [])), bits = (n) => Array.from({ length: 2 ** n }, (_, i) => i.toString(2).padStart(n, "0"));
 /** 답: d칸 뒤에 같은 박자 */

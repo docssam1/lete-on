@@ -1,6 +1,6 @@
 // 물질 방 10번(색이 바뀌는 물감)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=23";
-import { CAB, LIQ, PICS, FLOWER, TEA, no, petal } from "./calc.js?v=23";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=24";
+import { CAB, LIQ, PICS, FLOWER, TEA, no, petal } from "./calc.js?v=24";
 const f1 = (v) => Math.round(v * 10) / 10;
 /** 액체를 나타내는 작은 표시 */
 const ICON = {

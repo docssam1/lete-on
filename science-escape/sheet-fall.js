@@ -1,7 +1,7 @@
 // 4번 미션(무중력 상태)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as F from "./fall.js?v=23";
-import { springPic } from "./draw-gravity.js?v=23";
-import { movePic, boxPic, orbitPic } from "./draw-fall.js?v=23";
+import * as F from "./fall.js?v=24";
+import { springPic } from "./draw-gravity.js?v=24";
+import { movePic, boxPic, orbitPic } from "./draw-fall.js?v=24";
 const M = F.MOVES, W = F.reads;
 /** 옆에 구멍이 난 종이컵에서 물이 새는 그림 */
 const cupPic = () => '<svg class="fl" viewBox="0 0 150 120" aria-hidden="true"><path class="fl-cup" d="M34 14L44 106H92L102 14z"/><path class="fl-water" d="M37.4 44L44 104H92L98.6 44z"/><circle class="fl-eye" cx="94" cy="80" r="3.6"/><path class="fl-jet" d="M95 80q26 2 34 34"/></svg>';

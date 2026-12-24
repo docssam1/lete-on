@@ -1,6 +1,6 @@
 // 물질 방 8번(얇은 막)의 셈. 그림 없이 셈만 한다.
 // 막이 두꺼워지는 빠르기(보통 칼슘 물 1분에 1 mm)와 톡 터지는 두께(2 mm까지)는 이해를 돕는 모형 값이다. 진짜 막은 처음에 빨리, 갈수록 천천히 두꺼워진다.
-import { shuffle } from "../../optics.js?v=23";
+import { shuffle } from "../../optics.js?v=24";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const NAMES = ["가", "나", "다", "라"], R0 = 6, POP = 2, LAST = 10;
 /** 칼슘 물 세 가지: rate = 1분에 몇 mm */

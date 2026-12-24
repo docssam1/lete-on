@@ -1,7 +1,7 @@
 // 물질 방 1번 미션 책 모드: 김이 모락모락 나는 온천 마을. 달걀 바구니를 온천물에 담가 둔다. moon3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k) = 상 위의 달걀을 깬 정도: 0 껍데기째 · 1 깨서 접시에 담음(노른자는 동그랗고 흰자는 흐물흐물).
-import { noteMaker } from "./moon3d.js?v=23";
-import { buildCut, eggShape } from "./heat3d.js?v=23";
+import { noteMaker } from "./moon3d.js?v=24";
+import { buildCut, eggShape } from "./heat3d.js?v=24";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), BIG = '"Black Han Sans Escape", "Pretendard Escape", sans-serif';
 let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 하얀 김: at(i, k) 자리에서 피어오른다 */

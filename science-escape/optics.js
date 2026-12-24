@@ -27,7 +27,7 @@ export function hits(kind, f, ys, cx, cy = 0, r = 0.12) {
 /* 온도 모형: 방은 20도, 모인 빛 한 줄기마다 12도씩 오른다(이해를 돕는 모형 값) */
 export const ROOM = 20, STEP = 12, heat = (n) => ROOM + STEP * n, need = (goal) => Math.ceil((goal - ROOM) / STEP);
 export const LOCKS = [{ id: "choco", name: "초콜릿 자물쇠", goal: 35 }, { id: "wax", name: "밀랍 자물쇠", goal: 63 }, { id: "solder", name: "땜납 자물쇠", goal: 183 }];
-export const LEVELS = ["쉬움", "보통", "어려움"];
+export const LEVELS = ["EASY", "NORMAL", "HARD"];
 
 /* 게임 1 빛 튕기기: 칸마다 놓인 비스듬한 거울을 돌려 빛을 보석까지 보낸다. m = 0 「/」, 1 「\」 */
 const D = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };

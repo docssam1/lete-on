@@ -1,8 +1,8 @@
 // 물질 방 2번(갇힌 수증기)의 무대 둘. 책 모드 = 아침 부엌(데운 달걀), 스토리 모드 = 눈 내리는 겨울 장터(군밤 화로).
 // burn(k): 0 멀쩡함 → 0.42 펑 터지는 순간 → 1 조각이 흩어진 뒤
-import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=23";
-import { stageOf } from "../stage.js?v=23";
-import { buildNut } from "./rig.js?v=23";
+import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=24";
+import { stageOf } from "../stage.js?v=24";
+import { buildNut } from "./rig.js?v=24";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, col, lit, glass, puffs, dots, screen, sign, label, flame, note, add, basic, flat, rnd } = K, ticks = [];
   const bang = (p, s) => { const o = screen(p, 3, 2.5, 0, 0, 0, { ppu: 150, order: 9 }); o.paint((g, w, h) => { g.beginPath(); for (let i = 0; i < 24; i++) { const a = i * PI / 12, q = i % 2 ? 0.27 : 0.47; g.lineTo(w / 2 + Math.cos(a) * w * q, h / 2 + Math.sin(a) * h * q); } g.closePath(); g.fillStyle = "#ffe000"; g.fill(); g.lineWidth = 12; g.lineJoin = "round"; g.strokeStyle = "#14171a"; g.stroke(); g.fillStyle = "#e8344a"; g.font = `400 150px ${BIG}`; g.textAlign = "center"; g.fillText("펑!", w / 2, h / 2 + 54); }); o.o.scale.setScalar(s); o.o.visible = false; return o.o; };

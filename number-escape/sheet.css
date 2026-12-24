@@ -4,13 +4,13 @@
 .opts { display: grid; gap: 18px; align-content: start; }
 .opts fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .opts legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
-.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .pick label { position: relative; cursor: pointer; }
 .pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
 .pick span { display: grid; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); font-weight: 600; font-size: 16px; }
 .pick input:checked + span { border-color: var(--black); background: var(--yellow); font-weight: 700; }
 .pick input:focus-visible + span { outline: 4px solid var(--blue-ink); outline-offset: 2px; }
-.pick.is-list { display: grid; }
+.pick.is-list { grid-auto-flow: row; } .pick:not(.is-list) span { justify-items: center; }
 #paper { display: grid; gap: 18px; justify-content: center; min-width: 0; overflow-x: auto; }
 /* 종이: 방탈출 사건 파일. 검정 이름판 · 노랑 제목판 · 안전띠는 게임 문과 같은 것이고, 푸는 자리는 늘 흰 종이로 비워 둔다 */
 .page { width: 210mm; height: 297mm; padding: 10mm 13mm 8mm; background: var(--paper); color: var(--black); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); word-break: keep-all; zoom: var(--fit, 1); font-size: 12.5pt; font-weight: 600; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -1,7 +1,7 @@
 // 물질 방 4번(타는 데 필요한 산소)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=23";
-import { thermo } from "../svg.js?v=23";
-import { jarPic, airPic, coalPic, candleFan, partPic, wayPic, triPic, lockPic, boxPic, timePic } from "./draw.js?v=23";
+import * as P from "./calc.js?v=24";
+import { thermo } from "../svg.js?v=24";
+import { jarPic, airPic, coalPic, candleFan, partPic, wayPic, triPic, lockPic, boxPic, timePic } from "./draw.js?v=24";
 export function sheets(K) {
   const { key, lines, img, shuffle, opt, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, W = P.METHODS, B = P.THREE3, KIND = Object.keys(B), BN = Object.values(B), GA = ["가", "나"], hot = (t = null) => thermo(t, { lo: 0, hi: 1000, step: 200, w: 78 });
   /* ── 유리병 촛불 ── */

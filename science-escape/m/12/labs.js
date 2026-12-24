@@ -1,6 +1,6 @@
 // 물질 방 2번(갇힌 수증기)의 실험 셋과 밤 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=23";
-import { tankPic, nutPic, foodPic, barPic } from "./draw.js?v=23";
+import * as P from "./calc.js?v=24";
+import { tankPic, nutPic, foodPic, barPic } from "./draw.js?v=24";
 export function labs(K) {
   const { $, say, quest, next, paper, choose, later, snd, dots, dialLab, chooseAll, step, missionSteps, listOf, gauge, roll, shuffle } = K, ml = (n) => `${n * P.UNIT} mL`;
   /* 수증기 부풀리기 */

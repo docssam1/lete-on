@@ -1,5 +1,5 @@
 // 물질 방 8번의 입체 부품: 자른 구슬(속 주스 + 젤리 막) · 톡 터지는 물방울 · 건지개가 든 유리컵 · 스포이트 · 접시의 젤리 · 미역과 우뭇가사리 · 가루통 · 망고 · 달걀프라이 모양 후식 · 사람.
-import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=23";
+import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=24";
 /** 색 짝: [주스, 막, 막 가장자리] */
 export const JUICE = { mango: [0xff8a12, 0xffe08a, 0xffb52e], berry: [0xf0306a, 0xffbfd6, 0xff6f9c], blue: [0x4b5cf0, 0xc9d3ff, 0x7f90ff], kiwi: [0x3fb54a, 0xd2f5b4, 0x7ed15a] };
 /** 자른 구슬. u = 1 mm의 길이. set(막 mm, "in" 안쪽으로 | "out" 바깥으로). 잘린 면이 앞을 본다 */

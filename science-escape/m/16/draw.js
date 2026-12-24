@@ -1,5 +1,5 @@
 // 물질 방 6번(과냉각)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=23";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=24";
 const f1 = (v) => Math.round(v * 10) / 10, ICE = "#eaf8ff";
 /** 눈송이 */
 export const flake = (x, y, r, s = "#fff", w = 2.4) => Array.from({ length: 3 }, (_, i) => { const a = i * Math.PI / 3 + Math.PI / 2, c = Math.cos(a) * r, d = Math.sin(a) * r; return line(f1(x - c), f1(y - d), f1(x + c), f1(y + d), s, w); }).join("");

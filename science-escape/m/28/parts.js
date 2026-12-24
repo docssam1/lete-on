@@ -1,5 +1,5 @@
 // 실험대와 무대가 함께 쓰는 입체 부품: 반딧불이 · 야광충 · 차가운 빛 무리 · 신호 구슬 줄.
-import { PI, clamp } from "../kit3d.js?v=23";
+import { PI, clamp } from "../kit3d.js?v=24";
 export const LIME = 0xe6ff3c, AQUA = 0x48e8ff;
 let haloT = null;
 /** 하얀 가운데에서 부드럽게 번지는 빛무리. 색은 마음대로(공용 glow는 노란빛만 낸다) */

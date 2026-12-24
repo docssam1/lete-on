@@ -1,8 +1,8 @@
 // 에너지 방 10번(공기층과 열)의 무대 둘. 책 모드 = 파스텔 겨울 옷 가게(물주머니 곰 둘과 열 카메라), 스토리 모드 = 맑은 북극 낮의 눈 마을(속이 보이는 눈집).
 // burn(k): 책 0 둘 다 40도 → 0.4 얇은 외투 곰이 식음 → 1 그대로 / 스토리 0 닫힌 눈집과 밖에 선 아이 → 0.4 눈집 앞쪽이 열려 속이 보임 → 1 그대로
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=23";
-import { stageOf } from "../stage.js?v=23";
-import { bear, padCase, dome, snowkid, mug, drift, tunnel, coldThermo, CLOTH, AIR } from "./parts.js?v=23";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=24";
+import { stageOf } from "../stage.js?v=24";
+import { bear, padCase, dome, snowkid, mug, drift, tunnel, coldThermo, CLOTH, AIR } from "./parts.js?v=24";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, cone, disc, tube, lathe, slab, col, lit, screen, sign, label, note, add, basic, dots, thermo, glass } = K, ticks = []; let burn, at, look, stageLight;
   const gift = (T) => { const g = new T.Group(), m = (c) => new T.MeshPhysicalMaterial({ color: c, clearcoat: 1, roughness: 0.2 }); [0, 1, 2, 3, 4].forEach((i) => { const a = i / 5 * Math.PI * 2, o = new T.Mesh(new T.SphereGeometry(0.42, 24, 16), m(0xffffff)); o.position.set(Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0); g.add(o); }); const c = new T.Mesh(new T.SphereGeometry(0.44, 24, 16), m(0x8fd8ff)); c.position.z = 0.18; g.add(c); return g; };

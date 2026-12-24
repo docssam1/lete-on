@@ -1,6 +1,6 @@
 // 지구와 생명 방 10번(유전)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=23";
-import { itemPic, pairPic, tablePic, ratioPic, earPic, trayPic, treePic, whyPic } from "./draw.js?v=23";
+import * as P from "./calc.js?v=24";
+import { itemPic, pairPic, tablePic, ratioPic, earPic, trayPic, treePic, whyPic } from "./draw.js?v=24";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, job, chips, fill, pack, cols, cells, bx, st } = K, T = P.TRAITS, J = P.J, NM = P.NM, KS = P.KEYS, wide = (mm) => `<i class="bx" style="width:${mm}mm"></i>`;
   const tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), small = (t) => `<p style="margin:0;font-size:12pt;text-align:center">${t}</p>`, big = (a, b, w = 47, h = 39) => `<div class="mi-pair" style="grid-template-columns:${w}mm minmax(0,1fr)">${tall(a, h)}<div>${b}</div></div>`, two = (...a) => `<div style="display:flex;gap:5mm;align-items:center;justify-content:center;flex-wrap:nowrap">${a.join("")}</div>`, three = (L, h) => `<div style="display:grid;grid-template-columns:repeat(${L.length},1fr);gap:1.6mm;width:100%;justify-items:center;align-items:end">${L.map(([p, t]) => `<figure style="margin:0;text-align:center;font-size:11pt;line-height:1.25">${tall(p, h)}${t}</figure>`).join("")}</div>`, O = '<span style="font-size:11pt">○</span>'; void O;
