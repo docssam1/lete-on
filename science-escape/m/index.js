@@ -14,13 +14,14 @@ import m16 from "./16/data.js?v=19";
 import m17 from "./17/data.js?v=19";
 import m18 from "./18/data.js?v=19";
 import m19 from "./19/data.js?v=19";
+import m20 from "./20/data.js?v=19";
 import m22 from "./22/data.js?v=19";
 import m23 from "./23/data.js?v=19";
 import m24 from "./24/data.js?v=19";
 import m25 from "./25/data.js?v=19";
 import m26 from "./26/data.js?v=19";
 import m27 from "./27/data.js?v=19";
-export const DATA = [m5, m6, m7, m8, m9, m10, m12, m13, m14, m15, m16, m17, m18, m19, m22, m23, m24, m25, m26, m27];
+export const DATA = [m5, m6, m7, m8, m9, m10, m12, m13, m14, m15, m16, m17, m18, m19, m20, m22, m23, m24, m25, m26, m27];
 export const has = (m) => DATA.some((d) => d.m === m), dataOf = (m) => DATA.find((d) => d.m === m);
 export const part = (m, name) => import(`./${m}/${name}.js?v=19`);
 /** 입체 화면에 넘길 실험대와 무대. 예전 미션(1~4 · 11 · 21)은 null */
