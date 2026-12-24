@@ -1,7 +1,7 @@
 // 지구와 생명 방 2번(일식과 월식)의 셈. 그림 없이 셈만 한다.
 // 한 줄로 세우기: 달의 길을 시계처럼 열둘로 나눈다. 위(북쪽)에서 내려다보면 달은 시계 반대 방향으로 돈다.
 // 해 가리기: 해 · 달 · 땅의 크기와 거리는 한 화면에 담으려고 줄인 모형 값이고, 가려지는 모습은 눈에서 해와 달까지 그은 진짜 빛의 길로 셈한다.
-import { shuffle } from "../../optics.js?v=26";
+import { shuffle } from "../../optics.js?v=27";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), PI = Math.PI;
 
 /* ── 한 줄로 세우기 ── */

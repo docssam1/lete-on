@@ -1,6 +1,6 @@
 // 물질 방 7번(얼음 알갱이)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=26";
-import { lensPic, cellPic, berryPic, coldPic, trayPic, bowlPic, tonguePic, chainPic, growPic } from "./draw.js?v=26";
+import * as P from "./calc.js?v=27";
+import { lensPic, cellPic, berryPic, coldPic, trayPic, bowlPic, tonguePic, chainPic, growPic } from "./draw.js?v=27";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, cols, long, stack, cells, bx, st } = K, C = P.COLD, N = (t) => t.replace(/(\d) (μm|cm)/g, "$1\u00a0$2"), pack = (o, list) => K.pack(o, list.map((x) => x.map(N))), any = (r) => pick(r, P.ALL), way = (x) => `${C[x.k].name} ${x.cm} cm`, two = ["서걱서걱해요", "사르르 녹아요"], model = "<small>시간과 크기는 이해를 돕는 모형 값이에요.</small>", at = (k) => (k === "nitro" ? "로" : "에서");
   const timeRow = (ks = P.KINDS) => `<p class="job">1 cm가 어는 시간: ${ks.map((k) => `<span class="nw">${C[k].name} ${C[k].per}분</span>`).join(", ")}</p>`;

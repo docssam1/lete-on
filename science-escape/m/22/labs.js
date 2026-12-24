@@ -1,6 +1,6 @@
 // 지구와 생명 방 2번(일식과 월식)의 실험 셋과 등불 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=26";
-import { orbitPic, sidePic, skyPic, lampPic } from "./draw.js?v=26";
+import * as P from "./calc.js?v=27";
+import { orbitPic, sidePic, skyPic, lampPic } from "./draw.js?v=27";
 const still = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 export function labs(K) {
   const { $, say, quest, next, paper, choose, later, snd, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, gauge, roll, shuffle } = K, W = P.WANT, card = (pic, cap) => `<div class="paper is-want">${pic}<p class="cap2">${cap}</p></div>`;

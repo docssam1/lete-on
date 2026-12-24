@@ -1,5 +1,5 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 입체 부품: 번쩍이는 번개 · 먹구름 · 아이와 인형 · 강아지 · 자동차 · 비행기. 실험대(rig.js)와 무대(place.js)가 같이 쓴다.
-import { PI, clamp, mix } from "../kit3d.js?v=26";
+import { PI, clamp, mix } from "../kit3d.js?v=27";
 /** 반짝이는 금속(하늘빛 은색) */
 export const silver = (K, c = 0xdfeefc, r = 0.14) => K.col(c, { metalness: 0.42, roughness: r, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.7 });
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };

@@ -1,5 +1,5 @@
 // 물질 방 6번의 입체 부품: 얼음이 퍼지는 물병 · 똑딱이 손난로 · 영하까지 적힌 온도계 · 찬바람 기계 · 고무망치 · 냄비 · 사람 · 아지랑이.
-import { PI, clamp, mix, FACE, BIG } from "../kit3d.js?v=26";
+import { PI, clamp, mix, FACE, BIG } from "../kit3d.js?v=27";
 /** 얼음 바늘: 씨앗 자리에서 먼 것일수록 늦게 자란다. P = [[x, y, z, 길이, 기울기 벡터, 순서 0~1]] */
 function needles(K, p, P, w = 0.03, c = 0xffffff, order = 0) {
   const { THREE } = K, im = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshPhysicalMaterial({ color: c, emissive: 0xbfe6ff, emissiveIntensity: 0.35, roughness: 0.15, clearcoat: 1, flatShading: true }), P.length), Z = new THREE.Matrix4(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), Q = P.map((q) => new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(...q[4]).normalize())); im.frustumCulled = false; im.castShadow = false; im.renderOrder = order; p.add(im);

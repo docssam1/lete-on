@@ -1,7 +1,7 @@
 // 지구와 생명 방 9번(열매)의 실험대: 반으로 자른 꽃과 열매 · 약속이 적힌 두 바구니 · 꽃가루를 묻히는 커다란 딸기꽃 · 딸기꽃을 품은 자물쇠.
-import { RULES, FRUITS, RKEYS, ids, shapeName, rest } from "./calc.js?v=26";
-import { bloomBerry, cutBloom, fruit, halfFruit, basket, bee, brush } from "./parts.js?v=26";
-import { PI, clamp, mix, ease } from "../kit3d.js?v=26";
+import { RULES, FRUITS, RKEYS, ids, shapeName, rest } from "./calc.js?v=27";
+import { bloomBerry, cutBloom, fruit, halfFruit, basket, bee, brush } from "./parts.js?v=27";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=27";
 export const lockColor = 0xff5f8d;
 /** 문에 걸린 작은 자물쇠의 배: 딸기꽃 */
 export function belly(K, g) { for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + PI / 2, o = K.ball(g, 0.075, "white", Math.cos(a) * 0.105, Math.sin(a) * 0.105, 0.02); o.scale.set(1, 1, 0.5); } K.ball(g, 0.075, "yel", 0, 0, 0.05).scale.z = 0.7; for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; K.ball(g, 0.016, 0xff9a1f, Math.cos(a) * 0.045, Math.sin(a) * 0.045, 0.1); } }

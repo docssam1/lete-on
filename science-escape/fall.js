@@ -1,6 +1,6 @@
 // 과학 방탈출 에너지 방 4번 미션의 셈: 움직이는 승강기 속 저울 · 떨어지는 상자 속 · 지구 둘레 돌기. 그림 없이 셈만 한다.
 // 지구에서 1 kg의 무게는 10 N. 승강기가 홱 움직이는 순간의 눈금 = 질량 × (10 + 빨라지는 정도). 지구 둘레 돌기는 실제 지구의 크기와 끌어당기는 힘으로 셈한다(공기는 없다고 본다).
-import { shuffle } from "./optics.js?v=26";
+import { shuffle } from "./optics.js?v=27";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 /** a = 1초마다 빨라지는 정도(위가 +), per = 그 순간 3 kg 추 하나의 눈금(N), text = 어떤 순간인지 */
 export const MOVES = { still: { name: "가만히", a: 0, per: 30, text: "가만히 있을 때" }, up: { name: "홱 올리기", a: 5, per: 45, text: "홱 올라가는 순간" }, down: { name: "홱 내리기", a: -5, per: 15, text: "홱 내려가는 순간" }, drop: { name: "줄 놓기", a: -10, per: 0, text: "줄을 놓아 떨어지는 순간" }, side: { name: "옆으로 천천히", a: 0, per: 30, text: "옆으로 천천히 갈 때" } };

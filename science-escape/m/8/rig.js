@@ -1,8 +1,8 @@
 // 에너지 방 8번(바람길)의 실험대: 폭이 바뀌는 모형 거리와 바람개비 · 층마다 구멍을 내는 모형 빌딩 · 위에서 본 거리판 · 배 속에 바람개비를 품은 자물쇠.
-import { fast, tidy, FLOORS, WIND, push, total, SEG, ROWS, NAMES, edges, windAt } from "./calc.js?v=26";
-import { PI, clamp, mix, BIG } from "../kit3d.js?v=26";
-import { wind, pinwheel, brolly, tall } from "./parts.js?v=26";
-import { kid } from "../6/parts.js?v=26";
+import { fast, tidy, FLOORS, WIND, push, total, SEG, ROWS, NAMES, edges, windAt } from "./calc.js?v=27";
+import { PI, clamp, mix, BIG } from "../kit3d.js?v=27";
+import { wind, pinwheel, brolly, tall } from "./parts.js?v=27";
+import { kid } from "../6/parts.js?v=27";
 export const lockColor = 0x22b8c9;
 export function belly(K, g) { K.disc(g, 0.13, 0xe8fbff, 0, 0, 0.012); K.ring(g, 0.135, 0.018, "yel", 0, 0, 0.012); const w = pinwheel(K, g, 0.115); w.g.position.z = 0.04; w.sp.rotation.z = 0.3; }
 export function build(K) {

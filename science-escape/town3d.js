@@ -1,7 +1,7 @@
 // 방 고르기 마을: 집 세 채(에너지 · 물질 · 지구와 생명). 집을 누르면 문이 열리고 안으로 들어간다. 넓은 화면은 한 줄, 세로 화면은 언덕에 층층이 선다. 외부 모델 없이 코드로.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { buildFriend, HERO } from "./friends3d.js?v=26";
+import { buildFriend, HERO } from "./friends3d.js?v=27";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export const LOOK = { energy: { friend: "sunny", wall: 0xffd23f, roof: 0xff6a13, door: 0x1f7fe0 }, matter: { friend: "bubble", wall: 0xffa9d6, roof: 0xe0379a, door: 0x7a4cf0 }, earth: { friend: "sprout", wall: 0x8fdcff, roof: 0x2fb457, door: 0xff8a1f } };
 export function createTown({ onFrame = () => {} } = {}) {

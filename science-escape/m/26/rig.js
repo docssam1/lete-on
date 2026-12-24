@@ -1,8 +1,8 @@
 // 지구와 생명 방 6번(높이와 기온)의 실험대: 산장 계단과 옷 갈아입는 친구 · 눈 모자를 쓴 산 · 햇볕에 데워진 땅과 온도계 풍선 · 눈송이를 품은 자물쇠.
-import { TOP, temp, deg, km, NAMES, FLOORS, lineOf } from "./calc.js?v=26";
-import { massif, buildHiker, flake, flatTree } from "./parts.js?v=26";
-import { rays } from "../24/parts.js?v=26";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=26";
+import { TOP, temp, deg, km, NAMES, FLOORS, lineOf } from "./calc.js?v=27";
+import { massif, buildHiker, flake, flatTree } from "./parts.js?v=27";
+import { rays } from "../24/parts.js?v=27";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=27";
 export const lockColor = 0x3f7fd0;
 /** 문에 걸린 작은 자물쇠의 배: 눈송이 */
 export function belly(K, g) { K.cyl(g, 0.135, 0.135, 0.04, 0x1f58b8, 0, 0, 0.01, 40).rotation.x = PI / 2; K.ring(g, 0.135, 0.02, "yel", 0, 0, 0.04); const f = flake(K, g, 0.105); f.g.position.z = 0.05; f.melt(0); }
