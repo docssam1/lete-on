@@ -1,6 +1,6 @@
 // 에너지 방 7번(부력)의 셈. 그림 없이 셈만 한다.
 // 떠받치는 힘 = 밀어낸 물의 무게, 물 1 mL = 1 g. 물건의 부피는 200 g마다 어림한 값이다(쇠 7.9 · 돌 2.7 · 유리 2.5 · 찰흙 1.8 · 지우개 1.3 · 망고 1.05배쯤 무겁다).
-import { shuffle } from "../../optics.js?v=31";
+import { shuffle } from "../../optics.js?v=32";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const SLICES = 6, reading = (W, per, n) => W - per * n, wet = (o) => o.W - o.V;
 /* 게임 1 밀어낸 물: 0 보면서 담그기 · 1 때맞춰 멈추기(눈금 가림) · 2 블록과 깊이를 함께 고르기 */

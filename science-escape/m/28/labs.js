@@ -1,7 +1,7 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 실험 셋과 반딧불이 자물쇠. 화면 틀은 labkit.js. 박자는 소리가 꺼져 있어도 구슬 줄로 모두 풀 수 있고, 움직임을 줄인 기기에서는 구슬을 눌러 켠다.
-import * as P from "./calc.js?v=31";
-import { beadPic, flyPic, mixPic, pairPic, whoPic, sparkPic } from "./draw.js?v=31";
-import { caseNow } from "../../cases.js?v=31";
+import * as P from "./calc.js?v=32";
+import { beadPic, flyPic, mixPic, pairPic, whoPic, sparkPic } from "./draw.js?v=32";
+import { caseNow } from "../../cases.js?v=32";
 const still = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches, BEAT = 0.85;
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, step, missionSteps, listOf, gauge, note, tellOf, tone, shuffle } = K, fig = (pic, t, cls = "") => `<div class="paper ${cls}">${pic}<p class="cap2">${t}</p></div>`, beep = () => tone(880, 0.16);

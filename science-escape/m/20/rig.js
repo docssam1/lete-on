@@ -1,7 +1,7 @@
 // 물질 방 10번(색이 바뀌는 물감)의 실험대: 양배추 물과 그림판 · 속이 보이는 수국 화분 · 이름 없는 병 넷 · 배 속에 꽃차를 품은 자물쇠.
-import { CAB, LIQ, PICS, FLOWER, TEA, GA, no, petal, teaOf } from "./calc.js?v=31";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=31";
-import { hx, liquidM, mop, leaf, dropper, cabbage, swatches, slice, pea, BUD } from "./parts.js?v=31";
+import { CAB, LIQ, PICS, FLOWER, TEA, GA, no, petal, teaOf } from "./calc.js?v=32";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=32";
+import { hx, liquidM, mop, leaf, dropper, cabbage, swatches, slice, pea, BUD } from "./parts.js?v=32";
 export const lockColor = 0xff7fb8;
 export function belly(K, g) { K.disc(g, 0.13, 0xffffff, 0, 0, 0.002); K.add(g, new K.THREE.CircleGeometry(0.12, 30, PI, PI), K.col(0x8f45ea), 0, 0.01, 0.006, false); K.ball(g, 0.03, "yel", 0.03, 0.06, 0.03).scale.y = 1.3; K.ring(g, 0.13, 0.022, "yel", 0, 0, 0.014); }
 export function build(K) {

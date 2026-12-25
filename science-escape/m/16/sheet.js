@@ -1,6 +1,6 @@
 // 물질 방 6번(과냉각)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=31";
-import { bottlePic, meterPic, windPic, icePic, warmPic, potPic, stagePic, twoPic, grainPic, lockPic } from "./draw.js?v=31";
+import * as P from "./calc.js?v=32";
+import { bottlePic, meterPic, windPic, icePic, warmPic, potPic, stagePic, twoPic, grainPic, lockPic } from "./draw.js?v=32";
 export function sheets(K) {
   const { key, lines, img, shuffle, opt, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, deg = P.deg, GA = ["가", "나", "다"], ABOUT = (n) => `<p>${n}</p>`;
   /** 선으로 잇기 */

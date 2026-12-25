@@ -1,8 +1,8 @@
 // 물질 방 3번(압력과 부피)의 무대 둘. 책 모드 = 산호가 가득한 바닷속(올라가며 커지는 공기 고리), 스토리 모드 = 3000 m 산꼭대기(빵빵해진 과자 봉지).
 // burn(k): 책 — 고리가 30 m에서 물 표면까지 차례로 떠오른다. 스토리 — 0 → 0.42 케이블카가 올라오고, 그 뒤에는 돗자리 위의 빵빵한 봉지.
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=31";
-import { stageOf } from "../stage.js?v=31";
-import { buildBag, buildDiver, buildFish, buildCoral, buildCabin } from "./parts.js?v=31";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=32";
+import { stageOf } from "../stage.js?v=32";
+import { buildBag, buildDiver, buildFish, buildCoral, buildCabin } from "./parts.js?v=32";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, lathe, slab, col, soft, lit, glass, dots, puffs, screen, sign, label, dial, note, add, basic, flat, tex, rnd } = K, ticks = [], cap = (p, r, h, c, x, y, z) => add(p, new THREE.CapsuleGeometry(r, h, 8, 24), col(c), x, y, z);
   let burn, at, look, stageLight, face = null;

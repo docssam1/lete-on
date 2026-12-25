@@ -1,8 +1,8 @@
 // 놀이판의 입체 무대: 놀이 다섯(톡톡 고르기 · 짝 맞추기 · 불빛 기억하기 · 딱 맞게 멈추기 · 별 조각 받기)과, 어떻게 하는지 보여 주는 손. 규칙과 누르는 단추(투명, 글자표)는 arcade.js가 이 위에 얹는다.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { toy, makeHand, gloss, glass } from "./toys3d.js?v=31";
-import { HERO } from "./friends3d.js?v=31";
+import { toy, makeHand, gloss, glass } from "./toys3d.js?v=32";
+import { HERO } from "./friends3d.js?v=32";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), back = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 export function createArcade(holder) {
   const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); holder.append(canvas); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(globalThis.__LAB_DPR || Math.min(2, globalThis.devicePixelRatio || 1)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = !globalThis.__LAB_DPR; renderer.shadowMap.type = THREE.PCFShadowMap;

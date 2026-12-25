@@ -1,7 +1,7 @@
 // 지구와 생명 방 4번(높이와 공기층)의 실험 셋과 감지기 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=31";
-import { caseNow } from "../../cases.js?v=31";
-import { airPic, shieldPic, placePic, tankPic, gearPic, flightPic, tubesPic, globePic, lockPic, facePic } from "./draw.js?v=31";
+import * as P from "./calc.js?v=32";
+import { caseNow } from "../../cases.js?v=32";
+import { airPic, shieldPic, placePic, tankPic, gearPic, flightPic, tubesPic, globePic, lockPic, facePic } from "./draw.js?v=32";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, gauge, note, tellOf, roll } = K, card = (pic, cap) => `<div class="paper is-want">${pic}<p class="cap2">${cap}</p></div>`, km = (h) => (h ? `${h} km` : "바닷가"), where = (p) => `${km(p.h)} ${P.GROUND[p.g]}`;
   if (!document.getElementById("css-m24")) { const c = document.createElement("style"); c.id = "css-m24"; c.textContent = '.picks.is-m24{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.is-m24 .pick{padding-inline:2px;font-size:15px}.is-m24 .pick .mi{max-width:84px}.is-m24 .pick.is-mine{background:#d9f7e6;box-shadow:inset 0 0 0 3px #2fb374}.is-m24.is-crew .pick{min-height:46px}.is-m24 .pick b{font-size:1.1em}.paper>.mi.is-air24,.is-want>.mi.is-air24{max-width:132px}@media (max-width:599px){.is-m24 .pick{font-size:13.5px;min-height:0;padding-block:5px}.is-m24 .pick .mi{max-width:62px}.is-m24.is-n4 .pick{font-size:12.5px}.is-m24.is-n4 .pick .mi{max-width:52px}.paper>.mi.is-air24,.is-want>.mi.is-air24{max-width:104px}.is-place .pick .mi.is-gear24{max-width:46px}}@media (max-height:500px) and (min-width:600px){.is-m24 .pick{font-size:12px;min-height:0!important;padding-block:1px}.is-m24 .pick .mi{max-width:46px}.paper>.mi.is-air24,.is-want>.mi.is-air24{max-width:74px}.is-place .pick .mi.is-gear24{max-width:32px}}'; document.head.append(c); }

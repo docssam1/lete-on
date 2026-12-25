@@ -1,7 +1,7 @@
 // 미션마다 사건 둘(원장 2026-12-23 「원본 만든 게 아깝잖아 book 모드 스토리모드2」): 책 모드 = 책의 그 미션을 우리 글과 그림으로, 스토리 모드 = 원리는 같고 이야기가 다른 새 사건.
 // 실험 게임 셋은 두 모드가 같이 쓴다. m = 미션 번호, kind = 모드, set = 실험 도구(optics.js SETS), voice = 대사 이름 앞머리(talk.js lineId)
-import { DATA } from "./m/index.js?v=31";
-import { SETS } from "./optics.js?v=31";
+import { DATA } from "./m/index.js?v=32";
+import { SETS } from "./optics.js?v=32";
 const BOOK = { kind: "book", mode: "책 모드", note: "책에서 만난 사건" }, STORY = { kind: "story", mode: "스토리 모드", note: "이야기가 다른 새 사건" };
 const LENS = { m: 2, set: "lens", rail: ["예상하기", "그냥 햇빛", "물건 고르기", "초점 맞추기", "이유 찾기"], tools: "물건 고르러 가기", ask3: "햇빛 앞에 놓으면 바로 <b>실험</b>해 볼 수 있어요." };
 const MIRROR = { m: 1, set: "mirror", rail: ["예상하기", "그냥 햇빛", "거울 고르기", "초점 맞추기", "이유 찾기"], tools: "거울 쓰러 가기", ask3: "거울을 고르면 바로 <b>실험</b>해 볼 수 있어요." };

@@ -1,10 +1,10 @@
 // 물질 방 5번(기름과 물)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=31";
-import { THINGS } from "./calc.js?v=31";
-import { plan, noGlow } from "../12/parts.js?v=31";
-import { fire3, log3 } from "../14/draw.js?v=31";
-import { fan as fan3d } from "../14/parts.js?v=31";
-import { cutPot, shrimp, wet, oily } from "./parts.js?v=31";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=32";
+import { THINGS } from "./calc.js?v=32";
+import { plan, noGlow } from "../12/parts.js?v=32";
+import { fire3, log3 } from "../14/draw.js?v=32";
+import { fan as fan3d } from "../14/parts.js?v=32";
+import { cutPot, shrimp, wet, oily } from "./parts.js?v=32";
 const OIL = "#ffdf3a", WAT = "#3b9df2", fill = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
 /** 불꽃: 밑 가운데가 (x, y) */
 export const flameAt = (x, y, s = 1) => path(`M${x - 11 * s} ${y - 9 * s}C${x - 13 * s} ${y - 22 * s} ${x - 3 * s} ${y - 24 * s} ${x} ${y - 38 * s}C${x + 5 * s} ${y - 25 * s} ${x + 14 * s} ${y - 21 * s} ${x + 11 * s} ${y - 8 * s}C${x + 9 * s} ${y + 2 * s} ${x - 9 * s} ${y + 2 * s} ${x - 11 * s} ${y - 9 * s}Z`, C.orange, INK, 2) + fill(`M${x - 5 * s} ${y - 6 * s}C${x - 6 * s} ${y - 14 * s} ${x} ${y - 14 * s} ${x + s} ${y - 21 * s}C${x + 3 * s} ${y - 13 * s} ${x + 7 * s} ${y - 12 * s} ${x + 5 * s} ${y - 5 * s}C${x + 4 * s} ${y} ${x - 4 * s} ${y} ${x - 5 * s} ${y - 6 * s}Z`, C.yel);

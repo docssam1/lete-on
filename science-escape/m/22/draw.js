@@ -1,6 +1,6 @@
 // 지구와 생명 방 2번(일식과 월식)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S as S0, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=31";
-import { pic3 } from "../snap.js?v=31";
+import { S as S0, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=32";
+import { pic3 } from "../snap.js?v=32";
 /* 해 · 달 · 지구는 입체로 찍은 공을 같은 자리에 같은 크기로 놓는다(학습지). 찍는 방이 없으면 null → 평면 공. 가려진 모양과 그림자, 길과 번호는 셈대로 그 위에 그린다 */
 const ORB = {
   sun: (K, g) => { K.ball(g, 1, K.col(0xffc21f, { roughness: 0.25, clearcoat: 1, emissive: 0xffa800, emissiveIntensity: 0.55 })); }, dark: (K, g) => { K.ball(g, 1, K.col(0x34418a, { roughness: 0.75, clearcoat: 0, emissive: 0x28336b, emissiveIntensity: 0.5 })); }, black: (K, g) => { K.ball(g, 1, K.col(0x10163a, { roughness: 0.8, clearcoat: 0 })); },
@@ -8,8 +8,8 @@ const ORB = {
   earth: (K, g) => { const o = K.ball(g, 1, new K.THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, map: K.tex(512, 256, (c, w, h) => { c.fillStyle = "#36a4f0"; c.fillRect(0, 0, w, h); c.fillStyle = "#58cb6c"; for (const [x, y, a, b] of [[96, 84, 38, 28], [128, 104, 26, 20], [74, 66, 26, 14], [170, 160, 24, 30], [160, 132, 18, 16], [90, 176, 16, 12], [300, 90, 60, 34], [350, 150, 30, 34], [440, 80, 40, 24]]) { c.beginPath(); c.ellipse(x, y, a, b, 0.4, 0, 7); c.fill(); } c.fillStyle = "#fff"; c.fillRect(0, 0, w, 16); c.fillRect(0, h - 14, w, 14); }) })); o.rotation.set(0.25, 0, 0); }
 }, orb3 = (k, x, y, r) => { const p = pic3(`22${k}`, ORB[k], { from: [0, 0, 1], shadow: false, pad: 1.02, wide: 260 }); if (!p) return null; const a = p.at(0, 0, 0), w = r / (p.at(1, 0, 0)[0] - a[0]); return p.img(+(x - a[0] * w).toFixed(2), +(y - a[1] * w).toFixed(2), +w.toFixed(2), +w.toFixed(2)); };
 const S = (w, h, body, cls) => (body.includes("<image ") ? S0(w, h, body.split(/(<image [^>]*>)/).map((s) => (s.startsWith("<image ") ? s : polish(s))).join(""), `${cls} is-3d`) : S0(w, h, body, cls));
-import { SUN, MOON, EARTH, LOCK, TOWNS, town, cones } from "./calc.js?v=31";
-import { SKY, SHADE } from "./paint.js?v=31";
+import { SUN, MOON, EARTH, LOCK, TOWNS, town, cones } from "./calc.js?v=32";
+import { SKY, SHADE } from "./paint.js?v=32";
 let uid = 0; const PI = Math.PI, DARK = "#28336b", NIGHT = "#22305c", f1 = (v) => Math.round(v * 10) / 10, none = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
 const clip = (shape, body) => { const id = `ec${++uid}`; return `<defs><clipPath id="${id}">${shape}</clipPath></defs><g clip-path="url(#${id})">${body}</g>`; };
 const sunBall = (x, y, r, rays = true) => (rays ? Array.from({ length: 8 }, (_, i) => { const a = i * PI / 4 + 0.2; return line(f1(x + Math.cos(a) * r * 1.22), f1(y + Math.sin(a) * r * 1.22), f1(x + Math.cos(a) * r * 1.48), f1(y + Math.sin(a) * r * 1.48), C.orange, Math.max(1.6, r * 0.14)); }).join("") : "") + (orb3("sun", x, y, r) || circ(x, y, r, C.yel, INK, 2));

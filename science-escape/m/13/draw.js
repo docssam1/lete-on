@@ -1,8 +1,8 @@
 // 물질 방 3번(압력과 부피)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=31";
-import { pic3 } from "../snap.js?v=31";
-import { plan, hold } from "../12/parts.js?v=31";
-import { buildBag, buildDiver, buildCabin } from "./parts.js?v=31";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=32";
+import { pic3 } from "../snap.js?v=32";
+import { plan, hold } from "../12/parts.js?v=32";
+import { buildBag, buildDiver, buildCabin } from "./parts.js?v=32";
 const TONES = [C.pink, C.yel, C.mint, C.orange, C.blue, C.purple, C.green], cbrt = Math.cbrt, f1 = (v) => Math.round(v * 10) / 10;
 /** 공기 알갱이: 언제나 같은 수가 자리만 좁아진다 */
 const air = (n, x, y, w, h, r = 3) => { let o = ""; const cols = 6, rows = Math.ceil(n / cols); for (let i = 0; i < n; i++) { const a = i % cols, b = (i / cols) | 0, jx = ((i * 7) % 5 - 2) * 0.07, jy = ((i * 11) % 5 - 2) * 0.07; o += circ(f1(x + (a + 0.5 + jx) / cols * w), f1(y + (b + 0.5 + jy) / rows * h), r, C.sky, INK, 1); } return o; };

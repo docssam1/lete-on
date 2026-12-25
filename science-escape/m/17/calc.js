@@ -1,6 +1,6 @@
 // 물질 방 7번(얼음 알갱이)의 셈. 그림 없이 셈만 한다.
 // 어는 시간과 알갱이 크기는 모두 이해를 돕는 모형 값이다(빨리 얼수록 작다 · 50 μm보다 작으면 혀가 거의 못 느낀다는 방향만 실제와 같다). 1 μm = 1 mm를 1000으로 나눈 하나.
-import { shuffle } from "../../optics.js?v=31";
+import { shuffle } from "../../optics.js?v=32";
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 /** per = 1 cm(딸기는 한 겹)를 얼리는 데 걸리는 분, coin = 쓰는 값, t = 영하 몇 도 */
 export const COLD = {

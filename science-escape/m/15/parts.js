@@ -1,5 +1,5 @@
 // 물질 방 5번(기름과 물)이 실험대와 무대에서 같이 쓰는 입체 부품: 속이 보이는 냄비 · 유리 냄비 · 새우 · 물방울 재질 · 기름 튀기.
-import { PI, clamp, mix } from "../kit3d.js?v=31";
+import { PI, clamp, mix } from "../kit3d.js?v=32";
 export const OIL = 0xffdc2e, WATER = 0x2f8ff0;
 const arc = (cx, cy, r, a, b, n = 7) => Array.from({ length: n }, (_, i) => { const t = a + (b - a) * i / (n - 1); return [cx + Math.cos(t) * r, cy + Math.sin(t) * r]; });
 export const wet = (K) => K.col(WATER, { roughness: 0.08, clearcoat: 1, emissive: 0x0a4fb0, emissiveIntensity: 0.25 }), oily = (K) => K.col(OIL, { roughness: 0.1, clearcoat: 1, emissive: 0xffb400, emissiveIntensity: 0.5 });

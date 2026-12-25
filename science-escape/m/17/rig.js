@@ -1,7 +1,7 @@
 // 물질 방 7번(얼음 알갱이)의 실험대: 차갑게 얼리는 방 셋과 돋보기 창 · 유리 반죽기 · 딸기 접시와 세포 창 · 혀를 쏙 내민 미식가 자물쇠.
-import { COLD, wayName } from "./calc.js?v=31";
-import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=31";
-import { lens, cells, berry, puddle, tank, mixer, cream, plate } from "./parts.js?v=31";
+import { COLD, wayName } from "./calc.js?v=32";
+import { PI, clamp, mix, ease, FACE } from "../kit3d.js?v=32";
+import { lens, cells, berry, puddle, tank, mixer, cream, plate } from "./parts.js?v=32";
 export const lockColor = 0xff6fae;
 /** 문에 걸린 작은 자물쇠: 입과 혀, 그 앞에 아이스크림콘 */
 export function belly(K, g) { const m = K.ball(g, 0.1, 0x8a1f45, -0.03, 0.03, 0); m.scale.set(1.25, 0.72, 0.3); const t = K.box(g, 0.12, 0.16, 0.05, 0xff5f86, -0.03, -0.045, 0.045, 0.05); t.rotation.x = -0.25; const c = K.cone(g, 0.042, 0.12, "yel", 0.14, -0.08, 0.06, 20); c.rotation.x = PI; K.ball(g, 0.052, 0xbff0e4, 0.14, 0, 0.06); K.ball(g, 0.036, "white", 0.14, 0.05, 0.06); }
