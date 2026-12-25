@@ -1,8 +1,8 @@
 // 물질 방 4번(타는 데 필요한 산소)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=33";
-import { FULL, METHODS } from "./calc.js?v=33";
-import { plan, noGlow } from "../12/parts.js?v=33";
-import { tear, candle, coals, fan as fan3d } from "./parts.js?v=33";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=34";
+import { FULL, METHODS } from "./calc.js?v=34";
+import { plan, noGlow } from "../12/parts.js?v=34";
+import { tear, candle, coals, fan as fan3d } from "./parts.js?v=34";
 const f1 = (v) => Math.round(v * 10) / 10, TONE = [C.pink, C.yel, C.mint, C.purple, C.orange];
 /** 불꽃: 바닥 가운데 (x, y), 높이 h */
 export const flame = (x, y, h) => { const p = (k) => { const w = h * 0.34 * k, H = h * k; return `M${f1(x)} ${f1(y - H)}C${f1(x + w * 0.3)} ${f1(y - H * 0.68)} ${f1(x + w * 1.2)} ${f1(y - H * 0.45)} ${f1(x + w * 0.86)} ${f1(y - H * 0.14)}C${f1(x + w * 0.5)} ${f1(y + H * 0.04)} ${f1(x - w * 0.5)} ${f1(y + H * 0.04)} ${f1(x - w * 0.86)} ${f1(y - H * 0.14)}C${f1(x - w * 1.2)} ${f1(y - H * 0.45)} ${f1(x - w * 0.3)} ${f1(y - H * 0.68)} ${f1(x)} ${f1(y - H)}Z`; }; return path(p(1), "#ff6a1f", INK, h > 26 ? 2.2 : 1.6) + path(p(0.6), "#ffd23a", "none", 0); };

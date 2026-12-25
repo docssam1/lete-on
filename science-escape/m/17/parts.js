@@ -1,6 +1,6 @@
 // 물질 방 7번(얼음 알갱이)의 입체 부품: 알갱이가 보이는 돋보기 창 · 딸기의 세포 창 · 딸기 · 아이스크림 · 질소 통 · 반죽기. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=33";
-import { few } from "./draw.js?v=33";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=34";
+import { few } from "./draw.js?v=34";
 /** 크기(μm) → 창 속의 반지름. 창 반지름 1에 맞춘 모형 비 */
 export const rOf = (s) => 0.037 * Math.sqrt(s / 4);
 const rand = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };

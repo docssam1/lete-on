@@ -1,11 +1,11 @@
 // 물질 방 10번(색이 바뀌는 물감)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=33";
-import { pic3 } from "../snap.js?v=33";
-import { mop, leaf, liquidM, lemon, hx } from "./parts.js?v=33";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=34";
+import { pic3 } from "../snap.js?v=34";
+import { mop, leaf, liquidM, lemon, hx } from "./parts.js?v=34";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다. put = 물건의 한 점 o를 그림의 (x, y)에, 물건의 1칸을 k로 맞춰 놓는다 · frame = 여러 그림의 크기를 같게 잡는 안 보이는 틀 · S3 = 사진과 평면 조각을 섞은 그림 */
 const shot = (key, build, o = {}) => pic3(`20${key}`, build, o), put = (p, x, y, k, o = [0, 0, 0], e = "") => { const a = p.at(...o), b = p.at(o[0] + 1, o[1], o[2]), w = k / (b[0] - a[0]), h = w * p.h / p.w; return p.img(+(x - a[0] * w).toFixed(2), +(y - a[1] * h).toFixed(2), +w.toFixed(2), +h.toFixed(2), e); };
 const frame = (K, g, w, h, d = 1, x = 0, y = 0, z = 0) => { K.box(g, w, h, d, "white", x, y, z).visible = false; }, S3 = (w, h, body, cls) => S(w, h, body.split(/(<image [^>]*>)/).map((s) => (s.startsWith("<image ") ? s : polish(s))).join(""), cls);
-import { CAB, LIQ, PICS, FLOWER, TEA, no, petal } from "./calc.js?v=33";
+import { CAB, LIQ, PICS, FLOWER, TEA, no, petal } from "./calc.js?v=34";
 const f1 = (v) => Math.round(v * 10) / 10;
 /** 액체를 나타내는 작은 표시 */
 const ICON = {

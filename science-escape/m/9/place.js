@@ -1,8 +1,8 @@
 // 에너지 방 9번(떨림과 소리)의 무대 둘. 책 모드 = 바닷가 언덕의 노래하는 도로와 뚜껑 없는 차, 스토리 모드 = 거울이 반짝이는 미용실에서 긁는 빗.
 // burn(k): 책 0 차가 홈 앞 → 0.4 홈에 닿음 → 1 노래하며 달림 / 스토리 0 천천히 긁기(낮은 소리) → 1 빨리 긁기(높은 소리)
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=33";
-import { stageOf } from "../stage.js?v=33";
-import { waveBoard, buildFinger, buildComb, buildRoad, buildCar, buildNote, buildKid } from "./parts.js?v=33";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=34";
+import { stageOf } from "../stage.js?v=34";
+import { waveBoard, buildFinger, buildComb, buildRoad, buildCar, buildNote, buildKid } from "./parts.js?v=34";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, disc, cone, tube, col, puffs, screen, sign, label, note, add, flat, rnd, tex, lit } = K, ticks = []; let burn, at, look, stageLight, T0 = 0;
   const NC = ["pink", "yel", "purple", "orange", "blue", "mint"], notesOf = (n, big = 1) => Array.from({ length: n }, (_, i) => { const g = buildNote(K, home, NC[i % 6], i % 2 === 1); g.scale.setScalar(big * (0.85 + (i % 3) * 0.2)); g.visible = false; return g; });

@@ -1,6 +1,6 @@
 // 물질 방 2번(갇힌 수증기)의 셈. 그림 없이 셈만 한다.
 // 물 10 mL가 모두 끓으면 수증기 17 L쯤 된다(100도에서 1700배쯤, 실제 값에 가깝다). 김이 쌓이는 칸 수는 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=33";
+import { shuffle } from "../../optics.js?v=34";
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const PER = 17, UNIT = 10, MAX = 6, liters = (n) => PER * n, needSpoon = (L) => Math.ceil(L / PER);
 /** 껍질 속에 쌓인 김: 1분에 make칸 생기고, 칼집 하나로 1칸씩 나간다. FULL칸이 되면 터진다 */

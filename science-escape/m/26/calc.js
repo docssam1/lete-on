@@ -1,6 +1,6 @@
 // 지구와 생명 방 6번(높이와 기온)의 셈. 그림 없이 셈만 한다.
 // 실제로는 1 km 올라갈 때마다 6.5도쯤 낮아진다(평균). 놀이에서는 셈하기 쉽게 6도로 센다. 0.5 km는 3도.
-import { shuffle } from "../../optics.js?v=33";
+import { shuffle } from "../../optics.js?v=34";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const PER = 6, temp = (T0, h) => T0 - PER * h, lineOf = (T0) => T0 / PER, deg = (t) => (t < 0 ? `영하 ${-t}도` : `${t}도`), km = (h) => (h ? `${h} km` : "바닷가"), NAMES = ["가", "나", "다", "라", "마"];
 

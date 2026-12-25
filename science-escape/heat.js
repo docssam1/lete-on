@@ -1,6 +1,6 @@
 // 과학 방탈출 물질 방 1번 미션의 셈: 온도에 따라 굳는 먹을거리 · 달걀 속으로 들어가는 열 · 자른 모습. 그림 없이 셈만 한다.
 // 굳는 온도(노른자 65도, 흰자 80도)는 책의 값과 같다. 열이 들어가는 빠르기는 이해를 돕는 모형 값이다: 20도인 달걀이 물의 온도에 점점 가까워지고, 바깥쪽 흰자가 안쪽 노른자보다 먼저 뜨거워진다.
-import { shuffle } from "./optics.js?v=33";
+import { shuffle } from "./optics.js?v=34";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const FOODS = { fish: { name: "생선살", t: 50 }, yolk: { name: "노른자", t: 65 }, white: { name: "흰자", t: 80 } }, ORDER = ["fish", "yolk", "white"];
 export const TEMPS = Array.from({ length: 15 }, (_, i) => 30 + i * 5), CUPS = 8;

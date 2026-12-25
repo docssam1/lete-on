@@ -1,6 +1,6 @@
 // 에너지 방 7번(부력)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=33";
-import { dunkPic, cupPic, thingPic, balPic, shipPic, forcePic } from "./draw.js?v=33";
+import * as P from "./calc.js?v=34";
+import { dunkPic, cupPic, thingPic, balPic, shipPic, forcePic } from "./draw.js?v=34";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, cells, bx, st } = K, T = P.THINGS, SIX = ["iron", "stone", "glass", "clay", "eraser", "mango"], CO = ["red", "blue", "yel", "green"], ga = (t) => ((t.charCodeAt(t.length - 1) - 44032) % 28 ? "이" : "가"), size = (svg, mm) => svg.replace("<svg ", `<svg style="height:${mm}mm" `), one = (pic, cap = "", mm = 33) => `<div class="mi-row"><figure>${size(pic, mm)}<figcaption>${cap}</figcaption></figure></div>`, un = (t) => ((t.charCodeAt(t.length - 1) - 44032) % 28 ? "은" : "는");
   function dunk(r) {

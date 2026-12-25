@@ -1,7 +1,7 @@
 // 에너지 방 9번(떨림과 소리)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=33";
-import { pic3 } from "../snap.js?v=33";
-import * as B from "./parts.js?v=33";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=34";
+import { pic3 } from "../snap.js?v=34";
+import * as B from "./parts.js?v=34";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다 */
 const shot = (key, build, o = {}) => pic3(`9${key}`, build, o), hex = (c) => Number(`0x${c.slice(1)}`), front = { fov: 8, pad: 1, shadow: false };
 export const HUE = { 6: C.purple, 5: C.blue, 4: C.mint, 3: C.orange, 2: C.pink }, inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");

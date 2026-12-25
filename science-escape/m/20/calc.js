@@ -1,7 +1,7 @@
 // 물질 방 10번(색이 바뀌는 물감)의 셈. 그림 없이 셈만 한다.
 // 색과 산성도의 방향은 실제와 같다: 보라 양배추 물은 산성에서 붉은 쪽, 염기성에서 청록 · 노랑. 나비완두 차는 파랑 → 보라 → 분홍. 수국은 산성도 5.5 아래 흙에서 파랑, 6.5 위에서 분홍.
 // 숟가락 수 · 방울 수는 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=33";
+import { shuffle } from "../../optics.js?v=34";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 /** 받침에 맞는 조사: J("레몬즙", "을/를") */
 export const J = (w, pair) => { const [a, b] = pair.split("/"), c = String(w).trim().charCodeAt(String(w).trim().length - 1) - 0xac00, t = c >= 0 && c < 11172 ? c % 28 : 0; return w + (pair === "으로/로" ? (t && t !== 8 ? a : b) : t ? a : b); };
