@@ -1,5 +1,6 @@
 // 거울 · 렌즈 · 물통과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
-import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=28";
+import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=29";
+import { ray3, tank3, board3, thermo3 } from "./sheet-pics3d.js?v=29";   // 학습지에서만 물건을 입체로 바꾼다(앱 화면은 평면 그대로)
 const arrow = (x1, y1, x2, y2, c, k = 0.55) => { const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, p = (d) => `${(mx - Math.cos(a + d) * 8).toFixed(1)} ${(my - Math.sin(a + d) * 8).toFixed(1)}`; return `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${p(0.45)}L${mx.toFixed(1)} ${my.toFixed(1)}L${p(-0.45)}"/>`; };
 /** 위에서 본 렌즈 · 물이 든 물건(obj: bottle bowl box empty emptybowl). 빛은 왼쪽에서 와서 지나간다 */
 function lensSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, obj = null, f = obj ? 2.7 : 2.3, n = 5, w = 150, h = 104, label = "" } = {}) {
@@ -19,10 +20,10 @@ export function tankSvg({ a, d, lamps, gems, path = null, inAir = true, old = nu
   if (!dry) o += `<rect class="tk-water" x="${pad}" y="${Y(d)}" width="${TANK * S}" height="${d * S}"/><path class="tk-top" d="M${pad} ${Y(d)}H${W - pad}"/>`; if (old !== null) o += `<path class="tk-old" d="M${pad} ${Y(old)}H${W - pad}"/>`;
   lamps.forEach(([x, t]) => { const q = dive({ a, d: Math.max(d, 0.0001), lamp: x }), g = flip ? 1 : -1; if (inAir) o += `<path class="tk-ray" d="M${X(x)} ${Y(LAMP)}L${X(q.x0)} ${Y(d)}"/>`; if (ghost) o += `<path class="tk-dry" d="M${X(q.x0)} ${Y(d)}L${X(q.dry)} ${Y(0)}"/>`; if (path === t || path === true) o += `<path class="tk-path" d="M${X(x)} ${Y(LAMP)}L${X(q.x0)} ${Y(d)}L${X(q.x)} ${Y(0)}"/>`; o += `<g transform="translate(${X(x)} ${Y(LAMP)}) rotate(${g * a})"><path class="tk-torch" d="M-5.5 -30H5.5V-10L9.5 0H-9.5L-5.5 -10z"/><path class="tk-lens" d="M-9.5 0H9.5"/></g>`; if (t) o += `<text class="tk-n" x="${X(x) + g * (18 + a * 0.12)}" y="${Y(LAMP) - 24}">${t}</text>`; });
   gems.forEach(([x, t]) => { const gx = X(x), gy = Y(0) - 7; o += `<path class="tk-gem" d="M${gx} ${gy - 9}l8 8l-8 9l-8 -9z"/>`; if (t) o += `<text class="tk-n" x="${gx}" y="${Y(0) + 24}">${t}</text>`; });
-  return `<svg class="tk" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  return tank3(`<svg class="tk" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`);
 }
 /** 위에서 본 거울. rays: 들어오는 빛 · 되튄 빛을 함께, onlyIn: 들어오는 빛만, hide: 거울을 가림 */
-export const raySvg = (kind, o = {}) => (kind.startsWith("l-") ? lensSvg : mirrorSvg)(kind, o);
+export const raySvg = (kind, o = {}) => ray3((kind.startsWith("l-") ? lensSvg : mirrorSvg)(kind, o), o.w || 150, o.h || 104);
 function mirrorSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, f = 1.7, n = 5, w = 150, h = 104, label = "" } = {}) {
   const S = 24, X = (x) => w - 34 + x * S, Y = (y) => h / 2 - y * S, half = 1.75, pts = Array.from({ length: 25 }, (_, i) => { const y = -half + 2 * half * i / 24; return `${X(mirrorX(kind, f, y)).toFixed(1)} ${Y(y).toFixed(1)}`; });
   let o = "";
@@ -42,7 +43,7 @@ export function boardSvg(q, { set = q.mirrors.map((m) => m.m), path = null, size
   const [gx, gy] = q.goal; o += `<image href="${GEM}" x="${X(gx) - c * 0.39}" y="${Y(gy) - c * 0.39}" width="${c * 0.78}" height="${c * 0.78}"/>`;
   if (path) o += `<path class="bd-path" d="M${path.map(([x, v]) => `${X(Math.max(x, -0.6))} ${Y(v)}`).join("L")}"/>`;
   q.mirrors.forEach((m, i) => { const s = set[i] ? 1 : -1, r = c * 0.34, d = `M${X(m.x) - r} ${Y(m.y) - s * r}L${X(m.x) + r} ${Y(m.y) + s * r}`; o += set[i] === null ? `<circle class="bd-dot" cx="${X(m.x)}" cy="${Y(m.y)}" r="${c * 0.36}"/>` : `<path class="bd-mback" d="${d}"/><path class="bd-mirror" d="${d}"/>`; });
-  return `<svg class="bd" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  return board3(`<svg class="bd" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`);
 }
 /** 색칠하는 온도계. max까지 눈금 20도, mark는 자물쇠가 녹는 온도 */
 export function thermo({ max = 120, step = 20, fill = null, mark = null, h = 150, w = 62 } = {}) {
@@ -50,5 +51,5 @@ export function thermo({ max = 120, step = 20, fill = null, mark = null, h = 150
   o += `<path class="th-red" d="M18 ${bot + 6}V${fill === null ? bot : Y(fill)}h8V${bot + 6}z"/>`;
   for (let t = 0; t <= max; t += step) o += `<path class="th-tick" d="M31 ${Y(t)}h6"/><text class="th-num" x="40" y="${Y(t) + 3.4}">${t}</text>`;
   if (mark !== null) o += `<path class="th-mark" d="M4 ${Y(mark)}h28"/>`;
-  return `<svg class="th" viewBox="0 0 ${w} ${h}" aria-hidden="true">${o}</svg>`;
+  return thermo3(`<svg class="th" viewBox="0 0 ${w} ${h}" aria-hidden="true">${o}</svg>`);
 }

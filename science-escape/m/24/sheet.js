@@ -1,6 +1,6 @@
 // 지구와 생명 방 4번(높이와 공기층)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=28";
-import { airPic, shieldPic, placePic, tankPic, gearPic, flightPic, tubesPic, globePic, clockPic, snowPic } from "./draw.js?v=28";
+import * as P from "./calc.js?v=29";
+import { airPic, shieldPic, placePic, tankPic, gearPic, flightPic, tubesPic, globePic, clockPic, snowPic } from "./draw.js?v=29";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, cells, bx, st } = K, km = (h) => (h ? `${h} km` : "바닷가"), at = (h) => (h ? `${h} km 높이` : "바닷가"), where = (p) => `${km(p.h)} ${P.GROUND[p.g]}`, KA = ["가", "나", "다"], G2 = ["grass", "snow"];
   const three = (L, h) => `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm 2mm;width:100%;justify-items:center">${L.map(([p, t]) => `<figure style="margin:0;text-align:center;font-size:11pt;line-height:1.2">${tall(p, h)}${t}</figure>`).join("")}</div>`, tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), over = (pic, b, h = 36) => `<div style="display:grid;justify-items:center;gap:1.6mm;width:100%">${tall(pic, h)}${b}</div>`, duo = (a, b, h = 26) => `<div style="display:flex;gap:5mm;justify-content:center;align-items:center">${tall(a, h)}${tall(b, h)}</div>`, ONE = "이불 한 장이 한 줄기를 막아요", HALF = "눈밭은 닿은 줄기의 절반을 더 튕겨요", RATE = "바닷가 1분에 10칸, 1 km마다 1칸씩 더<br>눈밭이면 그 절반을 더해요", PER = "1시간에 남쪽 4칸, 가운데 5칸, 북쪽 6칸";

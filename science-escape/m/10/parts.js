@@ -1,6 +1,6 @@
 // 에너지 방 10번(공기층과 열)의 입체 부품: 물주머니 곰과 옷 여섯 벌 · 속이 보이는 솜 · 벽돌로 쌓은 눈집 · 털모자 아이 · 코코아 잔. 실험대(rig.js)와 무대(place.js)가 같이 쓴다.
-import { PI, clamp, mix, ease } from "../kit3d.js?v=28";
-import { kid } from "../6/parts.js?v=28";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=29";
+import { kid } from "../6/parts.js?v=29";
 export const CLOTH = { inner: 0xffa9cc, tee: 0x2fc9b6, knit: 0xffc62a, vest: 0x9a6cf5, pad: 0xff4f86, wind: 0x2fa8f2 }, AIR = 0xaee4ff, WATER = 0x2f7fe0;
 const BODY = [[0.34, 0.2], [0.54, 0.34], [0.65, 0.62], [0.65, 0.9], [0.55, 1.2], [0.38, 1.5], [0.3, 1.64]], R = (y) => { let i = 1; while (i < BODY.length - 1 && BODY[i][1] < y) i++; const [a, p] = BODY[i - 1], [b, q] = BODY[i]; return mix(a, b, clamp((y - p) / (q - p))); };
 /** 몸을 두르는 옷 한 벌(소매 빼고). d 두께, bump 볼록한 누빔 */
@@ -48,3 +48,38 @@ export function snowkid(K, p, s = 1, { c = "red", girl = false, hair = "choco", 
 export function mug(K, p, s = 1, c = "pink") { const g = K.group(p, 0, 0, 0, s); K.lathe(g, [[0.02, 0], [0.26, 0], [0.31, 0.05], [0.33, 0.6], [0.3, 0.62], [0.28, 0.5], [0.02, 0.5]], c); K.cyl(g, 0.285, 0.285, 0.03, 0x8a4326, 0, 0.53, 0); for (const [x, z] of [[-0.08, 0.06], [0.1, 0.02], [0, -0.1]]) K.box(g, 0.13, 0.11, 0.13, "white", x, 0.58, z, 0.04); const h = K.ring(g, 0.16, 0.05, c, 0.38, 0.32, 0); void h; const st = K.puffs(g, 7); return { g, steam: (t, k) => st.run(t, k, { y: 0.7, up: 0.95, wide: 0.12, size: 0.42, speed: 0.35, alpha: 0.75 }) }; }
 /** 눈 묻은 산 · 눈더미 */
 export const drift = (K, p, x, z, r, k = 0.34, y = 0) => { const o = K.ball(p, r, 0xf6fbff, x, y, z); o.scale.y = k; return o; };
+/* ── 학습지 그림(draw.js). 그림 칸 20점 = 1 ── */
+/** 보이지 않는 틀: 그림마다 같은 자리 · 같은 크기로 찍히게 한다. 왼쪽 위가 (0, 0) */
+const frame = (K, g, w, h) => { K.box(g, w / 20, h / 20, 0.02, "white", w / 40, -h / 40, 0, 0.001).visible = false; };
+const airBall = (K, g, r, x, y, z = 0, wet = false) => { K.ball(g, r, K.col(wet ? WATER : 0x9adfff, { roughness: 0.06, clearcoat: 1 }), x, y, z); if (!wet) K.ball(g, r * 0.2, K.basic({ color: 0xffffff }), x - r * 0.36, y + r * 0.42, z + r * 0.8); };
+export const bubble = (K, g) => airBall(K, g, 1, 0, 0);
+/** 옷만 */
+export function clothes(K, g, id, wet) { const q = bear(K, g); q.wear([id], wet ? [id] : []); const w = q.W[id]; w.removeFromParent(); q.g.removeFromParent(); if (!wet) w.children.slice(-1).forEach((o) => o.removeFromParent()); g.add(w); K.cyl(g, 0.3, 0.3, 0.02, { inner: 0xd9739c, tee: 0x1f9484, knit: 0xc77a10, vest: 0x6a45b8, pad: 0xc02c62, wind: 0x1f7dba }[id], 0, 1.5, 0, 40); }
+/** 몸 → 공기층 → 밖을 자른 모습. n겹 */
+export function slice(K, g, m, w, x0) {
+  const { box, col, glass } = K, X = (x) => x / 20, D = 1.6; frame(K, g, 220, 90); box(g, 2, 3.9, D, 0xff9450, X(24), -2.25, 0, 0.32); box(g, 2, 3.9, D, 0x9ad4ff, X(196), -2.25, 0, 0.32);
+  for (let i = 0; i < m; i++) { const x = X(x0 + i * w + (w - 1.4) / 2); const b = box(g, (w - 1.6) / 20, 3.7, D, i % 2 ? glass(0xffffff, 0.75) : glass(0xb9e6ff, 0.75), x, -2.25, 0, 0.1); b.castShadow = false; b.renderOrder = 2; for (const [y, z] of [[17, 0.75], [31, 0.75], [59, 0.75], [73, 0.75]]) airBall(K, g, Math.min(4.6, w / 2 - 1.6) / 20, x, -X(y), z); } void col;
+}
+/** 솜 한 조각: 공기방 total칸, 뒤에서 wet칸은 물 */
+export function padCut(K, g, total, wet) {
+  frame(K, g, 96, 88); const R0 = Math.ceil(total / 3), h = (R0 * 19 + 12) / 20, b = -4.15, { box, glass, col } = K; box(g, 4.1, h, 0.9, col(0xffd3e4, { roughness: 0.8 }), 2.4, b + h / 2, -0.5, 0.34); for (const y of [b + 0.04, b + h - 0.04]) box(g, 4.2, 0.2, 1.5, "pink", 2.4, y, -0.1, 0.09); for (let i = 0; i < R0 * 14; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, c = Math.sin(i * 78.233) * 12543.123, u = a - Math.floor(a), v = c - Math.floor(c); K.ball(g, 0.15 + (i % 3) * 0.03, col(0xffffff, { roughness: 0.95, clearcoat: 0 }), 0.6 + u * 3.6, b + 0.25 + v * (h - 0.5), -0.12); } void glass;
+  for (let i = 0; i < total; i++) airBall(K, g, 0.4, (24 + (i % 3) * 24) / 20, -(82 - 15 - Math.floor(i / 3) * 19) / 20, 0.32, i >= total - wet);
+}
+export function pillow(K, g, half) { const { THREE, add, col } = K, o = add(g, new THREE.SphereGeometry(1, 60, 40), col(half ? 0xffc3da : 0xfff2f7, { roughness: 0.62, clearcoat: 0.3 }), 0, 0, 0), p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const f = (v, k) => Math.sign(v) * Math.abs(v) ** k; p.setXYZ(i, f(p.getX(i), 0.52) * 2.2, f(p.getY(i), 0.52) * (half ? 1.0 : 1.5), p.getZ(i) * 0.95); } o.geometry.computeVertexNormals(); for (const x of [-1, 1]) for (const y of [-1, 1]) K.ball(g, 0.16, "pink", x * 1.9, y * (half ? 0.84 : 1.27), 0.1); }
+/** 속이 보이는 눈집: 벽 w겹, 사람 n명 */
+export function igloo(K, g, { w, n, high, hole }) {
+  frame(K, g, 220, 131); const c = K.group(g, 99 / 20, -112 / 20, 0), r = 2.3, dr = 0.48, back = K.add(c, new K.THREE.CircleGeometry(r + 0.05, 60, 0, PI), K.basic({ color: 0xffe7c2 }), 0, 0.02, -0.5, false); void back; K.box(g, 10.7, 0.8, 3, 0xf4faff, 5.5, -6, 0.1, 0.2);
+  const d = dome(K, c, { r, dr, max: w, rows: 6, door: high ? "high" : "low", hole }); d.set(w); d.g.scale.z = 0.5; d.layers.forEach((o, i) => { const q = o.children[0]; q.material = q.material.clone(); q.material.color.set(i % 2 ? 0x9fd2fb : 0xffffff); }); if (!high) { const t = tunnel(K, c, { len: Math.ceil((w * dr + 0.75) / 0.38), r: 0.56 }); t.position.set(r - 0.1, 0, -0.1); }
+  const cl = ["orange", "mint", "yel", "pink", "purple"], s = n > 3 ? 0.46 : 0.57; for (let i = 0; i < n; i++) { const q = snowkid(K, c, s, { c: cl[i % 5], girl: i % 2 === 1, hair: ["choco", 0x2c3570, 0xc9793a][i % 3] }); q.g.position.set((i - (n - 1) / 2) * Math.min(1.12, 4 / n), 0.02, 0.35); }
+}
+export function cocoa(K, g, hot) { const m = mug(K, g, 1, hot ? "pink" : 0x9cc4ee); m.g.children.filter((o) => o.isSprite).forEach((o) => o.removeFromParent()); if (hot) for (const x of [-0.16, 0, 0.16]) K.tube(g, Array.from({ length: 7 }, (_, i) => [x + Math.sin(i * 1.05) * 0.035, 0.74 + i * 0.055, 0]), 0.02, 0xff9a50); else for (const [x, y, s] of [[-0.18, 0.92, 0.1], [0.14, 1.0, 0.08]]) for (const a of [0, 60, 120]) { const q = K.cyl(g, 0.015, 0.015, s * 2, 0x4fa4f0, x, y, 0, 10); q.rotation.z = a * PI / 180; } }
+/** 생활 속의 공기층 */
+export function daily(K, g, k) {
+  const { box, ball, cyl, cone, tube, group, col, glass, THREE, add } = K, bub = (x, y, z = 0, r = 0.28) => airBall(K, g, r, x, y, z);
+  if (k === "fluff") { for (const [x, h, c] of [[-1.7, 0.7, 0xffc3da], [1.9, 2.4, 0xffffff]]) { box(g, 2.5, h, 1.6, c, x, h / 2, 0, h * 0.3); for (let i = 0; i < 3; i++) box(g, 0.08, h * 0.9, 1.64, "pink", x - 0.8 + i * 0.8, h / 2, 0, 0.03); } for (let i = 0; i < 3; i++) bub(-2.5 + i * 0.8, 0.35, 0.78, 0.12); for (const [x, y] of [[1.1, 1.8], [2.6, 1.8], [1.9, 1.2], [1.1, 0.6], [2.6, 0.6]]) bub(x, y, 0.72, 0.28); const a = K.arrow(g, "green", 0.1); a.set(-0.3, 1.3, 0.6, 1.3, 0.6); }
+  if (k === "wind") { clothes(K, g, "wind", false); for (const y of [0.65, 1, 1.35]) { const a = K.arrow(g, 0x3b9bf0, 0.05); a.set(-2.1, y, -1.25, y, 0.3); } }
+  if (k === "ice") { const b = glass(0x9adcff, 0.42), o = add(g, new THREE.CylinderGeometry(1.75, 1.45, 3, 60, 1, true), b, 0, 1.5, 0); o.castShadow = false; o.renderOrder = 6; cyl(g, 1.45, 1.45, 0.1, 0x7cc8f5, 0, 0.05, 0, 60); K.ring(g, 1.75, 0.09, "white", 0, 3, 0, true); for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) > 1 || j === 0) bub(i * 0.58 * (1 + j * 0.05), 0.42 + j * 0.62, 0.85 - Math.abs(i) * 0.12, 0.22); const c = cone(g, 0.6, 1.6, 0xffc37a, 0, 1.55, 0, 40); c.rotation.z = PI; ball(g, 0.68, "pink", 0, 2.55, 0); ball(g, 0.14, "red", 0, 3.25, 0); }
+  if (k === "pane") { box(g, 4.6, 4.7, 0.3, "white", 0, 2.35, 0, 0.18); box(g, 3.9, 4, 0.1, 0x7fb4ff, 0, 2.35, 0.13, 0.04); for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) bub(-1.44 + i * 0.72, 0.92 + j * 0.72, 0.22, 0.3); box(g, 5, 0.22, 0.8, "yel", 0, -0.02, 0.2, 0.08); }
+  if (k === "bird") { const b = ball(g, 1.6, 0xffc988, 0, 1.75, 0); b.scale.set(1.05, 1, 0.95); ball(g, 1.05, "white", 0, 1.35, 0.75).scale.z = 0.8; for (const s of [-1, 1]) { ball(g, 0.13, "black", s * 0.45, 2.35, 1.3); ball(g, 0.16, 0xff9fae, s * 0.85, 2.05, 1.18).scale.z = 0.3; const w = ball(g, 0.75, 0xf2a35c, s * 1.5, 1.6, 0.1); w.scale.set(0.45, 1.1, 0.9); cyl(g, 0.07, 0.07, 0.4, "orange", s * 0.45, 0.12, 0.3, 12); box(g, 0.4, 0.08, 0.5, "orange", s * 0.45, -0.06, 0.45, 0.03); } const k2 = cone(g, 0.18, 0.42, "orange", 0, 2.12, 1.6, 20); k2.rotation.x = PI / 2; for (const [x, y] of [[-1.2, 2.75], [1.2, 2.75], [-1.05, 0.85], [1.05, 0.85], [0, 3.05]]) bub(x, y, 0.85, 0.22); }
+  if (k === "fiber") { for (const [x, y, z, r] of [[-1.55, 1.1, 0, 1.15], [1.35, 0.7, -0.3, 1.3], [-0.55, -1.45, 0.3, 1]]) { const q = group(g, x, y, z); q.rotation.set(0.12, 0.42, 0); const o = add(q, new THREE.CylinderGeometry(r, r, 2.6, 60).rotateX(PI / 2), col(0xffb6d2), 0, 0, -1.3); void o; K.ring(q, r - 0.06, 0.07, "pink", 0, 0, 0.02); for (const [a, b] of [[-0.42, 0.42], [0.42, 0.42], [-0.42, -0.42], [0.42, -0.42]]) { K.disc(q, r * 0.31, 0xd9739c, a * r, b * r, 0.012); airBall(K, q, r * 0.26, a * r, b * r, 0.08); } } } void tube;
+}

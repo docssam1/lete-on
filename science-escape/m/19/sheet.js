@@ -1,6 +1,6 @@
 // 물질 방 9번(산과 탄산 칼슘)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=28";
-import { bitPic, balloonPic, vialPic, rulerPic, towerPic, eggPic, thingPic } from "./draw.js?v=28";
+import * as P from "./calc.js?v=29";
+import { bitPic, balloonPic, vialPic, rulerPic, towerPic, eggPic, thingPic } from "./draw.js?v=29";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, stack, cells, bx, st } = K, B = P.BITS, L = P.LIQ, T = P.THINGS, YES = Object.keys(B).filter((k) => B[k].fizz), NO = Object.keys(B).filter((k) => !B[k].fizz), G4 = ["가", "나", "다", "라"], app = "<small>240 mL와 25 mL는 어림값이에요.</small>", model = "<small>닳는 칸은 이해를 돕는 모형 값이에요.</small>", LK = Object.keys(L);
   const has = (w) => (w.charCodeAt(w.length - 1) - 44032) % 28 > 0, wa = (w) => w + (has(w) ? "과" : "와"), en = (w) => w + (has(w) ? "은" : "는"), v1 = (k) => vialPic(k, { p: L[k].p });

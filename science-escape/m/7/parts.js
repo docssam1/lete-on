@@ -1,5 +1,6 @@
 // 에너지 방 7번(부력)의 입체 부품: 물통 · 매다는 양팔 저울 · 달아 볼 물건 · 쇠배 · 오리. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, BIG, FACE } from "../kit3d.js?v=28";
+import { PI, clamp, BIG, FACE } from "../kit3d.js?v=29";
+import { THINGS } from "./calc.js?v=29";
 /** 속이 보이는 물통. set(물 표면의 높이) */
 export function buildTank(K, p, { x = 0, y = 1.02, z = 0, w = 7.8, h = 4.1, d = 1.9, rim = "mint", level = 3, sand = 0xffd9a8, plants = true, base = "white", front = true } = {}) {
   const { THREE, group, box, add, glass, tex, basic, flat, ball, tube, col } = K, g = group(p, x, y, z), F = 0.3; box(g, w + 0.24, 0.26, d + 0.24, base, 0, 0.13, 0, 0.1); box(g, w + 0.28, 0.08, d + 0.28, rim, 0, 0.27, 0, 0.03); box(g, w - 0.1, 0.12, d - 0.12, sand, 0, F + 0.04, 0, 0.04);
@@ -45,3 +46,25 @@ export function buildCrate(K, p, w, h, d, c, text = "", size = 0.62) { const g =
 /** 노란 오리. 물 표면이 y = 0 */
 export function buildDuck(K, p, s = 1, c = "yel") { const { group, ball, cone } = K, g = group(p, 0, 0, 0, s), b = ball(g, 0.42, c, 0, 0.1, 0); b.scale.set(1.25, 0.8, 0.95); const t = cone(g, 0.16, 0.36, c, -0.5, 0.32, 0, 24); t.rotation.z = 0.8; ball(g, 0.29, c, 0.3, 0.56, 0); const k = ball(g, 0.13, "orange", 0.6, 0.52, 0); k.scale.set(1.1, 0.5, 1); for (const z of [-1, 1]) { ball(g, 0.05, "black", 0.46, 0.64, z * 0.2); const w = ball(g, 0.22, c, -0.08, 0.18, z * 0.36); w.scale.set(1.2, 0.75, 0.4); } return g; }
 void clamp;
+/* ── 학습지 그림(draw.js). 그림 칸 20점 = 1 ── */
+/** 보이지 않는 틀: 그림마다 같은 자리 · 같은 크기로 찍히게 한다 */
+export const frame = (K, g, x0, y0, x1, y1, d = 0.02) => { K.box(g, x1 - x0, y1 - y0, d, "white", (x0 + x1) / 2, (y0 + y1) / 2, 0, 0.001).visible = false; };
+/** 둥근 물컵: 바닥 y = 0, 반지름 r, 높이 h, 물 높이 v */
+export function jar(K, g, r, h, v, { rim = "white", tint = 0x4fb4f5 } = {}) { const { THREE, add, glass, cyl, ring } = K; cyl(g, r + 0.05, r + 0.1, 0.14, rim, 0, -0.07, 0, 60); if (v > 0.01) { const w = cyl(g, r * 0.97, r * 0.97, v, glass(tint, 0.36), 0, v / 2, 0, 60); w.castShadow = false; w.renderOrder = 3; const t = cyl(g, r * 0.97, r * 0.97, 0.03, glass(0xc8efff, 0.85), 0, v, 0, 60); t.castShadow = false; t.renderOrder = 4; } const o = add(g, new THREE.CylinderGeometry(r, r, h, 60, 1, true), glass(0xcfeaff, 0.24), 0, h / 2, 0); o.castShadow = false; o.renderOrder = 5; ring(g, r, 0.045, 0x9ccdf0, 0, h, 0, true); const s = K.box(g, r * 0.12, h * 0.6, 0.02, K.basic({ color: 0xffffff, transparent: true, opacity: 0.75 }), -r * 0.6, h * 0.5, r * 0.8, 0.01); s.castShadow = false; s.renderOrder = 6; }
+export function dunk(K, g, { per, n, c, color, a, b }) {
+  frame(K, g, -4.4, -0.35, 4.4, 7.15); const { group, box, cyl, tube, ring, ball, col } = K, X = (x) => (x - 88) / 20, Y = (y) => (143 - y) / 20, t = group(g, X(52), 0, 0), Yw = Y(78), w = Math.sqrt(per) * 0.32, y0 = Y(78) - n * 0.55 + 3.3; jar(K, t, 2.12, Y(66), Yw, { rim: "mint" });
+  for (let i = 0; i < 6; i++) box(t, w, 0.53, w, i % 2 ? b : a, 0, y0 - i * 0.55 - 0.275, 0, 0.07); cyl(t, 0.035, 0.035, Y(27) - y0, 0x3a56a8, 0, (Y(27) + y0) / 2, 0, 12); ring(t, 0.12, 0.04, "yel", 0, y0 + 0.08, 0);
+  box(t, 3.6, 1.36, 0.7, "pink", 0, Y(15), 0, 0.42); box(t, 3.0, 0.92, 0.1, K.basic({ color: 0xffffff }), 0, Y(15), 0.36, 0.3); tube(g, [[X(93), Y(77), 0.4], [X(104), Y(77), 0.4], [X(115), Y(82), 0.4]], 0.13, "mint"); void ball; void col; void color;
+  if (c !== null) { const q = group(g, X(124), 0, 0); jar(K, q, 0.9, Y(80), c / 240 * 3.1); }
+}
+export function scales(K, g, { l, r, tilt, wet, blank }) {
+  frame(K, g, -5, 0, 5, 6.9); if (wet) buildTank(K, g, { x: 0, y: 0, w: 9.5, h: 6.75, d: 3, rim: "mint", level: 6.35 }); const s = 1.56, y = 5.4;
+  if (blank) { K.cyl(g, 0.07, 0.07, 1.4, 0x3a56a8, 0, y + 0.8, 0, 14); K.ball(g, 0.4, "yel", 0, y, 0); return; }
+  const B = buildBalance(K, g, { x: 0, y, s, A: 1.8, drop: 2.42, rope: 0.92, pan: "white" }); B.set(Math.asin(0.21 * tilt)); [l, r].forEach((v, i) => { if (!v) return; const o = v[1] || {}; buildThing(K, i ? B.right : B.left, v[0], { V: o.V || THINGS[v[0]]?.V, c: o.color || "blue", mark: o.mark || "" }); });
+}
+export function ship(K, g, { V, T, load, goal, sink, marks, k, calm, colors }) {
+  const H = 2.9 * k, L = 6.9 * k, WL = 3.4, dr = T === null ? 0 : H * Math.min(1, T / V), yb = calm ? (sink ? 0.6 : WL - dr) : 0; if (calm) frame(K, g, -5, 0, 5, 7);
+  const s = K.group(g, 0, yb, 0), h = buildHull(K, s, { L, B: 2.3 * k, H, ppu: 150 }); h.paint({ step: marks ? 100 : 0, V, goal: goal === null || goal === undefined ? null : goal, split: marks || (goal ?? null) !== null ? 0 : 0.45 }); const c = K.group(s, -L / 2 + 1.0 * k, H * 0.86, 0); K.box(c, 1.15 * k, 1.35 * k, 1 * k, "white", 0, 0.6 * k, 0, 0.12); K.box(c, 1.3 * k, 0.16 * k, 1.15 * k, "orange", 0, 1.32 * k, 0, 0.06); K.cyl(c, 0.27 * k, 0.27 * k, 0.1, "sky", 0, 0.75 * k, 0.5 * k, 30).rotation.x = PI / 2; K.ring(c, 0.27 * k, 0.05 * k, "yel", 0, 0.75 * k, 0.55 * k);
+  load.forEach((v, i) => { const q = buildCrate(K, s, 0.95, 0.65 + v / 300 * 0.85, 0.9, colors[i], String(v), 0.78); q.position.set(-L / 2 + 2.35 * k + i * 1.02, H * 1.0, 0.15 * k); });
+  if (calm) { const w = K.box(g, 9.8, WL - 0.1, 3.2, K.glass(0x5fc0fa, 0.36), 0, (WL + 0.1) / 2, 0, 0.05); w.castShadow = false; w.renderOrder = 3; const t = K.box(g, 9.8, 0.05, 3.2, K.glass(0xd4f3ff, 0.6), 0, WL, 0, 0.02); t.castShadow = false; t.renderOrder = 4; }
+}

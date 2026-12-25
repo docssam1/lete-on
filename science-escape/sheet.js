@@ -1,23 +1,24 @@
 // 과학 탐구지: 미션마다 게임 셋 + 사건 보고서(네 쪽). 어느 미션 · 모드인지는 주소의 case. 종이 틀은 ../number-escape/paper.js · sheet.css. 주소(t·lv·n·seed)가 같으면 같은 탐구지가 나온다. 대회 문항은 옮기지 않고, 같은 개념을 묻는 문제를 새로 썼다.
-import { gamesOf, gameById, missionOf, ROOMS, opened, roomOf, noOf } from "./units.js?v=28";
-import { CASES, casesOf, setCase, caseNow } from "./cases.js?v=28";
-import * as O from "./optics.js?v=28";
+import { gamesOf, gameById, missionOf, ROOMS, opened, roomOf, noOf } from "./units.js?v=29";
+import { CASES, casesOf, setCase, caseNow } from "./cases.js?v=29";
+import * as O from "./optics.js?v=29";
 import { page, card, bx, lines, key, chunk } from "../number-escape/paper.js?v=6";
-import { gravitySheets } from "./sheet-gravity.js?v=28";
-import { fallSheets } from "./sheet-fall.js?v=28";
-import { heatSheets } from "./sheet-heat.js?v=28";
-import { sightSheets } from "./sheet-sight.js?v=28";
-import { DATA, has, part } from "./m/index.js?v=28";
-import { STUDY, studyPages } from "./m/study.js?v=28";
-import { sheetKit } from "./m/sheetkit.js?v=28";
-import { raySvg, boardSvg, tankSvg, thermo } from "./draw.js?v=28";
+import { gravitySheets } from "./sheet-gravity.js?v=29";
+import { fallSheets } from "./sheet-fall.js?v=29";
+import { heatSheets } from "./sheet-heat.js?v=29";
+import { sightSheets } from "./sheet-sight.js?v=29";
+import { DATA, has, part } from "./m/index.js?v=29";
+import { STUDY, studyPages } from "./m/study.js?v=29";
+import { sheetKit } from "./m/sheetkit.js?v=29";
+import "./m/snap3d.js?v=29";
+import { raySvg, boardSvg, tankSvg, thermo } from "./draw.js?v=29";
 const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), LV = O.LEVELS, COUNTS = { bounce: [4, 8, 12], shape: [4, 10, 16], focus: [6, 14, 22], bend: [4, 8, 12], lens: [4, 10, 16], burn: [6, 14, 22], weigh: [4, 10, 16], mass: [4, 10, 16], swing: [4, 10, 16], lift: [4, 10, 16], float: [4, 10, 16], orbit: [4, 10, 16], boil: [4, 10, 16], egg: [4, 10, 16], slice: [4, 10, 16], block: [4, 10, 16], snap: [4, 10, 16], far: [4, 10, 16], ...Object.fromEntries(DATA.flatMap((d) => d.games.map((g) => [g.id, [4, 10, 16]]))), report: [1], study: [1] }, tools = () => O.SETS[caseNow().set], isGrav = () => Boolean(GV()), isLens = () => caseNow().set === "lens", kinds = () => (isLens() ? ["l-convex", "l-flat", "l-concave"] : ["concave", "flat", "convex"]);
 const t0 = COUNTS[q.get("t")] ? q.get("t") : "report", num = (k, ok, d) => (q.has(k) && ok.includes(Number(q.get(k))) ? Number(q.get(k)) : d);
 const st = { t: t0, lv: num("lv", [0, 1, 2], 0), n: num("n", COUNTS[t0], COUNTS[t0][0]), seed: Number(q.get("seed")) || (Math.random() * 1e6) | 0, key: q.get("key") !== "0" };
 setCase(q.get("case") || "book"); const isGame = () => st.t !== "report" && st.t !== "study"; if (isGame() && missionOf(st.t) !== caseNow().m) setCase(casesOf(missionOf(st.t))[0].id); st.case = caseNow().id;
 const radio = (name, list, cur, cls = "") => `<div class="pick ${cls}">${list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${String(v) === String(cur) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
 const opts = () => { $("#opts").innerHTML = `<fieldset><legend>미션</legend>${radio("room", ROOMS.map((r) => [r.id, r.name]), roomOf(caseNow().m).id, "is-3")}${radio("m", opened(roomOf(caseNow().m).id).map((m) => [m, noOf(m)]), caseNow().m, "is-no")}<p class="now-m">${casesOf(caseNow().m)[1].title}</p></fieldset><fieldset><legend>탐구지</legend>${radio("t", [["report", "사건 보고서"]], st.t, "is-1")}</fieldset><fieldset><legend>학습지</legend>${radio("t", [["study", "개념 학습지"], ...gamesOf(caseNow().m).map((g) => [g.id, g.name])], st.t, "is-2")}</fieldset>${st.t === "report" ? `<fieldset><legend>사건</legend>${radio("case", casesOf(caseNow().m).map((c) => [c.id, c.mode]), st.case, "is-2")}</fieldset>` : ""}<fieldset><legend>난이도</legend>${radio("lv", LV.map((t, i) => [i, t]), st.lv, "is-3 is-lv")}</fieldset>${!isGame() ? "" : `<fieldset><legend>문항 수</legend>${radio("n", COUNTS[st.t].map((n) => [n, `${n}문항`]), st.n, "is-3")}</fieldset>`}<fieldset><legend>정답지</legend>${radio("key", [[1, "함께 인쇄"], [0, "빼기"]], st.key ? 1 : 0, "is-2")}</fieldset>${st.t === "report" ? "" : '<button type="button" class="btn" id="again">새 문제로 바꾸기</button>'}`; if ($("#again")) $("#again").onclick = () => { st.seed = (Math.random() * 1e6) | 0; draw(); }; };
-const A = "./assets/", APP = "신나는 과학 방탈출", ROOM = () => `${roomOf(caseNow().m).name} 방`, HAPPY = `${A}ch-key-happy.webp`, img = (n, cls = "", alt = "") => `<img class="${cls}" src="${A}${n}.webp?v=28" alt="${alt}">`;
+const A = "./assets/", APP = "신나는 과학 방탈출", ROOM = () => `${roomOf(caseNow().m).name} 방`, HAPPY = `${A}ch-key-happy.webp`, img = (n, cls = "", alt = "") => `<img class="${cls}" src="${A}${n}.webp?v=29" alt="${alt}">`;
 const opt = (a, cls = "") => `<div class="opt3 ${cls}">${a.map((x) => `<span>${x}</span>`).join("")}</div>`, names = () => opt(kinds().map((k) => tools().names[k]));
 
 const H = { st, bx, key, lines, opt, img, shuffle: O.shuffle }, PAPERS = { gravity: gravitySheets(H), fall: fallSheets(H), heat: heatSheets(H), sight: sightSheets(H) }, load = async () => { const { m, set } = caseNow(); if (!has(m) || PAPERS[set]) return; PAPERS[set] = (await part(m, "sheet")).sheets(sheetKit(H)); Object.assign(EV, PAPERS[set].EV); }, GV = () => PAPERS[caseNow().set];
@@ -117,15 +118,40 @@ function report() {
   return "사건 보고서";
 }
 function study() {
-  const c = caseNow(), d = STUDY[c.m], k = { app: APP, room: ROOM(), badge: LV[st.lv], title: roomOf(c.m).missions[noOf(c.m) - 1], sub: "개념 정리와 확인 문제", pic: `${A}wide-${gamesOf(c.m)[0].id}.webp?v=28`, ch: `${A}ch-key.webp`, happy: HAPPY, foot: `개념 학습지 ${LV[st.lv]}` };
-  $("#paper").innerHTML = studyPages({ d, games: gamesOf(c.m), img, lines, page, k, lv: st.lv, key: st.key, rng: O.rng(st.seed), shuffle: O.shuffle, m: c.m, cases: casesOf(c.m) }); return "개념 학습지";
+  const c = caseNow(), d = STUDY[c.m], k = { app: APP, room: ROOM(), badge: LV[st.lv], title: roomOf(c.m).missions[noOf(c.m) - 1], sub: "개념 정리와 확인 문제", pic: `${A}wide-${gamesOf(c.m)[0].id}.webp?v=29`, ch: `${A}ch-key.webp`, happy: HAPPY, foot: `개념 학습지 ${LV[st.lv]}` };
+  const G = gamesOf(c.m), gen = { bounce, shape, focus, bend, lens: shape, burn: focus, ...GV()?.gens }, keep = [st.n, st.t], pics = G.map((g, i) => { st.n = 10; st.t = g.id; const lv0 = st.lv; let x; const fig = (j) => /<svg|<img/.test(x.items[j][1]); for (let l = lv0; ; l--) { st.lv = l; x = gen[g.id](O.rng(st.seed + 31 * (i + 1))); if (!l || x.items.filter((_, j) => fig(j)).length > 1) break; } st.lv = lv0; const   // 그림 문제가 모자라면 한 단계 아래에서 가져온다
+      id = [...x.items.keys()], two = [...id.filter(fig), ...id.filter((j) => !fig(j))].slice(0, 2).sort((p, q) => p - q);   // 그림이 있는 문제를 먼저 고른다
+    return { cls: `${{ lens: "shape", burn: "focus" }[g.id] || g.id}${has(c.m) ? " is-mi" : ""}`, w: 6 / x.per, items: two.map((j) => x.items[j]), keys: two.map((j) => x.keys[j]), keyCls: x.keyCls }; }); [st.n, st.t] = keep;
+  $("#paper").innerHTML = studyPages({ d, games: G, img, lines, page, card, pics, k, lv: st.lv, key: st.key, rng: O.rng(st.seed), shuffle: O.shuffle, m: c.m, cases: casesOf(c.m) }); return "개념 학습지";
 }
 function draw() {
   let name; if (st.t === "report") name = report(); else if (st.t === "study") name = study(); else {
-    const g = gameById(st.t), d = { bounce, shape, focus, bend, lens: shape, burn: focus, ...GV()?.gens }[st.t](O.rng(st.seed)), k = { app: APP, room: ROOM(), badge: LV[st.lv], title: g.name, sub: d.sub, pic: `${A}wide-${st.t}.webp?v=28`, ch: `${A}ch-key.webp`, happy: HAPPY, foot: `${LV[st.lv]} ${st.n}문항` }, parts = [d.items.slice(0, d.per0), ...chunk(d.items.slice(d.per0), d.per)], keys = st.key ? chunk(d.keys, d.perKey) : [], total = parts.length + keys.length; let no = 0; name = g.name;
+    const g = gameById(st.t), d = { bounce, shape, focus, bend, lens: shape, burn: focus, ...GV()?.gens }[st.t](O.rng(st.seed)), k = { app: APP, room: ROOM(), badge: LV[st.lv], title: g.name, sub: d.sub, pic: `${A}wide-${st.t}.webp?v=29`, ch: `${A}ch-key.webp`, happy: HAPPY, foot: `${LV[st.lv]} ${st.n}문항` }, parts = [d.items.slice(0, d.per0), ...chunk(d.items.slice(d.per0), d.per)], keys = st.key ? chunk(d.keys, d.perKey) : [], total = parts.length + keys.length; let no = 0; name = g.name;
     $("#paper").innerHTML = parts.map((p, i) => page(k, { first: !i, body: `${i ? "" : d.how}<ol class="qs is-${{ lens: "shape", burn: "focus" }[st.t] || st.t}${has(caseNow().m) ? " is-mi" : ""}" style="grid-template-rows:repeat(${(i ? d.per : d.per0) / 2},minmax(0,1fr))">${p.map(([a, b]) => card(++no, a, b)).join("")}</ol>`, no: i + 1, total, seal: i === parts.length - 1 && i > 0 })).join("") + keys.map((p, i) => page(k, { title: `정답 ${g.name}`, body: `<ol class="ans ${d.keyCls}">${p.map((x, j) => `<li><b>${i * d.perKey + j + 1}</b>${x}</li>`).join("")}</ol>`, no: parts.length + i + 1, total })).join(""); }
-  document.title = `신나는 과학 방탈출 ${name} ${LV[st.lv]}`; fit(); try { history.replaceState(null, "", `?${new URLSearchParams({ case: st.case, t: st.t, lv: st.lv, n: st.n, seed: st.seed, key: st.key ? 1 : 0 })}`); } catch { /* 주소를 못 바꾸는 화면 */ }
+  document.title = `신나는 과학 방탈출 ${name} ${LV[st.lv]}`; grow(); fit(); try { history.replaceState(null, "", `?${new URLSearchParams({ case: st.case, t: st.t, lv: st.lv, n: st.n, seed: st.seed, key: st.key ? 1 : 0 })}`); } catch { /* 주소를 못 바꾸는 화면 */ }
 }
+/** 그림 키우기(원장 2026-12-25 「조잡해」 — 큰 칸에 작은 그림이 떠 있었다): 문제 칸에 남는 자리가 있으면 그 칸의 그림(.mi)을 칸이 넘치지 않는 데까지 같은 배율로 키운다. 글자와 답 칸은 그대로 */
+function grow() {
+  const root = document.documentElement; root.style.setProperty("--fit", 1);
+  // 수와 단위는 줄이 바뀌어도 떨어지지 않게 붙인다(「84 g」)
+  { const w = document.createTreeWalker($("#paper"), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode, v = t.data.replace(/(\d) (mL|L|mm³|mg|kg|g|km|cm|mm|m|N|µm|μm|도|개|분|칸|번|배|초|시간)(?![a-z])/g, "$1\u00a0$2"); if (v !== t.data) t.data = v; } }
+  for (const b of document.querySelectorAll(".qs .q-body")) {
+    const pics = [...b.querySelectorAll("svg.mi")].map((el) => [el, el.getBoundingClientRect().height]).filter((x) => x[1] > 8); if (!pics.length) continue; const ratio = (el) => { const v = el.viewBox.baseVal; return v.width / v.height; };
+    const pairs = [...b.querySelectorAll(".mi-pair")].map((el) => [el, parseFloat(getComputedStyle(el).gridTemplateColumns)]).filter((x) => x[1] > 0), kids = [...b.children], gap = parseFloat(getComputedStyle(b).rowGap) || 0, pad = parseFloat(getComputedStyle(b).paddingTop) * 2;
+    const side = pairs.map(([el]) => [el.lastElementChild, el.lastElementChild.scrollHeight]); const set = (f) => { for (const [el, h] of pics) el.style.height = `${(h * f).toFixed(1)}px`; for (const [el, w] of pairs) el.style.gridTemplateColumns = `${(w * f).toFixed(1)}px minmax(0, 1fr)`; };
+    const ok = () => { const r = b.getBoundingClientRect(); if (side.some(([e, h]) => e.scrollHeight > h + 3)) return false; let sum = pad + gap * (kids.length - 1); for (const k of kids) sum += k.getBoundingClientRect().height; if (sum > r.height * 0.93 || b.scrollWidth > b.clientWidth + 1) return false; for (const [el, h] of pics) { const z = el.getBoundingClientRect(); if (z.height > h * 1.02 && z.width < z.height * ratio(el) * 0.98) return false; } for (const e of b.querySelectorAll("*")) { const z = e.getBoundingClientRect(); if (z.width && (z.right > r.right - 7 || z.left < r.left + 3 || z.bottom > r.bottom - 5)) return false; if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).display !== "inline") return false; } return true; };
+    let lo = 1, hi = 1.9; if (!ok()) { set(0.7); if (!ok()) { set(1); continue; } lo = 0.7; hi = 1; }   // 넘치면 그림을 줄여서 맞춘다
+     for (let i = 0; i < 6; i++) { const f = (lo + hi) / 2; set(f); if (ok()) lo = f; else hi = f; } set(lo);
+  }
+  // 그림을 줄여도 넘치는 칸은 칸 안을 통째로 조금 줄인다
+  for (const b of document.querySelectorAll(".qs .q-body")) { const q = b.closest(".q"), over = () => { const y = q.getBoundingClientRect().bottom - 5; return [...b.querySelectorAll("*")].some((e) => { const z = e.getBoundingClientRect(); return z.height && z.bottom > y; }); }; for (const z of [0.95, 0.9, 0.85, 0.8]) { if (!over()) break; b.style.zoom = z; } }
+  // 글이 칸의 오른쪽 끝에 붙으면 그 줄만 조금 줄인다
+  for (const b of document.querySelectorAll(".qs .q-body")) { const r = b.closest(".q").getBoundingClientRect().right - 7; for (const k of b.children) { let m = 0; for (const e of [k, ...k.querySelectorAll("*")]) { const z = e.getBoundingClientRect(); if (z.width) m = Math.max(m, z.right); } if (m > r) { const l = k.getBoundingClientRect().left; k.style.zoom = Math.max(0.85, (r - l) / (m - l)).toFixed(3); } } }
+}
+/** 입체 그림을 찍는 동안 안내를 먼저 보여 주고 그린다 */
+// 글꼴이 늦게 오면 자리가 어긋나므로 종이 글꼴을 먼저 받는다(3초까지만 기다린다)
+const FONTS = Promise.race([Promise.all(['400 20px "Gothic A1 Book"', '700 20px "Gothic A1 Book"', '20px "Tmon Monsori Book"', '20px "Nanum Gothic Num"'].map((f) => document.fonts.load(f, "가1"))).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
+let turn = 0; const make = () => { const k = ++turn; $("#paper").classList.add("is-making"); FONTS.then(() => requestAnimationFrame(() => setTimeout(() => { if (k !== turn) return; draw(); $("#paper").classList.remove("is-making"); }, 30))); };
 const fit = () => document.documentElement.style.setProperty("--fit", Math.min(1, $("#paper").clientWidth / 796).toFixed(3));
-$("#opts").onchange = async (e) => { let { name, value } = e.target; if (name === "room") { const l = opened(value); value = l[noOf(caseNow().m) - 1] || l[0]; name = "m"; } if (name === "m") { const k = caseNow().kind; st.case = setCase(casesOf(Number(value)).find((c) => c.kind === k).id).id; if (isGame() && missionOf(st.t) !== Number(value)) { st.t = "report"; st.n = 1; } opts(); } else if (name === "t") { st.t = value; st.n = COUNTS[value][0]; opts(); } else st[name] = name === "key" ? value === "1" : name === "case" ? setCase(value).id : Number(value); await load(); draw(); };
-$("#print").onclick = () => print(); addEventListener("resize", fit); opts(); load().then(draw);
+$("#opts").onchange = async (e) => { let { name, value } = e.target; if (name === "room") { const l = opened(value); value = l[noOf(caseNow().m) - 1] || l[0]; name = "m"; } if (name === "m") { const k = caseNow().kind; st.case = setCase(casesOf(Number(value)).find((c) => c.kind === k).id).id; if (isGame() && missionOf(st.t) !== Number(value)) { st.t = "report"; st.n = 1; } opts(); } else if (name === "t") { st.t = value; st.n = COUNTS[value][0]; opts(); } else st[name] = name === "key" ? value === "1" : name === "case" ? setCase(value).id : Number(value); await load(); make(); };
+$("#print").onclick = () => print(); addEventListener("resize", fit); opts(); load().then(make);

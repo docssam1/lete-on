@@ -1,9 +1,12 @@
 // 3번 미션(중력)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as G from "./gravity.js?v=28";
-import { placePic, tiltPic, springPic, swingPic } from "./draw-gravity.js?v=28";
+import * as G from "./gravity.js?v=29";
+import * as D from "./draw-gravity.js?v=29";
+import { spring3, tilt3, swing3, big } from "./sheet-pics3d.js?v=29";
+/* 학습지에서는 입체 그림, 입체 방이 닫혀 있으면(검사) 평면 그림 */
+const FREE = "width:auto;height:36mm", placePic = D.placePic, springPic = (o) => spring3({ max: G.MAX, ...o }) || D.springPic(o), tiltPic = (s, o) => tilt3(s, o) || D.tiltPic(s, o), swingPic = (o) => swing3(D.swingPic(o));
 const P = G.PLACES, W = G.weigh;
 export function gravitySheets({ st, bx, key, lines, opt, img, shuffle }) {
-  const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row">${a}<div>${b}</div></div>`, places = (list) => `<div class="gv-places">${list.map(([p, t]) => `<figure>${placePic(p)}<figcaption>${t}</figcaption></figure>`).join("")}</div>`;
+  const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row mi-pair">${big(a)}<div>${b.replace(/<p>/g, '<p class="nw">')}</div></div>`, places = (list) => `<div class="gv-places">${list.map(([p, t]) => `<figure>${placePic(p)}<figcaption>${t}</figcaption></figure>`).join("")}</div>`;
   const fill = (n, make) => { const out = [], used = new Set(); for (let i = 0; out.length < n && i < 4000; i++) { const v = make(out.length); if (!v || used.has(v[0])) continue; used.add(v[0]); out.push(v.slice(1)); } return out; };
   const pack = (o, list) => ({ ...o, cols: 2, items: list.map((x) => [x[0], x[1]]), keys: list.map((x) => x[2]) });
   function weigh(r) {
@@ -17,7 +20,7 @@ export function gravitySheets({ st, bx, key, lines, opt, img, shuffle }) {
   function mass(r) {
     const three = opt(["줄어요", "그대로예요", "늘어요"]), stories = shuffle(r, G.STORIES), bags = [["책가방", 3], ["수박", 6], ["강아지", 6], ["자전거", 12], ["아기", 9], ["의자", 3], ["쌀 한 포대", 18], ["큰 돌", 24], ["상자", 15], ["화분", 9]];
     const list = fill(st.n, (i) => {
-      if (st.lv === 0 && i % 2 === 0 || st.lv === 1 && i % 3 === 1) { const l = int(r, 1, 4), q = i % 4 === 0 ? l : int(r, 1, 4), s = G.tiltOf(l, q), to = pick(r, ["moon", "jupiter"]); return [`t${l}${q}${to}`, `지구에서 잰 저울을 ${P[to].name}에 가져가요. 어떻게 될까요?`, `${tiltPic(s, { l, r: q, w: 190, h: 112, kg: true })}${opt(["왼쪽이 내려가요", "수평이에요", "오른쪽이 내려가요"], "is-long")}`, `${G.TILTS[s]}. 양쪽이 똑같이 ${to === "moon" ? "가벼워져요" : "무거워져요"}.`]; }
+      if (st.lv === 0 && i % 2 === 0 || st.lv === 1 && i % 3 === 1) { const l = int(r, 1, 4), q = i % 4 === 0 ? l : int(r, 1, 4), s = G.tiltOf(l, q), to = pick(r, ["moon", "jupiter"]); return [`t${l}${q}${to}`, `지구에서 잰 저울을 ${P[to].name}에 가져가요. 어떻게 될까요?`, `${big(tiltPic(s, { l, r: q, w: 190, h: 112, kg: true }), FREE)}${opt(["왼쪽이 내려가요", "수평이에요", "오른쪽이 내려가요"], "is-long")}`, `${G.TILTS[s]}. 양쪽이 똑같이 ${to === "moon" ? "가벼워져요" : "무거워져요"}.`]; }
       if (st.lv === 0) { const to = pick(r, ["moon", "jupiter", "station"]), n = int(r, 1, 2), a = to === "jupiter" ? "늘어요" : "줄어요"; return [`s${to}${n}`, `지구에서 잰 추를 ${P[to].name}에 가져가요. 무게는 어떻게 될까요?`, pair(springPic({ value: W("earth", n), n }), `<div class="gv-one">${placePic(to)}</div>${three}`), `${a}. ${W("earth", n)} N에서 ${W(to, n)} N이 돼요.`]; }
       if (st.lv === 1) { const [t, kg] = pick(r, bags); return [t, `${t}의 무게와 질량을 써요`, `<table class="gv-t"><tr><th></th><th>지구</th><th>달</th></tr><tr><th>무게</th><td>${kg * 10} N</td><td>${bx("")} N</td></tr><tr><th>질량</th><td>${kg} kg</td><td>${bx("")} kg</td></tr></table>`, `무게 ${kg * 10} ÷ 6 = ${kg * 10 / 6} N, 질량 ${kg} kg`]; }
       const j = stories[i % stories.length]; return [j.t + (i >= stories.length ? i : ""), "지구에서와 견주면 어떨까요? 이유도 써요", `<p class="job">${j.t}</p>${three}${lines(2)}`, `${G.CHANGES[j.a]}. ${j.why}`];
@@ -26,7 +29,7 @@ export function gravitySheets({ st, bx, key, lines, opt, img, shuffle }) {
   }
   function swing(r) {
     const list = fill(st.n, (i) => {
-      if (st.lv === 0) { const e = int(r, 2, 12); return [`${e}`, "같은 힘으로 달에서 쳐요. 떨어질 자리에 깃발을 그려요", `${swingPic({ shots: [[e, "is-earth", `지구 ${e} m`]], w: 240, h: 104, top: 34 })}<div class="ln">${e} × 6 = ${bx("")} m</div>`, `${e} × 6 = ${e * 6} m`]; }
+      if (st.lv === 0) { const e = int(r, 2, 12); return [`${e}`, "같은 힘으로 달에서 쳐요. 떨어질 자리에 깃발을 그려요", `${big(swingPic({ shots: [[e, "is-earth", `지구 ${e} m`]], w: 240, h: 104, top: 34 }))}<div class="ln">${e} × 6 = ${bx("")} m</div>`, `${e} × 6 = ${e * 6} m`]; }
       if (st.lv === 1) { const e = int(r, 2, 12); return i % 2 ? [`f${e}`, "달에서 깃발까지 가려면 지구에서 몇 m 가는 힘으로 쳐야 할까요?", `${swingPic({ flag: e * 6, w: 240, h: 92, top: 34 })}<div class="ln">${bx("")} ÷ 6 = ${bx("")} m</div>`, `${e * 6} ÷ 6 = ${e} m`] : [`m${e}`, "달에서 친 공이에요. 같은 힘으로 지구에서 치면 몇 m 갈까요?", `${swingPic({ shots: [[e * 6, "", `달 ${e * 6} m`]], w: 240, h: 104, top: 30 })}<div class="ln">${e * 6} ÷ 6 = ${bx("")} m</div>`, `${e * 6} ÷ 6 = ${e} m`]; }
       const e = int(r, 4, 12), one = e * 6; if (i % 2) { const far = int(r, 2, 6) * one + int(r, 5, one - 5), n = Math.ceil(far / one); return [`g${e}${far}`, `${far} m 떨어진 구덩이를 넘기려면 적어도 몇 번 이어 쳐야 할까요?`, `<p class="job">지구에서 ${e} m 가는 힘으로 달에서 쳐요</p><div class="ln">한 번에 ${bx("")} m</div><div class="ln">적어도 ${bx()} 번</div>`, `한 번에 ${one} m, ${one} × ${n - 1} = ${one * (n - 1)}, ${one} × ${n} = ${one * n}이므로 ${n}번`]; } const n = int(r, 2, 6); return [`h${e}${n}`, `달에서 ${n}번 이어 치면 모두 몇 m 갈까요?`, `${swingPic({ shots: [[e, "is-earth", `지구 ${e} m`]], w: 240, h: 92, top: 34 })}<div class="ln">${e} × 6 × ${n} = ${bx("")} m</div>`, `${e} × 6 = ${one}, ${one} × ${n} = ${one * n} m`];
     });

@@ -1,6 +1,6 @@
 // 산을 넘는 바람 미션이 함께 쓰는 입체 부품: 산을 넘는 바람 모형 · 바람 자루 · 감시탑 · 깃발 · 바람개비.
-import { PI, clamp, mix, ease } from "../kit3d.js?v=28";
-import { topT, cap } from "./calc.js?v=28";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=29";
+import { topT, cap } from "./calc.js?v=29";
 export const prof = (s) => (0.5 + 0.5 * Math.cos(PI * Math.min(1, Math.abs(s)))) ** 1.1, back = (f) => Math.acos(clamp(2 * clamp(f) ** (1 / 1.1) - 1, -1, 1)) / PI;
 const STOPS = [[-12, 0x5a5cf0], [0, 0x3f8cff], [12, 0x2bb8e8], [20, 0x2fc9a4], [26, 0xffc02e], [32, 0xff8a1f], [42, 0xf0304a]];
 /** 온도 → 빛깔(차가우면 파랑, 뜨거우면 주황) */

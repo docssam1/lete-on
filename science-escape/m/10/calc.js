@@ -1,6 +1,6 @@
 // 에너지 방 10번(공기층과 열)의 셈. 그림 없이 셈만 한다.
 // 10분에 식는 온도 = 24 ÷ (공기층 수 + 1), 눈집 안쪽 온도 = 바깥 온도 + 5 × 벽 겹 수 × 사람 수는 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=28";
+import { shuffle } from "../../optics.js?v=29";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const tidy = (x) => Math.round(x * 10) / 10, LET = ["가", "나", "다", "라"];
 

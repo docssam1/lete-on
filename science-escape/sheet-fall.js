@@ -1,12 +1,15 @@
 // 4번 미션(무중력 상태)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as F from "./fall.js?v=28";
-import { springPic } from "./draw-gravity.js?v=28";
-import { movePic, boxPic, orbitPic } from "./draw-fall.js?v=28";
+import * as F from "./fall.js?v=29";
+import * as D0 from "./draw-gravity.js?v=29";
+import * as D from "./draw-fall.js?v=29";
+import { MAX } from "./gravity.js?v=29";
+import { spring3, move3, box3, orbit3, leak3, big } from "./sheet-pics3d.js?v=29";
+const FREE = "width:auto;height:30mm", springPic = (o) => spring3({ max: MAX, ...o }) || D0.springPic(o), movePic = (id) => move3(id) || D.movePic(id), boxPic = (k, o) => box3(k, o) || D.boxPic(k, o), orbitPic = (o) => orbit3(D.orbitPic(o));
 const M = F.MOVES, W = F.reads;
 /** 옆에 구멍이 난 종이컵에서 물이 새는 그림 */
-const cupPic = () => '<svg class="fl" viewBox="0 0 150 120" aria-hidden="true"><path class="fl-cup" d="M34 14L44 106H92L102 14z"/><path class="fl-water" d="M37.4 44L44 104H92L98.6 44z"/><circle class="fl-eye" cx="94" cy="80" r="3.6"/><path class="fl-jet" d="M95 80q26 2 34 34"/></svg>';
+const cupPic = () => leak3() || '<svg class="fl" viewBox="0 0 150 120" aria-hidden="true"><path class="fl-cup" d="M34 14L44 106H92L102 14z"/><path class="fl-water" d="M37.4 44L44 104H92L98.6 44z"/><circle class="fl-eye" cx="94" cy="80" r="3.6"/><path class="fl-jet" d="M95 80q26 2 34 34"/></svg>';
 export function fallSheets({ st, bx, key, lines, opt, img, shuffle }) {
-  const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row">${a}<div>${b}</div></div>`;
+  const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ans = (label, unit) => `<div class="ln">${label} ${bx("")} ${unit}</div>`, pair = (a, b) => `<div class="gv-row mi-pair">${big(a)}<div>${b}</div></div>`;
   const fill = (n, make) => { const out = [], used = new Set(); for (let i = 0; out.length < n && i < 4000; i++) { const v = make(out.length); if (!v || used.has(v[0])) continue; used.add(v[0]); out.push(v.slice(1)); } return out; }, pack = (o, list) => ({ ...o, cols: 2, items: list.map((x) => [x[0], x[1]]), keys: list.map((x) => x[2]) });
   function lift(r) {
     const list = fill(st.n, (i) => {
@@ -19,8 +22,8 @@ export function fallSheets({ st, bx, key, lines, opt, img, shuffle }) {
   function float(r) {
     const looks = ["바닥에 놓여 있어요", "둥둥 떠 보여요", "천장에 붙어요"], when = [["still", "상자가 줄에 가만히 매달려 있어요"], ["drop", "줄을 놓아 상자가 떨어지고 있어요"], ["stop", "떨어지던 상자가 멈췄어요"], ["toss", "위로 던진 상자가 손을 떠났어요"], ["orbit", "상자가 우주정거장 안에 있어요"], ["side", "상자가 옆으로 천천히 가고 있어요"], ["slow", "상자가 똑같은 빠르기로 내려가요"], ["water", "상자가 책상 위에 놓여 있어요"]], look = { still: "press", drop: "float", stop: "press", toss: "float", orbit: "float", side: "press", slow: "press", water: "press" }, stories = shuffle(r, F.STORIES), ww = shuffle(r, when);
     const list = fill(st.n, (i) => {
-      if (st.lv === 0) { if (i % 2) { const [k, t] = ww[(i >> 1) % 8]; return [`c${k}`, `${t}. 안에 든 물건은 어떻게 보일까요?`, `${boxPic("", { blank: true, w: 190, h: 92 })}${opt(looks, "is-long")}`, `${looks[look[k] === "float" ? 1 : 0]}. ${look[k] === "float" ? "상자와 물건이 함께 떨어지고 있어요." : "바닥이 물건을 받치고 있어요."}`]; } const a = ["press", "float", "squash"][(i >> 1) % 3], w = pick(r, [190, 176, 184]), h = pick(r, [92, 96, 88]); return [`g${a}${w}${h}`, "상자 속 모습을 보고 상자가 어떻게 움직이는지 골라요", `${boxPic(a, { w, h })}${opt(["가만히 있어요", "떨어져요", "홱 올라가요"], "is-long")}`, a === "press" ? "가만히 있어요" : a === "float" ? "떨어져요. 모두 함께 떨어져서 둥둥 떠 보여요." : "홱 올라가요. 젤리가 납작하게 눌렸어요."]; }
-      if (st.lv === 1) { const [k, t] = ww[i % 8], j = stories[(i >> 1) % 8]; if (i % 2) return [`s${j.t}`, "가만히 있을 때와 견주면 저울의 눈금은?", `<p class="job">${j.t}</p>${opt(F.feelsOf(j.a).map((x) => F.FEEL[x]))}${lines(2)}`, `${F.FEEL[j.a]}. ${j.why}`]; return [`d${k}`, `${t}. 물컵과 공을 그려요`, `<div class="fl-draw">${boxPic("", { blank: true, w: 200, h: 120 })}</div>`, look[k] === "float" ? "물은 동그란 방울이 되어 떠 있고, 공도 바닥에서 떨어져 있어요." : "물은 컵 속에 있고 공은 바닥에 놓여 있어요."]; }
+      if (st.lv === 0) { if (i % 2) { const [k, t] = ww[(i >> 1) % 8]; return [`c${k}`, `${t}. 안에 든 물건은 어떻게 보일까요?`, `${big(boxPic("", { blank: true, w: 190, h: 92 }), FREE)}${opt(looks, "is-long")}`, `${looks[look[k] === "float" ? 1 : 0]}. ${look[k] === "float" ? "상자와 물건이 함께 떨어지고 있어요." : "바닥이 물건을 받치고 있어요."}`]; } const a = ["press", "float", "squash"][(i >> 1) % 3], w = pick(r, [190, 176, 184]), h = pick(r, [92, 96, 88]); return [`g${a}${w}${h}`, "상자 속 모습을 보고 상자가 어떻게 움직이는지 골라요", `${big(boxPic(a, { w, h }), FREE)}${opt(["가만히 있어요", "떨어져요", "홱 올라가요"], "is-long")}`, a === "press" ? "가만히 있어요" : a === "float" ? "떨어져요. 모두 함께 떨어져서 둥둥 떠 보여요." : "홱 올라가요. 젤리가 납작하게 눌렸어요."]; }
+      if (st.lv === 1) { const [k, t] = ww[i % 8], j = stories[(i >> 1) % 8]; if (i % 2) return [`s${j.t}`, "가만히 있을 때와 견주면 저울의 눈금은?", `<p class="job">${j.t}</p>${opt(F.feelsOf(j.a).map((x) => F.FEEL[x]))}${lines(2)}`, `${F.FEEL[j.a]}. ${j.why}`]; return [`d${k}`, `${t}. 물컵과 공을 그려요`, `${big(boxPic("", { blank: true, w: 200, h: 120 }), FREE)}`, look[k] === "float" ? "물은 동그란 방울이 되어 떠 있고, 공도 바닥에서 떨어져 있어요." : "물은 컵 속에 있고 공은 바닥에 놓여 있어요."]; }
       const j = stories[i % 8]; return [j.t + (i >= 8 ? i : ""), "가만히 있을 때와 견주면 저울의 눈금은? 이유도 써요", `<p class="job">${j.t}</p>${opt(F.feelsOf(j.a).map((x) => F.FEEL[x]))}${lines(2)}`, `${F.FEEL[j.a]}. ${j.why}`];
     });
     return pack({ per: 6, per0: 4, sub: "함께 떨어지면 둥둥 떠 보여요", how: key("상자와 물건이 함께 떨어지면 서로 누르지 않아요", `<div class="gv-two"><figure>${boxPic("press")}<figcaption><b>가만히 있을 때</b>바닥이 물건을 받쳐요</figcaption></figure><figure>${boxPic("float")}<figcaption><b>함께 떨어질 때</b>둥둥 떠 보여요</figcaption></figure></div>`, "is-one"), keyCls: "is-col", perKey: 24 }, list);

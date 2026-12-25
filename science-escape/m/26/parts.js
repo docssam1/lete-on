@@ -1,5 +1,5 @@
 // 높이와 기온 미션이 함께 쓰는 입체 부품: 산(눈 모자를 씌울 수 있다) · 옷을 갈아입는 등산 친구 · 온도계 푯말 · 산장 · 눈송이 · 코끼리 · 우산 나무.
-import { PI, clamp, mix } from "../kit3d.js?v=28";
+import { PI, clamp, mix } from "../kit3d.js?v=29";
 /** 산. rad(높이 비율 u, 방향 a) 앞쪽은 a = PI/2. tone(u, a) → 색. at(u, a, 띄움) → 산 겉면의 자리. hat(u0, 색) → 그 위를 덮는 눈 */
 export function massif(K, p, { R = 3, H = 4, top = 0.3, pow = 1.3, bump = 0.07, ridges = 7, phase = 0, tilt = 0, x = 0, y = 0, z = 0, tone = () => 0x5fc97a, seg = 132, rows = 44 } = {}) {
   const { THREE } = K, g = K.group(p, x, y, z), rad = (u, a) => ((R - top) * (1 - u) ** pow + top) * (1 + bump * (Math.sin(a * ridges + phase) * 0.65 + Math.sin(a * (ridges * 2 + 1) + phase * 2.3 + u * 4) * 0.45) * (0.25 + 0.75 * (1 - u))), up = (u, r, a) => u * H - tilt * r * Math.sin(a) * u ** 4;

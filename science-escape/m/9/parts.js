@@ -1,6 +1,6 @@
 // 에너지 방 9번(떨림과 소리)의 입체 부품: 물결 화면 · 빗 · 손가락 · 홈 파인 길 · 뚜껑 없는 차 · 음표 · 줄 · 컵 · 병 · 빨대 피리 · 아이. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, BIG, FACE } from "../kit3d.js?v=28";
-import { TINT } from "./calc.js?v=28";
+import { PI, clamp, BIG, FACE } from "../kit3d.js?v=29";
+import { TINT } from "./calc.js?v=29";
 export const WIN = 1 / 20;   // 물결 화면에 보이는 시간(초)
 /** 물결 화면. draw({ f 1초 떨림, amp 크기, c 색, hide, text 왼쪽 위 글, n 물결 수(f 대신) }) */
 export function waveBoard(K, p, w, h, x, y, z, { rim = "white", ppu = 130 } = {}) {
@@ -58,3 +58,16 @@ export function buildBottle(K, p, { fill = 2 } = {}) { const { THREE, glass } = 
 /** 빨대 피리: 길이(cm) */
 export function buildStraw(K, p, { L = 10 } = {}) { const g = K.group(p), h = L * 0.155; K.cyl(g, 0.17, 0.17, h, "white", 0, h / 2, 0, 34); for (let i = 0; i * 0.32 < h - 0.1; i++) K.cyl(g, 0.176, 0.176, 0.15, "mint", 0, 0.1 + i * 0.32, 0, 34); const t = K.group(g, 0, h, 0), a = K.cone(t, 0.172, 0.42, "white", 0, 0.2, 0, 34); a.scale.z = 0.55; const s = K.group(g, 0, 0, 0); K.cyl(s, 0.34, 0.38, 0.12, "pink", 0, 0.02, 0, 36); return { g, buzz(k, tt = 0) { t.rotation.z = k > 0.02 ? Math.sin(tt * 40) * 0.05 : 0; } }; }
 void clamp;
+/* ── 학습지 그림(draw.js). 그림 칸 20점 = 1 ── */
+/** 보이지 않는 틀: 그림마다 같은 자리 · 같은 크기로 찍히게 한다. 왼쪽 위가 (0, 0) */
+const frame = (K, g, w, h) => { K.box(g, w / 20, h / 20, 0.02, "white", w / 40, -h / 40, 0, 0.001).visible = false; };
+/** 빗 3 cm 도막: 1 cm에 빗살 d개. 자의 0 cm가 x0, 1 cm가 u점 */
+export function combCut(K, g, d, c, { nail, u, x0, y, w, h }) { frame(K, g, w, h); K.box(g, 7.7, 0.9, 0.5, c, 85 / 20, -(y + 10) / 20, 0, 0.3); const r = Math.min(1.7, u / d * 0.3) / 20, m = K.col(c), G = new K.THREE.CapsuleGeometry(r, 1.7, 6, 16); for (let i = 0; i < d * 3; i++) K.add(g, G, m, (x0 + (i + 0.5) * u / d) / 20, -(y - 14) / 20, 0); if (nail) { const f = buildFinger(K, g, { s: 0.95, arm: false }); f.position.set(56 / 20, -(y - 33) / 20, 0.1); } }
+/** 홈 파인 길 한 토막: 홈 사이 s cm */
+export function roadCut(K, g, s, c, { u, x0, w, W, H, top, wheel }) {
+  const { THREE, add } = K; frame(K, g, W, H); const q = new THREE.Shape(), a = (x0 - 6) / 20, b = (x0 + u * w + 6) / 20, t = -top / 20, n = 3.6 / 20, d = 0.32, D = 1.5; q.moveTo(a, t - 0.85); q.lineTo(b, t - 0.85); q.lineTo(b, t); for (let v = Math.floor(w / s) * s; v >= -1e-6; v -= s) { const x = (x0 + v * u) / 20; q.lineTo(x + n, t); q.lineTo(x + n, t - d); q.lineTo(x - n, t - d); q.lineTo(x - n, t); } q.lineTo(a, t); q.closePath();
+  add(g, new THREE.ExtrudeGeometry(q, { depth: D, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.02, bevelSegments: 2 }).translate(0, 0, -D), K.col(c)); for (let v = 0; v <= w + 1e-6; v += s) K.box(g, n * 2 - 0.04, 0.04, D - 0.02, "white", (x0 + v * u) / 20, t - d + 0.03, -D / 2, 0.01);
+  if (wheel) { const o = K.group(g, 66 / 20, t + 1.02, -D / 2); K.cyl(o, 1, 1, 0.7, 0x34406e, 0, 0, 0, 60).rotation.x = PI / 2; K.ring(o, 0.88, 0.13, 0x34406e, 0, 0, 0.32); K.cyl(o, 0.52, 0.52, 0.76, "white", 0, 0, 0, 44).rotation.x = PI / 2; K.cyl(o, 0.16, 0.16, 0.84, "yel", 0, 0, 0, 30).rotation.x = PI / 2; }
+}
+/** 병을 불 때의 화살표를 뺀다 */
+export function stillBottle(K, p, o) { const b = buildBottle(K, p, o); b.g.children.slice(-3).forEach((q) => q.removeFromParent()); return b; }
