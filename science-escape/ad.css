@@ -29,7 +29,7 @@ p, ol, ul, figure { margin: 0; padding: 0; list-style: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .nb { white-space: nowrap; }
 .film { position: relative; margin-top: 8px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: var(--yellow); box-shadow: 0 0 0 4px var(--ink), 0 12px 26px rgb(110 70 0 / .34); }
 .film video { width: 100%; height: 100%; object-fit: contain; }
-.film .play { position: absolute; left: 5.6%; bottom: 4.5%; min-height: 60px; padding: 10px 32px 16px; font-size: 24px; } .film .play[hidden] { display: none; }
+.film { container-type: inline-size; } .film .play { position: absolute; left: 5.6%; bottom: 2.4cqw; min-height: clamp(36px, 7cqw, 60px); padding: .3em 1.2em .6em; font-size: clamp(15px, 2.7cqw, 24px); } .film .play[hidden] { display: none; }
 .scenes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .scenes button { display: block; padding: 0; overflow: hidden; border: 0; border-radius: 13px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 0 0 2px rgb(20 23 26 / .16), 0 4px 9px rgb(110 70 0 / .2); transition: transform .14s; }
 .scenes button:hover { transform: translateY(-3px); }
@@ -93,7 +93,7 @@ footer { padding: 24px 0; background: var(--ink); color: #c9ced4; font-size: 15p
   .wrap, .hero .wrap { width: calc(100% - 32px); }
   .name { font-size: 17px; gap: 7px; } .name img { width: 34px; height: 34px; } .top .btn { padding: 6px 14px 11px; font-size: 16.5px; }
   .film { border-radius: 13px; box-shadow: 0 0 0 3px var(--ink), 0 8px 18px rgb(110 70 0 / .3); }
-  .scenes b { font-size: 14.5px; } .film .play { left: 5.6%; bottom: 2%; min-height: 38px; padding: 3px 16px 7px; font-size: 16px; }
+  .scenes b { font-size: 14.5px; }
   .leaf { grid-template-columns: repeat(2, minmax(0, 1fr)); } .leaf figcaption { font-size: 16px; }
   .view { width: 100%; aspect-ratio: 1.5; object-fit: cover; }
   .steps, .duo, .last .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
