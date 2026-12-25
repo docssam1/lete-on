@@ -19,13 +19,6 @@ export function island(h) {
 
   /** 끝내지 않은 미션이나 실험 게임 가운데 가장 최근 것 */
   const unfinished = () => [...Object.entries(store.mis || {}).map(([c, x]) => ({ c, hash: "#/mission", t: x.t })), ...Object.entries(store.run || {}).map(([id, x]) => ({ c: x.c, hash: `#/play/${id}`, t: x.t }))].filter((x) => CASES[x.c]).sort((a, b) => b.t - a.t)[0] || null;
-  /* 처음 화면 */
-  async function home() {
-    const saved = P.valid(store.party) && !store.party.over, todo = unfinished(), at = show(`<div class="home isle"><div class="lab is-full"><p class="wait">과학 섬으로 가는 중이에요</p></div><header class="logo"><p>안쌤과 함께하는 신나는</p><h1>과학 <em>방탈출</em></h1></header><div class="corner">${speaker()}</div>${ROOMS.map((r) => `<button type="button" class="pin is-${r.id}" data-pin="${r.id}"><b>${esc(r.name)} 방</b><span>${OPEN[r.id] ? `사건 ${OPEN[r.id] * 2}개, 푼 사건 ${count(r.id)}개` : "곧 열려요"}</span></button>`).join("")}<div class="dock"><button type="button" class="btn is-main" data-go>${saved ? "주사위 탐험 이어서 하기" : "주사위 탐험 하기"}</button><button type="button" class="btn" data-room>사건 풀러 가기</button>${todo ? `<button type="button" class="btn is-go" data-todo>하던 사건 이어서 하기</button>` : ""}</div></div>`);
-    const go = (z) => { snd.tap(); location.hash = z === "light" || z === "die" ? "#/island" : z ? `#/rooms/${z}` : "#/rooms"; }; $$("[data-pin]").forEach((b) => { b.onclick = () => go(b.dataset.pin); }); $("[data-go]").onclick = () => go("light"); $("[data-room]").onclick = () => go(""); tapZone = go; if (todo) $("[data-todo]").onclick = () => { snd.tap(); setCase(store.mode = todo.c); save(); location.hash = todo.hash; };
-    const L = await on(at); if (!L) return; stopLab(); L.lobby(); L.light(false); L.pad(0.1, 0.17); L.whole(0); L.token("key").play("jump");
-  }
-
   /* 탐험 준비 */
   async function menu() {
     const S = P.valid(store.party) && !store.party.over ? store.party : null, set = { humans: 1, rounds: P.ROUNDS[0], lv: store.lv || 0 }, radio = (n, l, c) => `<div class="seg is-${n}">${l.map(([v, t]) => `<label><input type="radio" name="${n}" value="${v}" ${v === c ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
@@ -204,5 +197,5 @@ export function island(h) {
     if (!S.intro) { await intro(); if (!ok()) return; } if (S.over && !S.meet) return last(); L.game(S.players); L.light(false); hud(); if (isTest) window.__party = S;
     while (!S.over || S.meet) { if (S.meet) { const m = await meet(); if (m !== true || !ok()) return; } else if (!(await turn()) || !ok()) return; } L.hideDie(); L.ways(); await last();
   }
-  return { home, menu, party };
+  return { menu, party, unfinished };
 }

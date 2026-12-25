@@ -42,7 +42,12 @@ async function mini(id, lv, seed, who) {
   const done = await Promise.race([solve(id, lv, makeList(id, lv, 1, O.rng(seed))[0], L, 0, 1, ok, hero).then(() => true), pass]); if (at !== view) return null; if (!done) { view++; } setCase(store.mode); return done;
 }
 const ISLE = island({ app, dialog, $, $$, esc, show, later, calm, store, save, snd, burst, talk, speaker, line, mini, isTest, view: () => view, setKey: (f) => { onKey = f; }, stopLab: () => { if (lab) { lab.destroy(); lab = null; } } });
-const home = () => ISLE.home();
+/* 첫 화면: 책 표지 그대로의 노란 바탕 + 서 있는 책과 친구들. 지도(섬)는 주사위 탐험 안에서만 나온다(원장 2026-12-25 「메인화면부터 게임 지도가 나오니 이상해」) */
+async function home() {
+  const todo = ISLE.unfinished(), dice = store.party && !store.party.over, at = show(`<div class="home title"><i class="tape"></i><div class="lab is-full"></div><div class="corner">${speaker()}</div><section class="ttl"><p class="ttl-top">안쌤과 함께하는</p><h1>신나는 과학 <em>방탈출</em></h1><p class="ttl-say">영재원, 창의력 대회, 탐구보고서까지<br>즐기면서 배우는 방탈출</p><p class="ttl-note">책보다 더 많은 미션 <b>60개</b>, 실험 게임 <b>90개</b>, 미니게임 <b>11개</b></p>${todo ? `<button type="button" class="btn is-main" data-todo>하던 미션 이어서 하기</button>` : `<a class="btn is-main" href="#/rooms">미션 시작하기</a>`}<nav class="go ${todo ? "is-4" : ""}" aria-label="고르기">${[...(todo ? [["#/rooms", "rooms", "방 고르기"]] : []), ["#/island", "dice", dice ? "탐험 이어서" : "주사위 탐험"], ["./sheet.html", "sheet", "학습지"], ["./ad.html", "film", "소개 영상"]].map(([h, p, n]) => `<a href="${h}"><img src="./assets/go-${p}.webp?v=32" alt="" width="360" height="220"><b>${n}</b></a>`).join("")}</nav></section></div>`);
+  if (lab) { lab.destroy(); lab = null; } $$(".ttl a").forEach((a) => a.addEventListener("click", () => snd.tap())); if (todo) $("[data-todo]").onclick = () => { snd.tap(); setCase(store.mode = todo.c); save(); location.hash = todo.hash; };
+  try { const m = await import("./title3d.js?v=32"); if (at !== view) return; town = m.createTitle({ onTap: () => snd.tap() }); town.attach($(".lab")); await town.ready; if (at === view) { ready(); town.hop(); } } catch (e) { console.warn(e); if (at === view) $(".title").classList.add("is-flat"); }
+}
 
 /* 방 고르기 마을: 집 세 채 가운데 하나를 누르면 문이 열리고 그 방의 미션 목록으로 들어간다(원장 2026-12-24 「방 셋 다 각각 선택이 안 되네」) */
 const got = (m) => casesOf(m).reduce((n, c) => n + stamps(c.id).filter(Boolean).length, 0), sumOf = (r) => opened(r.id).reduce((n, m) => n + got(m), 0);
