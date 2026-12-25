@@ -43,7 +43,7 @@ async function mini(id, lv, seed, who) {
 }
 const ISLE = island({ app, dialog, $, $$, esc, show, later, calm, store, save, snd, burst, talk, speaker, line, mini, isTest, view: () => view, setKey: (f) => { onKey = f; }, stopLab: () => { if (lab) { lab.destroy(); lab = null; } } });
 /* 첫 화면: 책 표지 그대로의 노란 바탕 + 서 있는 책과 친구들. 지도(섬)는 주사위 탐험 안에서만 나온다(원장 2026-12-25 「메인화면부터 게임 지도가 나오니 이상해」) */
-const FILM = false;   // 소개 영상(ad.html)이 올라가면 true
+const FILM = true;   // 소개 영상(ad.html) 배포
 async function home() {
   const todo = ISLE.unfinished(), dice = store.party && !store.party.over, at = show(`<div class="home title"><i class="tape"></i><div class="lab is-full"></div><div class="corner">${speaker()}</div><section class="ttl"><p class="ttl-top">안쌤과 함께하는</p><h1>신나는 과학 <em>방탈출</em></h1>${todo ? `<button type="button" class="btn is-main" data-todo>하던 미션 이어서 하기</button>` : `<a class="btn is-main" href="#/rooms">미션 시작하기</a>`}<nav class="go ${todo ? "is-4" : ""}" aria-label="고르기">${[...(todo ? [["#/rooms", "rooms", "방 고르기"]] : []), ["#/island", "dice", dice ? "탐험 이어서" : "주사위 탐험"], ["./sheet.html", "sheet", "학습지"], ...(FILM ? [["./ad.html", "film", "소개 영상"]] : [])].map(([h, p, n]) => `<a href="${h}"><img src="./assets/go-${p}.webp?v=33" alt="" width="360" height="220"><b>${n}</b></a>`).join("")}</nav></section></div>`);
   if (lab) { lab.destroy(); lab = null; } $$(".ttl a").forEach((a) => a.addEventListener("click", () => snd.tap())); if (todo) $("[data-todo]").onclick = () => { snd.tap(); setCase(store.mode = todo.c); save(); location.hash = todo.hash; };
