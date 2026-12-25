@@ -1442,20 +1442,22 @@
 
   // Mission 5(개념탐구 2): 가려진 칸이 있을 때 가장 많이·가장 적게 쌓은 쌓기나무의 수의 차
   (function () {
-    const X = 4, Y = 4, hid = [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3]];
-    const base = (x, y) => (x >= 1 && y <= 2 ? 2 : 1);
-    const h = Array.from({ length: Y }, (_, r) => Array.from({ length: X }, (_, c) => base(c, Y - 1 - r)));
-    // 보이지 않는 칸: 바로 앞 오른쪽(x+1, y-1)에 2층이 있는 1층 칸
-    const hidden = []; for (let x = 0; x < X; x += 1) for (let y = 0; y < Y; y += 1) if (base(x, y) === 1 && x + 1 < X && y - 1 >= 0 && base(x + 1, y - 1) === 2) hidden.push([x, y]);
-    if (hidden.length !== 5 || hid.some(p => !hidden.some(q => q[0] === p[0] && q[1] === p[1])) || total(h) !== 25 || total(h) - hid.length !== 20) throw new Error("Mission 2-5 계산 불일치");
+    const h = [[0, 1, 2, 1], [1, 1, 2, 2], [2, 2, 2, 2], [1, 2, 2, 2]]; // 행: 뒤→앞. 가장 많이 쌓은 경우
+    const R = h.length, C = h[0].length;
+    // 보이지 않는 칸: 보는 방향(오른쪽·앞·위)에 2층이 있는 1층 칸
+    const hidden = []; h.forEach((row, r) => row.forEach((v, c) => { if (v === 1 && r + 1 < R && c + 1 < C && h[r + 1][c + 1] === 2) hidden.push([r, c]); }));
+    const second = h.flat().filter(v => v === 2).length;
+    if (second !== 10 || hidden.join(";") !== "0,1;1,0;1,1" || total(h) !== 25 || total(h) - hidden.length !== 22) throw new Error("Mission 2-5 계산 불일치");
     const size = 32, iso = isoStack(h, size, 20, 20, "t21"), m = isoDims(h, size);
     entries["6-2s-u3-e2-mission-5"] = {
       prompt: P("다음 쌓기나무 모양에서 뒤쪽에 쌓은 쌓기나무는 보이지 않을 수 있다. 쌓기나무가 가장 많이 쌓여 있는 경우와 가장 적게 쌓여 있는 경우의 개수의 차를 구하여라.")
-        + svg(`0 0 ${Math.ceil(m.w + 60)} ${Math.ceil(m.ht + 40)}`, "1층 위에 2층을 쌓은 쌓기나무 모양", iso.svg, 360, "t21"),
-      answer: "5개",
-      solution: P("1층은 4×4 = 16개이고, 2층은 앞쪽에서 보이는 3×3 = 9개이다. 뒤쪽에는 2층에 가려져 보이지 않는 1층 칸이 5개 있다.")
-        + P("가려진 5칸에 모두 쌓으면 가장 많이 쌓은 것이므로 16+9 = 25개이고, 모두 비어 있으면 가장 적게 쌓은 것이므로 25−5 = 20개이다.")
-        + P("가장 많을 때와 가장 적을 때의 차는 25−20 = 5개이다."),
+        + svg(`0 0 ${Math.ceil(m.w + 40) + 130} ${Math.ceil(m.ht + 40)}`, "1층 위에 2층을 쌓았고 맨 뒤 모서리가 파인 쌓기나무 모양", iso.svg
+          // 판서에서 위에서 본 1층을 그릴 빈자리(보이지 않음)
+          + h.flatMap((row, r) => row.map((_, c) => `<rect data-g="plan" data-r="${r}" data-c="${c}" x="${Math.ceil(m.w + 50) + c * 27}" y="${Math.round((m.ht + 40 - 108) / 2) + r * 27}" width="27" height="27" fill="none" stroke="none"/>`)).join(""), 520, "t21"),
+      answer: "3개",
+      solution: P("2층에 쌓은 쌓기나무는 10개이다. 1층에는 2층 아래에 10개, 왼쪽 끝과 오른쪽 끝에 1개씩 2개가 반드시 있어야 하므로 가장 적게 쌓은 경우는 10+12 = 22개이다.")
+        + P("2층에 가려져 보이지 않는 1층 칸은 3개이다. 이 칸에 모두 쌓으면 가장 많이 쌓은 경우이므로 22+3 = 25개이다.")
+        + P("가장 많을 때와 가장 적을 때의 차는 25−22 = 3개이다."),
       contract: "single-value"
     };
   })();
@@ -1467,19 +1469,32 @@
       + P("쌓기나무마다 바닥에 닿는 면 또는 맨 위의 면, 그리고 이웃한 쌓기나무에 가려지지 않은 옆면의 수를 세면 색칠된 면의 수가 나온다.")
       + P(`0면 ${f[0]}개, 1면 ${f[1]}개, 2면 ${f[2]}개, 3면 ${f[3]}개, 4면 ${f[4]}개, 5면 ${f[5]}개이다.`), "6-2s-u3-e3-exploration");
 
-  // 예제 3-2: 1층 10개, 2층 5개, 3층 1개, 바닥을 칠하지 않을 때 10×㉮+㉯
+  // 예제 3-2: 1층 10개, 2층 5개, 3층 1개, 바닥을 칠하지 않을 때 10×㉮+㉯. 원본은 앞면이 정사각형인 빗각 그림이다.
+  function obliqueStack(h, s, dx, dy, ox, oy, tag) {
+    const R = h.length, C = h[0].length, maxH = Math.max(...h.flat()), base = oy + maxH * s + R * dy;
+    const v = (x, y, z) => `${(ox + x * s + y * dx).toFixed(1)},${(base - z * s - y * dy).toFixed(1)}`;
+    const face = pts => `<polygon points="${pts.map(p => v(...p)).join(" ")}" fill="#fff"/>`;
+    const cubes = [];
+    for (let r = 0; r < R; r += 1) for (let c = 0; c < C; c += 1) for (let k = 0; k < h[r][c]; k += 1) cubes.push({ x: c, y: R - 1 - r, z: k });
+    cubes.sort((a, b) => b.y - a.y || a.x - b.x || a.z - b.z);
+    const body = cubes.map(({ x, y, z }) => `<g data-cube="true" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round">`
+      + face([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]])
+      + face([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]])
+      + face([[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1]]) + "</g>").join("");
+    return { svg: `<g data-oblq='${JSON.stringify({ tag, h, s, dx, dy, ox, base })}'>${body}</g>`, w: C * s + R * dx, ht: maxH * s + R * dy };
+  }
   (function () {
-    const h = [[1, 3, 2, 2, 0, 0], [2, 1, 1, 1, 1, 2]];
-    const { freq } = paintFaces(h, false);
-    if (total(h) !== 16 || freq[4] !== 1 || freq[3] !== 5 || 10 * freq[4] + freq[3] !== 15) throw new Error(`예제 3-2 계산 불일치 ${freq}`);
-    const size = 28, iso = isoStack(h, size, 20, 24, "t25"), m = isoDims(h, size);
+    const h = [[0, 0, 1, 0, 0, 0], [2, 3, 2, 0, 0, 0], [2, 1, 1, 1, 1, 2]];
+    const { freq } = paintFaces(h, false), floor = k => h.flat().filter(v => v >= k).length;
+    if (floor(1) !== 10 || floor(2) !== 5 || floor(3) !== 1 || freq[4] !== 3 || freq[3] !== 4 || 10 * freq[4] + freq[3] !== 34) throw new Error(`예제 3-2 계산 불일치 ${freq}`);
+    const fig = obliqueStack(h, 40, 32, 20, 20, 20, "t25");
     entries["6-2s-u3-e3-example-2"] = {
       prompt: P("오른쪽 그림은 쌓기나무를 1층에 10개, 2층에 5개, 3층에 1개를 쌓아 만든 입체도형이다. 이 도형의 겉면을 모두 색칠할 때, 면 4개가 색칠된 쌓기나무는 ㉮개, 면 3개가 색칠된 쌓기나무는 ㉯개이다. 이때, 10×㉮+㉯의 값을 구하여라. (단, 바닥 부분은 색칠하지 않는다.)")
-        + svg(`0 0 ${Math.ceil(m.w + 60)} ${Math.ceil(m.ht + 48)}`, "1층 10개, 2층 5개, 3층 1개로 쌓은 입체도형", iso.svg, 400, "t25"),
-      answer: "15",
+        + svg(`0 0 ${Math.ceil(fig.w + 40)} ${Math.ceil(fig.ht + 40)}`, "1층 10개, 2층 5개, 3층 1개로 쌓은 입체도형", fig.svg, 400, "t25"),
+      answer: "34",
       solution: P("바닥을 칠하지 않으므로 쌓기나무마다 맨 위의 면과 이웃한 쌓기나무에 가려지지 않은 옆면만 칠해진다.")
-        + P("면 4개가 칠해진 쌓기나무는 1개, 면 3개가 칠해진 쌓기나무는 5개이므로 ㉮ = 1, ㉯ = 5이다.")
-        + P("10×㉮+㉯ = 10×1+5 = 15이다."),
+        + P("면 4개가 칠해진 쌓기나무는 3개, 면 3개가 칠해진 쌓기나무는 4개이므로 ㉮ = 3, ㉯ = 4이다.")
+        + P("10×㉮+㉯ = 10×3+4 = 34이다."),
       contract: "single-value"
     };
   })();
@@ -1654,19 +1669,23 @@
     solution: ["층마다 위에서 본 모양에 평면이 지나가는 자리를 칠한다.", "위층부터 잘린 쌓기나무는 7개, 5개, 3개, 1개이므로 모두 7+5+3+1 = 16개이다."]
   });
 
-  // p61: 4×4×4, 어두운 쌓기나무 중 잘린 것
+  // p61: 가로 5 × 뒤로 5줄 × 4층, 어두운 쌓기나무 중 잘린 것. 원본에는 자르는 선이 없다.
   (function () {
-    const Lc = [[1, 2], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3], [3, 4]], front = Lc.map(([c, r]) => [c - 1, 4 - r]);
+    const Lc = [[1, 2], [2, 2], [2, 3], [2, 4], [3, 4], [4, 1], [4, 2], [4, 3], [4, 4]], front = Lc.map(([c, r]) => [c - 1, 4 - r]);
+    const dark = new Set(front.map(q => q.join())), cut = front.filter(([x, z]) => 4 * x + 5 * z < 20 && 4 * (x + 1) + 5 * (z + 1) > 20);
+    if (cut.length !== 3 || cut.length * 5 !== 15) throw new Error("확인학습 61번 계산 불일치");
     solidItem({
-      key: "6-2s-u3-practice-61-original", id: "p61", dims: [4, 4, 4], pr: { k: "iso", size: 28 }, panels: { cell: 20, perRow: 4, gapx: 16 },
+      key: "6-2s-u3-practice-61-original", id: "p61", left: 44, dims: [5, 5, 4], pr: { k: "iso", size: 28 }, panels: { cell: 20, perRow: 4, gapx: 16 },
       intro: "크기가 같은 두 가지 색의 정육면체 모양의 쌓기나무가 있다. 다음과 같이 쌓아 놓고 점 가, 나, 다, 라를 지나는 평면으로 잘랐을 때, 어두운 색 쌓기나무 중에서 잘린 면이 있는 쌓기나무는 모두 몇 개인가? (단, 한 면에 있는 어두운 색 쌓기나무는 반대편 끝까지 모두 어두운 색이다.)",
-      label: "한 모서리에 4개씩 쌓은 정육면체와 어두운 색 쌓기나무, 네 점 가, 나, 다, 라",
-      figure: v => boxFig(v, [4, 4, 4], { dFront: inList(front), dTop: x => x === 2 })
-        + edgesFig(v, [[[0, 0, 4], [4, 0, 0]], [[0, 0, 4], [0, 4, 4]], [[0, 4, 4], [4, 4, 0], 1], [[4, 0, 0], [4, 4, 0]]])
-        + dotsFig(v, [["na", [0, 0, 4], "나", -22, -4], ["ga", [0, 4, 4], "가", 2, -8], ["da", [4, 0, 0], "다", 2, 18], ["ra", [4, 4, 0], "라", 8, 6]]),
-      spec: { mode: "cutdark", holes: { front }, P3: [[0, 4, 4], [0, 0, 4], [4, 0, 0]], plane: [[0, 4, 4], [0, 0, 4], [4, 0, 0], [4, 4, 0]], label: "어두운 것 중 잘린 쌓기나무" },
-      answer: "8개",
-      solution: ["어두운 색 쌓기나무는 왼쪽 면의 어두운 칸에서 반대편 끝까지 모두 어두운 색이다.", "자르는 면은 한 줄을 따라 모양이 같다. 줄마다 잘린 쌓기나무는 4개이고 그중 어두운 색은 2개이다.", "줄이 4개이므로 어두운 색 쌓기나무 중 잘린 것은 2×4 = 8개이다."]
+      label: "왼쪽 면 5칸, 오른쪽 면 5칸, 4층으로 쌓은 직육면체와 어두운 색 쌓기나무, 네 점 가, 나, 다, 라",
+      figure: v => {
+        const L = (tag, p, lx, ly) => text(v(...p)[0] + lx, v(...p)[1] + ly, tag, 23);
+        return boxFig(v, [5, 5, 4], { dFront: (x, z) => dark.has([x, z].join()), dTop: x => x === 3 })
+          + L("가", [0, 5, 4], 0, -9) + L("나", [0, 0, 4], -17, 4) + L("다", [5, 0, 0], 0, 24) + L("라", [5, 5, 0], 18, 10);
+      },
+      spec: { mode: "cutdark", holes: { front }, P3: [[0, 5, 4], [0, 0, 4], [5, 0, 0]], plane: [[0, 5, 4], [0, 0, 4], [5, 0, 0], [5, 5, 0]], label: "어두운 것 중 잘린 쌓기나무" },
+      answer: "15개",
+      solution: ["어두운 색 쌓기나무는 왼쪽 면의 어두운 칸에서 반대편 끝까지 모두 어두운 색이다.", "자르는 면은 뒤로 놓인 5줄에서 모양이 모두 같다. 한 줄마다 잘린 어두운 색 쌓기나무는 3개이다.", "줄이 5개이므로 어두운 색 쌓기나무 중 잘린 것은 3×5 = 15개이다."]
     });
   })();
 
@@ -1784,8 +1803,8 @@
     "쌓기나무 4개를 ㄱ자로 쌓은 모양", [[1, 0, 0], [1, 1, 1]], 34, 13, "13가지",
     ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "만들 수 있는 서로 다른 모양은 모두 13가지이다."]);
   extItem("6-2s-u3-practice-60-original", "p60", "쌓기나무 5개를 쌓아서 다음과 같은 모양을 만들었다. 쌓기나무 1개를 더 쌓아서 만들 수 있는 새로운 모양은 모두 몇 가지인가? (단, 돌려서 같은 모양은 한 가지로 센다.)",
-    "바닥에 ㅗ자로 놓고 가운데 위에 1개를 더 쌓은 쌓기나무 5개 모양", [[0, 1, 0], [1, 2, 1]], 34, 12, "12가지",
-    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "만들 수 있는 새로운 모양은 모두 12가지이다."]);
+    "바닥에 3개를 한 줄로 놓고 왼쪽 끝 앞에 1개, 가운데 위에 1개를 더 쌓은 쌓기나무 5개 모양", [[1, 2, 1], [1, 0, 0]], 34, 13, "13가지",
+    ["쌓기나무 1개를 바닥 옆에 붙이거나 쌓기나무 위에 얹을 수 있다. 바닥에서 돌려서 같아지는 모양은 한 가지로 센다.", "바닥 옆에 붙이는 모양은 9가지, 쌓기나무 위에 얹는 모양은 4가지이므로 모두 9+4 = 13가지이다."]);
 
   // p31: 위·앞·옆에서 본 모양에서 필요한 쌓기나무의 최소 개수
   (function () {
