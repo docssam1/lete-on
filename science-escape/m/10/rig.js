@@ -1,7 +1,7 @@
 // 에너지 방 10번(공기층과 열)의 실험대: 옷 입는 곰과 열이 지나는 길 · 속이 보이는 솜 네 칸 · 벽돌로 쌓는 눈집 · 배 속에 코코아를 품은 자물쇠.
-import { WEAR, airOf, drop, tidy, leftOf, LET, inside, cold } from "./calc.js?v=32";
-import { PI, clamp, mix, ease } from "../kit3d.js?v=32";
-import { bear, padCase, dome, snowkid, mug, tunnel, coldThermo, CLOTH, AIR } from "./parts.js?v=32";
+import { WEAR, airOf, drop, tidy, leftOf, LET, inside, cold } from "./calc.js?v=33";
+import { PI, clamp, mix, ease } from "../kit3d.js?v=33";
+import { bear, padCase, dome, snowkid, mug, tunnel, coldThermo, CLOTH, AIR } from "./parts.js?v=33";
 export const lockColor = 0x7b5cf5;
 export function belly(K, g) { K.disc(g, 0.13, 0xfff0d0, 0, 0, 0.012); K.ring(g, 0.135, 0.018, "yel", 0, 0, 0.012); const m = mug(K, g, 0.24); m.g.position.set(-0.01, -0.075, 0.05); }
 export function build(K) {

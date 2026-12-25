@@ -1,7 +1,7 @@
 // 지구와 생명 방 5번(지구의 기울기)의 셈. 그림 없이 셈만 한다.
 // 낮의 길이는 진짜 식(기울기 23.5도, 마을의 자리, 때)으로 셈하고 30분 단위로 다듬은 어림값이다. 해의 크기와 공기에 꺾이는 빛은 넣지 않아서 실제보다 몇 분 짧을 수 있다.
 // 햇빛이 퍼지는 칸 수도 진짜 식이다: 빛의 폭이 2칸이면 닿는 길이는 2 ÷ sin(해의 높이). 빛 알갱이의 수만 이해를 돕는 모형 값이다.
-import { shuffle } from "../../optics.js?v=32";
+import { shuffle } from "../../optics.js?v=33";
 const pick = (r, a) => a[Math.floor(r() * a.length)], RAD = Math.PI / 180;
 export const TILT = 23.5, LATS = Array.from({ length: 15 }, (_, i) => 70 - i * 10), EDGE = 66.5;
 /** 때 넷(0 3월 · 1 6월 · 2 9월 · 3 12월): 해가 곧게 비추는 자리(도) */

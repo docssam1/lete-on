@@ -1,7 +1,7 @@
 // 4번 미션 책 모드: 우주정거장 안(모두 둥둥)과 바깥(지구 둘레를 도는 모습). moon3d.js와 같은 약속(home · burn · lines · at · stage).
 // burn(k) = 물건들이 흩어져 떠다니는 정도. 안에서는 누구도 바닥에 서지 않는다(float). 바깥은 x = 300 자리에 따로 짓는다.
-import { buildAstro, noteMaker } from "./moon3d.js?v=32";
-import { buildEarth, buildStation } from "./fall3d.js?v=32";
+import { buildAstro, noteMaker } from "./moon3d.js?v=33";
+import { buildEarth, buildStation } from "./fall3d.js?v=33";
 const PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 let sd = 33; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 export function buildOrbiter({ THREE, city, add, gloss, glow, tex, rbox, M }) {

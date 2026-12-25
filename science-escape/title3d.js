@@ -1,7 +1,7 @@
 // 첫 화면과 광고 끝 장면에 함께 쓰는 무대: 서 있는 책(실제 표지) + 열쇠구멍 친구 + 과학 친구 셋. 외부 모델 없이 코드로.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { rbox } from "../number-escape/lab3d.js?v=6";
-import { buildFriend, HERO } from "./friends3d.js?v=32";
+import { buildFriend, HERO } from "./friends3d.js?v=33";
 const PI = Math.PI;
 export const BOOK = { w: 3, h: 3.87, d: 0.46 };
 const load = (u) => new THREE.TextureLoader().loadAsync(u).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
@@ -33,7 +33,7 @@ export function createTitle({ onTap = () => {} } = {}) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.5, 90), cast = buildCast(), all = Object.values(cast); lights(scene, renderer); all.forEach((o) => scene.add(o.p));
   const put = (o, x, y, z, r = 0) => { o.p.position.set(x, y, z); o.p.rotation.y = r; o.y = y; }; put(cast.key, -1.72, 0, 1.6, 0.2); put(cast.sunny, 1.05, BOOK.h - 0.02, -0.12, -0.25); put(cast.bubble, 1.35, 0, 1.75, -0.2); put(cast.sprout, 2.75, 0, 0.7, -0.35);
   const disc = buildDisc(); disc.position.set(0.4, 2.62, -1.5); scene.add(disc);
-  let book = null, holder = null, W = 0, H = 0, raf = 0, last = 0, t = 0, dead = false; const start = load("./ad/p001.webp?v=32").then((m) => { if (dead) return; book = buildBook(m); book.position.set(0.25, 0, -0.1); book.rotation.set(-0.05, -0.2, 0); scene.add(book); W = 0; size(); });
+  let book = null, holder = null, W = 0, H = 0, raf = 0, last = 0, t = 0, dead = false; const start = load("./ad/p001.webp?v=33").then((m) => { if (dead) return; book = buildBook(m); book.position.set(0.25, 0, -0.1); book.rotation.set(-0.05, -0.2, 0); scene.add(book); W = 0; size(); });
   /** 글과 단추가 차지하는 자리를 뺀 칸(area) 한가운데에 무대를 꼭 맞춘다 */
   function size() { if (!holder) return; const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h; renderer.setSize(W, H, false); const s = getComputedStyle(holder), n = (k) => (parseFloat(s.getPropertyValue(k)) || 0), l = n("--l") * W / 100, r = n("--r") * W / 100, top = n("--t") * H / 100, b = n("--b") * H / 100, aw = Math.max(80, W - l - r), ah = Math.max(80, H - top - b);
     cam.clearViewOffset(); cam.aspect = W / H; const need = Math.max(6.4 / ah * H, 6.7 / aw * H), d = need / 2 / Math.tan(cam.fov * PI / 360); cam.position.set(0.2, 2.6 + d * 0.13, d); cam.lookAt(0.35, 2.75, 0); cam.setViewOffset(W, H, W / 2 - (l + aw / 2), H / 2 - (top + ah / 2), W, H); cam.updateProjectionMatrix(); renderer.render(scene, cam); }

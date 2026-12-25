@@ -1,8 +1,8 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 실험대: 번개 길 판 · 천둥 재는 바닷가와 지도 · 덮개와 장소 모형 위의 먹구름 · 배 속에 인형을 품은 자물쇠.
-import { W, H, N, row, col as colOf, ITEMS, ALL, NAMES, GAP, spot, far } from "./calc.js?v=32";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=32";
-import { ICON } from "./draw.js?v=32";
-import { silver, zap, boltShape, storm, kid, doll, car } from "./parts.js?v=32";
+import { W, H, N, row, col as colOf, ITEMS, ALL, NAMES, GAP, spot, far } from "./calc.js?v=33";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=33";
+import { ICON } from "./draw.js?v=33";
+import { silver, zap, boltShape, storm, kid, doll, car } from "./parts.js?v=33";
 export const lockColor = 0xff8a3a;
 export function belly(K, g) { K.disc(g, 0.13, 0xe8f4ff, 0, 0, 0.012); K.ring(g, 0.135, 0.018, "yel", 0, 0, 0.012); const d = doll(K, g, 0.12); d.g.position.set(0, -0.1, 0.04); }
 export function build(K) {

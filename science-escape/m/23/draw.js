@@ -1,8 +1,8 @@
 // 지구와 생명 방 3번(지구 자기장)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S as S0, C, INK, rect, circ, path, line, txt, arr, polish } from "../svg.js?v=32";
-import { pic3 } from "../snap.js?v=32";
-import { SPOT, SPOTS, needleAt, field, POLE, RM, RING, star, KS, poleAt, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=32";
-import { landPath, xy, paintWorld, paintPolar } from "./map.js?v=32";
+import { S as S0, C, INK, rect, circ, path, line, txt, arr, polish } from "../svg.js?v=33";
+import { pic3 } from "../snap.js?v=33";
+import { SPOT, SPOTS, needleAt, field, POLE, RM, RING, star, KS, poleAt, REAL, REAL_C, REAL_R, KOREA } from "./calc.js?v=33";
+import { landPath, xy, paintWorld, paintPolar } from "./map.js?v=33";
 const RAD = Math.PI / 180;
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 평면. 나침반은 통과 바늘을 따로 찍어 바늘만 셈한 만큼 돌린다. put = 물건의 가운데를 (x, y)에, 1칸을 k로 놓는다 */
 const mix3 = (b) => (b.includes("<image ") ? b.split(/(<image [^>]*>)/).map((s) => (s.startsWith("<image ") ? s : polish(s))).join("") : b), S = (w, h, body, cls) => S0(w, h, mix3(body), body.includes("<image ") ? `${cls} is-3d` : cls);

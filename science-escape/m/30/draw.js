@@ -1,8 +1,8 @@
 // 지구와 생명 방 10번(유전)의 작은 그림: 쪽지 · 열매와 알 · 짝짓기 표 · 옥수수 자루 · 집안 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S as frame, polish, C, INK, rect, circ, oval, path, line, txt } from "../svg.js?v=32";
-import { TRAITS, pairOf, cells, kindOf, NM, RATIO } from "./calc.js?v=32";
-import { pic3 } from "../snap.js?v=32";
-import { child, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=32";
+import { S as frame, polish, C, INK, rect, circ, oval, path, line, txt } from "../svg.js?v=33";
+import { TRAITS, pairOf, cells, kindOf, NM, RATIO } from "./calc.js?v=33";
+import { pic3 } from "../snap.js?v=33";
+import { child, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=33";
 /* 알 · 토마토 · 꽃은 입체로 찍은 그림을 끼운다(학습지). 끼운 그림 말고 나머지 평면 조각은 svg.js의 마무리를 따로 받는다 */
 const S = (w, h, body, cls) => { if (!body.includes("<image ")) return frame(w, h, body, cls); const im = [], o = polish(body.replace(/<image [^>]*>/g, (m) => `<!--${im.push(m) - 1}-->`)); return frame(w, h, o.replace(/<!--(\d+)-->/g, (_, i) => im[i]), `${cls} is-3d`); };
 const bit = (t, look, big) => pic3(`30${t}${look ? 1 : 0}${big ? "b" : ""}`, (K, g) => { child(K, g, t, look); }, { w: 1, h: 1, from: t === "pea" ? [0.12, 0.15, 1] : [0.25, 0.2, 1], pad: 1, shadow: big, wide: big ? 360 : 170 });

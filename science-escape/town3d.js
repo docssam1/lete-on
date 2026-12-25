@@ -1,15 +1,13 @@
 // 방 고르기 마을: 집 세 채(에너지 · 물질 · 지구와 생명). 집을 누르면 문이 열리고 안으로 들어간다. 넓은 화면은 한 줄, 세로 화면은 언덕에 층층이 선다. 외부 모델 없이 코드로.
 import { THREE, buildCharacter, studioEnv } from "../number-escape/char3d.js?v=6";
 import { tex, rbox } from "../number-escape/lab3d.js?v=6";
-import { buildFriend, HERO } from "./friends3d.js?v=32";
+import { buildFriend, HERO } from "./friends3d.js?v=33";
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export const LOOK = { energy: { friend: "sunny", wall: 0xffd23f, roof: 0xff6a13, door: 0x1f7fe0 }, matter: { friend: "bubble", wall: 0xffa9d6, roof: 0xe0379a, door: 0x7a4cf0 }, earth: { friend: "sprout", wall: 0x8fdcff, roof: 0x2fb457, door: 0xff8a1f } };
-export function createTown({ onFrame = () => {} } = {}) {
-  const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.5, 300); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.62; scene.background = tex(16, 512, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "#38a9f5"); k.addColorStop(0.62, "#a9e2ff"); k.addColorStop(1, "#dff5ff"); g.fillStyle = k; g.fillRect(0, 0, w, h); });
-  const sun = new THREE.DirectionalLight(0xfff2d8, 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 }); scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0xbfe6b0, 1.5));
+/** 마을을 이루는 조각들. 방 고르기 화면과 광고(ad3d.js)가 같이 쓴다 */
+export function townKit() {
   const gm = {}, gloss = (c, o = {}) => (gm[c + JSON.stringify(o)] ||= new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.15, ...o })), add = (p, g, m, x = 0, y = 0, z = 0, cast = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; p.add(o); return o; }, box = (p, w, h, d, m, x, y, z, r = 0.1) => add(p, rbox(w, h, d, r), m, x, y, z), white = gloss(0xffffff), gold = gloss(0xffc62a, { emissive: 0xb87800, emissiveIntensity: 0.25 }), dark = gloss(0x1b2350);
-  const grass = gloss(0x6fd04a, { roughness: 0.6, clearcoat: 0.3 }), rim = gloss(0xfff0c4), moves = [], houses = {}, world = new THREE.Group(); scene.add(world);
+  const grass = gloss(0x6fd04a, { roughness: 0.6, clearcoat: 0.3 }), rim = gloss(0xfff0c4), moves = [];
   const lathe = (l, n = 72) => new THREE.LatheGeometry(new THREE.SplineCurve(l.map((q) => new THREE.Vector2(...q))).getPoints(48), n);
   const tree = (p, x, z, s, c = 0x35b04c, y = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); p.add(g); add(g, new THREE.CylinderGeometry(0.1, 0.15, 0.8, 14), gloss(0xc98a4b), 0, 0.35, 0); for (const [a, b, d, r] of [[0, 1.3, 0, 0.62], [-0.42, 1, 0.08, 0.42], [0.42, 1.02, 0, 0.44], [0.05, 0.98, 0.34, 0.4]]) add(g, new THREE.SphereGeometry(r, 26, 20), gloss(c, { roughness: 0.5 }), a, b, d); };
   const pine = (p, x, z, s, y = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); p.add(g); add(g, new THREE.CylinderGeometry(0.1, 0.13, 0.6, 14), gloss(0xc98a4b), 0, 0.2, 0); for (const [h, r, k] of [[0.8, 0.66, 0.9], [1.3, 0.52, 0.8], [1.76, 0.36, 0.7]]) add(g, new THREE.ConeGeometry(r, k, 32), gloss(0x2fa55a, { roughness: 0.5 }), 0, h, 0); };
@@ -48,15 +46,24 @@ export function createTown({ onFrame = () => {} } = {}) {
       for (const k of [-1, 1]) port(g, k * 0.8, 1.45, 1.72); return 1.73;
     }
   };
-  for (const [id, L] of Object.entries(LOOK)) {
-    const base = new THREE.Group(), g = new THREE.Group(); world.add(base); base.add(g); add(base, new THREE.CylinderGeometry(3.42, 3.2, 0.7, 90), rim, 0, -0.44, 0); add(base, new THREE.CylinderGeometry(3.46, 3.46, 0.22, 90), grass, 0, -0.1, 0);
+  /** 집 한 채(둥근 땅 + 건물 + 문 + 친구) */
+  const plot = (id) => {
+    const L = LOOK[id], base = new THREE.Group(), g = new THREE.Group(); base.add(g); add(base, new THREE.CylinderGeometry(3.42, 3.2, 0.7, 90), rim, 0, -0.44, 0); add(base, new THREE.CylinderGeometry(3.46, 3.46, 0.22, 90), grass, 0, -0.1, 0);
     const front = HOUSE[id](g, L);
     /* 문: 현관을 앞으로 조금 내밀고, 왼쪽 경첩으로 열린다. 안은 환하다 */
     const door = new THREE.Group(); door.position.z = front - 1.3; g.add(door); box(door, 1.62, 2.34, 0.62, white, 0, 1.17, 1.14, 0.16); const arch = add(door, new THREE.CylinderGeometry(0.98, 0.98, 0.74, 48, 1, false, -PI / 2, PI), gloss(L.roof), 0, 2.2, 1.16); arch.rotation.x = -PI / 2; arch.scale.set(1, 1, 0.5); add(door, new THREE.PlaneGeometry(1.16, 1.98), new THREE.MeshBasicMaterial({ color: 0xfff3b0, toneMapped: false }), 0, 1.12, 1.456, false); const hinge = new THREE.Group(); hinge.position.set(-0.6, 1.12, 1.5); door.add(hinge); box(hinge, 1.2, 2.02, 0.13, gloss(L.door), 0.6, 0, 0, 0.09); add(hinge, new THREE.CylinderGeometry(0.3, 0.3, 0.05, 40), gold, 0.6, 0.18, 0.07).rotation.x = PI / 2; add(hinge, new THREE.SphereGeometry(0.13, 26, 18), dark, 0.6, 0.24, 0.09).scale.z = 0.3; box(hinge, 0.1, 0.28, 0.05, dark, 0.6, 0.04, 0.095, 0.02); add(hinge, new THREE.SphereGeometry(0.09, 18, 14), gold, 1.02, -0.2, 0.12);
     box(door, 1.9, 0.16, 0.6, white, 0, 0.08, 1.72, 0.07); for (let i = 0; i < 3; i++) add(base, new THREE.CylinderGeometry(0.5 - i * 0.02, 0.52 - i * 0.02, 0.05, 40), rim, 0, 0.02, 2.28 + i * 0.42, false).scale.set(1.1 - i * 0.08, 1, 0.34);
     pine(base, 2.75, -1.1, 0.95); tree(base, 2.95, -0.1, 0.62, 0x57c44a); for (const [x, z, c] of [[-2.7, 1.4, 0xff6fae], [-2.25, 1.9, 0xffffff], [-1.7, 2.35, 0xff8a1f], [1.5, 2.6, 0xff6fae]]) flower(base, x, z, c); add(base, new THREE.SphereGeometry(0.34, 24, 18), gloss(0x4fc04f, { roughness: 0.5 }), -1.98, 0.16, 1.5);
-    const c = buildFriend(L.friend); c.root.scale.setScalar(0.66); c.y0 = 0; const stand = new THREE.Group(); stand.position.set(2.15, 0.82, 1.7); base.add(stand); stand.add(c.root); houses[id] = { base, g, hinge, friend: c, swing: 0, door };
-  }
+    const c = buildFriend(L.friend); c.root.scale.setScalar(0.66); c.y0 = 0; const stand = new THREE.Group(); stand.position.set(2.15, 0.82, 1.7); base.add(stand); stand.add(c.root); return { base, g, hinge, friend: c, swing: 0, door };
+  };
+  return { gloss, add, box, tree, pine, flower, plot, moves, dark };
+}
+export function createTown({ onFrame = () => {} } = {}) {
+  const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.5, 300); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.62; scene.background = tex(16, 512, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "#38a9f5"); k.addColorStop(0.62, "#a9e2ff"); k.addColorStop(1, "#dff5ff"); g.fillStyle = k; g.fillRect(0, 0, w, h); });
+  const sun = new THREE.DirectionalLight(0xfff2d8, 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 }); scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0xbfe6b0, 1.5));
+  const { gloss, add, tree, pine, flower, plot, moves, dark } = townKit(), houses = {}, world = new THREE.Group(); scene.add(world);
+  for (const id in LOOK) { houses[id] = plot(id); world.add(houses[id].base); }
   const hero = buildCharacter("key", { color: HERO }), heroAt = new THREE.Group(); heroAt.add(hero.root); world.add(heroAt); const hb = new THREE.Box3().setFromObject(hero.root), hk = 1.75 / (hb.max.y - hb.min.y); hero.root.scale.multiplyScalar(hk); const foot = -hb.min.y * hk;
   /* 뒤 언덕과 구름 */
   const back = new THREE.Group(); scene.add(back); const cloudM = gloss(0xffffff, { roughness: 0.7, clearcoat: 0.2, emissive: 0xcfeaff, emissiveIntensity: 0.25 }), clouds = [[-9, 9.4, -9, 1], [7.5, 10.4, -10, 0.85], [0.5, 12.2, -12, 1.1], [15, 8, -11, 0.9], [-16, 12, -12, 0.8]].map(([x, y, z, s]) => { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); back.add(g); for (const [a, b, r] of [[0, 0, 0.9], [0.95, -0.12, 0.66], [-0.95, -0.14, 0.62], [0.3, 0.5, 0.62]]) add(g, new THREE.SphereGeometry(r, 26, 20), cloudM, a, b, 0, false); return g; });

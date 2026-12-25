@@ -1,7 +1,7 @@
 // 3번 미션(중력)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as G from "./gravity.js?v=32";
-import * as D from "./draw-gravity.js?v=32";
-import { spring3, tilt3, swing3, big } from "./sheet-pics3d.js?v=32";
+import * as G from "./gravity.js?v=33";
+import * as D from "./draw-gravity.js?v=33";
+import { spring3, tilt3, swing3, big } from "./sheet-pics3d.js?v=33";
 /* 학습지에서는 입체 그림, 입체 방이 닫혀 있으면(검사) 평면 그림 */
 const FREE = "width:auto;height:36mm", placePic = D.placePic, springPic = (o) => spring3({ max: G.MAX, ...o }) || D.springPic(o), tiltPic = (s, o) => tilt3(s, o) || D.tiltPic(s, o), swingPic = (o) => swing3(D.swingPic(o));
 const P = G.PLACES, W = G.weigh;

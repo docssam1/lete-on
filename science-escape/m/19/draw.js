@@ -1,11 +1,11 @@
 // 물질 방 9번(산과 탄산 칼슘)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=32";
-import { pic3 } from "../snap.js?v=32";
-import { bits, things, tower, graniteMat, egg } from "./parts.js?v=32";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=33";
+import { pic3 } from "../snap.js?v=33";
+import { bits, things, tower, graniteMat, egg } from "./parts.js?v=33";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다. put = 물건의 한 점 o를 그림의 (x, y)에, 물건의 1칸을 k로 맞춰 놓는다 · frame = 여러 그림의 크기를 같게 잡는 안 보이는 틀 · S3 = 사진과 평면 조각을 섞은 그림 */
 const shot = (key, build, o = {}) => pic3(`19${key}`, build, o), put = (p, x, y, k, o = [0, 0, 0], e = "") => { const a = p.at(...o), b = p.at(o[0] + 1, o[1], o[2]), w = k / (b[0] - a[0]), h = w * p.h / p.w; return p.img(+(x - a[0] * w).toFixed(2), +(y - a[1] * h).toFixed(2), +w.toFixed(2), +h.toFixed(2), e); };
 const frame = (K, g, w, h, d = 1, x = 0, y = 0, z = 0) => { K.box(g, w, h, d, "white", x, y, z).visible = false; }, S3 = (w, h, body, cls) => S(w, h, body.split(/(<image [^>]*>)/).map((s) => (s.startsWith("<image ") ? s : polish(s))).join(""), cls);
-import { gas, LIQ } from "./calc.js?v=32";
+import { gas, LIQ } from "./calc.js?v=33";
 const f1 = (v) => (+v).toFixed(1), hex = (n) => `#${n.toString(16).padStart(6, "0")}`, dots = (L, r, f = "#fff") => L.map(([x, y, k = 1]) => circ(x, y, r * k, f, INK, 1.3)).join("");
 const SPECK = [[0.2, 0.3], [0.5, 0.18], [0.78, 0.36], [0.34, 0.6], [0.62, 0.55], [0.16, 0.8], [0.48, 0.86], [0.84, 0.76]], speck = (x, y, w, h, c = "#7d6f86") => SPECK.map(([a, b], i) => `<circle cx="${f1(x + a * w)}" cy="${f1(y + b * h)}" r="${i % 3 ? 1.7 : 2.4}" fill="${i % 2 ? c : "#e58aa0"}"/>`).join("");
 /** 부채꼴 조개껍데기: 꼭지에서 퍼지는 볼록한 골 */

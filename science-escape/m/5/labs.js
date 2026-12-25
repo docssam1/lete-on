@@ -1,7 +1,7 @@
 // 에너지 방 5번(전파와 금속)의 실험 셋과 찬밥 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=32";
-import { caseNow } from "../../cases.js?v=32";
-import { wallPic, towelPic, wavePic, meshPic, dishPic, placePic, ovenPic, liftPic } from "./draw.js?v=32";
+import * as P from "./calc.js?v=33";
+import { caseNow } from "../../cases.js?v=33";
+import { wallPic, towelPic, wavePic, meshPic, dishPic, placePic, ovenPic, liftPic } from "./draw.js?v=33";
 export function labs(K) {
   const { $, say, quest, next, paper, choose, later, snd, dots, dialLab, chooseAll, stopLab, missionSteps, listOf, gauge, shuffle } = K, fig = (pic, t) => `<div class="paper">${pic}<p class="cap2">${t}</p></div>`;
   if (!document.getElementById("css-m5")) { const c = document.createElement("style"); c.id = "css-m5"; c.textContent = '.picks.is-wall5{grid-template-columns:repeat(5,minmax(0,1fr))}.picks.is-wall4{grid-template-columns:repeat(4,minmax(0,1fr))}.is-wall5 .pick,.is-wall4 .pick{font-size:14px;padding-inline:0}.is-wall5 .pick span,.is-wall4 .pick span{white-space:nowrap}.is-wall5 .pick .mi{max-width:58px}.paper>.mi.is-wave5{max-width:280px}.paper>.mi.is-dish5,.paper>.mi.is-wall{max-width:104px}.is-want>.mi.is-oven5{max-width:190px}@media (max-width:599px){.is-wall5 .pick{font-size:12.5px;letter-spacing:-.05em}.is-wall5 .pick .mi{max-width:50px}}@media (max-height:500px) and (min-width:600px){.is-wall5 .pick,.is-wall4 .pick{font-size:12px;letter-spacing:-.05em}.is-wall5 .pick .mi,.is-wall4 .pick .mi{max-width:32px}.is-wall5 .pick,.is-wall4 .pick{min-height:0!important;padding-block:0}.paper>.mi.is-wave5{max-width:190px}.is-want>.mi.is-oven5{max-width:120px}.paper>.mi.is-dish5,.paper>.mi.is-wall{max-width:70px}.paper>.mi.is-mesh1{max-width:130px}}'; document.head.append(c); }

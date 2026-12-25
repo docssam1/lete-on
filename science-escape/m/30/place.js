@@ -1,9 +1,9 @@
 // 지구와 생명 방 10번(유전)의 무대 둘. 책 모드 = 파스텔 뒷마당 텃밭(가게 씨앗 줄과 받은 씨앗 줄), 스토리 모드 = 햇살 가득한 옥수수밭(커다란 여러 색 옥수수 · 허수아비 · 팝콘 수레).
 // burn(k): 책 0 새싹 → 0.6 다 자람 → 1 열매가 빨갛게 익어 둥근 것이 보임. 스토리 0 껍질에 싸인 옥수수 → 0.6 껍질이 벗겨짐 → 1 알 세기 판이 채워짐
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=32";
-import { stageOf } from "../stage.js?v=32";
-import { ear, husk, corn, tomato, child, adult, slip, vine, cornField, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=32";
-import { spread } from "./rig.js?v=32";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=33";
+import { stageOf } from "../stage.js?v=33";
+import { ear, husk, corn, tomato, child, adult, slip, vine, cornField, kernelGeo, PURPLE, YELLOW } from "./parts.js?v=33";
+import { spread } from "./rig.js?v=33";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, cone, disc, dome, tube, lathe, slab, col, lit, glass, screen, label, note, dots, add, soft, rnd } = K, ticks = []; let burn, at, look, light;
   const sprinkle = (p, n, r, c, spot, o) => { const d = dots(p, n, r, c, { seg: 10, ...o }); for (let i = 0; i < n; i++) d.put(i, ...spot(i)); d.flush(); d.o.receiveShadow = true; return d; };

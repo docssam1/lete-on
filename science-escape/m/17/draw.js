@@ -1,8 +1,8 @@
 // 물질 방 7번(얼음 알갱이)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=32";
-import { COLD } from "./calc.js?v=32";
-import { plan } from "../12/parts.js?v=32";
-import * as P17 from "./parts.js?v=32";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash } from "../svg.js?v=33";
+import { COLD } from "./calc.js?v=33";
+import { plan } from "../12/parts.js?v=33";
+import * as P17 from "./parts.js?v=33";
 const ICE = "#e9f8ff", ICE2 = "#9bd8ff", f1 = (v) => v.toFixed(1), rand = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 /** 여섯 모 얼음 알갱이 */
 const hex = (x, y, r, a = 0, f = ICE, k = 1.4) => `<path d="M${[0, 1, 2, 3, 4, 5].map((i) => `${f1(x + Math.cos(a + i * Math.PI / 3) * r)} ${f1(y + Math.sin(a + i * Math.PI / 3) * r)}`).join("L")}Z" fill="${f}" stroke="${INK}" stroke-width="${k}" stroke-linejoin="round"/>`;

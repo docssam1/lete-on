@@ -1,7 +1,7 @@
 // 지구와 생명 방 2번(일식과 월식)의 실험대: 위에서 내려다본 달의 길 · 해를 가리는 달과 아홉 마을 · 하늘을 보여 주는 둥근 천문관 · 등불이 눈부신 자물쇠.
-import { SUN, MOON, EARTH, LOCK, TOWNS, KS, town, look, moonAt, lockMoon, lockSee, covered, step, height, SKIES } from "./calc.js?v=32";
-import { paintSun, paintMoon, paintSky, paintCones, cones, starry, SHADE } from "./paint.js?v=32";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=32";
+import { SUN, MOON, EARTH, LOCK, TOWNS, KS, town, look, moonAt, lockMoon, lockSee, covered, step, height, SKIES } from "./calc.js?v=33";
+import { paintSun, paintMoon, paintSky, paintCones, cones, starry, SHADE } from "./paint.js?v=33";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=33";
 export const lockColor = 0x3f7fd0;
 /** 문에 걸린 작은 자물쇠의 배: 해 앞에 걸친 달 */
 export function belly(K, g) { const { col } = K, d = K.cyl(g, 0.1, 0.1, 0.02, col(0xffd21f, { emissive: 0xffb400, emissiveIntensity: 0.5 }), 0, 0, 0.01, 40), m = K.cyl(g, 0.085, 0.085, 0.02, "dark", 0.055, 0, 0.026, 40); d.rotation.x = m.rotation.x = PI / 2; K.ring(g, 0.135, 0.018, "yel", 0, 0, 0.012); }

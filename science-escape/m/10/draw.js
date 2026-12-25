@@ -1,10 +1,10 @@
 // 에너지 방 10번(공기층과 열)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, polish } from "../svg.js?v=32";
-import { pic3 } from "../snap.js?v=32";
-import * as B from "./parts.js?v=32";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, polish } from "../svg.js?v=33";
+import { pic3 } from "../snap.js?v=33";
+import * as B from "./parts.js?v=33";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다 */
 const shot = (key, build, o = {}) => pic3(`10${key}`, build, o), front = { fov: 8, pad: 1, shadow: false, from: [0, 0.1, 1] }, pin = (p, w, h) => (x, y, z = 0) => { const [u, v] = p.at(x / 20, -y / 20, z); return [u * w, v * h]; };
-import { WEAR, BARE } from "./calc.js?v=32";
+import { WEAR, BARE } from "./calc.js?v=33";
 const AIR = "#bfeaff", WATER = "#2f7fe0", dropG = (x, y, s = 1, f = WATER) => `<path d="M${x} ${y - 7 * s}q${6 * s} ${8 * s} 0 ${12 * s}q${-6 * s} ${-4 * s} 0 ${-12 * s}z" fill="${f}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
 export const TONE = { inner: "#ffb9d4", tee: "#63d8c6", knit: "#ffd23a", vest: "#b795ff", pad: "#ff6f9f", wind: "#5cc3ff" };
 const LONG = "M25 9Q36 17 47 9L59 14L69 46L58 50L52 32V58H20V32L14 50L3 46L13 14Z";

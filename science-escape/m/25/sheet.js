@@ -1,6 +1,6 @@
 // 지구와 생명 방 5번(지구의 기울기)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=32";
-import { earthPic, bandPic, seasonPic, orbitPic, lampPic, highPic, shadowPic } from "./draw.js?v=32";
+import * as P from "./calc.js?v=33";
+import { earthPic, bandPic, seasonPic, orbitPic, lampPic, highPic, shadowPic } from "./draw.js?v=33";
 export function sheets(K) {
   const { key, lines, opt, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, cells, bx, st } = K, { hm, hours, place, SEASON, TOWN, DATES, SPOTS } = P, MON = ["3월", "6월", "9월", "12월"], eun = (t) => `${TOWN[t].name}${["seoul", "london", "newyork", "cape"].includes(t) ? "은" : "는"}`;
   const tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), over = (pic, b, h = 30) => `<div style="display:grid;justify-items:center;gap:1.6mm;width:100%">${tall(pic, h)}${b}</div>`, duo = (a, b, h = 26) => `<div style="display:flex;gap:5mm;justify-content:center;align-items:center">${tall(a, h)}${tall(b, h)}</div>`, line2 = (a, b) => `<div style="display:flex;gap:6mm;align-items:center;justify-content:center">${a}${b}</div>`, band = (h = null) => bandPic(h).replace('class="mi', 'style="height:auto;width:78mm;max-width:100%" class="mi'), nw = (t) => `<span class="nw">${t}</span>`;

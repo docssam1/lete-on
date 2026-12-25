@@ -1,6 +1,6 @@
 // 지구와 생명 방 9번(열매)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=32";
-import { flowerPic, fruitPic, cutPic, berryPic, pistilPic, plantPic, originPic, beePic, brushPic } from "./draw.js?v=32";
+import * as P from "./calc.js?v=33";
+import { flowerPic, fruitPic, cutPic, berryPic, pistilPic, plantPic, originPic, beePic, brushPic } from "./draw.js?v=33";
 export function sheets(K) {
   const box = (mm) => `<i class="bx" style="width:${mm}mm"></i>`, { key, lines, opt, shuffle, pick, int, job, chips, fill, pack, cols, cells, bx, st, ans } = K, F = P.FRUITS, R = P.RULES, nm = (k) => F[k].name, josa = P.josa, N = ["가", "나", "다", "라", "마", "바"];
   const tall = (pic, h) => pic.replace('class="mi', `style="height:${h}mm" class="mi`), small = (t) => `<p style="margin:0;font-size:12pt;text-align:center;text-wrap:balance">${t}</p>`, over = (pic, b, h = 34) => `<div style="display:grid;justify-items:center;gap:2mm;width:100%">${tall(pic, h)}${b}</div>`, two = (...a) => `<div style="display:flex;gap:6mm;align-items:center;justify-content:center">${a.join("")}</div>`, side = (a, b, w = 40, h = 34) => `<div class="mi-pair" style="grid-template-columns:${w}mm minmax(0,1fr)">${tall(a, h)}<div>${b}</div></div>`;

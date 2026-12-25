@@ -1,6 +1,6 @@
 // 과학 방탈출 지구와 생명 방 1번 미션의 셈: 보이는 크기 = 진짜 크기 ÷ 거리, 살짝 납작한 달의 길, 보름달이 되는 자리. 그림 없이 셈만 한다.
 // 달까지의 거리는 실제 값에 맞췄다(가장 가까울 때 약 36만 km, 가장 멀 때 약 41만 km). 화면의 길은 잘 보이게 실제보다 더 납작하게 그린다.
-import { shuffle } from "./optics.js?v=32";
+import { shuffle } from "./optics.js?v=33";
 const pick = (r, a) => a[Math.floor(r() * a.length)], int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 /** 눈에서 d만큼 떨어진 지름 D인 것이 보이는 크기(비). 두 값이 같으면 똑같은 크기로 보인다 */
 export const seen = (D, d) => D / d;

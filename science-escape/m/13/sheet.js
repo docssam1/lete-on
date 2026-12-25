@@ -1,6 +1,6 @@
 // 물질 방 3번(압력과 부피)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=32";
-import { weightPic, jarPic, bagPic, hillPic, seaPic, bubPic, winPic, ringPic, yogurtPic, fishPic, syringePic, bottlePic, framePic } from "./draw.js?v=32";
+import * as P from "./calc.js?v=33";
+import { weightPic, jarPic, bagPic, hillPic, seaPic, bubPic, winPic, ringPic, yogurtPic, fishPic, syringePic, bottlePic, framePic } from "./draw.js?v=33";
 export function sheets(K) {
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, cols, long, stack, cells, bx, st } = K, f1 = P.fix;
   /* ── 공기 꾹 누르기 ── */

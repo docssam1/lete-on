@@ -1,7 +1,7 @@
 // 에너지 방 5번(전파와 금속)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=32";
-import { pic3 } from "../snap.js?v=32";
-import * as B from "./parts.js?v=32";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=33";
+import { pic3 } from "../snap.js?v=33";
+import * as B from "./parts.js?v=33";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다. im = 큰 그림 속의 한 조각 */
 const shot = (key, build, o = {}) => pic3(`5${key}`, build, o), photo = (p, cls, w = 72, h = 66) => S(w, h, p.img(0, 0, w, h), `${cls} is-3d`), on = () => Boolean(shot("on", (K, g) => { K.ball(g, 1, "red"); }, { wide: 16 }));
 const im = (key, build, x, y, w, h, o = {}) => shot(key, build, { w, h, ...o }).img(f1(x), f1(y), w, h);
