@@ -1,8 +1,8 @@
 // 지구와 생명 방 7번(산을 넘는 바람)의 실험대: 산을 넘는 바람 모형 · 칸마다 물이 담기는 그릇과 빗물 통 · 감시탑과 낙엽 칸 · 물러날 길 지도 · 흠뻑 젖은 자물쇠.
-import { cap, TEMPS, deg, DROPS } from "./calc.js?v=29";
-import { crossing, sock, tower, flag, prof } from "./parts.js?v=29";
-import { buildKid } from "../24/parts.js?v=29";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=29";
+import { cap, TEMPS, deg, DROPS } from "./calc.js?v=30";
+import { crossing, sock, tower, flag, prof } from "./parts.js?v=30";
+import { buildKid } from "../24/parts.js?v=30";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=30";
 export const lockColor = 0x3f7fd0;
 /** 문에 걸린 작은 자물쇠의 배: 물방울 */
 export function belly(K, g) { K.cyl(g, 0.13, 0.13, 0.05, "white", 0, 0, 0.02, 40).rotation.x = PI / 2; K.ring(g, 0.13, 0.022, "yel", 0, 0, 0.05); K.ball(g, 0.055, K.lit("blue", 0.4), 0, -0.02, 0.06); K.cone(g, 0.044, 0.09, K.lit("blue", 0.4), 0, 0.045, 0.06, 20); }

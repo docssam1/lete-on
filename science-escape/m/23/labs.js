@@ -1,7 +1,7 @@
 // 지구와 생명 방 3번(지구 자기장)의 실험 셋과 나침반 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=29";
-import { caseNow } from "../../cases.js?v=29";
-import { needlePic, magPic, fieldPic, driftPic, ringPic, headPic, runPic } from "./draw.js?v=29";
+import * as P from "./calc.js?v=30";
+import { caseNow } from "../../cases.js?v=30";
+import { needlePic, magPic, fieldPic, driftPic, ringPic, headPic, runPic } from "./draw.js?v=30";
 export function labs(K) {
   const { $, say, quest, next, paper, choose, later, snd, dots, dialLab, chooseAll, stopLab, step, missionSteps, listOf, gauge, roll } = K, card = (pic, cap) => `<div class="paper is-want">${pic}<p class="cap2">${cap}</p></div>`, KA = ["가", "나", "다", "라"];
   if (!document.getElementById("css-m23")) { const c = document.createElement("style"); c.id = "css-m23"; c.textContent = '.picks.is-ndl4{grid-template-columns:repeat(4,minmax(0,1fr))}.is-ndl4 .pick{padding-inline:2px}.is-ndl4 .pick .mi{max-width:64px}.paper>.mi.is-field{max-width:230px}.is-want>.mi.is-ndl{max-width:76px}@media (max-width:599px){.is-ndl4 .pick .mi{max-width:54px}.is-ndl4 .pick{font-size:13px}.paper>.mi.is-field{max-width:180px}}@media (max-height:500px) and (min-width:600px){.is-ndl4 .pick{font-size:12px;min-height:0;padding-block:1px}.is-ndl4 .pick .mi{max-width:40px}.paper>.mi.is-field{max-width:130px}.is-want>.mi.is-ndl{max-width:46px}}'; document.head.append(c); }

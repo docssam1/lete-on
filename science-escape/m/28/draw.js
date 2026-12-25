@@ -1,8 +1,8 @@
 // 지구와 생명 방 8번(스스로 빛나는 생물)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots } from "../svg.js?v=29";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots } from "../svg.js?v=30";
 export const GLOW = "#f4ff5c", AQUA = "#5ff0ff", NIGHT = "#3b49b8";
-import { pic3 } from "../snap.js?v=29";
-import { buildFly, buildSpark, halo, thing } from "./parts.js?v=29";
+import { pic3 } from "../snap.js?v=30";
+import { buildFly, buildSpark, halo, thing } from "./parts.js?v=30";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다. 보이지 않는 판(w × h)을 세워 평면 그림의 자리(X, Y)를 그대로 쓰고, 앞으로 나온 물건 때문에 줄어든 만큼 그림을 키워 판과 딱 맞춘다 */
 const U3 = 50, NV = "#232c47", stage = (key, w, h, build, o = {}) => { const p = pic3(`28${key}`, (K, g) => { K.box(g, w / U3, h / U3, 0.002, "white").visible = false; build(K, g, (x) => (x - w / 2) / U3, (y) => (h / 2 - y) / U3); }, { w, h, from: [0, 0, 1], pad: 1, shadow: false, fov: 10, ...o }); if (!p) return null;
   const a = p.at(-w / 2 / U3, h / 2 / U3, 0), b = p.at(w / 2 / U3, -h / 2 / U3, 0), k = w / (b[0] - a[0]), q = k * h / w, f = (v) => +v.toFixed(2); return { at: p.at, img: () => p.img(f(-a[0] * k), f(h / 2 - (a[1] + b[1]) / 2 * q), f(k), f(q)) }; }, photo = (p, w, h, cls, over = "", label = "") => S(w, h, p.img(0, 0, w, h) + over, `${cls} is-3d`, label);

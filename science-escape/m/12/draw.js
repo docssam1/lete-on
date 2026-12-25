@@ -1,7 +1,7 @@
 // 물질 방 2번(갇힌 수증기)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, dash } from "../svg.js?v=29";
-import { pic3 } from "../snap.js?v=29";
-import { plan, hold, foodBit, NUT, buildNut, steam as wisp } from "./parts.js?v=29";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, spots, dash } from "../svg.js?v=30";
+import { pic3 } from "../snap.js?v=30";
+import { plan, hold, foodBit, NUT, buildNut, steam as wisp } from "./parts.js?v=30";
 /* 입체로 찍은 통(학습지). 눈금과 숫자는 평면 그대로 얹는다 */
 const tank3 = (n, L, flag, bell, Y, y) => plan(`12tank-${n}-${L}-${flag}-${bell}`, 140, 152, (K, g, { x, y: Q, n: N }) => {
   const { THREE, add, cyl, ring, ball, box, glass, col } = K, X = x(70), R = N(33), bot = Q(138), h = N(124); box(g, N(76), N(7), N(60), "white", X, bot - N(5), 0, 0.06); cyl(g, N(36), N(37), N(4), L !== null ? 0xff7a4a : "pink", X, bot - N(1), 0, 60);

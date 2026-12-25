@@ -1,7 +1,7 @@
 // 에너지 방 5번(전파와 금속)의 입체 부품: 학습지 그림을 찍을 때 쓴다(그릇 · 곳 · 안테나 · 전화기 · 판 · 전자레인지). 그릇은 실험대(rig.js)와 같은 모양이다.
-import { PI, FACE } from "../kit3d.js?v=29";
-import { buildBowl, silver, packets } from "./rig.js?v=29";
-import { car, storm } from "../6/parts.js?v=29";
+import { PI, FACE } from "../kit3d.js?v=30";
+import { buildBowl, silver, packets } from "./rig.js?v=30";
+import { car, storm } from "../6/parts.js?v=30";
 /** 그릇 열한 가지. 바닥이 y = 0 */
 export function dish(K, p, k) {
   const { THREE, group, box, cyl, ball, ring, dome, cone, disc, tube, lathe, col, glass, lit, screen, add } = K, warmM = () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.4, emissive: 0xff8a2a, emissiveIntensity: 0 });

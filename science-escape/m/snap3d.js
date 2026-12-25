@@ -1,7 +1,7 @@
 // 학습지 그림을 입체로 찍는 방. 미션의 입체 부품(parts.js)을 흰 방에 놓고 투명 바탕 그림으로 찍어 돌려준다. 학습지(sheet.js)만 이 방을 연다.
 import { THREE, studioEnv } from "../../number-escape/char3d.js?v=6";
 import { materials, tex, rbox } from "../../number-escape/lab3d.js?v=6";
-import { kit3d } from "./kit3d.js?v=29";
+import { kit3d } from "./kit3d.js?v=30";
 const PI = Math.PI, V = THREE.Vector3, cache = new Map(); let R = null, K = null, env = null, dead = false;
 let bt = null; const blob = () => bt ||= (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(40,52,84,.42)"); r.addColorStop(0.55, "rgba(40,52,84,.2)"); r.addColorStop(1, "rgba(40,52,84,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 function open() {

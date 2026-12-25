@@ -1,8 +1,8 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 무대 둘. 책 모드 = 소나기 내리는 바닷가 길의 빨간 차, 스토리 모드 = 구름 속 비행기와 비 갠 공항.
 // burn(k): 책 0 차가 달려옴 → 0.4 번개가 침 → 1 멀쩡함 / 스토리 0 구름 속을 날아감 → 0.4 번개를 맞음 → 0.5부터 공항에 내린 모습
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=29";
-import { stageOf } from "../stage.js?v=29";
-import { silver, zap, boltShape, storm, kid, doll, dog, car, plane, CAR_PATH, PLANE_TOP, PLANE_LOW } from "./parts.js?v=29";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=30";
+import { stageOf } from "../stage.js?v=30";
+import { silver, zap, boltShape, storm, kid, doll, dog, car, plane, CAR_PATH, PLANE_TOP, PLANE_LOW } from "./parts.js?v=30";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, cone, disc, tube, lathe, slab, col, lit, soft, glass, puffs, dots, screen, sign, label, note, add, basic, flat, glow, tex, rnd } = K, ticks = [], zaps = [], Z = (p, o) => { const z = zap(K, p, o); zaps.push(z); return z; }; let burn, at, look, stageLight;
   /** 그을린 자국: 별 모양 검은 점 + 옅은 둘레 */

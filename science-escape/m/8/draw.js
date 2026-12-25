@@ -1,10 +1,10 @@
 // 에너지 방 8번(바람길)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=29";
-import { pic3 } from "../snap.js?v=29";
-import * as B from "./parts.js?v=29";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=30";
+import { pic3 } from "../snap.js?v=30";
+import * as B from "./parts.js?v=30";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다 */
 const shot = (key, build, o = {}) => pic3(`8${key}`, build, o), hex = (c) => Number(`0x${c.slice(1)}`);
-import { edges, nookAt, SEG, ROWS, NAMES, FLOORS, WIND, push } from "./calc.js?v=29";
+import { edges, nookAt, SEG, ROWS, NAMES, FLOORS, WIND, push } from "./calc.js?v=30";
 /** 바람 줄: 끝이 말린 물결 */
 export const gust = (x, y, l, c = C.blue, k = 3) => path(`M${x} ${y}q${l * 0.25} -5 ${l * 0.5} 0t${l * 0.5} 0`, "none", c, k) + path(`M${x + l - 6} ${y - 5}l6 5l-7 4`, "none", c, k);
 /** 바람개비. n = 빠르기 표시 줄(0 ~ 3) */

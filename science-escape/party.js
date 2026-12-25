@@ -1,5 +1,5 @@
 // 과학 섬 탐험(주사위 놀이)의 규칙과 셈: 길 · 칸 · 점수 · 등대 열쇠 사건. 그림 없이 셈만 한다. 상태(S)는 그대로 저장했다가 이어서 할 수 있다.
-import { rng } from "./optics.js?v=29";
+import { rng } from "./optics.js?v=30";
 export const ZONES = ["energy", "matter", "earth"], ZNAME = { energy: "에너지 방", matter: "물질 방", earth: "지구와 생명 방" };
 /* 칸: ask 탐구 · why 추리 · lab 실험 게임 · play 놀이(arcade.js) · luck 행운 상자 · shop 가게 · duel 대결 · cannon 대포(등대로 날아감) · wind 바람(앞으로) · slip 미끄럼(뒤로) · guard 지킴이(지나가기만 해도 만난다) · start 출발 · light 등대 */
 export const KINDS = { ask: { n: "탐구 문제", c: "#1f7fd6" }, why: { n: "추리 문제", c: "#7a4bd0" }, lab: { n: "실험 게임", c: "#f06a12" }, play: { n: "놀이", c: "#2f9d3f" }, luck: { n: "행운 상자", c: "#f2b200" }, shop: { n: "가게", c: "#b0702c" }, duel: { n: "대결", c: "#d6321f" }, cannon: { n: "대포", c: "#3b4650" }, wind: { n: "바람", c: "#22a6a0" }, slip: { n: "미끄럼", c: "#6b7c88" }, guard: { n: "열쇠 지킴이", c: "#e0308a" }, start: { n: "출발", c: "#14171a" }, light: { n: "등대", c: "#e2321f" } };

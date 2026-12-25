@@ -1,11 +1,11 @@
 // 지구와 생명 방 6번(높이와 기온)의 무대 둘. 책 모드 = 한여름 산섬(바닷가 온도계와 꼭대기 호수 산장), 스토리 모드 = 꽃 들판의 코끼리 가족과 눈 모자를 쓴 큰 산.
 // burn(k): 책 0 등산 친구가 바닷가에 → 0.75 꼭대기 도착 → 1 긴소매로 갈아입음. 스토리 0 구름에 가린 산 → 0.6 구름이 걷힘 → 1 기상 풍선 기록이 채워짐
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=29";
-import { stageOf } from "../stage.js?v=29";
-import { rays, parasol } from "../24/parts.js?v=29";
-import { massif, buildHiker, post, lodge, elephant, flatTree, skyBalloon } from "./parts.js?v=29";
-import { deg, temp } from "./calc.js?v=29";
-import { toneOf } from "./rig.js?v=29";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=30";
+import { stageOf } from "../stage.js?v=30";
+import { rays, parasol } from "../24/parts.js?v=30";
+import { massif, buildHiker, post, lodge, elephant, flatTree, skyBalloon } from "./parts.js?v=30";
+import { deg, temp } from "./calc.js?v=30";
+import { toneOf } from "./rig.js?v=30";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, disc, tube, slab, col, lit, screen, label, note, dots, add, basic, flat, soft, rnd } = K, ticks = []; let burn, at, look, light;
   /** 한꺼번에 뿌리는 꽃이나 둥근 잎: spot() → [x, y, z, 크기] */

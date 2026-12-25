@@ -1,8 +1,8 @@
 // 물질 방 1번 미션(굳는 온도)의 탐구지: 게임 셋 · 사건 보고서의 증거와 실험 · 대회처럼 생각해요. 틀은 sheet.js가 넘겨준다(h). 문항은 모두 새로 쓴 것이다.
-import * as H from "./heat.js?v=29";
-import { thermo } from "./draw.js?v=29";
-import * as D from "./draw-heat.js?v=29";
-import { egg3, cup3, water3, heat3, soft, big } from "./sheet-pics3d.js?v=29";
+import * as H from "./heat.js?v=30";
+import { thermo } from "./draw.js?v=30";
+import * as D from "./draw-heat.js?v=30";
+import { egg3, cup3, water3, heat3, soft, big } from "./sheet-pics3d.js?v=30";
 const FREE = "width:auto;height:24mm", eggPic = (k, c) => egg3(k, c) || soft(D.eggPic(k, c)), cupPic = (f, s) => cup3(f, s) || soft(D.cupPic(f, s === "empty" ? null : s)), waterPic = (t) => water3(t) || D.waterPic(t), heatPic = () => heat3(D.heatPic());
 const F = H.FOODS, E = H.EGGS, ALL3 = H.ORDER;
 /** 탐구지에 싣는 달걀 시간표: [물, 분] */

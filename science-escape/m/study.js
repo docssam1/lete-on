@@ -1,6 +1,6 @@
 // 개념 학습지: 첫 장 개념 정리(빈칸) · 둘째 장 확인 문제(○× · 고르기 · 짧게 쓰기 · 서술형) · 정답과 채점 기준. 내용은 study-a.js · study-b.js
-import { A } from "./study-a.js?v=29";
-import { B } from "./study-b.js?v=29";
+import { A } from "./study-a.js?v=30";
+import { B } from "./study-b.js?v=30";
 export const STUDY = { ...A, ...B };
 /** HARD에만 나오는 서술형 하나 더. "book" · "story" = 그 사건의 「한 번 더 생각해요」를 쓴다(다른 문항과 겹치지 않는 쪽), [물음, 답] = 새로 쓴 것 */
 const MORE = { 1: "book", 2: "story", 3: "story", 4: "story", 5: "story", 6: "story", 7: "book", 8: "book", 10: "story", 16: "book", 18: "book", 19: "story", 20: "story", 23: "book", 24: "book", 25: "book", 26: "story", 27: "story", 28: "book", 29: "book", 30: "book",

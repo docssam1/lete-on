@@ -1,8 +1,8 @@
 // 지구와 생명 방 9번(열매)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=29";
-import { PIS, PART, FRUITS, ids } from "./calc.js?v=29";
-import { pic3 } from "../snap.js?v=29";
-import { fruit, halfFruit, bloomBerry, bee, brush } from "./parts.js?v=29";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr } from "../svg.js?v=30";
+import { PIS, PART, FRUITS, ids } from "./calc.js?v=30";
+import { pic3 } from "../snap.js?v=30";
+import { fruit, halfFruit, bloomBerry, bee, brush } from "./parts.js?v=30";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다 */
 const shot = (key, build, o = {}) => pic3(`29${key}`, build, o), photo = (p, cls, w = 64, h = 66) => S(w, h, p.img(0, 0, w, h), `${cls} is-3d`);
 const leaf = (x, y, a = 0, k = 1, c = "#48b85e") => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${path("M0 0Q7 -9 17 -4Q11 6 0 0Z", c, INK, 1.8)}</g>`, stem = (x, y, x2, y2) => line(x, y, x2, y2, INK, 5) + line(x, y, x2, y2, "#7fbf4f", 2.4), shine = (x, y, a = 5, b = 3) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#fff" opacity=".75" transform="rotate(-35 ${x} ${y})"/>`;

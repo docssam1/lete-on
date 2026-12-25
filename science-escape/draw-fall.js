@@ -1,5 +1,5 @@
 // 4번 미션의 작은 그림(단추 · 탐구지): 움직이는 승강기 · 상자 속 모습 · 지구 둘레의 길. 그림 속에 답을 쓰지 않는다.
-import { flight, steps, laneR } from "./fall.js?v=29";
+import { flight, steps, laneR } from "./fall.js?v=30";
 const arrow = (x, y, up, c, l = 34) => { const s = up ? -1 : 1; return `<path class="fl-ar ${c}" d="M${x} ${y - s * l / 2}V${y + s * (l / 2 - 8)}"/><path class="fl-tip ${c}" d="M${x - 9} ${y + s * (l / 2 - 10)}H${x + 9}L${x} ${y + s * (l / 2 + 4)}z"/>`; };
 /** 승강기 하나: still · up · down · drop(줄이 끊김) · side */
 export function movePic(id) {

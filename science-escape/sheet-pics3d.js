@@ -1,6 +1,6 @@
 // 오래된 여섯 미션(1 · 2 · 3 · 4 · 11 · 21)의 학습지 그림을 입체로: 저울 · 추 · 승강기 · 상자 속 물건 · 지구와 달 · 달걀 · 컵 · 냄비 · 손전등 · 거울 · 렌즈.
 // 자리 · 눈금 · 개수는 평면 그림(draw*.js)의 셈을 그대로 쓴다. 입체 방(m/snap3d.js)이 닫혀 있으면(Node 검사 · 앱 화면) 여기 함수는 null이나 받은 그림을 그대로 돌려준다.
-import { pic3 } from "./m/snap.js?v=29";
+import { pic3 } from "./m/snap.js?v=30";
 const PI = Math.PI, U = 50, NAVY = "#232c47", on = () => Boolean(globalThis.__SNAP3D && pic3("v-probe", (K, g) => K.ball(g, 1, "blue"), { wide: 8, shadow: false })), n2 = (v) => +v.toFixed(2);
 
 /* ── 놓기: 입체로 찍은 그림을 평면 좌표에 꼭 맞춘다 ── */

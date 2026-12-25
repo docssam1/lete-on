@@ -1,8 +1,8 @@
 // 물질 방 6번(과냉각)의 무대 둘. 책 모드 = 서리 내린 겨울 아침, 파스텔 마을의 주차장(밤새 차 안에 둔 물병), 스토리 모드 = 환한 실내 아이스링크(똑딱이 손난로).
 // burn(k): 책 — 0 맑은 물병을 듦 → 0.46 톡 흔들려 얼음이 퍼짐 → 1 얼음물, 상 위의 병은 그대로 물. 스토리 — 0 맑은 손난로 → 0.46 똑딱, 하얗게 퍼짐 → 1 굳어서 따뜻함.
-import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=29";
-import { stageOf } from "../stage.js?v=29";
-import { bottle, warmer, meter, heatWaves, person } from "./parts.js?v=29";
+import { PI, clamp, mix, ease, BIG, FACE } from "../kit3d.js?v=30";
+import { stageOf } from "../stage.js?v=30";
+import { bottle, warmer, meter, heatWaves, person } from "./parts.js?v=30";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, disc, cone, tube, slab, col, soft, lit, glass, dots, puffs, screen, label, note, add, basic, flat, tex, rnd } = K, ticks = []; let burn, at, look, stageLight;
   const shout = (p, t, w = 3.4) => { const o = screen(p, w, w * 0.72, 0, 0, 0, { ppu: 150, order: 9 }); o.paint((g, W, H) => { g.beginPath(); for (let i = 0; i < 28; i++) { const a = i * PI / 14, q = i % 2 ? 0.34 : 0.48; g.lineTo(W / 2 + Math.cos(a) * W * q, H / 2 + Math.sin(a) * H * q); } g.closePath(); g.fillStyle = "#ffe000"; g.fill(); g.lineWidth = 11; g.lineJoin = "round"; g.strokeStyle = "#14171a"; g.stroke(); g.fillStyle = "#1763d6"; g.font = `400 ${W * 0.18}px ${BIG}`; g.textAlign = "center"; g.fillText(t, W / 2, H / 2 + W * 0.066); }); o.o.visible = false; return o.o; };

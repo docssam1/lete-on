@@ -1,7 +1,7 @@
 // 에너지 방 9번(떨림과 소리)의 실험대 넷: 손톱으로 긁는 큰 빗과 물결 화면 · 홈 파인 길을 까는 노래판 · 줄과 컵과 병과 빨대 · 줄을 눌러 떨림을 맞추는 자물쇠.
-import { DENS, CM, KIND, fOf, pluck, shakes, SPACES } from "./calc.js?v=29";
-import { PI, clamp, mix, BIG, FACE } from "../kit3d.js?v=29";
-import { waveBoard, buildFinger, buildComb, buildRoad, buildCar, buildNote, buildString, buildGlass, buildBottle, buildStraw } from "./parts.js?v=29";
+import { DENS, CM, KIND, fOf, pluck, shakes, SPACES } from "./calc.js?v=30";
+import { PI, clamp, mix, BIG, FACE } from "../kit3d.js?v=30";
+import { waveBoard, buildFinger, buildComb, buildRoad, buildCar, buildNote, buildString, buildGlass, buildBottle, buildStraw } from "./parts.js?v=30";
 export const lockColor = 0x8b7bf5;
 export function belly(K, g) { K.disc(g, 0.13, 0x1c2f73, 0, 0, 0.004); K.tube(g, Array.from({ length: 25 }, (_, i) => [-0.1 + i / 24 * 0.2, Math.sin(i / 24 * PI * 6) * 0.045, 0.02]), 0.012, "yel"); K.ring(g, 0.13, 0.022, "orange", 0, 0, 0.012); }
 const HUE = { purple: "#8b5cf0", blue: "#2f86d8", mint: "#2fc4b2", orange: "#ff7a1f", pink: "#ff6fae" };

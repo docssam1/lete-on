@@ -1,12 +1,12 @@
 // 에너지 방 6번(번개와 금속 껍데기)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다. 물건 그림(ICON)은 실험대의 칸에도 그대로 그린다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=29";
-import { pic3 } from "../snap.js?v=29";
-import * as B from "./parts.js?v=29";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=30";
+import { pic3 } from "../snap.js?v=30";
+import * as B from "./parts.js?v=30";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다. im = 큰 그림 속의 한 조각 */
 const shot = (key, build, o = {}) => pic3(`6${key}`, build, o), on = () => Boolean(shot("on", (K, g) => { K.ball(g, 1, "red"); }, { wide: 16 }));
 const im = (key, build, x, y, w, h, o = {}) => shot(key, build, { w, h, ...o }).img(Number(x.toFixed(1)), Number(y.toFixed(1)), w, h);
 const itemIm = (k, x, y, w) => im(`it-${k}`, (K, g) => { B.item(K, g, k); }, x, y, w, w, { from: k === "wood" || k === "eraser" ? [0.1, 0.45, 1] : [0.2, 0.28, 1], shadow: !["coin", "nail", "key", "spoon", "clip", "paper", "straw"].includes(k) }), cloudIm = (x, y, k = 1) => im("cloud", (K, g) => { B.storm(K, g, 0, 0, 0, 1); }, x - 44 * k, y - 25 * k, 88 * k, 46 * k, { from: [0, 0.1, 1], shadow: false, wide: 340 });
-import { W, H, row, col, ITEMS, spot, SPOTS, NAMES, GAP, COVERS, PLACES } from "./calc.js?v=29";
+import { W, H, row, col, ITEMS, spot, SPOTS, NAMES, GAP, COVERS, PLACES } from "./calc.js?v=30";
 const f1 = (v) => Number(v.toFixed(1)), G = (x, y, k, b, a = 0) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${k})">${b}</g>`, STEEL = "#c3d3e2", ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 /** 물건 열두 가지: [길, 색(null이면 선만), 선 굵기, 선 색]. 60 × 60 칸 */
 export const ICON = {
