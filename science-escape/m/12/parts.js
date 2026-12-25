@@ -1,7 +1,7 @@
 // 물질 방 2번(갇힌 수증기)의 입체 부품 가운데 학습지 그림이 쓰는 것: 그림 자리와 똑같은 입체 자리(plan) · 음식 열한 가지 · 김.
-import { pic3 } from "../snap.js?v=30";
-import { PI } from "../kit3d.js?v=30";
-import { buildNut } from "./rig.js?v=30";
+import { pic3 } from "../snap.js?v=31";
+import { PI } from "../kit3d.js?v=31";
+import { buildNut } from "./rig.js?v=31";
 export { buildNut };
 /** 평면 그림의 자리(W × H 칸)를 그대로 쓰는 입체 그림. build(K, g, { x, y, n }) 안에서 x(칸) · y(칸)은 자리, n(칸)은 길이. 돌려주는 글은 눈금 · 글자 같은 평면 조각과 자리가 꼭 맞는다. tilt = 위에서 내려다보는 정도, side = 옆에서 보는 정도 */
 const U = 40;

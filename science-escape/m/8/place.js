@@ -1,9 +1,9 @@
 // 에너지 방 8번(바람길)의 무대 둘. 책 모드 = 모형 도시 작업실(바람 기계 둘과 빌딩 둘), 스토리 모드 = 보슬비 내리는 봄날의 가게 거리(높은 두 건물 사이).
 // burn(k): 책 0 잔잔함 → 0.35 바람이 불고 나무가 쓰러짐 → 1 그대로 / 스토리 0 걸어옴 → 0.4 우산이 뒤집힘 → 1 그대로
-import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=30";
-import { stageOf } from "../stage.js?v=30";
-import { wind, pinwheel, brolly, tall, twist, round, pierced, blower } from "./parts.js?v=30";
-import { kid } from "../6/parts.js?v=30";
+import { PI, clamp, mix, ease, BIG } from "../kit3d.js?v=31";
+import { stageOf } from "../stage.js?v=31";
+import { wind, pinwheel, brolly, tall, twist, round, pierced, blower } from "./parts.js?v=31";
+import { kid } from "../6/parts.js?v=31";
 export function build(K, home, story) {
   const { THREE, V, group, box, cyl, ball, ring, dome, cone, disc, tube, slab, col, lit, screen, sign, label, note, add, basic, dots, tex } = K, ticks = [], winds = [], W = (p, o) => { const q = wind(K, p, o); winds.push(q); return q; }; let burn, at, look, stageLight;
   const gift = (T) => { const g = new T.Group(), m = (c) => new T.MeshPhysicalMaterial({ color: c, clearcoat: 1, roughness: 0.22 }); [0xff6fae, 0xffc62a, 0x2fc4b2, 0x2f86d8].forEach((c, i) => { const s = new T.Shape([[0.03, 0.02], [0.02, 0.96], [0.4, 0.86], [0.68, 0.5]].map((q) => new T.Vector2(...q))), o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }), m(c)); o.rotation.z = i * Math.PI / 2; g.add(o); }); g.add(new T.Mesh(new T.SphereGeometry(0.2, 20, 14), m(0xffffff))); return g; };

@@ -1,7 +1,7 @@
 // 지구와 생명 방 1번 미션의 실험대: 눈 · 자가 달린 길 · 앞뒤의 공 · 「눈에 보이는 모습」 둥근 화면 · 달의 길과 달 사진 · 둥근 창이 있는 자물쇠. 셈은 sight.js, 자리와 카메라는 sun3d.js.
-import { AXIS, SPOTS, moonAt, seen } from "./sight.js?v=30";
-import { pathPoint, sunPoint, FLAT } from "./draw-sight.js?v=30";
-import { buildEarth } from "./fall3d.js?v=30";
+import { AXIS, SPOTS, moonAt, seen } from "./sight.js?v=31";
+import { pathPoint, sunPoint, FLAT } from "./draw-sight.js?v=31";
+import { buildEarth } from "./fall3d.js?v=31";
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, FACE = '"Pretendard Escape", sans-serif', BIG = '"Black Han Sans Escape", "Pretendard Escape", sans-serif';
 let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /** 달 겉모습(우리 그림): 밝은 바탕에 어두운 바다와 구덩이 */

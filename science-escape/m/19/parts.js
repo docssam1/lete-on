@@ -1,5 +1,5 @@
 // 물질 방 9번(산과 탄산 칼슘)의 입체 부품: 녹아 사라지는 재질 · 조개껍데기 · 달걀 · 대리석 탑과 화강암 등 · 토끼 조각 · 실험대의 물건 열 가지. 실험대와 무대가 함께 쓴다.
-import { PI, clamp, mix } from "../kit3d.js?v=30";
+import { PI, clamp, mix } from "../kit3d.js?v=31";
 export const IVORY = 0xfffaf0;
 /** 구멍이 숭숭 나며 사라지는 재질. set(0) 그대로 → set(1) 모두 사라짐 */
 export function melter(K, c, o = {}) {

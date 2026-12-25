@@ -1,7 +1,7 @@
 // 에너지 방 7번(부력)의 실험대: 커다란 물통 상 넷 — 고래 저울과 넘친 물 컵 · 물속 양팔 저울 · 짐 싣는 쇠배 · 배 모양으로 넓히는 쇠 자물쇠.
-import { reading, wet, sum, room, SHIPS } from "./calc.js?v=30";
-import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=30";
-import { buildTank, buildThing, buildBalance, buildHull, buildCrate, buildDuck } from "./parts.js?v=30";
+import { reading, wet, sum, room, SHIPS } from "./calc.js?v=31";
+import { PI, clamp, mix, ease, FACE, BIG } from "../kit3d.js?v=31";
+import { buildTank, buildThing, buildBalance, buildHull, buildCrate, buildDuck } from "./parts.js?v=31";
 export const lockColor = 0xff6a5e;
 export function belly(K, g) { K.disc(g, 0.125, 0xbfecff, 0, 0, 0.004); const w = K.box(g, 0.2, 0.09, 0.03, "blue", 0, -0.055, 0.012, 0.03); void w; K.slab(g, [[-0.085, 0.03], [0.085, 0.03], [0.05, -0.03], [-0.05, -0.03]], 0.03, "red", 0, -0.005, 0.03); K.slab(g, [[0, 0], [0.055, 0], [0, 0.075]], 0.02, "white", 0.005, 0.035, 0.03); K.ring(g, 0.125, 0.02, "yel", 0, 0, 0.012); }
 const TONE = { red: ["red", 0xff7d8c], blue: ["blue", 0x7ab8f2], yel: ["yel", 0xffe07a], green: ["green", 0x8fdc9a] }, CRATE = { 50: "yel", 100: "mint", 150: "pink", 200: "orange", 250: "purple", 300: "green" };

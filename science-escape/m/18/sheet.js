@@ -1,6 +1,6 @@
 // 물질 방 8번(얇은 막)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=30";
-import { beadPic, cupPic, clockPic, dishPic, actPic, fromPic, wayPic, lockPic } from "./draw.js?v=30";
+import * as P from "./calc.js?v=31";
+import { beadPic, cupPic, clockPic, dishPic, actPic, fromPic, wayPic, lockPic } from "./draw.js?v=31";
 export function sheets(K) {
   const { key, lines, img, shuffle, opt, pick, int, ans, pair, job, chips, row, fill, pack, cols, stack, cells, bx, st } = K, GA = P.NAMES, ABOUT = (n) => `<p>${n}</p>`, ST = ["물", "젤리"], BN = (b) => P.BATH[b].name, RT = (b) => P.BATH[b].t, FEEL = ["톡 터져요", "쫄깃해요", "속까지 젤리예요"];
   /** 선으로 잇기 */

@@ -1,5 +1,5 @@
 // 지구와 생명 방 1번 미션의 작은 그림(단추 · 탐구지): 눈에 보이는 모습 · 옆에서 본 자 · 달의 길 · 달 사진. 그림 속에 답을 쓰지 않는다.
-import { AXIS, ECC, SPOTS } from "./sight.js?v=30";
+import { AXIS, ECC, SPOTS } from "./sight.js?v=31";
 const PI = Math.PI, n1 = (v) => Math.round(v * 10) / 10;
 export const moonFace = (x, y, r, cls = "") => `<circle class="si-moon ${cls}" cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}"/>${[[-0.3, -0.28, 0.2], [0.32, 0.05, 0.26], [-0.18, 0.4, 0.15], [0.12, -0.55, 0.1]].map(([a, b, c]) => `<circle class="si-pit" cx="${n1(x + a * r)}" cy="${n1(y + b * r)}" r="${n1(c * r)}"/>`).join("")}`;
 /** 눈에 보이는 모습: 뒤에 있는 큰 공(지름 비 1) 위에 앞에 있는 공(비 k). lock이면 뒤가 자물쇠의 둥근 창 */

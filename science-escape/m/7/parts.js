@@ -1,6 +1,6 @@
 // 에너지 방 7번(부력)의 입체 부품: 물통 · 매다는 양팔 저울 · 달아 볼 물건 · 쇠배 · 오리. 실험대와 무대가 같이 쓴다.
-import { PI, clamp, BIG, FACE } from "../kit3d.js?v=30";
-import { THINGS } from "./calc.js?v=30";
+import { PI, clamp, BIG, FACE } from "../kit3d.js?v=31";
+import { THINGS } from "./calc.js?v=31";
 /** 속이 보이는 물통. set(물 표면의 높이) */
 export function buildTank(K, p, { x = 0, y = 1.02, z = 0, w = 7.8, h = 4.1, d = 1.9, rim = "mint", level = 3, sand = 0xffd9a8, plants = true, base = "white", front = true } = {}) {
   const { THREE, group, box, add, glass, tex, basic, flat, ball, tube, col } = K, g = group(p, x, y, z), F = 0.3; box(g, w + 0.24, 0.26, d + 0.24, base, 0, 0.13, 0, 0.1); box(g, w + 0.28, 0.08, d + 0.28, rim, 0, 0.27, 0, 0.03); box(g, w - 0.1, 0.12, d - 0.12, sand, 0, F + 0.04, 0, 0.04);

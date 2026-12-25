@@ -1,6 +1,6 @@
 // 물질 방 3번(압력과 부피)의 실험 셋과 풍선 자물쇠. 화면 틀은 labkit.js.
-import * as P from "./calc.js?v=30";
-import { weightPic, jarPic, bagPic, bubPic, winPic, cellBar } from "./draw.js?v=30";
+import * as P from "./calc.js?v=31";
+import { weightPic, jarPic, bagPic, bubPic, winPic, cellBar } from "./draw.js?v=31";
 export function labs(K) {
   const { $, $$, say, quest, next, paper, choose, later, burst, snd, isTest, view, dots, dialLab, stopLab, step, missionSteps, listOf, gauge, note, tellOf, roll, shuffle } = K, mL = (v) => `${P.fix(v)} mL`, bagF = (V0, h) => P.bag(V0, h);
   const pic = (svg, cap, cls = "") => `<div class="paper ${cls}">${svg}<p class="cap2">${cap}</p></div>`;

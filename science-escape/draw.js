@@ -1,6 +1,6 @@
 // 거울 · 렌즈 · 물통과 빛의 작은 그림(단추 · 학습지). 빛의 길은 optics.js로 셈해서 그린다.
-import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=30";
-import { ray3, tank3, board3, thermo3 } from "./sheet-pics3d.js?v=30";   // 학습지에서만 물건을 입체로 바꾼다(앱 화면은 평면 그대로)
+import { bounce, mirrorX, rayYs, dive, TANK, LAMP } from "./optics.js?v=31";
+import { ray3, tank3, board3, thermo3 } from "./sheet-pics3d.js?v=31";   // 학습지에서만 물건을 입체로 바꾼다(앱 화면은 평면 그대로)
 const arrow = (x1, y1, x2, y2, c, k = 0.55) => { const a = Math.atan2(y2 - y1, x2 - x1), mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, p = (d) => `${(mx - Math.cos(a + d) * 8).toFixed(1)} ${(my - Math.sin(a + d) * 8).toFixed(1)}`; return `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${p(0.45)}L${mx.toFixed(1)} ${my.toFixed(1)}L${p(-0.45)}"/>`; };
 /** 위에서 본 렌즈 · 물이 든 물건(obj: bottle bowl box empty emptybowl). 빛은 왼쪽에서 와서 지나간다 */
 function lensSvg(kind, { rays = false, onlyIn = false, hide = false, focus = false, obj = null, f = obj ? 2.7 : 2.3, n = 5, w = 150, h = 104, label = "" } = {}) {

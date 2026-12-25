@@ -53,6 +53,7 @@
 ## 3-1. 탐구지 그림
 - 종이 틀(머리줄 · 배너 · 안전띠 · 문제 칸 · 바닥줄 · 도장 자리)은 `../number-escape/paper.js` + `sheet.css` 한 벌을 연산 학습지와 같이 쓴다. 여기 것은 `sheet.js` · `sheet.css` · `draw.js`(거울 · 렌즈 · 물통 · 튕기기 판 · 온도계).
 - 사건 보고서 네 쪽: 현장 사진과 증거 네 장 → 거울 · 온도계 · 자물쇠 실험 → 네 컷 재연과 범인 → 대회처럼 생각해요 → 예시 답.
+- 학습지를 고치면 `node tools/overlap.cjs "" study,report,game`(넘침 · 글자 겹침, 540벌 · 30분쯤, 미션을 적으면 그것만)을 돌린다.
 - 그림은 모두 우리 입체를 찍은 것: `node tools/render.mjs photo` · `photobook`(현장 · 증거 · 네 컷, 스토리 · 책) · `cases`(사건 고르기 카드) · `props`(거울 · 돋보기 · 숟가락 · 자물쇠 등, `tools/props3d.js`) · `wide`(게임 탐구지 배너) · 2번 미션은 `photo2`(공장) · `photo3`(교실) · `props2` · `picks2`(게임 카드와 배너). 3번 미션은 `places`(장소 그림) · `photo4`(책) · `photo5`(스토리) · `props3` · `picks3`. 연산 배너는 `../number-escape/tools/render-characters.mjs wide`.
 - 문제에 붙는 그림이 답을 보이지 않게 한다(어항 그림에는 빛줄기를 넣지 않는다, 현장 번호는 증거를 가리지 않는 자리).
 - 종이용 class 이름이 화면용(`style.css`)과 겹치면 판 모양이 끼어든다(`slot` · `end`에서 났다).

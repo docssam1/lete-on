@@ -1,6 +1,6 @@
 // 에너지 방 9번(떨림과 소리)의 탐구지: 게임 셋 · 사건 보고서 · 대회처럼 생각해요. 문항은 모두 새로 쓴 것이다.
-import * as P from "./calc.js?v=30";
-import { wavePic as wave0, combPic, roadPic, carPic, songPic, stringPic, glassPic, bottlePic, strawPic, itemPic } from "./draw.js?v=30";
+import * as P from "./calc.js?v=31";
+import { wavePic as wave0, combPic, roadPic, carPic, songPic, stringPic, glassPic, bottlePic, strawPic, itemPic } from "./draw.js?v=31";
 export function sheets(K) {
   const wavePic = (o) => wave0({ w: 130, h: 78, ...o }), roads = (list, mm, o = {}) => `<div style="display:grid;gap:2.4mm;justify-content:center">${list.map(([s, k]) => `<div style="display:flex;align-items:center;gap:2mm"><b>${k}</b>${roadPic(s, o).replace("<svg ", `<svg style="height:${mm}mm;margin:0" `)}</div>`).join("")}</div>`;
   const { key, lines, opt, img, shuffle, pick, int, ans, pair, job, chips, row, fill, pack, long, cells, bx, st } = K, size = (svg, mm) => svg.replace("<svg ", `<svg style="height:${mm}mm" `), one = (pic, cap = "", mm = 33) => `<div class="mi-row"><figure>${size(pic, mm)}<figcaption>${cap}</figcaption></figure></div>`, two = (a, b, mm = 24) => `<div class="mi-row">${[a, b].map(([p, c]) => `<figure style="flex:1 1 0;min-width:0">${size(p, mm)}<figcaption>${c}</figcaption></figure>`).join("")}</div>`, up = (a) => [...a].sort((x, y) => x - y), KEY = ["가", "나", "다", "라"];

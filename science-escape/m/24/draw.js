@@ -1,9 +1,9 @@
 // 지구와 생명 방 4번(높이와 공기층)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S as S0, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=30";
-import { pic3 } from "../snap.js?v=30";
-import { buildKid, buildJet, parasol } from "./parts.js?v=30";
-import { paintWorld } from "../23/map.js?v=30";
-import { over, reach, bounce, HS, PATHS, LIMIT, dose } from "./calc.js?v=30";
+import { S as S0, C, INK, rect, circ, oval, path, line, txt, arr, polish } from "../svg.js?v=31";
+import { pic3 } from "../snap.js?v=31";
+import { buildKid, buildJet, parasol } from "./parts.js?v=31";
+import { paintWorld } from "../23/map.js?v=31";
+import { over, reach, bounce, HS, PATHS, LIMIT, dose } from "./calc.js?v=31";
 const UV = "#8f66ee", BLK = "#ffb02e", ray2 = (x, y, l = 9, c = UV) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + l}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`, mix = (a, b, k) => Math.round(a + (b - a) * k);
 /* 입체로 찍은 조각(학습지). 찍는 방이 없으면 "" → 평면. put = 물건의 (0, 0, 0)을 그림의 (x, y)에, 물건의 1칸을 k로 놓는다. 층 수 · 줄기 수 · 높이는 평면 그림과 같은 셈으로 하나씩 놓는다 */
 const S = (w, h, body, cls) => (body.includes("<image ") ? S0(w, h, body.split(/(<image [^>]*>)/).map((s) => (s.startsWith("<image ") ? s : polish(s))).join(""), `${cls} is-3d`) : S0(w, h, body, cls)), num = (s) => parseInt(s.slice(1), 16), PI = Math.PI;

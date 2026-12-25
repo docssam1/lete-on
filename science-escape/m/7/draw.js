@@ -1,8 +1,8 @@
 // 에너지 방 7번(부력)의 작은 그림. 화면 카드와 탐구지가 같이 쓴다.
-import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=30";
-import { pic3 } from "../snap.js?v=30";
-import * as B from "./parts.js?v=30";
-import * as P7 from "./calc.js?v=30";
+import { S, C, INK, rect, circ, oval, path, line, txt, arr, dash, polish } from "../svg.js?v=31";
+import { pic3 } from "../snap.js?v=31";
+import * as B from "./parts.js?v=31";
+import * as P7 from "./calc.js?v=31";
 /* 입체로 찍은 그림(학습지). 찍는 방이 없으면 null → 아래의 평면 그림을 쓴다 */
 const shot = (key, build, o = {}) => pic3(`7${key}`, build, o), hex = (c) => Number(`0x${c.slice(1)}`), flatFrom = { from: [0, 0.05, 1], fov: 8, pad: 1, shadow: false };
 const COL = { red: [C.red, "#ff9aa6"], blue: [C.blue, "#a5cdf5"], yel: [C.yel, "#ffeaa0"], green: [C.green, "#a9e0b3"] }, water = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.sky}"/>`;
