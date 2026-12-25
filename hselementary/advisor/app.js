@@ -609,7 +609,7 @@
     $("notePickBar").hidden = true;
     $("noteList").innerHTML = notebooksShown.length ? notebooksShown.map((nb, i) => {
       const o = nb.options || {};
-      const detail = `${notebookFormatLabel(nb)} · ${nb.items.length}문제${o.similar ? ` · 유사문제 ${o.similar}개씩` : ""}${o.answers ? " · 정답 쪽" : ""} · ${noteDate(nb.createdAt)}`;
+      const detail = `${notebookFormatLabel(nb)} · ${nb.items.length}문제${o.similar ? ` · 유사문제 ${o.similar}개씩` : ""}${o.answers ? " · 정답 및 해설 쪽" : ""} · ${noteDate(nb.createdAt)}`;
       const format = notebookFormat(nb);
       return `<article class="note-row note-book"><div class="note-row-main"><span class="note-row-top"><b>${escapeText(nb.name)}</b><em class="note-tag is-local">이 기기에 저장됨</em></span><small>${escapeText(detail)}</small></div><button class="note-book-print" type="button" data-notebook-print="${i}">${format === "exam" ? "시험지 다시 열기" : "오답노트 다시 열기"}</button><button class="note-row-del" type="button" data-notebook-del="${i}" aria-label="저장한 출력물 지우기">×</button></article>`;
     }).join("") : '<div class="note-empty"><b>아직 저장한 출력물이 없어요.</b><span>「다시 풀 문제」에서 문제를 고르고 「시험지 만들기」 또는 「오답노트 만들기」를 누르면 이 기기에 저장돼요. 같은 이름이어도 출력 형식이 다르면 각각 보관해요.</span></div>';
@@ -740,11 +740,19 @@
     .np-cell table { max-width: 100%; }
     .np-answers { height: auto; overflow: visible; display: block; }
     .np-answers h1 { margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid #111; font-size: 13pt; }
-    .np-answer-list { columns: 2; column-gap: 8mm; }
-    .np-answer { break-inside: avoid; page-break-inside: avoid; display: flex; gap: 2mm; align-items: baseline; padding: 1.2mm 0; border-bottom: 1px solid #ddd; font-size: 10pt; }
-    .np-answer b { flex: none; min-width: 6mm; }
-    .np-answer > div { min-width: 0; }
-    .np-answer svg { display: block; max-width: 100% !important; height: auto; max-height: 34mm; margin-top: 1mm; }
+    .np-answer-list { display: block; }
+    .np-answer { break-inside: avoid; page-break-inside: avoid; min-width: 0; padding: 2.5mm 0; border-bottom: 1px solid #ddd; font-size: 10.5pt; }
+    .np-answer-head { display: flex; gap: 3mm; align-items: baseline; }
+    .np-answer-head > b { flex: none; min-width: 6mm; }
+    .np-answer-head > div { min-width: 0; overflow-wrap: anywhere; }
+    .np-answer svg { display: block; max-width: 100% !important; height: auto; max-height: 65mm; overflow: visible !important; margin: 4mm auto !important; }
+    .np-solution { min-width: 0; margin: 1.5mm 0 0 9mm; color: #222; line-height: 1.65; overflow-wrap: anywhere; }
+    .np-solution > .np-solution-label { display: block; font-size: 9pt; font-weight: 700; margin-bottom: .6mm; }
+    .np-solution .question-prompt { font: inherit !important; white-space: pre-line; overflow: visible !important; }
+    .np-solution table { max-width: 100% !important; }
+    .np-solution img { max-width: 100%; height: auto; max-height: 65mm; }
+    .np-solution p { padding: 0 !important; margin: 0 0 1mm !important; color: inherit !important; font: inherit !important; }
+    .np-solution-missing { color: #555; font-size: 9pt; }
     /* 시험지형: 네 칸에 풀이 공간을 남기고, 번호는 왼쪽에서 오른쪽으로 읽는다. */
     .np-exam-page { height: 281mm; }
     .np-exam-head { flex: none; display: grid; gap: 3mm; margin: 0 0 2mm; padding: 1mm 0 3mm; border-bottom: 1px solid #222; }
@@ -790,7 +798,19 @@
       }
       return `<section class="np-page"><div class="np-cut">✂ 점선을 따라 잘라 공책에 붙이고, 아래에 다시 풀어 보세요.</div><div class="np-grid">${Array.from({ length: 6 }, (_, k) => cellHtml(page[k], p * 6 + k + 1)).join("")}</div></section>`;
     }).join("");
-    const answers = withAnswers ? `<section class="np-page np-answers"><h1>정답</h1><div class="np-answer-list">${cells.map((cell, i) => `<div class="np-answer"><b>${i + 1}</b><div>${richText(normalized(cell.q.answer))}${cell.q.answerVisual ? `<div class="question-item"><div class="question-prompt">${render(cell.q.answerVisual)}</div></div>` : ""}</div></div>`).join("")}</div></section>` : "";
+    const solutionHtml = q => {
+      const raw = String(q.solution || "").trim();
+      const holder = document.createElement("template"); holder.innerHTML = render(raw);
+      holder.content.querySelectorAll("script,iframe,object,embed,[hidden]").forEach(node => node.remove());
+      const text = normalized(holder.innerHTML);
+      const hasFigure = Boolean(holder.content.querySelector("svg,img,table"));
+      const answer = normalized(q.answer);
+      const onlyAnswer = !hasFigure && (!text || text.replace(/^(?:정답|답)\s*[:：]?\s*/u, "") === answer);
+      return onlyAnswer
+        ? '<span class="np-solution-missing">등록된 풀이가 아직 없습니다.</span>'
+        : `<div class="solution-viewer-content question-prompt">${holder.innerHTML}</div>`;
+    };
+    const answers = withAnswers ? `<section class="np-page np-answers"><h1>정답 및 해설</h1><div class="np-answer-list">${cells.map((cell, i) => `<article class="np-answer"><div class="np-answer-head"><b>${i + 1}</b><div><strong>답</strong> ${richText(normalized(cell.q.answer))}${cell.q.answerVisual ? `<div class="question-item"><div class="question-prompt">${render(cell.q.answerVisual)}</div></div>` : ""}</div></div><div class="np-solution"><b class="np-solution-label">풀이</b>${solutionHtml(cell.q)}</div></article>`).join("")}</div></section>` : "";
     const links = bankStyles.map(href => `<link rel="stylesheet" href="${escapeText(href)}">`).join("");
     return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="${escapeText(bankBase)}"><title>${escapeText(title || (exam ? "시험지" : "오답노트"))}</title>${links}<style>${NOTE_PRINT_CSS}</style></head><body class="np ${exam ? "np-exam" : "np-note"}">${grid}${answers}</body></html>`.replace(/<script[\s\S]*?<\/script>/giu, "");
   }
@@ -835,8 +855,8 @@
     notePrintName = name || (notePrintFormat === "exam" ? "시험지" : "오답노트");
     const frame = $("notePrintFrame"), run = $("notePrintRun");
     const info = notePrintFormat === "exam"
-      ? `${notePrintName} · ${cells.length}문제 · 4문제씩 ${Math.ceil(cells.length / 4)}쪽${withAnswers ? " + 정답 쪽" : ""}`
-      : `${notePrintName} · ${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${withAnswers ? " + 정답 쪽" : ""}`;
+      ? `${notePrintName} · ${cells.length}문제 · 4문제씩 ${Math.ceil(cells.length / 4)}쪽${withAnswers ? " + 정답 및 해설 쪽" : ""}`
+      : `${notePrintName} · ${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${withAnswers ? " + 정답 및 해설 쪽" : ""}`;
     $("notePrintInfo").textContent = `${info} · 준비 중…`;
     $("notePrintHeading").textContent = notePrintFormat === "exam" ? "시험지 인쇄" : "오답노트 인쇄";
     $("notePrint").setAttribute("aria-label", notePrintFormat === "exam" ? "시험지 인쇄 미리보기" : "오답노트 인쇄 미리보기");
