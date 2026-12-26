@@ -169,7 +169,8 @@ function say(text, mood = "talk", voiceId = null, spoken = text) {
 }
 // 독쌤 복제 음성(OmniVoice, scripts/omnivoice-docssam.py 가 GPU PC에서 만들어 science-lab/audio/docssam/ 에 둔 것).
 // 파일 이름 = <줄 id>-<sha1("<목소리>|<글>") 앞 10자>.mp3 — 글이 바뀌면 이름이 바뀌어 옛 음성을 틀지 않는다. 없는 줄은 기기 음성.
-const CLONE_BASE = new URL("../../science-lab/audio/docssam/", import.meta.url).href;
+// 게시 주소는 용량 때문에 따로 둔다(docssam1/fields-voice 가 그 폴더에서 필즈 음성만 골라 게시, 2026-12-27).
+const CLONE_BASE = "https://docssam1.github.io/fields-voice/";
 let cloneManifest = null;
 function cloneFiles() {
   return (cloneManifest ||= fetch(CLONE_BASE + "manifest.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))

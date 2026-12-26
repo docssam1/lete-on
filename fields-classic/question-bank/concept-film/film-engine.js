@@ -441,7 +441,7 @@ export function shotAt(keys, t) {
 }
 
 // ── 독쌤 목소리: manifest에서 대사 id로 파일을 찾고 길이를 잰다(없는 줄은 자막만) ──
-const VOICE_DIR = new URL("../../../science-lab/audio/docssam/", import.meta.url);
+const VOICE_DIR = new URL("https://docssam1.github.io/fields-voice/"); // 음성 게시 주소(study.js 의 CLONE_BASE 와 같다)
 export async function loadVoice(cues) {
   let files = [];
   try { files = (await (await fetch(new URL("manifest.json", VOICE_DIR))).json()).files || []; } catch { /* 목소리 없이 */ }
