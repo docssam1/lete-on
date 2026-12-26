@@ -1,3 +1,10 @@
+### 2026-12-27 · 필즈 더 클래식 해설 음성 게시 주소 분리 (Claude Sonnet 5.6)
+
+- 이유: lete-on 게시 용량이 GitHub Pages 한도 1GB 를 넘었다.
+- 화면(`study.js`·`concept-film/film-engine.js`)은 음성을 `https://docssam1.github.io/fields-voice/` 에서 부른다. lete-on 배포는 음성을 더 올리지 않는다.
+- **음성을 만들고 올리는 방법은 그대로다**: `science-lab/audio/docssam/` 에 올리면 `docssam1/fields-voice` 가 매시간 확인해 필즈 음성(fcb·fcs·fcf)을 게시한다. 바로 반영하려면 그 저장소 Actions 를 직접 실행한다.
+- `science-lab/audio/docssam/` 는 필즈 음성의 유일한 원본을 포함하므로 지우지 않는다.
+
 ### 2026-12-23 · 보딩스쿨 AMC 8 문제 그림 보정 16개 파일 메인 반영 (Claude CLI Sonnet 5.5)
 
 - Mac 외장 작업본 `codex/boarding-ux16-release`에서 Claude CLI Sonnet 5.5가 직접 검수하고 커밋·푸시했다. GPT·Hermes·외부 API는 쓰지 않았다. 반영 대상은 `boarding-school-math` 아래 16개 파일(`competition-paper-review.html`, `prototypes/ink-2023-set1·2·4·5.js`, `ink-amc8-2018·2019·2020·2022·2024·2025·2026.js`, `ink-annual.js`, `study-desk.html`, `shared/contest-motion-loader.js`, `tests/amc8-printed-figures.test.cjs`)와 이 기록이다. 커밋 전 `origin/main`을 `--ff-only`로 최신화했고 겹치는 파일은 없었다.
