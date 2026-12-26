@@ -8,6 +8,9 @@ const now = () => { let k = -1; if (film.currentTime || !film.paused) SCENES.for
 const playAt = (t) => { const go = () => { film.currentTime = t; film.play().catch(() => {}); }; if (film.readyState) go(); else { film.addEventListener("loadedmetadata", go, { once: true }); film.load(); } };
 tabs.forEach((b) => b.addEventListener("click", () => playAt(Number(b.dataset.at))));
 ["timeupdate", "seeked", "play"].forEach((e) => film.addEventListener(e, now));
+/* 소개 영상은 늘 소리가 켜진 채로 시작한다(원장 2026-12-26). 보는 사람이 끄면 그 화면에서는 그대로 둔다 */
+const loud = () => { film.defaultMuted = false; film.muted = false; film.volume = 1; };
+loud(); addEventListener("pageshow", loud);
 /* 누르기 전에는 조작 줄이 제목을 가리지 않게 단추만 둔다 */
 const big = $("#play"); film.controls = false; big.addEventListener("click", () => playAt(0)); film.addEventListener("play", () => { big.hidden = true; film.controls = true; });
 $("#again").addEventListener("click", () => { $(".film").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); playAt(0); });
