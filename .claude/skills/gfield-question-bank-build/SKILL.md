@@ -1,9 +1,15 @@
 ---
 name: gfield-question-bank-build
-description: 지필드 사고력 문제은행(fields-classic/question-bank) 화면·문항·수식·그림을 만들거나 고칠 때의 제작 기법 — 3단계 흐름(범위 선택 → 학습지 상세 편집 → 인쇄 설정), 화면 가득 틀, 출처 구분, 미리보기는 문제만, 수식은 MathML 공통 모듈, 칠판(SVG) 분수, 그림 채움, 색·글꼴, 캐시 꼬리표, 검사기. 문제은행 화면·학습지·미리보기·분수/거듭제곱 표기를 손대기 전에 먼저 읽는다.
+description: 지필드 수학 사고력 문제은행(fields-classic/question-bank)의 화면·문항·수식·그림·학습지·인쇄 제작. 원문·정답·검산·SVG를 보존하고 학생용 미리보기와 교사용 풀이 PDF를 분리한다. 과학 문제은행에는 gfield-science-question-bank를 사용한다.
 ---
 
 # 지필드 문제은행 제작 기법
+
+## 적용 범위 및 답안 인쇄 정정 (2026-12-27)
+
+- 이 문서는 수학 사고력 문제은행에 맞춘 제작 기법이다. 수학적 조건·그림·정답을 해당 원본 판본과 대조하고 독립 검산한다. 과학 문제은행은 `gfield-science-question-bank`를 사용하여 원리·탐구·실험·관찰·자료 해석 중심으로 분리한다.
+- 학생용 미리보기와 시험지는 정답·해설을 유출하지 않는 기존 원칙을 유지한다. 교사용 답안, 시그니처/최종모의고사 풀이 PDF, HS Advisor 오답노트의 해설 인쇄는 별도다. 정답만 인쇄하지 말고 실제 원문에 대응하는 단계별 풀이·계산·세로 분수·풀이 그림·표를 모두 표시한다. 기존 풀이 데이터가 부족하면 정답만을 해설로 속이지 말고 부족 데이터를 확인·보완하고 검산한다. 학생 기록과 출제 정답을 임의 변경하지 않는다.
+- 문제 위 밑줄/화살표와 수학 손글씨는 `gfield-lecture-board`, 실사 얼굴 영상은 [gfield-real-avatar-video](https://github.com/docssam1/agent-skill-atlas/blob/main/skills/gfield-real-avatar-video/SKILL.md)를 참고한다. 기존 학생 화면·교사 인쇄 흐름은 별도 프로젝트의 실제 코드를 기준으로 확인한다.
 
 원장 확인(2026-10-27)으로 정한 것들이다. 디자인 규칙(색표·글꼴·표지·내지)은 `gfield-textbook-design`, 골든벨 그림 색표는 `golden-bell-figure-style`,
 정답 보호는 CLAUDE.md 「보안 제약」이 먼저다. 이 문서는 **문제은행을 어떻게 만드는지**(구조와 기법)만 적는다.
