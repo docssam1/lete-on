@@ -1,0 +1,92 @@
+body{flex-direction:column;align-items:center;justify-content:flex-start;word-break:keep-all;overflow-wrap:anywhere}
+#roadmap-connection-status:empty{display:none}
+#chat-form input{min-width:0}
+#chat-submit{flex-shrink:0}
+.msg-bot{white-space:pre-line}
+.msg-bot button{display:block;margin-top:8px;border:1px solid #c6dbfa;border-radius:10px;background:#f3f8ff;color:#134da0;text-align:left;padding:9px 12px;cursor:pointer;font:inherit}
+button:focus-visible{outline:3px solid #69cafa;outline-offset:3px}
+.type-strip{display:flex;justify-content:center;gap:8px;width:100%}
+#screen-intro .type-strip{display:none}
+.type-strip figure{margin:0;flex:1;min-width:0;max-width:128px;text-align:center}
+.type-strip figure span{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:white}
+.type-strip img{position:absolute;width:500%;height:200%;max-width:none}
+.type-strip figcaption{margin-top:8px;color:#f0f6ff;font-size:12px;font-weight:600;letter-spacing:-.04em}
+.chart-wrap{max-width:280px;margin:auto}
+.chart-char-right{width:43%;min-width:0}
+#result-art figure:only-child{max-width:102px}
+#result-art figcaption{font-size:clamp(10px,2.65vw,13px)}
+@media screen and (max-width:450px){
+ .chart-char-row{flex-direction:column}
+ .chart-wrap{width:100%;max-width:222px;flex:auto}
+ .chart-char-right{width:100%}
+ #result-art figure{max-width:92px}
+ #result-art figcaption{font-size:12px}
+ .report-footer>div{justify-content:center}
+ .roll-viewport{min-width:0}
+ .dark-input,.dark-select,#chat-input{font-size:16px}
+}
+@media screen and (min-width:680px){
+ body{padding:clamp(28px,6vh,72px) 30px 60px}
+ #app{max-width:780px;margin-block:auto}
+ #brand-bar{margin-bottom:24px}
+ .brand-name{font-size:19px}
+ #step-label{font-size:15px;color:#d7e6ff}
+ .glass{padding:38px}
+ #screen-pre h2,#q-text{font-size:24px!important}
+ #screen-pre p,#screen-pre p span{font-size:16px!important;color:#d2e0ff!important}
+ #pre-options,#q-options{display:grid!important;grid-template-columns:1fr 1fr;gap:14px!important}
+ .choice-btn{min-height:118px;font-size:17px;padding:22px;text-wrap:pretty}
+ .choice-btn strong{font-size:19px!important}
+ .choice-btn span{font-size:15px!important;color:#dbe8ff!important}
+ #screen-result{padding:30px}
+ .rpt-section-title{font-size:19px}
+ .rpt-body,.study-list,.trait-list,.parent-card-body,.compare-box,.msg-bot,.msg-user{font-size:15px}
+ .study-card-title,.parent-card-title,.trait-head,.footer-note,.chart-legend,.math-action-title,.btn-restart,#btn-save{font-size:14px!important}
+ .report-title-txt{font-size:25px}
+ .report-subtitle-txt,.report-badge-txt,.score-chip-label,.chat-desc{font-size:14px}
+ .score-chip-val{font-size:21px}
+ .chart-char-right{width:44%}
+ #result-art figure:only-child{max-width:132px}
+ #chat-window{height:340px}
+}
+@media screen and (min-width:920px){
+ #app{max-width:1100px}
+ #screen-intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:clamp(32px,4vw,64px)}
+ #screen-intro>div:first-child{text-align:left!important;margin:0!important}
+ #screen-intro h1{font-size:clamp(46px,5.3vw,72px)!important;letter-spacing:-.05em!important}
+ #screen-intro p:first-of-type{font-size:21px!important}
+ #screen-intro p:last-of-type{font-size:16px!important;color:#c8dafa!important}
+ #screen-intro .type-strip{display:flex;margin-top:38px;gap:10px}
+ #screen-intro .type-strip figcaption{font-size:clamp(12px,1.2vw,15px)}
+ #info-form{padding-left:10%;border-left:1px solid #ffffff28}
+ .field-label{font-size:15px}
+ .dark-select,.dark-input,.btn-gender{font-size:16px}
+ #screen-pre,#screen-survey{padding:52px}
+ #screen-pre p{margin-bottom:32px!important}
+ #q-text{margin-block:30px!important}
+ .choice-btn{padding:28px;min-height:136px;font-size:19px}
+ #screen-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 32px;padding:36px;align-items:start}
+ #screen-result>*{min-width:0;grid-column:1/-1}
+ #screen-result .rpt-section{margin:0;grid-column:auto}
+ #screen-result .rpt-section:nth-child(2){display:flex;flex-direction:column}
+ #r-diagnosis{font-size:17px;line-height:1.95}
+ #r-math-section.hidden+.rpt-section{grid-column:1/-1}
+ .report-header{display:flex;align-items:center;padding:16px;gap:12px}
+ .report-header-inner{flex:1}
+ .report-header .score-chips{flex:1;padding:12px}
+ .report-title-txt{font-size:24px}
+ .chart-legend{font-size:13px!important}
+ .trait-grid{grid-template-columns:1fr}
+ .trait-card,.parent-card,.study-card{padding:17px 20px}
+ .trait-list{display:flex;flex-wrap:wrap;column-gap:32px}
+ #chatbot-section{display:grid;grid-template-columns:2fr 3fr;column-gap:28px;grid-template-rows:auto auto auto 1fr auto}
+ #chatbot-section>*{grid-column:1;min-width:0}
+ #chatbot-section .chat-divider{grid-column:1/-1}
+ #chat-window{grid-column:2;grid-row:2/5;margin-top:20px}
+ #chat-form{grid-column:2;grid-row:5}
+}
+
+.talk-today{padding:16px 18px;border-radius:14px;background:#eef5ff;color:#28446c;margin-top:18px;font-size:15px;line-height:1.65}
+.talk-today b{font-size:13px;color:#1b59b5}
+.talk-today p{margin:5px 0 0}
+@media print{#chatbot-section,#roadmap-connection-status{display:none!important} .chart-char-row,.type-strip{break-inside:avoid}}
