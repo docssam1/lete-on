@@ -1,9 +1,15 @@
 ---
 name: docssam-board-presenter
-description: 지필드 사고력 수학 스스로 공부 덱의 「판서 + 오른쪽 독쌤」 — 줄 없는 종이·초록 점선 틀 판서 옆에서 수학 독쌤이 모음 따라 입을 움직이고, 말 첫머리에 몸짓(가리킴·갸웃·깡충·끄덕)을 하고, 가만히 있으면 숨쉬고 깜빡이는 발표자. 판서(개념 칠판) 장을 고치거나, 다른 판서·학습 화면에 같은 발표자를 붙일 때 먼저 읽는다.
+description: 기존 2D 캐릭터 발표자 전용. 지필드 필즈 사고력 스스로 공부 덱의 판서 옆 캐릭터 입 모양·몸짓·숨쉬기·깜빡임을 유지하거나 수정할 때 사용한다. 독쌤 실사 사진·LTX·TalkingHead 영상 제작이나 원문 손글씨 풀이에는 이 스킬을 기본 선택하지 않는다.
 ---
 
 # 판서 + 오른쪽 독쌤 — 말하며 살아 움직이는 발표자
+
+## 적용 범위 정정 (2026-12-27)
+
+- 이 문서는 기존 2D 캐릭터 발표자(`makePresenter`)의 동작 규격이다. 정상 작동하는 기존 과학·수학 캐릭터와 사용 기록을 유지한다.
+- 독쌤 실사 얼굴을 요청하면 [gfield-real-avatar-video](https://github.com/docssam1/agent-skill-atlas/blob/main/skills/gfield-real-avatar-video/SKILL.md)를 사용한다. A 고급형 LTX, B 승인된 인사 영상+동일 음원 재사용 후 1초 페이드 아웃·판서, C TalkingHead-Mac Full 빠른 얼굴형을 구분한다. B형 본문에는 캐릭터를 넣지 않고 원문 판서와 음성에 집중한다. 기존 승인된 실사 영상은 유지한다.
+- 지문·그림 위에 실제 손글씨·밑줄·화살표를 그리는 것은 `gfield-lecture-board` 규칙을 먼저 본다. 실사 요청에 카툰 이미지를 자동 대체하지 않는다.
 
 기준 코드는 `fields-classic/question-bank/study.js`(「판서 오른쪽 독쌤」 절 · `makePresenter`)와 `study.css`(`.sd-presenter*`·`.look-sketch`)다. 문서와 코드가 다르면 **코드가 맞다**. 움직이는 원리는 사이언스 랩 독쌤(스킬 `docssam-talking-guide`)에서 왔다 — 그쪽은 말풍선 안내, 이쪽은 판서 옆 발표자다.
 
