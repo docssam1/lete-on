@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-30",
+  "checkedAt": "2026-12-31",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "ok",
-      "lastSuccessAt": "2026-12-30"
+      "lastSuccessAt": "2026-12-31"
     }
   ],
   "calendarItems": [
@@ -299,6 +299,21 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "1/26 (화), 오후13:00 ~ 15:40",
       "revision": "dac5e3975e1986d6"
+    },
+    {
+      "id": "dp-blog-224533932109-분당",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "분당",
+      "category": "test",
+      "title": "[분당 중등관]정규반 진도표(1/11~)",
+      "url": "https://blog.naver.com/dpmath/224533932109",
+      "publishedAt": "2026-12-30",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "f2761c11a971fffe"
     },
     {
       "id": "wm-blog-224509289188-대치",
@@ -496,21 +511,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "revision": "a22d09308816fded"
     },
     {
-      "id": "dp-blog-224467457228-분당",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "분당",
-      "category": "test",
-      "title": "[분당 중등관]12월 개강 및 정규반 진도표(12/10~)",
-      "url": "https://blog.naver.com/dpmath/224467457228",
-      "publishedAt": "2026-11-09",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "2b0feffe7b930a9c"
-    },
-    {
       "id": "sm-blog-224469461138-대치",
       "sourceId": "sm-blog",
       "academy": "SM",
@@ -674,21 +674,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "74f79cd9193cb08f"
-    },
-    {
-      "id": "wm-blog-224397883830-대치",
-      "sourceId": "wm-blog",
-      "academy": "WM",
-      "branch": "대치",
-      "category": "test",
-      "title": "[중등/정규반] 10월, '중3-1기본반' 편입테스트 안내 (수정)",
-      "url": "https://blog.naver.com/wonmath563/224397883830",
-      "publishedAt": "2026-09-01",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "16ede96107464bf1"
     }
   ]
 };
