@@ -138,7 +138,7 @@
     <section class="learning-path" id="learning-path"><div class="shell"><h2>모의고사 이용 순서</h2><ol><li><span>1</span>학원·과정 선택</li><li><span>2</span>회차 선택</li><li><span>3</span>내 시험 입장</li></ol></div></section>
   </main>
   <footer class="footer"><div class="shell"><span>LETE-ON · 초중고 입학 테스트 대비</span><a href="../login.html?v=dp-transfer-final-20261205">배정받은 시험 입장</a></div></footer>
-  <script src="../data/public-exam-profiles.js?v=dp-as-labels-20261203-v4"></script>
+  <script src="../data/public-exam-profiles.js?v=eden-round-review-20261230"></script>
   <script src="../data/academy-engagement.js?v=dp-as-labels-20261203-v4"></script>
   <script src="./admission-calendar-data.js?v=annual-20261204"></script>
   <script src="../data/available-mocks.js?v=dp-transfer-final-20261205"></script>
@@ -221,9 +221,10 @@
             const sections=round.sectionMinimums?.length?` · 대수 ${round.sectionMinimums[0]}개 이상 / 기하 ${round.sectionMinimums[1]}개 이상`:'';
             const percentSections=round.sectionMinimumPercentages?.length?` · ${round.sectionMinimumPercentages.map(item=>`${esc(item.label)} ${item.minimum}% 이상`).join(' / ')}`:'';
             const review=round.reviewFrom?`<small>총 ${round.reviewFrom}개부터 풀이 과정 검토</small>`:'';
+            const reviewNote=round.reviewNote?`<small>${esc(round.reviewNote)}</small>`:'';
             const format=round.questionCount?`${round.questionCount}문항${round.durationMinutes?` · ${round.durationMinutes}분`:''}${round.sectionCounts?.length?` · ${round.sectionCounts.join('+')}문항`:''}${round.sectionMinutes?.length?` · 영역별 ${round.sectionMinutes.join('분 · ')}분`:''}${round.breakMinutes?` · 휴식 ${round.breakMinutes}분`:''}`:'';
             const result=round.selectionDisplay?esc(round.selectionDisplay):round.minimum!=null?`${round.minimum} / ${round.questionCount}문항 이상${sections}${percentSections}`:'기준 확인 필요';
-            return `<li class="${round.state==='superseded'?'is-superseded':''}"><div><b>${esc(round.round)} · ${esc(round.course)}</b><em>${state}</em></div>${format||round.examWindow?`<small>${esc([round.examWindow,format].filter(Boolean).join(' · '))}</small>`:''}<strong>${result}</strong>${review}</li>`;
+            return `<li class="${round.state==='superseded'?'is-superseded':''}"><div><b>${esc(round.round)} · ${esc(round.course)}</b><em>${state}</em></div>${format||round.examWindow?`<small>${esc([round.examWindow,format].filter(Boolean).join(' · '))}</small>`:''}<strong>${result}</strong>${review}${reviewNote}</li>`;
           }).join('')}</ul><small>기준은 학원·과정·공지 회차별로 다릅니다. 이전 공지 기준은 해당 공지 당시 기준입니다.</small></section>`
         : `<div class="cutline-box ${esc(cutline.state)}"><span>공개 회차 커트라인</span><strong>${esc(cutline.display)}</strong><small>${esc(cutline.context)}</small></div>`;
       return `<article class="profile-card"><header><span>${String(i+1).padStart(2,'0')}</span><b>${esc(profile.eyebrow)}</b></header><h3>${esc(profile.publicName)}</h3><p>${esc(profile.summary)}</p><ul class="fact-list">${facts}</ul>${cutlineBox}<div class="style-note"><b>출제 대비 방향</b><p>${esc(profile.style)}</p></div><p class="caveat">${esc(profile.caveat)}</p>${links?`<details><summary>공개 근거 보기</summary><div class="source-list">${links}</div></details>`:''}</article>`;

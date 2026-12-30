@@ -70,7 +70,7 @@
           minimum: record.minimum,
           total: record.questionCount,
           sections: [],
-          note: '학원에서 대수·기하의 균형과 서술 과정을 함께 검토합니다.',
+          note: record.reviewNote,
           sourceId: record.sourceIds[0]
         };
       }

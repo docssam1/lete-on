@@ -114,6 +114,20 @@ test("academy evidence lists every Won cutoff by course and round, including sup
   assert.match(cards, /2026-09 · 중2-2 기본 편입/);
   assert.match(cards, /이전 공지 기준/);
   assert.match(cards, /대수 17개 이상 \/ 기하 15개 이상/);
+  assert.match(cards, /총 32개부터 풀이 과정 검토/);
+});
+
+test("Eden shows the below-threshold review only on the December common-math basic round", () => {
+  const { context } = promo("#academy=ED&course=high-advance");
+  const cards = context.document.getElementById("program-grid").innerHTML;
+  const rounds = [...cards.matchAll(/<li class="[^"]*">([\s\S]*?)<\/li>/g)].map(match => match[1]);
+  const common1 = rounds.find(row => row.includes("2026-12 · 공통수학1 기본반"));
+  const middle1 = rounds.find(row => row.includes("2026-12 · 중1-1 시작 · 초등관"));
+  assert.match(common1, /21 \/ 30문항 이상/);
+  assert.match(common1, /대수·기하의 균형과 서술 과정/);
+  assert.match(common1, /21문항 미만도 풀이를 검토한 뒤 입반 여부를 결정/);
+  assert.match(middle1, /21 \/ 30문항 이상 · 초5 과정 70% 이상 \/ 초6 과정 70% 이상/);
+  assert.doesNotMatch(middle1, /21문항 미만|풀이를 검토/);
 });
 
 test("course evidence distinguishes announced thresholds, rank selection and pending results", () => {

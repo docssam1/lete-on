@@ -37,8 +37,15 @@ test('a changed duration, an unmatched section split or a different branch cours
 
 test('Eden attaches its 21/30 threshold only to the December common-math basic format; rank selection has no cutoff marker', () => {
   const eden = {id:'ed-common1-basic-r01',programId:'ED',questionCount:30,durationMinutes:100};
-  assert.equal(build(eden,areas(20,10)).reference.minimum,21);
+  const reference = build(eden,areas(20,10)).reference;
+  assert.equal(reference.minimum,21);
+  assert.equal(reference.total,30);
+  assert.equal(reference.round,'2026-12');
+  assert.match(reference.note,/대수·기하의 균형과 서술 과정/);
+  assert.match(reference.note,/21문항 미만도 풀이를 검토한 뒤 입반 여부를 결정/);
+  assert.equal(reference.url,'https://blog.naver.com/edenmath/224434054175');
   assert.equal(build(eden,areas(15,15)).reference,null);
+  assert.equal(build({...eden,durationMinutes:90},areas(20,10)).reference,null);
   assert.equal(build({...eden,id:'ed-middle1-authored-r04'},areas(20,10)).reference,null);
   const rank=build({id:'sm-pre-middle-common1-r01',programId:'SM',questionCount:30},areas(15,15)).reference;
   assert.match(rank.note,/성적순/);
