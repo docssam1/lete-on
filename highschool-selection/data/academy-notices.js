@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-02",
+  "checkedAt": "2027-01-03",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2027-01-02",
+      "checkedAt": "2027-01-03",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02"
+      "lastSuccessAt": "2027-01-03"
     }
   ],
   "calendarItems": [
@@ -299,6 +299,36 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "1/26 (화), 오후13:00 ~ 15:40",
       "revision": "dac5e3975e1986d6"
+    },
+    {
+      "id": "dp-blog-224540881612-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 중등관]예비 중1, 2월 개강반 안내",
+      "url": "https://blog.naver.com/dpmath/224540881612",
+      "publishedAt": "2027-01-02",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "ae1171e35e5c22ae"
+    },
+    {
+      "id": "dp-blog-224540901139-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 중등관]예비 중2, 2월 개강반 안내",
+      "url": "https://blog.naver.com/dpmath/224540901139",
+      "publishedAt": "2027-01-02",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "7df8670193790648"
     },
     {
       "id": "dp-blog-224533932109-분당",
