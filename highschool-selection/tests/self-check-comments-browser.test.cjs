@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');const {chromium}=require('playwright');const {startServer,installApi}=require('./fixtures/student-workspace.cjs');let browser,server;const output=process.env.HIGHSELECT_COMMENTS_ARTIFACT_DIR;
 test.before(async()=>{server=await startServer();browser=await chromium.launch({headless:true});if(output)await fs.mkdir(output,{recursive:true});});test.after(async()=>{await browser?.close();await server?.close();});
-async function prepare(width){const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));const api=await installApi(p,{compact:true});await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedParentComment=text;}}}));await p.goto(server.base+'login.html?exam=ui-workspace');await p.locator('#student-name').fill('화면 검수');await p.locator('#student-code').fill('fixture-code');await p.locator('#student-login button').click();await p.waitForFunction(()=>!document.getElementById('print-paper').disabled);if(width<=800)await p.locator('#mobile-answers').click();await p.locator('[name="ox-1"][value="O"]').check({force:true});await p.locator('[name="ox-2"][value="X"]').check({force:true});await p.locator('#submit-responses').click();await p.locator('#confirm-save').click();await p.locator('#report-view:not([hidden])').waitFor();return {p,api,errors};}
+async function prepare(width){const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));const api=await installApi(p,{compact:true});await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedParentComment=text;}}}));await p.goto(server.base+'login.html?exam=ui-workspace');await p.locator('#student-name').fill('화면 검수');await p.locator('#student-code').fill('fixture-code');await p.locator('#student-login button').click();await p.waitForFunction(()=>!document.getElementById('print-paper').disabled);if(width<=800)await p.locator('#mobile-answers').click();await p.locator('[data-mode=manual]').click();await p.locator('[name="ox-1"][value="O"]').check({force:true});await p.locator('[name="ox-2"][value="X"]').check({force:true});await p.locator('#submit-responses').click();await p.locator('#confirm-save').click();await p.locator('#report-view:not([hidden])').waitFor();return {p,api,errors};}
 for(const width of [1440,390,320])test('comments cite saved evidence and connect to review at '+width,async()=>{const {p,errors}=await prepare(width);try{await p.locator('.learning-comments').waitFor();assert.match(await p.locator('.diagnostic-takeaway').innerText(),/50문항 중 2문항/);assert.match(await p.locator('.diagnostic-topics').innerText(),/X 2번/);assert.doesNotMatch(await p.locator('.diagnostic-topics').innerText(),/3번/);assert.match(await p.locator('.diagnostic-takeaway').innerText(),/미확인 48문항/);await p.locator('[data-copy-comment]').click();assert.equal(await p.evaluate(()=>window.copiedParentComment),await p.locator('[data-parent-comment]').innerText());assert.match(await p.locator('.comment-copy-status').innerText(),/복사했습니다/);if(output)await p.screenshot({path:path.join(output,'comments-'+width+'.png'),fullPage:true});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);const small=await p.locator('.learning-comments button').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.width<44||r.height<44;}).map(n=>n.textContent));assert.deepEqual(small,[]);await p.locator('[data-comment-filter="wrong"]').click();await p.waitForFunction(()=>document.querySelectorAll('.result-items li:not([hidden])').length===1);assert.match(await p.locator('.result-items li:visible').innerText(),/2번/);await p.reload();await p.locator('#report-view:not([hidden])').waitFor();assert.match(await p.locator('[data-parent-comment]').innerText(),/미확인 48문항/);await p.locator('[data-comment-answers]').click();await p.locator('#exam-view:not([hidden])').waitFor();await p.waitForFunction(()=>document.getElementById('view-answers').getAttribute('aria-pressed')==='true');assert.equal(await p.locator('[name="ox-1"][value="O"]').isChecked(),true);assert.deepEqual(errors,[]);}finally{await p.close();}});
 test('denied clipboard access leaves the full parent note selectable',async()=>{const {p}=await prepare(390);try{await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error('not allowed');});await p.locator('[data-copy-comment]').click();assert.match(await p.locator('.comment-copy-status').innerText(),/문장을 선택/);assert.equal(await p.evaluate(()=>window.getSelection().toString()),await p.locator('[data-parent-comment]').innerText());}finally{await p.close();}});
 test('teacher sees the same evidence-based parent note on an existing result',async()=>{const {p,api}=await prepare(390);const saved=api.attempts[0].report;const parent=await p.locator('[data-parent-comment]').innerText();await p.close();const teacher=await browser.newPage({viewport:{width:390,height:900}});try{await teacher.addInitScript(()=>sessionStorage.setItem('highselectExamStaff','synthetic-teacher-token'));await teacher.route('https://fgahqumaldheqettmvqg.supabase.co/**',route=>{const action=new URL(route.request().url()).searchParams.get('action');const body=action==='admin-list'?{exams:[saved.exam],students:[]}:action==='admin-attempts'?{attempts:[{id:'fixture-attempt',student:{name:'화면 검수'},report:saved}]}:{id:'fixture-attempt',revision:0,student:{name:'화면 검수'},responses:['O','X',...Array(48).fill('')],report:saved};return route.fulfill({contentType:'application/json',body:JSON.stringify(body)});});await teacher.goto(server.base+'login.html');await teacher.locator('[data-attempt]').click();await teacher.locator('#teacher-comments-title').waitFor();assert.equal(await teacher.locator('#teacher-review [data-parent-comment]').innerText(),parent);assert.equal(await teacher.locator('#teacher-review [data-comment-answers]').count(),0);assert.equal(await teacher.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);if(output)await teacher.screenshot({path:path.join(output,'teacher-comments-390.png')});}finally{await teacher.close();}});
@@ -46,7 +46,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.locator('#student-code').fill('fixture-code');
   await page.locator('#student-login button').click();
   await page.locator('#exam-list .exam-study-entry').click();
-  await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'손글씨 풀이',exact:true}).waitFor();
   assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('exam'),'ui-workspace');
   assert.equal(await page.locator('.question-rail-grid [aria-current]').innerText(),'1');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
@@ -56,7 +56,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
   assert.equal(await page.locator('.question-rail-grid [aria-current="step"]').innerText(),'1');
   assert.equal(await page.getByRole('button',{name:'문항 2번',exact:true}).count(),1);
-  await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'손글씨 풀이',exact:true}).waitFor();
   if(output)await page.screenshot({path:path.join(output,'study-navigation-'+width+'.png'),fullPage:true});
   assert.equal(await page.locator('.ink-frame').count(),1);
   assert.deepEqual(await page.getByRole('group',{name:'연립방정식'}).locator('.math-cases-rows .math-inline').allTextContents(),['x+y=5','x−y=1']);
@@ -70,6 +70,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.locator('[data-exam="ui-workspace"]').click();
   await page.locator('#exam-view:not([hidden])').waitFor();
   await page.locator('#mobile-answers').click();
+  await page.locator('[data-mode=manual]').click();
   await page.locator('[name="ox-1"][value="O"]').check({force:true});
   await page.locator('[name="ox-2"][value="X"]').check({force:true});
   await page.locator('#submit-responses').click();
@@ -78,7 +79,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.getByText('오답 1문항 · 판서 1문항',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
   assert.equal(await page.locator('.question-rail-grid .button').allTextContents().then(a=>a.join(',')),'2');
-  await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'손글씨 풀이',exact:true}).waitFor();
   assert.equal(await page.locator('.ink-frame').count(),1);
   assert.equal(await page.locator('.cell-grid-step').count(),1);
   assert.equal(await page.locator('.ink-frame p').count(),0);
@@ -134,7 +135,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt|binom/);
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({media:'screen'});
-  await page.getByRole('button',{name:'정답·해설 인쇄',exact:true}).click();
+  await page.getByRole('button',{name:'정답·풀이 인쇄',exact:true}).click();
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('#study-print .printed-answer').count(),2);
   assert.equal(await page.locator('#study-print .geometry-line.is-trace').count(),1);
@@ -185,6 +186,7 @@ test('the approved library opens by academy and course, then prints, checks, sav
   await page.waitForFunction(()=>document.querySelector('#view-answers').getAttribute('aria-pressed')==='true');
   assert.match(await page.locator('#print-paper').textContent(),/정답·풀이/);
   await page.locator('#flow-marks').click();
+  await page.locator('[data-mode=manual]').click();
   await page.getByRole('radio',{name:'1번 O',exact:true}).check({force:true});
   await page.getByRole('radio',{name:'2번 X',exact:true}).check({force:true});
   await page.locator('#submit-responses').click();

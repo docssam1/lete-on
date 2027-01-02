@@ -6,7 +6,7 @@ test.before(async()=>{server=await startServer();base=liveBase||server.base;brow
 test.after(async()=>{await browser?.close();await server?.close();});
 async function open(width,height=900,options={}){const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));const api=await installApi(page,options);return {page,api,errors};}
 async function login(page,id='ui-workspace'){await page.goto(base+'login.html?v=student-flow-20261107&exam='+id);await page.locator('#student-name').fill('화면 검수');await page.locator('#student-code').fill('fixture-code');await page.locator('#student-login button').click();await page.locator('.exam-page.is-current img').waitFor();await page.waitForFunction(()=>!document.getElementById('print-paper').disabled);await page.evaluate(()=>document.fonts.ready);}
-async function ox(page,width){if(width<=800)await page.locator('#mobile-answers').click();}
+async function ox(page,width){if(width<=800)await page.locator('#mobile-answers').click();await page.locator('[data-mode="manual"]').click();}
 async function paper(page,width){if(width<=800)await page.locator('#mobile-paper').click();}
 async function activeContrast(page,selector){
  const item=page.locator(selector);await item.hover();const ratio=await item.evaluate(e=>{const s=getComputedStyle(e),rgb=v=>v.match(/[\d.]+/g).slice(0,3).map(Number),lum=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0),a=lum(rgb(s.color)),b=lum(rgb(s.backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});assert(ratio>=4.5,'active/hover text contrast '+ratio);
@@ -47,7 +47,7 @@ test('loading retry, failed save, draft retention and empty result filters',asyn
 });
 test('renewal retains page, scroll and O/X; changed edition blocks save',async()=>{
  const {page,api}=await open(1440,1000,{compact:true});try{
-  await page.clock.install();await login(page);await page.locator('#next-page').click();await page.locator('[name="ox-1"][value="O"]').check({force:true});await page.locator('#paper-viewport').evaluate(e=>e.scrollTop=120);const before=api.requests.filter(a=>a==='manifest').length;await page.clock.fastForward(8*60000+10);await page.waitForFunction(()=>document.getElementById('print-paper').disabled===false);await page.waitForTimeout(30);assert(api.requests.filter(a=>a==='manifest').length>before);assert.equal(await page.locator('#page-position').innerText(),'2 / 3쪽');assert.equal(await page.locator('[name="ox-1"][value="O"]').isChecked(),true);assert.equal(await page.locator('#paper-viewport').evaluate(e=>e.scrollTop),120);
+  await page.clock.install();await login(page);await ox(page,1440);await page.locator('#next-page').click();await page.locator('[name="ox-1"][value="O"]').check({force:true});await page.locator('#paper-viewport').evaluate(e=>e.scrollTop=120);const before=api.requests.filter(a=>a==='manifest').length;await page.clock.fastForward(8*60000+10);await page.waitForFunction(()=>document.getElementById('print-paper').disabled===false);await page.waitForTimeout(30);assert(api.requests.filter(a=>a==='manifest').length>before);assert.equal(await page.locator('#page-position').innerText(),'2 / 3쪽');assert.equal(await page.locator('[name="ox-1"][value="O"]').isChecked(),true);assert.equal(await page.locator('#paper-viewport').evaluate(e=>e.scrollTop),120);
   api.versionChanged=true;await page.locator('#view-answers').click();await page.waitForFunction(()=>document.getElementById('submit-responses').disabled);assert.match(await page.locator('#message').innerText(),/변경/);
  }finally{await page.close();}
 });
@@ -63,9 +63,39 @@ test('printing uses every page of only the selected document, at A4',async()=>{
 test('keyboard controls, confirmation escape, touch targets and local font',async()=>{
  const {page}=await open(390,844,{compact:true});try{
   await login(page);await activeContrast(page,'#view-paper');await page.locator('#view-answers').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>document.getElementById('view-answers').getAttribute('aria-pressed')==='true');await page.locator('#next-page').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#page-position').innerText(),'2 / 2쪽');
-  await page.locator('#mobile-answers').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'response-title');await page.locator('[name="ox-1"][value="O"]').focus();await page.keyboard.press('Space');assert.equal(await page.locator('[name="ox-1"][value="O"]').isChecked(),true);await page.keyboard.press('ArrowRight');assert.equal(await page.locator('[name="ox-1"][value="X"]').isChecked(),true);
+  await page.locator('#mobile-answers').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'response-title');await page.locator('[data-mode=manual]').click();await page.locator('[name="ox-1"][value="O"]').focus();await page.keyboard.press('Space');assert.equal(await page.locator('[name="ox-1"][value="O"]').isChecked(),true);await page.keyboard.press('ArrowRight');assert.equal(await page.locator('[name="ox-1"][value="X"]').isChecked(),true);
   await page.locator('#submit-responses').click();await page.keyboard.press('Escape');assert.equal(await page.locator('#save-confirm').evaluate(e=>e.open),false);await page.waitForFunction(()=>document.activeElement.id==='submit-responses');
   const small=await page.locator('button:visible,select:visible,.ox-row label span:visible').evaluateAll(nodes=>nodes.filter(n=>!n.disabled).filter(n=>{const r=n.getBoundingClientRect();return r.width<44||r.height<44;}).map(n=>n.id||n.textContent));assert.deepEqual(small,[]);assert.equal(await page.evaluate(()=>document.fonts.check('500 16px "LETE Pretendard"')),true);assert.equal(await page.evaluate(()=>getComputedStyle(document.body).fontSize),'16px');
+ }finally{await page.close();}
+});
+
+test('number and answer share one button, with correct and wrong selection modes',async()=>{
+ const {page,api,errors}=await open(390,844,{compact:true,study:([exam],state,query)=>{
+  const number=Number(query.get('number'));
+  return {family:{examId:exam.id,version:'ui-v1',original:{number,answer:'1/x'}}};
+ }});
+ try{
+  await login(page);
+  await page.locator('#mobile-answers').click();
+  const key=page.locator('[data-key="2"]');
+  await key.locator('mfrac').waitFor();
+  assert.equal(await page.locator('#response-fields input:not([type="radio"])').count(),0);
+  await key.click();
+  assert.equal(await key.getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('#check-count').innerText(),/정답 1 · 오답 49/);
+  await key.click();
+  assert.equal(await key.getAttribute('aria-pressed'),'false');
+  await page.locator('[data-mode="X"]').click();
+  await key.click();
+  assert.match(await page.locator('#check-count').innerText(),/정답 49 · 오답 1/);
+  await page.reload();
+  await page.locator('#mobile-answers').click();
+  assert.equal(await key.getAttribute('aria-pressed'),'true');
+  await page.locator('#submit-responses').click();
+  await page.locator('#confirm-save').click();
+  await page.locator('#report-view:not([hidden])').waitFor();
+  assert.deepEqual(api.submissions[0].responses.slice(0,3),['O','X','O']);
+  assert.deepEqual(errors,[]);
  }finally{await page.close();}
 });
 
@@ -86,7 +116,7 @@ test('selected entry context is public metadata and pending courses are compact'
   const dolpa=globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs.find(academy=>academy.code==='DP');
   const ready=dolpa.courses.filter(course=>examsFor('DP',course.id,editions).length);
   const count=examsFor('DP','common1-basic',editions).length;
-  await page.goto(base+'promo/#academy=DP');assert.equal(await page.locator('.course-banner.is-ready:visible').count(),ready.length);assert.equal(await page.locator('.is-preparing:visible').count(),dolpa.courses.length-ready.length);assert.equal(await page.locator('.preparing-courses').count(),0);
+  await page.goto(base+'promo/#academy=DP');await page.locator('.course-banner.is-ready').first().waitFor();assert.equal(await page.locator('.course-banner.is-ready:visible').count(),ready.length);assert.equal(await page.locator('.is-preparing:visible').count(),dolpa.courses.length-ready.length);assert.equal(await page.locator('.preparing-courses').count(),0);
   await page.locator('.is-ready[data-course="common1-basic"]').click();await page.locator('#selected-course-title').waitFor();await page.evaluate(()=>document.fonts.ready);await shot(page,'compact-rounds-390');const firstRoundY=(await page.locator('.round-card').first().boundingBox()).y;assert(firstRoundY<420,'first round begins at '+firstRoundY);await page.locator('.round-card').first().click();await page.locator('#entry-selection:not([hidden])').waitFor();assert.match(await page.locator('#entry-exam-title').innerText(),/돌파/);assert.match(await page.locator('#entry-exam-spec').innerText(),/150분/);assert.equal(await page.locator('#entry-course-back').getAttribute('href'),'./promo/#academy=DP&course=common1-basic');await shot(page,'selected-login-390');
   await page.locator('#entry-course-back').click();assert.equal(await page.locator('.round-card').count(),count);await page.goto(base+'login.html?exam=unknown');assert.equal(await page.locator('#entry-selection').isVisible(),false);assert.deepEqual(errors,[]);
  }finally{await page.close();}

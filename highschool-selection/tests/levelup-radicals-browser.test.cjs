@@ -48,7 +48,7 @@ test('Unicode radicals render with complete vincula and board writing uses the l
     assert.doesNotMatch(await page.locator('.problem-content').innerText(), /√/);
     assert.equal(await page.locator('.problem-content mfrac msqrt').count(), 2);
 
-    await page.getByRole('heading', { name: '판서 풀이', exact: true }).waitFor();
+    await page.getByRole('heading', { name: '손글씨 풀이', exact: true }).waitFor();
     assert.deepEqual(await page.locator('.ink-line msqrt').evaluateAll(nodes => nodes.map(node => node.textContent)), ['n+9', 'n', 'n+9', 'n']);
     assert.match(await page.locator('.ink-line').evaluate(node => getComputedStyle(node).fontFamily), /Gfield Gaegu/);
     assert.equal(await page.getByRole('button', { name: '문항 2번', exact: true }).count(), 1);

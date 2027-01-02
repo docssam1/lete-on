@@ -6,6 +6,7 @@
  let assetKind='paper',readingPositions={},readingRestoring=false,mountedVersion='',reportAttemptId='';
  const examTitle=exam=>String(exam?.title??'').replace(/(?:지필드\s*)?자체\s*제작\s*/g,'').trim();
  const savedMarks=new Map();let saving=false;
+ let answerCache=new Map(),markMode='O',loadingKeys=false;
  let pageIndex=0,pagePositions={},pageGeneration=0,documentRequest=0,examRequest=0,reportExamId='',activePages=[],versionValid=true;
  let token=sessionStorage.getItem('highselectExamToken')||'',staff=sessionStorage.getItem('highselectExamStaff')||'',current=null,expires=0,refreshTimer=null;
  const errors={login_failed:'이름과 승인번호를 확인해 주세요.',try_later:'로그인 시도가 많습니다. 15분 후 다시 입장해 주세요.',login_required:'입장 시간이 지났습니다. 다시 로그인해 주세요.',exam_not_approved:'이 시험의 응시 승인이 필요합니다.',admin_required:'선생님 계정을 확인해 주세요.',storage_unavailable:'저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',exam_version_changed:'시험지가 변경되었습니다. 시험 목록에서 다시 열어 주세요.',response_invalid:'O/X 표시를 확인해 주세요.',self_check_required:'화면을 새로고침한 뒤 O/X로 표시해 주세요.'};
@@ -29,7 +30,7 @@
   return request(ENDPOINT);
  }
  function run(fn){return async event=>{event?.preventDefault();const button=event?.submitter||(event?.type==='click'?event.target.closest?.('button'):null);try{if(button){button.disabled=true;button.setAttribute('aria-busy','true');}message('');await fn(event);}catch(error){if(error.code==='login_required')logout(false);if(error.code==='exam_version_changed')versionChanged();message(error.message||'연결을 확인해 주세요.');if($('save-confirm').open)$('save-error').textContent=error.message;}finally{if(button){button.disabled=(!versionValid&&['submit-responses','confirm-save'].includes(button.id))||($('exam-view').getAttribute('aria-busy')==='true'&&['view-paper','view-answers','view-analysis'].includes(button.id));button.removeAttribute('aria-busy');}}};}
- function logout(server=true){inkTools.reset();if(server&&token)api('logout',{method:'POST'}).catch(()=>{});token='';staff='';sessionStorage.removeItem('highselectExamToken');sessionStorage.removeItem('highselectExamStaff');for(const key of Object.keys(sessionStorage))if(key.startsWith('highselectDraft:')||key.startsWith('highselectReading:'))sessionStorage.removeItem(key);requestedExam=(document.body.dataset.view==='report-view'&&reportExamId)||current?.exam?.id||requestedExam||new URLSearchParams(location.search).get('exam');current=null;reportExamId='';reportAttemptId='';savedMarks.clear();mountedVersion='';documentRequest++;examRequest++;pageGeneration++;pagePositions={};$('paper-pages').replaceChildren();$('response-fields').replaceChildren();$('report-content').replaceChildren();$('exam-list').replaceChildren();$('past-results').replaceChildren();$('save-confirm').close();if(requestedExam){const url=new URL(location.href);url.searchParams.set('exam',requestedExam);history.replaceState(null,'',url.pathname+url.search);}show('login-view',{replace:true});document.title='모의고사 | LETE-ON';renderEntrySelection();}
+ function logout(server=true){inkTools.reset();if(server&&token)api('logout',{method:'POST'}).catch(()=>{});token='';staff='';sessionStorage.removeItem('highselectExamToken');sessionStorage.removeItem('highselectExamStaff');for(const key of Object.keys(sessionStorage))if(key.startsWith('highselectDraft:')||key.startsWith('highselectReading:'))sessionStorage.removeItem(key);requestedExam=(document.body.dataset.view==='report-view'&&reportExamId)||current?.exam?.id||requestedExam||new URLSearchParams(location.search).get('exam');current=null;reportExamId='';reportAttemptId='';savedMarks.clear();answerCache.clear();mountedVersion='';documentRequest++;examRequest++;pageGeneration++;pagePositions={};$('paper-pages').replaceChildren();$('response-fields').replaceChildren();$('report-content').replaceChildren();$('exam-list').replaceChildren();$('past-results').replaceChildren();$('save-confirm').close();if(requestedExam){const url=new URL(location.href);url.searchParams.set('exam',requestedExam);history.replaceState(null,'',url.pathname+url.search);}show('login-view',{replace:true});document.title='모의고사 | LETE-ON';renderEntrySelection();}
  $('logout').onclick=()=>logout();
  function tab(teacher){$('student-login').hidden=teacher;$('teacher-login').hidden=!teacher;$('student-tab').setAttribute('aria-pressed',String(!teacher));$('teacher-tab').setAttribute('aria-pressed',String(teacher));message('');}
  $('student-tab').onclick=()=>tab(false);$('teacher-tab').onclick=()=>tab(true);
@@ -105,7 +106,8 @@
   </div><div class="record-actions">
    <button type="button" ${archive?'data-result':'data-round-result'}="${esc(id)}" aria-label="${label} 진단지 보기">진단지 보기</button>
    ${wrong?`<a class="${archive?'exam-study-entry':'round-review'}" href="${link}" aria-label="${label} 오답 ${wrong}개 복습">오답 ${wrong}개 복습</a>
-   <a href="${link}&amp;kind=twin" aria-label="${label} 유사문제 풀기">유사문제 풀기</a>`:''}
+   <a href="${link}&amp;kind=twin" aria-label="${label} 유사문제 풀기">유사문제 풀기</a>
+   <a href="${link}&amp;print=1" aria-label="${label} 오답·유사문제 인쇄">오답·유사문제 인쇄</a>`:''}
   </div>`;
  }
  async function pastResults(request=examRequest){
@@ -231,6 +233,7 @@
    img.onload=()=>{loaded++;status();};img.onerror=()=>{failed++;status();};img.src=p.url;
    section.append(img);pages.append(section);
   }
+  $('print-layout').hidden=assetKind!=='paper';
   status();expires=Date.parse(data.expiresAt);$('print-paper').textContent=assetLabels[assetKind]+' 전체 인쇄';
   $('view-answers').hidden=!current.exam.answerPageCount;$('view-analysis').hidden=!current.exam.analysisPageCount;
   pages.setAttribute('aria-label',assetLabels[assetKind]);viewport.setAttribute('aria-label',assetLabels[assetKind]+' 페이지, 확대 시 가로로 이동할 수 있습니다');
@@ -253,20 +256,50 @@
   $('mobile-paper').setAttribute('aria-pressed',String(pane==='paper'));$('mobile-answers').setAttribute('aria-pressed',String(pane==='answers'));
   if(focus){const target=pane==='answers'?$('response-title'):$('paper-viewport');target.focus({preventScroll:true});if(pane==='paper'&&matchMedia('(max-width:800px)').matches)focusReadingArea();else target.scrollIntoView({block:'start',behavior:'instant'});}
   fitViewport();
-  if(pane==='paper')restoreReadingPosition();updatePan();
+  if(pane==='paper')restoreReadingPosition();
+  else prepareAnswers();
+  updatePan();
  }
  function fitViewport(){
   const viewport=$('paper-viewport'),panel=document.querySelector('.response-panel'),mobile=matchMedia('(max-width:800px)').matches;
   if(viewport.getClientRects().length)viewport.style.height=Math.max(mobile?160:320,innerHeight-Math.max(mobile?72:16,viewport.getBoundingClientRect().top)-(mobile?144:80))+'px';
   if(panel.getClientRects().length)panel.style.height=Math.max(360,innerHeight-Math.max(mobile?68:16,panel.getBoundingClientRect().top)-(mobile?96:24))+'px';
  }
- window.addEventListener('resize',()=>{fitViewport();updatePan();});
+ function fitAnswerCards(){
+  if(!current||markMode==='manual'||!$('response-fields').clientWidth)return;
+  const panels=[...$('response-fields').querySelectorAll('.row-answer[data-loaded]')];
+  for(const panel of panels)panel.closest('.ox-row').removeAttribute('data-span');
+  for(const panel of panels){
+   const row=panel.closest('.ox-row');
+   if(panel.scrollWidth>panel.clientWidth+1)row.dataset.span='2';
+   if(panel.scrollWidth>panel.clientWidth+1)row.dataset.span='3';
+  }
+ }
+ window.addEventListener('resize',()=>{fitViewport();updatePan();fitAnswerCards();});
  document.fonts?.ready.then(fitViewport);
  function updateCheck(){
   const marks=responses(),marked=marks.filter(Boolean).length,missing=marks.length-marked;
-  $('check-count').textContent=`표시 ${marked} / ${marks.length} · 미확인 ${missing}`;$('mobile-count').textContent=`${marked}/${marks.length}`;
-  $('first-unmarked').disabled=missing===0;
-  for(const q of current.questions){const row=$('response-fields').querySelector(`[data-number="${q.number}"]`);row.querySelector('[data-clear]').disabled=!row.querySelector('input:checked');}
+  const manual=markMode==='manual';
+  const correct=marks.filter(value=>value==='O').length+(markMode==='X'?missing:0);
+  const wrong=marks.filter(value=>value==='X').length+(markMode==='O'?missing:0);
+  $('check-count').textContent=manual?`표시 ${marked} / ${marks.length} · 미확인 ${missing}`:`정답 ${correct} · 오답 ${wrong}`;
+  $('mobile-count').textContent=manual?`${marked}/${marks.length}`:`${correct}/${marks.length}`;
+  $('first-unmarked').hidden=!manual;
+  $('first-unmarked').disabled=!missing;
+  $('reset-marks').hidden=manual;
+  $('reset-marks').disabled=saving||!marked;
+  $('response-form').dataset.grading=markMode;
+  $('mark-help').textContent=manual?'문항마다 O 또는 X를 고르세요.':markMode==='O'?'맞은 문제를 누르세요. 나머지는 오답입니다.':'틀린 문제를 누르세요. 나머지는 정답입니다.';
+  for(const button of document.querySelectorAll('[data-mode]')){
+   button.setAttribute('aria-pressed',String(button.dataset.mode===markMode));
+   button.disabled=saving;
+  }
+  [...$('response-fields').children].forEach((row,i)=>{
+   const chosen=marks[i]===markMode;
+   row.querySelector('[data-key]').disabled=manual;
+   row.querySelector('[data-key]').setAttribute('aria-pressed',String(chosen));
+   row.querySelector('[data-clear]').disabled=!marks[i];
+  });
  }
  async function loadSavedMarks(data,request){
   const e=data.exam,key=`highselectDraft:${token.slice(0,16)}:${e.id}:${e.version}`;
@@ -290,16 +323,39 @@
   $('exam-title').textContent=examTitle(e);document.title=examTitle(e)+' | LETE-ON';setPane('paper');
   $('exam-mode').textContent=e.mode==='pilot'?'시범 모의고사 · O/X 자가채점':'모의고사 · O/X 자가채점';$('pilot-note').hidden=e.mode!=='pilot';
   setZoom(matchMedia('(max-width:800px)').matches?'200':'100');mountPages(current);
-  clearAnswerFields();
-  $('response-fields').innerHTML=current.questions.map(q=>`<fieldset class="ox-row" data-number="${q.number}"><legend>${q.number}번</legend><input class="written-answer" data-number="${q.number}" aria-label="${q.number}번 답" autocomplete="off" maxlength="100"><label><input type="radio" name="ox-${q.number}" value="O" aria-label="${q.number}번 O"><span>O</span></label><label><input type="radio" name="ox-${q.number}" value="X" aria-label="${q.number}번 X"><span>X</span></label><button type="button" class="ox-clear" data-clear="${q.number}" aria-label="${q.number}번 표시 지우기">지우기</button></fieldset>`).join('');
-  let restored=false,restoredSaved=false;try{restoredSaved=!sessionStorage.getItem(draftKey())&&savedMarks.has(draftKey());const draft=JSON.parse(sessionStorage.getItem(draftKey())||'null')||savedMarks.get(draftKey());if(Array.isArray(draft)&&draft.length===e.questionCount)current.questions.forEach((q,i)=>{if(['O','X'].includes(draft[i])){document.querySelector(`input[name="ox-${q.number}"][value="${draft[i]}"]`).checked=true;restored=true;}});}catch{}
+  answerCache=new Map();loadingKeys=false;markMode='O';
+  $('print-layout').href='./study/#exam='+encodeURIComponent(e.id)+'&version='+encodeURIComponent(e.version)+'&paper=1';
+  $('response-fields').innerHTML=current.questions.map(q=>`<fieldset class="ox-row" data-number="${q.number}">
+   <legend><button type="button" class="show-key" data-key="${q.number}" aria-pressed="false">
+    <span>${q.number}번</span>
+    <span class="row-answer" id="key-${q.number}">…</span>
+   </button></legend>
+   <label><input type="radio" name="ox-${q.number}" value="O" aria-label="${q.number}번 O"><span>O</span></label>
+   <label><input type="radio" name="ox-${q.number}" value="X" aria-label="${q.number}번 X"><span>X</span></label>
+   <button type="button" class="ox-clear" data-clear="${q.number}" aria-label="${q.number}번 표시 지우기">지우기</button>
+  </fieldset>`).join('');
+  let restored=false,restoredSaved=false;
+  try{
+   const saved=sessionStorage.getItem(draftKey());
+   const draft=JSON.parse(saved||'null')||savedMarks.get(draftKey());
+   const marks=Array.isArray(draft)?draft:draft?.marks;
+   if(Array.isArray(marks)&&marks.length===e.questionCount){
+    restoredSaved=!saved;
+    markMode=['O','X','manual'].includes(draft.mode)?draft.mode:marks.includes('')?'manual':'O';
+    current.questions.forEach((q,i)=>{
+     if(['O','X'].includes(marks[i]))document.querySelector(`input[name="ox-${q.number}"][value="${marks[i]}"]`).checked=true;
+    });
+    restored=true;
+   }
+  }catch{}
   $('draft-status').textContent=savedLoadFailed?'저장한 O/X를 불러오지 못했습니다. 결과 목록에서 다시 확인해 주세요.':restoredSaved?'저장한 O/X 결과입니다. 표시를 바꾸면 다시 저장해 주세요.':restored?'이 탭의 임시 표시를 불러왔습니다.':'표시한 내용은 이 탭에 임시 저장됩니다.';
   $('submit-responses').disabled=false;$('confirm-save').disabled=false;updateCheck();fitViewport();
+  if(!matchMedia('(max-width:800px)').matches)prepareAnswers();
   if(matchMedia('(max-width:800px)').matches&&innerHeight-$('paper-viewport').getBoundingClientRect().top-144<200)focusReadingArea();
   scheduleRenew();if(reading&&reading.kind!=='paper'&&current.exam[{answers:'answerPageCount',analysis:'analysisPageCount'}[reading.kind]])await showDocument(reading.kind,{capture:false});
   }finally{if(request===examRequest)setExamLoading(false);}
  }
- function saveDraft(){updateCheck();try{sessionStorage.setItem(draftKey(),JSON.stringify(responses()));$('draft-status').textContent='이 탭에 임시 저장됨 · 결과 저장 전';}catch{$('draft-status').textContent='임시 저장을 사용할 수 없습니다. 결과 저장을 눌러 주세요.';}}
+ function saveDraft(){updateCheck();try{sessionStorage.setItem(draftKey(),JSON.stringify({mode:markMode,marks:responses()}));$('draft-status').textContent='이 탭에 임시 저장됨 · 결과 저장 전';}catch{$('draft-status').textContent='임시 저장을 사용할 수 없습니다. 결과 저장을 눌러 주세요.';}}
  $('pen-toggle').onclick=()=>{
   const panel=$('paper-ink');
   panel.hidden=!panel.hidden;
@@ -307,88 +363,114 @@
   panel.querySelector(panel.hidden?'[data-ink="move"]':'[data-ink="pen"]')?.click();
   fitViewport();
  };
- let answerCheck=false;
- function clearAnswerFields(){
-  answerCheck=false;
-  $('response-fields').classList.remove('show-answers');
-  $('answer-toggle').setAttribute('aria-pressed','false');
-  $('check-answers').hidden=true;
+ for(const button of document.querySelectorAll('[data-mode]')){
+  button.onclick=()=>{
+   if(saving||markMode===button.dataset.mode)return;
+   const next=button.dataset.mode;
+   if(next!=='manual'){
+    for(const row of $('response-fields').children){
+     const checked=row.querySelector('input:checked');
+     if(checked&&checked.value!==next)checked.checked=false;
+    }
+   }
+   markMode=next;
+   saveDraft();
+   prepareAnswers();
+  };
  }
- $('answer-toggle').onclick=()=>{
-  if(answerCheck)return clearAnswerFields();
-  answerCheck=true;
-  $('response-fields').classList.add('show-answers');
-  $('answer-toggle').setAttribute('aria-pressed','true');
-  $('check-answers').hidden=false;
-  $('draft-status').textContent='답을 입력하고 채점한 뒤 O/X를 확인하세요.';
-  $('response-fields').querySelector('.written-answer')?.focus();
+ $('reset-marks').onclick=()=>{
+  for(const input of $('response-fields').querySelectorAll('input:checked'))input.checked=false;
+  saveDraft();
  };
- const normalizeAnswer=text=>String(text).normalize('NFKC').replace(/\s+/g,'').replace(/−/g,'-').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1');
- async function loadAnswerKey(numbers){
-  const request=examRequest,exam=current.exam,session=token;
-  const data=await globalThis.LETE_STUDY_SOURCE('');
-  if(request!==examRequest||session!==token)return null;
-  const entries=data.exams.filter(row=>row.examId===exam.id&&row.version===exam.version&&(!numbers||numbers.has(row.original.number)));
+ async function answerFor(exam, number, cache){
+  if(!cache.has(number)){
+   const request=globalThis.LETE_STUDY_SOURCE('',{examId:exam.id,original:{number}}).then(({family})=>{
+    const answer=String(family?.original?.answer??'').trim();
+    if(family?.examId!==exam.id||family.version!==exam.version||family.original?.number!==number||!answer)throw Error('missing answer');
+    return answer;
+   }).catch(error=>{cache.delete(number);throw error;});
+   cache.set(number,request);
+  }
+  return cache.get(number);
+ }
+ async function prepareAnswers(){
+  if(loadingKeys||!current||markMode==='manual')return;
+  const exam=current.exam,cache=answerCache;
+  loadingKeys=true;
+  const rows=[...$('response-fields').children];
+  for(let i=0;i<rows.length;i+=4){
+   await Promise.all(rows.slice(i,i+4).map(async row=>{
+    const number=Number(row.dataset.number),panel=row.querySelector('.row-answer');
+    if(panel.dataset.loaded)return;
+    try{
+     const answer=await answerFor(exam,number,cache);
+     if(panel.isConnected){
+      panel.innerHTML=globalThis.LETE_STUDY_MATH_MARKUP.mathText(answer);
+      panel.dataset.loaded='true';
+     }
+    }catch{
+     if(panel.isConnected)panel.textContent='정답·풀이 확인';
+    }
+   }));
+   if(cache!==answerCache||!current)return;
+  }
+  loadingKeys=false;
+  fitAnswerCards();
+ }
+ async function loadAnswerKey(){
+  const request=examRequest,exam=current.exam,session=token,cache=answerCache;
   const byNumber=new Map();
-  for(let i=0;i<entries.length;i+=4){
-   await Promise.all(entries.slice(i,i+4).map(async row=>{
-    const number=row.original.number;
-    const {family}=await globalThis.LETE_STUDY_SOURCE('',row);
-    if(family?.version!==exam.version||family.examId!==exam.id||family.original?.number!==number||family.original.answer==null)return;
-    byNumber.set(number,String(family.original.answer));
+  for(let i=0;i<current.questions.length;i+=4){
+   await Promise.all(current.questions.slice(i,i+4).map(async ({number})=>{
+    byNumber.set(number,await answerFor(exam,number,cache));
    }));
    if(request!==examRequest||session!==token)return null;
   }
-  return request===examRequest&&session===token?byNumber:null;
+  return byNumber;
  }
- $('check-answers').onclick=run(async()=>{
-  const inputs=[...$('response-fields').querySelectorAll('.written-answer')];
-  const texts=inputs.map(input=>input.value.trim());
-  if(!texts.some(Boolean)){$('draft-status').textContent='답을 입력해 주세요.';return;}
-  $('draft-status').textContent='정답을 확인하고 있습니다.';
-  const key=await loadAnswerKey(new Set(inputs.filter(input=>input.value.trim()).map(input=>Number(input.dataset.number))));
-  if(!key)return;
-  let pending=0;
-  for(const [i,input] of inputs.entries()){
-   if(!input.isConnected||input.value.trim()!==texts[i]||!texts[i])continue;
-   const number=Number(input.dataset.number);
-   const answer=key.get(number);
-   if(!answer){pending++;continue;}
-   const match=normalizeAnswer(answer)===normalizeAnswer(texts[i]);
-   const mark=input.closest('fieldset').querySelector('input[value="'+(match?'O':'X')+'"]');
-   mark.checked=true;
-  }
-  saveDraft();
-  $('draft-status').textContent=(pending?pending+'문항은 정답·풀이를 보고 직접 표시해 주세요. ':'')+'다른 표현으로 쓴 답은 O/X를 수정한 뒤 저장하세요.';
- });
  $('print-key').onclick=run(async()=>{
   const exam=current.exam;
   $('paper-status').textContent='정답표를 준비하고 있습니다.';
-  const answers=await loadAnswerKey();
+  let answers;
+  try{answers=await loadAnswerKey();}
+  catch{
+   if(current?.exam===exam)$('paper-status').textContent='정답표를 불러오지 못했습니다. 다시 눌러 주세요.';
+   return;
+  }
   if(!answers)return;
-  const available=current.questions.filter(q=>answers.has(q.number));
-  if(!available.length){$('paper-status').textContent='정답·풀이에서 전체 답을 확인해 주세요.';return;}
   const output=$('answer-print');
   output.replaceChildren();
   const heading=document.createElement('h1');
   heading.textContent=examTitle(exam)+' · 정답표';
   const rows=document.createElement('ol');
-  if(available.length!==current.questions.length)heading.textContent+=' · '+available.length+'/'+current.questions.length+'문항';
-  for(const q of available){
+  for(const q of current.questions){
    const row=document.createElement('li');
    row.value=q.number;
-   row.textContent=answers.get(q.number);
+   row.innerHTML=globalThis.LETE_STUDY_MATH_MARKUP.mathText(answers.get(q.number));
    rows.append(row);
   }
   output.append(heading,rows);
   document.body.classList.add('key-only');
   window.addEventListener('afterprint',()=>{document.body.classList.remove('key-only');output.replaceChildren();},{once:true});
-  $('paper-status').textContent=available.length===current.questions.length?'':'나머지 문항은 정답·풀이에서 확인해 주세요.';
+  $('paper-status').textContent='';
   window.print();
  });
 
- $('response-fields').onchange=event=>{if(!event.target.matches('.written-answer'))saveDraft();};
- $('response-fields').onclick=event=>{const b=event.target.closest('[data-clear]');if(b){document.querySelectorAll(`input[name="ox-${b.dataset.clear}"]`).forEach(i=>i.checked=false);saveDraft();}};
+ $('response-fields').onchange=saveDraft;
+ $('response-fields').onclick=event=>{
+  const key=event.target.closest('[data-key]');
+  if(key&&markMode!=='manual'&&!saving){
+   const input=key.closest('.ox-row').querySelector('input[value="'+markMode+'"]');
+   input.checked=!input.checked;
+   saveDraft();
+   return;
+  }
+  const b=event.target.closest('[data-clear]');
+  if(b){
+   document.querySelectorAll(`input[name="ox-${b.dataset.clear}"]`).forEach(i=>i.checked=false);
+   saveDraft();
+  }
+ };
  $('first-unmarked').onclick=()=>{const row=[...$('response-fields').children].find(row=>!row.querySelector('input:checked'));if(row){row.scrollIntoView({block:'center',behavior:'instant'});row.querySelector('input[type=radio]').focus({preventScroll:true});}};
  async function showDocument(kind,{capture=true}={}){
   if(!current)return;if(capture)rememberReading();const request=++documentRequest,id=current.exam.id;
@@ -407,19 +489,27 @@
  $('paper-viewport').addEventListener('scroll',()=>{updatePan();rememberReading();},{passive:true});
  window.addEventListener('pagehide',rememberReading);
  async function submitResponses(){
-  if(saving)return;saving=true;const marks=responses(),savedKey=draftKey(),session=token,id=current.exam.id,version=current.exam.version,request=examRequest;
-  const fields=[...$('response-fields').children];fields.forEach(f=>f.disabled=true);$('draft-status').textContent='O/X 결과 저장 중…';
+  if(saving)return;
+  saving=true;
+  const fallback={O:'X',X:'O',manual:''}[markMode];
+  const marks=responses().map(value=>value||fallback);
+  const savedKey=draftKey(),session=token,id=current.exam.id,version=current.exam.version,request=examRequest;
+  const fields=[...$('response-fields').children,...document.querySelectorAll('[data-mode]'),$('reset-marks')];fields.forEach(f=>f.disabled=true);$('draft-status').textContent='O/X 결과 저장 중…';
   try{
    const result=await api('submit',{method:'POST',query:{exam:id},body:{version,method:'self-check',responses:marks}});
    if(token!==session)return;savedMarks.set(savedKey,marks);sessionStorage.removeItem(savedKey);
    if(request===examRequest&&current?.exam.id===id&&!$('exam-view').hidden){$('save-confirm').close();displayReport(result.report,result.id,{saved:true,createdAt:result.created_at});}
    else if(!$('library-view').hidden)await pastResults();
   }catch(error){if(token===session&&current?.exam.id===id)$('draft-status').textContent='결과를 저장하지 못했습니다. O/X 표시는 유지됩니다.';throw error;}
-  finally{saving=false;fields.forEach(f=>f.disabled=false);}
+  finally{saving=false;fields.forEach(f=>f.disabled=false);if(current)updateCheck();}
  }
  $('response-form').onsubmit=run(async()=>{
   const marks=responses(),missing=marks.filter(v=>!v).length;
-  if(missing){$('save-confirm-detail').textContent=`전체 ${marks.length}문항 중 ${missing}문항은 미확인으로 남습니다. 나중에 결과에서 구분해 볼 수 있습니다.`;$('save-error').textContent='';$('save-confirm').showModal();return;}
+  if(missing){
+   const rest=markMode==='manual'?'미확인으로 남습니다.':markMode==='O'?'오답으로 채점합니다.':'정답으로 채점합니다.';
+   $('save-confirm-detail').textContent=`전체 ${marks.length}문항 중 체크하지 않은 ${missing}문항은 ${rest}`;
+   $('save-error').textContent='';$('save-confirm').showModal();return;
+  }
   await submitResponses();
  });
  $('confirm-save').onclick=run(submitResponses);$('cancel-save').onclick=()=>{$('save-confirm').close();$('submit-responses').focus();};

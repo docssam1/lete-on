@@ -50,7 +50,7 @@ async function open(t, width, height) {
       examId:exam.id, version:'ui-v1', original:{number, unit:'검수용 수식'}}));
     if (!params.has('number')) return {exams,review:{title:exam.title,count:exams.length,unavailable:[]}};
     const n = Number(params.get('number'));
-    requested.push([params.get('attempt'),n]);
+    if (params.has('attempt')) requested.push([params.get('attempt'),n]);
     const entry = exams.find(item => item.original.number === n);
     if (!entry || state.unavailable === n) return {family:null};
     return {family:{...entry,original:{...entry.original,...lesson},
@@ -64,6 +64,7 @@ async function open(t, width, height) {
   await click('#student-login button');
   await page.locator('.exam-page.is-current img').waitFor();
   if (width < 800) await click('#mobile-answers');
+  await click('[data-mode=manual]');
   for (const n of [1,...wrong]) {
     await page.locator('[name="ox-'+n+'"][value="'+(n===1?'O':'X')+'"]').check({force:true});
   }

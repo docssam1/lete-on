@@ -8,7 +8,7 @@ async function startServer({directory=root}={}){
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');let rel=url.pathname.replace(/^\/highschool-selection\//,'');
   if(rel.endsWith('/'))rel+='index.html';
-  const aliases={'login.html':'public/exam-entry.html','exams/app.js':'public/exam-entry.js','exams/app.css':'public/exam-entry.css'};if(directory===root)rel=aliases[rel]||rel;
+  const aliases={'login.html':'public/exam-entry.html','exams/app.js':'public/exam-entry.js','exams/app.css':'public/exam-entry.css','study/student-source.js':'levelup-review/student-source.js','study/math-markup.js':'levelup-review/math-markup.js'};if(directory===root)rel=aliases[rel]||rel;
   const file=path.resolve(directory,rel);if(!file.startsWith(directory+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream';
   res.writeHead(200,{'content-type':mime,'cache-control':'no-store'});fs.createReadStream(file).pipe(res);
@@ -32,7 +32,7 @@ async function installApi(page,{compact=false,study}={}){
   if(action==='exams')return json({name:'화면 검수',exams:samples.filter(e=>isTransfer(e.id)===transfer)});
   if(action==='attempts')return json({attempts:state.attempts});
   if(action==='attempt')return json({report:state.attempts[0].report});
-  if(action==='study'&&study)return json(study(samples,state,u.searchParams));
+  if(action==='study')return study?json(study(samples,state,u.searchParams)):json({error:'study_unavailable'},503);
   const exam=samples.find(e=>e.id===u.searchParams.get('exam'))||samples[0];
   if(state.denied)return json({error:'exam_not_approved'},403);
   if(['manifest','answers','analysis'].includes(action)){

@@ -46,8 +46,19 @@ test('breaks a mixed Korean solution between formulas, keeping each radical, exp
 
 test('the study renderer routes slash fractions through the exact fraction helper', () => {
   const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../levelup-review/app.js'), 'utf8');
-  assert.match(source, /normalizeSimpleFractions\(normalizeUnicodeRoots\(expression\)\)/);
+  const markup = require('node:fs').readFileSync(require('node:path').join(__dirname, '../levelup-review/math-markup.js'), 'utf8');
+  assert.match(markup, /normalizeSimpleFractions\(normalizeUnicodeRoots\(expression\)\)/);
   assert.ok(source.includes('normalizeSimpleFractions(String(value))'));
-  assert.ok(source.includes('renderText(segment, inlineMath, esc, mathSymbols)'));
+  assert.ok(markup.includes('renderText(segment, inlineMath, esc, mathSymbols)'));
+  assert.match(globalThis.LETE_STUDY_MATH_MARKUP.mathText('1/x'), /<mfrac>/);
   assert.equal(renderText('1 / x', normalizeSimpleFractions, String), '\\frac{1}{x}');
+});
+
+test('answer cards handle short TeX fractions and two systems on one line', () => {
+  const { mathText } = globalThis.LETE_STUDY_MATH_MARKUP;
+  assert.match(mathText(String.raw`\frac23`), /<mfrac>.*2.*3.*<\/mfrac>/);
+  assert.match(mathText(String.raw`21\frac9{11}분`), /<mfrac>.*9.*11.*<\/mfrac>/);
+  const equations = mathText(String.raw`$\begin{cases}x+y=1\2x-y=3\end{cases}\qquad\begin{cases}x+y=3\\x-y=1\end{cases}$`);
+  assert.equal(equations.match(/class="math-cases"/g).length, 2);
+  assert.doesNotMatch(equations, /\\begin|\\end|\$/);
 });

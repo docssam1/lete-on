@@ -392,15 +392,14 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
  .report-figures { display: none; }
 }
 
-#answer-print,.written-answer{display:none}
-.written-controls{display:flex;gap:8px;margin-top:10px}
-.written-controls button[aria-pressed=true]{background:#176455;color:white}
-#response-fields.show-answers .ox-row{height:auto;gap:6px}
-#response-fields.show-answers .written-answer{grid-column:1/-1;position:static;opacity:1;height:auto;min-height:44px;width:100%}
-.response-heading .written-controls{margin-bottom:8px}
+#answer-print{display:none}
+.mark-modes{display:flex;gap:5px;margin:8px 0}
+.mark-modes button{flex:1;min-height:44px;padding:5px 2px;font-size:13px}
+.mark-modes button[aria-pressed=true]{background:#155b42;color:white;border-color:#155b42}
+.mark-modes button[data-mode=X][aria-pressed=true]{background:#923341;border-color:#923341}
+.response-heading .help{margin-bottom:8px}
 .response-panel form{min-height:0}
 #response-fields{min-height:0}
-.show-answers .written-answer{display:block;min-width:0;width:100%;padding:8px;border:1px solid #b7c5cb;border-radius:6px;font:inherit;min-height:44px}
 #paper-ink .ink-tools{margin:0;padding:8px}
 #paper-ink .ink-tools button{font-size:13px;padding:4px 8px;min-height:40px}
 .exam-page .ink-wrap{width:100%;margin:0}
@@ -421,7 +420,9 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
 #paper-ink{position:absolute;z-index:3;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px #132f2b18;max-width:100%}
 .document-reader{position:relative}
 .reader-tools>button{margin-left:0}
-.reader-tools>#print-paper{margin-left:auto}
+.reader-tools>#print-layout{margin-left:auto;color:#155b42;text-align:center;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.reader-tools>#print-layout[hidden]+#print-paper{margin-left:auto}
+.reader-tools>#print-layout{white-space:nowrap}
 @media(max-width:800px){
  .reader-tools{gap:4px;flex-wrap:wrap}
  .reader-tools>button{padding:4px;font-size:12px}
@@ -437,9 +438,55 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
  .reader-tools label select{min-width:0;width:100%;max-width:100%;font-size:12px;padding:4px}
  .reader-tools button{min-width:0;min-height:40px;font-size:12px;padding:3px;line-height:1.25;white-space:normal}
  .reader-tools>#print-paper{margin:0;max-width:none}
+ .reader-tools:has(#print-layout:not([hidden])){grid-template-columns:50px 62px minmax(44px,1fr) minmax(44px,1fr) 44px 44px}
+ .reader-tools>#print-layout{margin:0;display:grid;place-items:center;min-height:44px;font-size:0}
+ .reader-tools>#print-layout::before{content:"2단";font-size:13px}
+ .reader-tools>#print-layout[hidden]{display:none}
+ .reader-tools:has(#print-layout:not([hidden])) #print-paper{font-size:0}
+ .reader-tools:has(#print-layout:not([hidden])) #print-paper::before{content:"원본";font-size:13px}
+ .response-panel{min-height:410px}
+ .response-heading .help{font-size:13px}
+ .mark-modes button{font-size:12px}
+ .exam-flow #view-paper{font-size:0}
+ .exam-flow #view-paper::before{content:"시험지";font-size:13px}
+ .check-summary{padding-bottom:4px}
+ .save-actions{padding-top:6px}
+ .save-actions p{margin-bottom:4px}
  .reader-tools #print-key{font-size:0}
  .reader-tools #print-key:before{content:"정답표";font-size:12px}
 }
 @media(max-width:365px){
  .reader-tools{grid-template-columns:50px 60px minmax(0,1fr) 42px 36px}
+ .reader-tools:has(#print-layout:not([hidden])){grid-template-columns:44px 52px repeat(4,minmax(0,1fr))}
 }
+
+@media print{
+ #answer-print math{math-style:normal;line-height:normal}
+ #answer-print .math-display,#answer-print .math-cases-rows,#answer-print .math-matrix{display:inline-grid;vertical-align:middle}
+ #answer-print .math-cases{display:inline-flex;align-items:center}
+ #answer-print .math-cases-brace{font-size:2.8em}
+}
+
+#response-form:not([data-grading=manual]) #response-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#response-form:not([data-grading=manual]) .ox-row{display:block;padding:0;border:0;min-width:0}
+#response-form:not([data-grading=manual]) .ox-row[data-span="2"]{grid-column:span 2}
+#response-form:not([data-grading=manual]) .ox-row[data-span="3"]{grid-column:1/-1}
+#response-form:not([data-grading=manual]) .ox-row label,
+#response-form:not([data-grading=manual]) .ox-clear,
+#response-form[data-grading=manual] .row-answer,
+#response-form[data-grading=manual] #reset-marks{display:none}
+.ox-row legend{width:100%;margin:0}
+.ox-row .show-key{width:100%;min-height:76px;padding:7px 3px;color:#155b42;border-color:#c4d8cf;background:#f0f7f4;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.ox-row .row-answer{display:block;color:#172a22;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.ox-row .show-key[aria-pressed=true]{border-color:#155b42;background:#155b42;color:white}
+#response-form[data-grading=X] .show-key[aria-pressed=true]{background:#923341;border-color:#923341}
+.ox-row .show-key[aria-pressed=true] .row-answer{color:white}
+.ox-row .show-key[aria-pressed=true]>span:first-child::before{content:"✓ ";font-weight:800}
+#response-form[data-grading=manual] .show-key{min-height:0;background:none;border:0;color:inherit;padding:2px 0 6px;text-align:left;pointer-events:none;opacity:1}
+.row-answer .math-inline{max-width:100%;font-size:.95em}
+.ox-row .show-key>span:first-child{display:block}
+.row-answer math{math-style:normal;line-height:normal}
+.row-answer .math-matrix,.row-answer .math-display,.row-answer .math-cases-rows{display:inline-grid;vertical-align:middle}
+.row-answer .math-cases{display:inline-flex;align-items:center}
+.row-answer .math-cases-brace{font-size:2.8em}
+.row-answer .matrix-row,#answer-print .matrix-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;column-gap:.6em}

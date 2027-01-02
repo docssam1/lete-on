@@ -21,179 +21,15 @@
   const wrongMode = Boolean(attempt);
   const focusedExam = wrongMode ? '' : route.get('exam') || '';
   const preview = !globalThis.LETE_STUDY_SOURCE;
-  const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
+  const printingExam = !preview && focusedExam && route.get('paper') === '1';
+  const paperExam = printingExam && globalThis.HIGHSELECT_AVAILABLE_MOCKS?.find(exam => exam.id === focusedExam);
+  const backLink = printingExam ? '../login.html?exam=' + encodeURIComponent(focusedExam) :
+    preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
   let itemRequest = 0;
   const academies = { DP: '돌파', SH: '생각하는 황소', WM: '원수학', ED: '이든', DG: '깊은생각', SM: '생각하는수학' };
   let timer;
 
-  const esc = value => String(value).replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[char]));
-  const mathSymbols = {
-    le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
-    cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
-    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', omega: 'ω', ell: 'ℓ',
-    triangle: '△', square: '□', cong: '≅', equiv: '≡', sim: '∼', to: '→', mid: '∣', prime: '′',
-    cap: '∩', vee: '∨', wedge: '∧', gcd: 'gcd ', langle: '⟨', rangle: '⟩',
-    cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', deg: 'deg ', max: 'max ', min: 'min ',
-    left: '', right: '', displaystyle: '', quad: '  ',
-  };
-
-  function inlineMath(expression) {
-    if (expression.length > 500) return esc(expression);
-    const inline = globalThis.LETE_STUDY_MATH_MARKUP.normalizeSimpleFractions(normalizeUnicodeRoots(expression)).replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
-      .replace(/\\(dfrac|tfrac|frac)(\d)(\d)(?!\d)/g, (_, command, n, d) => '\\' + command + '{' + n + '}{' + d + '}');
-    const tokens = inline.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[a-zA-Z]|[가-힣]+|[\s\S]/gu) || [];
-    let position = 0;
-    const row = content => '<mrow>' + content + '</mrow>';
-    const leaf = (tag, value) => '<' + tag + '>' + esc(value) + '</' + tag + '>';
-    function argument() {
-      while (tokens[position] === ' ') position += 1;
-      return atom() || row('');
-    }
-    function atom() {
-      const token = tokens[position++];
-      if (!token) return '';
-      if (token === '\\' && [' ', ',', ';', '!'].includes(tokens[position])) {
-        const space = tokens[position++];
-        return space === '!' ? '' : '<mspace width="0.17em"></mspace>';
-      }
-      if (token === '\\' && ['{', '}', '%', '_', '#', '&'].includes(tokens[position])) {
-        return leaf('mo', tokens[position++]);
-      }
-      if (token === '{') {
-        const content = sequence('}');
-        if (tokens[position] === '}') position += 1;
-        return row(content);
-      }
-      if (['\\frac', '\\dfrac', '\\tfrac'].includes(token)) {
-        return '<mfrac>' + argument() + argument() + '</mfrac>';
-      }
-      if (token === '\\binom') return row('<msub><mrow></mrow>' + argument() + '</msub><msub><mi>C</mi>' + argument() + '</msub>');
-      if (token === '\\pmod') return row('<mo>(</mo><mtext>mod </mtext>' + argument() + '<mo>)</mo>');
-      if (token === '\\sqrt') {
-        if (tokens[position] !== '[') return '<msqrt>' + argument() + '</msqrt>';
-        position += 1;
-        const degree = sequence(']');
-        if (tokens[position] === ']') position += 1;
-        return '<mroot>' + argument() + row(degree) + '</mroot>';
-      }
-      if (token === '\\bar' || token === '\\overline') return '<mover accent="true">' + argument() + '<mo>¯</mo></mover>';
-      if (token === '\\mathrm' || token === '\\text') {
-        if (tokens[position] !== '{') return argument();
-        position += 1;
-        const text = [];
-        while (position < tokens.length && tokens[position] !== '}') text.push(tokens[position++]);
-        if (tokens[position] === '}') position += 1;
-        const value = text.join('');
-        const exponent = value.match(/^([A-Za-z]+)\^(\d+)$/);
-        return exponent
-          ? '<msup>' + leaf('mtext', exponent[1]) + leaf('mn', exponent[2]) + '</msup>'
-          : leaf('mtext', value);
-      }
-      const name = token.slice(1);
-      if (token.startsWith('\\') && Object.hasOwn(mathSymbols, name)) {
-        const symbol = mathSymbols[name];
-        return symbol ? leaf(/^[a-zA-Zα-ωℓ]/u.test(symbol) ? 'mi' : 'mo', symbol) : '';
-      }
-      if (/^\s+$/u.test(token)) return '';
-      if (/^\d/u.test(token)) return leaf('mn', token);
-      if (/^[a-zA-Zα-ω]$/u.test(token)) return leaf('mi', token);
-      if (/^[가-힣]/u.test(token) || token.startsWith('\\')) return leaf('mtext', token);
-      return leaf('mo', token === '-' ? '−' : token);
-    }
-    function sequence(end) {
-      const atoms = [];
-      while (position < tokens.length && tokens[position] !== end) {
-        if (['^', '_'].includes(tokens[position]) && atoms.length) {
-          const base = atoms.pop();
-          const tag = tokens[position++] === '^' ? 'msup' : 'msub';
-          atoms.push('<' + tag + '>' + base + argument() + '</' + tag + '>');
-        } else {
-          const next = atom();
-          if (next) atoms.push(next);
-        }
-      }
-      return atoms.join('');
-    }
-    return '<math class="mm math-inline">' + row(sequence()) + '</math>';
-  }
-
-  // A Unicode radical is only a glyph. Convert its radicand to MathML so the
-  // overbar stretches across the whole expression on every supported font.
-  function normalizeUnicodeRoots(value) {
-    const text = String(value);
-    let output = '';
-    for (let index = 0; index < text.length; index += 1) {
-      if (text[index] !== '√') {
-        output += text[index];
-        continue;
-      }
-      let start = index + 1;
-      while (/\s/.test(text[start] || '')) start += 1;
-      if (text[start] === '(') {
-        let depth = 1;
-        let end = start + 1;
-        for (; end < text.length && depth; end += 1) {
-          if (text[end] === '(') depth += 1;
-          else if (text[end] === ')') depth -= 1;
-        }
-        if (depth === 0) {
-          output += '\\sqrt{' + text.slice(start + 1, end - 1) + '}';
-          index = end - 1;
-          continue;
-        }
-      }
-      const operand = text.slice(start).match(/^(?:[A-Za-z]\w*|\d+(?:\.\d+)?)/u)?.[0];
-      if (operand) {
-        output += '\\sqrt{' + operand + '}';
-        index = start + operand.length - 1;
-      } else {
-        output += text[index];
-      }
-    }
-    return output;
-  }
-
-  function formatMatrix(segment) {
-    const rawRows = segment.startsWith('[')
-      ? [...segment.matchAll(/\[([^\[\]]+)\]/g)].map(match => match[1].split(','))
-      : segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
-        .split('\\\\').map(row => row.split('&'));
-    const rows = rawRows.map(row => row.map(cell => cell.trim()));
-    if (!rows.length || rows.length > 5 || rows[0].length > 5 ||
-        rows.some(row => row.length !== rows[0].length || row.some(cell => !cell))) return esc(segment);
-    return `<span class="math-matrix" role="group" aria-label="행렬">
-      ${rows.map(row => `<span class="matrix-row">${row.map(cell => inlineMath(cell)).join('')}</span>`).join('')}
-    </span>`;
-  }
-
-  function formatCases(segment) {
-    const body = segment.trim().replace(/^\$|\$$/g, '').trim();
-    const rows = body.slice('\\begin{cases}'.length, -'\\end{cases}'.length)
-      .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/&/g, ' ').trim());
-    if (rows.length < 2 || rows.length > 4 || rows.some(row => !row)) return esc(segment);
-    return `<span class="math-cases" role="group" aria-label="연립방정식">
-      <span class="math-cases-brace" aria-hidden="true">{</span>
-      <span class="math-cases-rows">${rows.map(inlineMath).join('')}</span>
-    </span>`;
-  }
-
-  function mathText(value) {
-    const block = /(\$\s*\\begin\{cases\}[\s\S]+?\\end\{cases\}\s*\$|\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\}|\[\s*\[[^\[\]\n]+\](?:\s*,\s*\[[^\[\]\n]+\])+\s*\])/;
-    return String(value).replace(/\\n(?![a-z])/gi, '\n').split(block).map((segment, index) => {
-      if (index % 2) {
-        if (/^\$\s*\\begin\{cases\}/.test(segment)) return formatCases(segment);
-        if (segment.startsWith('\\begin{aligned}')) {
-          const rows = segment.slice('\\begin{aligned}'.length, -'\\end{aligned}'.length)
-            .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/^\s*&/, '').trim());
-          return `<span class="math-display">${rows.map(inlineMath).join('')}</span>`;
-        }
-        return formatMatrix(segment);
-      }
-      return globalThis.LETE_STUDY_MATH_MARKUP.renderText(segment, inlineMath, esc, mathSymbols);
-    }).join('');
-  }
+  const { esc, inlineMath, mathText } = globalThis.LETE_STUDY_MATH_MARKUP;
   const button = (label, action, style = '', attributes = '') =>
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
 
@@ -740,79 +576,129 @@
     </section>`;
   }
 
-  function printAnswerList(entries, title) {
-    printRoot.innerHTML = `<header class="printed-heading"><b>LETE-ON</b><h1>정답표</h1><p>${esc(title)}</p></header><ol class="answer-key">${entries.map(({family,kind,item})=>`<li><b>${esc(family.original.number)}번 · ${tabNames[questionKinds.indexOf(kind)]}</b><span>${mathText(item.answer)}</span></li>`).join('')}</ol>`;
+  function openPrintDialog() {
     printRoot.hidden = false;
-    window.addEventListener('afterprint', () => { printRoot.hidden = true; printRoot.replaceChildren(); }, {once:true});
+    window.addEventListener('afterprint', () => {
+      printRoot.hidden = true;
+      printRoot.replaceChildren();
+    }, { once: true });
     window.print();
   }
 
-  function printPractice(family, withAnswers) {
-    if (withAnswers === 'key') return printAnswerList(['twin','transfer'].map(kind=>({family,kind,item:family[kind]})), family.title);
-    const sheetTitle = withAnswers ? '유사문제 정답·해설' : '유사문제 연습지';
-    const practice = [family.twin, family.transfer];
-    const columns = practice.some(item => item.figure || item.prompt.length > 220) ? ' wide' : '';
-    const sections = practice.map((item, index) => {
-      const frames = item.board?.frames || [];
-      const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
-      const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
-        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
-      ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
-      const diagram = figureHtml(item.figure, marks, false);
-      return `<article class="print-question">
-        <h2>${index + 1} · ${index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제'}</h2>
-        <p class="printed-prompt">${mathText(item.prompt)}</p>
-        ${withAnswers && diagram ? `<div class="printed-solution">${diagram}<div>${notes}</div></div>` : diagram + notes}
-      </article>`;
-    }).join('');
-    const clear = () => {
-      printRoot.hidden = true;
+  function printAnswerList(entries, title) {
+    printRoot.innerHTML = '<header class="printed-heading"><b>LETE-ON</b><h1>정답표</h1><p>' + esc(title) + '</p></header>' +
+      '<ol class="answer-key">' + entries.map(({family,kind,item}) =>
+        '<li><b>' + esc(family.original.number) + '번 · ' + tabNames[questionKinds.indexOf(kind)] +
+        '</b><span>' + mathText(item.answer) + '</span></li>').join('') + '</ol>';
+    openPrintDialog();
+  }
+
+  function printQuestion({family, kind, item}, index, withAnswers, single) {
+    const frames = item.board?.frames || [];
+    const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
+    const label = printingExam ? (index + 1) + '번' : single
+      ? (index + 1) + ' · ' + (index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제')
+      : (index + 1) + '. ' + family.original.number + '번 · ' +
+        (kind === 'original' ? '오답 원문' : kind === 'twin' ? '유사문제' : '응용문제');
+    const diagram = figureHtml(item.figure, marks, false);
+    if (item.figure && !diagram) throw new Error('missing figure');
+    const notes = withAnswers ? '<ol class="printed-steps">' + frames.map(frame =>
+      '<li><b>' + frame.write.map(mathText).join('<br>') + '</b>' + frameNoteMarkup(frame) + '</li>'
+    ).join('') + '</ol><p class="printed-answer"><strong>정답</strong> ' + mathText(item.answer) + '</p>'
+      : '<div class="work-area">답</div>';
+    return '<article class="print-question"><h2>' + esc(label) + '</h2>' +
+      '<p class="printed-prompt">' + mathText(item.prompt) + '</p>' +
+      (withAnswers && diagram ? '<div class="printed-solution">' + diagram + '<div>' + notes + '</div></div>' : diagram + notes) +
+      '</article>';
+  }
+
+  function sheetCover(title, count) {
+    const section = paperExam.sectionMinutes;
+    const time = section ? '대수 ' + section.ALG + '분 · 기하 ' + section.GEO + '분' +
+      (paperExam.breakMinutes ? ' · 휴식 ' + paperExam.breakMinutes + '분 별도' : '') : paperExam.durationMinutes + '분';
+    return '<section class="sheet-page sheet-cover"><div><b>LETE-ON</b><h1>' + esc(title) +
+      '</h1><p>' + count + '문항 · ' + esc(time) + '</p><div class="sheet-name">이름</div></div></section>';
+  }
+
+  async function printSheets(title, sections) {
+    printRoot.innerHTML = printingExam ? sheetCover(title, sections.length) : '';
+    printRoot.classList.add('measuring');
+    try {
+      const questions = document.createElement('template');
+      questions.innerHTML = sections.join('');
+      const rows = [...questions.content.children];
+      // Measure in the same physical units as the printed A4 page. Long problems
+      // get extra room instead of spilling into the next question or losing a figure.
+      let start = 0;
+      let page = 0;
+      while (start < rows.length) {
+        const sheet = document.createElement('section');
+        sheet.className = 'sheet-page';
+        sheet.innerHTML = '<header><b>' + esc(title) + '</b><span></span></header>' +
+          '<div class="sheet-grid"></div><footer>' + (++page) + '</footer>';
+        printRoot.append(sheet);
+        const grid = sheet.querySelector('.sheet-grid');
+        let size = 4;
+        for (;;) {
+          grid.dataset.size = size;
+          const group = rows.slice(start, start + size);
+          grid.replaceChildren(...group);
+          if (group.every(row => row.scrollHeight <= row.clientHeight + 1 &&
+              row.scrollWidth <= row.clientWidth + 1)) break;
+          if (size === 1) throw new Error('oversized question');
+          size /= 2;
+        }
+        const end = Math.min(start + size, rows.length);
+        sheet.querySelector('header span').textContent = (start + 1) + (end === start + 1 ? '' : '–' + end) + '번';
+        start = end;
+      }
+      await Promise.all([...printRoot.querySelectorAll('img')].map(image => image.decode()));
+    } catch (error) {
       printRoot.replaceChildren();
-    };
-    printRoot.innerHTML = `<header class="printed-heading">
-      <b>LETE-ON${family.candidate ? ' · 검수판' : ''}</b>
-      <h1>${sheetTitle}</h1>
-      <p>${esc(family.title)} · ${esc(family.original.number)}번 · ${esc(family.original.unit)}</p>
-    </header><div class="print-questions${columns}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
-    printRoot.hidden = false;
-    window.addEventListener('afterprint', clear, { once: true });
-    window.print();
+      throw error;
+    } finally {
+      printRoot.classList.remove('measuring');
+    }
+    openPrintDialog();
+  }
+
+  async function printCollection(entries, title, withAnswers, single = false) {
+    if (entries.some(({item}) => !item?.prompt || !String(item.answer ?? '').trim() ||
+        (withAnswers === true && !item.board?.frames?.length))) throw new Error('incomplete print data');
+    if (withAnswers === 'key') return printAnswerList(entries, title);
+    const sections = entries.map((entry, index) => printQuestion(entry, index, withAnswers, single));
+    if (!withAnswers) return printSheets(title, sections);
+    const heading = single ? '유사문제 정답·해설' : '오답·유사문제 정답과 풀이';
+    printRoot.innerHTML = '<header class="printed-heading"><b>LETE-ON</b><h1>' + heading +
+      '</h1><p>' + esc(title) + ' · ' + entries.length + '문항</p></header>' +
+      '<div class="print-questions wide solutions">' + sections.join('') + '</div>';
+    openPrintDialog();
+  }
+
+  function printPractice(family, withAnswers) {
+    const entries = ['twin','transfer'].map(kind => ({family, kind, item: family[kind]}));
+    return printCollection(entries, family.title + ' · ' + family.original.number + '번', withAnswers, true);
   }
 
   function printWrongCollection(withAnswers, families) {
     const entries = families.flatMap(family => questionKinds
-      .filter(kind => printSelection.has(printKey(family, kind)) && family[kind]?.prompt)
-      .map(kind => ({ family, kind, item: family[kind] })));
-    if (!entries.length) return;
-    if (withAnswers === 'key') return printAnswerList(entries, pack.review?.title || entries[0].family.title);
-    const wide = entries.some(({ item }) => item.figure || item.prompt.length > 220);
-    const sections = entries.map(({ family, kind, item }, index) => {
-      const frames = item.board?.frames || [];
-      const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
-      const label = kind === 'original' ? '오답 원문' : kind === 'twin' ? '유사문제' : '응용문제';
-      const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
-        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
-      ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
-      const diagram = figureHtml(item.figure, marks, false);
-      return `<article class="print-question">
-        <h2>${index + 1}. ${esc(family.original.number)}번 · ${label}</h2>
-        <p class="printed-prompt">${mathText(item.prompt)}</p>
-        ${withAnswers && diagram ? `<div class="printed-solution">${diagram}<div>${notes}</div></div>` : diagram + notes}
-      </article>`;
-    }).join('');
-    const clear = () => {
-      printRoot.hidden = true;
-      printRoot.replaceChildren();
-    };
-    const originalCount = entries.filter(entry => entry.kind === 'original').length;
-    printRoot.innerHTML = `<header class="printed-heading">
-      <b>LETE-ON · 오답 복습</b>
-      <h1>${withAnswers ? '오답·유사문제 정답과 풀이' : '오답·유사문제 연습지'}</h1>
-      <p>${esc(pack.review?.title || entries[0].family.title)} · 오답 원문 ${originalCount}문항 · 전체 ${entries.length}문항</p>
-    </header><div class="print-questions${wide ? ' wide' : ''}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
-    printRoot.hidden = false;
-    window.addEventListener('afterprint', clear, { once: true });
-    window.print();
+      .filter(kind => printSelection.has(printKey(family, kind)))
+      .map(kind => ({family, kind, item: family[kind]})));
+    return printCollection(entries, pack.review?.title || entries[0].family.title, withAnswers);
+  }
+
+  function renderPaper() {
+    const families = pack.exams.filter(entry => entry.examId === focusedExam)
+      .sort((a, b) => a.original.number - b.original.number);
+    const available = paperExam && families.length === paperExam.questionCount &&
+      families.every((entry, index) => entry.version === route.get('version') && entry.original.number === index + 1);
+    root.innerHTML = '<nav class="study-modes"><a href="' + esc(backLink) + '">시험 화면으로</a></nav>' +
+      '<h1>' + esc(paperExam?.title || '2단 시험지') + '</h1>' +
+      (available ? button('2단 시험지 인쇄', 'print-selected', '', 'data-print-answers="false"') +
+      '<p role="status" data-print-status></p>' : '<p>시험지의 회차와 문항 수를 확인해 주세요. 시험 화면에서 원본을 인쇄할 수 있습니다.</p>');
+    if (!available) return;
+    for (const entry of families) printSelection.add(printKey(entry, 'original'));
+    return prepareWrongCollection(false);
   }
 
   async function prepareWrongCollection(withAnswers) {
@@ -826,6 +712,8 @@
     const play = root.querySelector('[data-action="board-play"]');
     if (play) { play.setAttribute('aria-pressed', 'false'); play.textContent = '이어서 보기'; }
     const status = root.querySelector('[data-print-status]');
+    const printButton = root.querySelector('[data-action="print-selected"]');
+    if (printingExam) printButton.disabled = true;
     if (status) status.textContent = '선택한 문제와 풀이를 불러오고 있습니다.';
     syncWrongPrintControls();
     try {
@@ -843,12 +731,13 @@
         if (request !== itemRequest) return;
         loaded.push(...results);
       }
+      await printWrongCollection(withAnswers, loaded);
       if (status) status.textContent = '인쇄할 문항을 준비했습니다.';
-      printWrongCollection(withAnswers, loaded);
     } catch {
       if (status) status.textContent = '인쇄 자료를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.';
     } finally {
       printPreparing = false;
+      if (printingExam) printButton.disabled = false;
       syncWrongPrintControls();
     }
   }
@@ -1146,7 +1035,11 @@
     if (action === 'print-practice' || action === 'print-answers' || action === 'print-key') {
       stopPlayback();
       renderItem(action);
-      printPractice(selected.family, action === 'print-key' ? 'key' : action === 'print-answers');
+      try {
+        await printPractice(selected.family, action === 'print-key' ? 'key' : action === 'print-answers');
+      } catch {
+        showStudyStatus('인쇄 자료를 불러오지 못했습니다. 다시 눌러 주세요.');
+      }
       return;
     }
     if (action === 'board-play') {
@@ -1225,6 +1118,7 @@
       pack = data;
       if (wrongMode) pack.exams.sort((a,b) => a.original.number - b.original.number);
       initializeWrongPrintSelection();
+      if (printingExam) return renderPaper();
       const printOpen = wrongMode && route.get('print') === '1';
       if ((wrongMode || focusedExam) && !printOpen) {
         const number = route.has('number') ? Number(route.get('number')) : null;
