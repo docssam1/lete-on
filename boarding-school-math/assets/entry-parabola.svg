@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 192" fill="none">
+  <defs>
+    <pattern id="grid" x="10" y="6" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0H24" stroke="#aac4ea" stroke-width=".95"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".28" stop-color="white"/></linearGradient>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="v"><path fill="url(#edge)" d="M0 0h228v192H0z"/></mask>
+    <mask id="paper"><path fill="url(#fade)" d="M0 0h228v192H0z"/></mask>
+  </defs>
+  <g mask="url(#v)"><path fill="url(#grid)" mask="url(#paper)" d="M0 0h228v192H0z"/></g>
+  <g stroke="#5d7caa" stroke-width="1.15" stroke-linejoin="round">
+    <path d="M30 150H210m-5-3 5 3-5 3M106 179V13m-3 5 3-5 3 5"/>
+    <path d="M58 147v6m24-6v6m48-6v6m24-6v6M103 126h6m-6-24h6m-6-24h6m-6-24h6"/>
+  </g>
+  <path d="M106 150Q130 150 154 54v96Z" fill="#2160cf" fill-opacity=".1"/>
+  <path d="M106 54H154V150" stroke="#446ba3" stroke-width="1.15" stroke-dasharray="4 4"/>
+  <path d="M49 14.625Q106 285.375 163 14.625" stroke="#194fb7" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="m46.4 23.1 2.2-11 6.5 9.2m101.8 0 6.5-9.2 2.2 11" fill="#194fb7"/>
+  <g fill="#173d79" font-family="Georgia,serif" font-size="14">
+    <text x="91" y="167">0</text><text x="150" y="168">2</text><text x="94" y="59">4</text>
+    <g font-style="italic" font-size="16">
+      <text x="115" y="23">y</text><text x="201" y="166">x</text>
+      <text x="163" y="41" fill="#1549a8" font-size="19">y = x²</text>
+    </g>
+  </g>
+  <circle cx="154" cy="54" r="5.2" fill="#1a55bc" stroke="white" stroke-width="2"/>
+  <circle cx="106" cy="150" r="3.4" fill="#17499b"/>
+</svg>

@@ -3,27 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Study US maths by grade, work on contest problems, and plan your next course with the boarding school roadmap.">
-  <title>G·MAP · GFIELD Math Assessment &amp; Pathway</title>
+  <meta name="description" content="Follow connected maths topics, practise past competition papers and review the questions you missed.">
+  <title>G·MAP | Maths pathways and competition practice</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./international.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./shared/program-entry.css?v=20261222-1">
-  <script src="./shared/program-entry.js?v=20261222-1"></script>
+  <link rel="stylesheet" href="./shared/program-entry.css?v=270102-paths">
+  <script defer src="./curriculum/us-study-catalog.js?v=20261213-20"></script>
+  <script src="./shared/program-entry.js?v=270102-paths"></script>
   <link rel="stylesheet" href="./shared/boarding-ui.css?v=20261222-1" media="screen">
 </head>
 <body class="academy-page page-international">
   <a class="skip-link" href="#main" data-copy="skip">Skip to main content</a>
   <header class="entry-header">
     <div class="entry-header-inner">
-      <a class="entry-brand" href="./international.html?locale=en" data-entry-home aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <a class="entry-brand" href="./international.html?locale=en" data-entry-home translate="no" aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <span data-entry-copy="site">Boarding School Maths</span>
       <nav class="entry-languages" aria-label="Language" data-entry-languages>
         <a href="./index.html" lang="ko" aria-label="한국어">한국어</a>
         <a href="./international.html?locale=en" lang="en" data-locale-link="en" aria-label="English">EN</a>
         <a href="./international.html?locale=zh-Hans" lang="zh-Hans" data-locale-link="zh-Hans" aria-label="简体中文（新加坡）">中文</a>
       </nav>
       <nav class="entry-tools" aria-label="Study navigation" data-entry-nav>
+        <a data-program-entry="boarding" data-entry-copy="boarding" href="./boarding-roadmap.html?grade=7&amp;locale=en#grade-map">Roadmap</a>
+        <a data-library data-entry-copy="library" href="./print-library.html?locale=en">Library</a>
         <a href="./boarding-roadmap.html?grade=7&amp;locale=en#my-study" data-entry-study data-entry-copy="myStudy">My study</a>
         <a href="./catalog.html?locale=en&amp;role=teacher" data-route="teacher" data-entry-copy="teacher">For teachers</a>
       </nav>
@@ -32,25 +36,46 @@
 
   <main id="main" tabindex="-1">
     <section class="program-entry" id="top" aria-labelledby="program-choice-title">
-      <h1 id="program-choice-title" data-entry-copy="title">What would you like to study?</h1>
-      <div class="entry-layout">
-        <div class="entry-index">
-          <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=en"><div class="entry-cover-copy"><h2>U.S. Math Curriculum</h2><p data-entry-copy="curriculumDescription">Concept lessons and practice by grade</p><span class="entry-action" data-entry-copy="curriculumAction">Choose a unit</span></div></a>
-          <a class="entry-library" data-library href="./print-library.html?locale=en"><div class="entry-cover-copy"><h2 data-entry-copy="library">Library</h2><span class="entry-action" data-entry-copy="books">Books & workbooks</span></div></a>
-        </div>
-        <a class="entry-boarding" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><img class="entry-world" src="./assets/roadmap/mathematics-learning-world-gmap-v2.webp" width="1983" height="793" alt=""><div class="entry-cover-copy"><h2>Boarding roadmap</h2><p data-entry-copy="boardingDescription">Explore the topics and courses that come next in each grade.</p><span class="entry-action" data-entry-copy="boardingAction">Explore the map</span></div></a>
-          <section class="entry-papers" aria-labelledby="entry-papers-title">
-            <div class="paper-list-header"><h2 id="entry-papers-title" data-entry-copy="papers">Math competitions</h2><button type="button" id="entry-edit-order" aria-pressed="false" aria-controls="entry-papers-list" hidden>Edit order</button></div>
-            <ul id="entry-papers-list" class="entry-paper-grid" data-entry-paper-list>
-              <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><span class="entry-paper-heading"><h3>AMC</h3></span><p data-entry-copy="amcDescription">Practise AMC 8, 10 and 12 past papers and review the worked solutions.</p><span class="entry-card-action" data-entry-copy="amcAction">Solve past papers</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AMC up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AMC down" title="Move down">↓</button></div></article></li>
-              <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><span class="entry-paper-heading"><h3>AIME</h3></span><p data-entry-copy="aimeDescription">An invitational competition in algebra, geometry, number theory and combinatorics for students who qualify through the AMC 10 or 12.</p><span class="entry-card-action" data-entry-copy="aimeAction">Solve past papers</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AIME up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AIME down" title="Move down">↓</button></div></article></li>
-              <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><span class="entry-paper-heading"><h3>SASMO</h3></span><p data-entry-copy="sasmoDescription">A Singapore-based maths olympiad combining school maths with number patterns and logical reasoning.</p><span class="entry-card-action" data-entry-copy="sasmoAction">Choose a Primary 6 paper</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move SASMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move SASMO down" title="Move down">↓</button></div></article></li>
-              <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo"><span class="entry-paper-heading"><h3>Math Kangaroo</h3></span><p data-entry-copy="kangarooDescription">An international maths competition with problems about symmetry and finding which cases meet a set of conditions.</p><span class="entry-card-action" data-entry-copy="kangarooAction">Choose a past paper</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move Math Kangaroo up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move Math Kangaroo down" title="Move down">↓</button></div></article></li>
-              <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=en&amp;round=1"><span class="entry-paper-heading"><h3>KMO</h3></span><p data-entry-copy="kmoDescription">Junior Division · Short-answer and written papers</p><span class="entry-card-action" data-entry-copy="kmoAction">Choose a round</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move KMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move KMO down" title="Move down">↓</button></div></article></li>
-            </ul>
-            <p class="entry-paper-order-hint" id="entry-paper-order-hint" hidden data-entry-copy="orderHint">Drag or use arrows to reorder</p>
-            <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>
-          </section>
+      <h1 class="visually-hidden" id="program-choice-title" data-entry-copy="title">Maths pathways and competition practice</h1>
+      <div class="study-spread">
+        <a class="study-cover concepts-cover" href="#concepts">
+          <div>
+            <h2 data-entry-copy="paths">Maths pathways</h2>
+            <p data-entry-copy="pathIntro">Start with the basics and see how each topic leads to the next.</p>
+          </div>
+          <img src="./assets/entry-parabola.svg" alt="" width="228" height="192">
+        </a>
+        <a class="study-cover contests-cover" href="#competitions">
+          <div>
+            <h2 data-entry-copy="contests">Competition practice</h2>
+            <p data-entry-copy="contestIntro">Try past papers, check your answers and practise similar problems.</p>
+          </div>
+          <img src="./assets/entry-circle.svg" alt="" width="228" height="192">
+        </a>
+        <section id="concepts" aria-labelledby="concept-title" tabindex="-1">
+          <div class="entry-section-head">
+            <h2 id="concept-title" data-entry-copy="pathList">By topic</h2>
+            <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=en" data-entry-copy="curriculum">US curriculum</a>
+          </div>
+          <div class="topic-list" data-entry-topics>
+            <a href="./us-math.html?locale=en" data-entry-copy="unitFallback">Find a unit by course</a>
+          </div>
+        </section>
+        <section id="competitions" class="entry-papers" aria-labelledby="entry-papers-title" tabindex="-1">
+          <div class="entry-section-head">
+            <h2 id="entry-papers-title" data-entry-copy="papers">Past papers</h2>
+            <button type="button" id="entry-edit-order" aria-pressed="false" aria-controls="entry-papers-list" hidden>Edit order</button>
+          </div>
+          <ul id="entry-papers-list" class="entry-paper-grid" data-entry-paper-list>
+            <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><div class="entry-paper-heading"><h3 translate="no">AMC</h3><p data-entry-copy="amcDescription">American Mathematics Competitions</p></div><span class="entry-card-action" data-entry-copy="amcAction">AMC 8, 10, 12</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AMC up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AMC down" title="Move down">↓</button></div></article></li>
+            <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><div class="entry-paper-heading"><h3 translate="no">AIME</h3><p data-entry-copy="aimeDescription">American Invitational Mathematics Examination</p></div><span class="entry-card-action" data-entry-copy="aimeAction">AIME I, II</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AIME up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AIME down" title="Move down">↓</button></div></article></li>
+            <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><div class="entry-paper-heading"><h3 translate="no">SASMO</h3><p data-entry-copy="sasmoDescription">Singapore and Asian Schools Math Olympiad</p></div><span class="entry-card-action" data-entry-copy="sasmoAction">By grade</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move SASMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move SASMO down" title="Move down">↓</button></div></article></li>
+            <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo"><div class="entry-paper-heading"><h3 translate="no">Math Kangaroo</h3><p data-entry-copy="kangarooDescription">International Mathematical Kangaroo</p></div><span class="entry-card-action" data-entry-copy="kangarooAction">Grades 3–12</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move Math Kangaroo up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move Math Kangaroo down" title="Move down">↓</button></div></article></li>
+            <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=en&amp;round=1"><div class="entry-paper-heading"><h3 translate="no">KMO</h3><p data-entry-copy="kmoDescription">Korean Mathematical Olympiad, junior division</p></div><span class="entry-card-action" data-entry-copy="kmoAction">Rounds 1 & 2</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move KMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move KMO down" title="Move down">↓</button></div></article></li>
+          </ul>
+          <p class="entry-paper-order-hint" id="entry-paper-order-hint" hidden data-entry-copy="orderHint">Drag or use arrows to reorder</p>
+          <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
       </div>
     </section>
 
@@ -89,6 +114,6 @@
   </main>
 
   <footer class="entry-footer"><span>G·MAP</span><a href="./catalog.html?locale=en&amp;role=student" data-route="student" data-entry-copy="catalogue">Curriculum catalogue</a></footer>
-  <script src="./international.js"></script>
+  <script src="./international.js?v=270102-paths"></script>
 </body>
 </html>

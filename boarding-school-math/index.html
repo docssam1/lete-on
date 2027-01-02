@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="미국 수학 교과, 경시 기출문제와 보딩스쿨 학년별 학습 로드맵">
-  <title>G·MAP | 교과와 수학 경시</title>
+  <meta name="description" content="수학 개념을 기초부터 심화까지 연결해 공부하고, 경시 기출문제를 풀고 채점한 뒤 틀린 유형을 복습하세요.">
+  <title>G·MAP | 수학 계통 학습과 경시 학습</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./home.css?v=20261024-2">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./shared/program-entry.css?v=20261222-1">
-  <script src="./shared/program-entry.js?v=20261222-1"></script>
+  <link rel="stylesheet" href="./shared/program-entry.css?v=270102-paths">
+  <script defer src="./curriculum/us-study-catalog.js?v=20261213-20"></script>
+  <script src="./shared/program-entry.js?v=270102-paths"></script>
   <link rel="stylesheet" href="./shared/boarding-ui.css?v=20261222-1" media="screen">
 </head>
 <body class="academy-page page-home">
@@ -18,13 +19,16 @@
 
   <header class="entry-header">
     <div class="entry-header-inner">
-      <a class="entry-brand" href="./index.html" data-entry-home aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <a class="entry-brand" href="./index.html" data-entry-home translate="no" aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <span data-entry-copy="site">보딩스쿨 수학</span>
       <nav class="entry-languages" aria-label="언어 선택" data-entry-languages>
         <a href="./index.html" lang="ko" aria-current="page" aria-label="한국어">한국어</a>
         <a href="./international.html?locale=en" lang="en" data-locale-link="en" aria-label="English">EN</a>
         <a href="./international.html?locale=zh-Hans" lang="zh-Hans" data-locale-link="zh-Hans" aria-label="简体中文（新加坡）">中文</a>
       </nav>
       <nav class="entry-tools" aria-label="학습 메뉴" data-entry-nav>
+        <a data-program-entry="boarding" data-entry-copy="boarding" href="./boarding-roadmap.html?grade=7&amp;locale=ko#grade-map">보딩 로드맵</a>
+        <a data-library data-entry-copy="library" href="./print-library.html?locale=ko">교재실</a>
         <a href="./boarding-roadmap.html?grade=7&amp;locale=ko#my-study" data-entry-study data-entry-copy="myStudy">내 공부</a>
         <a href="./learning-plan.html?audience=teacher#teacher-pack" data-entry-copy="teacher">교사용</a>
       </nav>
@@ -33,25 +37,46 @@
 
   <main id="main" tabindex="-1">
     <section class="program-entry" id="top" aria-labelledby="program-choice-title">
-      <h1 id="program-choice-title" data-entry-copy="title">무엇을 공부할까요?</h1>
-      <div class="entry-layout">
-        <div class="entry-index">
-          <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=ko"><div class="entry-cover-copy"><h2>U.S. Math Curriculum</h2><p data-entry-copy="curriculumDescription">학년별 개념 수업과 단원 문제</p><span class="entry-action" data-entry-copy="curriculumAction">단원 고르기</span></div></a>
-          <a class="entry-library" data-library href="./print-library.html?locale=ko"><div class="entry-cover-copy"><h2 data-entry-copy="library">교재실</h2><span class="entry-action" data-entry-copy="books">교재·워크북 보기</span></div></a>
-        </div>
-        <a class="entry-boarding" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><img class="entry-world" src="./assets/roadmap/mathematics-learning-world-gmap-v2.webp" width="1983" height="793" alt=""><div class="entry-cover-copy"><h2>보딩 로드맵</h2><p data-entry-copy="boardingDescription">학년별로 배운 단원과 다음 과정을 살펴보세요.</p><span class="entry-action" data-entry-copy="boardingAction">지도 펼치기</span></div></a>
-          <section class="entry-papers" aria-labelledby="entry-papers-title">
-            <div class="paper-list-header"><h2 id="entry-papers-title" data-entry-copy="papers">수학 경시</h2><button type="button" id="entry-edit-order" aria-pressed="false" aria-controls="entry-papers-list" hidden>순서 편집</button></div>
-            <ul id="entry-papers-list" class="entry-paper-grid" data-entry-paper-list>
-              <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><span class="entry-paper-heading"><h3>AMC</h3></span><p data-entry-copy="amcDescription">AMC 8·10·12 기출문제를 풀고 회차별 해설을 확인해요.</p><span class="entry-card-action" data-entry-copy="amcAction">기출문제 풀기</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="AMC 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="AMC 아래로 이동" title="아래로 이동">↓</button></div></article></li>
-              <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><span class="entry-paper-heading"><h3>AIME</h3></span><p data-entry-copy="aimeDescription">AMC 10 또는 12 성적으로 초청받은 학생들이 대수·기하·정수론·조합 문제를 푸는 대회입니다.</p><span class="entry-card-action" data-entry-copy="aimeAction">기출문제 풀기</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="AIME 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="AIME 아래로 이동" title="아래로 이동">↓</button></div></article></li>
-              <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><span class="entry-paper-heading"><h3>SASMO</h3></span><p data-entry-copy="sasmoDescription">교과 수학과 수의 규칙, 논리 추론을 함께 다루는 싱가포르·아시아 수학 올림피아드입니다.</p><span class="entry-card-action" data-entry-copy="sasmoAction">6학년 기출 고르기</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="SASMO 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="SASMO 아래로 이동" title="아래로 이동">↓</button></div></article></li>
-              <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo"><span class="entry-paper-heading"><h3>Math Kangaroo</h3></span><p data-entry-copy="kangarooDescription">도형의 대칭을 찾고 조건에 맞는 경우를 따져 보는 국제 수학 경시대회입니다.</p><span class="entry-card-action" data-entry-copy="kangarooAction">연도별 기출문제 풀기</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Math Kangaroo 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="Math Kangaroo 아래로 이동" title="아래로 이동">↓</button></div></article></li>
-              <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=ko&amp;round=1"><span class="entry-paper-heading"><h3>KMO</h3></span><p data-entry-copy="kmoDescription">중등부 · 1차 단답형과 2차 서술형</p><span class="entry-card-action" data-entry-copy="kmoAction">1차·2차 고르기</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="KMO 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="KMO 아래로 이동" title="아래로 이동">↓</button></div></article></li>
-            </ul>
-            <p class="entry-paper-order-hint" id="entry-paper-order-hint" hidden data-entry-copy="orderHint">드래그 또는 화살표로 순서 변경</p>
-            <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>
-          </section>
+      <h1 class="visually-hidden" id="program-choice-title" data-entry-copy="title">수학 계통 학습과 경시 학습</h1>
+      <div class="study-spread">
+        <a class="study-cover concepts-cover" href="#concepts">
+          <div>
+            <h2 data-entry-copy="paths">수학 계통 학습</h2>
+            <p data-entry-copy="pathIntro">지금 배우는 단원과 연결된 개념을 기초부터 차근차근 익혀요.</p>
+          </div>
+          <img src="./assets/entry-parabola.svg" alt="" width="228" height="192">
+        </a>
+        <a class="study-cover contests-cover" href="#competitions">
+          <div>
+            <h2 data-entry-copy="contests">경시 학습</h2>
+            <p data-entry-copy="contestIntro">기출문제를 풀고 채점해요. 틀린 문제는 해설과 유사문제로 복습해요.</p>
+          </div>
+          <img src="./assets/entry-circle.svg" alt="" width="228" height="192">
+        </a>
+        <section id="concepts" aria-labelledby="concept-title" tabindex="-1">
+          <div class="entry-section-head">
+            <h2 id="concept-title" data-entry-copy="pathList">개념별 학습 순서</h2>
+            <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=ko" data-entry-copy="curriculum">미국 교과과정</a>
+          </div>
+          <div class="topic-list" data-entry-topics>
+            <a href="./us-math.html?locale=ko" data-entry-copy="unitFallback">과정별로 단원 보기</a>
+          </div>
+        </section>
+        <section id="competitions" class="entry-papers" aria-labelledby="entry-papers-title" tabindex="-1">
+          <div class="entry-section-head">
+            <h2 id="entry-papers-title" data-entry-copy="papers">대회별 기출문제</h2>
+            <button type="button" id="entry-edit-order" aria-pressed="false" aria-controls="entry-papers-list" hidden>순서 편집</button>
+          </div>
+          <ul id="entry-papers-list" class="entry-paper-grid" data-entry-paper-list>
+            <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><div class="entry-paper-heading"><h3 translate="no">AMC</h3><p data-entry-copy="amcDescription">미국 수학경시대회</p></div><span class="entry-card-action" data-entry-copy="amcAction">AMC 8, 10, 12</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="AMC 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="AMC 아래로 이동" title="아래로 이동">↓</button></div></article></li>
+            <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><div class="entry-paper-heading"><h3 translate="no">AIME</h3><p data-entry-copy="aimeDescription">미국 수학초청시험</p></div><span class="entry-card-action" data-entry-copy="aimeAction">AIME I, II</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="AIME 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="AIME 아래로 이동" title="아래로 이동">↓</button></div></article></li>
+            <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><div class="entry-paper-heading"><h3 translate="no">SASMO</h3><p data-entry-copy="sasmoDescription">싱가포르·아시아 학교 수학올림피아드</p></div><span class="entry-card-action" data-entry-copy="sasmoAction">학년별 기출</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="SASMO 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="SASMO 아래로 이동" title="아래로 이동">↓</button></div></article></li>
+            <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo"><div class="entry-paper-heading"><h3 translate="no">Math Kangaroo</h3><p data-entry-copy="kangarooDescription">국제 수학 캥거루 대회</p></div><span class="entry-card-action" data-entry-copy="kangarooAction">3~12학년</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Math Kangaroo 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="Math Kangaroo 아래로 이동" title="아래로 이동">↓</button></div></article></li>
+            <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=ko&amp;round=1"><div class="entry-paper-heading"><h3 translate="no">KMO</h3><p data-entry-copy="kmoDescription">한국수학올림피아드 중등부</p></div><span class="entry-card-action" data-entry-copy="kmoAction">1차, 2차</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="KMO 위로 이동" title="위로 이동">↑</button><button type="button" data-entry-move="down" aria-label="KMO 아래로 이동" title="아래로 이동">↓</button></div></article></li>
+          </ul>
+          <p class="entry-paper-order-hint" id="entry-paper-order-hint" hidden data-entry-copy="orderHint">드래그 또는 화살표로 순서 변경</p>
+          <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
       </div>
     </section>
 

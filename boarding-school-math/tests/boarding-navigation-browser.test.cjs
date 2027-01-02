@@ -70,6 +70,50 @@ for (const [width,height] of [[320,640],[390,844],[844,390],[1366,850]]) {
   });
 }
 for (const lang of ["ko","en","zh-Hans"]) {
+  test("Topic paths lead to the selected unit and preserve the locale · " + lang, async t => {
+    const p = await scenario(t, 390, 844);
+    await p.goto(base + "index.html?locale=" + lang);
+    const rows = p.locator("[data-entry-topics] details");
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 5);
+    const intros = p.locator(".study-cover");
+    assert.equal(await intros.count(), 2);
+    for (const width of [320, 390, 768, 844, 1024, 1366]) {
+      await p.setViewportSize({width, height: width === 844 ? 390 : 844});
+      await fits(p);
+      const a = await intros.first().boundingBox();
+      const b = await intros.last().boundingBox();
+      assert.ok(b.y + b.height < (width === 844 ? 390 : 844));
+      assert.ok(width >= 844 ? a.y === b.y && a.x < b.x : a.y < b.y && a.x === b.x);
+    }
+    await p.setViewportSize({width: 390, height: 844});
+    await intros.last().click();
+    assert.equal(new URL(p.url()).hash, "#competitions");
+    await intros.first().click();
+    assert.equal(new URL(p.url()).hash, "#concepts");
+    for (const row of await rows.all()) {
+      await row.locator("summary").press("Enter");
+      assert.ok(await row.locator("p").isVisible());
+      assert.equal(await row.locator("ol a").count(), 3);
+      await fits(p);
+      for (const link of await row.locator("ol a").all()) {
+        const next = new URL(await link.getAttribute("href"));
+        assert.equal(next.searchParams.get("locale"), lang);
+        assert.equal(next.searchParams.get("view"), "practice");
+        assert.ok(next.searchParams.has("unit"));
+        assert.ok((await link.boundingBox()).height >= 44);
+      }
+      await row.locator("summary").press("Enter");
+    }
+    const functions = rows.nth(2);
+    await functions.locator("summary").click();
+    await functions.locator("ol a").nth(1).click();
+    await p.waitForURL(/algebra1-workbook\.html/);
+    assert.equal(await p.locator("#unit-select").inputValue(), "linear-functions");
+    assert.equal(new URL(p.url()).searchParams.get("locale"), lang);
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("gfield-us-unit-study-v1"))["algebra-1:linear-functions"]), "started");
+  });
+
   test("Order editing and KMO rounds · "+lang,async t=>{
     const p=await scenario(t,390,844);
     await p.goto(base+"index.html?locale="+lang);
@@ -86,6 +130,10 @@ for (const lang of ["ko","en","zh-Hans"]) {
     await p.reload();
     assert.equal(await first.getAttribute("data-entry-paper-item"),"aime");
     await p.locator('[data-program-entry="kmo"]').click();
+    await p.locator('#exam-desk [data-act="rounds"]').click();
+    assert.equal(await p.locator('#exam-desk dialog [data-act^="group:"]').count(), 2);
+    await p.locator('#exam-desk .pophead [data-act="close"]').click();
+    await p.locator('#exam-desk [data-act="grade"]').click();
     await p.locator("#rounds").waitFor();
     assert.equal(await p.locator("#rounds a").count(),2);
     assert.equal(new URL(p.url()).searchParams.get("locale"),lang);

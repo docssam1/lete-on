@@ -20,7 +20,7 @@ test.before(async function () {
       return;
     }
     const extension = path.extname(target);
-    const type = extension === ".html" ? "text/html" : extension === ".css" ? "text/css" : "text/javascript";
+    const type = extension === ".html" ? "text/html" : extension === ".css" ? "text/css" : extension === ".svg" ? "image/svg+xml" : "text/javascript";
     response.writeHead(200, { "content-type": `${type}; charset=utf-8` });
     fs.createReadStream(target).pipe(response);
   });
@@ -121,10 +121,13 @@ test("official source links are external, isolated, and never embedded", async f
 test("first-screen programmes are seven distinct, directly connected study routes", async function () {
  const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto(url,{waitUntil:"networkidle"});
  const entries=page.locator('[data-program-entry]');assert.equal(await entries.count(),7);
- assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), '6학년 기출 고르기');
- assert.deepEqual(await entries.locator('h2,h3').allTextContents(),['U.S. Math Curriculum','보딩 로드맵','AMC','AIME','SASMO','Math Kangaroo','KMO']);
+ assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), '학년별 기출');
+ assert.deepEqual(await page.locator('.study-cover h2').allTextContents(), ['수학 계통 학습','경시 학습']);
+ assert.equal(await page.locator('[data-program-entry=boarding]').innerText(), '보딩 로드맵');
+ assert.equal(await page.locator('[data-program-entry=curriculum]').innerText(), '미국 교과과정');
+ assert.deepEqual(await entries.locator('h3').allTextContents(), ['AMC','AIME','SASMO','Math Kangaroo','KMO']);
  assert.equal(await page.locator("#directory-details").evaluate(el => el.open), false);
- assert.ok(await page.locator(".entry-world").evaluate(img => img.complete && img.naturalWidth > 0));
+ assert.deepEqual(await page.locator(".study-cover img").evaluateAll(imgs => imgs.map(img => img.complete && img.naturalWidth > 0)), [true,true]);
  assert.ok(await page.locator('.program-entry').evaluate(el=>el.compareDocumentPosition(document.querySelector('#directory-details'))&Node.DOCUMENT_POSITION_FOLLOWING));
  const expected=[['curriculum','us-math.html',null],['amc','competition-paper-review.html','amc8'],['aime','competition-paper-review.html','aime'],['sasmo','sasmo.html',null],['kangaroo','competition-paper-review.html','kangaroo'],['kmo','kmo.html',null],['boarding','boarding-roadmap.html',null]];
  for(const [id,file,program] of expected){const href=await page.locator('[data-program-entry="'+id+'"]').getAttribute('href'),target=new URL(href,url);assert.ok(target.pathname.endsWith(file));assert.equal(target.searchParams.get('locale'),'ko');if(program)assert.equal(target.searchParams.get('program'),program);if(id==='boarding')assert.equal(target.hash,'#grade-map');const response=await page.request.get(target.href);assert.equal(response.status(),200,id);}

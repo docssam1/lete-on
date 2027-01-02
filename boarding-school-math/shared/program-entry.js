@@ -13,27 +13,127 @@
     return;
   }
 
+  // Each row leads to the same practice pages as the US curriculum.
+  function showPaths(locale) {
+    const list = document.querySelector('[data-entry-topics]');
+    const catalog = window.GFIELDUSStudyCatalog;
+    if (!list || !catalog) return;
+    const units = new Map();
+    for (const course of catalog) {
+      for (const unit of course.units) units.set(unit.id, { course, unit });
+    }
+    const t = (ko, en, zh) => locale === "ko" ? ko : locale === "zh-Hans" ? zh : en;
+    const paths = [
+      {
+        name: t("수와 식", "Numbers and expressions", "数与代数式"),
+        labels: t(["유리수의 계산", "문자와 식", "다항식"], ["Rational numbers", "Expressions", "Polynomials"], ["有理数运算", "代数式", "多项式"]),
+        units: ["rational-number-operations", "expressions-and-equivalence", "exponents-polynomials"],
+        connection: t("수의 계산에서 배운 분배법칙은 문자식의 괄호를 풀거나 다항식을 곱할 때도 쓰여요.",
+          "The distributive law works for numbers, expressions in brackets and products of polynomials.",
+          "用分配律计算数的乘积，也可以用同样的方法去括号、展开多项式。")
+      },
+      {
+        name: t("방정식", "Equations", "方程"),
+        labels: t(["일차방정식", "연립방정식", "이차방정식"], ["Linear", "Simultaneous", "Quadratic"], ["一元一次方程", "联立方程", "一元二次方程"]),
+        units: ["equations-and-inequalities", "systems-inequalities", "quadratic-models"],
+        connection: t("연립방정식에서 미지수 하나를 없애면 익숙한 일차방정식이 남아요. 이차방정식도 인수분해를 이용하면 일차방정식으로 나누어 풀 수 있어요.",
+          "Elimination lets you solve a pair of linear equations one variable at a time. A factorised quadratic can also lead to two linear equations.",
+          "用消元法把二元一次方程组化为一元一次方程。二次方程若能分解成两个一次因式的积等于零，也可分别解两个一次方程。")
+      },
+      {
+        name: t("함수와 그래프", "Functions and graphs", "函数与图像"),
+        labels: t(["비례 관계", "일차함수", "이차함수"], ["Proportion", "Linear functions", "Quadratics"], ["正比例", "一次函数", "二次函数"]),
+        units: ["ratio-proportional-relationships", "linear-functions", "quadratic-functions"],
+        connection: t("x가 1씩 늘어날 때 y의 값은 얼마나 변할까요? 정비례와 일차함수에서는 변화량이 일정하지만, 이차함수에서는 달라져요.",
+          "When x increases by 1, how much does y change? The change is constant for a straight line, but varies on a parabola.",
+          "每当 x 增加 1，y 会改变多少？直线上的变化量是固定的，抛物线上的变化量则不同。")
+      },
+      {
+        name: t("도형과 삼각비", "Geometry and trigonometry", "几何与三角比"),
+        labels: t(["합동", "닮음과 삼각비", "삼각함수"], ["Congruence", "Similarity", "Trigonometry"], ["全等", "相似与三角比", "三角函数"]),
+        units: ["transformations-congruence", "similarity-right-triangles", "trigonometry-unit-circle"],
+        connection: t("한 예각의 크기가 같은 두 직각삼각형은 서로 닮았어요. 그래서 삼각형의 크기가 달라도 그 예각에 대한 삼각비는 같아요.",
+          "Similar right triangles have the same side ratios. A trigonometric ratio depends on the angle, not the size of the triangle.",
+          "相似直角三角形的对应边成比例。所以只要锐角相同，三角形的大小就不会影响三角比。")
+      },
+      {
+        name: t("지수와 로그", "Powers and logarithms", "指数与对数"),
+        labels: t(["거듭제곱", "지수법칙", "지수함수와 로그함수"], ["Powers", "Index laws", "Logarithms"], ["乘方", "指数定律", "指数函数与对数函数"]),
+        units: ["expressions-and-equivalence", "exponents-polynomials", "exponential-logarithmic-models"],
+        connection: t("2의 세제곱은 8이에요. 반대로 2를 몇 제곱하면 8이 되는지 구할 때는 로그를 써요.",
+          "Two cubed is eight. A logarithm answers the reverse question. What power of 2 gives 8?",
+          "2 的三次方是 8。反过来，2 的几次方等于 8？这个问题可以用对数来表示。")
+      }
+    ];
+    const topics = document.createDocumentFragment();
+    for (const path of paths) {
+      if (!path.units.every(id => units.has(id))) continue;
+      const row = document.createElement("details");
+      row.name = "concept-path";
+      const summary = document.createElement("summary");
+      const heading = document.createElement("strong");
+      heading.textContent = path.name;
+      const flow = document.createElement("span");
+      flow.className = "topic-flow";
+      flow.textContent = path.labels.join(" → ");
+      summary.append(heading, flow);
+      const explanation = document.createElement("p");
+      explanation.textContent = path.connection;
+      const steps = document.createElement("ol");
+      for (const id of path.units) {
+        const { course, unit } = units.get(id);
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        const url = new URL(unit.href, location.href);
+        url.searchParams.set("locale", locale);
+        url.searchParams.set("view", "practice");
+        link.href = url.href;
+        // Entering from a topic has the same effect as opening a unit from the course list.
+        link.addEventListener("click", function () {
+          try {
+            const key = "gfield-us-unit-study-v1";
+            const saved = JSON.parse(localStorage.getItem(key) || "{}");
+            const id = course.id + ":" + unit.id;
+            if (!saved || typeof saved !== "object" || Array.isArray(saved) || saved[id]) return;
+            saved[id] = "started";
+            localStorage.setItem(key, JSON.stringify(saved));
+          } catch (_) { /* The lesson remains available when storage is disabled. */ }
+        });
+        const source = document.createElement("small");
+        source.textContent = course.title;
+        link.append(unit.title[locale], source);
+        li.append(link);
+        steps.append(li);
+      }
+      row.append(summary, explanation, steps);
+      topics.append(row);
+    }
+    if (topics.childElementCount) list.replaceChildren(topics);
+  }
+
+
   document.addEventListener("DOMContentLoaded", function () {
     const locale = document.documentElement.lang;
     const chinese = locale === "zh-Hans";
+    showPaths(locale);
     if (chinese) {
       const copy = {
-        title: "想学习什么？", library: "教材库", books: "教材与练习册", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
-        papers: "数学竞赛", directory: "按年级或单元查找资源",
-        curriculumDescription: "按年级学习数学概念，完成单元练习",
-        curriculumAction: "选择单元", amcDescription: "练习 AMC 8、10 和 12 的历届试题，并查看逐步解答。",
-        aimeDescription: "美国数学邀请赛，凭 AMC 10 或 AMC 12 成绩获邀，题目涉及代数、几何、数论和组合数学。", sasmoDescription: "新加坡与亚洲学校数学奥林匹克竞赛，题目涵盖校内数学、数的规律和逻辑推理。",
-        kangarooDescription: "国际袋鼠数学竞赛，题目要求观察图形的对称性，分析哪些情况符合条件。", amcAction: "做历届试题",
-        aimeAction: "做历届试题", sasmoAction: "选择小六试卷", kangarooAction: "选择历届试卷",
-        kmoDescription: "初中组 · 第一轮简答题与第二轮解答题", kmoAction: "选择竞赛轮次",
-        orderHint: "拖动或用箭头调整顺序",
-        boardingDescription: "查看各年级的学习内容和后续课程。",
-        boardingAction: "打开学习路线图"
+        site: "寄宿学校数学", title: "数学知识脉络与竞赛练习",
+        library: "教材库", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
+        paths: "数学知识脉络", pathIntro: "从基础到进阶，按顺序学习相互关联的数学概念。", pathList: "按主题学习",
+        contests: "数学竞赛练习", contestIntro: "做历届试题，核对答案，再用同类题巩固薄弱环节。",
+        papers: "历届试题", directory: "按年级或单元查找资源", curriculum: "美国数学课程", unitFallback: "按课程查找单元",
+        amcDescription: "美国数学竞赛", amcAction: "AMC 8、10、12",
+        aimeDescription: "美国数学邀请赛", aimeAction: "AIME I、II",
+        sasmoDescription: "新加坡与亚洲学校数学奥林匹克竞赛", sasmoAction: "按年级选卷",
+        kangarooDescription: "国际袋鼠数学竞赛", kangarooAction: "3 至 12 年级",
+        kmoDescription: "韩国数学奥林匹克竞赛初中组", kmoAction: "第一轮、第二轮",
+        orderHint: "拖动或用箭头调整顺序", boarding: "学习路线"
       };
       document.querySelectorAll("[data-entry-copy]").forEach(function (element) {
         element.textContent = copy[element.dataset.entryCopy];
       });
-      document.querySelector("[data-program-entry='boarding'] h2").textContent = "寄宿学校学习路线";
+      document.querySelector('meta[name="description"]').content = copy.pathIntro + copy.contestIntro;
       document.querySelector("[data-entry-nav]").setAttribute("aria-label", "学习菜单");
       document.querySelector("[data-entry-languages]").setAttribute("aria-label", "选择语言");
       document.querySelector("[data-entry-home]").href = "./international.html?locale=zh-Hans";
