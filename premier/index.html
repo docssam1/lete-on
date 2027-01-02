@@ -11,7 +11,7 @@
   <header class="library-head"><div>
     <small>G-FIELD PREMIER</small>
     <h1>프리미어 모의고사 서재</h1>
-    <p>원본 PDF의 문제 쪽을 그대로 분할한 프리미어 이미지 시험지입니다.</p>
+    <p>원본 시험지의 문제 쪽을 그대로 나눠 담은 프리미어 시험지입니다.</p>
   </div></header>
   <main class="library-main">
     <section class="library-grid" id="examGrid" aria-live="polite"></section>
@@ -25,11 +25,11 @@
     const grid = document.getElementById('examGrid');
     grid.innerHTML = exams.map((exam) => `
       <article class="exam-card" data-exam="${exam.key}">
-        <div class="exam-card-top"><span class="round-tile">${exam.title.replace('프리미어 ', '')}</span><span class="state is-locked">자산 확인 중</span></div>
+        <div class="exam-card-top"><span class="round-tile">${exam.title.replace('프리미어 ', '')}</span><span class="state is-locked">확인 중</span></div>
         <h2>${exam.title}</h2>
-        <p>PDF 문제 쪽 ${exam.pageCount}면을 원본 레이아웃 그대로 제공합니다.</p>
+        <p>문제 쪽 ${exam.pageCount}면을 원본 배치 그대로 보여 드립니다.</p>
         <div class="card-meta"><span>20문항</span><span>60분</span><span>해설 쪽 제외</span><span>이미지 인쇄</span></div>
-        <a class="open-viewer is-disabled" aria-disabled="true">자산 확인 중</a>
+        <a class="open-viewer is-disabled" aria-disabled="true">확인 중</a>
       </article>`).join('');
 
     const viewerBase = new URL('../fields-classic/print-viewer/', location.href);
@@ -55,7 +55,7 @@
         link.removeAttribute('aria-disabled');
         link.href = `../fields-classic/print-viewer/?doc=${encodeURIComponent(exam.key)}`;
       } else {
-        state.textContent = '비공개 자산 대기';
+        state.textContent = '잠김';
         link.textContent = '승인 후 열림';
       }
     });
