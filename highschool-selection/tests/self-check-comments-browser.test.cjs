@@ -118,7 +118,10 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(api.submissions.length,1);
   await page.evaluate(()=>{ window.print=()=>{}; });
   await page.getByRole('button',{name:'유사문제 인쇄',exact:true}).click();
+  await page.locator('#study-print:not([hidden])').waitFor({state:'attached'});
   await page.emulateMedia({media:'print'});
+  const columns=await page.locator('#study-print .print-question').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().x));
+  assert.ok(columns[0]<columns[1]);
   assert.equal(await page.locator('#study-print .print-question').count(),2);
   assert.equal(await page.locator('#study-print .printed-answer').count(),0);
   assert.equal(await page.locator('#study-print .geometry-line.is-trace').count(),0);
@@ -142,7 +145,13 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(await page.locator('#study-print .source-figure-overlay path').count(),1);
   assert.equal(await page.locator('#study-print .printed-steps p').count(),2);
   assert.match(await page.locator('#study-print').innerText(),/6−2=4/);
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({media:'screen'});
+  await page.locator('[data-action="practice-mode"][data-mode="both"]').click();
+  await page.locator('[data-action="print-key"]').click();
+  assert.deepEqual(await page.locator('#study-print .answer-key b').allTextContents(),
+    ['01 · 원문 1번','02 · 원문 1번 · 유사문제 1','03 · 원문 1번 · 유사문제 2']);
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.goto(staged.base+'login.html#library');
   await page.locator('#past-results .exam-study-entry').click();
   await page.getByRole('heading',{name:'원래 문제 다시 풀기',exact:true}).waitFor();

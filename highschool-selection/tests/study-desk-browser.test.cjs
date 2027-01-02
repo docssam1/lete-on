@@ -151,11 +151,16 @@ for (const [width,height] of [[320,600],[390,844],[1440,900]]) {
       assert.equal(await page.locator('#study-print .printed-answer').count(),withAnswers?10:0);
       assert.equal(await page.locator('#study-print .printed-prompt mfrac msup').count(),10);
       const titles=await page.locator('#study-print h2').allTextContents();
-      assert.deepEqual(titles,wrong.map((n,i)=>(i+1)+'. '+n+'번 · 유사문제'));
+      assert.deepEqual(titles,wrong.map((n,i)=>String(i+1).padStart(2,'0')+'원문 '+n+'번 · 유사문제 1'));
       await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
       await page.emulateMedia({media:'screen'});
     }
     assert.equal(await page.locator('#study-print').innerHTML(),'');
+    await click('[data-print-answers="key"]');
+    await page.waitForFunction(()=>window.printCalls===3);
+    assert.deepEqual(await page.locator('#study-print .answer-key b').allTextContents(),
+      wrong.map((n,i)=>String(i+1).padStart(2,'0')+' · 원문 '+n+'번 · 유사문제 1'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
     assert.ok(requested.every(([attempt,n])=>attempt==='fixture-attempt' && wrong.includes(n)));
     assert.deepEqual(errors,[]);
   });

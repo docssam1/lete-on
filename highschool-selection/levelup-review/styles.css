@@ -381,6 +381,11 @@ math.mm mfrac > * { padding-block: .13em; }
 }
 
 @page lete-sheet { size: A4; margin: 0; }
+@font-face {
+  font-family: ExamPrint;
+  src: url("../promo/assets/fonts/pretendard-var.woff2") format("woff2");
+  font-weight: 100 900;
+}
 #study-print.measuring {
   display: block;
   position: fixed;
@@ -393,28 +398,43 @@ math.mm mfrac > * { padding-block: .13em; }
   flex-direction: column;
   width: 210mm;
   height: 296.8mm;
-  padding: 12mm 14mm 9mm;
+  padding: 0 0 6mm;
   background: white;
   color: #192920;
-  font: 10.5pt/1.55 "AppleMyungjo", "Noto Serif CJK KR", "Nanum Myeongjo", serif;
+  font: 10.5pt/1.65 "AppleMyungjo", "Noto Serif CJK KR", "Nanum Myeongjo", serif;
   break-after: page;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
 .sheet-page:last-child { break-after: auto; }
 .sheet-page header, .sheet-page footer {
-  font: 700 10pt/1.4 system-ui, sans-serif;
-  color: #155d40;
+  font: 600 10pt/1.4 ExamPrint, system-ui, sans-serif;
+  color: #306e34;
+}
+.sheet-cover, .sheet-page header {
+  background: repeating-linear-gradient(0deg,#ffffff24 0 .22mm,transparent .22mm 5mm),
+    repeating-linear-gradient(90deg,#ffffff24 0 .22mm,transparent .22mm 5mm), #306e34;
 }
 .sheet-page header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 4mm;
-  border-bottom: 1.4pt solid #155d40;
-  padding-bottom: 3mm;
+  gap: 3mm;
+  padding: 0 14mm;
+  height: 21mm;
+  font-size: 13pt;
+  color: white;
 }
-.sheet-page header span { white-space: nowrap; }
-.sheet-page footer { text-align: center; padding-top: 3mm; }
+.sheet-page header span {
+  white-space: nowrap;
+  background: white;
+  color: #265429;
+  padding: 1mm 4mm;
+  border-radius: 5mm;
+  font-size: 10pt;
+}
+.sheet-page footer { text-align: right; padding: 4mm 14mm 0; font-size: 9pt; }
+.sheet-page footer b { margin-left: 4mm; font-size: 11pt; }
 .sheet-grid {
   display: grid;
   flex: 1;
@@ -422,50 +442,84 @@ math.mm mfrac > * { padding-block: .13em; }
   grid-auto-flow: column;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  column-gap: 10mm;
-  background: linear-gradient(#b2c7bb, #b2c7bb) center/0.5pt 100% no-repeat;
+  margin: 7mm 14mm 0;
+  background: linear-gradient(#b7c8b7, #b7c8b7) center/0.5pt 100% no-repeat;
 }
-.sheet-grid[data-size="2"], .sheet-grid[data-size="1"] {
+.sheet-grid[data-size="2"], .sheet-grid[data-size="1"] { grid-template-rows: minmax(0, 1fr); }
+.sheet-grid[data-size="1"] {
   grid-template-columns: minmax(0, 1fr);
   background: none;
 }
-.sheet-grid[data-size="1"] { grid-template-rows: minmax(0, 1fr); }
 .sheet-grid .print-question {
   display: flex;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  padding: 5mm 0 4mm;
+  padding: 0 5mm 1.5mm 0;
+}
+.sheet-grid .print-question:nth-child(even) { padding-top: 5mm; }
+.sheet-grid .print-question:nth-child(n+3), .sheet-grid[data-size="2"] .print-question:nth-child(2) {
+  padding: 0 0 1.5mm 5mm;
 }
 .sheet-grid .print-question > * { flex-shrink: 0; }
-.sheet-grid .print-question h2 { font: 700 11pt/1.4 system-ui,sans-serif; color: #155d40; margin: 0 0 2mm; }
+.sheet-grid .print-question h2 {
+  font: 700 16pt/1.3 ExamPrint,system-ui,sans-serif;
+  color: #306e34;
+  margin: 0 0 2mm;
+}
+.print-question h2 small { margin-left: 3mm; font: 600 10pt/1.45 ExamPrint,system-ui,sans-serif; color: #345d39; }
 .sheet-grid .printed-prompt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet-grid .review-figure { width: 78mm; max-width: 100%; margin: 2mm auto; }
 .sheet-grid .review-figure svg { max-height: 42mm; }
 .sheet-grid .source-figure-art { width: min(100%, calc(42mm * var(--figure-ratio))); }
 .sheet-grid .work-area {
-  flex: 1 0 20mm;
+  flex: 1 0 15mm;
   display: flex;
   align-items: end;
   gap: 3mm;
   font: 10pt system-ui, sans-serif;
   color: #365947;
-  min-height: 20mm;
+  min-height: 15mm;
   border: none;
 }
-.sheet-grid .work-area::after { content: ""; width: 62%; border-bottom: 0.6pt solid #789483; }
+.sheet-grid .work-area::after { content: ""; flex: 1; border-bottom: 0.55pt solid #778478; }
+.sheet-grid .compact { font-size: 10pt; line-height: 1.43; }
+.sheet-grid math.fit-fraction { font-size: 9pt; }
+.sheet-grid .compact h2 { margin-bottom: 1mm; }
+.sheet-grid .compact .work-area { flex-basis: 11mm; min-height: 11mm; }
+.sheet-grid .compact .review-figure { margin-block: 1mm; }
+.sheet-grid .compact .review-figure svg { max-height: 37mm; }
+.sheet-grid .compact .source-figure-art { width: min(100%, calc(37mm * var(--figure-ratio))); }
 .sheet-cover {
-  background: repeating-linear-gradient(90deg, #ffffff26 0 0.3mm, transparent 0.3mm 6mm),
-    repeating-linear-gradient(0deg, #ffffff26 0 0.3mm, transparent 0.3mm 6mm), #196f4d;
+  padding: 18mm;
   justify-content: center;
   text-align: center;
-  font-family: system-ui, sans-serif;
+  font: 400 13pt/1.45 ExamPrint,system-ui,sans-serif;
 }
-.sheet-cover > div { background: white; padding: 24mm 12mm; }
-.sheet-cover b { color: #155d40; font-weight: 800; letter-spacing: .08em; }
-.sheet-cover h1 { margin: 8mm 0; font-size: 22pt; line-height: 1.4; }
-.sheet-cover p { font-size: 13pt; }
-.sheet-name { margin: 19mm auto 0; width: 80mm; text-align: left; border-bottom: 1pt solid #739883; padding-bottom: 2mm; }
+.sheet-cover .cover-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  background: white;
+  border-radius: 5mm;
+  padding: 11mm 19mm;
+}
+.cover-card::before { content: ""; position: absolute; inset: 5mm; border: .4pt dashed #b6bdb7; border-radius: 3mm; }
+.cover-card > strong { position: relative; width: 100%; padding: 6mm 0; margin-top: -16mm; background: #265429; color: white; border-radius: 0 0 4mm 4mm; font-size: 17pt; }
+.cover-card h1 { margin: 0; font-size: 24pt; line-height: 1.3; letter-spacing: -.04em; word-break: keep-all; }
+.cover-card .round-badge { position: relative; display: grid; place-items: center; width: 41mm; height: 41mm; border: 4mm solid #306e34; border-radius: 50%; font-weight: 700; font-size: 21pt; margin-bottom: 11mm; }
+.round-badge::after { content: ""; position: absolute; top: calc(100% + 2mm); border: 5mm solid transparent; border-top: 12mm solid #306e34; }
+.cover-card table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+.cover-card th, .cover-card td { height: 12mm; border-block: .6pt solid #a4b1a6; padding: 1mm 2mm; }
+.cover-card th { width: 20%; background: #306e34; color: white; }
+.cover-card td { width: 30%; }
+.cover-card table[aria-label="응시 정보"] tr:nth-child(2) td:last-child { text-align: right; }
+.cover-card table[aria-label="시험 범위"] th { background: #edf3ea; color: #265429; }
+.cover-card p, .cover-card b { margin: 0; color: #265429; font-weight: 600; }
+.cover-card .cover-guide { color: #222; font-size: 11pt; font-weight: 400; }
 @media print {
   #study-print:not([hidden]):has(.sheet-page) { page: lete-sheet; }
   #study-print:not([hidden]):not(:has(.sheet-page)) { width: 180mm; }

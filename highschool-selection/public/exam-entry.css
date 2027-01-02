@@ -420,7 +420,7 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
 #paper-ink{position:absolute;z-index:3;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px #132f2b18;max-width:100%}
 .document-reader{position:relative}
 .reader-tools>button{margin-left:0}
-.reader-tools>#print-layout{margin-left:auto;color:#155b42;text-align:center;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.reader-tools>#print-layout{margin-left:auto;color:white;background:#265429;text-align:center;font-size:14px;font-weight:650;text-decoration:none;border-radius:7px;padding:9px 12px}
 .reader-tools>#print-layout[hidden]+#print-paper{margin-left:auto}
 .reader-tools>#print-layout{white-space:nowrap}
 @media(max-width:800px){
@@ -439,8 +439,8 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
  .reader-tools button{min-width:0;min-height:40px;font-size:12px;padding:3px;line-height:1.25;white-space:normal}
  .reader-tools>#print-paper{margin:0;max-width:none}
  .reader-tools:has(#print-layout:not([hidden])){grid-template-columns:50px 62px minmax(44px,1fr) minmax(44px,1fr) 44px 44px}
- .reader-tools>#print-layout{margin:0;display:grid;place-items:center;min-height:44px;font-size:0}
- .reader-tools>#print-layout::before{content:"2단";font-size:13px}
+ .reader-tools>#print-layout{margin:0;display:grid;place-items:center;min-height:44px;font-size:0;padding:0}
+ .reader-tools>#print-layout::before{content:"인쇄";font-size:13px}
  .reader-tools>#print-layout[hidden]{display:none}
  .reader-tools:has(#print-layout:not([hidden])) #print-paper{font-size:0}
  .reader-tools:has(#print-layout:not([hidden])) #print-paper::before{content:"원본";font-size:13px}

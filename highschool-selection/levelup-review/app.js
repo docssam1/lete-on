@@ -8,6 +8,7 @@
   const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
   const tabNames = ['원문', '유사문제', '응용문제'];
+  let practiceMode = 'twin';
   const printPresets = {
     original: { label: '원문만', kinds: ['original'] },
     twin: { label: '유사문제만', kinds: ['twin'] },
@@ -600,28 +601,35 @@
     window.print();
   }
 
+  function printNumber(index) {
+    return String(index + 1).padStart(2, '0');
+  }
+
+  function sourceLabel(family, kind) {
+    const original = '원문 ' + family.original.number + '번';
+    return kind === 'original' ? original : original + ' · 유사문제 ' + questionKinds.indexOf(kind);
+  }
+
   function printAnswerList(entries, title) {
     printRoot.innerHTML = '<header class="printed-heading"><b>LETE-ON</b><h1>정답표</h1><p>' + esc(title) + '</p></header>' +
-      '<ol class="answer-key">' + entries.map(({family,kind,item}) =>
-        '<li><b>' + esc(family.original.number) + '번 · ' + tabNames[questionKinds.indexOf(kind)] +
+      '<ol class="answer-key">' + entries.map(({family,kind,item}, index) =>
+        '<li><b>' + printNumber(index) + ' · ' + esc(sourceLabel(family, kind)) +
         '</b><span>' + mathText(item.answer) + '</span></li>').join('') + '</ol>';
     openPrintDialog();
   }
 
-  function printQuestion({family, kind, item}, index, withAnswers, single) {
+  function printQuestion({family, kind, item}, index, withAnswers) {
     const frames = item.board?.frames || [];
     const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
-    const label = printingExam ? (index + 1) + '번' : single
-      ? (index + 1) + ' · ' + (index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제')
-      : (index + 1) + '. ' + family.original.number + '번 · ' +
-        (kind === 'original' ? '오답 원문' : kind === 'twin' ? '유사문제' : '응용문제');
+    const label = printingExam ? '' : sourceLabel(family, kind);
     const diagram = figureHtml(item.figure, marks, false);
     if (item.figure && !diagram) throw new Error('missing figure');
     const notes = withAnswers ? '<ol class="printed-steps">' + frames.map(frame =>
       '<li><b>' + frame.write.map(mathText).join('<br>') + '</b>' + frameNoteMarkup(frame) + '</li>'
     ).join('') + '</ol><p class="printed-answer"><strong>정답</strong> ' + mathText(item.answer) + '</p>'
       : '<div class="work-area">답</div>';
-    return '<article class="print-question"><h2>' + esc(label) + '</h2>' +
+    return '<article class="print-question"><h2>' + printNumber(index) +
+      (label ? '<small>' + esc(label) + '</small>' : '') + '</h2>' +
       '<p class="printed-prompt">' + mathText(item.prompt) + '</p>' +
       (withAnswers && diagram ? '<div class="printed-solution">' + diagram + '<div>' + notes + '</div></div>' : diagram + notes) +
       '</article>';
@@ -631,14 +639,51 @@
     const section = paperExam.sectionMinutes;
     const time = section ? '대수 ' + section.ALG + '분 · 기하 ' + section.GEO + '분' +
       (paperExam.breakMinutes ? ' · 휴식 ' + paperExam.breakMinutes + '분 별도' : '') : paperExam.durationMinutes + '분';
-    return '<section class="sheet-page sheet-cover"><div><b>LETE-ON</b><h1>' + esc(title) +
-      '</h1><p>' + count + '문항 · ' + esc(time) + '</p><div class="sheet-name">이름</div></div></section>';
+    const round = title.match(/\s+(\d+회|최종(?:\(마무리\))?)$/);
+    const course = round ? title.slice(0, round.index) : title;
+    return '<section class="sheet-page sheet-cover"><div class="cover-card"><strong>LETE-ON 모의고사</strong>' +
+      '<h1>' + esc(course) + '</h1>' +
+      (round ? '<div class="round-badge">' + esc(round[1].replace('최종(마무리)', '최종회')) + '</div>' : '') +
+      '<table aria-label="응시 정보"><tr><th>학교</th><td></td><th>학년</th><td></td></tr>' +
+      '<tr><th>이름</th><td></td><th>맞힌 수</th><td> / ' + count + '</td></tr></table>' +
+      '<p>' + count + '문항 · ' + esc(time) + '</p>' +
+      '<table aria-label="시험 범위"><tr><th>범위</th><td>' + esc(paperExam.scope) + '</td></tr>' +
+      '<tr><th>문항</th><td>1번 ~ ' + count + '번</td></tr></table>' +
+      '<p class="cover-guide">문제 아래 답란에 답을 쓰세요. 단위가 있으면 함께 쓰세요.</p>' +
+      '<b>지필드 영재교육</b></div></section>';
+  }
+
+  // MathML keeps each formula together. Give long expressions line breaks at
+  // top-level operators, keeping fractions, powers and roots intact.
+  function wrapPrintMath(question) {
+    const width = question.querySelector('.printed-prompt').clientWidth;
+    for (const math of question.querySelectorAll('math.math-inline')) {
+      if (Math.max(math.scrollWidth, math.getBoundingClientRect().width) <= width) continue;
+      const row = math.firstElementChild;
+      if (!row || row.localName !== 'mrow') continue;
+      const pieces = [];
+      let segment = math.cloneNode(false);
+      let part = row.cloneNode(false);
+      segment.append(part);
+      for (const atom of row.children) {
+        if (part.children.length && atom.localName === 'mo' && /^[=+−×÷·,<>≤≥]$/.test(atom.textContent)) {
+          pieces.push(segment, document.createElement('wbr'));
+          segment = math.cloneNode(false);
+          part = row.cloneNode(false);
+          segment.append(part);
+        }
+        part.append(atom.cloneNode(true));
+      }
+      if (pieces.length) math.replaceWith(...pieces, segment);
+      else if (math.scrollWidth <= width * 1.18) math.classList.add('fit-fraction');
+    }
   }
 
   async function printSheets(title, sections) {
     printRoot.innerHTML = printingExam ? sheetCover(title, sections.length) : '';
     printRoot.classList.add('measuring');
     try {
+      await document.fonts.load('700 13pt ExamPrint', '가');
       const questions = document.createElement('template');
       questions.innerHTML = sections.join('');
       const rows = [...questions.content.children];
@@ -650,21 +695,26 @@
         const sheet = document.createElement('section');
         sheet.className = 'sheet-page';
         sheet.innerHTML = '<header><b>' + esc(title) + '</b><span></span></header>' +
-          '<div class="sheet-grid"></div><footer>' + (++page) + '</footer>';
+          '<div class="sheet-grid"></div><footer>지필드 영재교육 <b>' + (++page) + '</b></footer>';
         printRoot.append(sheet);
         const grid = sheet.querySelector('.sheet-grid');
-        let size = 4;
+        let size = Math.min(4, rows.length - start);
         for (;;) {
           grid.dataset.size = size;
           const group = rows.slice(start, start + size);
           grid.replaceChildren(...group);
-          if (group.every(row => row.scrollHeight <= row.clientHeight + 1 &&
-              row.scrollWidth <= row.clientWidth + 1)) break;
+          const fits = row => row.scrollHeight <= row.clientHeight + 1 && row.scrollWidth <= row.clientWidth + 1;
+          for (const row of group) {
+            row.classList.remove('compact');
+            if (row.scrollWidth > row.clientWidth + 1) wrapPrintMath(row);
+            if (!fits(row)) row.classList.add('compact');
+          }
+          if (group.every(fits)) break;
           if (size === 1) throw new Error('oversized question');
-          size /= 2;
+          size = size > 2 ? 2 : 1;
         }
-        const end = Math.min(start + size, rows.length);
-        sheet.querySelector('header span').textContent = (start + 1) + (end === start + 1 ? '' : '–' + end) + '번';
+        const end = start + size;
+        sheet.querySelector('header span').textContent = (start + 1) + (end === start + 1 ? '' : '~' + end) + '번';
         start = end;
       }
       await Promise.all([...printRoot.querySelectorAll('img')].map(image => image.decode()));
@@ -681,10 +731,10 @@
     if (entries.some(({item}) => !item?.prompt || !String(item.answer ?? '').trim() ||
         (withAnswers === true && !item.board?.frames?.length))) throw new Error('incomplete print data');
     if (withAnswers === 'key') return printAnswerList(entries, title);
-    const sections = entries.map((entry, index) => printQuestion(entry, index, withAnswers, single));
+    const sections = entries.map((entry, index) => printQuestion(entry, index, withAnswers));
     if (!withAnswers) return printSheets(title, sections);
     const includedKinds = questionKinds.filter(kind => entries.some(entry => entry.kind === kind));
-    const heading = single ? '유사문제 정답·해설' :
+    const heading = single ? '정답과 풀이' :
       includedKinds.map(kind => kind === 'original' ? '오답 원문' : tabNames[questionKinds.indexOf(kind)]).join('·') + ' 정답과 풀이';
     printRoot.innerHTML = '<header class="printed-heading"><b>LETE-ON</b><h1>' + heading +
       '</h1><p>' + esc(title) + ' · ' + entries.length + '문항</p></header>' +
@@ -693,15 +743,20 @@
   }
 
   function printPractice(family, withAnswers) {
-    const entries = ['twin','transfer'].map(kind => ({family, kind, item: family[kind]}));
-    return printCollection(entries, family.title + ' · ' + family.original.number + '번', withAnswers, true);
+    const mode = wrongMode ? 'twin' : practiceMode;
+    const kinds = mode === 'original' ? ['original'] : mode === 'twin' ? ['twin', 'transfer'] : questionKinds;
+    const entries = kinds.map(kind => ({family, kind, item: family[kind]}));
+    return printCollection(entries, family.title + ' · ' + printPresets[mode].label, withAnswers, true);
   }
 
   function printWrongCollection(withAnswers, families) {
     const entries = families.flatMap(family => questionKinds
       .filter(kind => printSelection.has(printKey(family, kind)))
       .map(kind => ({family, kind, item: family[kind]})));
-    return printCollection(entries, pack.review?.title || entries[0].family.title, withAnswers);
+    const preset = Object.values(printPresets).find(({kinds}) =>
+      entries.length === families.length * kinds.length && entries.every(entry => kinds.includes(entry.kind)));
+    const title = pack.review?.title || entries[0].family.title;
+    return printCollection(entries, printingExam ? title : title + ' · ' + (preset?.label || '오답 복습'), withAnswers);
   }
 
   function renderPaper() {
@@ -710,8 +765,8 @@
     const available = paperExam && families.length === paperExam.questionCount &&
       families.every((entry, index) => entry.version === route.get('version') && entry.original.number === index + 1);
     root.innerHTML = '<nav class="study-modes"><a href="' + esc(backLink) + '">시험 화면으로</a></nav>' +
-      '<h1>' + esc(paperExam?.title || '2단 시험지') + '</h1>' +
-      (available ? button('2단 시험지 인쇄', 'print-selected', '', 'data-print-answers="false"') +
+      '<h1>' + esc(paperExam?.title || '시험지') + '</h1>' +
+      (available ? button('시험지 인쇄', 'print-selected', '', 'data-print-answers="false"') +
       '<p role="status" data-print-status></p>' : '<p>시험지의 회차와 문항 수를 확인해 주세요. 시험 화면에서 원본을 인쇄할 수 있습니다.</p>');
     if (!available) return;
     for (const entry of families) printSelection.add(printKey(entry, 'original'));
@@ -837,8 +892,13 @@
             ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
             ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button(wrongMode ? '복습 마치기' : '학습 마치기', 'home')}
           </div>
+          ${wrongMode ? '' : `<div class="print-presets" role="group" aria-label="이 문항 인쇄 구성">
+            ${Object.entries(printPresets).map(([id, preset]) =>
+              button(preset.label, 'practice-mode', 'secondary', `data-mode="${id}" aria-pressed="${practiceMode === id}"`)
+            ).join('')}
+          </div>`}
           <div class="actions study-print-actions" aria-label="학습 자료 인쇄">
-            ${button('유사문제 인쇄', 'print-practice', 'ghost')}
+            ${button(wrongMode || practiceMode === 'twin' ? '유사문제 인쇄' : '문제지 인쇄', 'print-practice', 'ghost')}
             ${button('정답만 인쇄', 'print-key', 'ghost')}
             ${button('정답·풀이 인쇄', 'print-answers', 'ghost')}
           </div>
@@ -1044,6 +1104,12 @@
       dialogImage.replaceChildren(figure);
       figureDialog.showModal();
       dialogImage.scrollTo(0, 0);
+      return;
+    }
+    if (action === 'practice-mode') {
+      practiceMode = control.dataset.mode;
+      root.querySelectorAll('[data-action="practice-mode"]').forEach(b => b.setAttribute('aria-pressed', String(b === control)));
+      root.querySelector('[data-action="print-practice"]').textContent = practiceMode === 'twin' ? '유사문제 인쇄' : '문제지 인쇄';
       return;
     }
     if (action === 'print-practice' || action === 'print-answers' || action === 'print-key') {

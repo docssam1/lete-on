@@ -54,7 +54,7 @@ test('wrong review lets students collect wrong questions with selected similar p
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.locator('#study-print .print-question').count(), 3);
     assert.equal(await page.locator('#study-print .printed-answer').count(), 0);
-    assert.match(await page.locator('#study-print').innerText(), /오답 원문|조건을 바꾼 문제/);
+    assert.match(await page.locator('#study-print').innerText(), /원문 1번 · 유사문제 2/);
     assert.equal(await page.evaluate(() => window.printCount), 1);
 
     await page.emulateMedia({ media: 'screen' });

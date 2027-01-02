@@ -234,7 +234,7 @@
    section.append(img);pages.append(section);
   }
   $('print-layout').hidden=assetKind!=='paper';
-  status();expires=Date.parse(data.expiresAt);$('print-paper').textContent=assetLabels[assetKind]+' 전체 인쇄';
+  status();expires=Date.parse(data.expiresAt);$('print-paper').textContent=assetKind==='paper'?'원본 인쇄':assetLabels[assetKind]+' 전체 인쇄';
   $('view-answers').hidden=!current.exam.answerPageCount;$('view-analysis').hidden=!current.exam.analysisPageCount;
   pages.setAttribute('aria-label',assetLabels[assetKind]);viewport.setAttribute('aria-label',assetLabels[assetKind]+' 페이지, 확대 시 가로로 이동할 수 있습니다');
   $('page-select').innerHTML=data.pages.map((p,i)=>`<option value="${i}">${p.number}쪽</option>`).join('');
