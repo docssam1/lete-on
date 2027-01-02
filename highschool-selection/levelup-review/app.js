@@ -8,6 +8,11 @@
   const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
   const tabNames = ['원문', '유사문제', '응용문제'];
+  const printPresets = {
+    original: { label: '원문만', kinds: ['original'] },
+    twin: { label: '유사문제만', kinds: ['twin'] },
+    both: { label: '원문+유사문제', kinds: ['original', 'twin'] },
+  };
   const progress = new Map();
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false, tipOpen: false };
@@ -50,12 +55,11 @@
     return true;
   }
   const printKey = (family, kind) => `${family.id}\u0000${kind}`;
-  function initializeWrongPrintSelection() {
+  function selectPrintKinds(kinds) {
     printSelection.clear();
     if (!wrongMode || !pack) return;
     for (const family of pack.exams) {
-      printSelection.add(printKey(family, 'original'));
-      printSelection.add(printKey(family, 'twin'));
+      for (const kind of kinds) printSelection.add(printKey(family, kind));
     }
   }
   function wrongPrintPanel(expanded = false) {
@@ -71,6 +75,11 @@
       <section class="wrong-print" aria-labelledby="wrong-print-title">
         <div class="wrong-print-heading"><h2 id="wrong-print-title">인쇄할 문제 종류</h2>
           <strong aria-live="polite"><span data-print-count>${printSelection.size}</span>문항 선택</strong></div>
+        <div class="print-presets" role="group" aria-label="인쇄 구성">
+          ${Object.entries(printPresets).map(([id, preset]) =>
+            button(preset.label, 'print-preset', 'secondary', `data-preset="${id}" aria-pressed="false"`)
+          ).join('')}
+        </div>
         <fieldset class="print-kinds" aria-labelledby="wrong-print-title">
           ${questionKinds.map((kind,i) => `<div>
             <label><input type="checkbox" data-batch-kind="${kind}">${i ? tabNames[i] : '오답 원문'}</label>
@@ -106,6 +115,12 @@
       box.indeterminate = count > 0 && count < pack.exams.length;
       box.checked = count === pack.exams.length;
       panel.querySelector(`[data-kind-count="${kind}"]`).value = String(count);
+    }
+    for (const control of panel.querySelectorAll('[data-preset]')) {
+      const { kinds } = printPresets[control.dataset.preset];
+      const matches = printSelection.size === pack.exams.length * kinds.length &&
+        kinds.every(kind => panel.querySelector(`[data-batch-kind="${kind}"]`).checked);
+      control.setAttribute('aria-pressed', String(matches));
     }
     for (const control of panel.querySelectorAll('input, select, button')) {
       control.disabled = printPreparing || (control.dataset.action === 'print-selected' && !printSelection.size);
@@ -668,7 +683,9 @@
     if (withAnswers === 'key') return printAnswerList(entries, title);
     const sections = entries.map((entry, index) => printQuestion(entry, index, withAnswers, single));
     if (!withAnswers) return printSheets(title, sections);
-    const heading = single ? '유사문제 정답·해설' : '오답·유사문제 정답과 풀이';
+    const includedKinds = questionKinds.filter(kind => entries.some(entry => entry.kind === kind));
+    const heading = single ? '유사문제 정답·해설' :
+      includedKinds.map(kind => kind === 'original' ? '오답 원문' : tabNames[questionKinds.indexOf(kind)]).join('·') + ' 정답과 풀이';
     printRoot.innerHTML = '<header class="printed-heading"><b>LETE-ON</b><h1>' + heading +
       '</h1><p>' + esc(title) + ' · ' + entries.length + '문항</p></header>' +
       '<div class="print-questions wide solutions">' + sections.join('') + '</div>';
@@ -992,13 +1009,10 @@
       if (entry) await openStudyItem(entry, Number(control.dataset.kind || 0), control);
       return;
     }
-    if (action === 'print-select-all' || action === 'print-clear') {
-      printSelection.clear();
-      if (action === 'print-select-all') {
-        for (const family of pack.exams) {
-          for (const kind of questionKinds) printSelection.add(printKey(family, kind));
-        }
-      }
+    if (action === 'print-preset' || action === 'print-select-all' || action === 'print-clear') {
+      const kinds = action === 'print-preset' ? printPresets[control.dataset.preset].kinds :
+        action === 'print-select-all' ? questionKinds : [];
+      selectPrintKinds(kinds);
       syncWrongPrintControls();
       return;
     }
@@ -1117,7 +1131,7 @@
     .then(data => {
       pack = data;
       if (wrongMode) pack.exams.sort((a,b) => a.original.number - b.original.number);
-      initializeWrongPrintSelection();
+      selectPrintKinds(printPresets.both.kinds);
       if (printingExam) return renderPaper();
       const printOpen = wrongMode && route.get('print') === '1';
       if ((wrongMode || focusedExam) && !printOpen) {

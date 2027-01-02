@@ -116,16 +116,27 @@ for (const [width,height] of [[320,600],[390,844],[1440,900]]) {
     await click('.study-print-choice');
     await see('.print-fold[open] .print-now');
     assert.equal(await page.locator('[data-print-count]').textContent(),'20');
-    await click('[data-batch-kind="original"]');
+    const activePreset = () => page.locator('[data-preset][aria-pressed=true]').allTextContents();
+    assert.deepEqual(await activePreset(),['원문+유사문제']);
+    await click('[data-preset="original"]');
+    assert.deepEqual(await activePreset(),['원문만']);
+    assert.equal(await page.locator('[data-print-kind="original"]:checked').count(),10);
+    await click('[data-preset="both"]');
+    assert.equal(await page.locator('[data-print-count]').textContent(),'20');
+    await click('[data-preset="twin"]');
+    assert.deepEqual(await activePreset(),['유사문제만']);
+    assert.equal(await page.locator('[data-print-kind="original"]:checked').count(),0);
     assert.equal(await page.locator('[data-print-count]').textContent(),'10');
     await verifyWidth();
     const quantity=page.locator('[data-kind-count="twin"]');
     assert.ok(await quantity.evaluate(el=>el.getBoundingClientRect().height>=44));
     await quantity.selectOption('3');
+    assert.deepEqual(await activePreset(),[]);
     assert.deepEqual(await page.locator('[data-print-kind="twin"]:checked').evaluateAll(
       inputs => inputs.map(input=>input.dataset.printFamily)), ['ui-workspace:2','ui-workspace:4','ui-workspace:7']);
     assert.equal(await page.locator('[data-print-count]').textContent(),'3');
     await quantity.selectOption('10');
+    assert.deepEqual(await activePreset(),['유사문제만']);
     await verifyWidth();
     api.unavailable=7;
     await click('[data-print-answers="false"]');

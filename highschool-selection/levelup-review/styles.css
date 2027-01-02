@@ -287,6 +287,26 @@ math.math-inline { math-style: normal; line-height: normal; }
 .wrong-print-heading { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .wrong-print-heading h2 { font-size: 16px; margin: 0; }
 .wrong-print-heading > strong { margin: 0; }
+.print-presets {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.85fr;
+  gap: 6px;
+  margin: 12px 0 4px;
+  max-width: 500px;
+}
+.print-presets .button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-size: clamp(12px, 3.5vw, 15px);
+  letter-spacing: -.035em;
+  line-height: 1.35;
+}
+.print-presets .button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
 .print-kinds { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 500px; min-width: 0; margin: 0; padding: 0; gap: 8px; border: 0; }
 .print-kinds select { width: 100%; height: max(44px, 2.75em); min-height: 44px; padding: 6px; border: 1px solid #b7cebf; border-radius: 7px; color: var(--ink); font: inherit; background-color: white; }
 .quantity-note { font-size: 13px; margin: 10px 0; color: var(--muted); }
