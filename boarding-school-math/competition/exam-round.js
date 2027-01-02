@@ -432,9 +432,10 @@
   }
   const name = (l) => (kangaroo ? year + ' Math Kangaroo' : library.paperTitle(program, year, form, l));
   const locale = W.GFIELDContentI18n.current();
+  const gradeBand = (T) => T(form + '학년', 'Grades ' + form, form + '年级');
   const edition = (T) =>
     kangaroo
-      ? T(form + '학년', 'Grades ' + form, form + '年级') +
+      ? gradeBand(T) +
         ' · ' +
         (translated ? T('한국어', 'English', '简体中文') : T('영문 원본', 'English paper', '英文原卷'))
       : preview
@@ -491,6 +492,18 @@
     printSheet: kangaroo
       ? async (node, lang, T, math) => (await paperSource()).printQuestions(node, year, form, count, lang, T, math)
       : preview ? printSheet : (node) => W.GFIELDStudyOriginalQuestion.printItems(node, identity, count),
+    keyLabel: kangaroo ? gradeBand : null,
+    keyNote: kangaroo ? (T) => {
+      const band = count / 3;
+      const points = [3, 4, 5].map((w, i) => {
+        const span = (1 + i * band) + '–' + ((i + 1) * band);
+        return T(span + '번 각 ' + w + '점', 'Q' + span + ' · ' + w + ' points each', '第' + span + '题每题' + w + '分');
+      });
+      return points.join('　　') + '\n' + [
+        ...voided.map(n => T(n + '번 채점 제외', 'Question ' + n + ' not scored', '第' + n + '题不计分')),
+        T('총점 ' + model.max + '점', model.max + ' points in total', '满分 ' + model.max + ' 分'),
+      ].join(' · ');
+    } : null,
     printLabel: (T) => kangaroo
       ? edition(T)
       : preview ? T('문제지', 'Question paper', '试卷') : T('영어 원문', 'English paper', '英文原卷'),

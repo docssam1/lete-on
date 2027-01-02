@@ -7,6 +7,7 @@ const engine = process.env.ENGINE || 'chromium';
 const tests = [
   ['competition-paper-review.html?program=kangaroo&grade=7&year=2023&locale=ko', 30, /체스/],
   ['competition-paper-review.html?program=kangaroo&grade=9&year=2023&locale=en', 30, /gradient/],
+  ['competition-paper-review.html?program=kangaroo&grade=8&year=2019&locale=ko', 30, /초록색 막대/],
   ['competition-paper-review.html?program=kangaroo&grade=3&year=2026&locale=zh-Hans', 24],
   ['competition-paper-review.html?program=amc8&year=2024&locale=ko', 25],
   ['amc8-grade7-mock-exam.html?locale=ko', 25],
@@ -62,6 +63,15 @@ if (process.env.EXTERNAL) tests.push(
         await desk.locator('.keys').waitFor();
         assert.equal(await desk.locator('#print article').count(), 0);
         assert.equal(await desk.locator('.keys div').count(), count);
+        if (path.includes('program=kangaroo')) {
+          const query = new URLSearchParams(path.split('?')[1]);
+          const start = Number(query.get('grade')) - (Number(query.get('grade')) % 2 === 0 ? 1 : 0);
+          assert.ok((await desk.locator('#print .sheet-meta').innerText()).includes(start + '-' + (start + 1)));
+          if (query.get('year') === '2019') {
+            assert.equal(await desk.locator('.keys div b').nth(5).innerText(), '–');
+            assert.match(await desk.locator('.key-note').innerText(), /6번 채점 제외 · 총점 117점/);
+          }
+        }
       }
       await act('closePrint').click();
       await act('print').waitFor();

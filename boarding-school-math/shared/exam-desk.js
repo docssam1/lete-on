@@ -13,7 +13,7 @@
       root = $('#desk'),
       dlg = $('#popup');
     const style = $('link');
-    style.href = new URL('exam-desk.css?v=270102-editions', base).href;
+    style.href = new URL('exam-desk.css?v=270102-keys', base).href;
     const names = ['한국어', 'English', '中文'],
       num = (n) => String(n).padStart(2, '0');
     let lang = languages.includes(model.lang) ? model.lang : 'ko';
@@ -985,7 +985,7 @@
       window.scrollTo(0, 0);
       bar.querySelector('[aria-pressed=true], [data-act="closePrint"]').focus({ preventScroll: true });
       try {
-        const { build } = await import(new URL('exam-print.js?v=270102-1', base));
+        const { build } = await import(new URL('exam-print.js?v=270102-keys', base));
         if (!stack.isConnected) return;
         const pages = await build({ title, model, stack, lang, T, math }, mode);
         if (!stack.isConnected || !pages) return;

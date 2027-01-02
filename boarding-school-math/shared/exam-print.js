@@ -27,7 +27,8 @@ function makePage(ctx, label) {
 
 function key(ctx) {
   const { T, model } = ctx;
-  const body = makePage(ctx, T('정답표', 'Answer key', '参考答案'));
+  const label = T('정답표', 'Answer key', '参考答案');
+  const body = makePage(ctx, model.keyLabel ? label + ' · ' + model.keyLabel(T) : label);
   const answers = tag('div', 'keys');
   for (let n = 1; n <= model.count; n++) {
     const cell = tag('div', '', pad(n));
@@ -35,6 +36,7 @@ function key(ctx) {
     answers.append(cell);
   }
   body.append(answers);
+  if (model.keyNote) body.append(tag('p', 'key-note', model.keyNote(T)));
 }
 
 function answerSheet(ctx) {

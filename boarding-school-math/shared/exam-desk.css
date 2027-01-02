@@ -2059,6 +2059,7 @@ dialog:has(.decades) .pophead {
 .keys { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4mm; margin-top: 9mm; }
 .keys div { border-bottom: .5pt solid #abb5c3; padding-block: 3mm; display: flex; gap: 3mm; align-items: center; font-size: 10pt; }
 .keys b { font-size: 13pt; }
+.key-note { margin-top: 8mm; font-size: 10pt; line-height: 1.9; white-space: pre-line; color: #243e5e; }
 .short-responses > div, .written-response > div {
   display:flex; gap:6mm; align-items:center; height:9.3mm;
   border-bottom: .45pt solid #c5cfdb; padding-left: 3mm;
