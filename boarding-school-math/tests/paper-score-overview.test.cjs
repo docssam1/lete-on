@@ -63,7 +63,7 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
       ["amc10", 2025, "B", 15, 25, ".paper-profile-count-position", "낮은 점수 22,780–22,883명 · 동점 146–152명 · 높은 점수 2,173–2,274명", "maa.edvistas.com"]
     ]) {
       const grade = program === "amc8" ? 7 : 9;
-      await page.goto(base + `/competition-paper-review.html?grade=${grade}&program=${program}&year=${year}&form=${form}&locale=ko`);
+      await page.goto(base + `/competition-paper-review.html?view=details&grade=${grade}&program=${program}&year=${year}&form=${form}&locale=ko`);
       await mark(page, correct, count);
       await page.locator("#save-diagnostic").click();
       const card = page.locator(".saved-diagnostic-entry").filter({ has: page.locator(`a[href*="year=${year}"][href*="program=${program}"]${form ? '[href*="form=' + form + '"]' : ""}`) }).first();
@@ -111,7 +111,7 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
 test("partial historical AMC count tables retain available comparisons without a position band", async function () {
   const page = await browser.newPage();
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=B&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2020&form=B&locale=ko");
     await mark(page, 19, 25);
     await page.locator("#save-diagnostic").click();
     const card = page.locator(".saved-diagnostic-entry").filter({ has: page.locator('a[href*="year=2020"][href*="form=B"]') }).first();
@@ -133,7 +133,7 @@ test("2026 AMC 10 and 12 keep each published report separate from the attainable
       ["amc12", 14, 0, 84, 85.5, 85]
     ]) {
       for (const form of ["A", "B"]) {
-        await page.goto(base + `/competition-paper-review.html?grade=9&program=${program}&year=2026&form=${form}&locale=ko`);
+        await page.goto(base + `/competition-paper-review.html?view=details&grade=9&program=${program}&year=2026&form=${form}&locale=ko`);
         await mark(page, correct, 25, blank);
         assert.equal(await page.locator("#paper-score-current").textContent(), `${low} / 150`);
         assert.equal(await page.locator("#paper-score-cutoff").textContent(), `${cutoff} / 150`);
@@ -163,7 +163,7 @@ test("2026 AMC 10 and 12 keep each published report separate from the attainable
       assert.match(await page.locator("#amc-aime-cutoff-note-copy").textContent(), country);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
-    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc12&year=2025&form=B&locale=zh-Hans");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc12&year=2025&form=B&locale=zh-Hans");
     await mark(page, 15, 25);
     assert.equal(await page.locator("#amc-aime-cutoff-reference").isVisible(), true);
     assert.equal(await page.locator("#amc-aime-attainable-bands").isVisible(), false);
@@ -174,7 +174,7 @@ test("2026 AMC 10 and 12 keep each published report separate from the attainable
 
 test("same-paper score, distribution band and AIME cutoff appear together above detailed results", async function () {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2025&form=A");
   await mark(page, 20, 25);
   assert.equal(await page.locator("#paper-score-current").textContent(), "120 / 150");
   assert.match(await page.locator("#paper-score-band").textContent(), /상위 5% 기준점 이상/);
@@ -193,7 +193,7 @@ test("same-paper score, distribution band and AIME cutoff appear together above 
 
 test("partial answers and an unsupported year never inherit a previous distribution", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc10&year=2025&form=A");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc10&year=2025&form=A");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
   await page.locator(".review-form-actions button[type=submit]").click();
   assert.equal(await page.locator(".paper-score-row").count(), 0);
@@ -209,7 +209,7 @@ test("partial answers and an unsupported year never inherit a previous distribut
 
 test("AIME uses its own original-paper score scale and published cohort", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2025&form=I");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=8&program=aime&year=2025&form=I");
   await mark(page, 10, 15);
   assert.equal(await page.locator("#paper-score-current").textContent(), "10 / 15");
   assert.equal(await page.locator(".paper-score-row.is-current").getAttribute("data-band"), "top10");
@@ -224,7 +224,7 @@ test("AIME uses its own original-paper score scale and published cohort", async 
 test("AIME points directly to each paper's available cohort evidence without grade comparisons", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=9&program=aime&year=2020&form=II&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=aime&year=2020&form=II&locale=ko");
     await mark(page, 8, 15);
     const overview = page.locator("#paper-score-overview");
     const band = overview.locator("#paper-score-band");
@@ -269,7 +269,7 @@ test("the diagnostic overview switches language and fits phone, tablet and deskt
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", function (error) { errors.push(error.message); });
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2025&form=A");
   await mark(page, 20, 25);
   for (const locale of ["en", "zh-Hans", "ko"]) {
     await page.locator("[data-boarding-content-locale]").selectOption(locale);
@@ -288,7 +288,7 @@ test("the diagnostic overview switches language and fits phone, tablet and deskt
 
 test("same-grade comparison keeps the matched chart population and source detail route", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc10&year=2020&form=A");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc10&year=2020&form=A");
   await mark(page, 20, 25);
   const row = page.locator('.paper-score-grade-row:has(a[href="#amc-grade-percentile-reference"])');
   assert.equal(await row.count(), 1);
@@ -308,7 +308,7 @@ test("same-grade comparison keeps the matched chart population and source detail
   }
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), true);
-  await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2020&form=A&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=12&program=amc12&year=2020&form=A&locale=ko");
   await mark(page, 15, 25);
   assert.match(await row.locator("p").textContent(), /낮은 점수 9,091명 · 동점 98명 · 높은 점수 886명/);
   await page.locator("#archive-year").selectOption("2021", { force: true });
@@ -333,7 +333,7 @@ test("same-grade comparison keeps the matched chart population and source detail
 test("same-grade feedback keeps the seasonal paper and distinguishes an exact cutoff", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2021&form=C&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=12&program=amc12&year=2021&form=C&locale=ko");
     const statuses = page.locator('[data-field="status"]');
     for (let index = 0; index < 25; index++) {
       await statuses.nth(index).selectOption(index < 12 ? "correct" : index < 14 ? "blank" : "wrong");
@@ -367,7 +367,7 @@ test("same-grade feedback keeps the seasonal paper and distinguishes an exact cu
 
 test("historical AMC8 keeps its complete score-frequency reference when percentile cutoffs are absent", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2005");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc8&year=2005");
   await mark(page, 20, 25);
   assert.equal(await page.locator("#amc8-overall-cohort-reference").isVisible(), true);
   assert.equal(await page.locator("#paper-score-band").textContent(), await page.locator("#amc8-overall-cohort-result").textContent());
@@ -380,7 +380,7 @@ test("historical AMC8 keeps its complete score-frequency reference when percenti
 
 test("grading in English keeps copied comparison headings translatable back into Korean", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2022&locale=en");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc8&year=2022&locale=en");
   await mark(page, 20, 25);
   await page.locator("[data-boarding-content-locale]").selectOption("ko");
   await page.evaluate(function () { GFIELDContentI18n.refresh(); });
@@ -393,13 +393,13 @@ test("grading in English keeps copied comparison headings translatable back into
 
 test("all score intervals expose exact lower/upper boundaries including ties and the maximum", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2025&form=A");
   await mark(page,20,25);
   assert.equal(await page.locator("#paper-score-bounds").textContent(),"112.5점 이상 · 123점 이하");
   await page.locator(".paper-score-intervals summary").click();
   assert.equal(await page.locator(".paper-score-intervals tbody tr").count(),8);
   assert.deepEqual(await page.locator('.paper-score-intervals tr.is-current td').allTextContents(),["112.5점","123점 이하"]);
-  await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2025&form=II");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=8&program=aime&year=2025&form=II");
   await mark(page,12,15);
   await page.locator(".paper-score-intervals summary").click();
   assert.equal(await page.locator("#paper-score-bounds").textContent(),"12점");
@@ -421,7 +421,7 @@ test("three actual saved original-paper results produce a range and persist with
   await page.clock.install({time:new Date("2026-11-15T03:00:00Z")});
   const errors=[];page.on("pageerror", error=>errors.push(error.message));
   for (const [year,correct,date] of [[2023,15,"2026-11-01"],[2024,20,"2026-11-02"],[2025,18,"2026-11-03"]]) {
-    await page.goto(base + `/competition-paper-review.html?grade=9&program=amc10&year=${year}&form=A`);
+    await page.goto(base + `/competition-paper-review.html?view=details&grade=9&program=amc10&year=${year}&form=A`);
     await openReviewOptions(page);await page.locator("#review-exam-date").fill(date);
     await mark(page,correct,25);
     await page.locator("#save-diagnostic").click();
@@ -476,7 +476,7 @@ test("AMC forecast uses the sitting date and skips the awarded-point paper while
     await page.clock.install({ time: new Date("2026-12-13T04:00:00Z") });
     const examDate = page.locator("#review-exam-date");
     const forecast = page.locator("#paper-score-forecast-value");
-    const open = (year, form) => page.goto(base + `/competition-paper-review.html?grade=10&program=amc12&year=${year}&form=${form}&locale=ko`);
+    const open = (year, form) => page.goto(base + `/competition-paper-review.html?view=details&grade=10&program=amc12&year=${year}&form=${form}&locale=ko`);
     for (const [year, form, date, correct, itemCount] of [
       [2024, "A", "2026-12-01", 12, 25], [2024, "B", "2026-12-03", 15, 25],
       [2025, "B", "2026-12-07", 19, 25], [2025, "A", "2026-12-04", 0, 24]
@@ -516,7 +516,7 @@ test("AMC forecast uses the sitting date and skips the awarded-point paper while
 test("recovered fall reports show score intervals and retain their source notes in all languages", async function () {
   const page=await browser.newPage();
   for(const [program,form,grade,lower,upper] of [["amc10","C",9,75,99],["amc12","D",10,69,102]]){
-    await page.goto(base+`/competition-paper-review.html?grade=${grade}&program=${program}&year=2021&form=${form}&locale=ko`);
+    await page.goto(base+`/competition-paper-review.html?view=details&grade=${grade}&program=${program}&year=2021&form=${form}&locale=ko`);
     await mark(page,15,25);
     assert.equal(await page.locator("#paper-score-bounds").textContent(),`${lower}점 이상 · ${upper}점 이하`);
     assert.match(await page.locator("#amc-cohort-stats").textContent(),/표준편차/);
@@ -532,7 +532,7 @@ test("recovered fall reports show score intervals and retain their source notes 
 
 test("an early paper without verified scoring does not ask for records to create an impossible forecast",async function(){
  const page=await browser.newPage();
- await page.goto(base+"/competition-paper-review.html?grade=10&program=amc12&year=1950");
+ await page.goto(base+"/competition-paper-review.html?view=details&grade=10&program=amc12&year=1950");
  await mark(page,30,50);
  assert.match(await page.locator("#paper-score-current").textContent(),/정답 30 \/ 50/);
  assert.equal(await page.locator("#paper-score-forecast").count(),0);
@@ -544,7 +544,7 @@ test("each saved paper retains its profile and as-of forecast while cumulative w
  const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
  await page.clock.install({time:new Date("2026-11-16T03:00:00Z")});const errors=[];page.on("pageerror",error=>errors.push(error.message));
  for(const [year,date] of [[2023,"2026-11-01"],[2024,"2026-11-02"],[2025,"2026-11-03"]]){
-  await page.goto(base+`/competition-paper-review.html?grade=9&program=amc10&year=${year}&form=A&locale=ko`);
+  await page.goto(base+`/competition-paper-review.html?view=details&grade=9&program=amc10&year=${year}&form=A&locale=ko`);
   await openReviewOptions(page);await page.locator("#review-exam-date").fill(date);
   for(let q=1;q<=25;q++){
    await page.locator(`[data-question="${q}"][data-field="status"]`).selectOption("wrong");
@@ -569,7 +569,7 @@ test("each saved paper retains its profile and as-of forecast while cumulative w
  const timeline=group.locator('.paper-profile-timeline li');assert.equal(await timeline.count(),3);
  assert.match(await timeline.nth(0).textContent(),/3회가 필요/);assert.match(await timeline.nth(2).textContent(),/30–30/);
  // Add a later result: earlier expected ranges must not change with later knowledge.
- await page.goto(base+'/competition-paper-review.html?grade=9&program=amc10&year=2026&form=A&locale=ko');
+ await page.goto(base+'/competition-paper-review.html?view=details&grade=9&program=amc10&year=2026&form=A&locale=ko');
  await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-13');await mark(page,25,25);await page.locator('#save-diagnostic').click();
  await group.locator('.paper-profile-timeline summary').click();
  assert.match(await group.locator('.paper-profile-timeline li').nth(2).textContent(),/30–30/);
@@ -596,7 +596,7 @@ test("each saved paper retains its profile and as-of forecast while cumulative w
 
 test("blanks count in per-paper and saved strength profiles rather than turning three correct answers into a false strength",async function(){
  const page=await browser.newPage();
- await page.goto(base+'/competition-paper-review.html?grade=9&program=amc10&year=2025&form=A&locale=ko');
+ await page.goto(base+'/competition-paper-review.html?view=details&grade=9&program=amc10&year=2025&form=A&locale=ko');
  await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-15');
  for(let q=1;q<=10;q++){
   await page.locator(`[data-question="${q}"][data-field="status"]`).selectOption(q<=3?'wrong':'blank');
@@ -616,7 +616,7 @@ test("canonical original years remain visible after memo edits, partial saves an
  const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
  await page.clock.install({time:new Date('2026-11-17T03:00:00Z')});
  for(const year of [2025,2024]){
-  await page.goto(base+`/competition-paper-review.html?grade=9&program=amc10&year=${year}&form=A&locale=ko`);
+  await page.goto(base+`/competition-paper-review.html?view=details&grade=9&program=amc10&year=${year}&form=A&locale=ko`);
   await openReviewOptions(page);await page.locator('#review-paper-label').fill('가을 복습');await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-16');
   await page.locator('[data-question="1"][data-field="status"]').selectOption('correct');await page.locator('.review-form-actions button[type=submit]').click();
   assert.match(await page.locator('.paper-score-paper').textContent(),new RegExp(`${year} AMC 10 A`));
@@ -631,7 +631,7 @@ test("canonical original years remain visible after memo edits, partial saves an
  assert.deepEqual((await page.locator('.saved-diagnostic-entry-heading h3').allTextContents()).sort(),['2024 AMC 10 A · Grade 9','2025 AMC 10 A · Grade 9']);
  assert.equal(await page.locator('.saved-diagnostic-entry-heading time').first().getAttribute('datetime'),'2026-11-16');
  // The actual 2021 fall form is independent of a misleading note and a 2026 practice date.
- await page.goto(base+'/competition-paper-review.html?grade=9&program=amc10&year=2021&form=C&locale=ko');
+ await page.goto(base+'/competition-paper-review.html?view=details&grade=9&program=amc10&year=2021&form=C&locale=ko');
  await openReviewOptions(page);await page.locator('#review-paper-label').fill('2025 AMC 10 B');await openReviewOptions(page);await page.locator('#review-exam-date').fill('2026-11-16');
  await mark(page,25,25);await page.locator('#save-diagnostic').click();
  const card=page.locator('.saved-diagnostic-entry').filter({has:page.locator('.saved-diagnostic-entry-heading h3', {hasText:'2021 AMC 10 A'})});
@@ -657,7 +657,7 @@ async function openReviewOptions(page) {
 
 test("AIME II shows the selected paper's distribution counts and keeps ties separate in three languages", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2026&form=II");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=8&program=aime&year=2026&form=II");
   await mark(page, 10, 15);
   const details = page.locator("#aime-score-counts");
   assert.equal(await details.isVisible(), true);
@@ -692,7 +692,7 @@ test("AIME II shows the selected paper's distribution counts and keeps ties sepa
 
 test("historical AMC score tables keep full and partial cohorts separate from award thresholds", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=A&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2020&form=A&locale=ko");
   await mark(page, 15, 25);
   const panel = page.locator("#amc-historical-score-counts");
   const position = panel.locator("#amc-historical-counts-position");
@@ -718,7 +718,7 @@ test("historical AMC score tables keep full and partial cohorts separate from aw
   assert.match(await page.locator("#amc-cohort-stats").textContent(), /26,553/);
   await mark(page, 15, 25);
   assert.match(await position.textContent(), /확인할 수 없어요/);
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2021&form=C&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2021&form=C&locale=ko");
   await mark(page, 15, 25);
   await panel.locator("summary").click();
   assert.match(await panel.textContent(), /52.5점부터/);
@@ -737,7 +737,7 @@ test("historical AMC score tables keep full and partial cohorts separate from aw
 
 test("the recovered 2009 MAA item row appears for the selected national report cohort", async function () {
   const page = await browser.newPage();
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2009&population=maa-national&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc8&year=2009&population=maa-national&locale=ko");
   await page.locator('[data-question="3"][data-field="status"]').selectOption("wrong");
   await page.locator(".paper-mark-row").nth(2).locator('[data-omr-choice="A"]').click();
   await page.locator(".review-form-actions button[type=submit]").click();
@@ -757,7 +757,7 @@ test("older AIME counts identify the archived sample and do not show official ba
     [2021, "II", "1,551", "artofproblemsolving.com", 16]
   ];
   for (const [year, form, total, host, rows] of samples) {
-    await page.goto(base + `/competition-paper-review.html?grade=8&program=aime&year=${year}&form=${form}&locale=ko`);
+    await page.goto(base + `/competition-paper-review.html?view=details&grade=8&program=aime&year=${year}&form=${form}&locale=ko`);
     await mark(page, 10, 15);
     const details = page.locator("#aime-score-counts");
     await details.locator("summary").click();
@@ -770,7 +770,7 @@ test("older AIME counts identify the archived sample and do not show official ba
     await page.locator("[data-boarding-content-locale]").selectOption("en");
     assert.match(await details.locator("a").textContent(), /Published source/);
   }
-  await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2022&form=II&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=8&program=aime&year=2022&form=II&locale=ko");
   await mark(page, 10, 15);
   assert.equal(await page.locator("#aime-score-counts").isVisible(), false);
   await page.close();
@@ -778,7 +778,7 @@ test("older AIME counts identify the archived sample and do not show official ba
 
 test("2019 score-count ranges follow the selected form and source in each interface language", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=B&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2019&form=B&locale=ko");
   await mark(page, 15, 25);
   const panel = page.locator("#amc-historical-score-counts");
   const position = panel.locator("#amc-historical-counts-position");
@@ -800,7 +800,7 @@ test("2019 score-count ranges follow the selected form and source in each interf
     await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-historical-counts-position").textContent), expected.source);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   }
-  await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2019&form=B&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=12&program=amc12&year=2019&form=B&locale=ko");
   await mark(page, 25, 25);
   await panel.locator("summary").click();
   assert.match(await position.textContent(), /19,106명 · 동점 10명 · 높은 점수 0명/);
@@ -810,7 +810,7 @@ test("2019 score-count ranges follow the selected form and source in each interf
   assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 34,476명/);
   assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), "84–153");
   assert.equal(await panel.locator("a").getAttribute("href"), "https://www.testdaily.cn/12172/");
-  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=A&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2019&form=A&locale=ko");
   await mark(page, 15, 25);
   assert.equal(await panel.isVisible(), false);
   assert.equal(await countsLink.count(), 0);
@@ -838,7 +838,7 @@ test("2019 score-count ranges follow the selected form and source in each interf
 test("exact AMC score counts show all three positions in the same cohort", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=A&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=amc10&year=2020&form=A&locale=ko");
     await mark(page, 15, 25);
     const countsLink = page.locator('#paper-score-overview a[href="#amc-historical-score-counts"]');
     await countsLink.click();
@@ -869,7 +869,7 @@ test("EduView chart ranges show scores with identified bars and keep official cu
     { path: "amc10&year=2022&form=B", correct: 15, cohort: /22,885명.*확인할 수 있는 막대/, score: "90", range: "242–248", rows: 63 }
   ];
   for (const sample of expected) {
-    await page.goto(base + "/competition-paper-review.html?grade=9&program=" + sample.path + "&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=9&program=" + sample.path + "&locale=ko");
     await mark(page, sample.correct, 25);
     await panel.locator("summary").click();
     assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), sample.cohort);
@@ -890,7 +890,7 @@ test("EduView chart ranges show scores with identified bars and keep official cu
 
 test("2020 AMC 8 shows upper score counts overall and for the selected grade", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2020&locale=ko");
+  await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc8&year=2020&locale=ko");
   const chart = page.locator("#amc-historical-score-counts");
   const grade = page.locator("#amc8-global-grade-score-reference");
   await mark(page, 20, 25);
@@ -929,7 +929,7 @@ test("verified concepts connect distinct original papers to the same workbook an
     const row = page.locator('#paper-learning-accumulated .paper-recurring-concepts [data-concept="' + tag + '"]');
     const current = page.locator('#current-paper-learning-profile [data-concept="' + tag + '"]');
     for (const entry of entries) {
-      await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=" + entry.year + "&locale=ko");
+      await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=amc8&year=" + entry.year + "&locale=ko");
       await openReviewOptions(page);
       await page.locator("#review-exam-date").fill(entry.date);
       const answers = await page.evaluate(({year, missed}) =>
@@ -995,7 +995,7 @@ test("Kangaroo restores the correct edition and the 117-point result after reloa
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=7&program=kangaroo&year=2019&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=kangaroo&year=2019&locale=ko");
     const originalUrl = await page.evaluate(function () {
       const paper = GFIELDKangarooPaperLibrary.paperFor(7, 2019);
       const seeded = GFIELDLocalLearningRecord.storage.saveCompetitionDiagnostic({
@@ -1054,9 +1054,9 @@ test("Kangaroo restores the correct edition and the 117-point result after reloa
     assert.equal(await page.locator("#saved-diagnostic-list [data-paper-memo]").count(), 0);
 
     for (const [locale, us, cyprus, score] of [
-      ["ko", "미국판", "키프로스판", "지필드 진단 점수"],
-      ["en", "US edition", "Cyprus edition", "GFIELD review score"],
-      ["zh-Hans", "美国版", "塞浦路斯版", "GFIELD诊断分数"]
+      ["ko", "미국판", "원본", "지필드 진단 점수"],
+      ["en", "US edition", "Original", "GFIELD review score"],
+      ["zh-Hans", "美国版", "原卷", "GFIELD诊断分数"]
     ]) {
       await page.locator("[data-boarding-content-locale]").selectOption(locale);
       await page.evaluate(() => GFIELDContentI18n.refresh());
@@ -1076,7 +1076,7 @@ test("Kangaroo keeps the 2026 U.S. award-list counts on saved U.S. papers only",
   const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
   const widths = [320, 740, 1280];
   try {
-    await page.goto(base + "/competition-paper-review.html?grade=7&program=kangaroo&year=2026&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=7&program=kangaroo&year=2026&locale=ko");
     await page.locator("#kangaroo-grading-options").evaluate(options => { options.open = true; });
     await page.locator("#kangaroo-mode").click();
     await page.locator('[data-field="status"]').evaluateAll(controls => {
@@ -1122,7 +1122,7 @@ test("Kangaroo keeps the 2026 U.S. award-list counts on saved U.S. papers only",
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
 
-    await page.goto(base + "/competition-paper-review.html?grade=3&program=kangaroo&year=2026&locale=ko");
+    await page.goto(base + "/competition-paper-review.html?view=details&grade=3&program=kangaroo&year=2026&locale=ko");
     await page.locator("#kangaroo-grading-options").evaluate(options => { options.open = true; });
     await page.locator("#kangaroo-mode").click();
     await mark(page, 24, 24);

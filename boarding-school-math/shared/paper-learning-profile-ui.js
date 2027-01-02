@@ -434,7 +434,7 @@
     return host;
   }
   function editionLabel(edition) {
-    return edition === "cyprus" ? "키프로스판" : edition === "mawhiba" ? "사우디판" : "미국판";
+    return edition === "cyprus" ? "원본" : edition === "mawhiba" ? "사우디판" : "미국판";
   }
   function paperLink(record, identity) {
     if (record.programId === "kangaroo") {

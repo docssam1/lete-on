@@ -153,13 +153,13 @@
   }
   const kangarooCopy = {
     ko: { instructions: "시험지를 풀고 답을 입력한 뒤 채점하세요.", grade: "학생 학년", year: "연도", date: "풀이 날짜", options: "채점 옵션", tabDraft: "자동 채점 답안은 이 탭에만 임시 저장돼요.",
-      paper: "시험지 열기 ↗", printEdition: "키프로스판 PDF 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
+      paper: "시험지 열기 ↗", printEdition: "시험지 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", adjustedScore: "지필드 진단 점수", voided: "무효 문항", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
       wrongYear: "다른 연도의 정답표예요. 선택한 연도의 PDF를 불러와 주세요.",
       mawhiba: { name: "사우디판", key: "사우디 공식 정답표 PDF ↗", wrongEdition: "위의 사우디 공식 정답표를 불러오세요." },
-      cyprus: { name: "키프로스판", key: "키프로스 공식 정답표 PDF ↗", wrongEdition: "위의 키프로스 공식 정답표를 불러오세요." },
+      cyprus: { name: "원본", key: "공식 정답표 PDF ↗", wrongEdition: "위의 공식 정답표를 불러오세요." },
       invalid: "이 PDF를 확인할 수 없어요. 위의 공식 정답표를 다시 내려받아 주세요.",
       manual: "채점 결과 직접 표시", auto: "답안으로 채점", gradeAction: "채점하기", results: "결과 보기",
       graded: ({correctCount, wrongCount, blankCount}) => `공식 정답표로 채점했어요. 정답 ${correctCount} · 오답 ${wrongCount} · 미응답 ${blankCount}.`,
@@ -167,13 +167,13 @@
       answers: items => `${items}문항 · A–E에서 답을 고르세요. 빈칸은 미응답으로 채점해요.`,
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
     en: { instructions: "Complete the paper, enter your answers, then score them.", grade: "Student grade", year: "Year", date: "Practice date", options: "Scoring options", tabDraft: "Automatic-scoring answers stay temporarily in this tab only.",
-      paper: "Open paper ↗", printEdition: "Print Cyprus edition ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
+      paper: "Open paper ↗", printEdition: "Print paper ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", adjustedScore: "GFIELD review score", voided: "Voided question", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
       wrongYear: "This answer key is for a different year. Open the PDF for the year you selected.",
       mawhiba: { name: "Mawhiba edition", key: "Mawhiba official answer key PDF ↗", wrongEdition: "Open the Mawhiba answer key above." },
-      cyprus: { name: "Cyprus edition", key: "Cyprus official answer key PDF ↗", wrongEdition: "Open the Cyprus answer key above." },
+      cyprus: { name: "Original paper", key: "Official answer key PDF ↗", wrongEdition: "Open the official answer key above." },
       invalid: "This PDF could not be verified. Download the official answer key above and try again.",
       manual: "Mark answers yourself", auto: "Score from answers", gradeAction: "Score answers", results: "See results",
       graded: ({correctCount, wrongCount, blankCount}) => `Scored with the official key. Correct ${correctCount} · incorrect ${wrongCount} · blank ${blankCount}.`,
@@ -181,13 +181,13 @@
       answers: items => `${items} questions · Choose A–E. Blank responses receive no points.`,
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
     "zh-Hans": { instructions: "完成试卷后，输入答案并评分。", grade: "学生年级", year: "年份", date: "练习日期", options: "评分选项", tabDraft: "自动评分答案仅暂存在此标签页。",
-      paper: "打开试卷 ↗", printEdition: "打印塞浦路斯版 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
+      paper: "打开试卷 ↗", printEdition: "打印试卷 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", adjustedScore: "GFIELD诊断分数", voided: "不计分题目", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
       wrongYear: "此答案表属于其他年份。请打开所选年份的 PDF。",
       mawhiba: { name: "沙特版", key: "沙特版官方答案表 PDF ↗", wrongEdition: "请载入上方的沙特版官方答案表。" },
-      cyprus: { name: "塞浦路斯版", key: "塞浦路斯版官方答案表 PDF ↗", wrongEdition: "请载入上方的塞浦路斯版官方答案表。" },
+      cyprus: { name: "原卷", key: "官方答案表 PDF ↗", wrongEdition: "请载入上方的官方答案表。" },
       invalid: "无法核实此 PDF。请从上方下载官方答案表后重试。",
       manual: "手动标记结果", auto: "按答案评分", gradeAction: "评分", results: "查看结果",
       graded: ({correctCount, wrongCount, blankCount}) => `已按官方答案表评分。答对 ${correctCount} · 答错 ${wrongCount} · 未作答 ${blankCount}。`,
@@ -271,7 +271,7 @@
     return kangarooAnswerKey?.answersForPaper?.(paper, band) || null;
   }
   function kangarooPaperTitle(paper) {
-    return paper.officialKey ? `${paper.title} · ${kangarooLabels()[paper.printPublisher].name}` : paper.title;
+    return paper.title;
   }
   function renderKangarooKeyControls() {
     const labels = kangarooLabels();
@@ -2866,7 +2866,9 @@
     updateUrl();
     renderMarks();
   });
-  $("review-program").addEventListener("change", function (event) { programId = event.target.value; $("review-paper-label").value = ""; $("review-paper-label").dataset.archiveDefault = ""; renderSettings(); renderMarks(); });
+  $("review-program").addEventListener("change", function (event) { programId = event.target.value; $("review-paper-label").value = ""; $("review-paper-label").dataset.archiveDefault = ""; renderSettings(); renderMarks();
+    if (selectedFormat() && params.get("view") !== "details" && window.GFIELDExamDesk) location.reload();
+  });
   $("review-paper-label").addEventListener("input", function () { resetReport("내용이 바뀌었어요"); });
   $("clear-marks").addEventListener("click", function () {
     if (selectedFormat()?.id === "kangaroo") {
@@ -2999,6 +3001,51 @@
     const nextRemoveButtons = Array.from($("saved-diagnostic-list").querySelectorAll(".saved-diagnostic-remove"));
     if (nextRemoveButtons.length) nextRemoveButtons[Math.min(removedIndex, nextRemoveButtons.length - 1)].focus();
     else $("review-program-buttons").focus();
+  });
+  // The round desk and detailed report share the same answer fields and grader.
+  window.GFIELDReviewDesk = Object.freeze({
+    selection() {
+      const format = selectedFormat();
+      if (!format) return null;
+      const paper = format.id === "kangaroo" ? selectedKangarooPaper() : null;
+      return {program: format.id, grade, year: paper?.year || Number($("archive-year").value),
+        form: paper?.form || $("archive-form").value || "", spec: selectedPaperFormat(format),
+        paper, answers: paper ? selectedKangarooAnswers() : null};
+    },
+    draft: () => readMarks().map(row=>row.answer),
+    clear() {
+      $("clear-marks").click();
+    },
+    submit({states, responses, manual}) {
+      const format = selectedFormat(), spec = selectedPaperFormat(format);
+      const rows = Array.from($("paper-mark-list").children);
+      if (!spec || rows.length !== states.length || rows.length !== spec.itemCount) return null;
+      lastAutoGradeSummary = lastAutoGradeScope = null;
+      rows.forEach((row,i) => {
+        if (states[i] === "void") return;
+        const answer = row.querySelector('[data-field="answer"]');
+        if (answer && !manual) answer.value = responses[i];
+        const field = row.querySelector('[data-field="status"]');
+        field.value = states[i]; row.dataset.state = states[i];
+        row.dataset.statusOrigin = manual ? "manual" : "automatic";
+        syncReasonField(row, states[i]);
+        if(row.dataset.suggestedDomain && row.dataset.domainOrigin === "unclassified"){
+          row.querySelector('[data-field="domain"]').value=row.dataset.suggestedDomain;
+          row.dataset.domainOrigin="source-mapped";
+        }
+      });
+      if (!manual) {
+        const auto = applyPublicAnswerKey(format);
+        if (!auto || readMarks().some((row,i)=>states[i]!=="void" && row.status!==states[i])) return null;
+        rememberAutoGrade(auto,format);
+      } else updateProgress();
+      const entries = readMarks().map(row => manual ? {...row, answer:""} : row);
+      const result = analyzer.analyze(entries, rows.length, format.id, spec);
+      if (!result.valid || !result.complete) return null;
+      renderResult(result, lastAutoGradeSummary);
+      if (localRecords && !$("save-diagnostic").disabled) $("save-diagnostic").click();
+      return {score:result.scoreEstimate, saved:Boolean(localRecords && $("save-diagnostic").disabled)};
+    }
   });
   $("review-exam-date").value = localToday();
   renderSettings();

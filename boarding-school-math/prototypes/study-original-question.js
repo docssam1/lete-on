@@ -17,10 +17,17 @@
     }).catch(e=>{libPromise=null;throw e;});
     return libPromise;
   }
-  function source(p,n){
+  function source(p,n,archive){
     if(!p||!Number.isInteger(n)||typeof p.program!=='string'||!['amc8','amc10','amc12','aime'].includes(p.program))return null;
-    const row=root.GFIELDAMCStudyPapers?.paperFor(p.program,p.year,p.form||'');
-    if(!row||!row.available||n<1||n>(row.program==='aime'?15:25))return null;
+    let row=root.GFIELDAMCStudyPapers?.paperFor(p.program,p.year,p.form||'');
+    const lib=root.GFIELDAMCOriginalPaperLibrary;
+    if(archive&&!row?.available&&lib?.formsFor(p.program,p.year).includes(p.form||'')){
+      const pdfUrl=lib.printRoute(p.program,p.year,p.form);
+      const itemCount=lib.formatFor(p.program,p.year,p.form)?.itemCount;
+      const sourceUrl=lib.archiveRoute(p.program,p.year,p.form);
+      if(pdfUrl&&itemCount)row={...p,pdfUrl,sourceUrl,itemCount,available:true}
+    }
+    if(!row||!row.available||n<1||n>(row.itemCount||(row.program==='aime'?15:25)))return null;
     const id=row.year+row.form, base='https://live.poshenloh.com/', route=base+'past-contests/'+row.program+'/'+id;
     if(row.sourceUrl!==route||row.pdfUrl!==base+'images/past-contests/pdf/'+row.program+'-'+id+'-exam.pdf')return null;
     return {row, link:route+'/problem/'+n};
@@ -44,7 +51,7 @@
         });
         pages.push({width:v.width,height:v.height,items});
       }
-      const count=row.program==='aime'?15:25;
+      const count=row.itemCount||(row.program==='aime'?15:25);
       return {pdf,pages,regions:layout.questionMap(pages,count),sourceUrl:row.sourceUrl};
     }catch(e){await task.destroy().catch(()=>{});throw e;}finally{clearTimeout(timeout);}
   }
@@ -114,14 +121,14 @@
       return result;
     }finally{tmp.width=tmp.height=0;}
   }
-  async function mount(host,paper,n,lang='ko'){
+  async function mount(host,paper,n,lang='ko',archive=false){
     if(!host||host.nodeType!==1)return false;
     const no=(typeof n==='number'||typeof n==='string'&&/^[1-9]\d?$/.test(n))?Number(n):NaN;
     const token={};
     runs.set(host,token);host.replaceChildren();
     const prepared=root.GFIELDPaperEditions?.questionArticleFor?.(paper,no,lang);
     if(prepared){host.append(prepared);return true;}
-    const m=source(paper,no),copy=words[lang]||words.ko;
+    const m=source(paper,no,archive),copy=words[lang]||words.ko;
     if(!m)return false;
     const box=document.createElement('div'), status=document.createElement('p'), link=document.createElement('a');
     const chineseLink=lang==='zh-Hans'

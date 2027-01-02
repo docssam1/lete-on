@@ -1,13 +1,13 @@
-import "./competition/kangaroo-paper-library.js?v=20261213-10";
+import "./competition/kangaroo-paper-library.js?v=270102-desk2";
 
 const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
 });
 const BOARD_MODULES = Object.freeze({
   "2019:3-4": boardModule("GFIELDKangaroo2019Grade34", () => import("./competition/kangaroo-2019-g34-board.js?v=2")),
-  "2019:5-6": boardModule("GFIELDKangaroo2019Grade56", () => import("./competition/kangaroo-2019-g56-board.js?v=2")),
-  "2019:7-8": boardModule("GFIELDKangaroo2019Grade78", () => import("./competition/kangaroo-2019-g78-board.js?v=4")),
-  "2019:9-10": boardModule("GFIELDKangaroo2019Grade910", () => import("./competition/kangaroo-2019-g910-board.js?v=3")),
+  "2019:5-6": boardModule("GFIELDKangaroo2019Grade56", () => import("./competition/kangaroo-2019-g56-board.js?v=270102-desk2")),
+  "2019:7-8": boardModule("GFIELDKangaroo2019Grade78", () => import("./competition/kangaroo-2019-g78-board.js?v=270102-desk2")),
+  "2019:9-10": boardModule("GFIELDKangaroo2019Grade910", () => import("./competition/kangaroo-2019-g910-board.js?v=270102-desk2")),
   "2019:11-12": boardModule("GFIELDKangaroo2019Grade1112", () => import("./competition/kangaroo-2019-g1112-board.js?v=3")),
   "2020:3-4": boardModule("GFIELDKangaroo2020Grade34", () => import("./competition/kangaroo-2020-g34-board.js?v=1")),
   "2020:5-6": boardModule("GFIELDKangaroo2020Grade56", () => import("./competition/kangaroo-2020-g56-board.js?v=1")),
@@ -37,7 +37,7 @@ const BOARD_MODULES = Object.freeze({
   "2026:3-4": boardModule("GFIELDKangaroo2026Grade34", () => import("./competition/kangaroo-2026-g34-board.js?v=3")),
   "2026:5-6": boardModule("GFIELDKangaroo2026Grade56", () => import("./competition/kangaroo-2026-g56-board.js?v=1")),
   "2026:7-8": boardModule("GFIELDKangaroo2026Grade78", () => import("./competition/kangaroo-2026-g78-board.js?v=3")),
-  "2026:9-10": boardModule("GFIELDKangaroo2026Grade910", () => import("./competition/kangaroo-2026-g910-board.js?v=3")),
+  "2026:9-10": boardModule("GFIELDKangaroo2026Grade910", () => import("./competition/kangaroo-2026-g910-board.js?v=270102-desk2")),
   "2026:11-12": boardModule("GFIELDKangaroo2026Grade1112", () => import("./competition/kangaroo-2026-g1112-board.js?v=3"))
 });
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
@@ -148,7 +148,7 @@ const KANGAROO_SOLUTION_CHOICES_DIFFER = {
 };
 const KANGAROO_SOLUTION_EDITION_NOTES = Object.freeze({
   fourCakeCuts: { ko: "네 번 자르는 조건을 밝혀요", en: "specifies four cuts", "zh-Hans": "明确切四次" },
-  printedDenominator: { ko: "키프로스판 C의 분모에 오자가 있어요", en: "Cyprus option C has a misprinted denominator", "zh-Hans": "塞浦路斯版C选项的分母有误" },
+  printedDenominator: { ko: "선택지 C의 분모에 오자가 있어요", en: "Option C has a misprinted denominator", "zh-Hans": "C选项的分母有误" },
   mawhiba2021Choices: { ko: "2021년판은 선택지가 일부 달라요", en: "2021 edition has some different choices", "zh-Hans": "2021年版的部分选项不同" },
   allPlums: { ko: "자두 19개를 모두 먹은 경우예요", en: "assumes all 19 plums were eaten", "zh-Hans": "假设19个李子全部吃完" },
   includes2026: { ko: "2026년을 포함해 세어요", en: "counts 2026 as well", "zh-Hans": "把2026年也计入" },
@@ -166,28 +166,7 @@ function gradeForForm(value, selectedForm) {
   const requested = Number(value);
   return Number.isInteger(requested) && requested >= lower && requested <= upper ? requested : lower;
 }
-const papers2025 = {
-  "3-4": { grade: 3, hash: "62f678dbc9b63386d1efee468bcc925d0896d764b10d2795985c70530885a9c8", async lessons() {
-    await import("./competition/kangaroo-2025-g34-board.js?v=1");
-    return window.GFIELDKangaroo2025Grade34Board;
-  } },
-  "5-6": { grade: 5, hash: "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7", async lessons() {
-    await import("./competition/kangaroo-2025-g56-board.js?v=1");
-    return window.GFIELDKangaroo2025Grade56Board;
-  } },
-  "7-8": { grade: 7, hash: "18dcf8795cbc19c064b1d94a53266c6e02894306bad695e0b5a7621676963121", async lessons() {
-    await import("./competition/kangaroo-2025-g78-board.js?v=1");
-    return window.GFIELDKangaroo2025Grade78Board;
-  } },
-  "9-10": { grade: 9, hash: "6471a57c14c57bf9855b9470f76be35f57efcec179dfa0e877290d0960555201", async lessons() {
-    await import("./competition/kangaroo-2025-g910-board.js?v=1");
-    return window.GFIELDKangaroo2025Grade910Board;
-  } },
-  "11-12": { grade: 11, hash: "c2faa3b7f6312bb8c941272f18b343bd5df053767e65703b5ddc621fbbbcdeba", async lessons() {
-    await import("./competition/kangaroo-2025-g1112-board.js?v=2");
-    return window.GFIELDKangaroo2025Grade1112Board;
-  } }
-};
+import { papers2025 } from "./competition/kangaroo-paper-source.js";
 function registeredPaper({ grade, hash, bytes, items }) {
   return {
     grade,
@@ -221,7 +200,7 @@ const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八"
 function editionForPublisher(publisher) {
   return publisher === "mawhiba"
     ? { ko: "사우디판", en: "Mawhiba edition", "zh-Hans": "沙特版" }
-    : publisher === "cyprus" ? { ko: "키프로스판", en: "Cyprus edition", "zh-Hans": "塞浦路斯版" } : null;
+    : publisher === "cyprus" ? { ko: "원본", en: "Original", "zh-Hans": "原卷" } : null;
 }
 edition = editionForPublisher(scoringPublisher);
 const copy = {
@@ -294,11 +273,11 @@ function updateUrl() {
 
 function updateLabels() {
   const text = copy[locale];
-  const title = exam ? edition ? `${exam.title} · ${edition[locale]}` : exam.title : `Math Kangaroo · Grade ${band}`;
+  const title = exam ? exam.title : `Math Kangaroo · Grade ${band}`;
   const publisherLabels = {
-    ko: { us: "미국판", mawhiba: "사우디판", cyprus: "키프로스판" },
-    en: { us: "US edition", mawhiba: "Mawhiba edition", cyprus: "Cyprus edition" },
-    "zh-Hans": { us: "美国版", mawhiba: "沙特版", cyprus: "塞浦路斯版" }
+    ko: { us: "미국판", mawhiba: "사우디판", cyprus: "원본" },
+    en: { us: "US edition", mawhiba: "Mawhiba edition", cyprus: "Original" },
+    "zh-Hans": { us: "美国版", mawhiba: "沙特版", cyprus: "原卷" }
   };
   const identity = {
     year,
@@ -336,6 +315,10 @@ function selectLocale(value) {
 
 function openRequestedBoard() {
   if (!pdf) {
+    if (embedded && window.parent.location.origin === location.origin) {
+      const file = window.parent.GFIELDExamSource?.fileFor(paper.hash);
+      if (file) { loadSelectedFile(new File([file], file.name, { type: "application/pdf" })); return; }
+    }
     loadButton.focus();
     return;
   }
@@ -399,7 +382,7 @@ async function initializePaperRuntime() {
   updateLabels();
   if (runtimeState === "ready" && pendingOpen) {
     pendingOpen = false;
-    loadButton.focus();
+    openRequestedBoard();
   }
   if (embedded) window.parent.postMessage({ type: "gfield:kangaroo-board-ready" }, location.origin);
   if (runtimeState === "ready" && input.files.length) await loadSelectedFile();
@@ -613,9 +596,9 @@ openButton.addEventListener("click", async () => {
   }
   updateLabels();
 });
-async function loadSelectedFile() {
+async function loadSelectedFile(originalFile) {
   if (runtimeState !== "ready" || pdfLoading) return;
-  const [file] = input.files;
+  const file = originalFile || input.files[0];
   input.value = "";
   if (!file) return;
   pdfLoading = true;
@@ -647,6 +630,6 @@ async function loadSelectedFile() {
     updateLabels();
   }
 }
-input.addEventListener("change", loadSelectedFile);
+input.addEventListener("change", () => loadSelectedFile());
 updateLabels();
 initializePaperRuntime();

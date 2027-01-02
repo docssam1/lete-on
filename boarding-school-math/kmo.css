@@ -68,12 +68,12 @@
   font-display: swap;
 }
 .kmo-page {
-  --academy-paper: #f4f7f5;
+  --academy-paper: #f5f7fb;
   --academy-sheet: #fff;
-  --academy-rule: #d7e4df;
-  --academy-ink: #193832;
-  --kmo-accent: #146653;
-  --kmo-soft: #e3f2eb;
+  --academy-rule: #dbe3ed;
+  --academy-ink: #102745;
+  --kmo-accent: #1b54d1;
+  --kmo-soft: #eff5ff;
   background-image: none !important;
 }
 .kmo-page[data-round="2"] { --kmo-accent: #244e7c; --kmo-soft: #e7f0fa; }
@@ -167,3 +167,7 @@
 .kmo-question-reference { display: flex; gap: .45rem .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .8rem; color: #42645a; font-size: .86rem; }
 .kmo-question-reference > span { flex: 1 0 12.5rem; }
 .kmo-question-reference .kmo-button { font-size: .82rem; min-height: 2.1rem; padding: .25rem .5rem; }
+
+.kmo-table th, .kmo-table a { word-break: keep-all; }
+.kmo-table thead th { white-space: nowrap; }
+@media print { #exam iframe { display: none; } }

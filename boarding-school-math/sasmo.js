@@ -607,7 +607,7 @@
     container.append(details);
   }
 
-  function visibleArchiveRecords() {
+  function visibleArchiveRecords(allGrades = false) {
     if (!publicArchive) return [];
     const sourceHosted = publicArchive.records.map(function (record) {
       return { ...record, sourceKind: "source-hosted-pdf", sourceLabel: "자료 페이지 ↗" };
@@ -639,7 +639,7 @@
         assets: [{ type: "official-lms", url: record.url, access: record.access }]
       };
     });
-    return partnerPapers.concat(sourceHosted, officialLms).filter(record => matchingArchiveGrades(record).length > 0);
+    return partnerPapers.concat(sourceHosted, officialLms).filter(record => allGrades || matchingArchiveGrades(record).length > 0);
   }
 
   function renderPublicArchive() {
@@ -718,6 +718,8 @@
         label.append(grade, division);
         const links = document.createElement("div");
         links.className = "archive-file-links";
+        const deskLink = window.GFIELDSasmoDesk?.link(record, archiveLocale);
+        if (deskLink) links.append(deskLink);
         record.assets.forEach(function (asset) { links.append(archiveLink(asset, record)); });
 
         const source = document.createElement("a");
@@ -791,6 +793,7 @@
       if (!validPublicArchive(data)) throw new Error("invalid archive metadata");
       publicArchive = data;
       archiveLoadState = "ready";
+      window.GFIELDSasmoDesk?.archive(visibleArchiveRecords(true), archiveLocale);
       renderArchiveFilter();
       renderPublicArchive();
     } catch (error) {

@@ -47,7 +47,7 @@
         tr("20에 19를 곱한 값은 20을 스무 번 더한 400에서 20을 한 번 뺀 380이에요.","20 times 19 is one lot of 20 less than 20 times 20, giving 380.","20乘19比20乘20少一个20，等于380。"),[76,505,308,557],
         [line(101,534,168,534)],["20 × (20 − 1) = 380"]),
       step(tr("380에 20과 19를 차례로 더해요","Add 20 and 19 to 380","在380上再加20和19"),
-        tr("380＋20은 400이고 19를 더하면 419예요. 키프로스 시험지에서 419는 보기 D예요.","Adding 20 gives 400, and adding 19 gives 419. In the Cyprus paper, 419 is option D.","先加20得400，再加19得419。塞浦路斯试卷上419是选项D。"),[77,568,582,604],
+        tr("380＋20은 400이고 19를 더하면 419예요. 419는 선택지 D예요.","Adding 20 gives 400, and adding 19 gives 419. In this paper, 419 is option D.","先加20得400，再加19得419。试卷上419是选项D。"),[77,568,582,604],
         [rect(380,575,447,597)],["380 + 20 + 19 = 419"])
     ],practice(tr("30×9＋30＋9를 계산하면 얼마인가요?","What is 30×9＋30＋9?","30×9＋30＋9等于多少？"),309,tr("곱셈을 먼저 해서 270을 얻고, 30과 9를 더하면 309예요.","Multiply first for 270, then add 30 and 9 to get 309.","先乘得270，再加30和9，得309。"))),
     lesson(4,"number","find-the-smallest-group-after-using-all-the-others",tr("먼저 모두 뽑아 보는 방법으로 최소 인원 구하기","Use all available boys to minimise the number of girls","先把男孩都选上，再求最少的女孩数"),tr("절반이 몇 명인지 구한 뒤 남자아이가 전부 가는 경우를 생각해 보세요.","Find half of the whole group, then try sending every boy.","先求总人数的一半，再想一想所有男孩都去的情况。"),[
@@ -272,7 +272,7 @@
         }
       },
       step(tr("흰색 작은 면 72개는 전체의 4분의 3이에요","The 72 white faces cover three quarters of the surface","72个白色小面占整个外表面的四分之三"),
-        tr("큰 정육면체의 여섯 면에는 작은 정사각형이 모두 96개 있고, 그중 흰색은 72개예요. 흰색 넓이는 전체의 4분의 3이에요. 키프로스 원본에 인쇄된 다섯 분수는 모두 잘못되어 있어요. 바로잡은 보기 D는 4분의 3이에요.","Six faces give 96 small squares, with 72 white. The printed fractions are wrong. Choice D should be three quarters.","大立方体六个面共有96个小正方形，其中72个是白色，白色面积占四分之三。塞浦路斯原题印出的五个分数全都写错了。选项D更正为四分之三。"),[78,588,648,708],
+        tr("큰 정육면체의 여섯 면에는 작은 정사각형이 모두 96개 있고, 그중 흰색은 72개예요. 흰색 넓이는 전체의 4분의 3이에요. 원본에 인쇄된 다섯 분수는 모두 잘못되어 있어요. 바로잡은 보기 D는 4분의 3이에요.","Six faces give 96 small squares, with 72 white. The printed fractions are wrong. Choice D should be three quarters.","大立方体六个面共有96个小正方形，其中72个是白色，白色面积占四分之三。原题印出的五个分数全都写错了。选项D更正为四分之三。"),[78,588,648,708],
         [rect(339,680,402,708)],["6 × 4 × 4 = 96","72/96 = 3/4"])
     ],practice(tr("작은 정육면체로 만든 3×3×3 정육면체에 흰색 작은 정육면체를 8개 써요. 흰색인 겉면의 작은 정사각형 수는 최대 몇 개인가요?","A 3 × 3 × 3 cube contains eight white unit cubes. At most how many unit squares on the outside can be white?","一个3×3×3的大立方体里有8个白色单位立方体。外表面上最多有几个白色单位正方形？"),24,tr("흰색 8개를 꼭짓점에 놓으면 각각 3면씩 드러나 24면이에요.","Place all eight white cubes at the corners. Three faces per cube give 24 exposed faces.","8个白色小立方体全放在顶点，每个露出3面，共24面。"))),
     lesson(30,"algebra","count-exchanges-by-differences-in-token-totals",tr("전체 개수의 증가량으로 두 기계를 쓴 횟수 찾기","Use how the total grows to count each type of exchange","利用代币总数的增量求两种兑换次数"),tr("기계에 넣은 한 개는 사라져요. 나오는 수에서 그 한 개를 빼 보세요.","One token is used up in each exchange. Subtract it from the number received.","每次兑换都用掉一枚代币。用换出的数量减去这一枚。"),[

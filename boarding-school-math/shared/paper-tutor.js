@@ -1085,5 +1085,13 @@
     if(dlg.open)syncPracticeCompletion();
   });
   trigger.addEventListener('click',()=>open());$('tutor-close').addEventListener('click',close);
-  window.GFIELDPaperTutor=Object.freeze({sync});
+  window.GFIELDPaperTutor=Object.freeze({sync,
+    openRound(paper,number,locale) {
+      if(locked() || !pack || paperKey(pack.paper)!==paperKey(paper) || !pack.items[number-1])return false;
+      lang=languageOverride=locale;
+      open(number);
+      if(!step && solution())act('next');
+      return dlg.open;
+    }
+  });
 })();

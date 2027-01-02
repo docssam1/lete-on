@@ -53,7 +53,7 @@
       tr("모두 같은 개수부터 시작하기", "Start with an equal baseline", "先按每人相同的数量计算"),
       tr("다섯 명이 모두 세 개씩 먹었다면 몇 개가 필요할까요?", "How many would be eaten if everyone had three?", "如果五人各吃三个，一共需要几个？"), [
       step(tr("기본 수량을 먼저 빼요", "Subtract the baseline", "先减去基本数量"),
-        tr("키프로스판에는 19개를 모두 먹었다는 말이 없어요. 의도된 풀이는 모두 먹었다고 가정해요. 이 가정이 없으면 남은 양에 따라 4개를 먹은 사람 수가 달라질 수 있어요. 모두 세 개씩 먹었다면 5×3=15개이고, 19−15=4개가 더 필요해요.", "The Cyprus wording does not say that all 19 plums were eaten. The intended solution assumes they were; without that, the number who ate four could vary with the leftovers. If all were eaten, 5×3=15, leaving 19−15=4 extra plums.", "塞浦路斯版没有说19个李子都被吃完。预期解法假设全部吃完；若不作此假设，剩下多少不同，吃4个的人数也会不同。若19个都吃完，五人各吃3个共15个，还多出19−15=4个。"),
+        tr("문제에는 19개를 모두 먹었다는 말이 없어요. 의도된 풀이는 모두 먹었다고 가정해요. 이 가정이 없으면 남은 양에 따라 4개를 먹은 사람 수가 달라질 수 있어요. 모두 세 개씩 먹었다면 5×3=15개이고, 19−15=4개가 더 필요해요.", "The wording does not say that all 19 plums were eaten. The intended solution assumes they were; without that, the number who ate four could vary with the leftovers. If all were eaten, 5×3=15, leaving 19−15=4 extra plums.", "本卷没有说19个李子都被吃完。预期解法假设全部吃完；若不作此假设，剩下多少不同，吃4个的人数也会不同。若19个都吃完，五人各吃3个共15个，还多出19−15=4个。"),
         [98,354,672,390], [line(128,371,250,371),line(502,371,638,371)], ["5 × 3 = 15", "19 − 15 = 4"]),
       step(tr("한 개를 더 먹은 사람을 세어요", "Count who had one extra", "数出每人多吃一个的人"),
         tr("네 개를 먹은 사람마다 기본 수량보다 한 개씩 더 먹었어요. 남은 네 개가 네 사람에게 하나씩 갔어요.", "Each person who ate four accounts for one extra. Four extras mean four people ate four.", "每个吃四个的人都比基本数量多吃一个。多出的四个分别来自四人。"),
@@ -66,13 +66,13 @@
       tr("숫자의 합과 반복되는 자리", "Count years with one matching digit pair", "数出恰有一对相同数字的年份"),
       tr("먼저 21세기에서 조건에 맞는 해를 찾아보세요. 이 시험지는 2026년 외에 몇 해가 더 있는지 물어요.", "First list the qualifying years in the 21st century. This paper asks how many there are besides 2026.", "先找出21世纪中符合条件的年份。这份试卷问除2026年以外还有多少年。"), [
       step(tr("판본에 따라 세는 범위가 달라요", "The two versions count different ranges", "两个版本的统计范围不同"),
-        tr("키프로스판은 2026년 말고 조건을 만족하는 해가 몇 개인지 물어요. 미국판은 21세기의 조건을 만족하는 해를 모두 세므로 2026년을 포함해요.", "The Cyprus paper asks how many qualifying years there are other than 2026. The US version asks for all qualifying years in the 21st century, so it includes 2026.", "塞浦路斯版问除2026年外还有多少个符合条件的年份。美国版问21世纪所有符合条件的年份，因此包括2026年。"),
+        tr("이 시험지에서는 2026년 말고 조건을 만족하는 해가 몇 개인지 물어요. 미국판은 21세기의 조건을 만족하는 해를 모두 세므로 2026년을 포함해요.", "This paper asks how many qualifying years there are other than 2026. The US version asks for all qualifying years in the 21st century, so it includes 2026.", "本卷问除2026年外还有多少个符合条件的年份。美国版问21世纪所有符合条件的年份，因此包括2026年。"),
         [98,473,669,514], [line(215,493,267,493),line(263,505,509,505)], ["2001 → 2100"]),
       step(tr("합이 8인 두 자리를 짝지어요", "Pair the last two digits to make eight", "将末两位配成和为8"),
         tr("2100의 숫자 합은 3이에요. 나머지는 20으로 시작해 마지막 두 숫자의 합이 8이어야 해요. 앞의 0과 겹치는 (0,8), 2와 겹치는 (2,6), 뒤끼리 같은 (4,4)만 써요.", "2100 sums to 3. For the other years, the leading 20 leaves 8 for the last pair. Use (0,8) or (2,6) to match a leading digit, or (4,4) to match the last two.", "2100的数字和是3。其余年份以20开头，末两位的和为8。能与前面重合的是(0,8)、(2,6)，末两位相同的只有(4,4)。"),
         [98,473,669,514], [line(215,493,267,493),line(105,510,249,510)], ["0 + 8 = 2 + 6 = 4 + 4"]),
       step(tr("순서를 달리해 만들어지는 해를 세어요", "Count the dates in both orders", "数出不同顺序得到的年份"),
-        tr("조건에 맞는 해는 2008, 2026, 2044, 2062, 2080이에요. 키프로스판처럼 2026년을 빼면 4개로 답은 D예요. 미국판처럼 2026년을 포함해 모두 세면 5개로 답은 E예요.", "The qualifying years are 2008, 2026, 2044, 2062 and 2080. Excluding 2026, as the Cyprus wording asks, leaves 4 years: option D. Counting all five including 2026, as the US version asks, gives option E.", "符合条件的年份是2008、2026、2044、2062、2080。按塞浦路斯版题意排除2026年，共4个，选D。按美国版题意把2026年也算上，共5个，选E。"),
+        tr("조건에 맞는 해는 2008, 2026, 2044, 2062, 2080이에요. 문제의 표현대로 2026년을 빼면 4개로 답은 D예요. 미국판처럼 2026년을 포함해 모두 세면 5개로 답은 E예요.", "The qualifying years are 2008, 2026, 2044, 2062 and 2080. Excluding 2026, as the wording asks, leaves 4 years: option D. Counting all five including 2026, as the US version asks, gives option E.", "符合条件的年份是2008、2026、2044、2062、2080。按本卷题意排除2026年，共4个，选D。按美国版题意把2026年也算上，共5个，选E。"),
         [99,559,512,582], [rect(374,561,421,579)], ["5 − 1 = 4"])
       ], practice(
         tr("22세기(2101~2200)에서 같은 자리 숫자가 딱 한 쌍이고, 네 자리 숫자의 합이 12인 해는 몇 번인가요?", "In 2101–2200, how many years have exactly one matching pair of digits and a digit sum of 12?", "在2101至2200年中，有多少个年份恰有一对相同数字，且四个数字的和为12？"),4,

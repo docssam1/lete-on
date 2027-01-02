@@ -10,7 +10,7 @@
   const locale = params.get("locale") === "en-SG" ? "en" : ["en", "zh-Hans"].includes(params.get("locale")) ? params.get("locale") : "ko";
   const round = params.get("round") === "2" ? 2 : 1;
   const list = api.exams.filter((entry) => entry.round === round);
-  const exam = list.find((entry) => String(entry.year) === params.get("year")) || list[0];
+  const exam = list.find((entry) => String(entry.year) === params.get("year")) || list.find((entry) => entry.forms.length) || list[0];
   const form = exam.forms.find((entry) => entry.id === params.get("form")) || exam.forms[0];
   const keys = {
     skip: ["본문으로 바로가기", "Skip to content", "跳至正文"],
@@ -731,7 +731,7 @@
   const actions = make("div", "", { class: "kmo-actions" });
   actions.append(source(t(form.includesKey ? "sourceWithKey" : "source"), form.paperUrl));
   if (form.keyUrl) actions.append(source(t("answerKey"), form.keyUrl));
-  const print = make("button", t("print"), { type: "button" });
+  const print = make("button", t("print"), { type: "button", id: "kmo-print-btn" });
   print.addEventListener("click", () => { printSheet(); window.print(); });
   actions.append(print);
   panel.append(actions, optionalTimer(exam.periods), make("p", t(roundOne ? "compare" : "teacher")));
