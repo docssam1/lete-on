@@ -13,7 +13,7 @@
       root = $('#desk'),
       dlg = $('#popup');
     const style = $('link');
-    style.href = new URL('exam-desk.css?v=270102-1', base).href;
+    style.href = new URL('exam-desk.css?v=270102-2', base).href;
     const names = ['한국어', 'English', '中文'],
       num = (n) => String(n).padStart(2, '0');
     let lang = languages.includes(model.lang) ? model.lang : 'ko';
@@ -242,6 +242,55 @@
     const original = () => model.original;
     const urlButton = (url, text, cls = '') =>
       '<a class="' + cls + '" href="' + esc(url) + '">' + text + '</a>';
+    function yearPicker(expanded = false) {
+      // Use the same destinations and paper IDs as the archive, including single-form years.
+      const byYear = new Map();
+      let current;
+      for (const paper of model.rounds(model.group, lang)) {
+        if (!paper.year) continue;
+        if (!byYear.has(paper.year)) byYear.set(paper.year, []);
+        byYear.get(paper.year).push(paper);
+        if (paper.id === model.id) current = paper;
+      }
+      if (!current) return '';
+      const years = [...byYear.keys()].sort((a, b) => b - a);
+      const forms = byYear.get(current.year);
+      const choice = (paper, label) => {
+        const attr = ' aria-label="' + esc(paper.text) + '"';
+        return paper === current
+          ? '<span aria-current="page"' + attr + '>' + esc(label) + '</span>'
+          : '<a href="' + esc(paper.url) + '"' + attr + '>' + esc(label) + '</a>';
+      };
+      const yearLink = (year) => {
+        const list = byYear.get(year);
+        const paper = year === current.year ? current :
+          list.find((p) => p.variant === current.variant) || list[0];
+        return choice(paper, year);
+      };
+      const all = T('전체 연도', 'All years', '全部年份');
+      if (expanded) {
+        const decades = [...new Set(years.map((y) => Math.floor(y / 10) * 10))];
+        open([all, '<div class="decades">' + decades.map((d) =>
+          '<section><h3>' + T(d + '년대', d + 's', d + ' 年代') + '</h3><div class="year-grid">' +
+          years.filter((y) => y >= d && y < d + 10).map(yearLink).join('') + '</div></section>'
+        ).join('') + '</div>'], 'years');
+        $('.decades [aria-current]').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      // Centre older selections in their neighbourhood. Expose every shortcut on narrow screens.
+      const index = years.indexOf(current.year);
+      const start = index < 8 ? 0 : Math.min(index - 3, years.length - 8);
+      return '<nav class="paper-nav" aria-label="' + T('연도와 회차', 'Year and paper', '年份与试卷') + '">' +
+        (forms.length > 1 ? '<div class="paper-forms">' +
+          forms.map((p) => choice(p, p.variantText || p.text)).join('') + '</div>' : '') +
+        (years.length > 8 && forms.length === 1
+          ? '<span class="year-range">' + years.at(-1) + ' – ' + years[0] + '</span>'
+          : '') +
+        (years.length > 8 ? b('years', all + I('right'), 'all-years', 'aria-haspopup="dialog"') : '') +
+        (years.length > 1 ? '<div class="year-grid">' +
+          years.slice(start, start + 8).map(yearLink).join('') + '</div>' : '') +
+        '</nav>';
+    }
     function home() {
       const done = s.result;
       const draft = answered() || s.flags.length || s.until || model.resume;
@@ -271,6 +320,7 @@
         '</h1>' +
         b('rounds', I('grid') + T('다른 회차', 'Other papers', '其他试卷'), 'plain') +
         '</div>' +
+        yearPicker() +
         '<section class="cover"><div class="blueprint"></div>' +
         illustration() +
         '<div class="cover-text"><div class="edition"><span></span>' +
@@ -933,6 +983,9 @@
           return;
         case 'lang':
           selectLang(languages[n]);
+          return;
+        case 'years':
+          yearPicker(true);
           return;
         case 'rounds':
           rounds();

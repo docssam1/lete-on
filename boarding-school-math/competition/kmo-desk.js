@@ -73,6 +73,9 @@
         .flatMap((e) =>
           (e.forms.length ? e.forms : [null]).map((f) => ({
             id: id(e, f),
+            year: f ? e.year : null,
+            variant: f?.id,
+            variantText: l === 'ko' ? { ga: '가형', na: '나형' }[f?.id] : f?.id.toUpperCase(),
             text: label(e, f, l),
             url: url(e, f, l),
           })),

@@ -84,6 +84,7 @@
         const k = W.GFIELDKangarooPaperLibrary.paperFor(g, y);
         return {
           id: id(program, y, k.form, g),
+          year: y,
           text: y + ' · ' + k.form,
           url: route(program, y, k.form, g, lang),
         };
@@ -92,6 +93,11 @@
     return library.archiveFor(group).years.flatMap((y) =>
       library.formsFor(group, y).map((f) => ({
         id: id(group, y, f, grade),
+        year: y,
+        variant: library.seasonalForm(group, y, f)?.letter || f,
+        variantText: group === 'aime'
+          ? library.paperTitle(group, y, f, lang).replace(/^\d{4} /, '')
+          : library.formLabel(group, y, f, lang),
         text: library.paperTitle(group, y, f, lang),
         url: route(group, y, f, grade, lang),
       })),

@@ -164,7 +164,14 @@
         records
           .filter((x) => matches(x, group))
           .sort((a, b) => b.year - a.year)
-          .map((x) => ({ id: id(x), text: x.year + ' · ' + edition(x, l), url: urlFor(x, l, group) })),
+          .map((x) => ({
+            id: id(x),
+            year: x.year,
+            variant: edition(x, l),
+            variantText: edition(x, l),
+            text: x.year + ' · ' + edition(x, l),
+            url: urlFor(x, l, group),
+          })),
       submit: ({ states }) => ({
         score: rule ? { points: score(rule, states), max: total(rule) } : null,
       }),
@@ -237,6 +244,7 @@
     rounds: (g, l) =>
       packs.map((p) => ({
         id: p.formId,
+        year: p.year,
         text: title({ grade: 6, year: p.year }, l),
         url: packUrl(p.year, l),
       })),
