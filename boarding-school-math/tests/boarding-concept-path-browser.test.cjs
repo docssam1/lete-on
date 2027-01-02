@@ -517,6 +517,7 @@ test("Math Kangaroo workbook return keeps the reviewed question and selected les
     assert.equal(await page.locator(".concept-path-badge").count(), 0);
 
     await page.locator('[data-study-view="curriculum"]').click();
+    await page.locator("#grade-buttons button").first().waitFor();
     assert.equal(await page.locator("#grade-buttons button:visible").count(), 10);
     await page.locator("#grade-buttons button").filter({ hasText: /^G7$/ }).click();
     await page.locator('[data-study-view="home"]').click();

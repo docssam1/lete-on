@@ -138,7 +138,7 @@ test("learner studies school and contest items, returns to the ordered plan and 
   await page.waitForURL(/competition-paper-review/);
   assert.equal(await page.locator("#archive-year").inputValue(), "2023");
   assert.equal(await page.locator("#review-program").inputValue(), "amc8");
-  await page.locator("#study-return-link").click();
+  await page.locator("#exam-desk .study-back").click();
   await page.locator("#my-study").waitFor({ state: "visible" });
   assert.equal(await page.locator("#study-current h2").textContent(), "AMC 8 · 2023");
   assert.deepEqual(errors, []);
@@ -205,7 +205,7 @@ test("the mixed list reads completion from the exact paper and workbook", async 
 
     await page.locator("#study-current a").first().click();
     await page.waitForURL(/competition-paper-review/);
-    await page.locator("#study-return-link").click();
+    await page.locator("#exam-desk .study-back").click();
     await page.waitForURL(/boarding-roadmap/);
     assert.equal(await row("amc8-2023").locator(".study-progress-badge").innerText(), "열어 봄");
     const openedColour = await row("amc8-2023").locator(".study-progress-badge").evaluate(el => getComputedStyle(el).backgroundColor);
@@ -213,13 +213,15 @@ test("the mixed list reads completion from the exact paper and workbook", async 
     const secondTab = await context.newPage();
     await secondTab.goto(roadmap);
     await page.locator("#study-current a").first().click();
-    await page.locator("#apply-answer-key").waitFor();
-    await page.locator('[data-question="1"][data-field="answer"]').selectOption("A", { force: true });
-    await page.locator("#apply-answer-key").click();
-    await page.locator('.review-form-actions button[type="submit"]').click();
+    await page.locator('#exam-desk [data-act="grade"]').click();
+    await page.locator('#exam-desk [data-act="pick:1:A"]').click();
+    await page.locator('#exam-desk [data-act="submit"]:visible').first().click();
+    await page.locator('#exam-desk [data-act="finish"]').click();
+    assert.equal(await page.locator("#exam-desk .stats .blank b").innerText(), "24");
     assert.equal(await page.locator('[data-paper-year="2023"]').getAttribute("data-study-state"), "complete");
     await secondTab.locator("#study-queue li[data-study-state=complete] .study-progress-badge").waitFor();
-    await page.locator("#study-return-link").click();
+    await page.locator("#exam-desk .logo").click();
+    await page.locator("#exam-desk .study-back").click();
     await page.waitForURL(/boarding-roadmap/);
     assert.equal(await row("amc8-2023").locator(".study-progress-badge").innerText(), "시험 완료");
     assert.notEqual(await row("amc8-2023").locator(".study-progress-badge").evaluate(el => getComputedStyle(el).backgroundColor), openedColour);
@@ -314,24 +316,31 @@ test("Kangaroo and SASMO original papers share the ordered study list with schoo
     ]);
     await page.locator("#study-current .study-primary").click();
     await page.waitForURL(/sasmo-real-paper\.html/);
-    const activeRound = page.locator('#paper-rounds a[aria-current="page"]');
+    const activeRound = page.locator('#exam-desk .year-grid [aria-current="page"]');
     assert.equal(await activeRound.innerText(), "2023");
-    const anotherRound = page.locator('#paper-rounds a[href*="year=2020"]');
+    const anotherRound = page.locator('#exam-desk .year-grid a[href*="year=2020"]');
     const alternate = new URL(await anotherRound.getAttribute("href"), page.url());
     assert.deepEqual([alternate.searchParams.get("study"), alternate.searchParams.get("studyGrade")], ["1", "7"]);
     await anotherRound.click();
     await page.waitForURL(alternate.href);
     assert.equal(await activeRound.innerText(), "2020");
-    assert.match(await page.locator("#selected-round").innerText(), /^2020/);
-    await page.locator("#study-return-link").click();
+    assert.match(await page.locator("#exam-desk .cover h2").innerText(), /2020/);
+    await page.locator("#exam-desk .study-back").click();
     await page.locator("#my-study").waitFor();
     await page.locator("#study-queue li").last().locator(".study-item-title").click();
     await page.locator("#study-current .study-primary").click();
     await page.waitForURL(/competition-paper-review\.html/);
-    assert.equal(await page.locator("#review-grade").inputValue(), "8");
-    const back = new URL(await page.locator("#study-return-link").getAttribute("href"));
+    assert.equal(new URL(page.url()).searchParams.get("grade"), "8");
+    await page.locator('#exam-desk .year-grid a[href*="year=2024"]').click();
+    await page.waitForURL(/year=2024/);
+    await page.locator('#exam-desk [data-act="lang:1"]').click();
+    const back = new URL(await page.locator("#exam-desk .study-back").getAttribute("href"));
     assert.equal(back.searchParams.get("grade"), "7");
     assert.equal(back.hash, "#my-study");
+    assert.equal(back.searchParams.get("locale"), "en");
+    await page.locator("#exam-desk .study-back").click();
+    await page.locator("#my-study").waitFor();
+    assert.equal(await page.locator("#study-queue li").count(), 3);
   } finally {
     await context.close();
   }

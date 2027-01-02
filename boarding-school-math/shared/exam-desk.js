@@ -242,6 +242,14 @@
     const original = () => model.original;
     const urlButton = (url, text, cls = '') =>
       '<a class="' + cls + '" href="' + esc(url) + '">' + text + '</a>';
+    function returnLink() {
+      // The normal page is hidden while the exam is open. Keep its validated study context.
+      const study = document.getElementById('study-return-link');
+      if (!study) return urlButton('./index.html?locale=' + lang, I('back') + ' G·MAP');
+      const url = new URL(study.href);
+      url.searchParams.set('locale', lang);
+      return urlButton(url.href, I('back') + T('내 공부로 돌아가기', 'Back to my study', '返回我的学习'), 'study-back');
+    }
     function yearPicker(expanded = false) {
       // Use the same destinations and paper IDs as the archive, including single-form years.
       const byYear = new Map();
@@ -358,7 +366,7 @@
         actions.map(([a, ic, t]) => b(a, '<span>' + I(ic) + '</span>' + t + I('right'))).join('') +
         '</div>' +
         '<footer>' +
-        urlButton('./index.html?locale=' + lang, I('back') + ' G·MAP') +
+        returnLink() +
         (original() ? ext(original(), model.sourceText(T)) : '') +
         '</footer></div>'
       );
