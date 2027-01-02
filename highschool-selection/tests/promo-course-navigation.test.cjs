@@ -17,7 +17,7 @@ test('all released editions remain reachable in exactly one advertised course', 
 test('Dolpa keeps common1 and middle transfer papers in their own available courses', () => {
   const dp = nav.coursesFor(programs.find(p => p.code === 'DP'),mocks);
   const start = nav.examsFor('DP','middle1',mocks);
-  assert.deepEqual(start.map(e=>nav.roundLabel(e)),['1회 A판 · 쉬운 단계','1회 S판','2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판']);
+  assert.deepEqual(start.map(e=>nav.roundLabel(e)),['1회 A판 · 쉬운 단계','1회 S판','2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판','4회 A판 · 쉬운 단계','4회 S판','최종(마무리) A판 · 쉬운 단계','최종(마무리) S판']);
   const common1=dp.find(c=>c.id==='common1-basic');
   assert.equal(common1.id,'common1-basic');
   assert.equal(common1.exams.length,5);
@@ -176,7 +176,7 @@ test('SM common1 exposes all five mapped editions and avoids claiming an officia
 
 test("Dolpa elementary entry and middle1-1 transfer editions stay in distinct, scope-accurate courses",()=>{
  const entry=nav.examsFor("DP","middle1",mocks);
- assert.deepEqual(entry.map(e=>e.id).filter(id=>id.includes("dp-11-")),["dp-11-a-entry-r01","dp-11-s-entry-r01","dp-11-a-entry-r02","dp-11-s-entry-r02","dp-11-a-entry-r03","dp-11-s-entry-r03"]);
+ assert.deepEqual(entry.map(e=>e.id).filter(id=>id.includes("dp-11-")),["dp-11-a-entry-r01","dp-11-s-entry-r01","dp-11-a-entry-r02","dp-11-s-entry-r02","dp-11-a-entry-r03","dp-11-s-entry-r03","dp-11-a-entry-r04","dp-11-s-entry-r04","dp-11-a-entry-final","dp-11-s-entry-final"]);
  assert.ok(entry.filter(e=>e.id.includes("dp-11-")).every(e=>e.scope==="초등 5·6학년 누적"&&e.questionCount===30));
  assert.equal(nav.selectionForExam("dp-11-a-entry-r03").course,"middle1");
  assert.equal(nav.selectionForExam("dp-11-a-transfer-r03").course,"middle11-transfer");

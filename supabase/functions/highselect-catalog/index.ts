@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js@2.5.0/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import snapshot from "./catalog.json" with { type: "json" };
 import { searchSnapshot, validateSnapshot } from "./core.mjs";
+import bundled from "./entry-study-private.json" with { type: "json" };
 import studyPack from "./study-private.json" with { type: "json" };
 import { createStudyHandler } from "../highselect-study/handler.mjs";
 
@@ -81,6 +82,7 @@ function handleStudy(req: Request) {
       });
     studyHandler = createStudyHandler({
       db, pack: studyPack,
+      readBundledStudy: (id: string, digest: string) => (bundled as Record<string,string>)[id + "/" + digest],
       readExamAPI: (query, authorization) => read("highselect-exams", query, authorization),
       readTransferGrants: authorization => read("highselect-pages-dpm22-r31116-a", {action: "exams"}, authorization),
     });

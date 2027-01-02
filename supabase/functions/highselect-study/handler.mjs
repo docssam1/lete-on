@@ -4,9 +4,9 @@ import { responseContext, downloadStudyAsset } from '../highselect-exams/storage
 const attemptId = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 // The transfer paper service uses the same student session, but owns only these four editions.
-const transferId = /^dp-11-[as]-transfer-(?:r04|final)$/;
+const transferId = /^dp-11-[as]-(?:transfer|entry)-(?:r04|final)$/;
 
-export function createStudyHandler({ db, pack, readExamAPI, readTransferGrants }) {
+export function createStudyHandler({ db, pack, readExamAPI, readTransferGrants, readBundledStudy }) {
   return async request => {
     const ctx = responseContext(request);
     if (!ctx.originAllowed) return ctx.fail('origin_not_allowed');
@@ -59,7 +59,17 @@ export function createStudyHandler({ db, pack, readExamAPI, readTransferGrants }
       if (!detail) return ctx.json(selectStudy(pack,exams,report));
       const match = selectStudyEntry(pack,exams,report,{examId,number:Number(digits)});
       if (!match?.source.asset) return ctx.fail('study_item_not_found',404);
-      const bytes = await downloadStudyAsset(db,examId,match.source.asset);
+      const bundled = readBundledStudy && /^dp-11-[as]-entry-(?:r04|final)$/.test(examId)
+        ? readBundledStudy(examId,match.source.asset.sha256) : undefined;
+      const bytes = bundled === undefined
+        ? await downloadStudyAsset(db,examId,match.source.asset)
+        : new TextEncoder().encode(bundled);
+      if (bundled !== undefined) {
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+        const digest = Array.from(hash,x => x.toString(16).padStart(2,'0')).join('');
+        if (digest !== match.source.asset.sha256 || bytes.length !== match.source.asset.bytes)
+          return ctx.fail('study_unavailable',503);
+      }
       const family = studyFamily(match.item,JSON.parse(new TextDecoder().decode(bytes)));
       return family ? ctx.json({family}) : ctx.fail('study_unavailable',503);
     } catch {

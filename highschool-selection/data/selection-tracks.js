@@ -195,6 +195,10 @@
     { examId: "dp-11-s-entry-r02", programCode: "DP", trackId: "middle-entry" },
     { examId: "dp-11-a-entry-r03", programCode: "DP", trackId: "middle-entry" },
     { examId: "dp-11-s-entry-r03", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-a-entry-r04", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-a-entry-final", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-s-entry-r04", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-s-entry-final", programCode: "DP", trackId: "middle-entry" },
   ];
 
   function getTrack(trackId) {

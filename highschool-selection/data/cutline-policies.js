@@ -198,7 +198,11 @@
     { examId: "dp-11-a-entry-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
     { examId: "dp-11-s-entry-r02", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
     { examId: "dp-11-a-entry-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
-    { examId: "dp-11-s-entry-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null }
+    { examId: "dp-11-s-entry-r03", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-entry-r04", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-a-entry-final", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-entry-r04", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null },
+    { examId: "dp-11-s-entry-final", policyId: null, status: "needs-evidence", approvedBy: null, approvedAt: null }
   ];
 
   function resolveAssignedPolicy(examId) {

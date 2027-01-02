@@ -13,7 +13,7 @@
  const message=text=>{$('message').textContent=text||'';};
  function show(id,{record=true,replace=false}={}){if(document.body.dataset.view==='exam-view'&&id!=='exam-view')rememberReading();for(const v of ['login-view','library-view','exam-view','report-view','admin-view'])$(v).hidden=v!==id;document.body.dataset.view=id;$('logout').hidden=id==='login-view';message('');if(id!=='exam-view')clearTimeout(refreshTimer);window.scrollTo({top:0,behavior:'instant'});const heading=$(id).querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}if(record)recordRoute(id,replace);}
  const transferEndpoint=BASE+'/functions/v1/highselect-pages-dpm22-r31116-a';
- const isNewTransfer=id=>/^dp-11-[as]-transfer-(?:r04|final)$/.test(id||'');
+ const isNewTransfer=id=>/^dp-11-[as]-(?:transfer|entry)-(?:r04|final)$/.test(id||'');
  const hasNewTransfers=(globalThis.HIGHSELECT_AVAILABLE_MOCKS||[]).some(e=>isNewTransfer(e.id));
  async function api(action,{method='GET',body,query={},teacher=false}={}){
   const request=async(endpoint,route=action,signal)=>{

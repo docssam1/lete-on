@@ -23,7 +23,7 @@ async function installApi(page,{compact=false,study}={}){
   const u=new URL(route.request().url());const action=u.searchParams.get('action');
   const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   if(u.pathname.includes('/ui-fixture/')){if(state.failImage){state.failImage=false;return route.fulfill({status:503,body:'fixture image failure'});}const m=u.pathname.match(/(paper|answers|analysis)\/(\d+)/);return route.fulfill({contentType:'image/svg+xml',body:svg(m[1],m[2])});}
-  const isTransfer=id=>/^dp-11-[as]-transfer-(?:r04|final)$/.test(id||'');
+  const isTransfer=id=>/^dp-11-[as]-(?:transfer|entry)-(?:r04|final)$/.test(id||'');
   const transfer=u.pathname.endsWith('/highselect-pages-dpm22-r31116-a');
   if(!transfer&&!u.pathname.endsWith(action==='study'?'/highselect-catalog':'/highselect-exams'))throw Error('Unexpected external API');state.requests.push(action);
   if(action==='login')return json({token:'ui-fixture-session-token'});
