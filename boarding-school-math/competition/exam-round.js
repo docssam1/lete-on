@@ -330,7 +330,7 @@
     if (!preview) return '<p>' + math(ink[n].prompt[s.lang]) + '</p>';
     return '<p>' + prompt(i) + '</p>' + figure(i);
   }
-  const paperSource = () => import('./kangaroo-paper-source.js?v=270102-a4');
+  const paperSource = () => import('./kangaroo-paper-source.js?v=270102-editions');
   function problem(node, n, language, T, math, link, setChoices) {
     if (kangaroo) {
       const show = () => {
@@ -440,7 +440,7 @@
       : preview
         ? T('지필드 학습용', 'GFIELD study edition', 'GFIELD 学习版')
         : T('원본 시험지 · 영어', 'Original paper · English', '原卷 · 英文');
-  const translated = kangaroo && (year === 2025 || (year === 2023 && ['7-8', '9-10'].includes(form)));
+  const translated = kangaroo && [2023, 2025].includes(year);
   const group = kangaroo ? String(grade) : program;
   const model = {
     id: id(program, year, form, grade),

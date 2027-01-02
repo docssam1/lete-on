@@ -60,10 +60,8 @@ export function boardImage(year, form, n, step, lesson) {
 }
 
 export async function edition(year, form) {
-  if (year === 2023 && form === '9-10') return (await import('./kangaroo-2023-g910-questions.js')).default;
-  if (year === 2023 && form === '7-8') return (await import('./kangaroo-2023-g78-questions.js')).default;
-  if (year === 2025 && Object.hasOwn(papers2025, form))
-    return (await import(`./kangaroo-2025-g${form.replace('-', '')}-questions.js`)).default;
+  if ([2023, 2025].includes(year) && Object.hasOwn(papers2025, form))
+    return (await import(`./kangaroo-${year}-g${form.replace('-', '')}-questions.js`)).default;
   return [];
 }
 

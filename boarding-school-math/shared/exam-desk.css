@@ -1956,7 +1956,7 @@ dialog:has(.decades) .pophead {
   width: 100%;
   height: auto;
 }
-.source-file .question-zoom[aria-pressed='false'] img[src$='-figure.webp'] {
+.source-file .question-zoom[aria-pressed='false'] img:is([src$='-figure.webp'], [src$='-extra.webp']) {
   width: auto;
   max-width: 100%;
   max-height: 215px;
@@ -2047,6 +2047,8 @@ dialog:has(.decades) .pophead {
 .kangaroo-print.one-item img { max-height: 194mm; }
 .kangaroo-print article > img + img { max-height: 16mm; }
 .kangaroo-print img[src$='-figure.webp'] { max-height: 52mm; object-position: center; }
+.kangaroo-print article > img + img[src$='-choices.webp'] { max-height: 31mm; object-position: center; }
+.kangaroo-print img[src$='-extra.webp'] { object-position: center; }
 .kangaroo-print .examfig { height: 44mm; padding: 0; margin: 2mm auto; }
 .kangaroo-print .examfig svg { height: 100%; width: 100%; }
 .kangaroo-print .print-opts { display: flex; align-items: center; flex-wrap: wrap; gap: 2mm 7mm; margin: 4mm 0 0; font-size: 11pt; }

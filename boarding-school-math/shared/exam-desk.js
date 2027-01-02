@@ -13,7 +13,7 @@
       root = $('#desk'),
       dlg = $('#popup');
     const style = $('link');
-    style.href = new URL('exam-desk.css?v=270102-a4', base).href;
+    style.href = new URL('exam-desk.css?v=270102-editions', base).href;
     const names = ['한국어', 'English', '中文'],
       num = (n) => String(n).padStart(2, '0');
     let lang = languages.includes(model.lang) ? model.lang : 'ko';
@@ -123,7 +123,7 @@
       );
     const math = (t) =>
       esc(t).replace(
-        /(\d+π?|π)\s*\/\s*(\d+π?)/g,
+        /(\d+π?[⁰¹²³⁴⁵⁶⁷⁸⁹]*|π|\ba)\s*\/\s*(\d+π?|b\b|\(\d+ × \d+\))/g,
         '<span class="frac"><span>$1</span><span>$2</span></span>',
       );
     const b = (a, label, cls = '', extra = '') =>
