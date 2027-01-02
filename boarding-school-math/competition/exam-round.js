@@ -330,7 +330,7 @@
     if (!preview) return '<p>' + math(ink[n].prompt[s.lang]) + '</p>';
     return '<p>' + prompt(i) + '</p>' + figure(i);
   }
-  const paperSource = () => import('./kangaroo-paper-source.js?v=270102-inline1');
+  const paperSource = () => import('./kangaroo-paper-source.js?v=270102-a4');
   function problem(node, n, language, T, math, link, setChoices) {
     if (kangaroo) {
       const show = () => {
@@ -427,39 +427,8 @@
         opts.map((v, j) => '<span>(' + 'ABCDE'[j] + ') ' + math(v) + '</span>').join('') +
         '</div></article>',
     );
-    const answer =
-      '<div class="paper-answers"><strong>' +
-      T('답안지', 'Answer sheet', '答题卡') +
-      '</strong>' +
-      items
-        .map(
-          (_, i) =>
-            '<div><b>' +
-            (i + 1) +
-            '</b>' +
-            [...'ABCDE'].map((c) => '<span>' + c + '</span>').join('') +
-            '</div>',
-        )
-        .join('') +
-      '</div>';
-    node.innerHTML = Array.from(
-      { length: 7 },
-      (_, i) =>
-        '<section class="page"><div class="print-title"><b>G·MAP</b> 2024 AMC 8　' +
-        T('학습용 시험지', 'Study paper', '学习版试卷') +
-        '<span>' +
-        T('이름', 'Name', '姓名') +
-        ' ______________</span></div><div class="cols">' +
-        items.slice(i * 4, i * 4 + 4).join('') +
-        (i === 6 ? answer : '') +
-        '</div><div class="print-foot">GFIELD<span>' +
-        (i + 1) +
-        ' / 7</span></div></section>',
-    ).join('');
-    node.style.display = 'block';
+    node.innerHTML = items.join('');
     fitFigures(node);
-    node.style.display = '';
-    window.print();
   }
   const name = (l) => (kangaroo ? year + ' Math Kangaroo' : library.paperTitle(program, year, form, l));
   const locale = W.GFIELDContentI18n.current();
@@ -471,7 +440,7 @@
       : preview
         ? T('지필드 학습용', 'GFIELD study edition', 'GFIELD 学习版')
         : T('원본 시험지 · 영어', 'Original paper · English', '原卷 · 英文');
-  const translated = kangaroo && (year === 2025 || (year === 2023 && form === '7-8'));
+  const translated = kangaroo && (year === 2025 || (year === 2023 && ['7-8', '9-10'].includes(form)));
   const group = kangaroo ? String(grade) : program;
   const model = {
     id: id(program, year, form, grade),
@@ -521,9 +490,10 @@
     startQuestion: kangaroo ? Number(query.get('number')) : 0,
     printSheet: kangaroo
       ? async (node, lang, T, math) => (await paperSource()).printQuestions(node, year, form, count, lang, T, math)
-      : preview ? printSheet : null,
-    printMore:
-      !kangaroo && studied ? (T) => T('편집형 인쇄', 'Print formatted edition', '打印排版试卷') : null,
+      : preview ? printSheet : (node) => W.GFIELDStudyOriginalQuestion.printItems(node, identity, count),
+    printLabel: (T) => kangaroo
+      ? edition(T)
+      : preview ? T('문제지', 'Question paper', '试卷') : T('영어 원문', 'English paper', '英文原卷'),
     hasHistory: () =>
       !document.querySelector('.review-report').hidden ||
       !document.getElementById('saved-diagnostic-history').hidden,

@@ -13,7 +13,7 @@
       root = $('#desk'),
       dlg = $('#popup');
     const style = $('link');
-    style.href = new URL('exam-desk.css?v=270102-inline1', base).href;
+    style.href = new URL('exam-desk.css?v=270102-a4', base).href;
     const names = ['한국어', 'English', '中文'],
       num = (n) => String(n).padStart(2, '0');
     let lang = languages.includes(model.lang) ? model.lang : 'ko';
@@ -303,7 +303,9 @@
       const done = s.result;
       const draft = answered() || s.flags.length || s.until || model.resume;
       const actions = [
-        !model.noGrade && ['print', 'print', T('시험지 인쇄', 'Print paper', '打印试卷')],
+        !model.noGrade && count && ['print', 'print', model.printSheet
+          ? T('시험지 인쇄', 'Print paper', '打印试卷')
+          : T('답안지 인쇄', 'Print answer sheet', '打印答题纸')],
         !model.noGrade && [
           'solutions',
           'book',
@@ -929,38 +931,76 @@
       save();
       go('report');
     }
-    function printing() {
-      const link = original() ? ext(original(), model.sourceText(T)) : '';
-      open(
-        [
-          T('시험지 인쇄', 'Print paper', '打印试卷'),
-          '<p>' +
-            titleText() +
-            '</p><div class="print-actions">' +
-            link +
-            (model.printSheet
-              ? b('printStudent', T('학습용 시험지', 'Study paper', '学习版试卷'), 'primary')
-              : '') +
-            (model.key ? b('printKey', T('정답표', 'Answer key', '参考答案'), 'secondary') : '') +
-            (model.printMore ? b('printMore', model.printMore(T), 'secondary') : '') +
-            '</div>',
-        ],
-        'print',
-      );
+    let printView;
+    function fitPreview() {
+      if (!printView) return;
+      const { stack } = printView;
+      stack.style.setProperty('--sheet-scale', Math.min(1, (host.clientWidth - 18) / 792));
     }
-    function printKey() {
-      const o = $('#print');
-      o.innerHTML =
-        '<section class="page"><div class="print-title"><b>G·MAP</b>' +
-        titleText() +
-        '　' +
-        T('정답표', 'Answer key', '参考答案') +
-        '</div><div class="keys">' +
-        questions
-          .map((n) => '<div>' + num(n) + ' <b>' + esc(model.key(n) || '–') + '</b></div>')
-          .join('') +
-        '</div></section>';
-      window.print();
+    function leavePreview() {
+      if (!printView) return;
+      const { top, trigger } = printView;
+      printView = null;
+      delete host.dataset.preview;
+      $('.print-bar').remove();
+      $('#print').replaceChildren();
+      window.removeEventListener('resize', fitPreview);
+      window.scrollTo(0, top);
+      trigger?.focus({ preventScroll: true });
+    }
+    shadow.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && printView) leavePreview();
+    });
+    async function printing(mode = model.printSheet ? 'paper' : 'answers') {
+      const paper = $('#print');
+      const top = printView?.top ?? window.scrollY;
+      const trigger = printView?.trigger || shadow.activeElement;
+      const title = model.title(lang);
+      const bar = document.createElement('div');
+      bar.className = 'print-bar';
+      const tabs = [
+        ...(model.printSheet ? [['paper', T('문제지', 'Paper', '试卷')]] : []),
+        ...(!model.printSheet ? [['answers', T('답안지', 'Answer sheet', '答题纸')]] : []),
+        ...(model.key ? [['key', T('정답표', 'Answer key', '参考答案')]] : []),
+      ];
+      bar.innerHTML = '<div>' + b('closePrint', I('back') + homeText(), 'back', 'aria-label="' + homeText() + '"') +
+        (tabs.length === 1 ? '<strong>' + tabs[0][1] + '</strong>' :
+          '<div class="tabs">' + tabs.map(([id, label]) =>
+            b('sheet:' + id, label, '', 'aria-pressed="' + (mode === id) + '"')).join('') + '</div>') +
+        '<small></small>' + b('printStudent', I('print') + T('인쇄', 'Print', '打印'), 'primary', 'disabled') + '</div>';
+      $('.print-bar')?.remove();
+      paper.before(bar);
+      const status = document.createElement('div');
+      status.className = 'print-status';
+      status.setAttribute('role', 'status');
+      status.textContent = T('시험지를 준비하고 있어요.', 'Preparing pages…', '正在准备试卷…');
+      const stack = document.createElement('div');
+      stack.className = 'print-stack';
+      stack.setAttribute('aria-busy', 'true');
+      paper.replaceChildren(status, stack);
+      printView = { stack, top, trigger };
+      host.dataset.preview = mode;
+      window.addEventListener('resize', fitPreview);
+      fitPreview();
+      window.scrollTo(0, 0);
+      bar.querySelector('[aria-pressed=true], [data-act="closePrint"]').focus({ preventScroll: true });
+      try {
+        const { build } = await import(new URL('exam-print.js?v=270102-1', base));
+        if (!stack.isConnected) return;
+        const pages = await build({ title, model, stack, lang, T, math }, mode);
+        if (!stack.isConnected || !pages) return;
+        stack.removeAttribute('aria-busy');
+        status.replaceChildren();
+        bar.querySelector('small').textContent = 'A4 · ' + T(pages + '쪽', pages + (pages === 1 ? ' page' : ' pages'), pages + ' 页');
+        bar.querySelector('[data-act="printStudent"]').disabled = false;
+      } catch (error) {
+        if (!stack.isConnected) return;
+        console.warn('Paper preview unavailable', error);
+        stack.replaceChildren();
+        status.innerHTML = '<p>' +
+          T('문제지를 불러오지 못했습니다.', 'Unable to load this paper.', '试卷加载失败。') +
+          '</p>' + b('sheet:' + mode, T('다시 시도', 'Retry', '重试'), 'secondary');
+      }
     }
     function selectLang(newLang) {
       if (!languages.includes(newLang)) return;
@@ -1172,21 +1212,14 @@
         case 'print':
           printing();
           return;
-        case 'printKey':
-          close();
-          printKey();
+        case 'sheet':
+          printing(arg);
+          return;
+        case 'closePrint':
+          leavePreview();
           return;
         case 'printStudent':
-          close();
-          Promise.resolve(model.printSheet($('#print'), lang, T, math)).catch(() => {
-            $('#print').replaceChildren();
-            open([T('시험지를 불러오지 못했어요.', 'Could not load the paper.', '无法载入试卷。'),
-              b('printStudent', T('다시 시도', 'Retry', '重试'), 'primary')], 'print');
-          });
-          return;
-        case 'printMore':
-          close();
-          legacy('print');
+          if (printView && printView.stack.getAttribute('aria-busy') !== 'true') window.print();
           return;
       }
       refresh(a);
@@ -1194,11 +1227,10 @@
     const pageRules = document.createElement('style');
     pageRules.textContent = '@page{size:A4;margin:0}';
     window.addEventListener('beforeprint', () => {
-      if (shown && $('#print').childElementCount) document.head.append(pageRules);
+      if (shown && printView?.stack.querySelector('.page')) document.head.append(pageRules);
     });
     window.addEventListener('afterprint', () => {
       pageRules.remove();
-      $('#print').replaceChildren();
     });
     dlg.addEventListener('close', () => {
       if (focusBack?.isConnected) focusBack.focus({ preventScroll: true });

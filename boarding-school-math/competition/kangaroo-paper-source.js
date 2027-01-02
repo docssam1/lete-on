@@ -60,6 +60,7 @@ export function boardImage(year, form, n, step, lesson) {
 }
 
 export async function edition(year, form) {
+  if (year === 2023 && form === '9-10') return (await import('./kangaroo-2023-g910-questions.js')).default;
   if (year === 2023 && form === '7-8') return (await import('./kangaroo-2023-g78-questions.js')).default;
   if (year === 2025 && Object.hasOwn(papers2025, form))
     return (await import(`./kangaroo-2025-g${form.replace('-', '')}-questions.js`)).default;
@@ -159,42 +160,30 @@ export async function showQuestion(node, year, form, n, lang, T, math, setChoice
 
 export async function printQuestions(node, year, form, count, lang, T, math) {
   const rows = await edition(year, form);
-  const pages = document.createDocumentFragment();
+  const items = document.createDocumentFragment();
   const images = [];
-  const total = Math.ceil(count / 2);
-  for (let page = 1; page <= total; page++) {
-    const section = document.createElement('section');
-    section.className = 'page';
-    section.innerHTML = '<div class="print-title"><b>G·MAP</b>' + year + ' Math Kangaroo · ' + form +
-      '<span>' + T('이름', 'Name', '姓名') + ' ______________</span></div>' +
-      '<div class="kangaroo-print"></div><div class="print-foot">GFIELD<span>' + page + ' / ' + total + '</span></div>';
-    for (const n of [page * 2 - 1, page * 2]) {
-      if (n > count) break;
-      const q = question(year, form, n, rows[n - 1], lang);
-      const item = document.createElement('article');
-      item.innerHTML = '<div><b>' + String(n).padStart(2, '0') + '</b> ' + (q.text ? math(q.text) : '') + '</div>';
-      for (const src of q.pictures) {
-        const img = image(src, String(n));
-        images.push(img);
-        item.append(img);
-      }
-      if (q.choices && q.pictures !== q.original) {
-        const options = document.createElement('div');
-        options.className = 'print-opts';
-        options.innerHTML = q.choices.map((v, i) => '<span>(' + 'ABCDE'[i] + ') ' + math(v) + '</span>').join('');
-        item.append(options);
-      }
-      if (q.note) {
-        const note = document.createElement('small');
-        note.innerHTML = math(q.note);
-        item.append(note);
-      }
-      section.querySelector('.kangaroo-print').append(item);
+  for (let n = 1; n <= count; n++) {
+    const q = question(year, form, n, rows[n - 1], lang);
+    const item = document.createElement('article');
+    if (q.text) item.innerHTML = '<div><b>' + String(n).padStart(2, '0') + '</b> ' + math(q.text) + '</div>';
+    for (const src of q.pictures) {
+      const img = image(src, String(n));
+      images.push(img);
+      item.append(img);
     }
-    pages.append(section);
+    if (q.choices && q.pictures !== q.original) {
+      const options = document.createElement('div');
+      options.className = 'print-opts';
+      options.innerHTML = q.choices.map((v, i) => '<span>(' + 'ABCDE'[i] + ') ' + math(v) + '</span>').join('');
+      item.append(options);
+    }
+    if (q.note) {
+      const note = document.createElement('small');
+      note.innerHTML = math(q.note);
+      item.append(note);
+    }
+    items.append(item);
   }
   await Promise.all(images.map(img => img.decode()));
-  node.replaceChildren(pages);
-  await document.fonts.ready;
-  window.print();
+  node.replaceChildren(items);
 }

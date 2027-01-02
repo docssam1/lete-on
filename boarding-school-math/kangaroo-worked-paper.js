@@ -166,7 +166,7 @@ function gradeForForm(value, selectedForm) {
   const requested = Number(value);
   return Number.isInteger(requested) && requested >= lower && requested <= upper ? requested : lower;
 }
-import { papers2025, boardImage, edition, question as localQuestion } from "./competition/kangaroo-paper-source.js?v=270102-inline1";
+import { papers2025, boardImage, edition, question as localQuestion } from "./competition/kangaroo-paper-source.js?v=270102-a4";
 function registeredPaper({ grade, hash, bytes, items }) {
   return {
     grade,
@@ -369,12 +369,12 @@ function inlineFractions(target, text) {
   const namespace = "http://www.w3.org/1998/Math/MathML";
   let start = 0;
   target.replaceChildren();
-  for (const match of text.matchAll(/(\d+)\/(\d+)/gu)) {
+  for (const match of text.matchAll(/(\d+|\ba)\/(\d+|b\b)/gu)) {
     target.append(text.slice(start, match.index));
     const math = document.createElementNS(namespace, "math");
     const fraction = document.createElementNS(namespace, "mfrac");
     for (const value of match.slice(1)) {
-      const term = document.createElementNS(namespace, "mn");
+      const term = document.createElementNS(namespace, /[ab]/.test(value) ? "mi" : "mn");
       term.textContent = value;
       fraction.append(term);
     }

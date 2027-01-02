@@ -16,7 +16,7 @@ test('every printed question, option set and board step resolves within its own 
       const tag = year + '-g' + form.replace('-', '');
       const count = form === '3-4' ? 24 : 30;
       const rows = await edition(year, form);
-      const localised = year === 2025 || (year === 2023 && form === '7-8');
+      const localised = year === 2025 || (year === 2023 && ['7-8', '9-10'].includes(form));
       assert.equal(rows.length, localised ? count : 0, tag);
       const lessons = year === 2025 ? await papers2025[form].lessons() : null;
       const original = bank.editionFor(year, form);
@@ -43,7 +43,12 @@ test('every printed question, option set and board step resolves within its own 
             assert.ok(q.text.trim());
             assert.ok(q.choices?.length === 5 || q.pictures.length);
             if (q.choices) assert.ok(q.choices.every(s => typeof s === 'string' && s.trim()));
-            if (year === 2023 && n === 23) {
+            if (year === 2023 && form === '9-10' && n === 23) {
+              assert.deepEqual(q.choices, ['1/5', '1/3', '1/2', '2/5', '2/3']);
+              assert.equal(lesson.answer, 'A');
+              assert.match(q.text, /75, 30/);
+            }
+            if (year === 2023 && form === '7-8' && n === 23) {
               assert.deepEqual(q.choices, ['1','2','3','4','5']);
               assert.equal(lesson.answer, 'C');
             }
@@ -62,7 +67,7 @@ test('every printed question, option set and board step resolves within its own 
       }
     }
   }
-  assert.deepEqual({total, translated, steps}, {total: 1152, translated: 174, steps: 2410});
+  assert.deepEqual({total, translated, steps}, {total: 1152, translated: 204, steps: 2410});
   assert.equal(used.size, fs.readdirSync(root, {recursive: true, withFileTypes: true})
     .filter(f => f.isFile() && f.name.endsWith('.webp') && !f.name.startsWith('.')).length);
 });

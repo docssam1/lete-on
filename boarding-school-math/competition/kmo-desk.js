@@ -55,7 +55,8 @@
     duration: exam.periods.reduce((a, b) => a + b, 0),
     original: form.paperUrl,
     sourceText: (T) => T('원본 시험지', 'Original paper', '原卷'),
-    printMore: (T) => T('답안지 인쇄', 'Print answer sheet', '打印答题纸'),
+    answerFormat: round === 2 ? 'written' : 'short',
+    weights: exam.weights,
     gradeLabel: (T) =>
       round === 1
         ? T('답안 채점', 'Mark answers', '核对答案')

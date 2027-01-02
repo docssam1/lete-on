@@ -52,7 +52,7 @@
 @page { size: A4; margin: 14mm; }
 @media print {
   html body.kmo-page { background: white; color: black; font-size: 11pt; }
-  .kmo-page > :not(.kmo-print) { display: none !important; }
+  .kmo-page > :not(.kmo-print, #exam-desk) { display: none !important; }
   .kmo-print { display: block; }
   .kmo-print h1 { font: bold 19pt var(--academy-sans); }
   .kmo-print .kmo-print-page:not(:last-child) { break-after: page; }

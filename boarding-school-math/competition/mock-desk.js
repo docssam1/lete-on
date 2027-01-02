@@ -56,35 +56,12 @@
     return { score: { points: correct, max: count }, saved: !!saved };
   }
   function printSheet(host, l, T, math) {
-    const pages = Math.ceil(count / 4);
-    host.innerHTML = Array.from({ length: pages }, (_, i) => {
-      const items = exam.items
-        .slice(i * 4, i * 4 + 4)
-        .map(
-          (it, j) =>
-            '<article><div><strong>' +
-            String(i * 4 + j + 1).padStart(2, '0') +
-            '</strong> ' +
-            math(tr(it.prompt)) +
-            '</div><div class="print-opts">' +
-            it.choices.map((v, n) => '<span>(' + alphabet[n] + ') ' + math(tr(v)) + '</span>').join('') +
-            '</div></article>',
-        );
-      return (
-        '<section class="page"><div class="print-title"><b>G·MAP</b>' +
-        title(l) +
-        '<span>' +
-        T('이름', 'Name', '姓名') +
-        ' ____________</span></div><div class="cols">' +
-        items.join('') +
-        '</div><div class="print-foot">GFIELD<span>' +
-        (i + 1) +
-        ' / ' +
-        pages +
-        '</span></div></section>'
-      );
-    }).join('');
-    window.print();
+    host.innerHTML = exam.items.map((it, i) =>
+      '<article><div><strong>' + String(i + 1).padStart(2, '0') + '</strong> ' +
+      math(tr(it.prompt)) + '</div><div class="print-opts">' +
+      it.choices.map((v, n) => '<span>(' + alphabet[n] + ') ' + math(tr(v)) + '</span>').join('') +
+      '</div></article>'
+    ).join('');
   }
   const id = (n) => 'mock:amc' + n + ':1:' + exam.grade;
   window.GFIELDExamDesk.mount({

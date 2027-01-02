@@ -157,5 +157,36 @@
     }catch{if(live()){status.textContent=chineseLink?'请打开网页查看这道题。':copy[2];box.replaceChildren();}return false;}
     finally{release(entry);}
   }
-  root.GFIELDStudyOriginalQuestion=Object.freeze({mount});
+  // Use the same validated question boundaries as the study board. Nothing is persisted.
+  async function printItems(host,paper,count){
+    const m=source(paper,1,true);
+    if(!m)throw Error('No mapped source');
+    const entry=acquire(m.row);
+    try{
+      const book=await entry.ready;
+      if(book.regions.length!==count)throw Error('Question count mismatch');
+      for(let n=1;n<=count;n++){
+        if(!host.isConnected)return;
+        const article=document.createElement('article'), box=document.createElement('div');
+        article.className='original-item';
+        box.className='excerpt';
+        let ratio=0;
+        for(const seg of safeSegments(book,n)){
+          const rendered=await draw(book,book.regions[n-1],seg,2.5);
+          if(!rendered)continue;
+          ratio+=rendered.height/rendered.width;
+          rendered.setAttribute('role','img');
+          rendered.setAttribute('aria-label','Question '+n);
+          box.append(rendered);
+        }
+        if(!box.childElementCount)throw Error('Empty question '+n);
+        if(ratio>0.76)article.classList.add('long-item');
+        const limit=ratio>0.76?1.17:0.52;
+        if(ratio>limit)box.style.width=(limit*100/ratio)+'%';
+        article.append(box);
+        host.append(article);
+      }
+    }finally{release(entry);}
+  }
+  root.GFIELDStudyOriginalQuestion=Object.freeze({mount,printItems});
 })(window);
