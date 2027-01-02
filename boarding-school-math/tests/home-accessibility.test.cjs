@@ -143,8 +143,8 @@ test("home diagrams respect reduced motion and can be switched independently", a
   page.on("request", request => { if (request.url().endsWith(".gif")) requested.push(request.url()); });
   await page.goto(url, { waitUntil: "networkidle" });
   const panels = page.locator(".study-panel");
-  const graph = page.getByRole("button", { name: "함수 그래프 움직임" });
-  const angle = page.getByRole("button", { name: "원주각 그림 움직임" });
+  const graph = page.getByRole("button", { name: "수학 계통 학습 애니메이션" });
+  const angle = page.getByRole("button", { name: "경시대회 애니메이션" });
   assert.deepEqual(await panels.locator("p").allTextContents(),
     ["미국 수학 교육과정에 맞춘", "세계 주요 수학 경시대회"]);
   assert.match(await panels.locator(".cover-events").innerText(), /AMC.*AIME.*SASMO[\s\S]*KMO.*매쓰 캥거루/);

@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="./international.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./shared/program-entry.css?v=270102-motion">
+  <link rel="stylesheet" href="./shared/program-entry.css?v=270102-cards">
+  <link rel="stylesheet" href="./shared/entry-scenes.css?v=270102-cards">
   <script defer src="./curriculum/us-study-catalog.js?v=20261213-20"></script>
-  <script src="./shared/program-entry.js?v=270102-motion"></script>
+  <script src="./shared/program-entry.js?v=270102-cards"></script>
+  <script defer src="./shared/entry-scenes.js?v=270102-cards"></script>
   <link rel="stylesheet" href="./shared/boarding-ui.css?v=20261222-1" media="screen">
 </head>
 <body class="academy-page page-international">
@@ -47,7 +49,7 @@
             </div>
             <img src="./assets/entry-parabola.svg?v=2" data-motion="./assets/entry-parabola.gif" alt="" width="228" height="192">
           </a>
-          <button type="button" class="motion-switch" data-entry-copy="graphMotion" hidden>Animate the graph</button>
+          <button type="button" class="motion-switch" data-entry-copy="graphMotion" hidden>Animate maths topics</button>
         </div>
         <div class="study-panel">
           <a class="study-cover contests-cover" href="#competitions">
@@ -58,7 +60,7 @@
             </div>
             <img src="./assets/entry-circle.svg?v=2" data-motion="./assets/entry-circle.gif" alt="" width="228" height="192">
           </a>
-          <button type="button" class="motion-switch" data-entry-copy="angleMotion" hidden>Animate the inscribed angle</button>
+          <button type="button" class="motion-switch" data-entry-copy="angleMotion" hidden>Animate competitions</button>
         </div>
         <section id="concepts" aria-labelledby="concept-title" tabindex="-1">
           <div class="entry-section-head">
@@ -75,11 +77,66 @@
             <button type="button" id="entry-edit-order" aria-pressed="false" aria-controls="entry-papers-list" hidden>Edit order</button>
           </div>
           <ul id="entry-papers-list" class="entry-paper-grid" data-entry-paper-list>
-            <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><div class="entry-paper-heading"><h3 translate="no">AMC</h3><p data-entry-copy="amcDescription">American Mathematics Competitions</p></div><span class="entry-card-action" data-entry-copy="amcAction">AMC 8, 10, 12</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AMC up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AMC down" title="Move down">↓</button></div></article></li>
-            <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><div class="entry-paper-heading"><h3 translate="no">AIME</h3><p data-entry-copy="aimeDescription">American Invitational Mathematics Examination</p></div><span class="entry-card-action" data-entry-copy="aimeAction">AIME I, II</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AIME up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AIME down" title="Move down">↓</button></div></article></li>
-            <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><div class="entry-paper-heading"><h3 translate="no">SASMO</h3><p data-entry-copy="sasmoDescription">Singapore and Asian Schools Math Olympiad</p></div><span class="entry-card-action" data-entry-copy="sasmoAction">By grade</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move SASMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move SASMO down" title="Move down">↓</button></div></article></li>
-            <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=en&amp;round=1"><div class="entry-paper-heading"><h3 translate="no">KMO</h3><p data-entry-copy="kmoDescription">Korean Mathematical Olympiad, junior division</p></div><span class="entry-card-action" data-entry-copy="kmoAction">Rounds 1 & 2</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move KMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move KMO down" title="Move down">↓</button></div></article></li>
-            <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo"><div class="entry-paper-heading"><h3 translate="no">Math Kangaroo</h3><p data-entry-copy="kangarooDescription">International Mathematical Kangaroo</p></div><span class="entry-card-action" data-entry-copy="kangarooAction">Grades 3–12</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move Math Kangaroo up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move Math Kangaroo down" title="Move down">↓</button></div></article></li>
+            <li data-entry-paper-item="amc" draggable="false"><article class="entry-program-card">
+              <span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span>
+              <a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8">
+                <div class="entry-paper-heading"><h3 translate="no">AMC</h3><span class="entry-card-action" data-entry-copy="amcAction">AMC 8, 10, 12</span></div>
+                <span class="card-art" aria-hidden="true"></span>
+                <div class="card-caption">
+                  <p data-entry-copy="amcFeature">25 multiple-choice questions</p>
+                  <p data-entry-copy="amcDescription">American Mathematics Competitions</p>
+                </div>
+              </a>
+              <div class="entry-card-controls" hidden><button type="button" data-entry-move="up" aria-label="Move AMC up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AMC down" title="Move down">↓</button></div>
+            </article></li>
+            <li data-entry-paper-item="aime" draggable="false"><article class="entry-program-card">
+              <span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span>
+              <a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime">
+                <div class="entry-paper-heading"><h3 translate="no">AIME</h3><span class="entry-card-action" data-entry-copy="aimeAction">AIME I, II</span></div>
+                <span class="card-art" aria-hidden="true"></span>
+                <div class="card-caption">
+                  <p data-entry-copy="aimeFeature">15 short-answer questions</p>
+                  <p data-entry-copy="aimeDescription">American Invitational Mathematics Examination</p>
+                </div>
+              </a>
+              <div class="entry-card-controls" hidden><button type="button" data-entry-move="up" aria-label="Move AIME up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AIME down" title="Move down">↓</button></div>
+            </article></li>
+            <li data-entry-paper-item="sasmo" draggable="false"><article class="entry-program-card">
+              <span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span>
+              <a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html">
+                <div class="entry-paper-heading"><h3 translate="no">SASMO</h3><span class="entry-card-action" data-entry-copy="sasmoAction">By grade</span></div>
+                <span class="card-art" aria-hidden="true"></span>
+                <div class="card-caption">
+                  <p data-entry-copy="sasmoFeature">Patterns and logical reasoning</p>
+                  <p data-entry-copy="sasmoDescription">Singapore and Asian Schools Math Olympiad</p>
+                </div>
+              </a>
+              <div class="entry-card-controls" hidden><button type="button" data-entry-move="up" aria-label="Move SASMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move SASMO down" title="Move down">↓</button></div>
+            </article></li>
+            <li data-entry-paper-item="kmo" draggable="false"><article class="entry-program-card">
+              <span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span>
+              <a class="entry-paper" data-program-entry="kmo" href="./kmo.html?locale=en&amp;round=1">
+                <div class="entry-paper-heading"><h3 translate="no">KMO</h3><span class="entry-card-action" data-entry-copy="kmoAction">Rounds 1 & 2</span></div>
+                <span class="card-art" aria-hidden="true"></span>
+                <div class="card-caption">
+                  <p data-entry-copy="kmoFeature">Short answers, then proofs</p>
+                  <p data-entry-copy="kmoDescription">Korean Mathematical Olympiad, junior division</p>
+                </div>
+              </a>
+              <div class="entry-card-controls" hidden><button type="button" data-entry-move="up" aria-label="Move KMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move KMO down" title="Move down">↓</button></div>
+            </article></li>
+            <li data-entry-paper-item="kangaroo" draggable="false"><article class="entry-program-card">
+              <span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span>
+              <a class="entry-paper" data-program-entry="kangaroo" href="./competition-paper-review.html?program=kangaroo">
+                <div class="entry-paper-heading"><h3 translate="no">Math Kangaroo</h3><span class="entry-card-action" data-entry-copy="kangarooAction">Grades 3–12</span></div>
+                <span class="card-art" aria-hidden="true"></span>
+                <div class="card-caption">
+                  <p data-entry-copy="kangarooFeature">Visual puzzles and spatial reasoning</p>
+                  <p data-entry-copy="kangarooDescription">International Mathematical Kangaroo</p>
+                </div>
+              </a>
+              <div class="entry-card-controls" hidden><button type="button" data-entry-move="up" aria-label="Move Math Kangaroo up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move Math Kangaroo down" title="Move down">↓</button></div>
+            </article></li>
           </ul>
           <p class="entry-paper-order-hint" id="entry-paper-order-hint" hidden data-entry-copy="orderHint">Drag or use arrows to reorder</p>
           <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>

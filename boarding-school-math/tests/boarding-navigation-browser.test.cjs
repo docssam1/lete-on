@@ -114,6 +114,38 @@ for (const lang of ["ko","en","zh-Hans"]) {
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("gfield-us-unit-study-v1"))["algebra-1:linear-functions"]), "started");
   });
 
+  test("Subject diagrams and competition captions follow the selected row · "+lang, async t => {
+    const p = await scenario(t, 390, 844);
+    await p.emulateMedia({reducedMotion:"no-preference"});
+    await p.goto(base+"index.html?locale="+lang);
+    await p.locator("html[lang='"+lang+"'] .contests-cover .scene-stage").waitFor();
+    const paths = p.locator(".topic-list summary");
+    const cards = p.locator(".entry-paper");
+    assert.equal(await cards.locator(".card-art svg").count(), 5);
+    assert.equal(await cards.locator(".card-caption p").count(), 10);
+    for (let i=0; i<5; i++) {
+      await paths.nth(i).focus();
+      const lesson = await paths.nth(i).evaluate(el => el.parentElement.dataset.lesson);
+      assert.equal(await p.locator(".concepts-cover .scene-stage").getAttribute("data-lesson"), lesson);
+      assert.equal(await p.locator(".concepts-cover .scene-caption strong").textContent(), await paths.nth(i).locator("strong").textContent());
+      assert.equal(await p.locator(".concepts-cover img").isVisible(), lesson === "function");
+      assert.equal(await p.locator(".concepts-cover svg.current").count(), lesson === "function" ? 0 : 1);
+      await cards.nth(i).focus();
+      const name = await cards.nth(i).locator("h3").textContent();
+      assert.equal(await p.locator(".contests-cover .scene-caption strong").textContent(), name);
+      assert.ok(await p.locator(".contests-cover .scene-caption span").innerText());
+      assert.equal(await p.locator(".entry-paper-grid .in-spotlight").count(), 1);
+      const names = await cards.nth(i).evaluate(el => el.getAnimations({subtree:true}).map(a => a.animationName));
+      assert.ok(names.includes("feature-in") && names.includes("feature-out"));
+      assert.ok(names.some(n => ["build-piece","draw-line","jump"].includes(n)));
+    }
+    await p.emulateMedia({reducedMotion:"reduce"});
+    await p.waitForFunction(() => !document.querySelector(".playing"));
+    assert.equal(await p.locator(".in-spotlight, .scene-stage .current").count(), 0);
+    assert.equal(await p.locator(".study-cover img:visible").count(), 2);
+    await fits(p);
+  });
+
   test("Order editing and KMO rounds · "+lang,async t=>{
     const p=await scenario(t,390,844);
     await p.goto(base+"index.html?locale="+lang);

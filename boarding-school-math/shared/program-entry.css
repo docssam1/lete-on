@@ -145,23 +145,18 @@ body:is(.page-home, .page-international) {
   box-sizing: border-box;
 }
 .entry-paper-grid, .topic-list ol { list-style: none; padding: 0; }
-.entry-paper-grid > li, .topic-list details { border-bottom: 1px solid var(--entry-line); }
-.topic-list summary, .entry-paper {
+.topic-list details { border-bottom: 1px solid var(--entry-line); }
+.topic-list summary {
   display: grid; align-content: center; align-items: center;
   grid-template-columns: minmax(0,1fr) auto;
   min-height: var(--row-min); gap: 3px 12px; padding: 9px 7px 9px 4px;
 }
 .topic-list summary { list-style: none; }
 .topic-list summary::-webkit-details-marker { display: none; }
-.entry-program-card, .entry-card-controls, .entry-paper { display: flex; align-items: center; gap: 10px; }
-.entry-paper { justify-content: space-between; flex: 1; min-width: 0; }
-.entry-paper-heading { flex: 1; }
-.topic-list strong, .entry-paper h3 { font-size: 18px; line-height: 1.4; font-weight: 690; letter-spacing: -.024em; }
-.topic-flow, .entry-paper p { font-size: 15px; line-height: 1.5; color: var(--entry-muted); letter-spacing: -.012em; }
-.entry-paper p { margin-top: 3px; }
-.entry-card-action { color: var(--ui-blue); font-size: 14px; font-weight: 610; text-align: end; max-width: 36%; text-wrap: balance; }
+.topic-list strong { font-size: 18px; line-height: 1.4; font-weight: 690; letter-spacing: -.024em; }
+.topic-flow { font-size: 15px; line-height: 1.5; color: var(--entry-muted); letter-spacing: -.012em; }
 .topic-flow { grid-column: 1; }
-.topic-list summary::after, .entry-paper::after, .entry-curriculum::after, .topic-list li a::after {
+.topic-list summary::after, .entry-curriculum::after, .topic-list li a::after {
   content: ""; width: 7px; height: 7px; border: solid currentColor;
   border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); flex: none; color: var(--ui-blue);
 }
@@ -178,21 +173,20 @@ body:is(.page-home, .page-international) {
   min-height: 50px; padding: 7px 5px 7px 0; font-size: 15px; font-weight: 600;
 }
 .topic-list li small { color: var(--entry-muted); font-size: 13px; font-weight: 500; margin-left: auto; white-space: nowrap; }
-.entry-card-grip, .editing .entry-card-action, .editing .entry-paper::after { display: none; }
+.entry-card-grip { display: none; }
 .editing .entry-card-grip { display: block; width: 16px; color: var(--entry-muted); cursor: grab; }
 .entry-card-grip svg { width: 16px; height: 16px; fill: currentColor; }
 .entry-card-controls button { padding: 0; font-size: 20px; border: 1px solid var(--entry-line); border-radius: 8px; }
 .entry-paper-grid .is-dragging { opacity: .55; }
 .entry-paper-order-hint { font-size: 14px; padding-top: 8px; }
 @media (hover:hover) {
-  .topic-list summary:hover, .entry-program-card:hover, .entry-card-controls button:enabled:hover { background: var(--subtle); }
-  .topic-list li a:hover, .topic-list summary:hover strong, .entry-paper:hover h3 { color: var(--ui-blue); }
+  .topic-list summary:hover, .entry-card-controls button:enabled:hover { background: var(--subtle); }
+  .topic-list li a:hover, .topic-list summary:hover strong { color: var(--ui-blue); }
   .entry-section-head :is(a,button):hover { text-decoration: underline; text-underline-offset: 4px; }
   .topic-list li a:hover { background: var(--cover-tint); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .topic-list summary::after, .entry-paper::after { transition: transform .2s ease; }
-  .entry-paper:is(:focus-visible, :hover)::after { transform: translateX(3px) rotate(45deg); }
+  .topic-list summary::after { transition: transform .2s ease; }
   .topic-list details[open] :is(p,ol) { animation: show-topic .22s ease-out; }
 }
 @keyframes show-topic {
@@ -205,19 +199,17 @@ body:is(.page-home, .page-international) {
 
 @media(min-width:801px) and (max-width:1120px) {
   .program-entry:lang(en) { --row-min: 93px; }
-  .program-entry:lang(en) .entry-paper p { font-size: 14px; }
 }
 @media(min-width:801px) and (max-width:980px) {
   .program-entry:lang(zh-Hans) { --row-min: 92px; }
 }
 @media(max-width:960px) {
   .study-cover img { width: 35%; }
-  .entry-card-action { font-size: 13px; max-width: 31%; }
   .program-entry { --row-min: 86px; }
 }
 @media(max-width:800px) {
   .entry-header-inner { gap: 12px; }
-  .topic-flow, .entry-paper p { font-size: 14px; }
+  .topic-flow { font-size: 14px; }
   .entry-tools { gap: 14px; }
   .entry-languages { padding-right: 8px; }
   .study-spread { grid-template-columns: minmax(0,1fr); row-gap: 12px; }
@@ -232,7 +224,6 @@ body:is(.page-home, .page-international) {
   .study-cover :is(.cover-range,.cover-events) { margin-top: 10px; font-size: 13px; }
   .program-entry .motion-switch { right: 0; bottom: 0; }
   .motion-switch::before { width: 20px; height: 20px; }
-  .entry-card-action { max-width: 34%; }
 }
 @media(max-width:935px) {
   .entry-header-inner { flex-wrap: wrap; gap: 0 10px; }
@@ -243,8 +234,7 @@ body:is(.page-home, .page-international) {
   .entry-header .entry-languages a { font-size: 12px; }
   .entry-footer { flex-wrap: wrap; }
   .entry-header-inner:lang(en) [data-entry-copy="site"] { font-size: 13px; line-height: 1.18; }
-  .topic-list strong, .entry-paper h3 { font-size: 17px; }
-  .entry-program-card, .entry-paper, .entry-card-controls { gap: 6px; }
+  .topic-list strong { font-size: 17px; }
   .topic-list li a { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; }
   .topic-list li small { grid-column: 1; margin: 0; }
   .topic-list li a::after { grid-area: 1 / 2 / 3 / 3; }
@@ -259,13 +249,13 @@ body:is(.page-home, .page-international) {
   .entry-tools a { font-size: 13px; }
   .entry-header .entry-brand { font-size: 18px; }
   .program-entry .study-cover { padding-left: 14px; }
-  .study-cover p, .entry-paper p, .topic-flow { font-size: 13px; }
+  .study-cover p, .topic-flow { font-size: 13px; }
   .study-cover h2, .study-cover:lang(en) h2 { font-size: 21px; }
   .study-cover :is(.cover-range,.cover-events) { font-size: 12.5px; }
   .cover-range span { margin-inline: 0; }
   .entry-section-head h2 { font-size: 17px; }
-  .program-entry .entry-curriculum, .entry-card-action { font-size: 12px; }
-  .topic-list summary, .entry-paper { padding-left: 0; }
+  .program-entry .entry-curriculum { font-size: 12px; }
+  .topic-list summary { padding-left: 0; }
 }
 @media(max-width:345px) {
   .entry-header-inner [data-entry-copy="site"] { display: none; }
