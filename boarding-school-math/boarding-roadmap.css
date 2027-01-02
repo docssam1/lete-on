@@ -377,9 +377,6 @@ body.academy-page.page-boarding-roadmap { color: #182230; background: #f5f6f8; b
 .boarding-deep-link .boarding-intro { display: none; }
 .boarding-deep-link .grade-map { padding-top: 24px; }
 .boarding-deep-link .grade-map > .map-head > p { display: none; }
-.grade-track > summary { display: none; }
-.boarding-deep-link .grade-track > summary { display: list-item; cursor: pointer; color: #60418f; font-size: .86rem; font-weight: 800; }
-.boarding-deep-link .grade-track[open] > summary { margin-bottom: 14px; }
 .grade-map, .route-section, .competition-section { padding-block: 38px; }
 .level-section { padding-bottom: 38px; }
 .map-head h2 { margin-top: 5px; font-size: clamp(1.35rem, 2.4vw, 1.9rem); }
@@ -838,4 +835,106 @@ a.grade7-standard-code:focus-visible { outline: 3px solid #60418f; outline-offse
   .algebra1-lesson-sequence > summary, .algebra1-session > summary, .algebra1-answer > summary { font-size: .9rem; }
   .algebra1-session > p, .algebra1-session li > p, .algebra1-answer p { font-size: .95rem; }
   .algebra1-session > strong { font-size: .82rem; }
+}
+
+/* The entire grade range stays reachable from any shared map URL. */
+@media screen {
+  #grade-map { --route-blue:#1b54d1; --route-ink:#122f56; --route-line:#d7e1f1; }
+  #grade-map > .map-head .boarding-kicker, #grade-map > .map-head > p { display:none; }
+  #grade-map > .map-head h2 { margin-top:0; }
+  #grade-map .grade-track { margin:16px 0 0; padding:0; border:0; background:transparent; }
+  #grade-map .grade-buttons { grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px; }
+  #grade-map .grade-button::before, #grade-map .grade-buttons::before { content:none; }
+  #grade-map .grade-button {
+    min-height:44px; padding:4px; color:#344e70; background:white;
+    border:1px solid var(--route-line); border-radius:10px; font-weight:700;
+  }
+  #grade-map .grade-button:hover { border-color:#6497e6; }
+  #grade-map .grade-button[aria-pressed=true] { background:var(--route-blue); color:white; border-color:var(--route-blue); }
+  #grade-map .journey-layout { border-color:var(--route-line); border-radius:18px; }
+  #grade-map .journey-main { padding:clamp(18px,2vw,28px); }
+  #grade-map .journey-side { border-radius:0 18px 18px 0; }
+  #grade-map .journey-position-card { background:#fff; border-color:var(--route-line); }
+  #grade-map .journey-position-card :is(a,strong), #grade-map .grade-focus-list strong,
+  #grade-map .stage-detail > span { color:var(--route-blue); }
+  #grade-map .journey-next-stop { background:#edf4ff; }
+  #grade-map .journey-next-button { color:white; background:var(--route-blue); }
+  #grade-map .journey-position-card span { color:var(--route-ink); }
+  #grade-map .journey-heading > div { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  #grade-map .journey-heading h3 { margin:0; font-size:clamp(1.17rem,2vw,1.72rem); }
+  #grade-map .grade-chip { border-radius:7px; color:#1548b5; background:#edf4ff; }
+  #grade-map .grade-core { margin-top:10px; font-size:.95rem; }
+  #grade-map .stage-map { padding:0; min-height:0; margin:16px 0 0; }
+  #grade-map .stage-map-scene { width:100%; aspect-ratio:auto; min-height:0; height:clamp(233px,22vw,306px); border-radius:16px; }
+  #grade-map .stage-map-marker {
+    color:var(--route-ink); border-color:white; outline:2px solid #406699;
+    background:white; box-shadow:0 2px 8px #152c5130; width:34px; height:34px;
+  }
+  #grade-map .map-topic {
+    position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+    display:block; padding:6px 10px; font-size:.85rem; font-weight:750; line-height:1.3;
+    white-space:nowrap; background:white; color:var(--route-ink);
+    border-radius:8px; box-shadow:0 2px 6px #09183533;
+  }
+  #grade-map .stage-map-marker:is(:hover,[aria-pressed=true]),
+  #grade-map .stage-map-marker:is(:hover,[aria-pressed=true]) .map-topic { color:white; background:var(--route-blue); }
+  #grade-map .stage-map-marker[aria-pressed=true] { outline-color:#1b54d14a; outline-width:5px; }
+  #grade-map .stage-map-marker:focus-visible { outline:3px solid #0b254e; outline-offset:4px; }
+  #grade-map .stage-list { min-height:0; align-items:stretch; margin:12px 0 0; padding:0; gap:7px; }
+  #grade-map .stage-list .stage-button {
+    padding:10px 6px; gap:6px; min-height:68px; background:white; border:1px solid var(--route-line);
+    border-radius:10px; box-shadow:none; flex-direction:column;
+  }
+  #grade-map .stage-list .stage-button strong { color:var(--route-ink); font-weight:700; }
+  #grade-map .stage-list .stage-node {
+    border:0; box-shadow:none; background:none; flex-basis:auto; width:auto; height:auto; color:#577092; font-size:.76rem;
+  }
+  #grade-map .stage-list .stage-button:is(:hover,[aria-pressed=true]) { background:#f0f5ff; border-color:#6f9ee9; }
+  #grade-map .stage-list [aria-pressed=true] :is(strong,.stage-node) { color:var(--route-blue); }
+  #grade-map .stage-detail { border-color:var(--route-line); }
+  .map-check { background:#eff5ff; border-left:3px solid var(--route-blue); padding:14px 18px; margin-top:14px; color:var(--route-ink); }
+  .map-check-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .map-check-row h5 { margin:0; font-size:.94rem; line-height:1.35; color:#1444a7; }
+  .map-check-row div { display:flex; flex-shrink:0; gap:6px; }
+  .map-check-row button {
+    font:inherit; font-size:19px; font-weight:600; color:var(--route-ink); min-width:40px; min-height:40px;
+    border:1px solid #bfcee5; background:#fff; border-radius:10px; cursor:pointer;
+  }
+  .map-check-row button:disabled { opacity:.38; cursor:default; }
+  #grade-map .map-check p { line-height:1.65; font-size:1rem; color:#132842; margin:6px 0; }
+  #grade-map #map-check-answer { border-top:1px solid #c6d7ed; padding-top:10px; }
+  .map-check summary { cursor:pointer; padding:9px 0; color:#164eb8; font-size:.91rem; font-weight:700; }
+}
+@media screen and (max-width: 960px) {
+  #grade-map .journey-side { border-radius:0 0 18px 18px; }
+  #grade-map .stage-list .stage-button { overflow-wrap:anywhere; }
+}
+@media screen and (max-width: 720px) {
+  #grade-map .grade-buttons { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  #grade-map .grade-button { min-height:40px; font-size:.92rem; }
+  #grade-map .journey-main { padding:14px; }
+  #grade-map .journey-layout, #grade-map .grade-track { margin-top:12px; }
+  #grade-map .journey-heading { flex-wrap:wrap; }
+  #grade-map .stage-map-scene { height:194px; background-size:cover; }
+  #grade-map .stage-map-marker { width:30px; height:30px; font-size:.7rem; }
+  #grade-map .stage-map-marker[data-stage-index] { left:var(--marker-x); }
+  #grade-map .stage-map-marker:nth-child(odd) { top:68%; }
+  #grade-map .stage-map-marker:nth-child(even) { top:49%; }
+  #grade-map .stage-map-marker:nth-child(even) .map-topic { bottom:calc(100% + 6px); top:auto; }
+  #grade-map .map-topic { padding:5px 6px; font-size:.76rem; }
+  #grade-map .stage-map-marker:first-child .map-topic { left:0; transform:none; }
+  #grade-map .stage-map-marker:last-child .map-topic { left:auto; right:0; transform:none; }
+  #grade-map .stage-list .stage-button { min-height:49px; flex-direction:row; justify-content:start; padding:9px; gap:12px; }
+  #grade-map .stage-list .stage-button strong { font-size:1rem; }
+  #grade-map .stage-list, #grade-map .stage-list.has-five-stages { grid-template-columns:1fr; }
+  #grade-map .stage-detail { padding:14px; }
+  .map-check { padding:10px; }
+  #grade-map .grade7-road-intro { inset:6px 6px auto; width:auto; padding:7px 9px; }
+  #grade-map .grade7-road-intro p, #grade-map .grade7-road-intro span { display:none; }
+  #grade-map .grade7-road-intro h4 { font-size:.82rem; margin:0; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #grade-map .stage-map-marker[aria-pressed=true] .map-topic { animation:route-topic 300ms ease-out; }
+  #grade-map .map-check details[open] p { animation:route-topic 220ms ease-out; }
+  @keyframes route-topic { from { opacity:.4; translate:0 5px; } to { opacity:1; translate:0; } }
 }

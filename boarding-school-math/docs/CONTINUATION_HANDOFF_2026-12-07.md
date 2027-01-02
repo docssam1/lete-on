@@ -177,3 +177,8 @@ Grade 7 `7.NS.A`의 공개 워크북·모의고사와 별도로 정식 진단 �
 - Mac 외장 작업본 `boarding-ux16-release`, 브랜치 `codex/boarding-ux16-release`, 기준 `ce3964f37`. OpenAI GPT-6 Codex 작업.
 - 기출 홈에서 최대 8개 연도와 해당 회차를 바로 선택한다. 전체 연도는 10년 단위로 묶었다. 기존 회차 목록과 링크, 답안 키를 공유하며 공지만 있는 KMO 회차는 연도 바로가기에서 제외한다. 2021년 AMC 10·12의 봄·가을과 2020 AOIME 명칭을 구분한다. 모의고사에는 연도 선택이 없다.
 - Chromium에서 `tests/exam-desk-browser.cjs` 507개 경로 통과. `tests/exam-years-browser.cjs`로 Chromium과 WebKit에서 3개 언어, 5개 화면 크기, AIME 임시 답안 보존과 회차 분리, 단일 시험지, 학년과 회차 유지, 이전 연도 이동 확인. 모바일은 브라우저 모의 환경이며 실제 카카오톡 앱 검수는 미실시.
+
+## 2027-01-02 · 3–12학년 보딩 로드맵
+
+- Mac 외장 작업본 `boarding-ux16-release`, 브랜치 `codex/boarding-ux16-release`, 기준 `3138c911b`. OpenAI GPT-6 Codex가 전 학년 선택을 첫 화면에 배치하고 41개 지점의 주제와 예제, 단계 이동, 풀이 열기를 구현했다. 예제는 성적이나 학습 완료 기록을 바꾸지 않는다.
+- `tests/boarding-map-examples.cjs` 학년 전환, 지문 및 풀이, 겹침 점검을 한·영·중과 4개 화면 크기에서 Chromium 492건, WebKit 492건 통과. 학년 데이터·지도·탐색 Chromium 71건, WebKit 탐색 20건 및 별도 언어 전환 검사 통과. 모바일은 브라우저 모의 환경. 이전 상세 시험지와 공부 목록을 전제로 하는 별도 통합 검사 일부는 시간 초과 및 기존 화면 차이로 재확인이 필요하다.

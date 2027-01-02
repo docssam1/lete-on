@@ -40,7 +40,7 @@ test("concept points explain prerequisites in three languages and opening never 
 
 test("actual unit answers award only the unit badge, unlock recheck and preserve the mixed queue", async () => {
   const context = await browser.newContext(), page = await context.newPage();
-  await page.goto(base + "/boarding-roadmap.html?grade=7");
+  await page.goto(base + "/boarding-roadmap.html?grade=7#my-study");
   await page.locator('[id="study-add-7.NS.A"]').click();
   await page.locator("#study-filter-kind-topic").check();
   await page.locator("#study-add-amc8-counting").click();
@@ -517,7 +517,7 @@ test("Math Kangaroo workbook return keeps the reviewed question and selected les
     assert.equal(await page.locator(".concept-path-badge").count(), 0);
 
     await page.locator('[data-study-view="curriculum"]').click();
-    await page.locator(".grade-track:not([open]) > summary").click();
+    assert.equal(await page.locator("#grade-buttons button:visible").count(), 10);
     await page.locator("#grade-buttons button").filter({ hasText: /^G7$/ }).click();
     await page.locator('[data-study-view="home"]').click();
     assert.equal(new URL(page.url()).searchParams.get("grade"), "7");

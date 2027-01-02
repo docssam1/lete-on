@@ -432,7 +432,7 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.equal(await page.locator("#journey-next-stop").isHidden(), true);
   await page.locator("#stage-list button").first().click();
   assert.equal(await page.locator("#journey-next-title").innerText(), "비례 관계");
-  assert.deepEqual(await page.locator("#journey-next-button").evaluate(function (node) { const style = getComputedStyle(node); return { background: style.backgroundColor, color: style.color, minHeight: style.minHeight }; }), { background: "rgb(96, 65, 143)", color: "rgb(255, 255, 255)", minHeight: "42px" });
+  assert.deepEqual(await page.locator("#journey-next-button").evaluate(function (node) { const style = getComputedStyle(node); return { background: style.backgroundColor, color: style.color, minHeight: style.minHeight }; }), { background: "rgb(27, 84, 209)", color: "rgb(255, 255, 255)", minHeight: "42px" });
   await page.locator("#journey-next-button").click();
   assert.equal(await page.locator("#journey-selected-title").innerText(), "비례 관계");
   assert.equal(await page.locator("#journey-next-title").innerText(), "식·방정식");
@@ -459,7 +459,7 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   ]);
   assert.equal(await page.locator("#competition-form").count(), 0);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
-  await page.locator(".grade-track > summary").click();
+  assert.equal(await page.locator("#grade-buttons button:visible").count(), 10);
   await page.getByRole("button", { name: "Grade 9 지도 보기" }).click();
   assert.deepEqual(await page.locator(".route-button[aria-pressed='true']").allInnerTexts(), []);
   assert.equal(await page.locator(".route-explanation").isHidden(), true);
@@ -567,7 +567,7 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   await page.locator("#grade-practice-more summary").click();
   assert.equal(await page.locator("#grade-practice-more-links a").count(), 7);
   assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [390, 390]);
-  await page.locator(".grade-track > summary").click();
+  assert.equal(await page.locator("#grade-buttons button:visible").count(), 10);
   await page.getByRole("button", { name: "Grade 7 지도 보기" }).click();
   assert.equal(await page.locator("#grade-practice-links a").count(), 3);
   assert.equal(await page.locator("#grade-practice-more").isHidden(), false);
@@ -761,7 +761,7 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.match(await page.locator("#annual-plan-periods").innerText(), /문자를 사용한 식·일차방정식·부등식.*등식의 성질/);
   assert.match(await page.locator("#annual-plan-periods").innerText(), /대수·기하.*심화 문장제와 자료 해석.*Digital SAT Math/);
   assert.equal(await page.locator(".boarding-intro").isHidden(), true);
-  assert.equal(await page.locator(".grade-track").evaluate(function (node) { return node.open; }), false);
+  assert.equal(await page.locator("#grade-buttons button:visible").count(), 10);
   assert.ok(await page.locator(".grade7-path").evaluate(function (node) { return node.getBoundingClientRect().top < window.innerHeight; }), "Grade 7 path should start in the first phone screen");
   assert.equal(await page.locator("#grade7-road-intro").isVisible(), true);
   assert.match(await page.locator("#boarding-learning-plan-link").getAttribute("href"), /learning-plan\.html\?goal=school-g7-nsa/);
@@ -797,10 +797,9 @@ test("Grade 7 path previews checkpoints without claiming a measured position", a
   assert.match(await page.locator("#grade7-contest-title").innerText(), /Math Kangaroo.*기출/);
   assert.equal(await page.locator("#competition-diagnostic input, #competition-diagnostic select, #competition-diagnostic textarea").count(), 0);
   assert.ok(await page.locator(".competition-own-mocks a").count() >= 3, "the diagnostic remains in GFIELD-authored mock routes");
-  await page.locator(".grade-track > summary").focus();
+  await page.getByRole("button", { name: "Grade 8 지도 보기" }).focus();
   await page.keyboard.press("Enter");
-  assert.equal(await page.locator(".grade-track").evaluate(function (node) { return node.open; }), true);
-  await page.getByRole("button", { name: "Grade 8 지도 보기" }).click();
+  assert.equal(await page.locator("#grade-buttons [aria-pressed=true]").innerText(), "G8");
   assert.equal(await page.locator("#grade7-road-intro").isHidden(), true);
   await page.goBack();
   assert.equal(await page.locator("#grade7-road-intro").isVisible(), true);

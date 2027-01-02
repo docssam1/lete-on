@@ -10,7 +10,6 @@
   let grade = data.getGrade(initial) ? initial : 7;
   if (data.getGrade(initial)) {
     document.body.classList.add("boarding-deep-link");
-    document.querySelector(".grade-track").open = false;
   }
   let stage = grade === 7 ? null : 0;
   let route = null;
@@ -104,12 +103,12 @@
     $("grade7-branches").querySelector("details").open = false;
     render("push");
   }
-  function revealGrade7Detail() {
-    if (grade !== 7 || window.innerWidth > 600) return;
+  function revealStageDetail() {
+    if (window.innerWidth > 600) return;
     const detail = document.querySelector(".stage-detail");
     const bounds = detail.getBoundingClientRect();
     if (bounds.top >= 0 && bounds.bottom <= window.innerHeight - 12) return;
-    window.scrollTo({ top: Math.max(0, window.scrollY + bounds.top - window.innerHeight * .55), behavior: "instant" });
+    window.scrollTo({ top: Math.max(0, window.scrollY + bounds.top - Math.min(window.innerHeight * .28, 150)), behavior: "instant" });
   }
   function renderGradeButtons() {
     const container = $("grade-buttons");
@@ -226,6 +225,7 @@
     const list = $("stage-list");
     const markerHost = $("stage-map-markers");
     const grade7 = grade === 7;
+    const examples = window.GFIELDMapExamples[grade];
     const selectionDisclosure = $("stage-external-resources");
     const renderedSelection = `${grade}:${stage === null ? "none" : stage}`;
     if (selectionDisclosure.dataset.selectionKey !== renderedSelection) {
@@ -264,12 +264,19 @@
       marker.setAttribute("aria-pressed", String(index === stage));
       marker.setAttribute("aria-label", grade7 ? `지도 지점 ${index + 1}, ${step[0]} 살펴보기` : `지도에서 ${index + 1}단계 ${step[0]} 보기`);
       marker.textContent = String(index + 1).padStart(2, "0");
+      const topic = document.createElement("span");
+      topic.className = "map-topic";
+      topic.textContent = examples[index][0][0];
+      marker.append(topic);
+      marker.setAttribute("aria-labelledby", "map-topic-" + index);
+      topic.id = "map-topic-" + index;
+      marker.setAttribute("aria-controls", "map-check-question");
       marker.addEventListener("click", function () {
         stage = index;
         renderStages(entry);
         const selected = list.querySelectorAll("button")[index];
         selected.focus();
-        revealGrade7Detail();
+        revealStageDetail();
       });
       markerHost.append(marker);
       if (index === stage) {
@@ -282,7 +289,7 @@
         stage = index;
         renderStages(entry);
         list.querySelectorAll("button")[index].focus();
-        revealGrade7Detail();
+        revealStageDetail();
       });
       li.append(button);
       list.append(li);
@@ -300,7 +307,18 @@
     $("grade7-stage-resource").hidden = true;
     $("grade7-no-resource").hidden = true;
     renderJourneyPreview(entry);
+    const solution = $("map-check-work");
+    if (solution.dataset.selectionKey !== renderedSelection) {
+      solution.open = false;
+      solution.dataset.selectionKey = renderedSelection;
+    }
     if (detail.hidden) return;
+    const [concept, question, answer] = examples[stage];
+    setPlainText("map-check-topic", concept[0]);
+    setText("map-check-question", question[0]);
+    setText("map-check-answer", answer[0]);
+    $("map-before").disabled = stage === 0;
+    $("map-after").disabled = stage === entry.steps.length - 1;
     setPlainText("stage-number", grade7 ? `살펴보는 구간 ${stage + 1} / ${entry.steps.length}` : `단계 ${stage + 1} / ${entry.steps.length}`);
     setText("stage-title", entry.steps[stage][0]);
     setText("stage-copy", entry.steps[stage][1]);
@@ -980,6 +998,16 @@
   }
   $("previous-grade").addEventListener("click", function () { changeGrade(grade - 1); });
   $("next-grade").addEventListener("click", function () { changeGrade(grade + 1); });
+  for (const [id, offset] of [["map-before", -1], ["map-after", 1]]) {
+    $(id).addEventListener("click", function () {
+      const entry = data.getGrade(grade);
+      if (stage === null || !entry.steps[stage + offset]) return;
+      stage += offset;
+      renderStages(entry);
+      if (this.disabled) $(offset === 1 ? "map-before" : "map-after").focus({ preventScroll: true });
+      revealStageDetail();
+    });
+  }
   $("journey-next-button").addEventListener("click", function () {
     const entry = data.getGrade(grade);
     if (!entry || stage === null || stage >= entry.steps.length - 1) return;
@@ -987,7 +1015,7 @@
     renderStages(entry);
     const selected = $("stage-list").children[stage];
     if (selected) selected.querySelector("button").focus();
-    revealGrade7Detail();
+    revealStageDetail();
   });
   window.addEventListener("popstate", function () {
     const params = new URLSearchParams(location.search);

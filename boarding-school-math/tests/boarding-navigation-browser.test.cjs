@@ -42,7 +42,7 @@ for (const [width,height] of [[320,640],[390,844],[844,390],[1366,850]]) {
       await p.waitForFunction(id=>document.querySelector(".roadmap-shortcuts [aria-current]")?.dataset.roadmapTarget===id,id);
       await fits(p);
     }
-    await p.locator(".grade-track summary").click();
+    assert.equal(await p.locator("#grade-buttons button:visible").count(), 10);
     await p.locator("#grade-buttons button").filter({hasText:/^G8$/}).click();
     await p.locator('[data-study-view="home"]').click();
     await p.locator("#my-study").waitFor();
