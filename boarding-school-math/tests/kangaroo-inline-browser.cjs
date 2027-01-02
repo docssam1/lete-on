@@ -36,7 +36,7 @@ for (const year of [2023, 2025, 2019, 2026, 2024, 2022, 2021, 2020]) {
             const root = document.querySelector('#exam-desk').shadowRoot;
             const button = (key) => root.querySelector('[data-act="' + key + '"]');
             const pause = () => new Promise(r => setTimeout(r, 12));
-            const translated = [2023, 2025].includes(year);
+            const translated = ([2023, 2025].includes(year) || form === '7-8');
             const check = async (n, lang) => {
               for (let k=0; k<400 && !root.querySelector('.source-file'); k++) await pause();
               const box = root.querySelector('.source-file');
@@ -106,7 +106,7 @@ for (const year of [2023, 2025, 2019, 2026, 2024, 2022, 2021, 2020]) {
             for (let n=1;n<=count;n++) {
               el('questions').querySelector('[data-question="' + n + '"]').click();
               await ready(n);
-              if ([2023, 2025].includes(year) &&
+              if (([2023, 2025].includes(year) || form === '7-8') &&
                 !dialog.querySelector('.kangaroo-prompt')?.innerText.trim()) throw Error('Missing board prompt ' + n);
               for (let i = 0; !el('next').hidden && i<16; i++) {
                 el('next').click();

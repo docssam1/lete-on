@@ -60,7 +60,7 @@ export function boardImage(year, form, n, step, lesson) {
 }
 
 export async function edition(year, form) {
-  if ([2023, 2025].includes(year) && Object.hasOwn(papers2025, form))
+  if (([2023, 2025].includes(year) || (form === '7-8' && Number.isInteger(year) && year >= 2019 && year <= 2026)) && Object.hasOwn(papers2025, form))
     return (await import(`./kangaroo-${year}-g${form.replace('-', '')}-questions.js`)).default;
   return [];
 }

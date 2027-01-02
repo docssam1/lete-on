@@ -16,7 +16,7 @@ test('every printed question, option set and board step resolves within its own 
       const tag = year + '-g' + form.replace('-', '');
       const count = form === '3-4' ? 24 : 30;
       const rows = await edition(year, form);
-      const localised = [2023, 2025].includes(year);
+      const localised = ([2023, 2025].includes(year) || form === '7-8');
       assert.equal(rows.length, localised ? count : 0, tag);
       const lessons = year === 2025 ? await papers2025[form].lessons() : null;
       const original = bank.editionFor(year, form);
@@ -43,6 +43,17 @@ test('every printed question, option set and board step resolves within its own 
             assert.ok(q.text.trim());
             assert.ok(q.choices?.length === 5 || q.pictures.length);
             if (q.choices) assert.ok(q.choices.every(s => typeof s === 'string' && s.trim()));
+            if (form === '7-8') {
+              if (year === 2019 && n === 6) assert.match(q.note, /117/);
+              if (year === 2019 && n === 26 && lang === 'en') assert.match(q.text, /no two circles/);
+              if (year === 2020 && n === 5) assert.equal(q.choices[1], '3/8');
+              if (year === 2020 && n === 11) assert.deepEqual(q.choices, ['1 km','3 km','4 km','5 km','9 km']);
+              if (year === 2022 && n === 9) assert.equal(q.choices[4], '150');
+              if (year === 2020 && n === 30) assert.match(q.text, /4132.*9826.*5079.*2741.*7642/s);
+              if (year === 2021 && n === 7) assert.deepEqual(q.choices, ['13737','13837','14747','23737','137137']);
+              if (year === 2024 && n === 7) assert.deepEqual(q.choices, ['Al','Bok','Cam','Don','Eva']);
+              if (year === 2026 && n === 27) assert.match(q.text, /[①1].*[②2].*[③3].*[④4]/s);
+            }
             if (year === 2023 && form === '3-4' && n === 21) {
               assert.deepEqual(q.choices, ['3','4','5','6','0']);
               assert.equal(lesson.answer, 'B');
@@ -80,7 +91,7 @@ test('every printed question, option set and board step resolves within its own 
       }
     }
   }
-  assert.deepEqual({total, translated, steps}, {total: 1152, translated: 288, steps: 2410});
+  assert.deepEqual({total, translated, steps}, {total: 1152, translated: 468, steps: 2410});
   assert.equal(used.size, fs.readdirSync(root, {recursive: true, withFileTypes: true})
     .filter(f => f.isFile() && f.name.endsWith('.webp') && !f.name.startsWith('.')).length);
 });

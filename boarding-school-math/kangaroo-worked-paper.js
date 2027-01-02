@@ -166,7 +166,7 @@ function gradeForForm(value, selectedForm) {
   const requested = Number(value);
   return Number.isInteger(requested) && requested >= lower && requested <= upper ? requested : lower;
 }
-import { papers2025, boardImage, edition, question as localQuestion } from "./competition/kangaroo-paper-source.js?v=270102-editions";
+import { papers2025, boardImage, edition, question as localQuestion } from "./competition/kangaroo-paper-source.js?v=270102-g78";
 function registeredPaper({ grade, hash, bytes, items }) {
   return {
     grade,
