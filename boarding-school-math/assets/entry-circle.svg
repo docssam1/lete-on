@@ -1,18 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 192" fill="none">
   <g stroke="#7eaceb" stroke-width=".75">
-    <circle cx="119" cy="96" r="103" opacity=".36"/>
-    <path d="M0 96H228M119 0V192M14 177 225 15" opacity=".42" stroke-dasharray="3 4"/>
-    <circle cx="119" cy="96" r="73" stroke="#a9d4ff" stroke-width="1.45"/>
-    <path d="M56 59 182 133M119 96 119 23" stroke-dasharray="4 4" stroke-width="1.25"/>
+    <circle cx="112" cy="96" r="73" stroke="#a9d4ff" stroke-width="1.45"/>
+    <path d="M9 96H212M112 0V192M21 165 203 27" opacity=".5" stroke-dasharray="3 4"/>
+    <path d="M49 59 175 133" stroke-dasharray="4 4" stroke-width="1.25"/>
   </g>
-  <path d="M55.78 132.5 119 23 182.22 132.5Z" stroke="#e7f4ff" stroke-width="1.7" stroke-linejoin="round" fill="#8bcfff" fill-opacity=".11"/>
-  <path d="M55.78 132.5 119 96 182.22 132.5" stroke="#7bd3ff" stroke-width="1.5"/>
-  <path d="M110 38.59a18 18 0 0 0 18 0L119 23Z" fill="#f9ce72" fill-opacity=".35"/>
-  <path d="M110 38.59a18 18 0 0 0 18 0M99.08 107.5a23 23 0 0 0 39.84 0" stroke="#ffdc80" stroke-width="2"/>
+  <path id="triangle" d="M48.78 132.5 112 23 175.22 132.5Z" stroke="#e7f4ff" stroke-width="1.8" stroke-linejoin="round" fill="#8bcfff" fill-opacity=".1"/>
+  <path d="M48.78 132.5 112 96 175.22 132.5" stroke="#7bd3ff" stroke-width="1.6"/>
+  <path d="M48.78 132.5a73 73 0 0 0 126.44 0" stroke="#ffdc80" stroke-width="3"/>
+  <path d="M92.08 107.5a23 23 0 0 0 39.84 0" stroke="#ffdc80" stroke-width="2"/>
   <g fill="#f3f9ff" font-family="Georgia,serif" font-size="16" font-style="italic">
-    <text x="96" y="23">A</text><text x="36" y="143">B</text><text x="190" y="143">C</text>
-    <text x="125" y="91" font-size="14">O</text><text x="115" y="59" fill="#ffdc80">θ</text>
+    <text x="29" y="143">B</text><text x="182" y="143">C</text>
+    <text x="119" y="91" font-size="14">O</text><text x="103" y="158" fill="#ffdc80">2θ</text>
+    <g id="vertex" transform="translate(112 23)">
+      <text x="-22" y="0">A</text>
+      <circle r="9" fill="#ffdc80" fill-opacity=".18"/>
+      <circle r="4" fill="#ffdc80" stroke="white" stroke-width="1.5"/>
+      <g id="angle">
+        <path d="M-9 15.59a18 18 0 0 0 18 0L0 0Z" fill="#ffdc80" fill-opacity=".35"/>
+        <path d="M-9 15.59a18 18 0 0 0 18 0" stroke="#ffdc80" stroke-width="2" fill="none"/>
+        <text x="-4" y="36" fill="#ffdc80">θ</text>
+      </g>
+    </g>
   </g>
-  <g fill="#f7fbff"><circle cx="55.78" cy="132.5" r="3.6"/><circle cx="182.22" cy="132.5" r="3.6"/><circle cx="119" cy="23" r="3.6"/></g>
-  <circle cx="119" cy="96" r="3.3" fill="#ffdc80"/>
+  <g fill="#f7fbff"><circle cx="48.78" cy="132.5" r="3.6"/><circle cx="175.22" cy="132.5" r="3.6"/></g>
+  <circle cx="112" cy="96" r="3.3" fill="#ffdc80"/>
 </svg>

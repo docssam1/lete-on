@@ -119,7 +119,7 @@
   };
   const current = copy[locale];
   document.documentElement.lang = locale;
-  document.title = locale === "zh-Hans" ? "G·MAP | 数学知识脉络与竞赛练习" : "G·MAP | Maths pathways and competition practice";
+  document.title = locale === "zh-Hans" ? "G·MAP | 美国数学课程与竞赛能力诊断" : "G·MAP | US maths pathways and competition diagnostics";
   document.querySelectorAll("[data-copy]").forEach(function (node) {
     const value = current[node.dataset.copy];
     if (typeof value === "string") node.textContent = value;

@@ -151,3 +151,10 @@ Grade 7 `7.NS.A`의 공개 워크북·모의고사와 별도로 정식 진단 �
 - 한국어와 영어·싱가포르 중국어 첫 화면에 두 학습 경로를 배치했다. 그래프와 원의 각을 그린 SVG를 추가했다. 보딩 로드맵·교재실·내 공부·교사용은 상단으로 옮겼다. 작은 화면에서 각 학습 경로를 누르면 해당 목록으로 이동한다.
 - `shared/program-entry.js`의 다섯 계통은 `curriculum/us-study-catalog.js`의 단원 ID를 사용한다. 각 계통을 펼치면 개념 사이의 관계와 교재 연습 화면으로 이동하는 링크 세 개가 나온다. 이미 완료한 단원의 기록과 경시 순서 설정을 유지한다. 새 경시 회차 화면에 맞춰 KMO 이동 검사도 보완했다.
 - 홈 접근성·다국어 진입 검사 13건, 모바일 폭과 터치 검사 1건 통과. Chromium과 WebKit 각각 단원 이동·경시 순서·KMO 검사 6건 통과. 두 브라우저 각각 3개 언어로 22가지 화면 폭, 계통별 연결 45건, 메뉴 이동 27건을 검사했다. 외장 검수 자료는 `/Volumes/외장/GFIELD/검수/boarding-ux-PNbMjn/entry-home`에 있다. 카카오톡 실기기 검수는 하지 않았다. 이번 변경 범위에 개별 교재·시험지의 본문 번역과 채점 방식 변경은 포함하지 않았다.
+
+## 2027-01-02 · 보딩스쿨 첫 화면의 진단 안내와 수학 GIF
+
+- Mac 외장 작업본 `boarding-ux16-release`의 `codex/boarding-ux16-release`, 기준 커밋 `0d08165fa`. OpenAI GPT-6 Codex가 frontend-design과 ux-writing을 적용해 첫 화면 문구, 도형 및 검사를 수정했다. 별도 유료 API·Drive 동기화는 사용하지 않았다.
+- 미국 수학 교육과정에 맞춘 계통 학습과 세계 주요 수학 경시대회의 핵심 유형별 진단을 안내한다. 과목 범위와 다섯 대회 이름을 표시했다. 한글 목록은 KMO와 매쓰 캥거루 순이며 저장한 학생별 순서가 우선한다. 시험지와 채점 기준은 유지했다.
+- 포물선 위의 점과 같은 호에 대한 원주각을 그린 두 GIF는 브라우저에서 독립적으로 끄고 켤 수 있다. 동작 줄이기·스크립트 비활성화·GIF 오류 때 SVG를 사용한다. 원본 SVG에서 GIF를 다시 만들려면 Playwright Chromium과 Python 3 Pillow 환경에서 `node scripts/render-entry-motion.cjs`를 실행한다.
+- 첫 화면 제목 검사를 갱신하고 SASMO 자료실 검사는 자료실 주소 `sasmo.html#past-papers`를 사용한다. Chromium 38건, WebKit 17건 통과. 각 엔진에서 세 언어별 26가지 너비, GIF 재생과 개별 정지, 동작 줄이기, 교과 연결 45건과 메뉴 이동 27건을 확인했다. 외장 검수 경로는 `/Volumes/외장/GFIELD/검수/boarding-ux-PNbMjn/entry-home/motion`이다. 실제 휴대폰의 카카오톡 내장 브라우저는 확인하지 않았다.

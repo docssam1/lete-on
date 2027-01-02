@@ -112,17 +112,41 @@
   }
 
 
+  // Keep the vector stills for reduced motion, no JavaScript and failed GIF loads.
+  function setupMotion() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll(".study-panel").forEach(panel => {
+      const img = panel.querySelector("img[data-motion]");
+      const button = panel.querySelector(".motion-switch");
+      const still = img.getAttribute("src");
+      function setMotion(on) {
+        button.setAttribute("aria-pressed", String(on));
+        img.src = on ? img.dataset.motion : still;
+      }
+      img.addEventListener("error", () => {
+        if (img.getAttribute("src") === still) return;
+        setMotion(false);
+        button.hidden = true;
+      });
+      button.hidden = false;
+      button.addEventListener("click", () => setMotion(button.getAttribute("aria-pressed") !== "true"));
+      reduced.addEventListener("change", () => setMotion(!reduced.matches));
+      setMotion(!reduced.matches);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     const locale = document.documentElement.lang;
     const chinese = locale === "zh-Hans";
     showPaths(locale);
     if (chinese) {
       const copy = {
-        site: "寄宿学校数学", title: "数学知识脉络与竞赛练习",
+        site: "寄宿学校数学", title: "美国数学课程与竞赛能力诊断",
         library: "教材库", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
-        paths: "数学知识脉络", pathIntro: "从基础到进阶，按顺序学习相互关联的数学概念。", pathList: "按主题学习",
-        contests: "数学竞赛练习", contestIntro: "做历届试题，核对答案，再用同类题巩固薄弱环节。",
-        papers: "历届试题", directory: "按年级或单元查找资源", curriculum: "美国数学课程", unitFallback: "按课程查找单元",
+        paths: "数学知识脉络", pathIntro: "依据美国数学课程", pathList: "按主题学习",
+        contests: "重点题型诊断", contestIntro: "各国主要数学竞赛",
+        graphMotion: "函数图像动画", angleMotion: "圆周角动画",
+        papers: "历届试题", directory: "按年级或单元查找资源", curriculum: "按课程学习", unitFallback: "按课程查找单元",
         amcDescription: "美国数学竞赛", amcAction: "AMC 8、10、12",
         aimeDescription: "美国数学邀请赛", aimeAction: "AIME I、II",
         sasmoDescription: "新加坡与亚洲学校数学奥林匹克竞赛", sasmoAction: "按年级选卷",
@@ -133,11 +157,12 @@
       document.querySelectorAll("[data-entry-copy]").forEach(function (element) {
         element.textContent = copy[element.dataset.entryCopy];
       });
-      document.querySelector('meta[name="description"]').content = copy.pathIntro + copy.contestIntro;
+      document.querySelector('meta[name="description"]').content = "按美国数学课程学习各主题，利用 AMC、AIME、SASMO、KMO 和袋鼠数学竞赛历届试题，找出擅长的题型和需要加强的知识点。";
       document.querySelector("[data-entry-nav]").setAttribute("aria-label", "学习菜单");
       document.querySelector("[data-entry-languages]").setAttribute("aria-label", "选择语言");
       document.querySelector("[data-entry-home]").href = "./international.html?locale=zh-Hans";
     }
+    setupMotion();
     const list = document.querySelector("[data-entry-paper-list]");
     if (list) {
       const orderStatus = document.querySelector("[data-entry-order-status]");

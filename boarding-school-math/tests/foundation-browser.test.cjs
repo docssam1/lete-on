@@ -53,7 +53,7 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   const response = await page.goto(baseUrl, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200);
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match(await page.locator("h1").innerText(), /무엇을 공부할까요/);
+  assert.match(await page.locator("h1").innerText(), /미국 수학 교육과정에 맞춘 계통 학습과 세계 주요 수학 경시대회 진단/);
   assert.equal(await page.locator("#directory-details").evaluate(node => node.open), false);
   await page.locator("#directory-details > summary").click();
   assert.equal(await page.locator("#quick-start-grade").isVisible(), true);
@@ -232,10 +232,10 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   await page.close();
 });
 
-test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparation program", async function () {
+test("SASMO full archive exposes year-grade source files and a K2-G12 preparation program", async function () {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = collectErrors(page);
-  const response = await page.goto(`${baseUrl}sasmo.html`, { waitUntil: "networkidle" });
+  const response = await page.goto(`${baseUrl}sasmo.html#past-papers`, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200);
   assert.match(await page.locator("h1").innerText(), /GFIELD SASMO\s*준비 프로그램/);
   assert.equal(await page.locator("[data-level]").count(), 13);
@@ -378,11 +378,11 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
   await page.close();
 });
 
-test("dedicated SASMO page stays usable at mobile and tablet widths", async function () {
+test("SASMO full archive stays usable at mobile and tablet widths", async function () {
   for (const width of [320, 390, 768]) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: width < 600 });
     const errors = collectErrors(page);
-    await page.goto(`${baseUrl}sasmo.html`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}sasmo.html#past-papers`, { waitUntil: "networkidle" });
     const dimensions = await page.evaluate(function () {
       return { scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth };
     });

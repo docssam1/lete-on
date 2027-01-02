@@ -20,7 +20,7 @@ test.before(async function () {
       return;
     }
     const extension = path.extname(target);
-    const type = extension === ".html" ? "text/html" : extension === ".css" ? "text/css" : extension === ".svg" ? "image/svg+xml" : "text/javascript";
+    const type = extension === ".html" ? "text/html" : extension === ".css" ? "text/css" : extension === ".gif" ? "image/gif" : extension === ".svg" ? "image/svg+xml" : "text/javascript";
     response.writeHead(200, { "content-type": `${type}; charset=utf-8` });
     fs.createReadStream(target).pipe(response);
   });
@@ -122,10 +122,10 @@ test("first-screen programmes are seven distinct, directly connected study route
  const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto(url,{waitUntil:"networkidle"});
  const entries=page.locator('[data-program-entry]');assert.equal(await entries.count(),7);
  assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), '학년별 기출');
- assert.deepEqual(await page.locator('.study-cover h2').allTextContents(), ['수학 계통 학습','경시 학습']);
+ assert.deepEqual(await page.locator('.study-cover h2').allTextContents(), ['수학 계통 학습','핵심 유형별 진단']);
  assert.equal(await page.locator('[data-program-entry=boarding]').innerText(), '보딩 로드맵');
- assert.equal(await page.locator('[data-program-entry=curriculum]').innerText(), '미국 교과과정');
- assert.deepEqual(await entries.locator('h3').allTextContents(), ['AMC','AIME','SASMO','Math Kangaroo','KMO']);
+ assert.equal(await page.locator('[data-program-entry=curriculum]').innerText(), '과정별 학습');
+ assert.deepEqual(await entries.locator('h3').allTextContents(), ['AMC','AIME','SASMO','KMO','매쓰 캥거루']);
  assert.equal(await page.locator("#directory-details").evaluate(el => el.open), false);
  assert.deepEqual(await page.locator(".study-cover img").evaluateAll(imgs => imgs.map(img => img.complete && img.naturalWidth > 0)), [true,true]);
  assert.ok(await page.locator('.program-entry').evaluate(el=>el.compareDocumentPosition(document.querySelector('#directory-details'))&Node.DOCUMENT_POSITION_FOLLOWING));
@@ -134,4 +134,38 @@ test("first-screen programmes are seven distinct, directly connected study route
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'width '+width);for(const entry of await entries.all()){const rect=await entry.boundingBox();assert.ok(rect.height>=44);}}
  await page.locator('[data-program-entry="aime"]').click();await page.waitForFunction(()=>document.querySelector('#review-program')?.value==='aime');assert.equal(await page.locator('#review-program').inputValue(),'aime');await page.goBack();await page.locator('[data-program-entry="boarding"]').click();assert.equal(new URL(page.url()).hash,'#grade-map');
  await page.close();
+});
+
+test("home diagrams respect reduced motion and can be switched independently", async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  t.after(() => page.close());
+  const requested = [];
+  page.on("request", request => { if (request.url().endsWith(".gif")) requested.push(request.url()); });
+  await page.goto(url, { waitUntil: "networkidle" });
+  const panels = page.locator(".study-panel");
+  const graph = page.getByRole("button", { name: "함수 그래프 움직임" });
+  const angle = page.getByRole("button", { name: "원주각 그림 움직임" });
+  assert.deepEqual(await panels.locator("p").allTextContents(),
+    ["미국 수학 교육과정에 맞춘", "세계 주요 수학 경시대회"]);
+  assert.match(await panels.locator(".cover-events").innerText(), /AMC.*AIME.*SASMO[\s\S]*KMO.*매쓰 캥거루/);
+  assert.equal(requested.length, 0);
+  assert.equal(await graph.getAttribute("aria-pressed"), "false");
+  await graph.press("Enter");
+  assert.equal(await graph.getAttribute("aria-pressed"), "true");
+  assert.equal(await angle.getAttribute("aria-pressed"), "false");
+  await angle.click();
+  const images = panels.locator("img");
+  assert.deepEqual(await images.evaluateAll(imgs => Promise.all(imgs.map(async img => {
+    await img.decode();
+    return [new URL(img.currentSrc).pathname.split("/").pop(), img.naturalWidth, img.naturalHeight];
+  }))), [["entry-parabola.gif",456,384], ["entry-circle.gif",456,384]]);
+  await angle.click();
+  assert.equal(await angle.getAttribute("aria-pressed"), "false");
+  assert.equal(await graph.getAttribute("aria-pressed"), "true");
+  assert.equal(new URL(page.url()).hash, "");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForSelector('.contests-cover + [aria-pressed="true"]');
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(() => [...document.querySelectorAll(".study-cover img")]
+    .every(img => img.complete && img.naturalWidth && img.currentSrc.includes(".svg")));
 });

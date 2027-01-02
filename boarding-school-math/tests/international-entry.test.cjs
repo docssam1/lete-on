@@ -6,7 +6,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const repoRoot = path.resolve(__dirname, "..", "..");
-const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".gif": "image/gif" };
 let server;
 let browser;
 let baseUrl;
@@ -46,7 +46,7 @@ test("English entry makes the G·MAP student, teacher, US Curriculum, and SASMO-
   const response = await page.goto(`${baseUrl}international.html?locale=en`, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200);
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
-  assert.equal(await page.locator("h1").innerText(), "Maths pathways and competition practice");
+  assert.equal(await page.locator("h1").innerText(), "US maths pathways and competition diagnostics");
   assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), "By grade");
   assert.match(await page.locator(".entry-brand").innerText(), /G·MAP/);
   assert.equal(await page.locator('[data-route="student"]').first().getAttribute("href"), "./catalog.html?locale=en&role=student");
@@ -70,7 +70,7 @@ test("Singapore Simplified Chinese entry uses natural student-teacher and learni
   const errors = errorsFor(page);
   await page.goto(`${baseUrl}international.html?locale=zh-Hans`, { waitUntil: "networkidle" });
   assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
-  assert.equal(await page.locator("h1").innerText(), "数学知识脉络与竞赛练习");
+  assert.equal(await page.locator("h1").innerText(), "美国数学课程与竞赛能力诊断");
   assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), "按年级选卷");
   assert.equal(await page.locator("[data-entry-study]").innerText(), "我的学习");
   await page.locator("#directory-details > summary").click();
@@ -103,7 +103,7 @@ test("English and Singapore Chinese retain the same seven study programmes and l
   await page.goto(baseUrl+'international.html?locale='+locale,{waitUntil:'networkidle'});
   const links=page.locator('[data-program-entry]');assert.equal(await links.count(),7);
   assert.equal(await links.filter({has:page.getByRole('heading',{name:'KMO',exact:true})}).count(),1);
-  assert.equal(await page.locator('[data-program-entry=curriculum]').textContent(), locale === 'en' ? 'US curriculum' : '美国数学课程');assert.equal(await page.locator('[data-program-entry="aime"] h3').textContent(),'AIME');
+  assert.equal(await page.locator('[data-program-entry=curriculum]').textContent(), locale === 'en' ? 'By course' : '按课程学习');assert.equal(await page.locator('[data-program-entry="aime"] h3').textContent(),'AIME');
   assert.doesNotMatch(await page.locator('.program-entry').innerText(),/[가-힣]/);
   for(const link of await links.all())assert.equal(new URL(await link.getAttribute('href'),baseUrl).searchParams.get('locale'),locale);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
