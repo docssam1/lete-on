@@ -249,6 +249,7 @@
         <details class="print-picks"><summary>번호별로 고르기</summary><div class="wrong-print-list">${families}</div></details>
         <div class="wrong-print-controls print-now">
           ${button('문제지만 인쇄', 'print-selected', 'secondary', 'data-print-answers="false"')}
+          ${button('정답만 인쇄', 'print-selected', 'secondary', 'data-print-answers="key"')}
           ${button('정답·풀이까지 인쇄', 'print-selected', '', 'data-print-answers="true"')}
         </div>
         <p class="wrong-print-status" data-print-status role="status"></p>
@@ -721,7 +722,7 @@
     const complete = selected.frame === frames.length;
     return `<section class="lesson-board" aria-labelledby="board-title">
       <div class="board-heading">
-        <h2 id="board-title">판서 풀이</h2>
+        <h2 id="board-title">손글씨 풀이</h2>
         <span class="board-count" aria-live="polite">${selected.frame} / ${frames.length} 단계</span>
       </div>
       <div class="board-sheet${drawing ? ' with-figure' : ''}">
@@ -739,7 +740,15 @@
     </section>`;
   }
 
+  function printAnswerList(entries, title) {
+    printRoot.innerHTML = `<header class="printed-heading"><b>LETE-ON</b><h1>정답표</h1><p>${esc(title)}</p></header><ol class="answer-key">${entries.map(({family,kind,item})=>`<li><b>${esc(family.original.number)}번 · ${tabNames[questionKinds.indexOf(kind)]}</b><span>${mathText(item.answer)}</span></li>`).join('')}</ol>`;
+    printRoot.hidden = false;
+    window.addEventListener('afterprint', () => { printRoot.hidden = true; printRoot.replaceChildren(); }, {once:true});
+    window.print();
+  }
+
   function printPractice(family, withAnswers) {
+    if (withAnswers === 'key') return printAnswerList(['twin','transfer'].map(kind=>({family,kind,item:family[kind]})), family.title);
     const sheetTitle = withAnswers ? '유사문제 정답·해설' : '유사문제 연습지';
     const practice = [family.twin, family.transfer];
     const columns = practice.some(item => item.figure || item.prompt.length > 220) ? ' wide' : '';
@@ -775,6 +784,7 @@
       .filter(kind => printSelection.has(printKey(family, kind)) && family[kind]?.prompt)
       .map(kind => ({ family, kind, item: family[kind] })));
     if (!entries.length) return;
+    if (withAnswers === 'key') return printAnswerList(entries, pack.review?.title || entries[0].family.title);
     const wide = entries.some(({ item }) => item.figure || item.prompt.length > 220);
     const sections = entries.map(({ family, kind, item }, index) => {
       const frames = item.board?.frames || [];
@@ -923,7 +933,8 @@
           </div>
           <div class="actions study-print-actions" aria-label="학습 자료 인쇄">
             ${button('유사문제 인쇄', 'print-practice', 'ghost')}
-            ${button('정답·해설 인쇄', 'print-answers', 'ghost')}
+            ${button('정답만 인쇄', 'print-key', 'ghost')}
+            ${button('정답·풀이 인쇄', 'print-answers', 'ghost')}
           </div>
           <p class="notice" data-review-message role="status"></p>
         </section>
@@ -951,6 +962,8 @@
       }
     }
     root.dataset.type = kind;
+    const drawing = root.querySelector('.board-sheet .review-figure, .problem-content .review-figure');
+    if (drawing) inkTools.mount(drawing, markKey(family)+':'+selected.kind, '.source-figure-art, svg:not(.source-figure-art svg)');
     if (focusAction) {
       const nextFocus = [...root.querySelectorAll('button[data-action]')].find(target =>
         target.dataset.action === focusAction && !target.disabled);
@@ -1101,7 +1114,7 @@
       return;
     }
     if (action === 'print-selected') {
-      await prepareWrongCollection(control.dataset.printAnswers === 'true');
+      await prepareWrongCollection(control.dataset.printAnswers === 'key' ? 'key' : control.dataset.printAnswers === 'true');
       return;
     }
     if (!selected.family) return;
@@ -1130,10 +1143,10 @@
       dialogImage.scrollTo(0, 0);
       return;
     }
-    if (action === 'print-practice' || action === 'print-answers') {
+    if (action === 'print-practice' || action === 'print-answers' || action === 'print-key') {
       stopPlayback();
       renderItem(action);
-      printPractice(selected.family, action === 'print-answers');
+      printPractice(selected.family, action === 'print-key' ? 'key' : action === 'print-answers');
       return;
     }
     if (action === 'board-play') {

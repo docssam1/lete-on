@@ -29,7 +29,7 @@
   return request(ENDPOINT);
  }
  function run(fn){return async event=>{event?.preventDefault();const button=event?.submitter||(event?.type==='click'?event.target.closest?.('button'):null);try{if(button){button.disabled=true;button.setAttribute('aria-busy','true');}message('');await fn(event);}catch(error){if(error.code==='login_required')logout(false);if(error.code==='exam_version_changed')versionChanged();message(error.message||'연결을 확인해 주세요.');if($('save-confirm').open)$('save-error').textContent=error.message;}finally{if(button){button.disabled=(!versionValid&&['submit-responses','confirm-save'].includes(button.id))||($('exam-view').getAttribute('aria-busy')==='true'&&['view-paper','view-answers','view-analysis'].includes(button.id));button.removeAttribute('aria-busy');}}};}
- function logout(server=true){if(server&&token)api('logout',{method:'POST'}).catch(()=>{});token='';staff='';sessionStorage.removeItem('highselectExamToken');sessionStorage.removeItem('highselectExamStaff');for(const key of Object.keys(sessionStorage))if(key.startsWith('highselectDraft:')||key.startsWith('highselectReading:'))sessionStorage.removeItem(key);requestedExam=(document.body.dataset.view==='report-view'&&reportExamId)||current?.exam?.id||requestedExam||new URLSearchParams(location.search).get('exam');current=null;reportExamId='';reportAttemptId='';savedMarks.clear();mountedVersion='';documentRequest++;examRequest++;pageGeneration++;pagePositions={};$('paper-pages').replaceChildren();$('response-fields').replaceChildren();$('report-content').replaceChildren();$('exam-list').replaceChildren();$('past-results').replaceChildren();$('save-confirm').close();if(requestedExam){const url=new URL(location.href);url.searchParams.set('exam',requestedExam);history.replaceState(null,'',url.pathname+url.search);}show('login-view',{replace:true});document.title='모의고사 | LETE-ON';renderEntrySelection();}
+ function logout(server=true){inkTools.reset();if(server&&token)api('logout',{method:'POST'}).catch(()=>{});token='';staff='';sessionStorage.removeItem('highselectExamToken');sessionStorage.removeItem('highselectExamStaff');for(const key of Object.keys(sessionStorage))if(key.startsWith('highselectDraft:')||key.startsWith('highselectReading:'))sessionStorage.removeItem(key);requestedExam=(document.body.dataset.view==='report-view'&&reportExamId)||current?.exam?.id||requestedExam||new URLSearchParams(location.search).get('exam');current=null;reportExamId='';reportAttemptId='';savedMarks.clear();mountedVersion='';documentRequest++;examRequest++;pageGeneration++;pagePositions={};$('paper-pages').replaceChildren();$('response-fields').replaceChildren();$('report-content').replaceChildren();$('exam-list').replaceChildren();$('past-results').replaceChildren();$('save-confirm').close();if(requestedExam){const url=new URL(location.href);url.searchParams.set('exam',requestedExam);history.replaceState(null,'',url.pathname+url.search);}show('login-view',{replace:true});document.title='모의고사 | LETE-ON';renderEntrySelection();}
  $('logout').onclick=()=>logout();
  function tab(teacher){$('student-login').hidden=teacher;$('teacher-login').hidden=!teacher;$('student-tab').setAttribute('aria-pressed',String(!teacher));$('teacher-tab').setAttribute('aria-pressed',String(teacher));message('');}
  $('student-tab').onclick=()=>tab(false);$('teacher-tab').onclick=()=>tab(true);
@@ -181,6 +181,20 @@
   if(!activePages.length)return;
   pageIndex=Math.max(0,Math.min(activePages.length-1,index));pagePositions[assetKind]=pageIndex;
   [...$('paper-pages').children].forEach((p,i)=>p.classList.toggle('is-current',i===pageIndex));
+  const paperInk=$('paper-ink');
+  paperInk.replaceChildren();
+  $('print-key').hidden=assetKind!=='paper';$('pen-toggle').hidden=assetKind!=='paper';
+  if(assetKind!=='paper'){paperInk.hidden=true;$('pen-toggle').setAttribute('aria-expanded','false');}
+  const page=$('paper-pages').children[pageIndex];
+  if(page&&assetKind==='paper'){
+   if(!page.querySelector('.ink-wrap')){
+    inkTools.mount(page,mountedVersion+':'+pageIndex,'img');
+    page.inkControl=page.previousElementSibling;
+    page.inkControl.remove();
+   }
+   paperInk.append(page.inkControl);
+   if(paperInk.hidden)paperInk.querySelector('[data-ink=move]')?.click();
+  }
   $('page-select').value=String(pageIndex);$('page-position').textContent=`${pageIndex+1} / ${activePages.length}쪽`;
   $('previous-page').disabled=pageIndex===0;$('next-page').disabled=pageIndex===activePages.length-1;
   if(scroll)$('paper-viewport').scrollTo({top:0,left:0,behavior:'instant'});
@@ -276,7 +290,8 @@
   $('exam-title').textContent=examTitle(e);document.title=examTitle(e)+' | LETE-ON';setPane('paper');
   $('exam-mode').textContent=e.mode==='pilot'?'시범 모의고사 · O/X 자가채점':'모의고사 · O/X 자가채점';$('pilot-note').hidden=e.mode!=='pilot';
   setZoom(matchMedia('(max-width:800px)').matches?'200':'100');mountPages(current);
-  $('response-fields').innerHTML=current.questions.map(q=>`<fieldset class="ox-row" data-number="${q.number}"><legend>${q.number}번</legend><label><input type="radio" name="ox-${q.number}" value="O" aria-label="${q.number}번 O"><span>O</span></label><label><input type="radio" name="ox-${q.number}" value="X" aria-label="${q.number}번 X"><span>X</span></label><button type="button" class="ox-clear" data-clear="${q.number}" aria-label="${q.number}번 표시 지우기">지우기</button></fieldset>`).join('');
+  clearAnswerFields();
+  $('response-fields').innerHTML=current.questions.map(q=>`<fieldset class="ox-row" data-number="${q.number}"><legend>${q.number}번</legend><input class="written-answer" data-number="${q.number}" aria-label="${q.number}번 답" autocomplete="off" maxlength="100"><label><input type="radio" name="ox-${q.number}" value="O" aria-label="${q.number}번 O"><span>O</span></label><label><input type="radio" name="ox-${q.number}" value="X" aria-label="${q.number}번 X"><span>X</span></label><button type="button" class="ox-clear" data-clear="${q.number}" aria-label="${q.number}번 표시 지우기">지우기</button></fieldset>`).join('');
   let restored=false,restoredSaved=false;try{restoredSaved=!sessionStorage.getItem(draftKey())&&savedMarks.has(draftKey());const draft=JSON.parse(sessionStorage.getItem(draftKey())||'null')||savedMarks.get(draftKey());if(Array.isArray(draft)&&draft.length===e.questionCount)current.questions.forEach((q,i)=>{if(['O','X'].includes(draft[i])){document.querySelector(`input[name="ox-${q.number}"][value="${draft[i]}"]`).checked=true;restored=true;}});}catch{}
   $('draft-status').textContent=savedLoadFailed?'저장한 O/X를 불러오지 못했습니다. 결과 목록에서 다시 확인해 주세요.':restoredSaved?'저장한 O/X 결과입니다. 표시를 바꾸면 다시 저장해 주세요.':restored?'이 탭의 임시 표시를 불러왔습니다.':'표시한 내용은 이 탭에 임시 저장됩니다.';
   $('submit-responses').disabled=false;$('confirm-save').disabled=false;updateCheck();fitViewport();
@@ -285,9 +300,96 @@
   }finally{if(request===examRequest)setExamLoading(false);}
  }
  function saveDraft(){updateCheck();try{sessionStorage.setItem(draftKey(),JSON.stringify(responses()));$('draft-status').textContent='이 탭에 임시 저장됨 · 결과 저장 전';}catch{$('draft-status').textContent='임시 저장을 사용할 수 없습니다. 결과 저장을 눌러 주세요.';}}
- $('response-fields').onchange=saveDraft;
+ $('pen-toggle').onclick=()=>{
+  const panel=$('paper-ink');
+  panel.hidden=!panel.hidden;
+  $('pen-toggle').setAttribute('aria-expanded',String(!panel.hidden));
+  panel.querySelector(panel.hidden?'[data-ink="move"]':'[data-ink="pen"]')?.click();
+  fitViewport();
+ };
+ let answerCheck=false;
+ function clearAnswerFields(){
+  answerCheck=false;
+  $('response-fields').classList.remove('show-answers');
+  $('answer-toggle').setAttribute('aria-pressed','false');
+  $('check-answers').hidden=true;
+ }
+ $('answer-toggle').onclick=()=>{
+  if(answerCheck)return clearAnswerFields();
+  answerCheck=true;
+  $('response-fields').classList.add('show-answers');
+  $('answer-toggle').setAttribute('aria-pressed','true');
+  $('check-answers').hidden=false;
+  $('draft-status').textContent='답을 입력하고 채점한 뒤 O/X를 확인하세요.';
+  $('response-fields').querySelector('.written-answer')?.focus();
+ };
+ const normalizeAnswer=text=>String(text).normalize('NFKC').replace(/\s+/g,'').replace(/−/g,'-').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1');
+ async function loadAnswerKey(numbers){
+  const request=examRequest,exam=current.exam,session=token;
+  const data=await globalThis.LETE_STUDY_SOURCE('');
+  if(request!==examRequest||session!==token)return null;
+  const entries=data.exams.filter(row=>row.examId===exam.id&&row.version===exam.version&&(!numbers||numbers.has(row.original.number)));
+  const byNumber=new Map();
+  for(let i=0;i<entries.length;i+=4){
+   await Promise.all(entries.slice(i,i+4).map(async row=>{
+    const number=row.original.number;
+    const {family}=await globalThis.LETE_STUDY_SOURCE('',row);
+    if(family?.version!==exam.version||family.examId!==exam.id||family.original?.number!==number||family.original.answer==null)return;
+    byNumber.set(number,String(family.original.answer));
+   }));
+   if(request!==examRequest||session!==token)return null;
+  }
+  return request===examRequest&&session===token?byNumber:null;
+ }
+ $('check-answers').onclick=run(async()=>{
+  const inputs=[...$('response-fields').querySelectorAll('.written-answer')];
+  const texts=inputs.map(input=>input.value.trim());
+  if(!texts.some(Boolean)){$('draft-status').textContent='답을 입력해 주세요.';return;}
+  $('draft-status').textContent='정답을 확인하고 있습니다.';
+  const key=await loadAnswerKey(new Set(inputs.filter(input=>input.value.trim()).map(input=>Number(input.dataset.number))));
+  if(!key)return;
+  let pending=0;
+  for(const [i,input] of inputs.entries()){
+   if(!input.isConnected||input.value.trim()!==texts[i]||!texts[i])continue;
+   const number=Number(input.dataset.number);
+   const answer=key.get(number);
+   if(!answer){pending++;continue;}
+   const match=normalizeAnswer(answer)===normalizeAnswer(texts[i]);
+   const mark=input.closest('fieldset').querySelector('input[value="'+(match?'O':'X')+'"]');
+   mark.checked=true;
+  }
+  saveDraft();
+  $('draft-status').textContent=(pending?pending+'문항은 정답·풀이를 보고 직접 표시해 주세요. ':'')+'다른 표현으로 쓴 답은 O/X를 수정한 뒤 저장하세요.';
+ });
+ $('print-key').onclick=run(async()=>{
+  const exam=current.exam;
+  $('paper-status').textContent='정답표를 준비하고 있습니다.';
+  const answers=await loadAnswerKey();
+  if(!answers)return;
+  const available=current.questions.filter(q=>answers.has(q.number));
+  if(!available.length){$('paper-status').textContent='정답·풀이에서 전체 답을 확인해 주세요.';return;}
+  const output=$('answer-print');
+  output.replaceChildren();
+  const heading=document.createElement('h1');
+  heading.textContent=examTitle(exam)+' · 정답표';
+  const rows=document.createElement('ol');
+  if(available.length!==current.questions.length)heading.textContent+=' · '+available.length+'/'+current.questions.length+'문항';
+  for(const q of available){
+   const row=document.createElement('li');
+   row.value=q.number;
+   row.textContent=answers.get(q.number);
+   rows.append(row);
+  }
+  output.append(heading,rows);
+  document.body.classList.add('key-only');
+  window.addEventListener('afterprint',()=>{document.body.classList.remove('key-only');output.replaceChildren();},{once:true});
+  $('paper-status').textContent=available.length===current.questions.length?'':'나머지 문항은 정답·풀이에서 확인해 주세요.';
+  window.print();
+ });
+
+ $('response-fields').onchange=event=>{if(!event.target.matches('.written-answer'))saveDraft();};
  $('response-fields').onclick=event=>{const b=event.target.closest('[data-clear]');if(b){document.querySelectorAll(`input[name="ox-${b.dataset.clear}"]`).forEach(i=>i.checked=false);saveDraft();}};
- $('first-unmarked').onclick=()=>{const row=[...$('response-fields').children].find(row=>!row.querySelector('input:checked'));if(row){row.scrollIntoView({block:'center',behavior:'instant'});row.querySelector('input').focus({preventScroll:true});}};
+ $('first-unmarked').onclick=()=>{const row=[...$('response-fields').children].find(row=>!row.querySelector('input:checked'));if(row){row.scrollIntoView({block:'center',behavior:'instant'});row.querySelector('input[type=radio]').focus({preventScroll:true});}};
  async function showDocument(kind,{capture=true}={}){
   if(!current)return;if(capture)rememberReading();const request=++documentRequest,id=current.exam.id;
   const data=await api(assetAction(kind),{query:{exam:id}});
@@ -553,6 +655,7 @@
    <a class="study-link study-link-secondary study-print-choice" href="${reviewUrl}&amp;print=1">오답·유사문제 인쇄</a>`:''}
    <a class="study-link${wrong&&reviewUrl?' study-link-secondary':''}" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a>
   </nav>`;
+  const practiceLinks=wrong&&reviewUrl?`<section class="instant-review"><h2>오답별 유사문제</h2><div>${r.items.filter(i=>i.state==='wrong').map(i=>`<a href="${reviewUrl}&amp;kind=twin&amp;number=${encodeURIComponent(i.number)}">${esc(i.number)}번</a>`).join('')}</div></section>`:'';
   const reviewItem=(i,fromPlan=false)=>i.state==='wrong'&&reviewUrl?`<a class="${fromPlan?'recovery-link':'review-item-link'}" href="${reviewUrl}&amp;number=${encodeURIComponent(i.number)}" aria-label="${esc(i.number)}번 ${fromPlan?'복습 시작':'다시 풀기'}">다시 풀기</a>`:'';
   $('report-reopen').hidden=!r.exam.answerPageCount;
   const domains=Array.isArray(r.domains)?reportDomains(r):[];
@@ -579,6 +682,7 @@
         <ul class="diagnostic-bars">${diagnosticBar(globalScore,source?.minimum,status)}${domains.filter(d=>d.label!=='통합'||domains.length!==1).map(d=>diagnosticBar(d,source?.sections?.find(s=>s.label===d.label)?.minimum,status)).join('')}</ul>
       </div>${diagnosticReference(source,guide.officialUrl,r)}
     </section>
+    ${practiceLinks}
     ${diagnosticEvidence(r,evidence,guide,reviewItem)}
     <section id="diagnostic-history" class="diagnostic-history" aria-labelledby="diagnostic-history-title" hidden></section>
     ${diagnosticMarks(r.items,reviewUrl,status)}

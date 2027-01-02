@@ -31,6 +31,8 @@ const files = [
   ['promo/assets/logos/sm-transparent-v2.png', 'promo/assets/logos/sm-transparent-v2.png'],
 
   ['shared/app.css', 'shared/app.css'],
+  ['shared/ink.js', 'shared/ink.js'],
+  ['shared/ink.css', 'shared/ink.css'],
   ['shared/diagnostic-trend.css', 'shared/diagnostic-trend.css'],
   ['shared/diagnostic-trend.js', 'shared/diagnostic-trend.js'],
   ['shared/gaegu.css', 'shared/gaegu.css'],

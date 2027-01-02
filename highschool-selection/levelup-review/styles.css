@@ -350,3 +350,18 @@ math.math-inline { math-style: normal; line-height: normal; }
 math.mm mfrac > * { padding-block: .13em; }
 .ink-line math.mm mo { font-family: math, serif; font-weight: 400; }
 .ink-line, .problem-content { word-break: keep-all; overflow-wrap: anywhere; }
+
+.review-figure .ink-wrap{width:100%;margin:0 auto}
+.review-figure .ink-wrap>.ink-layer{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.review-figure .ink-tools{justify-content:center}
+.ink-line{font-size:clamp(25px,2.5vw,32px);line-height:1.5}
+.ink-frame.latest .ink-line{animation:ink-reveal .95s both;animation-delay:calc(240ms * var(--row))}
+.board-sheet{background:#fffdf6}
+.board-sheet.with-figure{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.board-answer{font-family:"Gfield Gaegu",sans-serif;font-size:27px}
+@media(max-width:920px){.board-sheet.with-figure{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ink-frame.latest .ink-line{animation:none}}
+@media print{
+ .answer-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 7mm;list-style:none;padding:0}
+ .answer-key li{break-inside:avoid;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3mm;padding:3mm 0;border-bottom:1px solid #bac4bf;overflow-wrap:anywhere}
+}
