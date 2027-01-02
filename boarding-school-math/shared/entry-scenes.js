@@ -62,6 +62,53 @@
       </g>`
   };
 
+  // Miniatures use the same quantities as the worked models in the cover.
+  const topicArt = {
+    numbers: `<g transform="translate(9 23) rotate(-9 49 24)" stroke="#fff" stroke-width="1.3">
+      ${[0, 1].map(i => `<g transform="translate(0 ${i*24})">
+        <g class="piece" style="--i:${i}">
+          <rect x="0" y="3" width="48" height="22" rx="3" fill="#1954ae"/>
+          <rect width="48" height="22" rx="3" fill="#438deb"/>
+          <text x="24" y="16" fill="white" stroke="none" font-size="19" font-style="italic">x</text>
+        </g>
+        ${[0, 1, 2].map(j => `<g transform="translate(${50+j*17} 0)">
+          <g class="piece" style="--i:${2+j*2+i}">
+            <rect y="3" width="17" height="22" rx="3" fill="#c87311"/>
+            <rect width="17" height="22" rx="3" fill="#ffc451"/>
+          </g></g>`).join("")}
+      </g>`).join("")}
+    </g>`,
+    equation: `<path d="M60 22V80M41 84Q60 73 79 84Z" fill="#4171c8" stroke="#204c94" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="beam">
+        <path d="M20 26H100" stroke="#204c94" stroke-width="5" stroke-linecap="round"/>
+        ${[20,100].map((x,i) => `<g transform="translate(${x} 26)"><g class="pan">
+          <path d="M-18 35 0 0 18 35" stroke="#43679e" stroke-width="1.7" fill="none"/>
+          <path d="M-20 35H20Q18 46 0 46T-20 35Z" fill="#4183db"/>
+          <path d="M-20 35H20" stroke="#204c94" stroke-width="3" stroke-linecap="round"/>
+          ${i ? '<rect x="-10" y="13" width="20" height="21" rx="4" fill="#ffb835"/><text y="30">7</text>' :
+          '<rect x="-15" y="18" width="17" height="16" rx="2" fill="#ffd168"/><text x="-6" y="31" font-style="italic">x</text><g fill="#fa8f25"><circle cx="6" cy="30" r="4"/><circle cx="14" cy="30" r="4"/><circle cx="10" cy="23" r="4"/></g>'}
+        </g></g>`).join("")}
+      </g>
+      <circle cx="60" cy="26" r="7" fill="#ffbe3d" stroke="#254d91" stroke-width="3"/>`,
+    function: `<path d="M13 16H107M13 31H107M13 46H107M13 61H107M20 10V82M40 10V82M80 10V82M100 10V82" stroke="#abcee2" stroke-width="1.2" fill="none"/>
+      <path d="M8 76H112M60 89V6M55 12 60 6 65 12M106 71 112 76 106 81" fill="none" stroke="#1b5275" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 16Q60 136 100 16" fill="none" stroke="#008b83" stroke-width="4" stroke-linecap="round" class="trace" pathLength="1"/>
+      ${[20,40,60,80,100].map((x,i) => `<circle class="point" style="--i:${i}" cx="${x}" cy="${76-15*(i-2)**2}" r="4.8" fill="#ffab2b" stroke="#fff" stroke-width="1.8"/>`).join("")}`,
+    geometry: `<path d="M10 83H106V11Z" fill="#acd9ff"/>
+      <path d="M10 83H58V47Z" fill="#5198ed"/>
+      <path d="M10 83H106V11ZM58 83V47M94 83V71H106M49 83V74H58" stroke="#2059a2" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+      <path class="similar" d="M10 83H58V47Z" stroke="#1556c5" stroke-width="3" stroke-linejoin="round" fill="#4b9bfa" fill-opacity=".25"/>
+      <path d="M34 83A24 24 0 0 0 29.2 68.6L10 83Z" fill="#ffc544"/>
+      <text x="43" y="77" font-style="italic" fill="white">θ</text>`,
+    powers: `${[1,2,4,8,16].map((n,i) => `<g transform="translate(${7+21*i} 83)">
+        <g class="bar" style="--i:${i}">
+          <rect y="${-n*4}" width="15" height="${n*4}" rx="1.5" fill="${i===4?"#ff9f2a":"#3886e7"}"/>
+          <path d="M11 0V${-n*4}H15V0Z" fill="#14345e" opacity=".18"/>
+        </g></g>`).join("")}
+      <path d="M3 84H116" stroke="#234e83" stroke-width="2"/>
+      <path d="M14.5 79Q25 78 35.5 75T56.5 67T77.5 51T98.5 19" stroke="#1b589c" stroke-width="2.8" stroke-linecap="round" fill="none" class="trace" pathLength="1"/>`
+  };
+
   // The formula and the drawing are one scene, so the equation can't lag behind the model.
   const lessons = {
     numbers: `<g transform="translate(24 45)">
@@ -106,6 +153,11 @@
     } : {
       amc: "Algebra and geometry", aime: "Number theory", sasmo: "Logical reasoning", kmo: "Proofs", kangaroo: "Visual puzzles"
     };
+    for (const item of paths.children) {
+      const drawing = topicArt[item.dataset.lesson];
+      if (drawing) item.querySelector(".topic-art").innerHTML =
+        `<svg viewBox="0 0 120 98" focusable="false">${drawing}</svg>`;
+    }
     for (const item of papers.children) {
       const drawing = cards[item.dataset.entryPaperItem];
       if (drawing) item.querySelector(".card-art").innerHTML =
@@ -160,7 +212,7 @@
       function cycle() {
         clearTimeout(timer);
         if (!running || document.hidden || list.classList.contains("editing")) return;
-        const chosen = focused || hovering;
+        const chosen = focused || hovering || (isTopic && list.querySelector("details[open]"));
         const items = rows();
         show(chosen || items[(items.indexOf(current) + 1) % items.length]);
         if (!chosen) timer = setTimeout(cycle, isTopic ? 3650 : 4350);
@@ -190,6 +242,7 @@
       reduced.addEventListener("change", () => setMotion(!reduced.matches));
       document.addEventListener("visibilitychange", cycle);
       for (const row of rows()) {
+        if (isTopic) row.addEventListener("toggle", cycle);
         row.addEventListener("pointerenter", event => {
           if (event.pointerType === "touch") return;
           hovering = row;

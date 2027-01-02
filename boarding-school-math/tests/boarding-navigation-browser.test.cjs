@@ -95,6 +95,17 @@ for (const lang of ["ko","en","zh-Hans"]) {
       await row.locator("summary").press("Enter");
       assert.ok(await row.locator("p").isVisible());
       assert.equal(await row.locator("ol a").count(), 3);
+      // Read all positions in the same frame, including during keyboard scrolling.
+      assert.ok(await row.evaluate(el => {
+        const list = el.parentElement;
+        const bounds = list.getBoundingClientRect();
+        const panel = el.querySelector(".topic-panel").getBoundingClientRect();
+        return Math.abs(panel.left - bounds.left) < 1 && Math.abs(panel.right - bounds.right) < 1 &&
+          Array.from(list.querySelectorAll("summary")).every(trigger => {
+            const box = trigger.getBoundingClientRect();
+            return box.bottom <= panel.top || box.top >= panel.bottom;
+          });
+      }));
       await fits(p);
       for (const link of await row.locator("ol a").all()) {
         const next = new URL(await link.getAttribute("href"));
@@ -121,10 +132,17 @@ for (const lang of ["ko","en","zh-Hans"]) {
     await p.locator("html[lang='"+lang+"'] .contests-cover .scene-stage").waitFor();
     const paths = p.locator(".topic-list summary");
     const cards = p.locator(".entry-paper");
+    assert.equal(await paths.locator(".topic-art svg:visible").count(), 5);
+    assert.equal(await paths.locator(".topic-example:visible").count(), 5);
     assert.equal(await cards.locator(".card-art svg").count(), 5);
     assert.equal(await cards.locator(".card-caption p").count(), 10);
     for (let i=0; i<5; i++) {
       await paths.nth(i).focus();
+      const path = paths.nth(i);
+      assert.equal(await path.locator(".topic-flow span:visible").count(), 3);
+      const motion = await path.evaluate(el => el.getAnimations({subtree:true}).map(a => a.animationName));
+      assert.equal(motion.filter(name => name === "topic-step").length, 3);
+      assert.ok(motion.includes(["build-piece","balance","draw-line","enlarge-triangle","build-bar"][i]));
       const lesson = await paths.nth(i).evaluate(el => el.parentElement.dataset.lesson);
       assert.equal(await p.locator(".concepts-cover .scene-stage").getAttribute("data-lesson"), lesson);
       assert.equal(await p.locator(".concepts-cover .scene-caption strong").textContent(), await paths.nth(i).locator("strong").textContent());
@@ -143,6 +161,8 @@ for (const lang of ["ko","en","zh-Hans"]) {
     await p.waitForFunction(() => !document.querySelector(".playing"));
     assert.equal(await p.locator(".in-spotlight, .scene-stage .current").count(), 0);
     assert.equal(await p.locator(".study-cover img:visible").count(), 2);
+    assert.equal(await paths.locator(".topic-flow span:visible").count(), 15);
+    await p.waitForFunction(() => !document.querySelector(".topic-list").getAnimations({subtree:true}).length);
     await fits(p);
   });
 

@@ -13,7 +13,7 @@
     return;
   }
 
-  // Each row leads to the same practice pages as the US curriculum.
+  // Each concept card leads to the same practice pages as the US curriculum.
   function showPaths(locale) {
     const list = document.querySelector('[data-entry-topics]');
     const catalog = window.GFIELDUSStudyCatalog;
@@ -25,7 +25,7 @@
     const t = (ko, en, zh) => locale === "ko" ? ko : locale === "zh-Hans" ? zh : en;
     const paths = [
       {
-        lesson: "numbers",
+        lesson: "numbers", example: "2(x + 3)",
         name: t("수와 식", "Numbers and expressions", "数与代数式"),
         labels: t(["유리수의 계산", "문자와 식", "다항식"], ["Rational numbers", "Expressions", "Polynomials"], ["有理数运算", "代数式", "多项式"]),
         units: ["rational-number-operations", "expressions-and-equivalence", "exponents-polynomials"],
@@ -34,7 +34,7 @@
           "用分配律计算数的乘积，也可以用同样的方法去括号、展开多项式。")
       },
       {
-        lesson: "equation",
+        lesson: "equation", example: "x + 3 = 7",
         name: t("방정식", "Equations", "方程"),
         labels: t(["일차방정식", "연립방정식", "이차방정식"], ["Linear", "Simultaneous", "Quadratic"], ["一元一次方程", "联立方程", "一元二次方程"]),
         units: ["equations-and-inequalities", "systems-inequalities", "quadratic-models"],
@@ -43,7 +43,7 @@
           "用消元法把二元一次方程组化为一元一次方程。二次方程若能分解成两个一次因式的积等于零，也可分别解两个一次方程。")
       },
       {
-        lesson: "function",
+        lesson: "function", example: "y = x²",
         name: t("함수와 그래프", "Functions and graphs", "函数与图像"),
         labels: t(["비례 관계", "일차함수", "이차함수"], ["Proportion", "Linear functions", "Quadratics"], ["正比例", "一次函数", "二次函数"]),
         units: ["ratio-proportional-relationships", "linear-functions", "quadratic-functions"],
@@ -52,7 +52,7 @@
           "每当 x 增加 1，y 会改变多少？直线上的变化量是固定的，抛物线上的变化量则不同。")
       },
       {
-        lesson: "geometry",
+        lesson: "geometry", example: "sin θ",
         name: t("도형과 삼각비", "Geometry and trigonometry", "几何与三角比"),
         labels: t(["합동", "닮음과 삼각비", "삼각함수"], ["Congruence", "Similarity", "Trigonometry"], ["全等", "相似与三角比", "三角函数"]),
         units: ["transformations-congruence", "similarity-right-triangles", "trigonometry-unit-circle"],
@@ -61,7 +61,7 @@
           "相似直角三角形的对应边成比例。所以只要锐角相同，三角形的大小就不会影响三角比。")
       },
       {
-        lesson: "powers",
+        lesson: "powers", example: "2⁴ = 16",
         name: t("지수와 로그", "Powers and logarithms", "指数与对数"),
         labels: t(["거듭제곱", "지수법칙", "지수함수와 로그함수"], ["Powers", "Index laws", "Logarithms"], ["乘方", "指数定律", "指数函数与对数函数"]),
         units: ["expressions-and-equivalence", "exponents-polynomials", "exponential-logarithmic-models"],
@@ -79,10 +79,25 @@
       const summary = document.createElement("summary");
       const heading = document.createElement("strong");
       heading.textContent = path.name;
+      const title = document.createElement("span");
+      title.className = "topic-heading";
+      const example = document.createElement("span");
+      example.className = "topic-example";
+      example.setAttribute("aria-hidden", "true");
+      example.textContent = path.example;
+      title.append(heading, example);
+      const art = document.createElement("span");
+      art.className = "topic-art";
+      art.setAttribute("aria-hidden", "true");
       const flow = document.createElement("span");
       flow.className = "topic-flow";
-      flow.textContent = path.labels.join(" → ");
-      summary.append(heading, flow);
+      for (const label of path.labels) {
+        const step = document.createElement("span");
+        step.textContent = label;
+        if (flow.childElementCount) flow.append(" ");
+        flow.append(step);
+      }
+      summary.append(title, art, flow);
       const explanation = document.createElement("p");
       explanation.textContent = path.connection;
       const steps = document.createElement("ol");
@@ -111,7 +126,10 @@
         li.append(link);
         steps.append(li);
       }
-      row.append(summary, explanation, steps);
+      const panel = document.createElement("div");
+      panel.className = "topic-panel";
+      panel.append(explanation, steps);
+      row.append(summary, panel);
       topics.append(row);
     }
     if (topics.childElementCount) list.replaceChildren(topics);
