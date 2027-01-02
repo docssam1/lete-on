@@ -34,8 +34,8 @@
         tr("별 뒤에 마름모, 점, 고리, 꽃이 이어져요. 이 다섯 장을 순서대로 놓은 것은 D예요.","After the star come the diamond, dots, ring and flower. D has that order.","星形之后依次是菱形、圆点、圆环、花形。D的顺序相符。"),
         [322,231,499,269], [rect(342,232,495,266)])
       ], practice(
-        tr("여섯 숫자가 한 묶음으로 반복돼요. 가로로 읽은 세 조각이 (4, 1, 5), (5, 2, 6), (6, 3, 4)예요. 6에서 오른쪽으로 두 칸 간 곳의 숫자는 무엇인가요?","Six distinct digits repeat in a cycle. Three strips read (4, 1, 5), (5, 2, 6) and (6, 3, 4). Which digit is two places to the right of 6?","六个不同数字循环排列。三段依次读作(4, 1, 5)、(5, 2, 6)、(6, 3, 4)。从6向右数两格是几？"),4,
-        tr("6의 오른쪽 첫째는 3, 둘째는 4예요.","The first two places after 6 are 3 and 4.","6右边第一格是3，第二格是4。"))),
+        tr("서로 다른 여섯 숫자가 한 묶음으로 반복돼요. 가로로 읽은 세 조각이 (4, 1, 5), (5, 2, 6), (6, 3, 4)예요. 6에서 오른쪽으로 두 칸 간 곳의 숫자는 무엇인가요?","Six distinct digits repeat in a cycle. Three strips read (4, 1, 5), (5, 2, 6) and (6, 3, 4). Which digit is two places to the right of 6?","六个不同数字循环排列。三段依次读作(4, 1, 5)、(5, 2, 6)、(6, 3, 4)。从6向右数两格是几？"),4,
+        tr("6의 오른쪽 첫째는 3, 둘째는 4예요.","The first two places after 6 are 3 and 4.","6右边第一格是3，第二格是4。"), tr("여섯 숫자가 도는 순서", "Six digits in a repeating cycle", "六个数字的循环顺序"), tr("세 조각에서 겹치는 숫자를 이어 전체 순서를 만들어 봐요.", "Link the strips through the digits they share to build the whole cycle.", "利用各段共有的数字，把它们连成完整的循环。"))),
 
     lesson(2, "counting", "adjacency-in-a-ring",
       tr("팔찌에서 이웃한 구슬","Check adjacent beads on a bracelet","检查手链上的相邻珠子"),
@@ -48,7 +48,7 @@
         [275,397,353,456], [line(303,412,304,435),rect(331,429,348,445)])
       ], practice(
         tr("원에 놓인 구슬이 1번 자리부터 1, 2, 2, 3, 1, 1, 4예요. 1이 아닌 구슬 하나를 다른 틈에 옮겨요. 두 2는 이웃하고 1끼리는 이웃하지 않게 하려면 원래 몇 번 자리의 구슬을 옮기나요?","The beads in a ring read 1, 2, 2, 3, 1, 1, 4 starting at slot 1. Move one bead whose value is not 1 into another gap. The two 2s must still touch, and no 1s may touch. What was the moved bead’s slot?","圆环上的珠子从第一处开始依次是1、2、2、3、1、1、4。把一颗不是1的珠子移到另一个间隙，使两个2仍相邻，而1与1均不相邻。应移动原来第几个位置的珠子？"),4,
-        tr("5·6번 자리 사이에 구슬을 넣어야 해요. 2를 옮기면 두 2가 떨어지고, 4를 옮기면 6번의 1과 1번의 1이 붙어요. 그래서 4번 자리에 있던 3을 옮겨요.","Split slots 5 and 6. Moving a 2 would separate the 2s. Moving the bead numbered 4 would bring the 1s in slots 6 and 1 together. Move the bead numbered 3 from slot 4.","要分开第5、6处的两个1。移动2会使两个2分开。移动数字4会使第6处与第1处的1相邻。所以移动第4处的数字3。"))),
+        tr("5·6번 자리 사이에 구슬을 넣어야 해요. 2를 옮기면 두 2가 떨어지고, 4를 옮기면 6번의 1과 1번의 1이 붙어요. 그래서 4번 자리에 있던 3을 옮겨요.","Split slots 5 and 6. Moving a 2 would separate the 2s. Moving the bead with value 4 would bring the 1s in slots 6 and 1 together. Move the bead with value 3 from slot 4.","要分开第5、6处的两个1。移动2会使两个2分开。移动数字4会使第6处与第1处的1相邻。所以移动第4处的数字3。"), tr("원 위의 구슬 옮기기", "Moving a bead around a ring", "移动圆环上的珠子"), tr("구슬 하나를 빼면 어느 구슬끼리 이웃이 되는지 확인해요.", "Check which beads become neighbours when one bead is taken out.", "取下一颗珠子后，看看哪些珠子会变成相邻。"))),
 
     lesson(3, "geometry", "repeat-a-two-by-two-orientation",
       tr("격자 무늬가 열리는 방향","Find the missing orientations","判断缺格的开口方向"),
@@ -61,7 +61,7 @@
         [353,536,434,616], [rect(382,539,428,609)])
       ], practice(
         tr("종이에 2×2 무늬를 반복해 5행 5열을 만들어요. 반복 단위에서 위 왼쪽은 오른쪽 위, 위 오른쪽은 왼쪽 위로 열려요. 아래 두 칸은 각각 오른쪽 아래, 왼쪽 아래로 열려요. 왼쪽 위로 열린 칸은 몇 개인가요?","Repeat a 2×2 tile to make a 5-by-5 grid. In each block the top row opens upper right, then upper left. The bottom row opens lower right, then lower left. How many cells open upper left?","把2×2图案重复铺成5行5列。每组上排的开口依次朝右上、左上，下排依次朝右下、左下。朝左上的格子有多少个？"),6,
-        tr("왼쪽 위 방향은 1·3·5행에서 2·4열에 나와요. 3×2＝6이에요.","Upper-left openings occur in rows 1, 3 and 5, in columns 2 and 4. There are 3×2＝6.","第1、3、5行的第2、4列开口朝左上，共3×2＝6格。"))),
+        tr("왼쪽 위 방향은 1·3·5행에서 2·4열에 나와요. 3×2＝6이에요.","Upper-left openings occur in rows 1, 3 and 5, in columns 2 and 4. There are 3×2＝6.","第1、3、5行的第2、4列开口朝左上，共3×2＝6格。"), tr("2×2 무늬를 반복한 격자", "A 2×2 pattern repeated in a grid", "重复2×2图案的方格"), tr("무늬가 반복되는 행과 열을 나누어 세어 봐요.", "Count the rows and the columns where the wanted cell repeats.", "分别数出需要的那种格子重复出现的行和列。"))),
 
     lesson(4, "geometry", "tile-a-ship-by-area",
       tr("배를 이루는 조각 수","Count the pieces in the ship","数一数拼成船的纸片"),
@@ -75,8 +75,8 @@
         [110,738,410,783], [line(221,749,405,749),line(248,774,379,774),line(300,749,274,775),line(327,749,354,775)],
         ["5 + 3 = 8"])
       ], practice(
-        tr("윗부분은 4×6 직사각형으로, 2×2 정사각형 조각을 써요. 아랫부분은 평행한 두 변이 22와 18이고 높이가 2인 사다리꼴로, 평행한 두 변이 6과 2이고 높이가 2인 조각을 써요. 겹침과 빈틈 없이 채울 때 모두 몇 조각이 필요한가요?","Tile a 4-by-6 upper rectangle with 2-by-2 squares. Tile a lower trapezium of parallel sides 22 and 18 and height 2 with pieces of parallel sides 6 and 2 and height 2. How many pieces are needed in all?","上部是4×6的长方形，用2×2正方形铺满。下部是两条平行边长22和18、高为2的梯形，用两条平行边长6和2、高为2的梯形拼满。共需多少块？"),11,
-        tr("위는 24÷4＝6조각이에요. 아래 넓이는 40이고 조각 하나는 8이어서 5조각이에요. 두 종류를 더하면 11이에요.","The top uses 24÷4＝6 pieces. The hull has area 40 and each trapezium has area 8, so it uses five pieces. The total is 11.","上部用24÷4＝6块。下部面积40，每块梯形面积8，所以用5块。共11块。"))),
+        tr("윗부분은 4×6 직사각형으로, 2×2 정사각형 조각을 써요. 아랫부분은 평행한 두 변이 22와 18이고 높이가 2인 사다리꼴로, 평행한 두 변이 6과 2이고 높이가 2인 조각을 써요. 겹침과 빈틈 없이 채울 때 모두 몇 조각이 필요한가요?","Tile a 4-by-6 upper rectangle with 2-by-2 squares. Tile a lower trapezoid with parallel sides 22 and 18 and height 2 with pieces of parallel sides 6 and 2 and height 2. How many pieces are needed in all?","上部是4×6的长方形，用2×2正方形铺满。下部是两条平行边长22和18、高为2的梯形，用两条平行边长6和2、高为2的梯形拼满。共需多少块？"),11,
+        tr("위는 24÷4＝6조각이에요. 아래 넓이는 40이고 조각 하나는 8이어서 5조각이에요. 두 종류를 더하면 11이에요.","The top uses 24÷4＝6 pieces. The lower part has area 40 and each trapezoid has area 8, so it uses five pieces. The total is 11.","上部用24÷4＝6块。下部面积40，每块梯形面积8，所以用5块。共11块。"), tr("두 부분을 채우는 조각 수", "Pieces needed to tile two parts", "铺满两部分所需的块数"), tr("각 부분의 넓이를 조각 하나의 넓이와 비교해 봐요.", "Compare the area of each part with the area of one piece.", "把每部分的面积与一块拼片的面积比较。"))),
 
     lesson(5, "number", "sum-of-opposite-die-faces",
       tr("주사위에서 마주 보는 면","Opposite faces of a die","骰子的相对面"),
@@ -89,7 +89,7 @@
         [102,925,218,951], [rect(105,927,204,946)], ["1 + 2 + 4 = 7"])
       ], practice(
         tr("맞은편 두 면의 합이 7인 주사위에서 한 꼭짓점에 모인 세 면의 합이 12예요. 나머지 세 면에 적힌 수의 곱은 얼마인가요?","Opposite faces of a die sum to 7. Three faces at a vertex sum to 12. What is the product on the remaining three faces?","骰子相对两面的数之和是7。在一个顶点汇合的三个面之和是12。其余三个面上的数的积是多少？"),15,
-        tr("나머지 면의 합은 21−12＝9예요. 마주 보는 쌍에서 하나씩 뽑아 합이 9가 되는 수는 1, 3, 5라 곱은 15예요.","The other faces sum to 21−12＝9. The selection with one from each pair is 1, 3, 5, whose product is 15.","其余三个面的和为21−12＝9。每对相对面各取一个得到1、3、5，积为15。"))),
+        tr("나머지 면의 합은 21−12＝9예요. 마주 보는 쌍에서 하나씩 뽑아 합이 9가 되는 수는 1, 3, 5라 곱은 15예요.","The other faces sum to 21−12＝9. The selection with one from each pair is 1, 3, 5, whose product is 15.","其余三个面的和为21−12＝9。每对相对面各取一个得到1、3、5，积为15。"), tr("주사위의 마주 보는 면", "Opposite faces of a die", "骰子的相对面"), tr("먼저 주사위 여섯 면의 전체 합을 생각해 봐요.", "Start by thinking about the total of all six faces.", "先想想六个面上的数的总和。"))),
 
     lesson(6, "geometry", "read-solid-views-from-below",
       tr("입체도형을 아래에서 본 모양","Recognise a bottom view","辨认立体图形的下视图"),
@@ -102,7 +102,7 @@
         [106,185,330,242], [rect(134,188,323,236)])
       ], practice(
         tr("삼각기둥과 오각기둥, 원기둥이 밑면을 아래로 두고 매달려 있어요. 바로 아래에서 보이는 외곽에서 곧은 변은 모두 몇 개인가요?","A triangular prism, a pentagonal prism and a cylinder hang with their bases facing down. Altogether, how many straight sides appear in the outlines from below?","一个三棱柱、一个五棱柱和一个圆柱底面朝下悬挂。从正下方看，三个轮廓共有多少条直边？"),8,
-        tr("삼각형에 3개, 오각형에 5개가 있고 원에는 곧은 변이 없어요. 합은 8개예요.","The triangle gives 3 straight sides, the pentagon 5, and the circle none. The total is 8.","三角形有3条，五边形有5条，圆没有直边。共8条。"))),
+        tr("삼각형에 3개, 오각형에 5개가 있고 원에는 곧은 변이 없어요. 합은 8개예요.","The triangle gives 3 straight sides, the pentagon 5, and the circle none. The total is 8.","三角形有3条，五边形有5条，圆没有直边。共8条。"), tr("아래에서 본 윤곽", "Outlines seen from below", "从下面看到的轮廓"), tr("각 입체도형의 밑면이 어떤 모양인지 떠올려 봐요.", "Think about what shape the base of each solid is.", "想一想每个立体图形的底面是什么形状。"))),
 
     lesson(7, "geometry", "fold-flaps-from-cut-grid",
       tr("종이를 잘라 세운 벽","Match four upright paper flaps","找出能折起四片竖面的图样"),
@@ -116,7 +116,7 @@
         [], [[248,574,"2"],[292,574,"1"],[266,614,"2"],[307,596,"4"]])
       ], practice(
         tr("점선을 따라 세운 종이 면 세 장의 너비와 높이는 (2, 3), (1, 2), (2, 1)이에요. 벽을 이루는 단위 정사각형은 모두 몇 개인가요?","Three paper flaps have width-and-height pairs (2, 3), (1, 2) and (2, 1). How many unit squares are in the upright flaps?","三片竖起的纸面，宽与高分别为(2, 3)、(1, 2)、(2, 1)。竖起的部分共有几个单位正方形？"),10,
-        tr("각 면의 너비와 높이를 곱한 뒤 더하면 6+2+2＝10이에요.","Multiply width by height for each flap, then add 6+2+2＝10.","各面分别用宽乘高，再相加，6+2+2＝10。"))),
+        tr("각 면의 너비와 높이를 곱한 뒤 더하면 6+2+2＝10이에요.","Multiply width by height for each flap, then add 6+2+2＝10.","各面分别用宽乘高，再相加，6+2+2＝10。"), tr("세워진 종이 면의 단위 정사각형", "Unit squares in upright paper flaps", "竖起纸面中的单位正方形"), tr("각 면에 단위 정사각형이 몇 개 들어가는지 너비와 높이로 생각해요.", "Use the width and height to think about how many unit squares fit in each flap.", "用宽和高想一想每个纸面里有几个单位正方形。"))),
 
     lesson(8, "counting", "minimum-cover-on-a-ring",
       tr("꽃잎 여섯 자리를 덮는 최소 조각","Cover six petals with the fewest pieces","用最少的拼片盖住六个花瓣"),
@@ -131,7 +131,7 @@
         ["2 + 2 = 4"], [[274,694,"1"],[294,695,"2"],[307,714,"3"],[293,729,"4"],[272,729,"5"],[260,714,"6"]])
       ], practice(
         tr("원 둘레의 여덟 자리에 1부터 8까지 번호를 붙였어요. 조각 하나는 사이에 한 자리를 둔 두 자리만 덮어요. 여덟 자리를 모두 덮으려면 최소 몇 조각이 필요한가요?","Eight numbered positions form a ring. Each piece covers two positions with exactly one position between them. What is the minimum number of pieces that cover all eight?","圆周上有编号1至8的八个位置。每块拼片覆盖恰好隔一个位置的两个位置。盖住所有八处最少要几块？"),4,
-        tr("두 자리씩 덮으므로 적어도 네 조각이에요. 1과 3, 5와 7, 2와 4, 6과 8을 짝지으면 네 조각으로 돼요.","At least four pieces are needed. The pairs 1–3, 5–7, 2–4 and 6–8 cover all positions using four.","每块盖两处，至少用四块。配对1和3、5和7、2和4、6和8，四块就能盖全。"))),
+        tr("두 자리씩 덮으므로 적어도 네 조각이에요. 1과 3, 5와 7, 2와 4, 6과 8을 짝지으면 네 조각으로 돼요.","At least four pieces are needed. The pairs 1–3, 5–7, 2–4 and 6–8 cover all positions using four.","每块盖两处，至少用四块。配对1和3、5和7、2和4、6和8，四块就能盖全。"), tr("원 위의 자리 덮기", "Covering positions around a ring", "盖住圆周上的位置"), tr("조각이 덮는 두 자리를 짝지어 쓰며 빠지는 자리가 없는지 확인해요.", "Write the pairs of positions the pieces cover and check that none is missed.", "写出拼片覆盖的位置对，检查有没有漏掉的位置。"))),
 
     lesson(9, "number", "fraction-of-the-remainder",
       tr("남은 양의 분수만큼 덜기","Take a fraction of what remains","从余量中再取出一部分"),
@@ -144,7 +144,7 @@
         [103,161,489,185], [rect(274,164,310,181)], ["6 × 1/2 = 3", "6 − 3 = 3"])
       ], practice(
         tr("24조각 중 먼저 전체의 1/3을 덜고, 이어 남은 것의 1/4을 덜었어요. 몇 조각이 남았나요?","Start with 24 pieces. Remove 1/3 of the whole, then 1/4 of the remainder. How many pieces are left?","共有24块，先取走总数的1/3，再取走余量的1/4。还剩几块？"),12,
-        tr("8조각을 덜면 16조각이에요. 그중 4조각을 더 덜면 12조각이 남아요.","The first removal is 8, leaving 16. The second is 4, leaving 12.","第一次取走8块还剩16块，第二次取走4块还剩12块。"))),
+        tr("8조각을 덜면 16조각이에요. 그중 4조각을 더 덜면 12조각이 남아요.","The first removal is 8, leaving 16. The second is 4, leaving 12.","第一次取走8块还剩16块，第二次取走4块还剩12块。"), tr("남은 것에서 다시 덜기", "Taking a fraction of what is left", "从剩下的部分再取出一部分"), tr("두 번째로 덜 때의 분수는 전체가 아니라 남은 조각에 적용해요.", "The second fraction applies to the pieces left, not to the whole.", "第二个分数要用在剩下的块数上，而不是总数上。"))),
 
     lesson(10, "geometry", "compose-two-line-reflections",
       tr("두 번 대칭이동한 캥거루","Follow two reflections of the kangaroo","追踪袋鼠的两次轴对称"),
@@ -157,7 +157,7 @@
         [349,369,439,432], [rect(370,373,435,423)], ["2 × 60° = 120°"])
       ], practice(
         tr("서로 만나는 두 대칭축이 이루는 작은 각은 45°예요. 두 선에 대해 차례대로 한 번씩 대칭이동합니다. 교점을 중심으로 시계 방향이나 반시계 방향으로 돌릴 수 있어요. 같은 결과를 만드는 두 방향 중 더 적게 돌리는 각은 몇 도인가요?","Two mirror lines meet at a smaller angle of 45°. Reflect a shape in the first line and then the second. What is the smaller rotation angle for this transformation about their intersection?","两条对称轴相交，较小的夹角为45°。图形先沿一条轴翻折，再沿另一条翻折。得到同样结果的较小旋转角是多少度？"),90,
-        tr("두 대칭이동을 합치면 대칭축이 이루는 각의 두 배만큼 돌아요. 2×45°＝90°예요.","Two reflections rotate through twice the angle between the lines. That gives 2×45°＝90°.","两次轴对称合成的旋转角是两轴夹角的两倍，2×45°＝90°。"))),
+        tr("두 대칭이동을 합치면 대칭축이 이루는 각의 두 배만큼 돌아요. 2×45°＝90°예요.","Two reflections rotate through twice the angle between the lines. That gives 2×45°＝90°.","两次轴对称合成的旋转角是两轴夹角的两倍，2×45°＝90°。"), tr("두 번의 대칭이동", "Two reflections in a row", "连续两次轴对称"), tr("두 대칭축이 이루는 각과 합친 결과의 관계를 생각해 봐요.", "Think about how the angle between the mirror lines relates to the combined result.", "想一想两条对称轴的夹角与合成结果之间的关系。"))),
 
     lesson(11, "number", "count-departure-intervals",
       tr("출발 간격과 걸린 시간","Count departure gaps and journey time","计算发车间隔和行程时间"),
@@ -170,7 +170,7 @@
         [103,571,508,599], [rect(276,574,330,595)], ["13:18 + 10 → 13:28"])
       ], practice(
         tr("36명이 네 명씩 차에 타요. 첫 차는 오후 2시에, 다음 차들은 3분 간격으로 출발해요. 차마다 이동에 8분이 걸리면 마지막 차는 오후 2시 몇 분에 도착하나요?","Thirty-six people ride four to a vehicle. The first vehicle leaves at 2 pm, with departures three minutes apart. Each journey takes eight minutes. How many minutes past 2 does the last vehicle arrive?","36人每4人一辆车。第一辆下午2点出发，之后每隔3分钟发一辆。每辆车行驶8分钟。最后一辆在下午2点过多少分钟到达？"),32,
-        tr("차 아홉 대 사이의 간격은 8번이에요. 8×3+8＝32분이에요.","Nine vehicles give eight gaps. Add the journey time to get 8×3+8＝32 minutes.","九辆车之间有八个间隔。加上行程时间，8×3+8＝32分钟。"))),
+        tr("차 아홉 대 사이의 간격은 8번이에요. 8×3+8＝32분이에요.","Nine vehicles give eight gaps. Add the journey time to get 8×3+8＝32 minutes.","九辆车之间有八个间隔。加上行程时间，8×3+8＝32分钟。"), tr("출발 간격과 도착 시각", "Departure gaps and arrival time", "发车间隔与到达时间"), tr("먼저 차가 모두 몇 대 필요한지 세어 봐요.", "First work out how many vehicles are needed altogether.", "先算出一共需要几辆车。"))),
 
     lesson(12, "geometry", "congruent-grid-splits",
       tr("뒤집어 겹치는 두 조각","Find a cut that makes congruent pieces","找出能切成全等两块的剪法"),
@@ -184,7 +184,7 @@
         [[146,861,"1"],[226,855,"2"]])
       ], practice(
         tr("단위 격자에서 한 조각의 꼭짓점 P가 (3, 1)에 있어요. 대각선 y＝x를 기준으로 뒤집고 오른쪽으로 5, 위로 1만큼 옮겼어요. 새 점 P의 세로 좌표는 얼마인가요?","On a unit grid, vertex P is at (3, 1). Reflect the piece in y＝x, then move it 5 units right and 1 up. What is the new vertical coordinate of P?","单位方格上顶点P在(3, 1)。沿对角线y＝x翻转，再向右平移5格、向上平移1格。新顶点P的纵坐标是多少？"),4,
-        tr("뒤집으면 가로와 세로를 바꿔 (1, 3)이에요. 위로 1칸 올리면 세로 좌표는 4예요.","Reflection swaps the coordinates to (1, 3). Moving up by 1 gives a vertical coordinate of 4.","翻转后横、纵坐标互换，得到(1, 3)。再向上1格，纵坐标为4。"))),
+        tr("뒤집으면 가로와 세로를 바꿔 (1, 3)이에요. 위로 1칸 올리면 세로 좌표는 4예요.","Reflection swaps the coordinates to (1, 3). Moving up by 1 gives a vertical coordinate of 4.","翻转后横、纵坐标互换，得到(1, 3)。再向上1格，纵坐标为4。"), tr("뒤집고 옮긴 점의 좌표", "Coordinates after a flip and a move", "翻转再平移后的点坐标"), tr("먼저 뒤집은 점의 좌표를 구한 다음 옮겨요.", "Find the reflected point first, then apply the move.", "先求出翻转后的点，再做平移。"))),
 
     lesson(13, "number", "recover-swapped-clock-digits",
       tr("자리 두 곳이 바뀐 시각","Recover a time from swapped digits","还原交换了两位数字的时间"),
@@ -197,7 +197,7 @@
         [103,149,549,172], [rect(105,151,162,170)], ["16:59 → 17:00 → 10:70"])
       ], practice(
         tr("24시간제 시계의 네 자리 중 두 자리의 위치가 바뀌어 화면에 14:69가 보여요. 실제 시각으로 1분 후에도 같은 두 위치가 바뀌어 보여요. 그때 화면에서 분을 나타내는 두 자리 숫자는 무엇인가요?","A 24-hour clock swaps two positions in its four-digit display and shows 14:69. A minute later the same positions are swapped. What two-digit number appears in the minutes part?","24小时制电子钟的四个数位有两个交换了位置，显示14:69。一分钟后仍交换同样两位，分钟部分显示的两位数是多少？"),60,
-        tr("분의 십의 자리 6을 시의 일의 자리 4와 바꾸면 실제 시각은 16:49예요. 1분 뒤 16:50에서 같은 자리를 바꾸면 15:60이에요.","Undoing the swap gives 16:49. One minute later the real time is 16:50, which displays as 15:60 after the same swap.","还原交换得16:49。一分钟后实际是16:50，再交换同样两位，显示15:60。"))),
+        tr("분의 십의 자리 6을 시의 일의 자리 4와 바꾸면 실제 시각은 16:49예요. 1분 뒤 16:50에서 같은 자리를 바꾸면 15:60이에요.","Undoing the swap gives 16:49. One minute later the real time is 16:50, which displays as 15:60 after the same swap.","还原交换得16:49。一分钟后实际是16:50，再交换同样两位，显示15:60。"), tr("자리가 바뀐 전자시계", "A digital clock with swapped digits", "数位被交换的电子钟"), tr("바뀐 두 자리를 되돌려 가능한 실제 시각부터 찾아요.", "Undo the swap to find which real times are possible.", "先把交换的两位换回来，找出可能的实际时间。"))),
 
     lesson(14, "geometry", "unfold-a-double-sided-strip",
       tr("흰 면과 파란 면을 차례로 펼치기","Unfold a two-sided paper strip","按顺序展开双色纸带"),
@@ -214,7 +214,7 @@
         [113,378,423,415], [line(253,408,279,383),line(307,408,333,383),line(362,382,388,408)])
       ], practice(
         tr("흰색과 파란색인 종이 띠를 일곱 선에 따라 접었어요. 접은 뒤 여덟 부분 모두에서 위를 향한 면을 확인했어요. 첫째는 흰색이고 이웃한 부분의 색은 언제나 달라요. 파란색 면은 몇 개인가요?","A two-sided strip is folded along seven creases. Its eight sections face alternately white and blue, starting with white. How many sections face blue?","双色纸带沿七条折线折成八段。各段朝上的颜色白蓝交替，第一段为白色。朝上为蓝色的有几段？"),4,
-        tr("둘째, 넷째, 여섯째, 여덟째 면이 파란색이에요.","Sections 2, 4, 6 and 8 face blue.","第2、4、6、8段为蓝色。"))),
+        tr("둘째, 넷째, 여섯째, 여덟째 면이 파란색이에요.","Sections 2, 4, 6 and 8 face blue.","第2、4、6、8段为蓝色。"), tr("접은 종이 띠의 색", "Colours on a folded paper strip", "折叠纸带上的颜色"), tr("이웃한 부분의 색이 어떻게 달라지는지 차례로 적어 봐요.", "List the sections in order and note how the colour changes from one to the next.", "按顺序写出各段，看相邻两段的颜色怎样变化。"))),
 
     lesson(15, "number", "place-zero-in-equal-sum-rows",
       tr("합이 같은 세 줄에 0 놓기","Place zero in equal-sum rows","在等和的三行中确定0的位置"),
@@ -227,7 +227,7 @@
         [568,460,670,568], [rect(572,500,666,530)], ["0 × a × b = 0"])
       ], practice(
         tr("0부터 8까지를 한 번씩 써서 2칸, 5칸, 2칸인 세 줄을 만들어요. 세 줄의 합이 모두 같을 때, 5칸짜리 줄에 있는 수의 곱은 얼마인가요?","Place 0 to 8 once each in rows of two, five and two cells. All three rows have the same sum. What is the product in the five-cell row?","把0到8各用一次，分别填入两格、五格、两格的三行。三行的和相同。五格那一行各数的积是多少？"),0,
-        tr("전체 36을 세 줄로 나누면 한 줄은 12예요. 두 칸짜리 줄에 0을 놓으면 다른 수가 12여야 하므로 0은 5칸짜리 줄에 있어요.","The total 36 gives 12 per row. Zero in a two-cell row would require a 12 beside it, so zero is in the five-cell row.","总和36除以3得12。若0在两格的行中，另一格必须是12，所以0只能放在五格的一行。"))),
+        tr("전체 36을 세 줄로 나누면 한 줄은 12예요. 두 칸짜리 줄에 0을 놓으면 다른 수가 12여야 하므로 0은 5칸짜리 줄에 있어요. 곱에 0이 들어 있으므로 곱은 0이에요.","The total 36 gives 12 per row. Zero in a two-cell row would require a 12 beside it, so zero is in the five-cell row. The product therefore includes 0 and equals 0.","总和36除以3得12。若0在两格的行中，另一格必须是12，所以0只能放在五格的一行，因此该行各数的积为0。"), tr("합이 같은 세 줄", "Three rows with the same sum", "和相同的三行"), tr("먼저 모든 수의 합을 구한 뒤 세 줄로 똑같이 나눠 봐요.", "Find the total of all the numbers first, then share it equally among the three rows.", "先求出所有数的总和，再平均分给三行。"))),
 
     lesson(16, "number", "sum-overlapping-pairs-after-folds",
       tr("접힌 종이에서 같은 자리에 겹친 수","Add the numbers pierced after folding","求折叠后被针穿过的数之和"),
@@ -241,7 +241,7 @@
         [99,928,574,949], [rect(197,930,239,947)], ["16 ÷ 2 = 8", "4 × 17 = 68"])
       ], practice(
         tr("1부터 24까지 차례로 적은 띠를 포개어 24칸이 12칸, 6칸, 3칸이 되도록 끝을 맞춰 반으로 접어요. 한 위치를 바늘로 뚫으면 뚫린 수의 합은 얼마인가요?","Number a strip from 1 to 24. Fold it in half, matching the ends, to make 12, then 6, then 3 positions. Pierce one position. What is the sum of the pierced numbers?","在纸带上依次写1至24。每次让两端重合对折，依次得到12格、6格、3格。用针穿过其中一格，求被穿过的数之和。"),100,
-        tr("처음 짝이 된 두 수의 합은 25예요. 한 위치에는 여덟 겹, 곧 25가 되는 네 쌍이 있어 합이 100이에요.","Each pair from the first fold adds to 25. Eight layers hold four such pairs, so the sum is 100.","第一次重叠的每对数之和为25。每格有八层，也就是四对，和为100。"))),
+        tr("처음 짝이 된 두 수의 합은 25예요. 한 위치에는 여덟 겹, 곧 25가 되는 네 쌍이 있어 합이 100이에요.","Each pair from the first fold adds to 25. Eight layers hold four such pairs, so the sum is 100.","第一次重叠的每对数之和为25。每格有八层，也就是四对，和为100。"), tr("접은 띠를 바늘로 뚫기", "Piercing a folded strip", "用针穿过折好的纸带"), tr("처음 한 번 접었을 때 겹치는 두 수의 합을 살펴봐요.", "Look at the sum of each pair that lands together in the first fold.", "观察第一次对折后重叠在一起的两数之和。"))),
 
     lesson(17, "geometry", "subtract-shared-edge-lengths",
       tr("붙인 도형의 둘레","Find the shared sides from the perimeter","由周长求拼合处的边长"),
@@ -253,8 +253,8 @@
         tr("붙이면 각 맞댄 곳에서 양쪽 사다리꼴의 변이 둘레에서 빠져요. 88−56＝32 cm는 AB 여덟 개의 길이예요.","At each join, both trapezia lose an outer edge. The missing 88−56＝32 cm is eight copies of AB.","每处拼接都会让两块梯形各少算一条外边。少掉的88−56＝32厘米等于八条AB的长度。"),
         [521,97,673,184], [line(611,141,629,141),line(629,123,629,141),line(629,141,648,141),line(629,141,629,160)], ["88 − 56 = 32", "32 ÷ 8 = 4"])
       ], practice(
-        tr("둘레 20 cm인 조각 다섯 개를 일렬로 붙였어요. 맞댄 곳 네 군데에서는 길이가 같은 변끼리 맞댔고, 완성한 도형의 둘레는 76 cm예요. 맞댄 변 하나는 몇 cm인가요?","Join five pieces of perimeter 20 cm in a line. Each of the four joins has the same edge length. The combined perimeter is 76 cm. What is the length in centimetres of one joined edge?","把五块周长各20厘米的拼片排成一列。四处拼接边长相同。拼成的图形周长为76厘米。每处拼接边长几厘米？"),3,
-        tr("100−76＝24 cm가 줄었어요. 네 군데에서 양쪽 변이 사라져 24÷8＝3 cm예요.","The total drops by 100−76＝24 cm. Four joins remove eight edges, so each is 3 cm.","周长减少100−76＝24厘米。四处拼接共少算八条边，所以每条长3厘米。"))),
+        tr("둘레 20 cm인 조각 다섯 개를 일렬로 붙였어요. 맞댄 곳 네 군데에서는 길이가 같은 변끼리 맞댔고, 완성한 도형의 둘레는 76 cm예요. 맞댄 변 하나는 몇 cm인가요?","Join five pieces of perimeter 20 cm in a line. Each of the four joins has the same edge length. The combined perimeter is 76 cm. What is the length, in centimeters, of one joined edge?","把五块周长各20厘米的拼片排成一列。四处拼接边长相同。拼成的图形周长为76厘米。每处拼接边长几厘米？"),3,
+        tr("100−76＝24 cm가 줄었어요. 네 군데에서 양쪽 변이 사라져 24÷8＝3 cm예요.","The total drops by 100−76＝24 cm. Four joins remove eight edges, so each is 3 cm.","周长减少100−76＝24厘米。四处拼接共少算八条边，所以每条长3厘米。"), tr("붙인 도형의 둘레", "Perimeter of joined pieces", "拼合图形的周长"), tr("조각을 붙일 때 바깥 둘레에서 사라지는 변이 몇 개인지 세어 봐요.", "Count how many edges leave the outer perimeter when the pieces are joined.", "数一数拼合时有多少条边不再属于外边界。"))),
 
     lesson(18, "number", "find-a-partial-final-turn",
       tr("차례대로 가져가다가 남은 것 받기","Find the short final turn","找出最后一次不足的轮次"),
@@ -266,8 +266,8 @@
         tr("피터의 마지막 차례 전에는 세 사람이 1개부터 10개까지 차례대로 가져갔어요. 그 합인 55에 남아 있던 10을 더해요.","Before Peter’s last turn, the three people take the amounts 1 through 10. Add the remaining 10 to their total of 55.","彼得最后一次之前，三人已依次拿走1到10颗，共55颗。再加上最后剩下的10颗。"),
         [103,453,504,478], [rect(442,456,487,473)], ["1 + 2 + … + 10 = 55", "55 + 10 = 65"])
       ], practice(
-        tr("세 사람이 각각 첫째, 둘째, 셋째 차례를 맡고, 1개부터 매번 하나씩 더 가져가요. 모자라는 마지막 차례는 남은 것을 다 가져가요. 둘째 사람이 모두 14개를 받았다면 처음에는 몇 개가 있었나요?","Three people take turns taking 1, 2, 3 and so on, one more each turn. If fewer remain, the person takes them all. If the second person collects 14 in total, how many were in the box?","三人依次拿1、2、3颗……每轮比上轮多拿一颗。如果剩余不够，就把剩下的全拿走。排第二的人共拿了14颗，盒里原来有多少颗？"),35,
-        tr("둘째는 2개와 5개를 받은 뒤 8개 차례에 7개를 받아요. 1부터 7까지의 합 28에 마지막 7을 더하면 35예요.","The second person takes 2 and 5, then takes 7 rather than 8. The earlier turns take 28 items, so the total is 28+7＝35.","第二个人先拿2颗和5颗，轮到拿8颗时只剩7颗。前七轮拿走28颗，再加7颗，共35颗。"))),
+        tr("세 사람이 각각 첫째, 둘째, 셋째 차례를 맡고, 1개부터 매번 하나씩 더 가져가요. 모자라는 마지막 차례는 남은 것을 다 가져가요. 둘째 사람이 모두 14개를 받았다면 처음에는 몇 개가 있었나요?","Three people take turns taking 1, 2, 3 and so on, one more each turn. If fewer remain, the person takes them all. If the second person collects 14 in total, how many items were there at the start?","三人依次拿1、2、3颗……每轮比上轮多拿一颗。如果剩余不够，就把剩下的全拿走。排第二的人共拿了14颗，原来一共有多少颗？"),35,
+        tr("둘째는 2개와 5개를 받은 뒤 8개 차례에 7개를 받아요. 1부터 7까지의 합 28에 마지막 7을 더하면 35예요.","The second person takes 2 and 5, then takes 7 rather than 8. The earlier turns take 28 items, so the total is 28+7＝35.","第二个人先拿2颗和5颗，轮到拿8颗时只剩7颗。前七轮拿走28颗，再加7颗，共35颗。"), tr("하나씩 더 가져가기", "Taking one more each turn", "每轮多拿一个"), tr("둘째 사람의 차례마다 가져가야 하는 개수를 나열해 봐요.", "List how many the second person should take on each of their turns.", "列出第二个人每次轮到时应该拿的数量。"))),
 
     lesson(19, "geometry", "nested-rectangular-rings",
       tr("정사각형을 두른 직사각형의 변","Find side lengths in two square rings","求两层方形框中的边长"),
@@ -279,21 +279,21 @@
         tr("회색 직사각형의 긴 변 29는 23에 짧은 변을 더한 길이예요. 회색의 짧은 변은 6이므로 전체 정사각형의 변은 29+6이에요.","A grey rectangle’s length 29 is 23 plus its short side. The short side is 6, giving the whole square a side of 29+6.","灰色长方形的长边29等于23加一条短边。灰色短边是6，整个正方形的边长是29+6。"),
         [548,521,658,626], [rect(562,532,641,612),line(575,530,640,530)], ["29 − 23 = 6", "29 + 6 = 35"])
       ], practice(
-        tr("중앙 정사각형의 변은 6 cm예요. 긴 변이 18 cm인 같은 흰 직사각형 네 개를 한 변마다 돌려 둘러 정사각형을 만들고, 같은 방법으로 긴 변이 38 cm인 회색 직사각형 네 개로 한 겹 더 둘렀어요. 전체 변은 몇 cm인가요?","A central square has side 6 cm. Surround it with four identical white rectangles of length 18 cm in a pinwheel to form a square. Add an outer pinwheel of four identical grey rectangles of length 38 cm. Find the final square’s side in centimetres.","中央正方形边长6厘米。用四个长边为18厘米的相同白色长方形依次相扣围成一个正方形，再用四个长边为38厘米的相同灰色长方形以同样方式围出一层。最终正方形边长几厘米？"),46,
-        tr("흰 테두리의 폭은 18−6＝12, 바깥 변은 30이에요. 회색 테두리의 폭은 38−30＝8이라 최종 변은 46이에요.","The white ring has width 18−6＝12 and outer side 30. The grey ring has width 38−30＝8, so the final side is 46.","白框宽18−6＝12，外侧边长30。灰框宽38−30＝8，最终边长46。"))),
+        tr("중앙 정사각형의 변은 6 cm예요. 긴 변이 18 cm인 같은 흰 직사각형 네 개를 한 변마다 돌려 둘러 정사각형을 만들고, 같은 방법으로 긴 변이 38 cm인 회색 직사각형 네 개로 한 겹 더 둘렀어요. 전체 변은 몇 cm인가요?","A central square has side 6 cm. Surround it with four identical white rectangles of length 18 cm in a pinwheel to form a square. Add an outer pinwheel of four identical gray rectangles of length 38 cm. Find the final square’s side length in centimeters.","中央正方形边长6厘米。用四个长边为18厘米的相同白色长方形依次相扣围成一个正方形，再用四个长边为38厘米的相同灰色长方形以同样方式围出一层。最终正方形边长几厘米？"),46,
+        tr("흰 테두리의 폭은 18−6＝12, 바깥 변은 30이에요. 회색 테두리의 폭은 38−30＝8이라 최종 변은 46이에요.","The white ring has width 18−6＝12 and outer side 30. The gray ring has width 38−30＝8, so the final side length is 46 cm.","白框宽18−6＝12，外侧边长30。灰框宽38−30＝8，最终边长46。"), tr("정사각형을 두른 직사각형", "Rectangles around a square", "围住正方形的长方形"), tr("가운데 정사각형에서 바깥으로 한 겹씩 변의 길이를 구해요.", "Work outwards from the central square and find the side length one ring at a time.", "从中央正方形开始，一层一层向外求边长。"))),
 
     lesson(20, "number", "redistribute-equal-shares",
       tr("사람 수가 줄 때 다시 나누기","Redistribute an equal share","人数减少后重新均分"),
-      tr("80개를 더 주었을 때 늘어난 4개씩을 이용해 사람 수를 구해요.","Use the extra four per person to find the number of pupils.","利用多出的80个苹果和每人多分的4个，求人数。"), [
-      step(tr("학생이 모두 몇 명인지 구해요","Find the number of pupils","求一共有多少名学生"),
-        tr("학생 수는 그대로고 사과만 80개 늘어났어요. 모두에게 4개씩 더 줄 수 있으므로 20명이에요.","The number of pupils stays the same. The extra 80 apples give each pupil 4 more, so there are 20 pupils.","人数不变，多出的80个苹果使每人多分4个，所以有20人。"),
+      tr("80개를 더 주었을 때 늘어난 4개씩을 이용해 사람 수를 구해요.","Use the extra four per person to find the number of students.","利用多出的80个苹果和每人多分的4个，求人数。"), [
+      step(tr("학생이 모두 몇 명인지 구해요","Find the number of students","求一共有多少名学生"),
+        tr("학생 수는 그대로고 사과만 80개 늘어났어요. 모두에게 4개씩 더 줄 수 있으므로 20명이에요.","The number of students stays the same. The extra 80 apples give each student 4 more, so there are 20 students.","人数不变，多出的80个苹果使每人多分4个，所以有20人。"),
         [101,742,671,780], [line(128,773,499,773)], ["80 ÷ 4 = 20"]),
-      step(tr("빠진 학생 몫을 남은 학생에게 나눠요","Share the absent pupils’ portions","把少来的学生那份分给留下的人"),
-        tr("8명이 빠지면 12명이 남아요. 이들이 6개씩 더 받으니 빠진 학생의 몫은 72개였어요. 원래 한 명당 9개라 전체는 180개예요.","When 8 leave, 12 remain. Their six extra apples each come from the absent pupils’ 72 apples. The original share is 9 apples each, or 180 total.","少8人后剩12人。每人多分6个，共72个，正是原来8人的份。原来每人9个，所以总数是180个。"),
+      step(tr("빠진 학생 몫을 남은 학생에게 나눠요","Share the absent students’ portions","把少来的学生那份分给留下的人"),
+        tr("8명이 빠지면 12명이 남아요. 이들이 6개씩 더 받으니 빠진 학생의 몫은 72개였어요. 원래 한 명당 9개라 전체는 180개예요.","When 8 leave, 12 remain. Their six extra apples each come from the absent students’ 72 apples. The original share is 9 apples each, or 180 total.","少8人后剩12人。每人多分6个，共72个，正是原来8人的份。原来每人9个，所以总数是180个。"),
         [102,916,395,942], [rect(183,919,238,940)], ["12 × 6 = 72", "72 ÷ 8 = 9", "20 × 9 = 180"])
       ], practice(
-        tr("귤을 학생들에게 똑같이 나눠요. 귤이 60개 더 있으면 한 명이 3개 더 받아요. 학생이 5명 적으면 같은 귤을 나눠 한 명이 4개 더 받아요. 처음에 귤은 몇 개였나요?","Share some oranges equally. With 60 extra oranges, each pupil gets 3 more. With 5 fewer pupils and the original oranges, each gets 4 more. How many oranges were there originally?","把一些橘子平均分给学生。若多60个，每人多分3个。若少5名学生、仍分原来的橘子，每人多分4个。原来有多少个橘子？"),240,
-        tr("학생은 60÷3＝20명이에요. 빠진 다섯 명의 몫을 15명에게 4개씩 주니 60개예요. 원래 한 명당 12개이고 전체는 240개예요.","There are 60÷3＝20 pupils. The five absent pupils’ shares supply 4 each to 15, or 60. The original share is 12 each, giving 240.","学生有60÷3＝20人。少来的5人原先的份让其余15人每人多4个，共60个。原来每人12个，总数240个。"))),
+        tr("귤을 학생들에게 똑같이 나눠요. 귤이 60개 더 있으면 한 명이 3개 더 받아요. 학생이 5명 적으면 같은 귤을 나눠 한 명이 4개 더 받아요. 처음에 귤은 몇 개였나요?","Share some oranges equally. With 60 extra oranges, each student gets 3 more. With 5 fewer students and the original oranges, each gets 4 more. How many oranges were there originally?","把一些橘子平均分给学生。若多60个，每人多分3个。若少5名学生、仍分原来的橘子，每人多分4个。原来有多少个橘子？"),240,
+        tr("학생은 60÷3＝20명이에요. 빠진 다섯 명의 몫을 15명에게 4개씩 주니 60개예요. 원래 한 명당 12개이고 전체는 240개예요.","There are 60÷3＝20 students. The five absent students’ shares supply 4 each to 15, or 60. The original share is 12 each, giving 240.","学生有60÷3＝20人。少来的5人原先的份让其余15人每人多4个，共60个。原来每人12个，总数240个。"), tr("학생 수가 줄면 나누는 몫", "Shares when there are fewer students", "人数减少后的每人份数"), tr("귤이 더 있을 때 늘어나는 몫으로 학생 수를 먼저 구해 봐요.", "Use the extra share per student in the first situation to find the number of students.", "先用第一种情况中每人多分的个数求出学生人数。"))),
 
     lesson(21, "counting", "filter-by-exact-position-matches",
       tr("맞는 위치가 한 곳씩인 경로","Find the route with one match per claim","找出每句只对一个位置的路线"),
@@ -307,7 +307,7 @@
         ["1, 1, 1"])
       ], practice(
         tr("세 사람의 진술은 (1, 2, 3), (1, 4, 5), (6, 4, 3)이며, 각 진술에는 실제 경로와 같은 위치의 장소가 딱 한 곳씩 있어요. 후보는 ① (1, 2, 5) ② (6, 2, 5) ③ (6, 4, 3) ④ (3, 6, 5)예요. 맞는 후보의 번호를 쓰세요.","Three claimed routes are (1, 2, 3), (1, 4, 5) and (6, 4, 3). Each has exactly one place in the same position as the real route. The options are 1: (1, 2, 5), 2: (6, 2, 5), 3: (6, 4, 3), 4: (3, 6, 5). Which option number is correct?","三条陈述路线是(1, 2, 3)、(1, 4, 5)、(6, 4, 3)。每条恰有一处与实际路线同一位置的地点相同。候选为①(1, 2, 5)、②(6, 2, 5)、③(6, 4, 3)、④(3, 6, 5)。应选几号？"),2,
-        tr("2번은 첫 진술의 가운데 2, 둘째의 마지막 5, 셋째의 처음 6과 각각 맞아요.","Option 2 matches the middle 2, the final 5 and the initial 6 in the three claims, respectively.","第2项分别对上第一句中间的2、第二句最后的5和第三句开头的6。"))),
+        tr("2번은 첫 진술의 가운데 2, 둘째의 마지막 5, 셋째의 처음 6과 각각 맞아요.","Option 2 matches the middle 2, the final 5 and the initial 6 in the three claims, respectively.","第2项分别对上第一句中间的2、第二句最后的5和第三句开头的6。"), tr("위치가 맞는 경로 찾기", "Finding the route with matching positions", "找出位置相符的路线"), tr("후보마다 세 진술과 같은 위치에서 일치하는 곳을 세어 봐요.", "For each option, count the places that match each claim in the same position.", "对每个候选路线，数一数与三条陈述在同一位置相同的地点。"))),
 
     lesson(22, "geometry", "compare-areas-on-a-unit-grid",
       tr("격자 그림의 넓이 비교","Compare areas on a unit grid","比较方格图中的面积"),
@@ -322,7 +322,7 @@
         ["12 − 1 − 1 − 2 = 8"])
       ], practice(
         tr("가로 5칸, 세로 4칸인 직사각형에서 밑변 2칸·높이 3칸인 삼각형과 크기가 1×2인 직사각형을 겹치지 않게 잘라 냈어요. 남은 넓이는 얼마인가요?","Remove a triangle of base 2 and height 3 and a 1-by-2 rectangle from a 5-by-4 rectangle. The removed shapes do not overlap. What area remains?","从5×4长方形中剪掉一个底2、高3的三角形和一个1×2长方形，两块不重叠。剩余面积是多少？"),15,
-        tr("20에서 삼각형의 넓이 3과 잘라 낸 직사각형의 넓이 2를 빼면 15예요.","Subtract the triangle’s area 3 and the rectangle’s area 2 from 20 to get 15.","从20中减去三角形的面积3和小长方形的面积2，得到15。"))),
+        tr("20에서 삼각형의 넓이 3과 잘라 낸 직사각형의 넓이 2를 빼면 15예요.","Subtract the triangle’s area 3 and the rectangle’s area 2 from 20 to get 15.","从20中减去三角形的面积3和小长方形的面积2，得到15。"), tr("격자에서 남은 넓이", "Area left on a grid", "方格图中剩下的面积"), tr("전체 넓이에서 잘라 낸 도형들의 넓이를 빼 봐요.", "Subtract the areas of the removed shapes from the whole area.", "从整体面积中减去被剪掉图形的面积。"))),
 
     lesson(23, "counting", "combine-two-pot-counts",
       tr("꽃 수의 두 조건으로 화분 찾기","Use both flower-count clues","结合两个花数条件来找花盆"),
@@ -338,7 +338,7 @@
         [107,831,584,902], [rect(513,833,583,897)], ["1 + 5 = 3 × 2", "5 + 3 = 2 × 4"])
       ], practice(
         tr("다섯 화분에 꽃이 1, 2, 4, 5, 7개씩 있어요. A와 B의 합은 C의 세 배이고 B와 D의 합은 E의 두 배예요. B의 꽃은 몇 개인가요?","The five pots have 1, 2, 4, 5 and 7 flowers. A and B together have three times C’s count. B and D together have twice E’s. How many flowers does B have?","五盆花分别有1、2、4、5、7朵。A、B加起来是C的三倍，B、D加起来是E的两倍。B有几朵？"),1,
-        tr("C가 4라면 A와 B는 5와 7이라 둘째 조건을 못 맞춰요. C가 2라면 A와 B는 5와 1이고 1+7＝2×4로 둘째 조건도 맞아요. B는 1이에요.","C can only be 2 or 4. With C＝4, A and B use 5 and 7, so the second clue fails. With C＝2, A and B use 5 and 1, and 1+7＝2×4 works. B has 1.","C只可能为2或4。若C为4，A、B占用5与7，第二个条件不成立。C为2时，A、B是5和1，且1+7＝2×4符合第二个条件。所以B是1。"))),
+        tr("C가 4라면 A와 B는 5와 7이라 둘째 조건을 못 맞춰요. C가 2라면 A와 B는 5와 1이고 1+7＝2×4로 둘째 조건도 맞아요. B는 1이에요.","C can only be 2 or 4. With C＝4, A and B use 5 and 7, so the second clue fails. With C＝2, A and B use 5 and 1, and 1+7＝2×4 works. B has 1.","C只可能为2或4。若C为4，A、B占用5与7，第二个条件不成立。C为2时，A、B是5和1，且1+7＝2×4符合第二个条件。所以B是1。"), tr("꽃 수 조건으로 화분 찾기", "Finding a pot from two flower clues", "根据两个花数条件找花盆"), tr("C 화분에 들어갈 수 있는 꽃의 수부터 나누어 생각해요.", "Split into cases by the flower counts that pot C could have.", "先按C盆可能的花数分情况考虑。"))),
 
     lesson(24, "number", "bound-the-mass-of-a-balanced-scale",
       tr("같은 무게로 맞춘 뒤 남는 공","Minimise the unused mass","求最轻的未使用球的总质量"),
@@ -351,7 +351,7 @@
         [546,100,662,194], [line(555,156,586,156),line(615,156,651,156),rect(623,177,648,193)], ["8 + 9 = 1 + 2 + 3 + 4 + 7", "5 + 6 = 11"])
       ], practice(
         tr("1 kg부터 8 kg까지 공이 하나씩 있어요. 두 공을 한 접시에, 넷을 다른 접시에 놓았더니 양쪽 무게가 같아요. 안 쓴 공 두 개의 무게 합의 최솟값은 몇 kg인가요?","There are eight balls with masses 1 to 8 kg. Two balls balance four balls. What is the least possible total mass, in kilograms, of the two unused balls?","有八个球，质量分别为1至8千克。两个球与四个球恰好平衡。没用的两个球总质量最少是多少千克？"),6,
-        tr("두 공의 합은 최대 15라 쓴 공은 최대 30 kg이에요. 7+8＝2+3+4+6으로 놓으면 안 쓴 1과 5의 합이 6 kg이에요.","At most 15 kg goes on the two-ball side, so at most 30 kg is used. Since 7+8＝2+3+4+6, the unused 1 and 5 total 6 kg and meet the bound.","两个球最多15千克，最多使用30千克。7+8＝2+3+4+6，剩下1和5共6千克，达到下限。"))),
+        tr("두 공의 합은 최대 15라 쓴 공은 최대 30 kg이에요. 7+8＝2+3+4+6으로 놓으면 안 쓴 1과 5의 합이 6 kg이에요.","At most 15 kg goes on the two-ball side, so at most 30 kg is used. Since 7+8＝2+3+4+6, the unused 1 and 5 total 6 kg and meet the bound.","两个球最多15千克，最多使用30千克。7+8＝2+3+4+6，剩下1和5共6千克，达到下限。"), tr("접시 양쪽의 무게 맞추기", "Balancing the two pans", "让两个盘子保持平衡"), tr("공 두 개만 놓은 접시가 가질 수 있는 가장 큰 무게부터 생각해요.", "Start with the greatest mass the two-ball pan could hold.", "先想想只放两个球的那一盘最多可能有多重。"))),
 
     lesson(25, "counting", "choose-digits-then-order",
       tr("숫자를 고르고 오름차순·내림차순으로 놓기","Choose the digits before ordering them","先选数字，再按递增或递减排列"),
@@ -364,7 +364,7 @@
         [103,411,572,436], [rect(297,414,336,432)], ["5 × 2 = 10"])
       ], practice(
         tr("0, 2, 4, 6, 8 중 서로 다른 숫자 세 개로 비밀번호를 만들어요. 숫자는 왼쪽부터 계속 커지거나 계속 작아져야 해요. 0으로 시작해도 돼요. 가능한 비밀번호는 몇 개인가요?","A three-digit password uses distinct digits from 0, 2, 4, 6 and 8. They must increase throughout or decrease throughout. The password may start with 0. How many are possible?","三位密码从0、2、4、6、8中选三个不同数字，必须严格递增或严格递减。可以用0开头。共有多少种密码？"),20,
-        tr("쓸 세 숫자를 정하는 건 빼는 두 숫자를 정하는 것과 같아요. 두 수를 고르는 방법은 10가지, 방향은 두 가지이므로 20가지예요.","Choosing three is equivalent to leaving out two. Ten pairs can be left out. Each set has two possible orders, so there are 20 passwords.","选三个相当于去掉两个。去掉的两位有10种选法，每组有两种排列顺序，共20种密码。"))),
+        tr("쓸 세 숫자를 정하는 건 빼는 두 숫자를 정하는 것과 같아요. 두 수를 고르는 방법은 10가지, 방향은 두 가지이므로 20가지예요.","Choosing three is equivalent to leaving out two. Ten pairs can be left out. Each set has two possible orders, so there are 20 passwords.","选三个相当于去掉两个。去掉的两位有10种选法，每组有两种排列顺序，共20种密码。"), tr("순서가 정해진 비밀번호", "Passwords in a fixed order", "顺序固定的密码"), tr("쓸 숫자 세 개를 정하면 배열 방법이 몇 가지인지 생각해 봐요.", "Once three digits are chosen, think about how many ways they can be arranged.", "选定三个数字后，想想有几种排列方式。"))),
 
     lesson(26, "number", "subtract-the-preserved-row-sums",
       tr("표에서 지운 수의 합","Find the sum of the erased entries","求表格中被擦掉数的和"),
@@ -377,8 +377,8 @@
         tr("지운 뒤에는 네 줄마다 합이 15예요. 어느 칸을 지웠든 남은 전체 합은 60이므로 지운 수의 합은 85−60＝25예요.","After erasing, the four rows each sum to 15. The remaining total is 60 regardless of which cells were erased. The removed values therefore add to 85−60＝25.","擦掉后每行和为15。无论擦掉哪些格，剩下的总和都是60，因此擦掉的数之和为85−60＝25。"),
         [105,552,517,581], [rect(355,556,406,579)], ["4 × 15 = 60", "85 − 60 = 25"])
       ], practice(
-        tr("3×3 표의 세 줄이 (5, 5, 6), (7, 5, 5), (5, 8, 5)예요. 몇 수를 지웠더니 모든 행과 열에서 남은 합이 10이에요. 지운 수의 합은 얼마인가요?","A 3-by-3 table has rows (5, 5, 6), (7, 5, 5), (5, 8, 5). Some numbers are erased so each row and column sums to 10. What is the sum of the erased numbers?","一个3×3表的三行分别是(5, 5, 6)、(7, 5, 5)、(5, 8, 5)。擦掉一些数后，每行每列剩余的和都是10。擦掉的数之和是多少？"),21,
-        tr("원래 합은 51, 남은 합은 3×10＝30이라 21을 지웠어요.","The original total is 51 and the remaining total is 3×10＝30. The erased total is 21.","原来总和为51，剩下3×10＝30，所以擦掉的数之和是21。"))),
+        tr("3×3 표의 세 줄이 (5, 5, 6), (7, 5, 5), (5, 8, 5)예요. 몇 개의 수를 지웠더니 모든 행과 열에서 남은 합이 10이에요. 지운 수의 합은 얼마인가요?","A 3-by-3 table has rows (5, 5, 6), (7, 5, 5), (5, 8, 5). Some numbers are erased so each row and column sums to 10. What is the sum of the erased numbers?","一个3×3表的三行分别是(5, 5, 6)、(7, 5, 5)、(5, 8, 5)。擦掉一些数后，每行每列剩余的和都是10。擦掉的数之和是多少？"),21,
+        tr("원래 합은 51, 남은 합은 3×10＝30이라 21을 지웠어요.","The original total is 51 and the remaining total is 3×10＝30. The erased total is 21.","原来总和为51，剩下3×10＝30，所以擦掉的数之和是21。"), tr("표에서 지운 수", "Numbers erased from a table", "表格中擦掉的数"), tr("처음 표의 전체 합과 남은 수의 전체 합을 비교해 봐요.", "Compare the total of the original table with the total of what remains.", "比较原表格的总和与剩下的数的总和。"))),
 
     lesson(27, "number", "equal-sums-with-a-shared-term",
       tr("같은 수를 빼서 두 원의 값 비교하기","Cancel a shared term to compare the circles","去掉共同项来比较圆中的数"),
@@ -391,7 +391,7 @@
         [548,597,668,708], [line(550,621,550,692),line(566,678,618,678)], ["16 − 4 = 12"])
       ], practice(
         tr("왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래에 각각 A, B, C, D가 있어요. A+B＝14, B+D＝14, A+C＝22, C−D＝6이에요. A+D는 얼마인가요?","A and B are the top row, C and D the bottom row. A+B＝14, B+D＝14, A+C＝22 and C−D＝6. Find A+D.","上排是A、B，下排是C、D。A+B＝14、B+D＝14、A+C＝22、C−D＝6。求A+D。"),16,
-        tr("A+C에서 C−D를 빼면 C가 없어져 A+D가 남아요. 22−6＝16이에요.","Subtract C−D from A+C. The C terms cancel, giving A+D＝22−6＝16.","从A+C中减去C−D，C抵消，得到A+D＝22−6＝16。"))),
+        tr("A+C에서 C−D를 빼면 C가 없어져 A+D가 남아요. 22−6＝16이에요.","Subtract C−D from A+C. The C terms cancel, giving A+D＝22−6＝16.","从A+C中减去C−D，C抵消，得到A+D＝22−6＝16。"), tr("식을 빼서 구하기", "Subtracting equations to compare", "用相减来求值"), tr("식 두 개를 빼면 어떤 문자가 없어지는지 살펴봐요.", "See which letter disappears when you subtract one equation from another.", "看看把两个式子相减后，哪个字母会消去。"))),
 
     lesson(28, "counting", "pair-cups-by-size-and-handle",
       tr("크기와 손잡이 색으로 컵 짝짓기","Pair cups by size and handle colour","按杯子大小和把手颜色配对"),
@@ -404,7 +404,7 @@
         [112,866,582,942], [rect(226,877,279,932),line(536,935,574,935)])
       ], practice(
         tr("1번은 작은 파란 컵, 2번은 큰 파란 컵, 3번은 작은 빨간 컵, 4번은 큰 파란 컵, 5번은 큰 빨간 컵이에요. 첫 짝은 크기가 같고 색이 달라요. 둘째 짝은 크기가 다르고 색이 같아요. 어느 컵이 남나요?","Cup 1 is small blue, 2 large blue, 3 small red, 4 large blue and 5 large red. One pair has the same size and different colours. Another pair has different sizes and the same colour. Which cup number is left?","1号是蓝色小杯，2号蓝色大杯，3号红色小杯，4号蓝色大杯，5号红色大杯。一对大小相同、颜色不同，另一对大小不同、颜色相同。剩几号杯？"),3,
-        tr("첫 짝으로 작은 컵 둘을 쓰면 둘째 짝에서 크기를 다르게 할 수 없어요. 큰 빨간 컵과 큰 파란 컵을 짝짓고, 남은 큰 파란 컵과 작은 파란 컵을 짝지으면 3번이 남아요.","Pairing small cups first leaves no two sizes for the second pair. Pair the big red cup with a big blue cup, then pair the remaining big blue with the small blue. Cup 3 remains.","若先配两个小杯，第二对就不能大小不同。先配红色大杯和一个蓝色大杯，再配另一个蓝色大杯和蓝色小杯，剩下3号。"))),
+        tr("첫 짝으로 작은 컵 둘을 쓰면 둘째 짝에서 크기를 다르게 할 수 없어요. 큰 빨간 컵과 큰 파란 컵을 짝짓고, 남은 큰 파란 컵과 작은 파란 컵을 짝지으면 3번이 남아요.","Pairing small cups first leaves no two sizes for the second pair. Pair the big red cup with a big blue cup, then pair the remaining big blue with the small blue. Cup 3 remains.","若先配两个小杯，第二对就不能大小不同。先配红色大杯和一个蓝色大杯，再配另一个蓝色大杯和蓝色小杯，剩下3号。"), tr("크기와 색으로 컵 짝짓기", "Pairing cups by size and colour", "按大小和颜色给杯子配对"), tr("두 조건을 각각 만족하는 짝을 나누어 써 봐요.", "Write out the pairs that satisfy each of the two conditions separately.", "分别写出满足两个条件的配对。"))),
 
     lesson(29, "geometry", "place-non-touching-marks-in-regions",
       tr("행·열·영역을 만족하는 그네 위치","Place swings by row, column and region","按行、列、区域确定秋千位置"),
@@ -420,7 +420,7 @@
         [528,101,679,250], [rect(593,163,619,189)], [], [[633,130,"●"],[551,156,"●"],[605,183,"●"],[659,210,"●"],[578,237,"●"]])
       ], practice(
         tr("4×4 표의 각 행과 열에 말 하나씩을 놓아요. 두 말이 변이나 꼭짓점을 공유할 수 없어요. 첫째 행의 말이 둘째 열에 있다면 셋째 행의 말은 몇째 열에 있나요?","Place one piece in each row and column of a 4-by-4 grid. Pieces cannot share an edge or a corner. Row 1 uses column 2. Which column does row 3 use?","在4×4方格中每行每列各放一个棋子。两个棋子不能所在格共边或共顶点。第一行棋子在第二列，第三行棋子在第几列？"),1,
-        tr("둘째 행은 첫째 행의 둘째 열에서 두 칸 이상 떨어진 넷째 열만 돼요. 셋째 행은 남은 첫째·셋째 열 중 넷째 열에 붙지 않는 첫째 열이에요.","Row 2 must use column 4, the only column two or more away from column 2. Of the unused columns 1 and 3, only 1 stays two or more away from column 4.","第二行只能放在距第二列至少两格的第四列。剩第一列与第三列，其中只有第一列不与第四列相邻。"))),
+        tr("둘째 행은 첫째 행의 둘째 열에서 두 칸 이상 떨어진 넷째 열만 돼요. 셋째 행은 남은 첫째·셋째 열 중 넷째 열에 붙지 않는 첫째 열이에요.","Row 2 must use column 4, the only column two or more away from column 2. Of the unused columns 1 and 3, only 1 stays two or more away from column 4.","第二行只能放在距第二列至少两格的第四列。剩第一列与第三列，其中只有第一列不与第四列相邻。"), tr("서로 닿지 않게 말 놓기", "Placing pieces that do not touch", "放置互不相邻的棋子"), tr("둘째 행에서 쓸 수 없는 열을 먼저 지워 봐요.", "Cross out the columns that row 2 cannot use first.", "先划掉第二行不能用的列。"))),
 
     lesson(30, "number", "track-digits-across-number-boundaries",
       tr("수를 이어 쓸 때 나타나는 숫자열","Find a digit string across number boundaries","找出跨越整数边界的数字串"),
@@ -433,6 +433,6 @@
         [103,485,491,510], [rect(272,487,318,507)], ["2620 │ 2621", "6202 │ 6203", "1 + 2 = 3"])
       ], practice(
         tr("1부터 300까지의 자연수를 사이에 아무 기호 없이 차례로 이어 썼어요. 숫자열 안에 연속한 세 자리 101은 몇 번 나오나요?","Write the integers 1 to 300 in order without any separators. How many times does the consecutive digit string 101 appear?","把1到300依次直接连写，中间不加任何符号。连续三位数字101一共出现几次？"),3,
-        tr("수 101에서 한 번 나와요. 1 뒤를 끊을 수는 없고, 10 뒤를 끊으면 10과 11 사이, 110과 111 사이에서 나와요. 모두 세 번이에요.","There is one occurrence as the number 101. A split after 1 is impossible because the next number would start with 0. A split after 10 gives 10 followed by 11 and 110 followed by 111. There are three occurrences.","数101本身出现一次。在1后分开不可能，因为下一个数不能以0开头。在10后分开时，可出现在10与11之间、110与111之间。共三次。")))
+        tr("수 101에서 한 번 나와요. 1 다음에서 끊으면 다음 수가 0으로 시작해야 해서 불가능해요. 한 수가 10으로 끝나고 다음 수가 1로 시작하면 되므로 10과 11 사이, 110과 111 사이에서 나와요. 모두 세 번이에요.","There is one occurrence as the number 101. A split after 1 is impossible because the next number would start with 0. A split after 10 gives 10 followed by 11 and 110 followed by 111. There are three occurrences.","数101本身出现一次。在1后分开不可能，因为下一个数不能以0开头。在10后分开时，可出现在10与11之间、110与111之间。共三次。"), tr("이어 쓴 수에서 101 찾기", "Finding 101 in a long digit string", "在连写的数字串中找101"), tr("101이 한 수 안에 있는 경우와 두 수에 걸친 경우로 나누어 세어요.", "Count separately the cases inside one number and those that cross a boundary.", "分成在一个数内和跨过两个数的情况分别数。")))
   ];
 });

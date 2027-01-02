@@ -41,6 +41,27 @@ test("the contest paper review has the right name in each interface language", a
   }
 });
 
+test("the shared mock-exam form tracks paper identity, answer entry and results in Korean, English and Chinese", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [locale, words] of [["ko", ["시험지 선택", "답안 입력", "결과 확인"]], ["en", ["Choose paper", "Enter answers", "Review result"]], ["zh-Hans", ["选择试卷", "填写答案", "查看结果"]]]) {
+      await page.goto(`${url}?grade=7&program=amc8&year=2023&locale=${locale}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => !document.querySelector("#exam-flow").hidden);
+      assert.match(await page.locator("#exam-flow-title").innerText(), /2023.*AMC 8/i);
+      assert.ok(["pick", "solve"].includes(await page.locator("#exam-flow").getAttribute("data-phase")));
+      assert.deepEqual(await page.locator(".exam-flow-steps span").allInnerTexts(), words);
+      const currentAnswer = await page.locator('[data-question="1"][data-field="answer"]').inputValue();
+      const nextAnswer = currentAnswer === "A" ? "B" : "A";
+      await page.locator(`.paper-mark-row:has([data-question="1"]) [data-omr-choice="${nextAnswer}"]`).click();
+      assert.equal(await page.locator("#exam-flow").getAttribute("data-phase"), "solve");
+      await page.locator(".review-submit").click();
+      await page.waitForFunction(() => !document.querySelector(".review-report").hidden);
+      assert.equal(await page.locator("#exam-flow").getAttribute("data-phase"), "result");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally { await page.close(); }
+});
+
 test("2023 AMC 8 supports inline printing and the official booklet preserves answers across refresh", async function () {
   const official = "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf";
   for (const [locale, label] of [["ko", "공식 시험지 열기 ↗"], ["en", "Open official paper ↗"], ["zh-Hans", "打开官方试卷 ↗"]]) {

@@ -56,6 +56,16 @@
   </details>
 </section>
 <details id="review-extra-options" class="review-extra-options"><summary>학년별 비교·풀이 기록 설정</summary><div class="review-settings"><label id="review-grade-label" for="review-grade">학년별 비교<select id="review-grade"></select></label><label for="review-paper-label" id="review-paper-label-field" hidden>메모<input id="review-paper-label" type="text" maxlength="80" placeholder="예: 2025 AMC 8 연습 A"></label><label for="review-exam-date" id="review-exam-date-field" hidden>풀이 날짜<input id="review-exam-date" type="date"></label></div></details><div id="paper-reading-workspace" class="paper-reading-workspace" data-mobile-pane="paper">
+<section id="exam-flow" class="exam-flow" aria-labelledby="exam-flow-title" data-phase="pick" hidden>
+  <div class="exam-flow-identity"><p class="exam-flow-kicker">선택한 시험</p><strong id="exam-flow-title" class="exam-flow-title" data-content-original></strong></div>
+  <ol class="exam-flow-steps" aria-label="시험 진행 단계">
+    <li data-step="pick" data-state="now"><i aria-hidden="true">1</i><span>시험지 선택</span></li>
+    <li data-step="solve" data-state="todo"><i aria-hidden="true">2</i><span>풀이 · 답안 입력</span></li>
+    <li data-step="result" data-state="todo"><i aria-hidden="true">3</i><span>제출 · 결과</span></li>
+  </ol>
+  <div class="exam-flow-meter"><span id="exam-flow-count" class="exam-flow-count" data-content-original></span><span class="exam-flow-gauge" aria-hidden="true"><i id="exam-flow-gauge-fill"></i></span></div>
+  <p id="exam-flow-next" class="exam-flow-next" data-content-original></p>
+</section>
 
 <section id="original-exam-panel" data-content-original class="original-exam-panel" aria-labelledby="original-exam-heading" hidden>
 <div class="paper-language-options" role="group" aria-labelledby="paper-language-label"><strong id="paper-language-label">시험지 언어</strong><button type="button" data-paper-language="en" aria-pressed="true">English</button><button type="button" data-paper-language="ko" disabled>한국어 시험지 · 준비 중</button><button type="button" data-paper-language="zh-Hans" disabled>싱가포르 중국어 시험지 · 준비 중</button><a id="paper-chinese-web-link" data-content-original target="_blank" rel="noopener noreferrer" hidden>중국어 웹 시험지 ↗</a></div>
@@ -97,7 +107,7 @@
           <p id="mark-progress" class="mark-progress" role="status" aria-live="polite" hidden></p>
           <div class="mark-head" aria-hidden="true" hidden><span>번호</span><span>내 답</span><span>정답 확인</span><span>풀이 영역</span><span>오류 이유</span></div>
           <ol id="paper-mark-list" class="paper-mark-list" hidden></ol>
-          <div class="review-form-actions" hidden><button class="review-submit" type="submit">결과 보기</button><button id="clear-marks" class="review-clear" type="button">표시 모두 지우기</button></div><p id="paper-error" class="paper-error" role="alert" hidden></p>
+          <div class="review-form-actions" hidden><p id="review-submit-hint" class="review-submit-hint" data-content-original></p><button class="review-submit" type="submit">결과 보기</button><button id="clear-marks" class="review-clear" type="button">표시 모두 지우기</button></div><p id="paper-error" class="paper-error" role="alert" hidden></p>
         </section></div></form>
       </section>
       <aside class="review-report" aria-labelledby="report-title" tabindex="-1" hidden><h2 id="report-title" tabindex="-1">입력한 결과</h2><p id="report-intro" data-content-original></p>

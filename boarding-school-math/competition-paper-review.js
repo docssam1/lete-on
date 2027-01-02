@@ -86,6 +86,55 @@
     if (voided?.length) paper.scoreAdjustment = { pointsByQuestion: Object.fromEntries(voided.map(number => [number, 0])) };
     return paper;
   }
+  function syncExamFlow() {
+    const flow = $("exam-flow");
+    if (!flow) return;
+    const format = selectedFormat();
+    if (!format) { flow.hidden = true; return; }
+    flow.hidden = false;
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    const copy = locale.startsWith("en")
+      ? { stages: ["Choose paper", "Enter answers", "Review result"], choose: "Choose a paper and confirm its instructions.", solve: "Enter your answers, then submit for a paper-specific review.", result: "Your paper result and review are ready.", count: (total, done) => `${done} of ${total} answered`, label: "Selected paper" }
+      : locale.startsWith("zh")
+        ? { stages: ["选择试卷", "填写答案", "查看结果"], choose: "选择试卷并确认考试说明。", solve: "填写答案后提交，查看本试卷的诊断。", result: "本试卷的成绩与复习结果已生成。", count: (total, done) => `已答 ${done} / ${total} 题`, label: "当前试卷" }
+        : { stages: ["시험지 선택", "답안 입력", "결과 확인"], choose: "시험지를 고르고 시험 안내를 확인하세요.", solve: "답을 입력한 뒤 제출하면 이 시험 기준으로 진단합니다.", result: "선택한 시험의 채점 결과와 복습 내용을 확인하세요.", count: (total, done) => `${total}문항 중 ${done}문항 입력`, label: "선택한 시험" };
+    const paper = format.id === "kangaroo" ? selectedKangarooPaper() : null;
+    const year = paper?.year ?? Number($("archive-year")?.value || params.get("year"));
+    const form = $("archive-form")?.value || params.get("form") || "";
+    let identity = paper ? kangarooPaperTitle(paper) : paperLibrary?.paperTitle(format.id, year, form, locale);
+    if (!identity) identity = format.id === "aime" ? "AIME" : format.id.toUpperCase();
+    if (paper) identity = `${identity} · Grade ${paper.form}`;
+    else if (Number.isInteger(year) && year > 0 && paperLibrary?.archiveFor(format.id) && !String(identity || "").startsWith(String(year))) identity = `${year} ${identity}${form ? ` · ${form}` : ""}`;
+    $("exam-flow-title").textContent = identity;
+    flow.querySelector(".exam-flow-kicker").textContent = copy.label;
+    $("exam-flow-title").setAttribute("aria-label", `${copy.label}: ${identity}`);
+    const list = $("paper-mark-list");
+    const answerFields = Array.from(list.querySelectorAll('[data-field="answer"]'));
+    const answered = answerFields.filter(node => String(node.value || "").trim() !== "").length;
+    const statusesMarked = Array.from(list.querySelectorAll('[data-field="status"]')).filter(node => node.value !== "unmarked").length;
+    const total = answerFields.length || list.children.length || (selectedPaperFormat(format)?.itemCount || format.itemCount || 0);
+    const reportVisible = !document.querySelector(".review-report").hidden;
+    const originalExam = window.GFIELDOriginalPaperExam;
+    const hasStarted = Boolean(originalExam?.isRunning?.() || answered || statusesMarked);
+    const phase = reportVisible ? "result" : hasStarted ? "solve" : "pick";
+    flow.dataset.phase = phase;
+    const labels = { pick: copy.choose, solve: copy.solve, result: copy.result };
+    $("exam-flow-next").textContent = labels[phase];
+    $("exam-flow-count").textContent = phase === "pick" ? `${total} ${locale.startsWith("en") ? "questions" : locale.startsWith("zh") ? "题" : "문항"}` : copy.count(total, answered);
+    const fill = $("exam-flow-gauge-fill");
+    fill.style.width = `${phase === "result" ? 100 : phase === "solve" && total ? Math.min(96, Math.round(answered / total * 100)) : 0}%`;
+    flow.querySelectorAll("[data-step]").forEach(node => {
+      const step = node.dataset.step;
+      node.dataset.state = step === "pick" && phase === "pick" || step === "solve" && phase === "solve" || step === "result" && phase === "result"
+        ? "now"
+        : ["pick", "solve", "result"].indexOf(step) < ["pick", "solve", "result"].indexOf(phase) ? "done" : "todo";
+      node.querySelector("span").textContent = copy.stages[["pick", "solve", "result"].indexOf(step)];
+    });
+    const submitHint = $("review-submit-hint");
+    if (submitHint) {
+      submitHint.textContent = locale.startsWith("en") ? `${answered} of ${total} answers entered.` : locale.startsWith("zh") ? `已填写 ${answered} / ${total} 题。` : `${total}문항 중 ${answered}문항의 답을 입력했어요.`;
+    }
+  }
   function option(value, title) { const node = document.createElement("option"); node.value = value; node.textContent = title; return node; }
   function syncArchiveLabels(format) {
     const year = Number($("archive-year").value);
@@ -787,9 +836,9 @@
         row.dataset.reviewAnswer && `${copy.answer} ${row.dataset.reviewAnswer}`,
         row.dataset.reviewExpectedAnswer && `${copy.key} ${row.dataset.reviewExpectedAnswer}`,
         reason && (window.GFIELDContentI18n?.text(reason.title) || reason.title)].filter(Boolean).join(" · ");
-      card.querySelector("summary").textContent = item.title[locale] + " · " + copy.practice;
+      card.querySelector("summary").textContent = (item.similarTitle || item.title)[locale] + " · " + copy.practice;
       card.querySelector(".kangaroo-practice-hint strong").textContent = copy.hint;
-      card.querySelector(".kangaroo-practice-hint p").textContent = item.hint[locale];
+      card.querySelector(".kangaroo-practice-hint p").textContent = (item.similarHint || item.hint)[locale];
       card.querySelector(".kangaroo-practice-hint .report-review-source-link").textContent = copy.source;
       setKangarooBoardLink(row.querySelector(".kangaroo-board-link"), Number(card.dataset.kangarooPractice), locale);
       for (const [selector, text] of [[".kangaroo-practice-prompt", item.prompt[locale]], [".kangaroo-practice-solution p", item.solution[locale]]]) {
@@ -1074,6 +1123,7 @@
         setText("mark-progress", `${marked} / ${itemCount}문제 채점 확인 · 답 입력 ${answered}문제`);
       } else setText("mark-progress", `${marked} / ${itemCount}문제 채점 확인`);
     }
+    syncExamFlow();
   }
   function syncChoiceButtons() {
     document.querySelectorAll(".paper-mark-row[data-response-format=choice]").forEach(function (row) { const value = row.querySelector('[data-field="answer"]').value; row.querySelectorAll("[data-omr-choice]").forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.omrChoice === value)); }); });
@@ -1179,7 +1229,7 @@
   }
 
   function conceptLabelFor(li) {
-    if (li.dataset.kangarooConcept) return selectedKangarooPractice(Number(li.dataset.kangarooConcept))?.title[kangarooReviewLocale()] || "";
+    if (li.dataset.kangarooConcept) { const item = selectedKangarooPractice(Number(li.dataset.kangarooConcept)); return (item?.similarTitle || item?.title)?.[kangarooReviewLocale()] || ""; }
     const suggestion = li.querySelector(".mark-concept-suggestion");
     if (!suggestion) return "";
     return suggestion.firstChild ? suggestion.firstChild.textContent.replace(/^개념 /, "").replace(/ · (?:영역 제안|원본 태그 기반 영역 제안|자동 영역 제안 · 교사 검토 필요|교사 검토 분류) · $/, "") : "";
@@ -2352,6 +2402,7 @@
     $("save-diagnostic").hidden = !localRecords;
     if (!$("save-diagnostic").disabled) $("diagnostic-save-status").textContent = "";
     document.querySelector(".review-report").hidden = false;
+    syncExamFlow();
     document.querySelector(".review-layout").classList.remove("is-empty");
     $("report-title").focus({ preventScroll: true });
     $("report-title").scrollIntoView({ block: "start" });
@@ -2762,7 +2813,9 @@
     clearAutomaticMarks();
     updateProgress();
     resetReport();
+    syncExamFlow();
   });
+  document.addEventListener("gfield:original-exam-ended", syncExamFlow);
   document.addEventListener("gfield:paper-answers-restored", function () { syncChoiceButtons(); updateProgress(); });
   $("review-exam-date").addEventListener("change", function () { if (!document.querySelector(".review-report").hidden) refreshScoreOverview(); });
   function changeReviewGrade(nextGrade) {

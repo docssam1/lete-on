@@ -9,7 +9,11 @@
   const rect = (x, y, right, bottom) => [[x, y], [right, y], [right, bottom], [x, bottom], [x, y]];
   const line = (x, y, right, bottom) => [[x, y], [right, bottom]];
   const tr = (ko, en, zh) => ({ ko, en, "zh-Hans": zh });
-  const practice = (prompt, answer, solution) => ({ prompt, answer, solution });
+  const practice = (prompt, answer, solution, similarTitle, similarHint) => ({
+    prompt, answer, solution,
+    ...(similarTitle && { similarTitle }),
+    ...(similarHint && { similarHint })
+  });
 
   const chars = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
   function notation(expression) {

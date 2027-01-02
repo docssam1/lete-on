@@ -198,7 +198,7 @@ function registeredPaper({ grade, hash, bytes, items }) {
         title: item.title,
         hint: item.hint,
         ...item.source,
-        practice: { question: item.prompt, hint: item.hint, answer: String(item.answer), solution: item.solution }
+        practice: { question: item.prompt, title: item.similarTitle || item.title, hint: item.similarHint || item.hint, answer: String(item.answer), solution: item.solution }
       }]));
     }
   };
