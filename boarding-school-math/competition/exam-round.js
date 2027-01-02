@@ -30,7 +30,7 @@
   const key = (n) =>
     voided.includes(n) ? '' : kangaroo ? refs[n - 1] : refs[n - 1].acceptedAnswers.join(' / ');
   const original = kangaroo
-    ? paper.printEditionUrl || paper.paperUrl
+    ? null
     : library.officialBookletFor(program, year, form)?.problems ||
       library.printRoute(program, year, form) ||
       library.archiveRoute(program, year, form);
@@ -330,38 +330,22 @@
     if (!preview) return '<p>' + math(ink[n].prompt[s.lang]) + '</p>';
     return '<p>' + prompt(i) + '</p>' + figure(i);
   }
-  let reader;
-  function problem(node, n, language, T, math, link) {
+  const paperSource = () => import('./kangaroo-paper-source.js?v=270102-inline1');
+  function problem(node, n, language, T, math, link, setChoices) {
     if (kangaroo) {
-      const page = W.GFIELDKangarooPaperPractice.sourcePageFor(year, form, n);
-      const url = original + (page ? '#page=' + page : '');
-      const source = document.createElement('div');
-      source.className = 'source-file';
-      node.append(source);
-      reader ||= import('./kangaroo-paper-source.js').then((m) => m.createReader(year, form));
-      reader
-        .then((r) => {
-          W.GFIELDExamSource = r;
-          return r.draw(source, n, T);
-        })
-        .catch(() => {
-          source.textContent = T(
-            '원본 시험지를 열어 주세요.',
-            'Open the original paper.',
-            '请打开原卷。',
-          );
+      const show = () => {
+        node.textContent = T('문제를 불러오는 중…', 'Loading question…', '正在载入试题…');
+        paperSource().then(source =>
+          source.showQuestion(node, year, form, n, language, T, math, setChoices)
+        ).catch(() => {
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = T('문제 다시 불러오기', 'Retry question', '重新载入试题');
+          retry.onclick = show;
+          node.replaceChildren(retry);
         });
-      const fallback = document.createElement('div');
-      fallback.innerHTML = link(
-        url,
-        T('원본 ' + page + '쪽 보기', 'Open page ' + page, '查看原卷第 ' + page + ' 页'),
-      );
-      node.append(fallback);
-      if (paper.printEditionNote?.text?.[language]) {
-        const note = document.createElement('small');
-        note.textContent = paper.printEditionNote.text[language];
-        node.append(note);
-      }
+      };
+      show();
       return;
     }
     const redraw = () => {
@@ -483,10 +467,11 @@
     kangaroo
       ? T(form + '학년', 'Grades ' + form, form + '年级') +
         ' · ' +
-        T('영문 원본', 'English paper', '英文原卷')
+        (translated ? T('한국어', 'English', '简体中文') : T('영문 원본', 'English paper', '英文原卷'))
       : preview
         ? T('지필드 학습용', 'GFIELD study edition', 'GFIELD 学习版')
         : T('원본 시험지 · 영어', 'Original paper · English', '原卷 · 英文');
+  const translated = kangaroo && (year === 2025 || (year === 2023 && form === '7-8'));
   const group = kangaroo ? String(grade) : program;
   const model = {
     id: id(program, year, form, grade),
@@ -532,7 +517,11 @@
       const m = bridge.selection();
       return m?.program === program && m.year === year && m.form === form && m.grade === grade;
     },
-    printSheet: preview ? printSheet : null,
+    allowVoidReview: kangaroo,
+    startQuestion: kangaroo ? Number(query.get('number')) : 0,
+    printSheet: kangaroo
+      ? async (node, lang, T, math) => (await paperSource()).printQuestions(node, year, form, count, lang, T, math)
+      : preview ? printSheet : null,
     printMore:
       !kangaroo && studied ? (T) => T('편집형 인쇄', 'Print formatted edition', '打印排版试卷') : null,
     hasHistory: () =>

@@ -114,11 +114,8 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
   const practice = require("../competition/kangaroo-paper-practice.js");
   const file = path.join(projectRoot, "competition", "kangaroo-edition-solutions.js");
   const { solutionBook } = await import("data:text/javascript;base64," + fs.readFileSync(file).toString("base64"));
-  const board = fs.readFileSync(path.join(projectRoot, "kangaroo-worked-paper.js"), "utf8");
-  const start = board.indexOf("const papers2025 = ");
-  const end = board.indexOf("function registeredPaper", start);
-  assert.ok(start >= 0 && end > start);
-  const papers2025 = vm.runInNewContext(board.slice(start, end) + "papers2025", {}, { timeout: 500 });
+  const source = path.join(projectRoot, "competition", "kangaroo-paper-source.js");
+  const { papers2025 } = await import("data:text/javascript;base64," + fs.readFileSync(source).toString("base64"));
 
   const counted = [];
   for (const form of Object.keys(papers2025)) {

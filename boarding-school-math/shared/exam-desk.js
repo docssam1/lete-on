@@ -13,7 +13,7 @@
       root = $('#desk'),
       dlg = $('#popup');
     const style = $('link');
-    style.href = new URL('exam-desk.css?v=270102-2', base).href;
+    style.href = new URL('exam-desk.css?v=270102-inline1', base).href;
     const names = ['한국어', 'English', '中文'],
       num = (n) => String(n).padStart(2, '0');
     let lang = languages.includes(model.lang) ? model.lang : 'ko';
@@ -421,14 +421,14 @@
                       : ''
                     : s.answers[n - 1] || label('blank')) +
                 '" ' +
-                disabled(skip(n)),
+                disabled(skip(n) && (manual || !model.allowVoidReview)),
             );
           })
           .join('') +
         '</div>'
       );
     }
-    function choices(n, inline = false) {
+    function choices(n, inline = false, values) {
       if (skip(n)) return '<span>' + label('void') + '</span>';
       if (model.numeric)
         return (
@@ -440,7 +440,7 @@
           esc(s.answers[n - 1]) +
           '" placeholder="000–999">'
         );
-      const options = inline && model.options?.[n - 1];
+      const options = values || (inline && model.options?.[n - 1]);
       return [...letters]
         .map((c, k) =>
           b(
@@ -463,8 +463,8 @@
     function solve() {
       const n = s.no,
         marked = s.flags.includes(n);
-      const next = questions.find((q) => q > n && !skip(q)),
-        prev = questions.filter((q) => q < n && !skip(q)).pop();
+      const next = questions.find((q) => q > n && (model.allowVoidReview || !skip(q))),
+        prev = questions.filter((q) => q < n && (model.allowVoidReview || !skip(q))).pop();
       return (
         '<div class="wrap"><div class="pagebar">' +
         back(homeText()) +
@@ -858,7 +858,14 @@
       tick();
       if (view === 'solve') {
         const node = $('#problem');
-        model.problem?.(node, s.no, lang, T, math, ext);
+        const question = s.no;
+        model.problem?.(node, question, lang, T, math, ext, (values) => {
+          if (!node.isConnected || !values) return;
+          const row = $('.options');
+          row.classList.add('with-values');
+          row.classList.toggle('wide', values.some(value => value.length > 5 && !/^\d+\/\d+$/.test(value)));
+          row.innerHTML = choices(question, true, values);
+        });
       }
     }
     function go(next) {
@@ -1163,7 +1170,11 @@
           return;
         case 'printStudent':
           close();
-          model.printSheet($('#print'), lang, T, math);
+          Promise.resolve(model.printSheet($('#print'), lang, T, math)).catch(() => {
+            $('#print').replaceChildren();
+            open([T('시험지를 불러오지 못했어요.', 'Could not load the paper.', '无法载入试卷。'),
+              b('printStudent', T('다시 시도', 'Retry', '重试'), 'primary')], 'print');
+          });
           return;
         case 'printMore':
           close();
@@ -1187,6 +1198,10 @@
     style.onload = () => {
       show();
       if (model.startGrading && !s.result) go('grade');
+      else if (questions.includes(model.startQuestion) && (model.allowVoidReview || !skip(model.startQuestion))) {
+        s.no = model.startQuestion;
+        go('solve');
+      }
       model.mounted?.(legacy, show);
     };
     document.head.append(shellStyle);

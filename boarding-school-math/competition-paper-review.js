@@ -153,7 +153,7 @@
   }
   const kangarooCopy = {
     ko: { instructions: "시험지를 풀고 답을 입력한 뒤 채점하세요.", grade: "학생 학년", year: "연도", date: "풀이 날짜", options: "채점 옵션", tabDraft: "자동 채점 답안은 이 탭에만 임시 저장돼요.",
-      paper: "시험지 열기 ↗", printEdition: "시험지 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
+      paper: "시험지 열기 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", adjustedScore: "지필드 진단 점수", voided: "무효 문항", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
@@ -167,7 +167,7 @@
       answers: items => `${items}문항 · A–E에서 답을 고르세요. 빈칸은 미응답으로 채점해요.`,
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
     en: { instructions: "Complete the paper, enter your answers, then score them.", grade: "Student grade", year: "Year", date: "Practice date", options: "Scoring options", tabDraft: "Automatic-scoring answers stay temporarily in this tab only.",
-      paper: "Open paper ↗", printEdition: "Print paper ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
+      paper: "Open paper ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", adjustedScore: "GFIELD review score", voided: "Voided question", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
@@ -181,7 +181,7 @@
       answers: items => `${items} questions · Choose A–E. Blank responses receive no points.`,
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
     "zh-Hans": { instructions: "完成试卷后，输入答案并评分。", grade: "学生年级", year: "年份", date: "练习日期", options: "评分选项", tabDraft: "自动评分答案仅暂存在此标签页。",
-      paper: "打开试卷 ↗", printEdition: "打印试卷 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
+      paper: "打开试卷 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", adjustedScore: "GFIELD诊断分数", voided: "不计分题目", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
@@ -426,14 +426,14 @@
         button.append(badge);
       }
     });
-    $("kangaroo-paper").href = paper.paperUrl;
+    $("kangaroo-paper").href = localKangarooQuestion(paper);
     $("kangaroo-paper").hidden = Boolean(paper.officialKey);
     const printEdition = $("kangaroo-print-edition");
-    printEdition.hidden = !paper.printEditionUrl;
+    printEdition.hidden = !paper.officialKey;
     printEdition.classList.toggle("archive-print-link", Boolean(paper.officialKey));
-    if (paper.printEditionUrl) printEdition.href = paper.printEditionUrl;
+    if (paper.officialKey) printEdition.href = localKangarooQuestion(paper);
     else printEdition.removeAttribute("href");
-    printEdition.textContent = paper.printPublisher === "mawhiba" ? labels.printMawhiba : labels.printEdition;
+    printEdition.textContent = labels.paper;
     const note = paper.printEditionNote;
     const noteElement = $("kangaroo-print-edition-note");
     const noteLink = noteElement.querySelector("a");
@@ -455,9 +455,9 @@
       printEdition.removeAttribute("aria-describedby");
     }
     const solutions = $("kangaroo-solutions");
-    solutions.hidden = !paper.solutionUrl;
-    if (paper.solutionUrl) solutions.href = paper.solutionUrl;
-    else solutions.removeAttribute("href");
+    // The worked board already contains our explanations for this whole paper.
+    solutions.hidden = true;
+    solutions.removeAttribute("href");
     setText("kangaroo-paper", labels.paper);
     setText("kangaroo-solutions", labels.solutions);
     const boardLink = $("kangaroo-worked-paper");
@@ -813,6 +813,10 @@
     const locale = window.GFIELDContentI18n?.current();
     return locale === "en-SG" ? "en" : locale || "ko";
   }
+  function localKangarooQuestion(paper, number = 1) {
+    const query = new URLSearchParams({ program: "kangaroo", grade, year: paper.year, number, locale: kangarooReviewLocale() });
+    return "./competition-paper-review.html?" + query;
+  }
   function setKangarooBoardLink(link, number, locale) {
     const { form, year } = selectedKangarooPaper();
     const query = new URLSearchParams({ number, locale, grade: String(grade) });
@@ -839,7 +843,9 @@
       card.querySelector("summary").textContent = (item.similarTitle || item.title)[locale] + " · " + copy.practice;
       card.querySelector(".kangaroo-practice-hint strong").textContent = copy.hint;
       card.querySelector(".kangaroo-practice-hint p").textContent = (item.similarHint || item.hint)[locale];
-      card.querySelector(".kangaroo-practice-hint .report-review-source-link").textContent = copy.source;
+      const questionLink = card.querySelector(".kangaroo-practice-hint .report-review-source-link");
+      questionLink.textContent = inLanguage("기출문제 보기", "View question", "查看原题");
+      questionLink.href = localKangarooQuestion(selectedKangarooPaper(), card.dataset.kangarooPractice);
       setKangarooBoardLink(row.querySelector(".kangaroo-board-link"), Number(card.dataset.kangarooPractice), locale);
       for (const [selector, text] of [[".kangaroo-practice-prompt", item.prompt[locale]], [".kangaroo-practice-solution p", item.solution[locale]]]) {
         const field = card.querySelector(selector);
@@ -880,7 +886,6 @@
       + '<form class="kangaroo-practice-answer"><label><span></span><input type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label><button type="submit" class="review-clear"></button></form>'
       + '<output class="kangaroo-practice-feedback" aria-live="polite"></output><details class="kangaroo-practice-solution"><summary></summary><p></p></details>';
     const identity = kangarooPracticeCompletionIdentity(paper);
-    card.querySelector(".report-review-source-link").href = `${paper.printEditionUrl || paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
     if (item.grid) {
       const grid = document.createElement("table");
       grid.className = "kangaroo-practice-grid";
@@ -2356,8 +2361,9 @@
     }
     setText("kangaroo-result-solutions", kangarooLabels().solutions);
     const solutionsLink = $("kangaroo-result-solutions");
-    solutionsLink.hidden = !kangarooPaper?.solutionUrl;
-    if (kangarooPaper?.solutionUrl) solutionsLink.href = kangarooPaper.solutionUrl;
+    solutionsLink.hidden = !kangarooPaper;
+    solutionsLink.classList.add("kangaroo-board-link");
+    if (kangarooPaper) setKangarooBoardLink(solutionsLink, 1, kangarooReviewLocale());
     else solutionsLink.removeAttribute("href");
     $("report-follow-up").hidden = !followUpConfig;
     if (followUpConfig) {

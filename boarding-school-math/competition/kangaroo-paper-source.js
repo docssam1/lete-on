@@ -1,4 +1,4 @@
-// One verified source per grade band. Keep original PDF bytes in memory only.
+// The original hashes identify the exact editions used for the board coordinates.
 export const papers2025 = {
   '3-4': {
     grade: 3,
@@ -42,101 +42,159 @@ export const papers2025 = {
   },
 };
 
-export function createReader(year, form) {
-  const print = window.GFIELDKangarooPaperPractice.editionFor(year, form);
-  const metadata = print || papers2025[form];
-  let file, pdf, regions;
-  async function useFile(candidate) {
-    if (!candidate || candidate.size > (metadata.bytes || 8 * 1024 * 1024)) throw Error('paper');
-    const data = await candidate.arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
-    if (Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('') !== metadata.hash)
-      throw Error('paper');
-    const lib = await import('../vendor/pdfjs/pdf.min.mjs');
-    lib.GlobalWorkerOptions.workerSrc = new URL(
-      '../vendor/pdfjs/pdf.worker.min.mjs',
-      import.meta.url,
-    ).href;
-    lib.GlobalWorkerOptions.rendererSrc = new URL(
-      '../vendor/pdfjs/pdf.renderer.min.mjs',
-      import.meta.url,
-    ).href;
-    if (!print) regions = await metadata.lessons();
-    const task = lib.getDocument({
-      data,
-      isEvalSupported: false,
-      standardFontDataUrl: new URL('../vendor/pdfjs/standard_fonts/', import.meta.url).href,
-    });
-    pdf = await task.promise;
-    file = candidate;
+// Each bitmap uses the same PDF coordinates as its lesson. Only focus rectangles
+// extending outside the question (including page turns) need their own bitmap.
+function imageURL(year, form, n, suffix = '') {
+  return new URL(`../assets/kangaroo/${year}-g${form.replace('-', '')}/${n}${suffix}.webp`, import.meta.url).href;
+}
+
+export function boardImage(year, form, n, step, lesson) {
+  const current = lesson.steps[step];
+  const [x, y, w, h] = lesson.crop;
+  const region = current?.crop || lesson.crop;
+  const [a, b, c, d] = region;
+  if (current?.page || a < x || b < y || a + c > x + w || b + d > y + h) {
+    return { src: imageURL(year, form, n, '-s' + (step + 1)), region };
   }
-  async function draw(node, n, T) {
-    if (!node.isConnected) return;
-    node.replaceChildren();
-    if (pdf) {
-      const { page, crop } = print ? print.items[n - 1].source : regions[n];
-      const [x, y, w, h] = crop,
-        scale = 2.5;
-      const current = await pdf.getPage(page);
-      const viewport = current.getViewport({ scale, offsetX: -x * scale, offsetY: -y * scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(w * scale);
-      canvas.height = Math.ceil(h * scale);
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', T(n + '번 원문', 'Question ' + n, '第 ' + n + ' 题原文'));
-      await current.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      const pan = document.createElement('div');
-      pan.className = 'question-pan';
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'question-zoom';
-      toggle.setAttribute('aria-label', T('원문 확대', 'Enlarge question', '放大原题'));
-      toggle.setAttribute('aria-pressed', 'false');
-      toggle.onclick = () => {
-        const zoom = toggle.getAttribute('aria-pressed') !== 'true';
-        toggle.setAttribute('aria-pressed', String(zoom));
-        pan.scrollLeft = 0;
-      };
-      toggle.append(canvas);
-      pan.append(toggle);
-      node.replaceChildren(pan);
-      return;
-    }
-    const btn = document.createElement('button');
-    btn.className = 'secondary';
-    btn.textContent = T('시험지 PDF 불러오기', 'Load paper PDF', '载入试卷 PDF');
-    const note = document.createElement('p');
-    note.setAttribute('role', 'status');
-    note.textContent = T(
-      '원본 PDF를 한 번 불러오면 문항별로 볼 수 있어요.',
-      'Load the original PDF once to view individual questions.',
-      '载入一次原卷 PDF，即可逐题查看。',
-    );
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/pdf,.pdf';
-    input.hidden = true;
-    btn.onclick = () => input.click();
-    input.onchange = async () => {
-      if (!input.files.length) return;
-      btn.disabled = true;
-      try {
-        await useFile(input.files[0]);
-        await draw(node, n, T);
-      } catch (e) {
-        input.value = '';
-        btn.disabled = false;
-        note.textContent =
-          e.message === 'paper'
-            ? T(
-                '시험지의 연도와 학년을 확인하세요.',
-                'Check the paper year and grade.',
-                '请核对试卷年份与年级。',
-              )
-            : T('PDF를 열지 못했어요.', 'Cannot open PDF.', '无法打开 PDF。');
-      }
+  return { src: imageURL(year, form, n), region: lesson.crop };
+}
+
+export async function edition(year, form) {
+  if (year === 2023 && form === '7-8') return (await import('./kangaroo-2023-g78-questions.js')).default;
+  if (year === 2025 && Object.hasOwn(papers2025, form))
+    return (await import(`./kangaroo-2025-g${form.replace('-', '')}-questions.js`)).default;
+  return [];
+}
+
+// Present the publisher's corrections only at the affected question. Never
+// show the key from the post-exam scoring note during a sitting.
+function erratum(year, form, n, lang, index) {
+  const grade = Number(form.split('-')[0]);
+  const note = window.GFIELDKangarooPaperLibrary.paperFor(grade, year)?.printEditionNote;
+  if (!note || ![...note.text.ko.matchAll(/(\d+)번/g)].some(m => Number(m[1]) === n)) return '';
+  if (year === 2026 && form === '9-10' && n === 4)
+    return ['2026년을 포함하여 세세요.', 'Include the year 2026 in your count.', '计算时须包括2026年。'][index];
+  return note.text[lang] + (note.options ? ' ' + note.options : '');
+}
+
+export function question(year, form, n, row, lang) {
+  const langIndex = ['ko', 'en', 'zh-Hans'].indexOf(lang);
+  const original = [imageURL(year, form, n)];
+  // The choices for this question are isolated at the top of the next page.
+  if (year === 2019 && form === '9-10' && n === 30) original.push(imageURL(year, form, n, '-s3'));
+  const pictures = row && !row.original
+    ? (row.images || []).map(part => imageURL(year, form, n, '-' + part))
+    : original;
+  const choices = Array.isArray(row?.choices?.[0]) ? row.choices[langIndex] : row?.choices;
+  return { n, text: row?.text[langIndex], choices, pictures, original, note: erratum(year, form, n, lang, langIndex) };
+}
+
+function image(src, label) {
+  const img = new Image();
+  img.alt = label;
+  img.src = src;
+  return img;
+}
+
+function zoomable(pictures, label, T) {
+  const pan = document.createElement('div');
+  pan.className = 'question-pan';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'question-zoom';
+  button.setAttribute('aria-label', label + ' · ' + T('확대 및 축소', 'Toggle zoom', '缩放'));
+  button.setAttribute('aria-pressed', 'false');
+  button.onclick = () => {
+    const zoom = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(zoom));
+    if (!zoom) pan.scrollLeft = 0;
+  };
+  for (const url of pictures) {
+    const img = image(url, label);
+    img.onerror = () => {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = T('문제 다시 불러오기', 'Retry question', '重新载入试题');
+      retry.onclick = () => pan.replaceWith(zoomable(pictures, label, T));
+      pan.replaceChildren(retry);
     };
-    node.append(note, btn, input);
+    button.append(img);
   }
-  return { draw, fileFor: (hash) => (hash === metadata.hash ? file : null) };
+  pan.append(button);
+  return pan;
+}
+
+export async function showQuestion(node, year, form, n, lang, T, math, setChoices) {
+  const rows = await edition(year, form);
+  if (!node.isConnected) return;
+  const q = question(year, form, n, rows[n - 1], lang);
+  const label = T(n + '번 기출문제', 'Question ' + n, '第' + n + '题');
+  const box = document.createElement('div');
+  box.className = 'source-file';
+  if (q.text) {
+    const stem = document.createElement('p');
+    stem.innerHTML = math(q.text);
+    box.append(stem);
+  }
+  if (q.pictures.length) box.append(zoomable(q.pictures, label, T));
+  if (q.pictures !== q.original) {
+    const original = document.createElement('details');
+    const toggle = document.createElement('summary');
+    toggle.textContent = T('원문 보기', 'Original question', '查看原题');
+    original.append(toggle);
+    original.addEventListener('toggle', () => {
+      if (original.open && !original.querySelector('.question-pan'))
+        original.append(zoomable(q.original, label, T));
+    });
+    box.append(original);
+  }
+  if (q.note) {
+    const note = document.createElement('small');
+    note.innerHTML = math(q.note);
+    box.append(note);
+  }
+  node.replaceChildren(box);
+  setChoices(q.choices);
+}
+
+export async function printQuestions(node, year, form, count, lang, T, math) {
+  const rows = await edition(year, form);
+  const pages = document.createDocumentFragment();
+  const images = [];
+  const total = Math.ceil(count / 2);
+  for (let page = 1; page <= total; page++) {
+    const section = document.createElement('section');
+    section.className = 'page';
+    section.innerHTML = '<div class="print-title"><b>G·MAP</b>' + year + ' Math Kangaroo · ' + form +
+      '<span>' + T('이름', 'Name', '姓名') + ' ______________</span></div>' +
+      '<div class="kangaroo-print"></div><div class="print-foot">GFIELD<span>' + page + ' / ' + total + '</span></div>';
+    for (const n of [page * 2 - 1, page * 2]) {
+      if (n > count) break;
+      const q = question(year, form, n, rows[n - 1], lang);
+      const item = document.createElement('article');
+      item.innerHTML = '<div><b>' + String(n).padStart(2, '0') + '</b> ' + (q.text ? math(q.text) : '') + '</div>';
+      for (const src of q.pictures) {
+        const img = image(src, String(n));
+        images.push(img);
+        item.append(img);
+      }
+      if (q.choices && q.pictures !== q.original) {
+        const options = document.createElement('div');
+        options.className = 'print-opts';
+        options.innerHTML = q.choices.map((v, i) => '<span>(' + 'ABCDE'[i] + ') ' + math(v) + '</span>').join('');
+        item.append(options);
+      }
+      if (q.note) {
+        const note = document.createElement('small');
+        note.innerHTML = math(q.note);
+        item.append(note);
+      }
+      section.querySelector('.kangaroo-print').append(item);
+    }
+    pages.append(section);
+  }
+  await Promise.all(images.map(img => img.decode()));
+  node.replaceChildren(pages);
+  await document.fonts.ready;
+  window.print();
 }

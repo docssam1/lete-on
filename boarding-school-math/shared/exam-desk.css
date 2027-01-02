@@ -1966,25 +1966,9 @@ dialog .numbers {
   }
 }
 
-.source-file {
-  margin-bottom: 14px;
-}
-.source-file p {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0 0 12px;
-}
 .source-file button {
   width: 100%;
 }
-.source-file canvas {
-  width: 100%;
-  height: auto;
-}
-#problem:has(.source-file) ~ .origin {
-  display: none;
-}
-
 .source-file .question-pan {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -2001,9 +1985,6 @@ dialog .numbers {
 .source-file .question-zoom[aria-pressed='true'] {
   width: max(100%, min(240%, 1100px));
   cursor: zoom-out;
-}
-.question-zoom canvas {
-  display: block;
 }
 
 /* A direct route to the same paper in another year. */
@@ -2117,4 +2098,83 @@ dialog:has(.decades) .pophead {
 }
 @media (orientation: landscape) and (max-width: 440px) {
   .paper-nav .year-grid { flex-basis: 100%; order: 3; }
+}
+
+.source-file {
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 0;
+}
+.source-file p {
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.72;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:host(:lang(zh)) .source-file p { word-break: normal; }
+.source-file summary {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--sub);
+  cursor: pointer;
+}
+.source-file .question-zoom img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.source-file .question-zoom[aria-pressed='false'] img[src$='-figure.webp'] {
+  width: auto;
+  max-width: 100%;
+  max-height: 215px;
+  margin: 8px auto;
+}
+.options.with-values .option {
+  height: auto;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 3px;
+  line-height: 1.35;
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.options.with-values.wide { grid-template-columns: 1fr; }
+.options.with-values.wide .option {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 46px;
+  text-align: left;
+  padding: 8px 16px;
+  gap: 14px;
+  font-size: 16px;
+}
+@media print {
+  .kangaroo-print { flex: 1; min-height: 0; }
+  .kangaroo-print article {
+    break-inside: avoid;
+    height: 119mm;
+    padding: 4mm 0;
+    font-size: 11pt;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+  }
+  .kangaroo-print article + article { border-top: 1px solid #bcc6d6; }
+  .kangaroo-print article > div > b { font: bold 13pt Georgia, serif; }
+  .kangaroo-print img {
+    max-height: 104mm;
+    display: block;
+    width: 100%;
+    min-height: 0;
+    flex: 0 1 auto;
+    object-fit: contain;
+    object-position: left top;
+    margin-top: 2mm;
+  }
+  .kangaroo-print article > img + img { max-height: 16mm; }
+  .kangaroo-print img[src$='-figure.webp'] { max-height: 52mm; object-position: center; }
+  .kangaroo-print .print-opts > span { white-space: normal; }
+  .kangaroo-print .print-opts { width: 100%; display: flex; flex-wrap: wrap; gap: 2mm 6mm; }
 }

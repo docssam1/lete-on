@@ -421,17 +421,29 @@
       const generation = renderGeneration;
       const [left, top, width, height] = crop;
       try {
-        const page = await access.pdf.getPage(pageNumber);
-        if (generation !== renderGeneration) return;
         const scale = 2.5;
-        const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
         pageCanvas.width = Math.ceil(width * scale);
         pageCanvas.height = Math.ceil(height * scale);
         source.style.setProperty("--paper-crop-ratio", String(width / height));
         overlay.setAttribute("viewBox", crop.join(" "));
-        renderTask = page.render({ canvasContext: pageCanvas.getContext("2d", { alpha: false }), viewport });
-        await renderTask.promise;
-        if (generation !== renderGeneration) return;
+        const canvasContext = pageCanvas.getContext("2d", { alpha: false });
+        if (access.questionImage) {
+          const { src, region: [x, y, w, h] } = access.questionImage(question, step);
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          if (generation !== renderGeneration) return;
+          canvasContext.fillStyle = "#fff";
+          canvasContext.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          canvasContext.drawImage(image, (x - left) * scale, (y - top) * scale, w * scale, h * scale);
+        } else {
+          const page = await access.pdf.getPage(pageNumber);
+          if (generation !== renderGeneration) return;
+          const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
+          renderTask = page.render({ canvasContext, viewport });
+          await renderTask.promise;
+          if (generation !== renderGeneration) return;
+        }
         rasterState = "ready";
       } catch (error) {
         if (generation !== renderGeneration) return;

@@ -42,7 +42,7 @@ const BOARD_MODULES = Object.freeze({
 });
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
 const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-5";
-const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=20261213-ask-step-1";
+const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=270102-inline1";
 const MAWHIBA_SOLUTIONS = Object.freeze({
   2020: Object.freeze({
     "3-4": Object.freeze({
@@ -166,7 +166,7 @@ function gradeForForm(value, selectedForm) {
   const requested = Number(value);
   return Number.isInteger(requested) && requested >= lower && requested <= upper ? requested : lower;
 }
-import { papers2025 } from "./competition/kangaroo-paper-source.js";
+import { papers2025, boardImage, edition, question as localQuestion } from "./competition/kangaroo-paper-source.js?v=270102-inline1";
 function registeredPaper({ grade, hash, bytes, items }) {
   return {
     grade,
@@ -193,48 +193,32 @@ let paper;
 let practicePublisher = "us";
 let exam = window.GFIELDKangarooPaperLibrary.paperFor(Number(form.split("-")[0]), year);
 let scoringPublisher = exam?.officialKey ? exam.printPublisher : "us";
-let edition;
 let practiceCompletion;
 const band = form.replace("-", "–");
 const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八", "9-10": "九至十", "11-12": "十一至十二" }[form];
-function editionForPublisher(publisher) {
-  return publisher === "mawhiba"
-    ? { ko: "사우디판", en: "Mawhiba edition", "zh-Hans": "沙特版" }
-    : publisher === "cyprus" ? { ko: "원본", en: "Original", "zh-Hans": "原卷" } : null;
-}
-edition = editionForPublisher(scoringPublisher);
 const copy = {
   ko: {
-    language: "언어", intro: "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.",
-    load: "시험지 PDF 불러오기", paper: "시험지 열기", worked: "그림판서", loading: "불러오는 중",
-    choose: () => `${year} Grade ${band} ${edition?.ko ?? "원본"} 시험지 PDF를 선택해 주세요.`,
+    language: "언어", intro: "문항을 선택하고 단계별 풀이를 확인하세요.",
+    worked: "그림판서",
     initializing: "선택한 시험지의 그림판서를 불러오는 중입니다.",
     initError: identity => `${identity.year}년 ${identity.band}학년 시험지 · ${identity.grade}학년 · ${identity.publisher} 그림판서를 불러오지 못했습니다. 다시 시도해 주세요.`,
-    paperMismatch: "선택한 시험지와 다른 PDF 파일입니다. 시험지 PDF를 확인해 주세요.",
     boardError: "시험지를 표시하지 못했습니다. 다시 불러와 주세요.", retry: "다시 시도", back: "결과로 돌아가기"
   },
   en: {
-    language: "Language", intro: "Load the exam PDF to see the worked steps marked on each question.",
-    load: "Load exam PDF", paper: "Open exam paper", worked: "Worked solutions", loading: "Loading the paper…",
-    choose: () => `Choose the ${year} Grade ${band} ${edition?.en ?? "original"} exam PDF.`,
+    language: "Language", intro: "Choose a question to see the worked steps.",
+    worked: "Worked solutions",
     initializing: "Loading the selected paper’s worked solutions…",
     initError: identity => `Could not load worked solutions for ${identity.year} Grade ${identity.band} (selected Grade ${identity.grade}, ${identity.publisher}). Retry.`,
-    paperMismatch: "This PDF does not match the selected exam. Please check the file.",
     boardError: "The paper could not be displayed. Please load it again.", retry: "Retry", back: "Return to results"
   },
   "zh-Hans": {
-    language: "语言", intro: "载入原版试卷 PDF 后，可以在题目上查看分步板书。",
-    load: "载入试卷 PDF", paper: "打开试卷", worked: "图解板书", loading: "正在载入试卷……",
-    choose: () => `请选择${year}年${chineseBand}年级${edition?.["zh-Hans"] ?? "原版"}试卷 PDF。`,
+    language: "语言", intro: "选择题号，查看分步解答。",
+    worked: "图解板书",
     initializing: "正在载入所选试卷的图解板书……",
     initError: identity => `无法载入${identity.year}年${identity.band}年级（所选${identity.grade}年级，${identity.publisher}）的图解板书。请重试。`,
-    paperMismatch: "此 PDF 与所选试卷不符，请检查文件。",
     boardError: "无法显示试卷，请重新载入。", retry: "重试", back: "返回结果"
   }
 };
-const source = $("kangaroo-paper-source");
-const input = $("kangaroo-paper-file");
-const loadButton = $("kangaroo-paper-open");
 const openButton = $("kangaroo-board-open");
 const statusNode = $("kangaroo-paper-status");
 const languages = $("kangaroo-paper-languages");
@@ -251,23 +235,31 @@ setupCloseButton.addEventListener("click", () => {
 let locale = Object.hasOwn(copy, params.get("locale")) ? params.get("locale") : "ko";
 const requestedNumber = Number(params.get("number"));
 let number = Number.isInteger(requestedNumber) && requestedNumber >= 1 && requestedNumber <= (form === "3-4" ? 24 : 30) ? requestedNumber : 1;
-let task;
-let pdf;
 let board;
 let boardDialog;
 let boardPromise;
 let statusKey = "initializing";
 let runtimeState = "loading";
-let pdfLoading = false;
-let pendingOpen = false;
+let pendingOpen = !embedded;
 
-if (exam?.printEditionUrl || exam?.paperUrl) source.href = exam.printEditionUrl || exam.paperUrl;
 
+// Repeated taps while changing the language or stepping between questions
+// can otherwise exhaust WebKit's history write limit.
+let pendingUrl;
+let lastUrlWrite = 0;
 function updateUrl() {
+  clearTimeout(pendingUrl);
+  const wait = lastUrlWrite + 180 - Date.now();
+  if (wait > 0) {
+    pendingUrl = setTimeout(updateUrl, wait);
+    return;
+  }
   const url = new URL(location.href);
   url.searchParams.set("locale", locale);
   url.searchParams.set("number", number);
   url.searchParams.set("grade", String(grade));
+  if (url.href === location.href) return;
+  lastUrlWrite = Date.now();
   history.replaceState(null, "", url);
 }
 
@@ -290,16 +282,12 @@ function updateLabels() {
   languages.setAttribute("aria-label", text.language);
   document.documentElement.lang = { ko: "ko", en: "en-SG", "zh-Hans": "zh-Hans-SG" }[locale];
   $("kangaroo-paper-intro").textContent = text.intro;
-  loadButton.textContent = text.load;
-  source.textContent = text.paper;
   openButton.textContent = text.worked;
   statusNode.textContent = typeof text[statusKey] === "function" ? text[statusKey](identity) : text[statusKey] || "";
   setupCloseButton.textContent = text.back;
   setupCloseButton.hidden = !embedded;
-  statusNode.toggleAttribute("data-error", ["initError", "paperMismatch", "boardError"].includes(statusKey));
-  loadButton.disabled = runtimeState !== "ready" || pdfLoading;
-  input.disabled = runtimeState !== "ready" || pdfLoading;
-  openButton.disabled = runtimeState !== "ready" || pdfLoading;
+  statusNode.toggleAttribute("data-error", ["initError", "boardError"].includes(statusKey));
+  openButton.hidden = runtimeState !== "ready";
   retryButton.textContent = text.retry;
   retryButton.hidden = runtimeState !== "error" && statusKey !== "boardError";
   for (const label of languages.querySelectorAll("button")) {
@@ -314,14 +302,6 @@ function selectLocale(value) {
 }
 
 function openRequestedBoard() {
-  if (!pdf) {
-    if (embedded && window.parent.location.origin === location.origin) {
-      const file = window.parent.GFIELDExamSource?.fileFor(paper.hash);
-      if (file) { loadSelectedFile(new File([file], file.name, { type: "application/pdf" })); return; }
-    }
-    loadButton.focus();
-    return;
-  }
   showBoard().catch(() => {
     statusKey = "boardError";
     updateLabels();
@@ -369,10 +349,8 @@ async function initializePaperRuntime() {
     exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
     if (!exam) throw Error("missing selected source paper");
     scoringPublisher = exam.officialKey ? exam.printPublisher : "us";
-    edition = editionForPublisher(scoringPublisher);
     practiceCompletion = kangarooPractice.referenceFor(year, form, 1)
       && window.GFIELDSimilarPracticeCompletion?.kangaroo(year, form, practicePublisher);
-    source.href = exam.printEditionUrl || exam.paperUrl;
     runtimeState = "ready";
     statusKey = undefined;
   } catch {
@@ -385,7 +363,6 @@ async function initializePaperRuntime() {
     openRequestedBoard();
   }
   if (embedded) window.parent.postMessage({ type: "gfield:kangaroo-board-ready" }, location.origin);
-  if (runtimeState === "ready" && input.files.length) await loadSelectedFile();
 }
 
 function inlineFractions(target, text) {
@@ -408,10 +385,48 @@ function inlineFractions(target, text) {
   target.append(text.slice(start));
 }
 
+// The hint uses the exam wording, never the separate practice prompt.
+// Subsequent steps use the exact source rectangle and its matching ink layer.
+function translatedPrompt(dialog, rows) {
+  const source = dialog.querySelector('[data-board="source"]');
+  const prompt = document.createElement("div");
+  prompt.className = "kangaroo-prompt";
+  prompt.hidden = true;
+  source.before(prompt);
+  return (n, lang, show) => {
+    const row = rows[n - 1];
+    prompt.hidden = !(row && show);
+    source.classList.toggle("has-local-text", !prompt.hidden && !row.original);
+    if (prompt.hidden) return;
+    const q = localQuestion(year, form, n, row, lang);
+    inlineFractions(prompt, q.text);
+    if (row.original) return;
+    for (const src of q.pictures) {
+      const img = new Image();
+      img.src = src;
+      img.alt = lang === "ko" ? "문제 그림" : lang === "en" ? "Question diagram" : "题图";
+      img.onerror = () => {
+        if (img.isConnected) source.classList.remove("has-local-text");
+      };
+      prompt.append(img);
+    }
+    if (q.choices) {
+      const choices = document.createElement("div");
+      q.choices.forEach((choice, i) => {
+        const span = document.createElement("span");
+        inlineFractions(span, "(" + "ABCDE"[i] + ") " + choice);
+        choices.append(span);
+      });
+      prompt.append(choices);
+    }
+  };
+}
+
 async function getBoard() {
   if (board) return board;
   if (boardPromise) return boardPromise;
   boardPromise = (async () => {
+    const translated = edition(year, form).catch(() => []);
     const eligible2025 = year === 2025;
     const eligible2019Cyprus = year === 2019 && exam.printPublisher === "cyprus";
     const eligible2022Cyprus = year === 2022 && ["7-8", "11-12"].includes(form) && exam.printPublisher === "cyprus";
@@ -438,6 +453,7 @@ async function getBoard() {
     if (!template) throw Error("missing board");
     const dialog = document.importNode(template, true);
     dialog.classList.add("kangaroo-worked-board");
+    const showPrompt = translatedPrompt(dialog, await translated);
     boardDialog = dialog;
     if (embedded) dialog.addEventListener("close", () => {
       window.parent.postMessage({ type: "gfield:kangaroo-board-close" }, location.origin);
@@ -445,8 +461,8 @@ async function getBoard() {
     document.body.append(dialog);
     const kangarooPractice = window.GFIELDKangarooPaperPractice;
     const completionOptions = practiceCompletion ? {
-      hasPracticed(question) { return Boolean(pdf && practiceCompletion.has(question)); },
-      onPracticeCorrect(question) { return Boolean(pdf && practiceCompletion.mark(question)); }
+      hasPracticed(question) { return Boolean(runtimeState === "ready" && practiceCompletion.has(question)); },
+      onPracticeCorrect(question) { return Boolean(runtimeState === "ready" && practiceCompletion.mark(question)); }
     } : {};
     const legacyMawhibaSolutions = MAWHIBA_SOLUTIONS[year]?.[form];
     const matchesLegacyMawhiba = legacyMawhibaSolutions?.examSha256 === paper.hash
@@ -486,6 +502,7 @@ async function getBoard() {
       invalidAnswer: kangarooPractice.invalidAnswer,
       onLocale: selectLocale,
       renderStudyLink({ link, question: currentQuestion, locale: boardLocale, isFinalStep, isBoardMode, rasterReady }) {
+        showPrompt(currentQuestion, boardLocale, isBoardMode && dialog.dataset.step === "-1");
         if (officialSolutionRow) {
           const sourceReference = solutionQuestions?.[currentQuestion - 1];
           if (isFinalStep && isBoardMode && rasterReady && sourceReference
@@ -556,17 +573,15 @@ async function getBoard() {
 }
 
 async function showBoard() {
-  if (runtimeState !== "ready" || !paper || !pdf) {
-    loadButton.focus();
-    return;
-  }
+  if (runtimeState !== "ready" || !paper) return;
   const [currentBoard, lessons] = await Promise.all([getBoard(), paper.lessons()]);
   currentBoard.setLocale(locale);
   const questionSelector = `[data-board="questions"] button[data-question="${number}"]`;
   if (boardDialog.open) {
     boardDialog.querySelector(questionSelector)?.click();
   } else {
-    currentBoard.open({ title: exam.title, pdf, lessons,
+    currentBoard.open({ title: exam.title, lessons,
+      questionImage: (n, step) => boardImage(year, form, n, step, lessons[n]),
       ...(selectedBoardModule && { answer: question => exam.officialKey?.voidedQuestions?.includes(question) ? "" : lessons[question]?.answer }) }, number);
   }
   if (embedded) boardDialog.querySelector(questionSelector)?.focus();
@@ -582,9 +597,6 @@ if (embedded) window.addEventListener("keydown", event => {
   setupCloseButton.click();
 });
 retryButton.addEventListener("click", () => location.reload());
-loadButton.addEventListener("click", () => {
-  if (runtimeState === "ready" && !pdfLoading) input.click();
-});
 openButton.addEventListener("click", async () => {
   if (runtimeState !== "ready") return;
   try {
@@ -596,40 +608,5 @@ openButton.addEventListener("click", async () => {
   }
   updateLabels();
 });
-async function loadSelectedFile(originalFile) {
-  if (runtimeState !== "ready" || pdfLoading) return;
-  const file = originalFile || input.files[0];
-  input.value = "";
-  if (!file) return;
-  pdfLoading = true;
-  statusKey = "loading";
-  updateLabels();
-  let candidate;
-  try {
-    if (paper.bytes ? file.size !== paper.bytes : file.size > 8 * 1024 * 1024) throw Error("paper-mismatch");
-    const bytes = await file.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") !== paper.hash) throw Error("paper-mismatch");
-    const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
-    candidate = pdfjs.getDocument({ data: bytes, isEvalSupported: false,
-      standardFontDataUrl: new URL("./vendor/pdfjs/standard_fonts/", import.meta.url).href });
-    const original = await candidate.promise;
-    if (task) await task.destroy();
-    task = candidate;
-    pdf = original;
-    candidate = null;
-    openButton.hidden = false;
-    await showBoard();
-    statusKey = undefined;
-  } catch (error) {
-    if (candidate) await candidate.destroy();
-    statusKey = error.message === "paper-mismatch" ? "paperMismatch" : "boardError";
-  } finally {
-    pdfLoading = false;
-    updateLabels();
-  }
-}
-input.addEventListener("change", () => loadSelectedFile());
 updateLabels();
 initializePaperRuntime();

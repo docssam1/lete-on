@@ -1676,6 +1676,14 @@ test("versioned AIME practice completion reaches live results and saved review l
   } finally { await page.close(); }
 });
 
+async function assertLocalQuestion(link, grade, year, number = 1) {
+  const dest = new URL(await link.getAttribute("href"), url);
+  assert.equal(dest.origin + dest.pathname, url);
+  assert.equal(dest.searchParams.get("program"), "kangaroo");
+  assert.equal(dest.searchParams.get("grade"), String(grade));
+  assert.equal(dest.searchParams.get("year"), String(year));
+  assert.equal(dest.searchParams.get("number"), String(number));
+}
 test("Math Kangaroo retries a selected board without loading another paper", async function () {
   const page = await browser.newPage({ viewport: { width: 740, height: 360 } });
   try {
@@ -1693,12 +1701,12 @@ test("Math Kangaroo retries a selected board without loading another paper", asy
     await page.goto(requested.href);
     const retry = page.locator("#kangaroo-paper-retry");
     await retry.waitFor();
-    assert.equal(await page.locator("#kangaroo-paper-open").isDisabled(), true);
+    assert.equal(await page.locator("#kangaroo-paper-open, input[type=file]").count(), 0);
     assert.match(await page.locator("#kangaroo-worked-title").innerText(), /^2022 Math Kangaroo/);
     assert.equal(page.url(), requested.href);
     assert.deepEqual(boards, ["kangaroo-2022-g78-board.js"]);
     await retry.click();
-    await page.locator("#kangaroo-paper-open:enabled").waitFor();
+    await page.locator('dialog[open][data-question="4"][data-paper="ready"]').waitFor();
     assert.equal(await retry.isVisible(), false);
     assert.equal(attempts, 2);
     assert.deepEqual(boards, ["kangaroo-2022-g78-board.js", "kangaroo-2022-g78-board.js"]);
@@ -1753,12 +1761,12 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       for (const year of library.years) {
         const paper = library.paperFor(studentGrade, year);
         await page.locator(`[data-kangaroo-year="${year}"]`).click();
-        assert.equal(await page.locator("#kangaroo-paper").getAttribute("href"), paper.paperUrl);
-        assert.equal(await page.locator("#kangaroo-solutions").getAttribute("href"), paper.solutionUrl);
+        await assertLocalQuestion(page.locator("#kangaroo-paper"), studentGrade, year);
+        assert.equal(await page.locator("#kangaroo-solutions").getAttribute("href"), null);
         const printEdition = page.locator("#kangaroo-print-edition");
         assert.equal(await printEdition.isVisible(), verifiedPrintBands[year]?.includes(studentGrade) ?? false);
         if (paper.printEditionUrl) {
-          assert.equal(await printEdition.getAttribute("href"), paper.printEditionUrl);
+          await assertLocalQuestion(printEdition, studentGrade, year);
           if (paper.officialKey) {
             assert.equal(await page.locator("#kangaroo-paper").isVisible(), false);
             assert.equal(await page.locator("#kangaroo-key-source").getAttribute("href"), paper.officialKey.url);
@@ -1827,7 +1835,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             const editionUrl = new URL(paper.printEditionUrl);
             assert.equal(editionUrl.hostname, "www.kangarooksa.org");
             assert.equal(editionUrl.pathname.split("/").pop(), mawhibaFile);
-            for (const [locale, label] of [["ko", "사우디판 PDF 인쇄 ↗"], ["en", "Print Mawhiba edition ↗"], ["zh-Hans", "打印沙特版 ↗"]]) {
+            for (const [locale, label] of [["ko", "시험지 열기 ↗"], ["en", "Open paper ↗"], ["zh-Hans", "打开试卷 ↗"]]) {
               await page.locator("[data-boarding-content-locale]").selectOption(locale);
               assert.equal(await printEdition.innerText(), label);
             }
@@ -1890,7 +1898,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       const comparison = page.locator("#paper-score-overview .paper-score-grade #official-percentile-result");
       assert.equal(await comparison.count(), year === 2025 ? 1 : 0);
       if (year === 2025) assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 4위 · 백분위 97.8/);
-      assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
+      assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), await page.locator("#kangaroo-worked-paper").getAttribute("href"));
       await page.locator("#save-diagnostic").click();
       assert.match(await page.locator(`[data-kangaroo-year="${year}"]`).innerText(), new RegExp(points + "/120"));
     }
@@ -1900,10 +1908,10 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     assert.match(await groups.locator('xpath=self::*[@data-edition="cyprus"]/summary').innerText(), /누적 2회/);
     assert.match(await page.locator("#paper-score-forecast-value").innerText(), /3회가 필요/);
     await page.locator("[data-boarding-content-locale]").selectOption("en");
-    await page.locator("#kangaroo-print-edition").filter({ hasText: "Print paper" }).waitFor();
+    await page.locator("#kangaroo-print-edition").filter({ hasText: "Open paper" }).waitFor();
     await page.locator("#score-estimate-value").filter({ hasText: "Your score" }).waitFor();
     await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
-    await page.locator("#kangaroo-print-edition").filter({ hasText: "打印试卷" }).waitFor();
+    await page.locator("#kangaroo-print-edition").filter({ hasText: "打开试卷" }).waitFor();
     await page.locator("#score-estimate-value").filter({ hasText: "你的分数" }).waitFor();
     await page.reload();
     assert.match(await page.locator('[data-kangaroo-year="2024"]').innerText(), /110\/120/);
@@ -1921,7 +1929,7 @@ test("Math Kangaroo scores the exact verified 2025 US and registered Cyprus keys
   try {
     const library = require("../competition/kangaroo-paper-library.js");
     await page.goto(`${url}?view=details&program=kangaroo&grade=7&year=2025&locale=ko`);
-    assert.equal(await page.locator("#kangaroo-paper").getAttribute("href"), library.paperFor(7, 2025).paperUrl);
+    await assertLocalQuestion(page.locator("#kangaroo-paper"), 7, 2025);
     assert.equal(await page.locator("#kangaroo-grading-options").getAttribute("open"), null);
     assert.equal(await page.locator("#kangaroo-key-state").isVisible(), false);
     for (const [locale, summary, instructions] of [["en", "Scoring options", "Complete the paper, enter your answers, then score them."], ["zh-Hans", "评分选项", "完成试卷后，输入答案并评分。"], ["ko", "채점 옵션", "시험지를 풀고 답을 입력한 뒤 채점하세요."]]) {
@@ -2074,9 +2082,9 @@ test("Kangaroo opens the requested worked problem in the review page and reuses 
     const third = page.locator('li[data-review-question="3"] .kangaroo-board-link');
     const fourth = page.locator('li[data-review-question="4"] .kangaroo-board-link');
     await third.click();
-    await frame.locator("#kangaroo-paper-source[href]").waitFor();
+    await frame.locator('dialog[open][data-question="3"][data-paper="ready"]').waitFor();
     await frame.locator("html").evaluate(node => { node.dataset.reviewFixture = "retained"; });
-    await frame.getByRole("button", { name: "결과로 돌아가기", exact: true }).click();
+    await frame.locator('[data-board="close"]').click();
     await works.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.activeElement?.closest('li[data-review-question="3"]'));
     await fourth.click();
@@ -2089,7 +2097,7 @@ test("Kangaroo opens the requested worked problem in the review page and reuses 
     await works.waitFor({ state: "hidden" });
     await page.locator('[data-kangaroo-year="2026"]').click();
     await page.locator("#kangaroo-worked-paper").click();
-    await frame.locator("#kangaroo-worked-title").filter({ hasText: "2026" }).waitFor();
+    await frame.locator('dialog[open][data-paper="ready"] [data-board="title"]').filter({ hasText: "2026" }).waitFor();
     assert.equal(await frame.locator("html[data-review-fixture]").count(), 0);
   } finally {
     await page.close();
@@ -2105,7 +2113,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     }));
     await page.goto(`${url}?view=details&program=kangaroo&grade=6&year=2025&locale=ko`);
     await page.locator("#kangaroo-grading-options").evaluate(node => { node.open = true; });
-    assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades56corrected031725-1\.pdf$/);
+    await assertLocalQuestion(page.locator("#kangaroo-paper"), 6, 2025, 1);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
     await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
@@ -2122,7 +2130,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     };
     await assertWorkedRoute(boardLink, { number: "13", locale: "ko", grade: "6" });
     await card.locator(":scope > summary").click();
-    assert.match(await card.locator(".kangaroo-practice-hint a").getAttribute("href"), /2025Grades56corrected031725-1\.pdf#page=2$/);
+    await assertLocalQuestion(card.locator(".kangaroo-practice-hint a"), 6, 2025, 13);
     await card.locator("input").fill("3");
     await card.locator("input").press("Enter");
     assert.equal(await card.locator("output").innerText(), "맞았어요.");
@@ -2144,34 +2152,34 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     await page.locator('[data-kangaroo-grade="7"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=7-8$/);
-    assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades78print\.pdf$/);
+    await assertLocalQuestion(page.locator("#kangaroo-paper"), 7, 2025, 1);
     await page.locator(".review-form-actions button[type=submit]").click();
     const gradeSevenCard = page.locator('[data-kangaroo-practice="17"]');
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     await assertWorkedRoute(gradeSevenCard.locator("..").locator(".kangaroo-board-link"), { number: "17", locale: "zh-Hans", grade: "7", form: "7-8" });
-    assert.match(await gradeSevenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades78print\.pdf#page=3$/);
+    await assertLocalQuestion(gradeSevenCard.locator(".report-review-source-link"), 7, 2025, 17);
     await page.locator('[data-kangaroo-grade="4"]').click();
-    assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades34printCorr012725\.pdf$/);
+    await assertLocalQuestion(page.locator("#kangaroo-paper"), 4, 2025, 1);
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 96/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 24);
     const gradeFourCard = page.locator('[data-kangaroo-practice="19"]');
     await assertWorkedRoute(gradeFourCard.locator("..").locator(".kangaroo-board-link"), { number: "19", locale: "zh-Hans", grade: "4", form: "3-4" });
-    assert.match(await gradeFourCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades34printCorr012725\.pdf#page=4$/);
+    await assertLocalQuestion(gradeFourCard.locator(".report-review-source-link"), 4, 2025, 19);
     await page.locator('[data-kangaroo-grade="10"]').click();
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const gradeTenCard = page.locator('[data-kangaroo-practice="29"]');
     await assertWorkedRoute(gradeTenCard.locator("..").locator(".kangaroo-board-link"), { number: "29", locale: "zh-Hans", grade: "10", form: "9-10" });
-    assert.match(await gradeTenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades910printCorr012725\.pdf#page=4$/);
+    await assertLocalQuestion(gradeTenCard.locator(".report-review-source-link"), 10, 2025, 29);
     await page.locator('[data-kangaroo-grade="12"]').click();
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const gradeTwelveCard = page.locator('[data-kangaroo-practice="29"]');
     await assertWorkedRoute(gradeTwelveCard.locator("..").locator(".kangaroo-board-link"), { number: "29", locale: "zh-Hans", grade: "12", form: "11-12" });
-    assert.match(await gradeTwelveCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades1112printCorr012725\.pdf#page=4$/);
+    await assertLocalQuestion(gradeTwelveCard.locator(".report-review-source-link"), 12, 2025, 29);
     await page.locator('[data-kangaroo-year="2024"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=11-12&year=2024$/);
@@ -2210,9 +2218,9 @@ test("Kangaroo worked paper waits for its library before showing the selected so
     });
     const target = new URL("kangaroo-worked-paper.html?form=9-10&number=30&locale=zh-Hans", url);
     await page.goto(target.href);
-    const source = page.locator("#kangaroo-paper-source[href]");
-    await source.waitFor();
-    assert.match(await source.getAttribute("href"), /2025Grades910printCorr012725\.pdf$/);
+    await page.locator('dialog[open][data-paper="ready"][data-question="30"]').waitFor();
+    assert.equal(await page.locator("#kangaroo-paper-source, input[type=file]").count(), 0);
+    assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some(r => r.name.endsWith("/2025-g910/30.webp"))));
     assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans-SG");
     assert.deepEqual(errors, []);
   } finally {
